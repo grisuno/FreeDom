@@ -1,12 +1,12 @@
 # `src/webfont_load.c`
 
-> Source: [src/webfont_load.c:1](../../src/webfont_load.c#L1) | language `c` | coverage 60.0% | [API index](../index.md)
+> Source: [src/webfont_load.c:1](../../src/webfont_load.c#L1) | language `c` | coverage 66.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`wf_key`](#wf_key), [`wf_cursor`](#wf_cursor)
 - **Type Aliases:** [`hash`](#hash), [`fetch`](#fetch)
-- **Functions:** [`here`](#here), [`ref`](#ref), [`wf_load_document`](#wf_load_document), [`wf_prefetch_document`](#wf_prefetch_document)
+- **Functions:** [`ref`](#ref), [`wf_load_document`](#wf_load_document), [`wf_prefetch_document`](#wf_prefetch_document)
 - **Macros:** [`WF_DATA_URL_MAX`](#wf_data_url_max)
 
 ## Type Diagram
@@ -49,7 +49,7 @@ flowchart LR
 
 ### `wf_key`
 
-`struct` | [src/webfont_load.c:47](../../src/webfont_load.c#L47)
+`struct` | [src/webfont_load.c:31](../../src/webfont_load.c#L31)
 
 ```c
 typedef struct wf_key
@@ -63,7 +63,7 @@ Per-key attempt state for in-src-list fallback.
 
 ### `wf_cursor`
 
-`struct` | [src/webfont_load.c:57](../../src/webfont_load.c#L57)
+`struct` | [src/webfont_load.c:41](../../src/webfont_load.c#L41)
 
 ```c
 typedef struct wf_cursor
@@ -79,7 +79,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `hash`
 
-`type_alias` | [src/webfont_load.c:47](../../src/webfont_load.c#L47)
+`type_alias` | [src/webfont_load.c:31](../../src/webfont_load.c#L31)
 
 ```c
 typedef struct wf_key { unsigned hash;
@@ -93,7 +93,7 @@ Per-key attempt state for in-src-list fallback.
 
 ### `fetch`
 
-`type_alias` | [src/webfont_load.c:57](../../src/webfont_load.c#L57)
+`type_alias` | [src/webfont_load.c:41](../../src/webfont_load.c#L41)
 
 ```c
 typedef struct wf_cursor { wf_fetch_fn fetch;
@@ -105,31 +105,11 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ## Functions
 
-<a id="here"></a>
-
-### `here`
-
-`function` | [src/webfont_load.c:23](../../src/webfont_load.c#L23)
-
-```c
-* filtered here (a "" hint may still name one);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `one` | `a "" hint may still name` |  |  |
-
-**Returns:** `* filtered`
-
----
-
 <a id="ref"></a>
 
 ### `ref`
 
-`function` | [src/webfont_load.c:174](../../src/webfont_load.c#L174)
+`function` | [src/webfont_load.c:158](../../src/webfont_load.c#L158)
 
 ```c
 * their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);
@@ -149,7 +129,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `wf_load_document`
 
-`function` | [src/webfont_load.c:281](../../src/webfont_load.c#L281)
+`function` | [src/webfont_load.c:265](../../src/webfont_load.c#L265)
 
 ```c
 int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)
@@ -177,7 +157,7 @@ int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const 
 
 ### `wf_prefetch_document`
 
-`function` | [src/webfont_load.c:287](../../src/webfont_load.c#L287)
+`function` | [src/webfont_load.c:271](../../src/webfont_load.c#L271)
 
 ```c
 int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)
@@ -209,7 +189,7 @@ The same pass, only calling fetch for each face wf_load_document would register 
 
 ### `WF_DATA_URL_MAX`
 
-`macro` | [src/webfont_load.c:94](../../src/webfont_load.c#L94)
+`macro` | [src/webfont_load.c:78](../../src/webfont_load.c#L78)
 
 ```c
 #define WF_DATA_URL_MAX

@@ -333,7 +333,7 @@ int collapse_into_parent(rc_layout *L, rc_state *s, double mt) {
 static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc,
                      int block_id, const pv_box_def *def,
                      double ctx_left, double ctx_w,
-                     double shrink_w, int align) {
+                     double shrink_w, double grown_w, int align) {
     flush_line(L, s, th);
     /* The space before this box is its OWN margin-top collapsed with whatever the
      * previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade,
@@ -445,6 +445,7 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
                                                     - bx_lp_px(def->box_r, def->box_r_pct, avail_w);
         if (used < least) { wcap = least; decl_w = 1; }
     }
+    if (!founder && grown_w > 0.0) { wcap = grown_w + bl + br; decl_w = 1; }
     /* The founder's margins were already spent placing its column: its insets
      * (packed as padding + margin) keep only the padding. */
     bx_hplace hp = bx_place_ex(founder ? pl : bx_lp_px(def->box_l, def->box_l_pct, avail_w),
@@ -1177,7 +1178,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
             if (shrink <= 0.0)
                 shrink = table_box_shrink_width(cr, w, th, L, doc, path[k], d, ctx_w - ins);
         }
-        open_box(L, s, th, doc, path[k], d, ctx_left, ctx_w, shrink, align);
+        open_box(L, s, th, doc, path[k], d, ctx_left, ctx_w, shrink, table_grown_w(cr, w, th, L, doc, path[k], ctx_w), align);
     }
 }
 
@@ -1214,11 +1215,11 @@ void reconcile_boxes(cairo_t *cr, const browser_window *w,
      * page, with the rest flowing outside it. */
     if (block_id < 0 && run_i < rd_count(doc)) {
         const rd_block *rb = rd_at(doc, run_i);
-        /* A replaced element carries no block_id of its own (it is not a box
-         * owner), so "-1" says nothing about where it sits: it is inside whatever
-         * is open. Closing everything for it ended <body> at the first image. */
-        if (rb->block_id < 0 && (rb->kind == RD_IMAGE || rb->kind == RD_SVG ||
-                                 rb->kind == RD_VIDEO))
+        /* A replaced element names the box around it, not its own; one that names none on the
+         * line that is open sits in whatever is open. One that opens a line of its own is outside
+         * every box: the picture after a list is not in its last item. */
+        if (rb->block_id < 0 && !rb->block_break &&
+            (rb->kind == RD_IMAGE || rb->kind == RD_SVG || rb->kind == RD_VIDEO))
             return;
         block_id = deepest_open_on_path(s, doc, rb->block_id);
     }

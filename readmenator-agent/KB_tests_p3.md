@@ -1,4 +1,4 @@
-# Subsystem: tests (page 3 of 12)
+# Subsystem: tests (page 3 of 13)
 Previous: [KB_tests_p2.md](KB_tests_p2.md)
 
 ## tests/test_css_color.c
@@ -256,6 +256,23 @@ static void test_leading_b...`
   - `test_split_never_overruns` (function, line 187) `static void test_split_never_overruns(void **state)`
   - `main` (function, line 202) `int main(void)`
 - Depends on: `include/css_mask.h`
+
+## tests/test_css_motion.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_longhand_lists` (function, line 15) `static void test_longhand_lists(void **state)`
+  - `test_a_bad_list_writes_nothing` (function, line 38) `static void test_a_bad_list_writes_nothing(void **state)`
+  - `test_shorthand` (function, line 54) `static void test_shorthand(void **state)`
+  - `at` (function, line 76) `static double at(const char *ease, double t)`
+  - `test_easing_values` (function, line 82) `static void test_easing_values(void **state)`
+  - `test_computed_text` (function, line 99) `static void test_computed_text(void **state)`
+  - `opacity` (function, line 118) `static cmo_vals opacity(float v)`
+  - `test_stops_are_ordered_and_merged` (function, line 124) `static void test_stops_are_ordered_and_merged(void **state)`
+  - `test_table_shares_specs_and_checks_wire` (function, line 140) `static void test_table_shares_specs_and_checks_wire(void **state)`
+  - `main` (function, line 178) `int main(void)`
+  - `BREAK` (macro, line 160) `#define BREAK(field, value)`
+- Depends on: `include/css_motion.h`
 
 ## tests/test_css_mq.c
 - Doc: test_math_function_values: assert_true(m("(width>=48rem)")); assert_false(m("(width>=64rem)"))...

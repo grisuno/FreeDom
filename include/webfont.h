@@ -20,7 +20,7 @@
 #define WF_FAMILY_MAX 64
 #define WF_URL_MAX    1024
 #define WF_FORMAT_MAX 16
-#define WF_MAX_REFS   128
+#define WF_MAX_REFS   2048       /* a font service declares one face per script: 120 for one CJK weight */
 #define WF_MAX_FACE_BYTES ((size_t)1u << 20)
 #define WF_MAX_TOTAL_BYTES ((size_t)8u << 20)
 /* Upper bound on a data: font URL string: it must decode within the face cap

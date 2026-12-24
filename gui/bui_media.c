@@ -499,7 +499,7 @@ static void video_draw_rect(const browser_window *w, double *x, double *y,
     if (!w->fullscreen) return;
     *x = 0.0;
     *y = w->use_csd ? CHL_TABBAR_H : 0.0;
-    *wd = (double)w->width - UI_SCROLLBAR_W;
+    *wd = (double)w->width;
     *h = (double)w->height - *y;
 }
 

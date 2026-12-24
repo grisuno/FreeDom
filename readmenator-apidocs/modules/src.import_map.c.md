@@ -31,10 +31,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_import_map_c__im_resolve(["im_resolve"])
-    n_include_find_text_h__ft_span_match["find_text.ft_span.match"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_import_map_c__im_resolve -.-> n_include_find_text_h__ft_span_match
     n_src_import_map_c__im_resolve -.-> n_src_css_color_c__strncmp
     n_src_import_map_c__im_resolve -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -151,7 +149,7 @@ Resolves specifier as imported from base (the importing module's URL).
 
 > **Inherited:** Documentation from [`im_resolve`](#im_resolve) (include/import_map.h:33).
 
-*Calls:* [`ft_span.match`](include.find_text.h.md#ft_span-match), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

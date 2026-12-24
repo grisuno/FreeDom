@@ -283,6 +283,10 @@ typedef struct pv_box_reg {
     pv_box_def            *def;
     size_t                 count, cap;
     pv_ptrmap              index;   /* key -> id; a scan of node[] made registering boxes quadratic */
+    /* Where a generated box that moves is written down (spec/motion.md 3); NULL = nowhere. */
+    cmo_table                *motion;
+    const struct pv_node_map *ids;
+    const css_sheet          *sheet;
 } pv_box_reg;
 
 
@@ -412,6 +416,7 @@ typedef struct pv_style_cache {
  * turning it into a row would reflow the surrounding sentence. Bounded so a hostile
  * page cannot build an unbounded row; past the cap the presentation layer would
  * degrade the container to plain flow anyway. */
+#define PV_ROW_WRAPPERS 4             /* nested undecorated inline wrappers looked through for atoms */
 #define PV_MAX_INLINE_ROW_ITEMS 128   /* mirrors the layout engine's per-container item cap */
 
 /* Depth cap for subtree_has_own_text: attacker-controlled nesting fails open to
@@ -496,7 +501,11 @@ struct pv_computed {
     shc_sheet       *sheet_ref;
     const css_sheet *sheet;
     int prefers_dark, page_scheme;   /* pv_scheme_init */
+    pv_style_cache cache;            /* styles resolved since `stamp`; cap 0 = none yet */
+    uint64_t stamp;
 };
+
+#define PV_COMPUTED_KEEP 1024   /* styles kept between two reads: a css_style is several KB */
 
 /* --- functions and data one unit provides to another --- */
 
@@ -579,6 +588,7 @@ pv_status pv_add_box_def(pv_view *v, const pv_box_def *d);
 void pv_free(pv_view *v);
 lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root);
 /* Fills v->links with the pictures and the boxes that live inside an <a href> under root. */
+void pv_motion_elements(pv_view *v, const pv_style_cache *cache, const pv_node_map *ids, const css_sheet *sheet);
 void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids);
 int is_block_tag(lxb_tag_id_t t);
 int is_block_like(lxb_tag_id_t t, css_display display);
@@ -635,6 +645,7 @@ pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *i
 /* Nonzero iff `node` registered a box (which then paints the node's own background). */
 int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node);
 void box_reg_free(pv_box_reg *r);
+int box_reg_find(const pv_box_reg *r, const lxb_dom_node_t *node);
 int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
                       double font_px);
 int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,

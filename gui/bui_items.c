@@ -955,7 +955,7 @@ double item_declared_basis(const rd_doc *doc, const item_sides *sd,
  * synthesised grid may carry none) the one its cells share. Unbounded, the item-box walk climbs to the
  * page and an item answers with some ancestor's width. */
 int cont_bound_box(const rd_doc *doc, const pv_cont_def *cd, size_t b0, size_t b1) {
-    return (cd->box_id >= 0 || !cd->is_table) ? cd->box_id : band_common_box(doc, b0, b1);
+    return (cd->box_id >= 0 || !cd->is_table) ? cd->box_id : table_outer_box(doc, cd, b0, b1);
 }
 
 /* Outer size v of an item whose box d declares a px max-width: the author's ceiling holds for what
@@ -1238,7 +1238,10 @@ int item_at_level(const rd_doc *doc, const rd_block *bk, int cid) {
  * content must be laid out by. */
 int item_child_cont(const rd_doc *doc, size_t b0, size_t b1, int cid) {
     int child = -1;
-    for (size_t j = b0; j < b1 && child < 0; ++j) child = child_cont_at_level(doc, rd_at(doc, j), cid);
+    /* An out-of-flow run forms no item: the one that opens the NEXT item (its absolute `::before`)
+     * trails this span, and reading its container gave this item the next one's auto margins. */
+    for (size_t j = b0; j < b1 && child < 0; ++j)
+        if (!block_leaves_flow(doc, rd_at(doc, j))) child = child_cont_at_level(doc, rd_at(doc, j), cid);
     return child;
 }
 

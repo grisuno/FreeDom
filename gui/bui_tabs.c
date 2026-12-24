@@ -257,7 +257,6 @@ void tab_save(browser_window *w) {
 void tab_restore(browser_window *w) {
     tab_ctx *c = &w->tab_slots[w->active_tab];
     w->bs = c->bs;
-    set_doc(w, c->doc);
     w->caps = c->caps;
     w->scroll = c->scroll;
     w->iscroll = c->iscroll;
@@ -279,6 +278,7 @@ void tab_restore(browser_window *w) {
     w->hover_cursor = c->hover_cursor;
     w->live = c->live;
     memset(&c->live, 0, sizeof c->live);
+    set_doc(w, c->doc);              /* after its live page: the clock of its animations is there */
 }
 
 /* Frees the LIVE page's owned state (used when closing the foreground tab). */
@@ -333,6 +333,7 @@ static void tab_show_ready(browser_window *w) {
 /* Brings tab idx to the foreground (no network: the cached doc is restored). */
 void tab_switch(browser_window *w, int idx) {
     if (idx < 0 || idx >= w->tab_count || idx == w->active_tab) return;
+    picker_cancel(w);
     ext_panel_close(w);   /* an action popup belongs to the page it was opened over */
     /* Leaving a tab does NOT abandon its load (spec/nav_token.md): its navigation moves
      * into the slot with its provisional history entry and keeps downloading; a result
@@ -358,6 +359,7 @@ void tab_switch(browser_window *w, int idx) {
 void tab_new(browser_window *w, const char *url) { tab_new_as(w, url, 0); }
 
 void tab_new_as(browser_window *w, const char *url, uint32_t uid) {
+    picker_cancel(w);
     fip_close_bar(w);
     w->site_panel_open = 0;
     if (w->tab_count >= UI_MAX_TABS) {
@@ -566,7 +568,7 @@ static double page_side(const browser_window *w, int side) {
 double content_margin_x(const browser_window *w) {
     double m = page_side(w, 3);
     if (w->reader) {
-        double avail = (double)w->width - UI_SCROLLBAR_W;
+        double avail = (double)w->width;
         double margin = (avail - UI_READER_COLUMN_W) / 2.0;
         if (margin > m) m = margin;
     }
@@ -585,7 +587,7 @@ double root_cap(const rd_doc *doc) {
 }
 
 double content_width(const browser_window *w) {
-    double cw = (double)w->width - content_margins_x(w) - UI_SCROLLBAR_W;
+    double cw = (double)w->width - content_margins_x(w);
     if (cw < 1.0) cw = 1.0;
     if (w->doc != NULL && w->doc->html_max_width > 0) {
         double cap = root_cap(w->doc);
@@ -597,7 +599,7 @@ double content_width(const browser_window *w) {
 double html_center_offset(const browser_window *w) {
     if (w->doc == NULL || !w->doc->html_center || w->doc->html_max_width <= 0)
         return 0.0;
-    double avail = (double)w->width - content_margins_x(w) - UI_SCROLLBAR_W;
+    double avail = (double)w->width - content_margins_x(w);
     if (avail < 1.0) return 0.0;
     double cap = root_cap(w->doc);
     if (cap >= avail) return 0.0;
@@ -655,23 +657,34 @@ void scrollbar_drag_to(browser_window *w) {
     redraw(w);
 }
 
-/* Paints the scrollbar track and thumb. The thumb highlights while hovered or
- * dragged, the same affordance the toolbar buttons and links get. */
-void draw_scrollbar(cairo_t *cr, const browser_window *w) {
+/* The pointer is on the strip the scrollbar takes when it opens. */
+int scrollbar_hot(const browser_window *w) {
     double tx, ty, trh, thy, thh;
+    if (!scrollbar_metrics(w, &tx, &ty, &trh, &thy, &thh)) return 0;
+    return w->dragging_scroll || (w->ptr_x >= tx && w->ptr_x <= tx + UI_SCROLLBAR_W && w->ptr_y >= ty && w->ptr_y <= ty + trh);
+}
+
+/* Over the page, taking no width from it (as Firefox does here): a thin mark of where one is, which
+ * opens into a track and a thumb under the pointer. */
+void draw_scrollbar(cairo_t *cr, browser_window *w) {
+    double tx, ty, trh, thy, thh;
+    w->scroll_hot = 0;
     if (!scrollbar_metrics(w, &tx, &ty, &trh, &thy, &thh)) return;
     const ui_theme *th = &w->theme;
-
-    set_rgb(cr, th->scrollbar_track);
-    cairo_rectangle(cr, tx, ty, UI_SCROLLBAR_W, trh);
-    cairo_fill(cr);
-
-    int hot = w->dragging_scroll
-           || (w->ptr_x >= tx && w->ptr_x <= tx + UI_SCROLLBAR_W
-               && w->ptr_y >= thy && w->ptr_y <= thy + thh);
-    set_rgb(cr, hot ? th->scrollbar_thumb_hot : th->scrollbar_thumb);
-    cairo_rectangle(cr, tx + UI_SCROLLBAR_PAD, thy + UI_SCROLLBAR_PAD,
-                    UI_SCROLLBAR_W - 2.0 * UI_SCROLLBAR_PAD, thh - 2.0 * UI_SCROLLBAR_PAD);
+    w->scroll_hot = scrollbar_hot(w);
+    double wide = w->scroll_hot ? UI_SCROLLBAR_W - 2.0 * UI_SCROLLBAR_PAD : UI_SCROLLBAR_THIN;
+    if (w->scroll_hot) {
+        cairo_set_source_rgba(cr, th->scrollbar_track.r, th->scrollbar_track.g, th->scrollbar_track.b, 0.85);
+        cairo_rectangle(cr, tx, ty, UI_SCROLLBAR_W, trh);
+        cairo_fill(cr);
+    }
+    ui_rgb c = w->scroll_hot ? th->scrollbar_thumb_hot : th->scrollbar_thumb;
+    double x = tx + UI_SCROLLBAR_W - UI_SCROLLBAR_PAD - wide, y = thy + UI_SCROLLBAR_PAD, h = thh - 2.0 * UI_SCROLLBAR_PAD, r = wide / 2.0;
+    cairo_new_sub_path(cr);
+    cairo_arc(cr, x + r, y + r, r, M_PI, 2.0 * M_PI);
+    cairo_arc(cr, x + r, y + h - r, r, 0.0, M_PI);
+    cairo_close_path(cr);
+    cairo_set_source_rgba(cr, c.r, c.g, c.b, w->scroll_hot ? 1.0 : 0.7);
     cairo_fill(cr);
 }
 

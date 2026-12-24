@@ -15,9 +15,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_css_number_c__css_fold_numbers(["css_fold_numbers"])
-    n_include_cookie_h__value["cookie.value"]
     n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch"]
-    n_src_css_number_c__css_fold_numbers -.-> n_include_cookie_h__value
     n_src_css_number_c__css_fold_numbers -.-> n_include_css_select_h__csel_lower_ch
 ```
 
@@ -61,9 +59,9 @@ Rewrites each math function of plain numbers in val as its value.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_fold_numbers`](#css_fold_numbers) (src/css_internal.h:459).
+> **Inherited:** Documentation from [`css_fold_numbers`](#css_fold_numbers) (src/css_internal.h:437).
 
-*Calls:* [`value`](include.cookie.h.md#value), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch)
+*Calls:* [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch)
 
 ---
 

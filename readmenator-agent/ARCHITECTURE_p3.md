@@ -1,7 +1,49 @@
-# Architecture (page 3 of 5)
+# Architecture (page 3 of 6)
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `src/pv_counters.c` -> `src/page_view_internal.h`
+- `src/pv_generated.c` -> `src/page_view_internal.h`
+- `src/pv_inline.c` -> `src/page_view_internal.h`
+- `src/pv_links.c` -> `include/freedom_config.h`
+- `src/pv_links.c` -> `include/page_view.h`
+- `src/pv_live.c` -> `include/flat_tree.h`
+- `src/pv_live.c` -> `src/page_view_internal.h`
+- `src/pv_media.c` -> `include/select_menu.h`
+- `src/pv_media.c` -> `src/page_view_internal.h`
+- `src/pv_strut.c` -> `include/freedom_config.h`
+- `src/pv_strut.c` -> `src/page_view_internal.h`
+- `src/pv_style.c` -> `include/flat_tree.h`
+- `src/pv_style.c` -> `src/page_view_internal.h`
+- `src/pv_svg_markup.c` -> `src/page_view_internal.h`
+- `src/render_doc.c` -> `include/box_style.h`
+- `src/render_doc.c` -> `include/css.h`
+- `src/render_doc.c` -> `include/data_url.h`
+- `src/render_doc.c` -> `include/render_doc.h`
+- `src/render_doc.c` -> `include/url.h`
+- `src/render_doc.c` -> `include/util.h`
+- `src/render_policy.c` -> `include/data_url.h`
+- `src/render_policy.c` -> `include/render_policy.h`
+- `src/render_policy.c` -> `include/request_policy.h`
+- `src/renderer.c` -> `include/html_parse.h`
+- `src/renderer.c` -> `include/os_sandbox.h`
+- `src/renderer.c` -> `include/renderer.h`
+- `src/renderer.c` -> `include/util.h`
+- `src/req_meta.c` -> `include/req_meta.h`
+- `src/req_meta.c` -> `include/request_policy.h`
+- `src/request_policy.c` -> `include/psl_data.h`
+- `src/request_policy.c` -> `include/request_policy.h`
+- `src/scroll_req.c` -> `include/scroll_req.h`
+- `src/secure_fetch.c` -> `include/anti_fp.h`
+- `src/secure_fetch.c` -> `include/cookie.h`
+- `src/secure_fetch.c` -> `include/header_ops.h`
+- `src/secure_fetch.c` -> `include/net_guard.h`
+- `src/secure_fetch.c` -> `include/request_policy.h`
+- `src/secure_fetch.c` -> `include/secure_fetch.h`
+- `src/secure_fetch.c` -> `include/url.h`
+- `src/secure_fetch.c` -> `include/wire_tls.h`
+- `src/secure_fetch.c` -> `include/xfer_loop.h`
+- `src/sel_syntax.c` -> `include/sel_syntax.h`
 - `src/select_menu.c` -> `include/select_menu.h`
 - `src/settings_page.c` -> `include/settings_page.h`
 - `src/settings_page.c` -> `include/utf8_step.h`
@@ -9,6 +51,9 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/sheet_cache.c` -> `include/css_select.h`
 - `src/sheet_cache.c` -> `include/freedom_config.h`
 - `src/sheet_cache.c` -> `include/sheet_cache.h`
+- `src/shims/clone.js` -> `src/shims/platform.js`
+- `src/shims/platform.js` -> `src/shims/clone.js`
+- `src/shims/worker.js` -> `src/shims/clone.js`
 - `src/smooth_scroll.c` -> `include/smooth_scroll.h`
 - `src/style_set.c` -> `include/style_set.h`
 - `src/subreq_batch.c` -> `include/subreq_batch.h`
@@ -22,11 +67,13 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/svg_render.c` -> `include/css_color.h`
 - `src/svg_render.c` -> `include/css_length.h`
 - `src/svg_render.c` -> `include/svg_render.h`
+- `src/tab.c` -> `include/file_grant.h`
 - `src/tab.c` -> `include/gpu_proc.h`
 - `src/tab.c` -> `src/tab_internal.h`
 - `src/tab_child.c` -> `include/gl_wire.h`
 - `src/tab_child.c` -> `include/js_webauthn.h`
 - `src/tab_child.c` -> `src/tab_internal.h`
+- `src/tab_child_box.c` -> `src/tab_internal.h`
 - `src/tab_child_css.c` -> `include/data_url.h`
 - `src/tab_child_css.c` -> `include/js_adopt.h`
 - `src/tab_child_css.c` -> `include/js_link.h`
@@ -40,6 +87,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/tab_child_js.c` -> `include/js_webgl.h`
 - `src/tab_child_js.c` -> `include/json_lite.h`
 - `src/tab_child_js.c` -> `src/tab_internal.h`
+- `src/tab_child_motion.c` -> `src/tab_internal.h`
 - `src/tab_child_point.c` -> `include/hit_stack.h`
 - `src/tab_child_point.c` -> `include/js_geom.h`
 - `src/tab_child_point.c` -> `src/tab_internal.h`
@@ -76,9 +124,11 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/tab_internal.h` -> `include/js_sandbox.h`
 - `src/tab_internal.h` -> `include/js_trusted.h`
 - `src/tab_internal.h` -> `include/js_wasm.h`
+- `src/tab_internal.h` -> `include/js_web.h`
 - `src/tab_internal.h` -> `include/link_nav.h`
 - `src/tab_internal.h` -> `include/link_sheets.h`
 - `src/tab_internal.h` -> `include/media_frames.h`
+- `src/tab_internal.h` -> `include/motion.h`
 - `src/tab_internal.h` -> `include/os_sandbox.h`
 - `src/tab_internal.h` -> `include/page_view.h`
 - `src/tab_internal.h` -> `include/request_policy.h`
@@ -93,6 +143,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/tab_internal.h` -> `include/wamr_glue.h`
 - `src/tab_internal.h` -> `include/web_storage.h`
 - `src/tab_internal.h` -> `include/webext.h`
+- `src/tab_parent.c` -> `include/file_grant.h`
 - `src/tab_parent.c` -> `include/gl_wire.h`
 - `src/tab_parent.c` -> `include/gpu_proc.h`
 - `src/tab_parent.c` -> `src/tab_internal.h`
@@ -177,6 +228,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_browser.c` -> `include/browser.h`
 - `tests/test_cached_fetch.c` -> `include/cached_fetch.h`
 - `tests/test_canvas2d.c` -> `include/canvas2d.h`
+- `tests/test_canvas_text.c` -> `include/canvas_text.h`
 - `tests/test_chrome_layout.c` -> `include/chrome_layout.h`
 - `tests/test_compositor.c` -> `include/compositor.h`
 - `tests/test_compositor.c` -> `include/css.h`
@@ -200,6 +252,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_css_length.c` -> `include/css.h`
 - `tests/test_css_length.c` -> `include/css_length.h`
 - `tests/test_css_mask.c` -> `include/css_mask.h`
+- `tests/test_css_motion.c` -> `include/css_motion.h`
 - `tests/test_css_mq.c` -> `include/css_mq.h`
 - `tests/test_css_nest.c` -> `include/css_nest.h`
 - `tests/test_css_text.c` -> `include/css.h`
@@ -244,6 +297,8 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_fb_cmdline.c` -> `include/fb_cmdline.h`
 - `tests/test_fb_cmdline.c` -> `include/freebug.h`
 - `tests/test_fb_panes.c` -> `include/fb_panes.h`
+- `tests/test_file_grant.c` -> `include/file_grant.h`
+- `tests/test_file_picker.c` -> `include/file_picker.h`
 - `tests/test_find_text.c` -> `include/find_text.h`
 - `tests/test_flex_layout.c` -> `include/flex_layout.h`
 - `tests/test_form.c` -> `include/form.h`
@@ -277,9 +332,9 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_import_map.c` -> `include/import_map.h`
 - `tests/test_inner_scroll.c` -> `include/inner_scroll.h`
 - `tests/test_input_queue.c` -> `include/input_queue.h`
-- `tests/test_interp.c` -> `include/interp.h`
 - `tests/test_js_adopt.c` -> `include/page_view.h`
 - `tests/test_js_adopt.c` -> `include/tab.h`
+- `tests/test_js_blob.c` -> `include/tab.h`
 - `tests/test_js_dom.c` -> `include/dom.h`
 - `tests/test_js_dom.c` -> `include/fb_cmdline.h`
 - `tests/test_js_dom.c` -> `include/fb_panes.h`
@@ -327,6 +382,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_js_reflect.c` -> `include/url.h`
 - `tests/test_js_sandbox.c` -> `include/js_sandbox.h`
 - `tests/test_js_wasm.c` -> `include/tab.h`
+- `tests/test_js_web.c` -> `include/tab.h`
 - `tests/test_json_lite.c` -> `include/json_lite.h`
 - `tests/test_line_break.c` -> `include/line_break.h`
 - `tests/test_link_nav.c` -> `include/link_nav.h`
@@ -342,6 +398,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_media_frames.c` -> `tests/tiny_mp4.h`
 - `tests/test_media_frames.c` -> `tests/tiny_ts.h`
 - `tests/test_media_probe.c` -> `include/media_probe.h`
+- `tests/test_motion.c` -> `include/motion.h`
 - `tests/test_mse.c` -> `include/fmp4.h`
 - `tests/test_mse.c` -> `include/mse_store.h`
 - `tests/test_mse.c` -> `include/mse_wire.h`
@@ -439,26 +496,5 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_webcrypto.c` -> `include/webcrypto.h`
 - `tests/test_webcrypto.c` -> `include/webcrypto_rsa.h`
 - `tests/test_webext.c` -> `include/ext_msg.h`
-- `tests/test_webext.c` -> `include/js_ext.h`
-- `tests/test_webext.c` -> `include/req_meta.h`
-- `tests/test_webext.c` -> `include/tab.h`
-- `tests/test_webext.c` -> `include/webext.h`
-- `tests/test_webext.c` -> `include/webext_store.h`
-- `tests/test_webfont.c` -> `include/webfont.h`
-- `tests/test_webfont_load.c` -> `include/css.h`
-- `tests/test_webfont_load.c` -> `include/text_shape.h`
-- `tests/test_webfont_load.c` -> `include/webfont.h`
-- `tests/test_webfont_load.c` -> `include/webfont_load.h`
-- `tests/test_wire_identity.c` -> `include/wire_identity.h`
-- `tests/test_wl_display.c` -> `include/wl_display.h`
-- `tests/test_wl_guard.c` -> `include/wl_guard.h`
-- `tests/test_ws_hub.c` -> `include/ws_hub.h`
-- `tests/test_xfer_loop.c` -> `include/xfer_loop.h`
-- `tests/test_zip_read.c` -> `include/zip_read.h`
-- `tests/test_zoom.c` -> `include/zoom.h`
-- `tools/guiscroll.py` -> `tools/guitime.py`
-- `tools/guishot.py` -> `tools/guitime.py`
-- `tools/guistall.py` -> `tools/guitime.py`
-
 
 Next: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)

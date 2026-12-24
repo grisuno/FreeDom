@@ -1,6 +1,212 @@
 # Subsystem: src (page 12 of 19)
 Previous: [KB_src_p11.md](KB_src_p11.md)
 
+## src/mask_cache.c
+- Doc: One retained mask. tick orders recency (larger = more recent); buf NULL = free slot.
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `mkc_entry` (struct, line 7)
+  - `mkc_cache` (struct, line 15)
+  - `key` (type_alias, line 7) `typedef struct mkc_entry { mkc_key key;`
+  - `key_eq` (function, line 22) `static int key_eq(const mkc_key *a, const mkc_key *b)`
+  - `drop` (function, line 28) `static void drop(mkc_cache *c, mkc_entry *e)`
+  - `find` (function, line 36) `static mkc_entry *find(mkc_cache *c, const mkc_key *k)`
+  - `oldest` (function, line 42) `static mkc_entry *oldest(mkc_cache *c)`
+  - `mkc_new` (function, line 49) `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries)`
+  - `mkc_clear` (function, line 60) `void mkc_clear(mkc_cache *c)`
+  - `mkc_free` (function, line 65) `void mkc_free(mkc_cache *c)`
+  - `mkc_get` (function, line 72) `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride)`
+  - `mkc_put` (function, line 81) `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride)`
+  - `mkc_bytes` (function, line 111) `size_t mkc_bytes(const mkc_cache *c)`
+  - `mkc_count` (function, line 113) `size_t mkc_count(const mkc_cache *c)`
+- Depends on: `include/mask_cache.h`
+
+## src/media_convert.c
+- Doc: media_convert -- decoded AVFrame to wire bytes.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `dim_ok` (function, line 15) `static int dim_ok(int v)`
+  - `row_stride` (function, line 17) `static size_t row_stride(int w)`
+  - `mcv_video_bytes` (function, line 21) `size_t mcv_video_bytes(int w, int h)`
+  - `mcv_video` (function, line 26) `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h)`
+  - `mcv_pcm_bytes` (function, line 43) `size_t mcv_pcm_bytes(int samples, int channels)`
+  - `to_s16` (function, line 48) `static int16_t to_s16(float v)`
+  - `mcv_audio` (function, line 55) `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels)`
+  - `MCV_ALIGN` (macro, line 11) `#define MCV_ALIGN`
+  - `MCV_BGRA_BYTES` (macro, line 12) `#define MCV_BGRA_BYTES`
+  - `MCV_S16_MAX` (macro, line 13) `#define MCV_S16_MAX`
+- Depends on: `include/media_convert.h`
+
+## src/media_decoder.c
+- Doc: send_error: #include <signal.h> #include <stdint.h> #include <stdio.h> #include <stdlib.h>...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `mem_src` (struct, line 56)
+  - `decoder_ctx` (struct, line 124)
+  - `out_fd` (type_alias, line 123) `typedef struct decoder_ctx { int out_fd;`
+  - `send_error` (function, line 46) `static void send_error(int fd, const char *msg)`
+  - `mem_read` (function, line 58) `static int mem_read(void *o, uint8_t *buf, int n)`
+  - `mem_seek` (function, line 68) `static int64_t mem_seek(void *o, int64_t off, int whence)`
+  - `mem_pb_free` (function, line 81) `static void mem_pb_free(AVIOContext *pb)`
+  - `mem_close` (function, line 89) `static void mem_close(AVFormatContext **f)`
+  - `mem_open` (function, line 97) `static AVFormatContext *mem_open(const uint8_t *data, size_t len)`
+  - `decoder_close` (function, line 150) `static void decoder_close(decoder_ctx *dc)`
+  - `video_init` (function, line 166) `static int video_init(decoder_ctx *dc)`
+  - `decoder_init` (function, line 189) `static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len)`
+  - `frame_pts_us` (function, line 250) `static int64_t frame_pts_us(const AVFrame *f, AVRational tb, int64_t fallback)`
+  - `av_rescale_q` (function, line 252) `return av_rescale_q(f->pts, tb, (AVRational)`
+  - `shifted` (function, line 256) `static int64_t shifted(int64_t pts_us, int64_t by_us)`
+  - `send_video_frame` (function, line 262) `static void send_video_frame(decoder_ctx *dc, int64_t pts_us)`
+  - `send_audio_frame` (function, line 280) `static void send_audio_frame(decoder_ctx *dc, int64_t pts_us)`
+  - `decode_segment` (function, line 303) `static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len)`
+  - `drain` (function, line 397) `static void drain(decoder_ctx *dc)`
+  - `restart` (function, line 417) `static void restart(decoder_ctx *dc)`
+  - `decoder_confine` (function, line 434) `static int decoder_confine(void)`
+  - `media_decoder_run` (function, line 446) `void media_decoder_run(int out_fd, int cmd_fd)`
+  - `media_decoder_spawn` (function, line 511) `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)`
+  - `dropped` (function, line 388) `* the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a...`
+  - `fd` (function, line 531) `* prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd...`
+  - `_POSIX_C_SOURCE` (macro, line 23) `#define _POSIX_C_SOURCE`
+- Depends on: `include/media_convert.h`, `include/media_decoder.h`, `include/os_sandbox.h`, `include/util.h`
+
+## src/media_frames.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `mf_init` (function, line 10) `void mf_init(mf_set *s)`
+  - `mf_free` (function, line 14) `void mf_free(mf_set *s)`
+  - `frame_bytes` (function, line 20) `static size_t frame_bytes(uint32_t w, uint32_t h)`
+  - `mf_admit` (function, line 22) `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h)`
+  - `mf_push` (function, line 32) `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb)`
+  - `mf_at` (function, line 40) `int mf_at(const mf_set *s, int64_t t_us)`
+  - `mf_write` (function, line 48) `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s)`
+  - `mf_read` (function, line 63) `int mf_read(mf_io_fn rd, void *ctx, mf_set *out)`
+- Depends on: `include/media_frames.h`
+
+## src/media_frames_run.c
+- Doc: rd_until: #include <string.h> #include <sys/wait.h> #include <time.h> #include <unistd.h>...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `now_ms` (function, line 20) `static int64_t now_ms(void)`
+  - `rd_until` (function, line 27) `static int rd_until(int fd, void *dst, size_t n, int64_t deadline)`
+  - `wr_all` (function, line 48) `static int wr_all(int fd, const void *src, size_t n)`
+  - `collect` (function, line 60) `static void collect(int fd, mf_set *out, int64_t deadline)`
+  - `mf_decode_media` (function, line 93) `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out)`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `include/media_decoder.h`, `include/media_frames.h`
+
+## src/media_probe.c
+- Doc: mp4_walk: typedef struct walk { int boxes; mpr_info *out; int have_meta; } walk; static void...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `walk` (struct, line 14)
+  - `mkv` (struct, line 113)
+  - `boxes` (type_alias, line 13) `typedef struct walk { int boxes;`
+  - `scale` (type_alias, line 112) `typedef struct mkv { uint64_t scale;`
+  - `be32` (function, line 9) `static uint32_t be32(const uint8_t *p)`
+  - `be64` (function, line 12) `static uint64_t be64(const uint8_t *p)`
+  - `set_duration` (function, line 16) `static void set_duration(mpr_info *o, double d)`
+  - `set_dims` (function, line 19) `static void set_dims(mpr_info *o, uint32_t w, uint32_t h)`
+  - `mp4_walk` (function, line 28) `static void mp4_walk(walk *wk, const uint8_t *p, size_t n, int depth, uint32_t *tw, uint32_t *th,...`
+  - `is_mp4` (function, line 77) `static int is_mp4(const uint8_t *d, size_t n)`
+  - `vint` (function, line 87) `static size_t vint(const uint8_t *p, size_t n, uint64_t *v, int keep_marker, int *unknown)`
+  - `ebml_uint` (function, line 101) `static uint64_t ebml_uint(const uint8_t *p, size_t n)`
+  - `ebml_float` (function, line 107) `static double ebml_float(const uint8_t *p, size_t n)`
+  - `mkv_walk` (function, line 115) `static void mkv_walk(walk *wk, mkv *m, const uint8_t *p, size_t n, int depth,
+                   ...`
+  - `mpr_probe` (function, line 161) `mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out)`
+- Depends on: `include/media_probe.h`
+
+## src/motion.c
+- Doc: motion (mo_) -- implementation.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `mo_run` (struct, line 10)
+  - `mo_el` (struct, line 16)
+  - `mo_state` (struct, line 27)
+  - `to` (type_alias, line 9) `typedef struct mo_run { /* one group on its way */ cmo_vals from, to;`
+  - `spec` (type_alias, line 15) `typedef struct mo_el { int32_t node, spec;`
+  - `mo_new` (function, line 33) `mo_state *mo_new(void)`
+  - `mo_reset` (function, line 35) `void mo_reset(mo_state *s)`
+  - `mo_free` (function, line 42) `void mo_free(mo_state *s)`
+  - `by_node` (function, line 44) `static int by_node(const void *a, const void *b)`
+  - `find` (function, line 49) `static mo_el *find(const mo_state *s, int32_t node)`
+  - `progress` (function, line 58) `static double progress(const mo_run *r, double now)`
+  - `sample` (function, line 64) `static uint32_t sample(const mo_state *s, const mo_el *e, double now, cmo_vals *out, int *moving)`
+  - `trans_of` (function, line 111) `static int trans_of(const cmo_css *c, uint32_t bit, double *dur, double *delay, cmo_ease *ease)`
+  - `trans_events` (function, line 124) `static void trans_events(int32_t node, uint32_t bit, double dur, double delay, mo_event_fn fn, vo...`
+  - `transitions` (function, line 131) `static void transitions(const mo_state *s, const mo_el *o, mo_el *e, double now, mo_event_fn fn, ...`
+  - `anim_events` (function, line 177) `static void anim_events(const cmo_css *c, int i, const mo_el *e, double now, mo_event_fn fn, void...`
+  - `animations` (function, line 188) `static void animations(const mo_state *s, const mo_state *old, const mo_el *o, mo_el *e, double n...`
+  - `mo_update` (function, line 217) `int mo_update(mo_state *s, const cmo_table *t, double now, mo_event_fn fn, void *user)`
+  - `mo_frame` (function, line 252) `int mo_frame(mo_state *s, double now)`
+  - `mo_get` (function, line 258) `const cmo_vals *mo_get(const mo_state *s, int32_t node)`
+- Depends on: `include/motion.h`
+
+## src/mse_player.c
+- Doc: data_end: Where playback from pos must stop for lack of data: the nearest end of a buffered range.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `pic` (struct, line 31)
+  - `track` (struct, line 34)
+  - `player` (struct, line 53)
+  - `msp_hub` (struct, line 65)
+  - `pts` (type_alias, line 30) `typedef struct pic { int64_t pts;`
+  - `player` (type_alias, line 32) `typedef struct player player;`
+  - `now_ns` (function, line 75) `static uint64_t now_ns(void)`
+  - `raw_pos` (function, line 83) `static int64_t raw_pos(const player *p, uint64_t t)`
+  - `set_pos` (function, line 90) `static void set_pos(player *p, int64_t us, uint64_t t)`
+  - `run` (function, line 92) `static void run(player *p, int on, uint64_t t)`
+  - `data_end` (function, line 101) `static int64_t data_end(const player *p, int64_t pos)`
+  - `tracks_ready` (function, line 122) `static int tracks_ready(const player *p)`
+  - `pic_free` (function, line 128) `static void pic_free(pic *c)`
+  - `show` (function, line 130) `static void show(player *p, track *k)`
+  - `step` (function, line 140) `static void step(player *p, uint64_t t)`
+  - `wait_ms` (function, line 171) `static void wait_ms(msp_hub *h, int ms)`
+  - `put` (function, line 179) `static int put(int fd, uint8_t cmd, const void *p, size_t n)`
+  - `feeder_main` (function, line 183) `static void *feeder_main(void *arg)`
+  - `scale_pcm` (function, line 237) `static void scale_pcm(uint8_t *b, size_t len, int volume)`
+  - `play_pcm` (function, line 248) `static void play_pcm(track *k, int64_t pts, uint8_t *b, size_t len, int rate, int ch)`
+  - `queue_pic` (function, line 280) `static void queue_pic(track *k, pic c)`
+  - `read_msg` (function, line 299) `static int read_msg(track *k)`
+  - `queue_pic` (function, line 312) `queue_pic(k, (pic)`
+  - `reader_main` (function, line 338) `static void *reader_main(void *arg)`
+  - `track_down` (function, line 350) `static void track_down(track *k)`
+  - `track_up` (function, line 372) `static void track_up(track *k, int64_t from_us)`
+  - `seek` (function, line 396) `static void seek(player *p, int64_t us)`
+  - `player_close` (function, line 406) `static void player_close(player *p)`
+  - `player_open` (function, line 421) `static void player_open(player *p, int node)`
+  - `store` (function, line 428) `static int store(player *p, track *k, const mw_req *q)`
+  - `serve` (function, line 436) `static void serve(msp_hub *h, const mw_req *q, mw_rep *rep)`
+  - `msp_request` (function, line 487) `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep)`
+  - `msp_advance` (function, line 499) `int msp_advance(msp_hub *h)`
+  - `msp_next_ms` (function, line 515) `int msp_next_ms(msp_hub *h)`
+  - `msp_lock_frame` (function, line 539) `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px)`
+  - `msp_video_size` (function, line 553) `int msp_video_size(msp_hub *h, int node, int *w, int *h_px)`
+  - `msp_size_serial` (function, line 559) `unsigned msp_size_serial(msp_hub *h)`
+  - `msp_unlock_frame` (function, line 567) `void msp_unlock_frame(msp_hub *h)`
+  - `msp_new` (function, line 569) `msp_hub *msp_new(int audio)`
+  - `msp_ref` (function, line 584) `msp_hub *msp_ref(msp_hub *h)`
+  - `stop_locked` (function, line 593) `static void stop_locked(msp_hub *h)`
+  - `msp_stop` (function, line 599) `void msp_stop(msp_hub *h)`
+  - `msp_unref` (function, line 606) `void msp_unref(msp_hub *h)`
+  - `_GNU_SOURCE` (macro, line 9) `#define _GNU_SOURCE`
+  - `PICS` (macro, line 24) `#define PICS`
+  - `AUDIO_LEAD_US` (macro, line 25) `#define AUDIO_LEAD_US`
+  - `RESUME_US` (macro, line 26) `#define RESUME_US`
+  - `POLL_MS` (macro, line 27) `#define POLL_MS`
+  - `MAX_PCM` (macro, line 28) `#define MAX_PCM`
+  - `MAX_PIC_BYTES` (macro, line 29) `#define MAX_PIC_BYTES`
+  - `GET` (macro, line 296) `#define GET(v)`
+- Depends on: `include/audio_sink.h`, `include/media_decoder.h`, `include/mse_player.h`, `include/util.h`
+
 ## src/mse_store.c
 - Doc: free_init_slot: if (s == NULL) return; for (uint32_t i = 0; i < s->ninit; ++i)...
 - Layer: data_access
@@ -210,165 +416,6 @@ int os_namespac...`
   - `pm_step` (function, line 149) `int pm_step(const pm_row *rows, size_t n, int from, int dir)`
   - `PM_QUOTE` (macro, line 8) `#define PM_QUOTE`
 - Depends on: `include/page_menu.h`
-
-## src/page_view.c
-- Doc: round_font: Rounds a font-size share (CSS_FONT_ONE units) to int, clamped to the same window one...
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `round_font` (function, line 34) `int round_font(double units)`
-  - `cp1252_to_ucs` (function, line 53) `static unsigned int cp1252_to_ucs(unsigned char c)`
-  - `utf8_encode` (function, line 67) `static size_t utf8_encode(unsigned int cp, char *out)`
-  - `utf8_sanitized_dup` (function, line 80) `static char *utf8_sanitized_dup(const char *s)`
-  - `dup_n` (function, line 114) `char *dup_n(const char *s, size_t n)`
-  - `run_init_common` (function, line 128) `static void run_init_common(pv_run *r)`
-  - `pv_ptrmap_slot` (function, line 261) `static size_t pv_ptrmap_slot(const pv_ptrmap *m, const void *k)`
-  - `pv_ptrmap_get` (function, line 271) `int pv_ptrmap_get(const pv_ptrmap *m, const void *k, int *out)`
-  - `pv_ptrmap_put` (function, line 279) `void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v)`
-  - `pv_ptrmap_free` (function, line 301) `void pv_ptrmap_free(pv_ptrmap *m)`
-  - `pv_node_map_init` (function, line 307) `static int pv_node_map_init(pv_node_map *m)`
-  - `pv_node_map_free` (function, line 317) `void pv_node_map_free(pv_node_map *m)`
-  - `pv_node_map_build` (function, line 369) `int pv_node_map_build(pv_node_map *m, const lxb_dom_node_t *root,
-                             co...`
-  - `pv_new` (function, line 380) `pv_view *pv_new(void)`
-  - `pv_append` (function, line 384) `pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,
-                    c...`
-  - `pv_append_image` (function, line 420) `pv_status pv_append_image(pv_view *v, int heading, int block_break,
-                          con...`
-  - `pv_append_input` (function, line 450) `pv_status pv_append_input(pv_view *v, int heading, int block_break,
-                          pv_...`
-  - `pv_append_video` (function, line 490) `pv_status pv_append_video(pv_view *v, int heading, int block_break,
-                          con...`
-  - `pv_append_svg` (function, line 526) `pv_status pv_append_svg(pv_view *v, int heading, int block_break,
-                        const c...`
-  - `pv_set_emphasis` (function, line 555) `void pv_set_emphasis(pv_view *v, int bold, int italic)`
-  - `pv_set_indent` (function, line 562) `void pv_set_indent(pv_view *v, int indent)`
-  - `pv_set_color` (function, line 567) `void pv_set_color(pv_view *v, int fg_rgb)`
-  - `pv_set_bgcolor` (function, line 572) `void pv_set_bgcolor(pv_view *v, int bg_rgb)`
-  - `pv_set_text_style` (function, line 577) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs,
-                ...`
-  - `pv_set_grad_text` (function, line 588) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4)`
-  - `pv_settle_weights` (function, line 596) `void pv_settle_weights(pv_view *v)`
-  - `pv_set_text_ext` (function, line 606) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e)`
-  - `ignored` (function, line 652) `* source is ignored (fail-visible: never invisible text from half a
-     * pattern). A real text-...`
-  - `pv_set_container` (function, line 667) `void pv_set_container(pv_view *v, int cont_id, int cont_display,
-                      int cont_g...`
-  - `pv_set_row_span` (function, line 682) `void pv_set_row_span(pv_view *v, int row_span)`
-  - `pv_set_grid_area` (function, line 686) `void pv_set_grid_area(pv_view *v, int row_start, int col_start)`
-  - `pv_set_grid` (function, line 693) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span)`
-  - `pv_set_grid_rows` (function, line 703) `void pv_set_grid_rows(pv_view *v, int grid_rows)`
-  - `pv_set_cont_box` (function, line 707) `void pv_set_cont_box(pv_view *v, int cont_box_id)`
-  - `pv_set_flex` (function, line 711) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis,
-                 int...`
-  - `pv_set_flex_mauto` (function, line 723) `void pv_set_flex_mauto(pv_view *v, int mauto)`
-  - `pv_set_cont_item` (function, line 729) `void pv_set_cont_item(pv_view *v, int cont_item)`
-  - `pv_set_float_w` (function, line 734) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box,
-                    ...`
-  - `pv_set_float` (function, line 745) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear,
-                int ...`
-  - `pv_set_box` (function, line 767) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w,
-                int box_center, int ...`
-  - `pv_set_box_pct` (function, line 779) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct,
-                    ...`
-  - `pv_set_box_maxw` (function, line 790) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct)`
-  - `pv_set_ua_tag` (function, line 797) `void pv_set_ua_tag(pv_view *v, int ua_tag)`
-  - `pv_set_node_id` (function, line 803) `void pv_set_node_id(pv_view *v, dom_node_id node_id)`
-  - `pv_set_block_id` (function, line 808) `void pv_set_block_id(pv_view *v, int block_id)`
-  - `pv_set_own_box` (function, line 813) `void pv_set_own_box(pv_view *v, int box_id)`
-  - `pv_set_replaced_valign` (function, line 818) `void pv_set_replaced_valign(pv_view *v, const css_style *cs)`
-  - `pv_set_oof` (function, line 827) `void pv_set_oof(pv_view *v, int oof)`
-  - `pv_set_justify_self` (function, line 832) `void pv_set_justify_self(pv_view *v, int justify_self)`
-  - `pv_set_block_node` (function, line 837) `void pv_set_block_node(pv_view *v, dom_node_id id)`
-  - `pv_set_br_line` (function, line 842) `void pv_set_br_line(pv_view *v, int br_line)`
-  - `pv_set_input_checked` (function, line 847) `void pv_set_input_checked(pv_view *v, int checked)`
-  - `pv_set_input_extent` (function, line 852) `void pv_set_input_extent(pv_view *v, int cols, int rows)`
-  - `pv_set_input_placeholder` (function, line 859) `void pv_set_input_placeholder(pv_view *v, int ph_color)`
-  - `pv_svg_append_root_attrs` (function, line 864) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs,
-               ...`
-  - `pv_placeholder_color` (function, line 893) `int pv_placeholder_color(const css_style *ph)`
-  - `pv_set_input_select_opts` (function, line 901) `void pv_set_input_select_opts(pv_view *v, const char *select_opts)`
-  - `pv_add_cont_def` (function, line 909) `pv_status pv_add_cont_def(pv_view *v, const pv_cont_def *d)`
-  - `pv_cont_count` (function, line 922) `size_t pv_cont_count(const pv_view *v)`
-  - `pv_cont_at` (function, line 926) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i)`
-  - `pv_add_box_def` (function, line 931) `pv_status pv_add_box_def(pv_view *v, const pv_box_def *d)`
-  - `pv_free` (function, line 944) `void pv_free(pv_view *v)`
-  - `pv_count` (function, line 965) `size_t pv_count(const pv_view *v)`
-  - `pv_at` (function, line 969) `const pv_run *pv_at(const pv_view *v, size_t i)`
-  - `pv_box_count` (function, line 974) `size_t pv_box_count(const pv_view *v)`
-  - `pv_box_at` (function, line 978) `const pv_box_def *pv_box_at(const pv_view *v, size_t i)`
-  - `li_ordinal` (function, line 988) `static int li_ordinal(const lxb_dom_node_t *li)`
-  - `roman_marker` (function, line 1014) `static void roman_marker(int n, int upper, char *out, size_t cap)`
-  - `list_marker` (function, line 1039) `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style,
-                        c...`
-  - `node_table_role` (function, line 1068) `bx_table_role node_table_role(const lxb_dom_node_t *n, const pv_flow_reg *fr)`
-  - `parent_is_table_internal` (function, line 1129) `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr)`
-  - `cell_has_nested_table` (function, line 1161) `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr)`
-  - `next_skip` (function, line 1175) `static lxb_dom_node_t *next_skip(lxb_dom_node_t *n, const lxb_dom_node_t *root)`
-  - `cell_span_attr` (function, line 1185) `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, int max)`
-  - `table_next_row` (function, line 1197) `static const lxb_dom_node_t *table_next_row(const lxb_dom_node_t *table,
-                        ...`
-  - `table_is_its_row` (function, line 1212) `static int table_is_its_row(const lxb_dom_node_t *table, const pv_flow_reg *fr)`
-  - `spans_whole_group` (function, line 1217) `static int spans_whole_group(const lxb_dom_node_t *cell)`
-  - `table_scan` (function, line 1230) `static int table_scan(const lxb_dom_node_t *table, pv_ptrmap *pos, const pv_flow_reg *fr,
-       ...`
-  - `table_cell_slot` (function, line 1269) `int table_cell_slot(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, pv_...`
-  - `cell_kind` (function, line 1300) `static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell)`
-  - `own_cell_align` (function, line 1313) `static int own_cell_align(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache)`
-  - `cell_content_align` (function, line 1329) `int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_style_cache *cache)`
-  - `cell_is_walked` (function, line 1345) `int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr)`
-  - `cell_is_grid_item` (function, line 1349) `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
-                   ...`
-  - `in_collected_cell` (function, line 1359) `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
-                      ...`
-  - `table_columns` (function, line 1373) `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr)`
-  - `style_single_text` (function, line 1384) `static const char *style_single_text(const lxb_dom_node_t *n, size_t *len)`
-  - `append_style_text` (function, line 1398) `static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)`
-  - `style_media` (function, line 1421) `static const char *style_media(const lxb_dom_node_t *n, size_t *len)`
-  - `append_style_sheet` (function, line 1429) `static int append_style_sheet(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)`
-  - `collect_style_text` (function, line 1468) `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)`
-  - `hides_itself` (function, line 1520) `static int hides_itself(const lxb_dom_node_t *p, const css_sheet *sheet, pv_style_cache *style_ca...`
-  - `in_hidden_subtree` (function, line 1538) `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
-                      ...`
-  - `in_boilerplate_subtree` (function, line 1568) `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)`
-  - `in_closed_details_subtree` (function, line 1583) `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)`
-  - `pv_build` (function, line 1603) `pv_status pv_build(const hp_document *doc, pv_view **out)`
-  - `pv_build_ex` (function, line 1607) `pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out)`
-  - `pv_build_full` (function, line 1611) `pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
-                     ...`
-  - `annotate_replaced_run` (function, line 1633) `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
-                                  p...`
-  - `tree_has_q` (function, line 1708) `static int tree_has_q(const lxb_dom_node_t *root)`
-  - `pv_root_insets` (function, line 1736) `void pv_root_insets(const css_style *body, int out[4])`
-  - `adopted_tail` (function, line 1748) `static const char *adopted_tail(const char *ext, size_t len, size_t *head_len, size_t *tail_len)`
-  - `append_after` (function, line 1763) `static void append_after(char **text, size_t *len, const char *tail, size_t tl)`
-  - `lift_data` (function, line 1777) `static char *lift_data(dr_table *refs, char *text, size_t *len)`
-  - `collect_page_css` (function, line 1787) `char *collect_page_css(dr_table *refs, lxb_dom_node_t *root, const char *extern_css,
-            ...`
-  - `pv_build_styled` (function, line 1821) `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
-                   ...`
-  - `bg_from_inline` (function, line 1831) `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
-                        ...`
-  - `pv_build_cached` (function, line 1842) `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
-                   ...`
-  - `pv_build_cq` (function, line 1849) `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
-                      i...`
-  - `append_hidden_controls` (function, line 1859) `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
-      ...`
-  - `pv_css_drops` (function, line 1889) `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
-                       const cha...`
-  - `pv_computed_new` (function, line 1919) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
-  ...`
-  - `pv_computed_new_cached` (function, line 1924) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
-                   ...`
-  - `inherit_text` (function, line 1943) `static void inherit_text(css_style *st, const css_style *up)`
-  - `pv_computed_get` (function, line 1956) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
-                    do...`
-  - `pv_computed_var` (function, line 1991) `int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap)`
-  - `pv_computed_free` (function, line 2005) `void pv_computed_free(pv_computed *pc)`
-  - `positions` (function, line 103) `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);`
-  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
-- Depends on: `include/css_import.h`, `include/flat_tree.h`, `include/style_set.h`, `include/webfont.h`, `src/page_view_internal.h`
 
 
 Next: [KB_src_p13.md](KB_src_p13.md)

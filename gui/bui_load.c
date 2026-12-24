@@ -501,7 +501,8 @@ void toggle_fullscreen(browser_window *w) {
 static int input_is_interactive(int input_type) {
     return input_type == PV_IN_TEXT || input_type == PV_IN_PASSWORD
         || input_type == PV_IN_TEXTAREA || input_type == PV_IN_CHECKBOX
-        || input_type == PV_IN_RADIO || input_type == PV_IN_SELECT;
+        || input_type == PV_IN_RADIO || input_type == PV_IN_SELECT
+        || input_type == PV_IN_FILE;
 }
 
 int input_is_editable(int input_type) {
@@ -773,6 +774,7 @@ void refresh_inputs(browser_window *w, const rd_doc *old_doc) {
         st->seen = was[o].seen;
         st->seen_gen = st->field.gen;
         if (strcmp(select_opts_of(was[o].blk), select_opts_of(st->blk)) == 0) st->choice = was[o].choice;
+        if (st->blk->input_type == PV_IN_FILE) files_move(st, &was[o]);
         if (was[o].blk->checked == st->blk->checked) st->checked = was[o].checked;
         if (focus >= 0 && (size_t)focus == o) w->focused_input = (int)i;
     }
@@ -791,6 +793,7 @@ ui_input_state *find_input_state(browser_window *w, const rd_block *blk) {
 void set_doc(browser_window *w, rd_doc *d) {
     w->doc = d;
     ++w->doc_serial;
+    motion_document(w);
 }
 
 /* Releases the structured render of the previous page (text mode resumes). The
@@ -803,6 +806,7 @@ void clear_doc(browser_window *w) {
     free_images(w);
     free_bg_images(w);
     if (w->doc != NULL) { rd_free(w->doc); set_doc(w, NULL); }
+    motion_forget(w);
     w->hover_href = NULL;
     w->hover_cursor = CSS_CUR_UNSET;
 }

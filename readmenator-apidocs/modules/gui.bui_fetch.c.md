@@ -181,7 +181,7 @@ Downloads url for the user, from this page: its own request, the load in flight 
 | `w` | `browser_window *` |  |  |
 | `url` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`save_url_as`](#save_url_as) (gui/bui_shared.h:1049).
+> **Inherited:** Documentation from [`save_url_as`](#save_url_as) (gui/bui_shared.h:1100).
 
 *Calls:* [`now_ms`](gui.bui_shared.h.md#now_ms), [`prepare_fetch`](gui.bui_shared.h.md#prepare_fetch), [`redraw`](gui.bui_shared.h.md#redraw), [`browser_set_status`](src.browser.c.md#browser_set_status)
 
@@ -515,7 +515,7 @@ The installed extension whose own page url is (spec/ext_pages.md), or (size_t)-1
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ext_page_index`](#ext_page_index) (gui/bui_shared.h:927).
+> **Inherited:** Documentation from [`ext_page_index`](#ext_page_index) (gui/bui_shared.h:948).
 
 *Called by:* [`gui_seed_extensions`](#gui_seed_extensions), [`wc_derive`](#wc_derive)
 
@@ -542,7 +542,7 @@ The user's WebExtension content scripts for a top document at url (spec/webext.m
 | `url` | `char *` |  |  |
 | `popup` | `int` |  |  |
 
-> **Inherited:** Documentation from [`gui_seed_extensions`](#gui_seed_extensions) (gui/bui_shared.h:244).
+> **Inherited:** Documentation from [`gui_seed_extensions`](#gui_seed_extensions) (gui/bui_shared.h:247).
 
 *Calls:* [`ext_page_index`](#ext_page_index)
 
@@ -752,7 +752,7 @@ Lets go of a load that was not applied; never waits for its worker.
 
 ### `panel_launch`
 
-`function` | [gui/bui_fetch.c:869](../../gui/bui_fetch.c#L869)
+`function` | [gui/bui_fetch.c:870](../../gui/bui_fetch.c#L870)
 
 ```c
 int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, size_t len, int vw, int vh)
@@ -776,7 +776,7 @@ Loads an extension page beside the page on screen (bui_fetch.c); takes html.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`panel_launch`](#panel_launch) (gui/bui_shared.h:897).
+> **Inherited:** Documentation from [`panel_launch`](#panel_launch) (gui/bui_shared.h:918).
 
 *Calls:* [`fetch_job_free`](#fetch_job_free), [`gui_seed_extensions`](#gui_seed_extensions), [`gui_net_ctx_new`](gui.bui_shared.h.md#gui_net_ctx_new)
 
@@ -786,7 +786,7 @@ Loads an extension page beside the page on screen (bui_fetch.c); takes html.
 
 ### `fonts_drop`
 
-`function` | [gui/bui_fetch.c:897](../../gui/bui_fetch.c#L897)
+`function` | [gui/bui_fetch.c:898](../../gui/bui_fetch.c#L898)
 
 ```c
 void fonts_drop(pgl_fonts *f)
@@ -804,7 +804,7 @@ void fonts_drop(pgl_fonts *f)
 
 ### `fonts_sync`
 
-`function` | [gui/bui_fetch.c:906](../../gui/bui_fetch.c#L906)
+`function` | [gui/bui_fetch.c:907](../../gui/bui_fetch.c#L907)
 
 ```c
 void fonts_sync(browser_window *w)
@@ -826,7 +826,7 @@ Never opens the network.
 
 ### `show_images`
 
-`function` | [gui/bui_fetch.c:951](../../gui/bui_fetch.c#L951)
+`function` | [gui/bui_fetch.c:952](../../gui/bui_fetch.c#L952)
 
 ```c
 void show_images(browser_window *w)
@@ -848,7 +848,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `ALIVE`
 
-`function` | [gui/bui_fetch.c:1053](../../gui/bui_fetch.c#L1053)
+`function` | [gui/bui_fetch.c:1043](../../gui/bui_fetch.c#L1043)
 
 ```c
 * keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */ fb_buffer_free(&w->live.console);
@@ -862,7 +862,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `render_current_ex`
 
-`function` | [gui/bui_fetch.c:1083](../../gui/bui_fetch.c#L1083)
+`function` | [gui/bui_fetch.c:1073](../../gui/bui_fetch.c#L1073)
 
 ```c
 void render_current_ex(browser_window *w, int allow_js_nav)
@@ -889,7 +889,7 @@ For a page without network (about:, a local file): it lands before the call retu
 
 ### `render_current`
 
-`function` | [gui/bui_fetch.c:1147](../../gui/bui_fetch.c#L1147)
+`function` | [gui/bui_fetch.c:1137](../../gui/bui_fetch.c#L1137)
 
 ```c
 void render_current(browser_window *w)
@@ -913,7 +913,7 @@ A network page re-runs off this thread and swaps in when ready, keeping its scro
 
 ### `show_busy`
 
-`function` | [gui/bui_fetch.c:1180](../../gui/bui_fetch.c#L1180)
+`function` | [gui/bui_fetch.c:1170](../../gui/bui_fetch.c#L1170)
 
 ```c
 void show_busy(browser_window *w)
@@ -937,7 +937,7 @@ The fetch now runs on a worker thread, so the event loop keeps animating the spi
 
 ### `show_fetch_error`
 
-`function` | [gui/bui_fetch.c:1189](../../gui/bui_fetch.c#L1189)
+`function` | [gui/bui_fetch.c:1179](../../gui/bui_fetch.c#L1179)
 
 ```c
 void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted)
@@ -956,7 +956,7 @@ Shared by the GET and POST async-result handlers so the message stays in one pla
 | `ss` | `sf_status` |  |  |
 | `allowlisted` | `int` |  |  |
 
-*Calls:* [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`host_from_url`](gui.bui_shared.h.md#host_from_url), [`set_cache`](gui.bui_shared.h.md#set_cache)
+*Calls:* [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`host_from_url`](gui.bui_shared.h.md#host_from_url), [`set_cache`](gui.bui_shared.h.md#set_cache), [`failed`](src.shims.worker.js.md#failed)
 
 ---
 
@@ -964,7 +964,7 @@ Shared by the GET and POST async-result handlers so the message stays in one pla
 
 ### `identity_load`
 
-`function` | [gui/bui_fetch.c:1256](../../gui/bui_fetch.c#L1256)
+`function` | [gui/bui_fetch.c:1246](../../gui/bui_fetch.c#L1246)
 
 ```c
 void identity_load(browser_window *w)

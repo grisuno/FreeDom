@@ -138,6 +138,8 @@ static const char JEV_SHIM[] =
     "  kinds('KeyboardEvent','keydown keyup keypress'); kinds('FocusEvent','focus blur focusin focusout'); kinds('InputEvent','input beforeinput');\n"
     "  kinds('PopStateEvent','popstate'); kinds('HashChangeEvent','hashchange'); kinds('SubmitEvent','submit'); kinds('StorageEvent','storage');\n"
     "  kinds('PageTransitionEvent','pageshow pagehide'); kinds('BeforeUnloadEvent','beforeunload');\n"
+    "  kinds('AnimationEvent','animationstart animationiteration animationend animationcancel');\n"
+    "  kinds('TransitionEvent','transitionrun transitionstart transitionend transitioncancel');\n"
     "  var CLICKY={click:1,dblclick:2,auxclick:1,contextmenu:1,mousedown:1,mouseup:1};\n"
     "  host('__mkEvent',function(t,i){ var n=i&&i.iface||KIND[t]||'Event'; if(n==='InputEvent') n='Event'; return make(n,t,i); });\n"
     "  host('__hostEvent',function(t,i){ var n=KIND[t]; if(!n) return make('Event',t,i);\n"

@@ -55,7 +55,6 @@ flowchart LR
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
     n_include_req_meta_h__rqm_origin_of["req_meta.rqm_origin_of"]
     n_include_request_policy_h__rp_same_site["request_policy.rp_same_site"]
-    n_src_css_nest_c__put_358["css_nest.put"]
     n_src_web_request_c__wr_answer(["wr_answer"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_web_request_c__wr_answer_headers(["wr_answer_headers"])
@@ -71,7 +70,6 @@ flowchart LR
     n_src_web_request_c__wr_set_ext -.-> n_src_json_lite_c__jsl_type_of
     n_src_web_request_c__wr_question -.-> n_include_req_meta_h__rqm_origin_of
     n_src_web_request_c__wr_question -.-> n_include_request_policy_h__rp_same_site
-    n_src_web_request_c__wr_question -.-> n_src_css_nest_c__put_358
     n_src_web_request_c__wr_answer -.-> n_include_json_lite_h__jsl_free
     n_src_web_request_c__wr_answer -.-> n_include_json_lite_h__jsl_get
     n_src_web_request_c__wr_answer -.-> n_include_json_lite_h__jsl_parse
@@ -84,6 +82,7 @@ flowchart LR
     n_src_web_request_c__wr_answer_headers -.-> n_include_json_lite_h__jsl_get
     n_src_web_request_c__wr_answer_headers -.-> n_include_json_lite_h__jsl_len
     n_src_web_request_c__wr_answer_headers -.-> n_include_json_lite_h__jsl_next
+    n_src_web_request_c__wr_answer_headers -.-> n_include_json_lite_h__jsl_parse
 ```
 
 ## Structs
@@ -459,7 +458,7 @@ The message that asks ext about r, "w\t<ask>\t{...}", malloc'd; NULL when none o
 
 > **Inherited:** Documentation from [`wr_question`](#wr_question) (include/web_request.h:67).
 
-*Calls:* [`rqm_origin_of`](include.req_meta.h.md#rqm_origin_of), [`rp_same_site`](include.request_policy.h.md#rp_same_site), [`put`](src.css_nest.c.md#put), [`wr_type_name`](#wr_type_name)
+*Calls:* [`rqm_origin_of`](include.req_meta.h.md#rqm_origin_of), [`rp_same_site`](include.request_policy.h.md#rp_same_site), [`wr_type_name`](#wr_type_name)
 
 ---
 

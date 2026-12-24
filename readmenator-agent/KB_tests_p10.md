@@ -1,5 +1,34 @@
-# Subsystem: tests (page 10 of 12)
+# Subsystem: tests (page 10 of 13)
 Previous: [KB_tests_p9.md](KB_tests_p9.md)
+
+## tests/test_popup_link.c
+- Doc: test_popup_link -- CMocka suite for the pure opener/popup registry (spec/popup_link.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_route_both_ways` (function, line 13) `static void test_route_both_ways(void **state)`
+  - `test_unlinked_routes_fail` (function, line 33) `static void test_unlinked_routes_fail(void **state)`
+  - `test_link_rejects` (function, line 49) `static void test_link_rejects(void **state)`
+  - `test_gone_notifies_both_sides` (function, line 67) `static void test_gone_notifies_both_sides(void **state)`
+  - `test_gone_cap_still_removes` (function, line 91) `static void test_gone_cap_still_removes(void **state)`
+  - `test_target_admits_shared_rule` (function, line 102) `static void test_target_admits_shared_rule(void **state)`
+  - `main` (function, line 121) `int main(void)`
+  - `matter` (function, line 110) `* query do not matter (reCAPTCHA sends "https://www.google.com:443") */...`
+- Depends on: `include/frame_broker.h`, `include/popup_link.h`
+
+## tests/test_pq_seal.c
+- Doc: test_requires_both_secrets_and_detects_tamper: static void test_each_seal_is_fresh(void **state)...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_seal_open_roundtrip` (function, line 12) `static void test_seal_open_roundtrip(void **state)`
+  - `test_each_seal_is_fresh` (function, line 31) `static void test_each_seal_is_fresh(void **state)`
+  - `test_requires_both_secrets_and_detects_tamper` (function, line 44) `static void test_requires_both_secrets_and_detects_tamper(void **state)`
+  - `test_format_errors` (function, line 65) `static void test_format_errors(void **state)`
+  - `test_export_import_keeps_decapsulation` (function, line 77) `static void test_export_import_keeps_decapsulation(void **state)`
+  - `main` (function, line 95) `int main(void)`
+  - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
+- Depends on: `include/pq_seal.h`
 
 ## tests/test_prefetch.c
 - Doc: Tests for prefetch (Hito 29): pure lookahead scanner + parallel download pool.
@@ -390,14 +419,15 @@ Previous: [KB_tests_p9.md](KB_tests_p9.md)
   - `test_state_is_shown` (function, line 85) `static void test_state_is_shown(void **state)`
   - `test_search_engine` (function, line 103) `static void test_search_engine(void **state)`
   - `test_extension_remove` (function, line 130) `static void test_extension_remove(void **state)`
-  - `test_sites` (function, line 147) `static void test_sites(void **state)`
-  - `test_search_spans_categories` (function, line 170) `static void test_search_spans_categories(void **state)`
-  - `test_scroll_moves_content_not_sidebar` (function, line 188) `static void test_scroll_moves_content_not_sidebar(void **state)`
-  - `test_keyboard_focus` (function, line 199) `static void test_keyboard_focus(void **state)`
-  - `test_wrap` (function, line 214) `static void test_wrap(void **state)`
-  - `test_query_only_chooses_the_category` (function, line 229) `static void test_query_only_chooses_the_category(void **state)`
-  - `test_hostile_sizes` (function, line 240) `static void test_hostile_sizes(void **state)`
-  - `main` (function, line 258) `int main(void)`
+  - `test_extension_sources` (function, line 148) `static void test_extension_sources(void **state)`
+  - `test_sites` (function, line 165) `static void test_sites(void **state)`
+  - `test_search_spans_categories` (function, line 188) `static void test_search_spans_categories(void **state)`
+  - `test_scroll_moves_content_not_sidebar` (function, line 206) `static void test_scroll_moves_content_not_sidebar(void **state)`
+  - `test_keyboard_focus` (function, line 217) `static void test_keyboard_focus(void **state)`
+  - `test_wrap` (function, line 232) `static void test_wrap(void **state)`
+  - `test_query_only_chooses_the_category` (function, line 247) `static void test_query_only_chooses_the_category(void **state)`
+  - `test_hostile_sizes` (function, line 258) `static void test_hostile_sizes(void **state)`
+  - `main` (function, line 276) `int main(void)`
 - Depends on: `include/settings_page.h`
 
 ## tests/test_sha2.c
@@ -452,39 +482,6 @@ Previous: [KB_tests_p9.md](KB_tests_p9.md)
   - `test_repaint_before_commit_reuses_the_same_free_slot` (function, line 34) `static void test_repaint_before_commit_reuses_the_same_free_slot(void **state)`
   - `main` (function, line 42) `int main(void)`
 - Depends on: `include/shm_slots.h`
-
-## tests/test_site_panel.c
-- Doc: Suite for site_panel (spec/site_panel.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `pq_facts` (function, line 11) `static sp_facts pq_facts(void)`
-  - `row` (function, line 23) `static const sp_row *row(const sp_panel *p, const char *label)`
-  - `test_rejects_null` (function, line 29) `static void test_rejects_null(void **state)`
-  - `test_pq_page` (function, line 37) `static void test_pq_page(void **state)`
-  - `test_trusted_site_offers_nothing` (function, line 59) `static void test_trusted_site_offers_nothing(void **state)`
-  - `test_unlistable_host_offers_nothing` (function, line 73) `static void test_unlistable_host_offers_nothing(void **state)`
-  - `test_unknown_never_claims_pq` (function, line 84) `static void test_unknown_never_claims_pq(void **state)`
-  - `test_classical_weak_unverified` (function, line 96) `static void test_classical_weak_unverified(void **state)`
-  - `test_local_and_internal` (function, line 124) `static void test_local_and_internal(void **state)`
-  - `test_insecure_http` (function, line 146) `static void test_insecure_http(void **state)`
-  - `test_hostile_host_sanitized` (function, line 160) `static void test_hostile_host_sanitized(void **state)`
-  - `test_layout_fits_and_hits` (function, line 185) `static void test_layout_fits_and_hits(void **state)`
-  - `main` (function, line 218) `int main(void)`
-
-## tests/test_smooth_scroll.c
-- Doc: Tests for smooth_scroll (spec/smooth_scroll.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_ease_out_curve` (function, line 11) `static void test_ease_out_curve(void **state)`
-  - `test_retarget_accumulates_and_is_continuous` (function, line 27) `static void test_retarget_accumulates_and_is_continuous(void **state)`
-  - `test_upward_monotone_no_overshoot` (function, line 40) `static void test_upward_monotone_no_overshoot(void **state)`
-  - `test_zero_duration_and_same_target_jump` (function, line 54) `static void test_zero_duration_and_same_target_jump(void **state)`
-  - `test_clock_backwards_and_jump` (function, line 67) `static void test_clock_backwards_and_jump(void **state)`
-  - `test_non_finite_inputs_ignored` (function, line 79) `static void test_non_finite_inputs_ignored(void **state)`
-  - `main` (function, line 99) `int main(void)`
-- Depends on: `include/smooth_scroll.h`
 
 
 Next: [KB_tests_p11.md](KB_tests_p11.md)

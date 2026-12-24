@@ -1708,12 +1708,14 @@ static void test_indexeddb_only_for_trusted_host(void **state) {
 }
 
 /* The user's identity override (spec/identity.md) crosses to the worker: navigator carries it for
- * any host, but navigator.geolocation exists only for a trusted host with a fixed place. */
+ * any host, but only a trusted host learns the fixed place; the rest are refused, as when a user says no. */
 static void test_identity_override_reaches_worker(void **state) {
     (void)state;
     static const char H[] =
         "<html><head><title>t</title></head><body><script>"
-        "document.title=navigator.userAgent+'|'+navigator.language+'|'+typeof navigator.geolocation;"
+        "var id=navigator.userAgent+'|'+navigator.language+'|';"
+        "navigator.geolocation.getCurrentPosition(function(p){ document.title=id+p.coords.latitude+','+p.coords.accuracy; },"
+        " function(e){ document.title=id+'refused '+e.code; });"
         "</script></body></html>";
     static const char ID[] = "ua=Mozilla/5.0 Mine|lang=es-AR,en|geo=-34.600000,-58.380000,30.0";
     tab *t = NULL;
@@ -1721,16 +1723,16 @@ static void test_identity_override_reaches_worker(void **state) {
     tab_set_identity(t, ID);
     tab_page p;
     assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://untrusted.example/", 1, 0, 0, &p), TAB_OK);
-    assert_string_equal(p.title, "Mozilla/5.0 Mine|es-AR|undefined");        /* untrusted: no geolocation */
+    assert_string_equal(p.title, "Mozilla/5.0 Mine|es-AR|refused 1");        /* untrusted: every request is refused */
     tab_page_free(&p);
     tab_set_net_allowed(t, 1);
     assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://trusted.example/", 1, 0, 0, &p), TAB_OK);
-    assert_string_equal(p.title, "Mozilla/5.0 Mine|es-AR|object");           /* trusted + fixed place */
+    assert_string_equal(p.title, "Mozilla/5.0 Mine|es-AR|-34.6,30");         /* trusted + fixed place */
     tab_page_free(&p);
     tab_set_identity(t, "ua=bad\x01ctl|lang=zz");                             /* unreadable field: default UA */
     assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://trusted.example/", 1, 0, 0, &p), TAB_OK);
     assert_non_null(strstr(p.title, "Firefox"));
-    assert_non_null(strstr(p.title, "|zz|undefined"));                       /* the valid field survives */
+    assert_non_null(strstr(p.title, "|zz|refused 1"));                       /* the valid field survives */
     tab_page_free(&p);
     tab_close(t);
 }
@@ -3496,8 +3498,8 @@ static void test_geometry_reaches_trusted_page(void **state) {
     (void)state;
     char v[128];
     assert_int_equal(geom_load_and_measure(1, v, sizeof v), TAB_OK);
-    /* top = 130 - 30 scroll; the boxless wrapper measures its child. */
-    assert_string_equal(v, "100,24,400,1000,30");
+    /* top = 130 - 30 scroll; the boxless wrapper is as wide as its containing block. */
+    assert_string_equal(v, "100,24,984,1000,30");
 }
 
 static void test_geometry_never_reaches_untrusted_page(void **state) {
@@ -5720,7 +5722,7 @@ static void test_load_view_codec_full_roundtrip(void **state) {
         "<div style=\"backdrop-filter: blur(6px)\">glassy</div>"
         "<div style=\"background-image:url(hero.png);background-size:cover;"
         "background-repeat:repeat-x\">bgbox</div>"
-        "<div style=\"animation-duration:1500ms\">anibox</div>"
+        "<div style=\"transition:opacity 1500ms\">anibox</div>"
         "<form method=\"post\"><input type=\"checkbox\" checked=\"checked\"></form>"
         "</body></html>";
     tab *t = NULL;
@@ -5839,7 +5841,11 @@ static void test_load_view_codec_full_roundtrip(void **state) {
             assert_true(r->block_id >= 0);
             const pv_box_def *bx = pv_box_at(p.view, (size_t)r->block_id);
             assert_non_null(bx);
-            assert_int_equal(bx->anim_duration_ms, 1500);
+            assert_true(bx->animated & CMO_G_OPACITY);
+            const cmo_table *mt = &p.view->motion;
+            assert_int_equal(mt->nnode, 1);
+            assert_int_equal(mt->node[0].node, bx->motion_key);
+            assert_int_equal(mt->spec[mt->node[0].spec].tdur[0], 1500);
             saw_anibox = 1;
         }
     }

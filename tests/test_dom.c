@@ -998,6 +998,8 @@ static void test_has_pseudo_class(void **state) {
         { "label:has(+ section > p)", "l1" },
         { "label:has(~ section .in)", "l1 l2" },
         { "section:not(:has(p))", "d e" },
+        { "section:is(:has(p))", "a b g h" },
+        { "section:where( :has(p) )", "a b g h" },
         { "section:not( :has(> p, > input) )", "b e g" },
         { "li:has(:first-child)", "w y" },
         { "li:has(> b:last-child)", "w" },

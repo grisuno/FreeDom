@@ -18,15 +18,12 @@ flowchart LR
     n_gui_bui_fade_c__flow_group_open_self(["flow_group_open_self"])
     n_gui_bui_fade_c__flow_row_close(["flow_row_close"])
     n_gui_bui_fade_c__flow_group_close(["flow_group_close"])
-    n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
     n_gui_bui_fade_c__bui_group_end(["bui_group_end"])
     n_gui_bui_shared_h__bui_pop_group_composite["bui_shared.bui_pop_group_composite"]
     n_gui_bui_fade_c__bui_group_begin --> n_gui_bui_fade_c__box_alpha_now
     n_gui_bui_fade_c__flow_root_open --> n_gui_bui_fade_c__flow_group_open_self
     n_gui_bui_fade_c__flow_row_close --> n_gui_bui_fade_c__flow_group_close
-    n_gui_bui_fade_c__bui_group_begin -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_fade_c__bui_group_end -.-> n_gui_bui_shared_h__bui_pop_group_composite
-    n_gui_bui_fade_c__bui_group_end -.-> n_gui_bui_shared_h__now_ms
 ```
 
 ## Functions
@@ -38,17 +35,16 @@ flowchart LR
 `function` | [gui/bui_fade.c:11](../../gui/bui_fade.c#L11)
 
 ```c
-double box_alpha_now(const pv_box_def *def, uint64_t elapsed_ms)
+double box_alpha_now(const pv_box_def *def)
 ```
 
-The box's opacity at elapsed_ms (its animation included), 0..1.
+The opacity the box shows in this frame, 0..1.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `def` | `pv_box_def *` |  |  |
-| `elapsed_ms` | `uint64_t` |  |  |
 
 **Returns:** `double`
 
@@ -60,7 +56,7 @@ The box's opacity at elapsed_ms (its animation included), 0..1.
 
 ### `bui_group_begin`
 
-`function` | [gui/bui_fade.c:78](../../gui/bui_fade.c#L78)
+`function` | [gui/bui_fade.c:43](../../gui/bui_fade.c#L43)
 
 ```c
 int bui_group_begin(cairo_t *cr, browser_window *w, int bid)
@@ -80,7 +76,7 @@ Each group is a surface the size of the window, cleared and copied back, so the 
 
 **Returns:** `int`
 
-*Calls:* [`box_alpha_now`](#box_alpha_now), [`now_ms`](gui.bui_shared.h.md#now_ms)
+*Calls:* [`box_alpha_now`](#box_alpha_now)
 
 ---
 
@@ -88,7 +84,7 @@ Each group is a surface the size of the window, cleared and copied back, so the 
 
 ### `bui_group_end`
 
-`function` | [gui/bui_fade.c:89](../../gui/bui_fade.c#L89)
+`function` | [gui/bui_fade.c:54](../../gui/bui_fade.c#L54)
 
 ```c
 void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx, double ox, double oy, const bui_mask_ctx *mc)
@@ -106,7 +102,7 @@ void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx, d
 | `oy` | `double` |  |  |
 | `mc` | `bui_mask_ctx *` |  |  |
 
-*Calls:* [`bui_pop_group_composite`](gui.bui_shared.h.md#bui_pop_group_composite), [`now_ms`](gui.bui_shared.h.md#now_ms)
+*Calls:* [`bui_pop_group_composite`](gui.bui_shared.h.md#bui_pop_group_composite)
 
 ---
 
@@ -114,7 +110,7 @@ void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx, d
 
 ### `flow_group_open`
 
-`function` | [gui/bui_fade.c:127](../../gui/bui_fade.c#L127)
+`function` | [gui/bui_fade.c:91](../../gui/bui_fade.c#L91)
 
 ```c
 int flow_group_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f)
@@ -140,7 +136,7 @@ Opens one group for the opacities around [`box`](src.fmp4.c.md#box) that no open
 
 ### `flow_group_open_self`
 
-`function` | [gui/bui_fade.c:133](../../gui/bui_fade.c#L133)
+`function` | [gui/bui_fade.c:97](../../gui/bui_fade.c#L97)
 
 ```c
 int flow_group_open_self(cairo_t *cr, browser_window *w, int box, flow_fade *f)
@@ -167,7 +163,7 @@ The same with the opacity of [`box`](src.fmp4.c.md#box) itself, for what paints 
 
 ### `flow_root_open`
 
-`function` | [gui/bui_fade.c:140](../../gui/bui_fade.c#L140)
+`function` | [gui/bui_fade.c:104](../../gui/bui_fade.c#L104)
 
 ```c
 int flow_root_open(cairo_t *cr, browser_window *w, int root, flow_fade *f)
@@ -196,7 +192,7 @@ A root whose own filter, mask or blend makes its group is left to bui_group_begi
 
 ### `flow_row_open`
 
-`function` | [gui/bui_fade.c:150](../../gui/bui_fade.c#L150)
+`function` | [gui/bui_fade.c:114](../../gui/bui_fade.c#L114)
 
 ```c
 int flow_row_open(cairo_t *cr, browser_window *w, const rc_row *r, int box, int stop, double ry, flow_fade *f)
@@ -226,7 +222,7 @@ The group is only as tall as the row and what its glyphs may overhang.
 
 ### `flow_group_close`
 
-`function` | [gui/bui_fade.c:165](../../gui/bui_fade.c#L165)
+`function` | [gui/bui_fade.c:129](../../gui/bui_fade.c#L129)
 
 ```c
 void flow_group_close(cairo_t *cr, browser_window *w, const flow_fade *f)
@@ -248,7 +244,7 @@ void flow_group_close(cairo_t *cr, browser_window *w, const flow_fade *f)
 
 ### `flow_row_close`
 
-`function` | [gui/bui_fade.c:172](../../gui/bui_fade.c#L172)
+`function` | [gui/bui_fade.c:136](../../gui/bui_fade.c#L136)
 
 ```c
 void flow_row_close(cairo_t *cr, browser_window *w, const flow_fade *f)

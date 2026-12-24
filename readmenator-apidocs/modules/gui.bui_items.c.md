@@ -773,7 +773,7 @@ Unbounded, the item-box walk climbs to the page and an item answers with some an
 
 **Returns:** `int`
 
-*Calls:* [`band_common_box`](gui.bui_shared.h.md#band_common_box)
+*Calls:* [`table_outer_box`](gui.bui_shared.h.md#table_outer_box)
 
 *Called by:* [`nested_cont_basis`](#nested_cont_basis)
 
@@ -1043,7 +1043,7 @@ That child is the nested container the item's content must be laid out by.
 
 **Returns:** `int`
 
-*Calls:* [`child_cont_at_level`](#child_cont_at_level)
+*Calls:* [`child_cont_at_level`](#child_cont_at_level), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow)
 
 ---
 
@@ -1051,7 +1051,7 @@ That child is the nested container the item's content must be laid out by.
 
 ### `child_cont_at_level`
 
-`function` | [gui/bui_items.c:1245](../../gui/bui_items.c#L1245)
+`function` | [gui/bui_items.c:1248](../../gui/bui_items.c#L1248)
 
 ```c
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid)
@@ -1075,7 +1075,7 @@ int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid)
 
 ### `cont_in_view`
 
-`function` | [gui/bui_items.c:1264](../../gui/bui_items.c#L1264)
+`function` | [gui/bui_items.c:1267](../../gui/bui_items.c#L1267)
 
 ```c
 int cont_in_view(const rd_doc *doc, int cid)
@@ -1100,7 +1100,7 @@ A box-less container is kept (fail-open: its items still lay out).
 
 ### `root_cont_of`
 
-`function` | [gui/bui_items.c:1278](../../gui/bui_items.c#L1278)
+`function` | [gui/bui_items.c:1281](../../gui/bui_items.c#L1281)
 
 ```c
 int root_cont_of(const rd_doc *doc, int cid)
@@ -1123,7 +1123,7 @@ int root_cont_of(const rd_doc *doc, int cid)
 
 ### `box_under`
 
-`function` | [gui/bui_items.c:1289](../../gui/bui_items.c#L1289)
+`function` | [gui/bui_items.c:1292](../../gui/bui_items.c#L1292)
 
 ```c
 int box_under(const rd_doc *doc, int child, int anc)
@@ -1149,7 +1149,7 @@ Whether box [`child`](src.page_view_internal.h.md#child) is `anc` or lies under 
 
 ### `box_inside_item`
 
-`function` | [gui/bui_items.c:1300](../../gui/bui_items.c#L1300)
+`function` | [gui/bui_items.c:1303](../../gui/bui_items.c#L1303)
 
 ```c
 int box_inside_item(const rd_doc *doc, int bid, int cbox)
@@ -1167,7 +1167,7 @@ Box `bid` lies strictly below the box `cbox` a container lays its items out in.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`box_inside_item`](#box_inside_item) (gui/bui_shared.h:474).
+> **Inherited:** Documentation from [`box_inside_item`](#box_inside_item) (gui/bui_shared.h:478).
 
 *Calls:* [`box_under`](#box_under)
 
@@ -1177,7 +1177,7 @@ Box `bid` lies strictly below the box `cbox` a container lays its items out in.
 
 ### `root_cont_in`
 
-`function` | [gui/bui_items.c:1319](../../gui/bui_items.c#L1319)
+`function` | [gui/bui_items.c:1322](../../gui/bui_items.c#L1322)
 
 ```c
 int root_cont_in(const rd_doc *doc, int cid, int float_box)

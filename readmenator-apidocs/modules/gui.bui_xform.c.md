@@ -22,7 +22,6 @@ flowchart LR
     n_gui_bui_xform_c__positioned_unproject(["positioned_unproject"])
     n_gui_bui_xform_c__frag_matrix(["frag_matrix"])
     n_gui_bui_xform_c__flow_unproject(["flow_unproject"])
-    n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
     n_gui_bui_shared_h__ov_box_bounds["bui_shared.ov_box_bounds"]
     n_gui_bui_shared_h__box_within["bui_shared.box_within"]
     n_gui_bui_shared_h__row_owner_block_id["bui_shared.row_owner_block_id"]
@@ -36,9 +35,7 @@ flowchart LR
     n_gui_bui_xform_c__positioned_unproject --> n_gui_bui_xform_c__positioned_matrix
     n_gui_bui_xform_c__frag_matrix --> n_gui_bui_xform_c__flow_matrix
     n_gui_bui_xform_c__flow_unproject --> n_gui_bui_xform_c__flow_matrix
-    n_gui_bui_xform_c__flow_matrix -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_xform_c__flow_matrix -.-> n_gui_bui_shared_h__ov_box_bounds
-    n_gui_bui_xform_c__positioned_matrix -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_xform_c__frag_matrix -.-> n_gui_bui_shared_h__box_within
     n_gui_bui_xform_c__frag_matrix -.-> n_gui_bui_shared_h__row_owner_block_id
 ```
@@ -71,10 +68,10 @@ int box_is_transformed(const pv_box_def *d)
 
 ### `box_transform_matrix`
 
-`function` | [gui/bui_xform.c:41](../../gui/bui_xform.c#L41)
+`function` | [gui/bui_xform.c:42](../../gui/bui_xform.c#L42)
 
 ```c
-int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w, double box_h, cairo_matrix_t *m, int64_t elapsed_ms)
+int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w, double box_h, cairo_matrix_t *m)
 ```
 
 **Parameters**
@@ -87,7 +84,6 @@ int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, doub
 | `box_w` | `double` |  |  |
 | `box_h` | `double` |  |  |
 | `m` | `cairo_matrix_t *` |  |  |
-| `elapsed_ms` | `int64_t` |  |  |
 
 **Returns:** `int`
 
@@ -99,7 +95,7 @@ int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, doub
 
 ### `flow_matrix`
 
-`function` | [gui/bui_xform.c:168](../../gui/bui_xform.c#L168)
+`function` | [gui/bui_xform.c:102](../../gui/bui_xform.c#L102)
 
 ```c
 int flow_matrix(const browser_window *w, const rc_layout *L, int id, int stop, double left, double origin, cairo_matrix_t *m)
@@ -123,7 +119,7 @@ FLOW_STILL leaves the identity in *m; FLOW_NOT_RENDERED: one of them is singular
 
 **Returns:** `int`
 
-*Calls:* [`now_ms`](gui.bui_shared.h.md#now_ms), [`ov_box_bounds`](gui.bui_shared.h.md#ov_box_bounds), [`box_is_transformed`](#box_is_transformed), [`box_transform_matrix`](#box_transform_matrix)
+*Calls:* [`ov_box_bounds`](gui.bui_shared.h.md#ov_box_bounds), [`box_is_transformed`](#box_is_transformed), [`box_transform_matrix`](#box_transform_matrix)
 
 *Called by:* [`flow_span_shown`](#flow_span_shown), [`flow_unproject`](#flow_unproject), [`frag_matrix`](#frag_matrix), [`positioned_matrix`](#positioned_matrix)
 
@@ -133,7 +129,7 @@ FLOW_STILL leaves the identity in *m; FLOW_NOT_RENDERED: one of them is singular
 
 ### `cull_band`
 
-`function` | [gui/bui_xform.c:195](../../gui/bui_xform.c#L195)
+`function` | [gui/bui_xform.c:128](../../gui/bui_xform.c#L128)
 
 ```c
 void cull_band(const cairo_matrix_t *m, double left, double page_w, double *y, double *h)
@@ -161,7 +157,7 @@ Testing rows where they were laid out instead dropped the lower half of every `t
 
 ### `flow_span_shown`
 
-`function` | [gui/bui_xform.c:211](../../gui/bui_xform.c#L211)
+`function` | [gui/bui_xform.c:144](../../gui/bui_xform.c#L144)
 
 ```c
 int flow_span_shown(const browser_window *w, const rc_layout *L, int id, int stop, double left, double origin, double page_w, double y, double h, double ink, double top, double band_h, cairo_matrix_t *m)
@@ -197,7 +193,7 @@ Whether the span [y, y + h) of box `id`, grown by `ink`, shows in the band [top,
 
 ### `positioned_matrix`
 
-`function` | [gui/bui_xform.c:223](../../gui/bui_xform.c#L223)
+`function` | [gui/bui_xform.c:156](../../gui/bui_xform.c#L156)
 
 ```c
 int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_positioned *pb, double left, double origin, cairo_matrix_t *m, int *any)
@@ -221,7 +217,7 @@ The transform paint_positioned_one puts on positioned box pb (its ancestors', th
 
 **Returns:** `int`
 
-*Calls:* [`now_ms`](gui.bui_shared.h.md#now_ms), [`box_is_transformed`](#box_is_transformed), [`box_transform_matrix`](#box_transform_matrix), [`flow_matrix`](#flow_matrix)
+*Calls:* [`box_is_transformed`](#box_is_transformed), [`box_transform_matrix`](#box_transform_matrix), [`flow_matrix`](#flow_matrix)
 
 *Called by:* [`positioned_unproject`](#positioned_unproject)
 
@@ -231,7 +227,7 @@ The transform paint_positioned_one puts on positioned box pb (its ancestors', th
 
 ### `positioned_unproject`
 
-`function` | [gui/bui_xform.c:243](../../gui/bui_xform.c#L243)
+`function` | [gui/bui_xform.c:175](../../gui/bui_xform.c#L175)
 
 ```c
 int positioned_unproject(const browser_window *w, const rc_layout *L, const bt_positioned *pb, double left, double origin, double *px, double *py)
@@ -261,7 +257,7 @@ Maps the window point (*px, *py) into positioned box pb's untransformed layout s
 
 ### `frag_matrix`
 
-`function` | [gui/bui_xform.c:256](../../gui/bui_xform.c#L256)
+`function` | [gui/bui_xform.c:188](../../gui/bui_xform.c#L188)
 
 ```c
 int frag_matrix(const browser_window *w, const rc_layout *L, const rc_row *r, const rc_frag *f, double left, double origin, cairo_matrix_t *m)
@@ -293,7 +289,7 @@ FLOW_STILL when it has none.
 
 ### `flow_unproject`
 
-`function` | [gui/bui_xform.c:269](../../gui/bui_xform.c#L269)
+`function` | [gui/bui_xform.c:201](../../gui/bui_xform.c#L201)
 
 ```c
 int flow_unproject(const browser_window *w, const rc_layout *L, int id, int stop, double left, double origin, double *px, double *py)

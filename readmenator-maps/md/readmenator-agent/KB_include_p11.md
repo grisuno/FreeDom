@@ -1,6 +1,201 @@
 # Subsystem: include (page 11 of 11)
 Previous: [KB_include_p10.md](KB_include_p10.md)
 
+## include/web_request.h
+- Doc: wr_set_ext: Declares extension ext from its manifest: webRequest, webRequestBlocking and the...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wr_request` (struct, line 32)
+  - `wr_state` (type_alias, line 29) `typedef struct wr_state wr_state;`
+  - `wr_new` (function, line 48) `wr_state *wr_new(void);`
+  - `wr_free` (function, line 49) `void wr_free(wr_state *s);`
+  - `wr_set_ext` (function, line 53) `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);`
+  - `wr_may_block` (function, line 56) `int wr_may_block(const wr_state *s, uint16_t ext);`
+  - `wr_message` (function, line 60) `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);`
+  - `wr_ext_gone` (function, line 63) `void wr_ext_gone(wr_state *s, uint16_t ext);`
+  - `wr_question` (function, line 67) `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking...`
+  - `wr_answer_id` (function, line 71) `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen);`
+  - `url` (function, line 74) `* goes to url (cap bytes);`
+  - `wr_answer_headers` (function, line 81) `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);`
+  - `from` (function, line 84) `* permissions cover where it came from (r->url) and who asked. Forgets the request either way. */ int...`
+  - `wr_filter_piece` (function, line 88) `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);`
+  - `wr_type_name` (function, line 91) `const char *wr_type_name(int dest);`
+  - `FREEDOM_WEB_REQUEST_H` (macro, line 2) `#define FREEDOM_WEB_REQUEST_H`
+  - `WR_MAX_EXTS` (macro, line 17) `#define WR_MAX_EXTS`
+  - `WR_MAX_LISTENERS` (macro, line 18) `#define WR_MAX_LISTENERS`
+  - `WR_MAX_URLS` (macro, line 19) `#define WR_MAX_URLS`
+  - `WR_MAX_HEADERS` (macro, line 20) `#define WR_MAX_HEADERS`
+  - `WR_MAX_URL` (macro, line 21) `#define WR_MAX_URL`
+  - `WR_MAX_FILTERS` (macro, line 22) `#define WR_MAX_FILTERS`
+  - `WR_MAX_REDIRECTS` (macro, line 23) `#define WR_MAX_REDIRECTS`
+- Depends on: `include/header_ops.h`
+- Imported by: `fuzz/fuzz_web_request.c`, `include/ext_host.h`, `src/web_request.c`, `tests/test_web_request.c`
+
+## include/web_storage.h
+- Doc: wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing...
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `wst_db` (type_alias, line 21) `typedef struct wst_db wst_db;`
+  - `wst_new` (function, line 25) `wst_db *wst_new(void);`
+  - `wst_free` (function, line 28) `void wst_free(wst_db *db);`
+  - `wst_encode` (function, line 33) `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);`
+  - `wst_decode_check` (function, line 37) `int wst_decode_check(const char *blob, size_t len);`
+  - `wst_replace` (function, line 42) `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);`
+  - `full` (function, line 45) `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...`
+  - `wst_origin_bytes` (function, line 59) `size_t wst_origin_bytes(const wst_db *db, const char *origin);`
+  - `FREEDOM_WEB_STORAGE_H` (macro, line 2) `#define FREEDOM_WEB_STORAGE_H`
+  - `WST_MAX_ORIGINS` (macro, line 17) `#define WST_MAX_ORIGINS`
+  - `WST_MAX_KEYS` (macro, line 18) `#define WST_MAX_KEYS`
+  - `WST_QUOTA` (macro, line 19) `#define WST_QUOTA`
+  - `WST_ORIGIN_MAX` (macro, line 20) `#define WST_ORIGIN_MAX`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/bui_window.h`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
+
+## include/web_store.h
+- Doc: cws_item_id: #include <stddef.h> #include <stdint.h> #define CWS_ID_LEN      32u #define...
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `cws_status` (enum, line 21)
+  - `cws_item_id` (function, line 28) `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1]);`
+  - `cws_crx_url` (function, line 31) `int cws_crx_url(const char *id, char *out, size_t cap);`
+  - `cws_crx_id` (function, line 34) `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1]);`
+  - `FREEDOM_WEB_STORE_H` (macro, line 2) `#define FREEDOM_WEB_STORE_H`
+  - `CWS_ID_LEN` (macro, line 17) `#define CWS_ID_LEN`
+  - `CWS_URL_MAX` (macro, line 18) `#define CWS_URL_MAX`
+  - `CWS_MAX_PROOFS` (macro, line 19) `#define CWS_MAX_PROOFS`
+- Imported by: `fuzz/fuzz_web_store.c`, `gui/bui_addons.c`, `src/web_store.c`, `tests/test_web_store.c`
+
+## include/webcaps.h
+- Doc: wc_caps: Full capability table for one page.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wc_caps` (struct, line 38)
+  - `wc_input` (struct, line 58)
+  - `js` (type_alias, line 38) `typedef struct wc_caps { /* leak-free (global): granted by user toggle or allow.conf presentation-trust. */ bool js;`
+  - `js_mode` (type_alias, line 58) `typedef struct wc_input { jsp_mode js_mode;`
+  - `wc_tick_quota` (function, line 93) `int wc_tick_quota(const wc_caps *c);`
+  - `FREEDOM_WEBCAPS_H` (macro, line 2) `#define FREEDOM_WEBCAPS_H`
+  - `WC_TICKS_UNTRUSTED` (macro, line 91) `#define WC_TICKS_UNTRUSTED`
+  - `WC_TICKS_UNLIMITED` (macro, line 92) `#define WC_TICKS_UNLIMITED`
+- Depends on: `include/js_policy.h`, `include/render_policy.h`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
+
+## include/webcrypto.h
+- Doc: webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wcr_scalar_len` (function, line 19) `size_t wcr_scalar_len(wcr_curve c);`
+  - `wcr_point_len` (function, line 20) `size_t wcr_point_len(wcr_curve c);`
+  - `wcr_hash_len` (function, line 21) `size_t wcr_hash_len(wcr_hash h);`
+  - `wcr_random` (function, line 23) `int wcr_random(uint8_t *out, size_t n);`
+  - `wcr_ec_generate` (function, line 25) `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q);`
+  - `wcr_ec_check` (function, line 27) `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen);`
+  - `wcr_ec_pair_check` (function, line 29) `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q);`
+  - `wcr_ecdh` (function, line 31) `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z);`
+  - `wcr_ecdsa_sign` (function, line 33) `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q, const uint8_t *msg, size_t n...`
+  - `wcr_ecdsa_verify` (function, line 36) `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n, const uint8_t *sig...`
+  - `wcr_hmac` (function, line 39) `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *out);`
+  - `wcr_aes_gcm` (function, line 42) `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad...`
+  - `wcr_aes_cbc` (function, line 46) `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, size_t n, uint8_t...`
+  - `wcr_aes_ctr` (function, line 49) `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits, const uint8_t *in...`
+  - `wcr_hkdf` (function, line 51) `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn, const uint8_t *info, size_t...`
+  - `wcr_pbkdf2` (function, line 53) `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn, unsigned iterations...`
+  - `wcr_spki_encode` (function, line 56) `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);`
+  - `wcr_spki_decode` (function, line 57) `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q);`
+  - `wcr_pkcs8_encode` (function, line 58) `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);`
+  - `wcr_pkcs8_decode` (function, line 59) `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q);`
+  - `wcr_prime` (function, line 61) `void wcr_prime(void);`
+  - `FREEDOM_WEBCRYPTO_H` (macro, line 4) `#define FREEDOM_WEBCRYPTO_H`
+  - `WCR_MAX_SCALAR` (macro, line 14) `#define WCR_MAX_SCALAR`
+  - `WCR_MAX_POINT` (macro, line 15) `#define WCR_MAX_POINT`
+  - `WCR_MAX_DER` (macro, line 16) `#define WCR_MAX_DER`
+  - `WCR_MAX_DIGEST` (macro, line 17) `#define WCR_MAX_DIGEST`
+- Imported by: `fuzz/fuzz_webcrypto.c`, `include/webcrypto_rsa.h`, `src/js_crypto.c`, `src/tab_child_ev.c`, `src/webcrypto.c`, `tests/test_webcrypto.c`
+
+## include/webcrypto_rsa.h
+- Doc: webcrypto_rsa (wrs_) -- the RSA half of crypto.subtle (spec/webcrypto.md, "RSA"), over bytes.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wrs_key` (struct, line 22)
+  - `wrs_part` (struct, line 28)
+  - `priv` (type_alias, line 21) `typedef struct wrs_key { int priv;`
+  - `n` (type_alias, line 27) `typedef struct wrs_part { size_t n;`
+  - `wrs_generate` (function, line 31) `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub);`
+  - `wrs_import` (function, line 33) `int wrs_import(const uint8_t *der, size_t n, int priv, wrs_key *out);`
+  - `wrs_parts` (function, line 35) `int wrs_parts(const wrs_key *k, wrs_part out[WRS_PARTS], size_t *count);`
+  - `wrs_from_parts` (function, line 36) `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out);`
+  - `wrs_encrypt` (function, line 38) `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...`
+  - `wrs_decrypt` (function, line 40) `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...`
+  - `wrs_sign` (function, line 43) `int wrs_sign(const wrs_key *priv, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t n, uint8_t *sig...`
+  - `wrs_verify` (function, line 46) `int wrs_verify(const wrs_key *pub, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t n, const uint8_t...`
+  - `wrs_prime` (function, line 49) `void wrs_prime(void);`
+  - `FREEDOM_WEBCRYPTO_RSA_H` (macro, line 5) `#define FREEDOM_WEBCRYPTO_RSA_H`
+  - `WRS_MIN_BITS` (macro, line 14) `#define WRS_MIN_BITS`
+  - `WRS_MAX_BITS` (macro, line 15) `#define WRS_MAX_BITS`
+  - `WRS_MAX_MOD` (macro, line 16) `#define WRS_MAX_MOD`
+  - `WRS_MAX_DER` (macro, line 17) `#define WRS_MAX_DER`
+  - `WRS_PARTS` (macro, line 18) `#define WRS_PARTS`
+- Depends on: `include/webcrypto.h`
+- Imported by: `fuzz/fuzz_webcrypto.c`, `src/js_crypto.c`, `src/webcrypto.c`, `src/webcrypto_rsa.c`, `tests/test_webcrypto.c`
+
+## include/webext.h
+- Doc: wx_cscript: WX_ITEM_JS runs in the extension's isolated world.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wx_list` (struct, line 48)
+  - `wx_cscript` (struct, line 54)
+  - `wx_manifest` (struct, line 64)
+  - `wx_buf` (struct, line 132)
+  - `wx_item` (struct, line 156)
+  - `exclude_globs` (type_alias, line 54) `typedef struct wx_cscript { wx_list matches, exclude_matches, include_globs, exclude_globs;`
+  - `manifest_version` (type_alias, line 63) `typedef struct wx_manifest { int manifest_version;`
+  - `kind` (type_alias, line 155) `typedef struct wx_item { wx_item_kind kind;`
+  - `wx_manifest_free` (function, line 98) `void wx_manifest_free(wx_manifest *m);`
+  - `wx_ext_url` (function, line 103) `int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap);`
+  - `wx_ext_canonical` (function, line 108) `int wx_ext_canonical(const char *url, char *out, size_t cap);`
+  - `wx_path_ok` (function, line 112) `int wx_path_ok(const char *rel);`
+  - `wx_match_pattern` (function, line 116) `int wx_match_pattern(const char *pattern, const char *url);`
+  - `wx_glob` (function, line 119) `int wx_glob(const char *glob, const char *url);`
+  - `wx_cscript_applies` (function, line 123) `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);`
+  - `wx_i18n_expand` (function, line 128) `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);`
+  - `wx_buf_init` (function, line 139) `void wx_buf_init(wx_buf *b);`
+  - `wx_buf_add` (function, line 143) `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);`
+  - `wx_buf_mark` (function, line 147) `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);`
+  - `wx_buf_rollback` (function, line 148) `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
+  - `wx_buf_take` (function, line 152) `uint8_t *wx_buf_take(wx_buf *b, size_t *len);`
+  - `wx_buf_free` (function, line 154) `void wx_buf_free(wx_buf *b);`
+  - `wx_empty_bundle` (function, line 166) `uint8_t *wx_empty_bundle(size_t *len);`
+  - `wx_bundle_ext_mask` (function, line 169) `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);`
+  - `inconsistency` (function, line 172) `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
+  - `page` (function, line 179) `* under that global of the page (js_ext.h: an identifier, taken and deleted);`
+  - `wx_js_world` (function, line 181) `char *wx_js_world(const wx_item *meta, const char *chan, size_t *len);`
+  - `wx_js_user_world` (function, line 185) `char *wx_js_user_world(size_t *len);`
+  - `WX_USER_GLOBAL` (function, line 188) `* the user world whose global is offered there as WX_USER_GLOBAL (taken and deleted). metadata: * JSON. NULL on OOM....`
+  - `chan` (function, line 194) `* channel offered as chan (taken and deleted first). json: the object of the wire message "i" *...`
+  - `wx_js_program_ch` (function, line 202) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);`
+  - `FREEDOM_WEBEXT_H` (macro, line 2) `#define FREEDOM_WEBEXT_H`
+  - `WX_MAX_MANIFEST` (macro, line 18) `#define WX_MAX_MANIFEST`
+  - `WX_MAX_SCRIPTS` (macro, line 19) `#define WX_MAX_SCRIPTS`
+  - `WX_MAX_PATTERNS` (macro, line 20) `#define WX_MAX_PATTERNS`
+  - `WX_MAX_FILES` (macro, line 21) `#define WX_MAX_FILES`
+  - `WX_MAX_REGISTERED` (macro, line 22) `#define WX_MAX_REGISTERED`
+  - `WX_MAX_RULESETS` (macro, line 23) `#define WX_MAX_RULESETS`
+  - `WX_MAX_DECLARED_RULESETS` (macro, line 24) `#define WX_MAX_DECLARED_RULESETS`
+  - `WX_MAX_FILE_BYTES` (macro, line 25) `#define WX_MAX_FILE_BYTES`
+  - `WX_MAX_BUNDLE` (macro, line 26) `#define WX_MAX_BUNDLE`
+  - `WX_MAX_ITEMS` (macro, line 27) `#define WX_MAX_ITEMS`
+  - `WX_MAX_EXTS` (macro, line 28) `#define WX_MAX_EXTS`
+  - `WX_MAX_TEXT_FIELD` (macro, line 29) `#define WX_MAX_TEXT_FIELD`
+  - `WX_URL_MAX` (macro, line 30) `#define WX_URL_MAX`
+  - `WX_USER_GLOBAL` (macro, line 190) `#define WX_USER_GLOBAL`
+- Imported by: `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `gui/bui_window.h`, `src/ext_action.c`, `src/ext_api.c`, `src/ext_host.c`, `src/ext_install.c`, `src/ext_menu.c`, `src/tab_internal.h`, `src/web_request.c`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_ext_api.c`, `tests/test_webext.c`
+
 ## include/webext_store.h
 - Doc: wxs_hdr_ask: Who asks for a request whose headers the extensions may change (spec/dnr.md 2b).
 - Layer: data_access

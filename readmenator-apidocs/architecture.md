@@ -4,9 +4,9 @@
 
 ## Architecture Overview
 
-26 components stacked in 9 dependency tiers (weighted Eades-Lin-Smyth ordering: arrows point from dependent to dependency, top to bottom). Labels are import counts, thick arrows the top quartile; 36 transitively implied edges are omitted. Dashed red arrows are upward dependencies: the smallest set of imports that closes every cycle and breaks the layering. Cyan components hold entry points. Interactive version: `readmenator-apidocs/index.html#/flows`.
+27 components stacked in 11 dependency tiers (weighted Eades-Lin-Smyth ordering: arrows point from dependent to dependency, top to bottom). Labels are import counts, thick arrows the top quartile; 41 transitively implied edges are omitted. Dashed red arrows are upward dependencies: the smallest set of imports that closes every cycle and breaks the layering. Cyan components hold entry points. Interactive version: `readmenator-apidocs/index.html#/flows`.
 
-Upward dependencies to fix first: `src: tab_internal` -> `src: page_view_internal` (8 imports); `src: css_internal` -> `src: page_view_internal` (7 imports); `src: tab_internal` -> `include: bui_window` (5 imports); `src: page_view_internal` -> `include: bui_window` (5 imports); `src: page_view` -> `src: tab_internal` (4 imports); `src: tab_internal` -> `src: svg_render` (3 imports); `src: svg_render` -> `src: page_view_internal` (3 imports); `src: css_internal` -> `src: tab_internal` (3 imports); `src: secure_fetch` -> `src: tab_internal` (3 imports); `src: page_view` -> `src: page_view_internal` (3 imports); `src: tab_internal` -> `src: tab_parent` (2 imports); `src: tab_internal` -> `src: ext_api` (2 imports); `include: bui_chrome` -> `src: page_view_internal` (2 imports); `src: mse_player` -> `src: page_view_internal` (2 imports); `src: js_crypto` -> `src: tab_internal` (2 imports); `src: secure_fetch` -> `src: ext_api` (2 imports); `gui` -> `src: css_internal` (2 imports); `src: page_view` -> `src: svg_render` (2 imports); `src: page_view` -> `src: ext_api` (2 imports); `include: http_cache` -> `src: page_view_internal` (2 imports); `src: tab_internal` -> `include: bui_chrome` (1 imports); `src: svg_render` -> `include: bui_window` (1 imports); `src: svg_render` -> `src: ext_api` (1 imports); `src: mse_player` -> `src: tab_internal` (1 imports); `src: mse_player` -> `src: tab_parent` (1 imports); `src: tab_parent` -> `src: page_view_internal` (1 imports); `src: css_internal` -> `include: bui_window` (1 imports); `src: ext_api` -> `include: bui_window` (1 imports); `src: secure_fetch` -> `src: svg_render` (1 imports); `src: secure_fetch` -> `src: page_view_internal` (1 imports); `src: secure_fetch` -> `include: http_cache` (1 imports); `gui` -> `include: bui_window` (1 imports); `gui` -> `src: page_view_internal` (1 imports); `src: page_view` -> `include: bui_window` (1 imports); `src: page_view` -> `include: bui_chrome` (1 imports); `src: page_view` -> `src: css_internal` (1 imports)
+Upward dependencies to fix first: `src: css_internal` -> `src: page_view_internal` (9 imports); `src: tab_internal` -> `src: page_view_internal` (6 imports); `src: tab_internal` -> `src: svg_render` (6 imports); `src: page_view_internal` -> `include: bui_window` (6 imports); `src: tab_internal` -> `include: bui_window` (5 imports); `src: frame_host` -> `src: tab_internal` (4 imports); `src: svg_render` -> `src: page_view_internal` (4 imports); `src: css_internal` -> `src: tab_internal` (3 imports); `gui` -> `src: page_view_internal` (3 imports); `src: secure_fetch` -> `src: tab_internal` (3 imports); `src: tab_internal` -> `src: tab_parent` (2 imports); `src: tab_internal` -> `src: ext_api` (2 imports); `src: tab_internal` -> `src: page_view` (2 imports); `src: mse_player` -> `src: page_view_internal` (2 imports); `src: frame_host` -> `include: bui_window` (2 imports); `src: js_crypto` -> `src: tab_internal` (2 imports); `src: secure_fetch` -> `src: ext_api` (2 imports); `src: page_view` -> `src: page_view_internal` (2 imports); `include: http_cache` -> `src: tab_internal` (2 imports); `src: mse_player` -> `src: tab_internal` (1 imports); `src: mse_player` -> `src: tab_parent` (1 imports); `src: tab_parent` -> `src: page_view_internal` (1 imports); `src: tab_parent` -> `src: ext_api` (1 imports); `src: tab_parent` -> `src: svg_render` (1 imports); `src: frame_host` -> `src: page_view_internal` (1 imports); `src: frame_host` -> `src: ext_api` (1 imports); `src: css_internal` -> `gui` (1 imports); `src: css_internal` -> `src: svg_render` (1 imports); `src: css_internal` -> `src: page_view` (1 imports); `gui` -> `include: bui_window` (1 imports); `gui` -> `src: bui_chrome` (1 imports); `src: ext_api` -> `include: bui_window` (1 imports); `src: secure_fetch` -> `src: page_view_internal` (1 imports); `src: secure_fetch` -> `src: svg_render` (1 imports); `src: svg_render` -> `include: bui_window` (1 imports); `src: svg_render` -> `src: ext_api` (1 imports); `src: page_view` -> `include: bui_window` (1 imports); `include: http_cache` -> `gui` (1 imports); `include: http_cache` -> `src: page_view_internal` (1 imports); `include: http_cache` -> `src: svg_render` (1 imports)
 
 ```mermaid
 flowchart TB
@@ -15,126 +15,136 @@ flowchart TB
     classDef entry fill:#0e7490,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
     subgraph lane_0["Tier 1 - entry / orchestration"]
         direction LR
-        n_c1["include: bui_window<br/>85 files, 1029 symbols<br/>Core / utility"]:::cycle
-        n_d_tools["tools<br/>19 files, 80 symbols<br/>Core / utility"]:::default
+        n_c1["include: bui_window<br/>80 files, 945 symbols<br/>Core / utility"]:::cycle
+        n_d_tools["tools<br/>23 files, 87 symbols<br/>Core / utility"]:::default
+        n_d_src["src<br/>11 files, 345 symbols<br/>Core / utility"]:::default
         n_d_fuzz["fuzz<br/>1 files, 4 symbols<br/>Core / utility"]:::default
         n_d__root_["(root)<br/>6 files, 3 symbols<br/>Core / utility"]:::entry
-        n_c20["tools<br/>4 files, 16 symbols<br/>Core / utility"]:::default
+        n_c22["src/shims<br/>3 files, 106 symbols<br/>Core / utility"]:::default
+        n_c19["tools<br/>4 files, 16 symbols<br/>Core / utility"]:::default
     end
     subgraph lane_1["Tier 2"]
         direction LR
-        n_c7["include: bui_settings<br/>29 files, 569 symbols<br/>Core / utility"]:::cycle
+        n_c10["src: bui_chrome<br/>23 files, 412 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_2["Tier 3"]
         direction LR
-        n_c3["src: page_view_internal<br/>59 files, 1420 symbols<br/>Core / utility"]:::cycle
+        n_c4["src: page_view_internal<br/>56 files, 1495 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_3["Tier 4"]
         direction LR
-        n_c16["include: fb_cmdline<br/>5 files, 54 symbols<br/>Core / utility"]:::cycle
-        n_c13["src: tab_parent<br/>17 files, 387 symbols<br/>Core / utility"]:::cycle
-        n_c10["include: bui_chrome<br/>20 files, 319 symbols<br/>Core / utility"]:::cycle
-        n_c9["include: http_cache<br/>23 files, 296 symbols<br/>Core / utility"]:::cycle
-        n_c15["include: download<br/>6 files, 54 symbols<br/>Core / utility"]:::default
+        n_c15["include: fb_cmdline<br/>5 files, 54 symbols<br/>Core / utility"]:::cycle
+        n_c8["src: page_view<br/>25 files, 480 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_4["Tier 5"]
         direction LR
-        n_c4["src: ext_api<br/>46 files, 1127 symbols<br/>Core / utility"]:::cycle
+        n_c5["src: ext_api<br/>46 files, 1127 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_5["Tier 6"]
         direction LR
-        n_c11["src: svg_render<br/>18 files, 319 symbols<br/>Core / utility"]:::cycle
+        n_c7["src: svg_render<br/>30 files, 506 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_6["Tier 7"]
         direction LR
-        n_c0["src: tab_internal<br/>105 files, 1149 symbols<br/>Core / utility"]:::cycle
+        n_c3["gui<br/>72 files, 2512 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_7["Tier 8"]
         direction LR
-        n_c2["src: css_internal<br/>62 files, 1840 symbols<br/>Core / utility"]:::cycle
-        n_c5["src: secure_fetch<br/>35 files, 556 symbols<br/>Core / utility"]:::cycle
-        n_c14["src: js_crypto<br/>8 files, 153 symbols<br/>Core / utility"]:::cycle
-        n_c12["src: mse_player<br/>18 files, 261 symbols<br/>Core / utility"]:::cycle
-        n_c22["include: subreq_batch<br/>2 files, 37 symbols<br/>Core / utility"]:::default
-        n_c21["include: sha2<br/>2 files, 21 symbols<br/>Core / utility"]:::default
-        n_c19["include: text_codec<br/>3 files, 20 symbols<br/>Core / utility"]:::default
-        n_c18["include: sel_syntax<br/>3 files, 24 symbols<br/>Core / utility"]:::default
-        n_c17["include: media_probe<br/>3 files, 25 symbols<br/>Core / utility"]:::default
+        n_c12["src: tab_parent<br/>18 files, 403 symbols<br/>Core / utility"]:::cycle
     end
-    subgraph lane_8["Tier 9 - foundation"]
+    subgraph lane_8["Tier 9"]
         direction LR
-        n_c8["src: page_view<br/>29 files, 589 symbols<br/>Core / utility"]:::cycle
-        n_c6["gui<br/>46 files, 1899 symbols<br/>Core / utility"]:::cycle
+        n_c0["src: tab_internal<br/>114 files, 1174 symbols<br/>Core / utility"]:::cycle
     end
-    n_c0 ==>|"2"| n_c12
+    subgraph lane_9["Tier 10"]
+        direction LR
+        n_c6["src: secure_fetch<br/>38 files, 592 symbols<br/>Core / utility"]:::cycle
+        n_c2["src: css_internal<br/>66 files, 1937 symbols<br/>Core / utility"]:::cycle
+        n_c14["src: js_crypto<br/>8 files, 153 symbols<br/>Core / utility"]:::cycle
+        n_c13["src: frame_host<br/>17 files, 172 symbols<br/>Core / utility"]:::cycle
+        n_c11["src: mse_player<br/>18 files, 261 symbols<br/>Core / utility"]:::cycle
+        n_c21["include: subreq_batch<br/>2 files, 37 symbols<br/>Core / utility"]:::default
+        n_c20["include: sha2<br/>2 files, 21 symbols<br/>Core / utility"]:::default
+        n_c18["include: text_codec<br/>3 files, 20 symbols<br/>Core / utility"]:::default
+        n_c17["include: sel_syntax<br/>3 files, 24 symbols<br/>Core / utility"]:::default
+        n_c16["include: media_probe<br/>3 files, 25 symbols<br/>Core / utility"]:::default
+    end
+    subgraph lane_10["Tier 11 - foundation"]
+        direction LR
+        n_c9["include: http_cache<br/>23 files, 296 symbols<br/>Core / utility"]:::cycle
+    end
+    n_c0 ==>|"2"| n_c11
+    n_c0 ==>|"2"| n_c13
     n_c0 -->|"1"| n_c14
+    n_c0 -->|"1"| n_c16
     n_c0 -->|"1"| n_c17
     n_c0 -->|"1"| n_c18
-    n_c0 -->|"1"| n_c19
-    n_c0 ==>|"5"| n_c2
+    n_c0 ==>|"6"| n_c2
+    n_c0 -->|"1"| n_c20
     n_c0 -->|"1"| n_c21
-    n_c0 -->|"1"| n_c22
-    n_c0 ==>|"6"| n_c5
-    n_c1 ==>|"6"| n_c7
-    n_c10 ==>|"2"| n_c0
-    n_c11 ==>|"3"| n_c0
-    n_c13 -->|"1"| n_c4
-    n_c16 -->|"1"| n_c0
-    n_c2 -->|"1"| n_c6
-    n_c2 ==>|"3"| n_c8
-    n_c3 -->|"1"| n_c10
-    n_c3 -->|"1"| n_c13
-    n_c3 -->|"1"| n_c15
-    n_c3 -->|"1"| n_c16
-    n_c3 -->|"1"| n_c9
-    n_c4 ==>|"2"| n_c11
-    n_c7 -->|"1"| n_c3
-    n_c9 ==>|"2"| n_c0
+    n_c0 ==>|"6"| n_c6
+    n_c1 ==>|"3"| n_c10
+    n_c10 -->|"1"| n_c4
+    n_c12 ==>|"6"| n_c0
+    n_c15 -->|"1"| n_c0
+    n_c3 -->|"1"| n_c12
+    n_c4 -->|"1"| n_c15
+    n_c4 ==>|"4"| n_c8
+    n_c5 ==>|"2"| n_c7
+    n_c6 -->|"1"| n_c9
+    n_c7 ==>|"2"| n_c3
+    n_c8 ==>|"2"| n_c5
     n_c1 <-.-|"5 upward"| n_c0
-    n_c10 <-.-|"1 upward"| n_c0
-    n_c11 <-.-|"3 upward"| n_c0
-    n_c13 <-.-|"2 upward"| n_c0
-    n_c3 <-.-|"8 upward"| n_c0
-    n_c4 <-.-|"2 upward"| n_c0
-    n_c3 <-.-|"2 upward"| n_c10
-    n_c1 <-.-|"1 upward"| n_c11
-    n_c3 <-.-|"3 upward"| n_c11
-    n_c4 <-.-|"1 upward"| n_c11
-    n_c0 <-.-|"1 upward"| n_c12
-    n_c13 <-.-|"1 upward"| n_c12
-    n_c3 <-.-|"2 upward"| n_c12
-    n_c3 <-.-|"1 upward"| n_c13
+    n_c12 <-.-|"2 upward"| n_c0
+    n_c4 <-.-|"6 upward"| n_c0
+    n_c5 <-.-|"2 upward"| n_c0
+    n_c7 <-.-|"6 upward"| n_c0
+    n_c8 <-.-|"2 upward"| n_c0
+    n_c0 <-.-|"1 upward"| n_c11
+    n_c12 <-.-|"1 upward"| n_c11
+    n_c4 <-.-|"2 upward"| n_c11
+    n_c4 <-.-|"1 upward"| n_c12
+    n_c5 <-.-|"1 upward"| n_c12
+    n_c7 <-.-|"1 upward"| n_c12
+    n_c0 <-.-|"4 upward"| n_c13
+    n_c1 <-.-|"2 upward"| n_c13
+    n_c4 <-.-|"1 upward"| n_c13
+    n_c5 <-.-|"1 upward"| n_c13
     n_c0 <-.-|"2 upward"| n_c14
     n_c0 <-.-|"3 upward"| n_c2
-    n_c1 <-.-|"1 upward"| n_c2
-    n_c3 <-.-|"7 upward"| n_c2
-    n_c1 <-.-|"5 upward"| n_c3
-    n_c1 <-.-|"1 upward"| n_c4
-    n_c0 <-.-|"3 upward"| n_c5
-    n_c11 <-.-|"1 upward"| n_c5
-    n_c3 <-.-|"1 upward"| n_c5
-    n_c4 <-.-|"2 upward"| n_c5
-    n_c9 <-.-|"1 upward"| n_c5
-    n_c1 <-.-|"1 upward"| n_c6
-    n_c2 <-.-|"2 upward"| n_c6
-    n_c3 <-.-|"1 upward"| n_c6
-    n_c0 <-.-|"4 upward"| n_c8
+    n_c3 <-.-|"1 upward"| n_c2
+    n_c4 <-.-|"9 upward"| n_c2
+    n_c7 <-.-|"1 upward"| n_c2
+    n_c8 <-.-|"1 upward"| n_c2
+    n_c1 <-.-|"1 upward"| n_c3
+    n_c10 <-.-|"1 upward"| n_c3
+    n_c4 <-.-|"3 upward"| n_c3
+    n_c1 <-.-|"6 upward"| n_c4
+    n_c1 <-.-|"1 upward"| n_c5
+    n_c0 <-.-|"3 upward"| n_c6
+    n_c4 <-.-|"1 upward"| n_c6
+    n_c5 <-.-|"2 upward"| n_c6
+    n_c7 <-.-|"1 upward"| n_c6
+    n_c1 <-.-|"1 upward"| n_c7
+    n_c4 <-.-|"4 upward"| n_c7
+    n_c5 <-.-|"1 upward"| n_c7
     n_c1 <-.-|"1 upward"| n_c8
-    n_c10 <-.-|"1 upward"| n_c8
-    n_c11 <-.-|"2 upward"| n_c8
-    n_c2 <-.-|"1 upward"| n_c8
-    n_c3 <-.-|"3 upward"| n_c8
     n_c4 <-.-|"2 upward"| n_c8
-    n_c3 <-.-|"2 upward"| n_c9
-    linkStyle 24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59 stroke:#f87171,stroke-width:2px;
-    n_c1 ~~~ n_c7
+    n_c0 <-.-|"2 upward"| n_c9
+    n_c3 <-.-|"1 upward"| n_c9
+    n_c4 <-.-|"1 upward"| n_c9
+    n_c7 <-.-|"1 upward"| n_c9
+    linkStyle 21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60 stroke:#f87171,stroke-width:2px;
+    n_c1 ~~~ n_c10
+    n_c10 ~~~ n_c4
+    n_c4 ~~~ n_c15
+    n_c15 ~~~ n_c5
+    n_c5 ~~~ n_c7
     n_c7 ~~~ n_c3
-    n_c3 ~~~ n_c16
-    n_c16 ~~~ n_c4
-    n_c4 ~~~ n_c11
-    n_c11 ~~~ n_c0
-    n_c0 ~~~ n_c2
-    n_c2 ~~~ n_c8
+    n_c3 ~~~ n_c12
+    n_c12 ~~~ n_c0
+    n_c0 ~~~ n_c6
+    n_c6 ~~~ n_c9
 ```
 
 ---
@@ -162,6 +172,15 @@ flowchart LR
     n_src_html_parse_c__node_is_script["html_parse.node_is_script<br/>html_parse.c:54"]:::external
     n_src_html_parse_c__strip_event_handlers["html_parse.strip_event_handlers<br/>html_parse.c:347"]:::external
     n_src_html_parse_c__attr_is_event_handler["html_parse.attr_is_event_handler<br/>html_parse.c:47"]:::external
+    n_src_shims_worker_js__failed["worker.failed<br/>worker.js:91"]:::external
+    n_src_shims_worker_js__emit["worker.emit<br/>worker.js:83"]:::external
+    n_src_shims_worker_js__toOwner["worker.toOwner<br/>worker.js:65"]:::external
+    n_src_shims_worker_js__load["worker.load<br/>worker.js:35"]:::external
+    n_src_shims_worker_js__data["worker.data<br/>worker.js:29"]:::external
+    n_src_shims_worker_js__text["worker.text<br/>worker.js:28"]:::external
+    n_src_js_fetch_c__task["js_fetch.task<br/>js_fetch.c:384"]:::external
+    n_src_css_expand_fx_c__function["css_expand_fx.function<br/>css_expand_fx.c:970"]:::external
+    n_src_shims_worker_js__def["worker.def<br/>worker.js:20"]:::external
     n_include_html_parse_h__hp_get_title["html_parse.hp_get_title<br/>html_parse.h:73"]:::external
     n_include_html_parse_h__hp_extract_text["html_parse.hp_extract_text<br/>Owned, NUL-terminated buffers#59; release with h...<br/>html_parse.h:72"]:::external
     n_include_html_parse_h__hp_document_free["html_parse.hp_document_free<br/>with its RAW href and RAW media list.<br/>html_parse.h:148"]:::external
@@ -181,18 +200,32 @@ flowchart LR
     n_src_html_parse_c__hp_parse -->|"4"| n_src_html_parse_c__strip_event_handlers
     n_src_html_parse_c__strip_event_handlers -.-> n_src_html_parse_c__node_next
     n_src_html_parse_c__strip_event_handlers -->|"1"| n_src_html_parse_c__attr_is_event_handler
-    n_gui_freedom_view_c__main -->|"2"| n_include_html_parse_h__hp_get_title
+    n_gui_freedom_view_c__main -->|"2"| n_src_shims_worker_js__failed
+    n_src_shims_worker_js__failed -->|"1"| n_src_shims_worker_js__emit
+    n_src_shims_worker_js__emit -.->|"recursion"| n_src_shims_worker_js__failed
+    n_src_shims_worker_js__failed -->|"2"| n_src_shims_worker_js__toOwner
+    n_src_shims_worker_js__toOwner -->|"1"| n_src_shims_worker_js__load
+    n_src_shims_worker_js__load -->|"1"| n_src_shims_worker_js__data
+    n_src_shims_worker_js__load -->|"2"| n_src_shims_worker_js__text
+    n_src_shims_worker_js__toOwner -->|"2"| n_src_js_fetch_c__task
+    n_src_js_fetch_c__task -->|"1"| n_src_css_expand_fx_c__function
+    n_src_shims_worker_js__toOwner -.->|"recursion"| n_src_shims_worker_js__toOwner
+    n_src_shims_worker_js__failed -.->|"recursion"| n_src_shims_worker_js__failed
+    n_src_shims_worker_js__failed -.-> n_src_js_fetch_c__task
+    n_src_shims_worker_js__failed -->|"3"| n_src_shims_worker_js__def
+    n_src_shims_worker_js__def -.->|"recursion"| n_src_shims_worker_js__def
+    n_gui_freedom_view_c__main -->|"3"| n_include_html_parse_h__hp_get_title
     n_include_html_parse_h__hp_get_title -.->|"recursion"| n_include_html_parse_h__hp_get_title
-    n_gui_freedom_view_c__main -->|"3"| n_include_html_parse_h__hp_extract_text
+    n_gui_freedom_view_c__main -->|"4"| n_include_html_parse_h__hp_extract_text
     n_include_html_parse_h__hp_extract_text -.->|"recursion"| n_include_html_parse_h__hp_extract_text
-    n_gui_freedom_view_c__main -->|"4"| n_include_html_parse_h__hp_document_free
+    n_gui_freedom_view_c__main -->|"5"| n_include_html_parse_h__hp_document_free
     n_include_html_parse_h__hp_document_free -.->|"recursion"| n_include_html_parse_h__hp_document_free
-    n_gui_freedom_view_c__main -->|"5"| n_gui_ui_render_c__ui_run_text_view
+    n_gui_freedom_view_c__main -->|"6"| n_gui_ui_render_c__ui_run_text_view
     n_gui_ui_render_c__ui_run_text_view -.->|"recursion"| n_gui_ui_render_c__ui_run_text_view
     n_gui_ui_render_c__ui_run_text_view -->|"1"| n_gui_ui_render_c__destroy_buffer
-    n_gui_freedom_view_c__main -->|"6"| n_include_html_parse_h__hp_free
+    n_gui_freedom_view_c__main -->|"7"| n_include_html_parse_h__hp_free
     n_include_html_parse_h__hp_free -.->|"recursion"| n_include_html_parse_h__hp_free
-    linkStyle 0,2,4,6,14,16,18,20,23 stroke:#f87171,stroke-width:2px;
+    linkStyle 0,2,4,6,15,22,23,26,28,30,32,34,37 stroke:#f87171,stroke-width:2px;
 ```
 
 Cross-file sequence:
@@ -202,9 +235,15 @@ sequenceDiagram
     autonumber
     participant p_gui_freedom_view_c as freedom_view.c
     participant p_src_html_parse_c as html_parse.c
+    participant p_src_shims_worker_js as worker.js
+    participant p_src_js_fetch_c as js_fetch.c
+    participant p_src_css_expand_fx_c as css_expand_fx.c
     participant p_include_html_parse_h as html_parse.h
     participant p_gui_ui_render_c as ui_render.c
     p_gui_freedom_view_c->>p_src_html_parse_c: hp_parse()
+    p_gui_freedom_view_c->>p_src_shims_worker_js: failed()
+    p_src_shims_worker_js->>p_src_js_fetch_c: task()
+    p_src_js_fetch_c->>p_src_css_expand_fx_c: function()
     p_gui_freedom_view_c->>p_include_html_parse_h: hp_get_title()
     p_gui_freedom_view_c->>p_include_html_parse_h: hp_extract_text()
     p_gui_freedom_view_c->>p_include_html_parse_h: hp_document_free()
@@ -226,11 +265,11 @@ flowchart LR
     n_src_freedom_c__main["freedom.main<br/>freedom.c:1450"]:::entry
     n_include_media_decoder_h__media_decoder_run["media_decoder.media_decoder_run<br/>Entry point for the decoder child process.<br/>media_decoder.h:102"]:::external
     n_include_gpu_proc_h__gpu_proc_main["gpu_proc.gpu_proc_main<br/>exe: the binary to exec with --gpu-process (N...<br/>gpu_proc.h:49"]:::external
-    n_include_tab_h__tab_worker_dispatch["tab.tab_worker_dispatch<br/>tab.h:200"]:::external
+    n_include_tab_h__tab_worker_dispatch["tab.tab_worker_dispatch<br/>tab.h:203"]:::external
     n_src_freedom_c__print_usage["freedom.print_usage<br/>freedom.c:61"]:::default
     n_gui_bui_load_c__proxy["bui_load.proxy<br/>bui_load.c:440"]:::external
-    n_include_page_view_h__policy["page_view.policy<br/>page_view.h:1028"]:::external
-    n_include_page_view_h__tree["page_view.tree<br/>page_view.h:773"]:::external
+    n_include_page_view_h__policy["page_view.policy<br/>page_view.h:1019"]:::external
+    n_include_page_view_h__tree["page_view.tree<br/>page_view.h:785"]:::external
     n_src_css_color_c__strncmp["css_color.strncmp<br/>css_color.c:743"]:::external
     n_tests_test_css_color_c__oklch["test_css_color.oklch<br/>test_css_color.c:176"]:::external
     n_src_css_color_c__parse_lab_family["css_color.parse_lab_family<br/>double fy = (L + 16.0) / 116.0, fx = a / 500....<br/>css_color.c:643"]:::external
@@ -240,19 +279,19 @@ flowchart LR
     n_src_css_color_c__srgb_encode["css_color.srgb_encode<br/>css_color.c:609"]:::external
     n_src_css_color_c__lab_to_rgb["css_color.lab_to_rgb<br/>return (unsigned char)cc_round(v * 255.0)#59; }...<br/>css_color.c:627"]:::external
     n_src_css_color_c__parse_named["css_color.parse_named<br/>css_color.c:715"]:::external
-    n_src_js_dom_c__ms["js_dom.ms<br/>js_dom.c:1449"]:::external
+    n_src_js_dom_c__ms["js_dom.ms<br/>js_dom.c:1481"]:::external
     n_src_css_expand_fx_c__function["css_expand_fx.function<br/>css_expand_fx.c:970"]:::external
-    n_src_css_internal_h__expand_transform_functions["css_internal.expand_transform_functions<br/>int interp_flex_wrap(const char *v)#59; int inte...<br/>css_internal.h:443"]:::external
-    n_include_css_select_h__csel_span_eq["css_select.csel_span_eq<br/>} return *a == '\0' && *b == '\0'#59; } /* True...<br/>css_select.h:336"]:::external
-    n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch<br/>css_select.h:314"]:::external
-    n_include_css_h__translate["css.translate<br/>css.h:985"]:::external
+    n_src_css_internal_h__expand_transform_functions["css_internal.expand_transform_functions<br/>int interp_flex_wrap(const char *v)#59; int inte...<br/>css_internal.h:421"]:::external
+    n_include_css_select_h__csel_span_eq["css_select.csel_span_eq<br/>} return *a == '\0' && *b == '\0'#59; } /* True...<br/>css_select.h:344"]:::external
+    n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch<br/>css_select.h:322"]:::external
+    n_include_css_h__translate["css.translate<br/>css.h:986"]:::external
     n_src_css_expand_fx_c__translate3d["css_expand_fx.translate3d<br/>css_expand_fx.c:639"]:::external
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy<br/>wamr_glue.c:71"]:::external
     n_src_css_expand_fx_c__parse_numlist["css_expand_fx.parse_numlist<br/>Parse matrix(a,b,c,d,e,f): six comma-separate...<br/>css_expand_fx.c:573"]:::external
     n_src_css_expand_fx_c__split_top_args["css_expand_fx.split_top_args<br/>Split a top-level comma list honouring paren...<br/>css_expand_fx.c:609"]:::external
     n_src_css_expand_fx_c__copy_trim["css_expand_fx.copy_trim<br/>Copies s[a,b) into dst (bounded, NUL-terminat...<br/>css_expand_fx.c:286"]:::external
     n_src_css_expand_fx_c__parse_angle_deg["css_expand_fx.parse_angle_deg<br/>css_expand_fx.c:963"]:::external
-    n_src_css_internal_h__interp_lp["css_internal.interp_lp<br/>css_internal.h:301"]:::external
+    n_src_css_internal_h__interp_lp["css_internal.interp_lp<br/>css_internal.h:285"]:::external
     n_src_css_expand_fx_c__parse_matrix6["css_expand_fx.parse_matrix6<br/>css_expand_fx.c:596"]:::external
     n_src_css_expand_fx_c__tr_mul["css_expand_fx.tr_mul<br/>Right-multiply 2D affine matrices: out = l *...<br/>css_expand_fx.c:530"]:::external
     n_src_freedom_c__main -.->|"recursion"| n_src_freedom_c__main

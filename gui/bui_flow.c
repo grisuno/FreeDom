@@ -445,7 +445,8 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
             if (wl > FLOW_WHOLE_MAX) ww = styled_advance(cr, &probe);
         }
 
-        if (s->nowrap && s->text_overflow == CSS_TO_ELLIPSIS &&
+        /* A line cut short to be seen is as long as ever to a min-content measure (Sizing 3 5.1). */
+        if (s->nowrap && s->text_overflow == CSS_TO_ELLIPSIS && content_w > FLEX_MIN_MEASURE_W &&
             s->pen_x + adv + ww > line_limit(s, content_w)) {
             double ell_w = measure_slice(cr, FLOW_ELLIPSIS, sizeof FLOW_ELLIPSIS - 1);
             double budget = line_limit(s, content_w) - s->pen_x - adv - ell_w;

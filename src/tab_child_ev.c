@@ -161,6 +161,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
                 cs->view_gen_ok = 1;
                 child_state_drawn(cs, prof_now_ms() - t0);
                 child_attach_canvases(cs->js, view);
+                child_motion(cs, view);
             } else {
                 cs->view_gen_ok = 0;
             }
@@ -427,9 +428,10 @@ static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id) {
  * worker-level failure (no page loaded); a JS-level error is ok==1 with the
  * exception flag set. */
 static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t len) {
+    const uint8_t rtag = TAG_RESULT;        /* what the code asked of the network came before it */
     if (cs->js == NULL) {
         int32_t k = 0;
-        (void)tab_write_full(wfd, &k, sizeof k);
+        (void)(tab_write_full(wfd, &rtag, 1) == 0 && tab_write_full(wfd, &k, sizeof k) == 0);
         return;
     }
 
@@ -455,7 +457,7 @@ static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t l
     const char *val = (r.value != NULL) ? r.value : "";
     size_t   vlen = (r.value != NULL) ? r.value_len : 0;
 
-    if (tab_write_full(wfd, &ok, sizeof ok) == 0) {
+    if (tab_write_full(wfd, &rtag, 1) == 0 && tab_write_full(wfd, &ok, sizeof ok) == 0) {
         (void)(tab_write_full(wfd, &is_exc, sizeof is_exc) == 0
             && tab_write_full(wfd, &vlen, sizeof vlen) == 0
             && (vlen == 0 || tab_write_full(wfd, val, vlen) == 0)
@@ -623,12 +625,13 @@ void tab_worker_run(int rfd, int wfd) {
         /* The network window follows the operation, not just the load: a timer, a click or an
          * observer callback of a TRUSTED page may issue XHR/fetch/import()/script src, each a
          * TAG_SUBREQ the parent serves (tab_await_result) under the full policy. Every other
-         * op (eval, decode) keeps it closed. Fresh budget per operation. */
+         * op (decode) keeps it closed. The console's code is the user's, on the page's own terms:
+         * a fetch typed there is the page's fetch. Fresh budget per operation. */
         cs.net_active = (cs.last_net && cs.js != NULL
                          && (op == OP_SUBMIT || op == OP_CLICK || op == OP_TICK || op == OP_EVENT
                              || op == OP_MOUSE
                              || op == OP_GEOM || op == OP_POPSTATE || op == OP_WS_EVENT
-                             || op == OP_ANCHOR)) ? 1 : 0;
+                             || op == OP_ANCHOR || op == OP_EVAL)) ? 1 : 0;
         if (cs.net_active) cs.subreq_used = 0;
         child_cookie_forget(&cs);            /* another tab, or a response, may have changed it */
 

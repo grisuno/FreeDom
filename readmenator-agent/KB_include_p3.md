@@ -1,6 +1,92 @@
 # Subsystem: include (page 3 of 11)
 Previous: [KB_include_p2.md](KB_include_p2.md)
 
+## include/css_mask.h
+- Doc: CSS Masking 1, alpha gradients only (spec/css_mask.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cm_layer` (struct, line 19)
+  - `cm_comp` (enum, line 14)
+  - `cm_clip` (enum, line 15)
+  - `kind` (type_alias, line 19) `typedef struct cm_layer { int kind;`
+  - `cm_is_mask_prop` (function, line 28) `int cm_is_mask_prop(const char *prop);`
+  - `malformed` (function, line 31) `* the value is unsupported or malformed (the caller drops the declaration). */ int cm_expand(const char *prop, const...`
+  - `cm_encode_layer` (function, line 35) `void cm_encode_layer(const cm_layer *l, int *meta, int *alphas, int *poss);`
+  - `cm_decode_layer` (function, line 36) `void cm_decode_layer(int meta, int alphas, int poss, cm_layer *out);`
+  - `FREEDOM_CSS_MASK_H` (macro, line 2) `#define FREEDOM_CSS_MASK_H`
+  - `CM_LAYERS` (macro, line 12) `#define CM_LAYERS`
+- Depends on: `include/css_decl.h`
+- Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/css_mask.c`, `tests/test_css_mask.c`
+
+## include/css_motion.h
+- Doc: cmo_css: uint32_t mask;              /* CMO_G_* set here float    v[CMO_NV]; } cmo_vals; enum {...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cmo_vals` (struct, line 48)
+  - `cmo_ease` (struct, line 56)
+  - `cmo_css` (struct, line 63)
+  - `cmo_stop` (struct, line 76)
+  - `cmo_kf` (struct, line 83)
+  - `cmo_node` (struct, line 88)
+  - `cmo_table` (struct, line 95)
+  - `mask` (type_alias, line 47) `typedef struct cmo_vals { uint32_t mask;`
+  - `jump` (type_alias, line 55) `typedef struct cmo_ease { uint8_t kind, jump;`
+  - `n` (type_alias, line 63) `typedef struct cmo_css { uint8_t n[CMO_LISTS];`
+  - `at` (type_alias, line 75) `typedef struct cmo_stop { float at;`
+  - `n` (type_alias, line 82) `typedef struct cmo_kf { uint32_t name, n;`
+  - `spec` (type_alias, line 87) `typedef struct cmo_node { int32_t node, spec;`
+  - `cmo_hash` (function, line 103) `uint32_t cmo_hash(const char *s, size_t n);`
+  - `cmo_longhand` (function, line 106) `int cmo_longhand(const char *prop);`
+  - `cmo_set` (function, line 109) `int cmo_set(cmo_css *c, int list, const char *val);`
+  - `cmo_text` (function, line 111) `size_t cmo_text(const cmo_css *c, int list, char *out, size_t cap);`
+  - `cmo_shorthand` (function, line 114) `int cmo_shorthand(const char *val, int transition, char out[CMO_LISTS][CMO_TEXT]);`
+  - `cmo_parse_ease` (function, line 116) `int cmo_parse_ease(const char *val, size_t n, cmo_ease *out);`
+  - `cmo_ease_at` (function, line 118) `double cmo_ease_at(const cmo_ease *e, double t);`
+  - `cmo_trans_groups` (function, line 121) `uint32_t cmo_trans_groups(const cmo_css *c);`
+  - `cmo_has_anim` (function, line 122) `int cmo_has_anim(const cmo_css *c);`
+  - `cmo_kf_add` (function, line 125) `void cmo_kf_add(cmo_kf *kf, double at, const cmo_vals *v, const cmo_ease *e);`
+  - `cmo_table_add` (function, line 129) `int cmo_table_add(cmo_table *t, int32_t node, const cmo_css *c, const cmo_vals *base, const int32_t x[CMO_NX], const...`
+  - `cmo_table_kf` (function, line 130) `const cmo_kf *cmo_table_kf(const cmo_table *t, uint32_t name);`
+  - `cmo_table_copy` (function, line 131) `int cmo_table_copy(cmo_table *dst, const cmo_table *src);`
+  - `cmo_table_free` (function, line 132) `void cmo_table_free(cmo_table *t);`
+  - `cmo_table_ok` (function, line 134) `int cmo_table_ok(const cmo_table *t);`
+  - `cmo_mix` (function, line 137) `void cmo_mix(cmo_vals *out, const cmo_vals *a, const cmo_vals *b, double p);`
+  - `cmo_diff` (function, line 139) `uint32_t cmo_diff(const cmo_vals *a, const cmo_vals *b, uint32_t g);`
+  - `cmo_take` (function, line 141) `void cmo_take(cmo_vals *dst, const cmo_vals *src, uint32_t g);`
+  - `FREEDOM_CSS_MOTION_H` (macro, line 7) `#define FREEDOM_CSS_MOTION_H`
+  - `CMO_ANIMS` (macro, line 16) `#define CMO_ANIMS`
+  - `CMO_TRANS` (macro, line 17) `#define CMO_TRANS`
+  - `CMO_STOPS` (macro, line 18) `#define CMO_STOPS`
+  - `CMO_MAX_KF` (macro, line 19) `#define CMO_MAX_KF`
+  - `CMO_MAX_SPECS` (macro, line 20) `#define CMO_MAX_SPECS`
+  - `CMO_MAX_NODES` (macro, line 21) `#define CMO_MAX_NODES`
+  - `CMO_IDENT` (macro, line 22) `#define CMO_IDENT`
+  - `CMO_TEXT` (macro, line 23) `#define CMO_TEXT`
+  - `CMO_X_NONE` (macro, line 38) `#define CMO_X_NONE`
+  - `CMO_ANY` (macro, line 39) `#define CMO_ANY`
+- Imported by: `include/css.h`, `include/motion.h`, `include/page_view.h`, `src/css_motion.c`, `tests/test_css_motion.c`
+
+## include/css_mq.h
+- Doc: cmq_container: @container condition s[0,len) (optionally led by a container name) is SURELY true...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cmq_env` (struct, line 19)
+  - `cmq_container` (struct, line 41)
+  - `width_px` (type_alias, line 18) `typedef struct cmq_env { int width_px;`
+  - `names` (type_alias, line 41) `typedef struct cmq_container { unsigned names[CMQ_CONTAINER_NAMES];`
+  - `cmq_matches` (function, line 28) `int cmq_matches(const char *s, size_t len, const cmq_env *env);`
+  - `cmq_container_surely` (function, line 34) `int cmq_container_surely(const char *s, size_t len, int max_width);`
+  - `cmq_name_hash` (function, line 50) `unsigned cmq_name_hash(const char *s, size_t n);`
+  - `cmq_container_decl` (function, line 63) `int cmq_container_decl(const char *prop, const char *val, int *type, unsigned names[CMQ_CONTAINER_NAMES], int...`
+  - `FREEDOM_CSS_MQ_H` (macro, line 2) `#define FREEDOM_CSS_MQ_H`
+  - `CMQ_MAX_DEPTH` (macro, line 16) `#define CMQ_MAX_DEPTH`
+  - `CMQ_TOK_MAX` (macro, line 17) `#define CMQ_TOK_MAX`
+  - `CMQ_CONTAINER_NAMES` (macro, line 37) `#define CMQ_CONTAINER_NAMES`
+- Imported by: `fuzz/fuzz_css.c`, `include/css.h`, `src/css_internal.h`, `src/css_mq.c`, `tests/test_css_mq.c`
+
 ## include/css_nest.h
 - Doc: cn_has_nesting: 1 iff some style rule's block holds a nested block (a rule or a conditional...
 - Layer: utility
@@ -20,62 +106,63 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `css_attr_match` (struct, line 97)
-  - `css_sub_sel` (struct, line 104)
-  - `css_pseudo_match` (struct, line 136)
-  - `css_compound` (struct, line 147)
-  - `css_sel` (struct, line 164)
-  - `csel_is_alt` (struct, line 221)
-  - `name` (type_alias, line 97) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
-  - `tag` (type_alias, line 103) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
-  - `kind` (type_alias, line 136) `typedef struct css_pseudo_match { int kind;`
-  - `tag` (type_alias, line 147) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
-  - `comb` (type_alias, line 164) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
-  - `text` (type_alias, line 221) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
-  - `csel_anc_reject` (function, line 258) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
-  - `csel_lower_ch` (function, line 314) `static inline char csel_lower_ch(char c)`
-  - `csel_ci_eq` (function, line 318) `static inline int csel_ci_eq(const char *a, const char *b)`
-  - `csel_ci_starts` (function, line 327) `static inline int csel_ci_starts(const char *a, const char *p)`
-  - `csel_span_eq` (function, line 336) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
-  - `csel_substr` (function, line 347) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
-  - `csel_ident_ch` (function, line 355) `static inline int csel_ident_ch(char c)`
-  - `csel_sub_class` (function, line 128) `int csel_sub_class(const css_sub_sel *sub, int k, char *out);`
-  - `csel_compact_size` (function, line 195) `size_t csel_compact_size(int nparts);`
-  - `csel_compact_dup` (function, line 200) `css_sel *csel_compact_dup(const css_sel *sel);`
-  - `csel_parse` (function, line 204) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
-  - `csel_expand_is` (function, line 225) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
-  - `csel_is_shadow_scoped` (function, line 229) `int csel_is_shadow_scoped(const css_sel *sel);`
-  - `document` (function, line 232) `* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);`
-  - `csel_state_hit` (function, line 236) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);`
-  - `csel_matches` (function, line 245) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
-  - `csel_element_feature_bits` (function, line 253) `unsigned long long csel_element_feature_bits(const css_element *e);`
-  - `csel_element_attr_bits` (function, line 257) `unsigned long long csel_element_attr_bits(const css_element *e);`
-  - `conservative` (function, line 266) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
-  - `identifier` (function, line 272) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
-  - `csel_emit_utf8` (function, line 284) `size_t csel_emit_utf8(unsigned int cp, char *out);`
-  - `csel_unescape` (function, line 286) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
-  - `csel_escape_len` (function, line 288) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
-  - `csel_ident_fold` (function, line 290) `void csel_ident_fold(const char *src, size_t len, char *dst);`
-  - `csel_ident_eq` (function, line 292) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
-  - `csel_read_ident` (function, line 295) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
-  - `csel_attr_value_ok` (function, line 298) `int csel_attr_value_ok(const css_attr_match *am, const char *v);`
-  - `csel_has_matches` (function, line 303) `int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node);`
-  - `csel_node_state` (function, line 305) `unsigned csel_node_state(const void *dom_node);`
-  - `csel_decl_end` (function, line 310) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
+  - `css_attr_match` (struct, line 104)
+  - `css_sub_sel` (struct, line 111)
+  - `css_pseudo_match` (struct, line 143)
+  - `css_compound` (struct, line 155)
+  - `css_sel` (struct, line 172)
+  - `csel_is_alt` (struct, line 229)
+  - `name` (type_alias, line 104) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
+  - `tag` (type_alias, line 110) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
+  - `kind` (type_alias, line 143) `typedef struct css_pseudo_match { int kind;`
+  - `tag` (type_alias, line 155) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
+  - `comb` (type_alias, line 172) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
+  - `text` (type_alias, line 229) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
+  - `csel_anc_reject` (function, line 266) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
+  - `csel_lower_ch` (function, line 322) `static inline char csel_lower_ch(char c)`
+  - `csel_ci_eq` (function, line 326) `static inline int csel_ci_eq(const char *a, const char *b)`
+  - `csel_ci_starts` (function, line 335) `static inline int csel_ci_starts(const char *a, const char *p)`
+  - `csel_span_eq` (function, line 344) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
+  - `csel_substr` (function, line 355) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
+  - `csel_ident_ch` (function, line 363) `static inline int csel_ident_ch(char c)`
+  - `csel_sub_class` (function, line 135) `int csel_sub_class(const css_sub_sel *sub, int k, char *out);`
+  - `csel_compact_size` (function, line 203) `size_t csel_compact_size(int nparts);`
+  - `csel_compact_dup` (function, line 208) `css_sel *csel_compact_dup(const css_sel *sel);`
+  - `csel_parse` (function, line 212) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
+  - `csel_expand_is` (function, line 233) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
+  - `csel_is_shadow_scoped` (function, line 237) `int csel_is_shadow_scoped(const css_sel *sel);`
+  - `document` (function, line 240) `* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);`
+  - `csel_state_hit` (function, line 244) `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);`
+  - `csel_matches` (function, line 253) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
+  - `csel_element_feature_bits` (function, line 261) `unsigned long long csel_element_feature_bits(const css_element *e);`
+  - `csel_element_attr_bits` (function, line 265) `unsigned long long csel_element_attr_bits(const css_element *e);`
+  - `conservative` (function, line 274) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
+  - `identifier` (function, line 280) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
+  - `csel_emit_utf8` (function, line 292) `size_t csel_emit_utf8(unsigned int cp, char *out);`
+  - `csel_unescape` (function, line 294) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
+  - `csel_escape_len` (function, line 296) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
+  - `csel_ident_fold` (function, line 298) `void csel_ident_fold(const char *src, size_t len, char *dst);`
+  - `csel_ident_eq` (function, line 300) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
+  - `csel_read_ident` (function, line 303) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
+  - `csel_attr_value_ok` (function, line 306) `int csel_attr_value_ok(const css_attr_match *am, const char *v);`
+  - `csel_has_matches` (function, line 311) `int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node);`
+  - `csel_node_state` (function, line 313) `unsigned csel_node_state(const void *dom_node);`
+  - `csel_decl_end` (function, line 318) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
   - `FREEDOM_CSS_SELECT_H` (macro, line 2) `#define FREEDOM_CSS_SELECT_H`
   - `CSS_TOK_MAX` (macro, line 27) `#define CSS_TOK_MAX`
   - `CSS_VAL_TOK_MAX` (macro, line 31) `#define CSS_VAL_TOK_MAX`
   - `CSS_MAX_CLASSES_PER_SEL` (macro, line 32) `#define CSS_MAX_CLASSES_PER_SEL`
-  - `CSS_MAX_SUB_SELS` (macro, line 92) `#define CSS_MAX_SUB_SELS`
-  - `CSS_SUB_MAX_ATTRS` (macro, line 93) `#define CSS_SUB_MAX_ATTRS`
-  - `CSS_SUB_MAX_PSEUDOS` (macro, line 94) `#define CSS_SUB_MAX_PSEUDOS`
-  - `CSEL_SUB_IS_ARG` (macro, line 131) `#define CSEL_SUB_IS_ARG(sub)`
-  - `CSEL_IS_TEXT_MAX` (macro, line 219) `#define CSEL_IS_TEXT_MAX`
-  - `CSEL_IS_MAX_ALT` (macro, line 220) `#define CSEL_IS_MAX_ALT`
-  - `CSEL_ATTRS_KNOWN` (macro, line 256) `#define CSEL_ATTRS_KNOWN`
-  - `CSEL_FOLD_PREFIX` (macro, line 279) `#define CSEL_FOLD_PREFIX`
-  - `CSEL_FOLD_MARK` (macro, line 280) `#define CSEL_FOLD_MARK`
-  - `CSEL_IDENT_SCRATCH` (macro, line 281) `#define CSEL_IDENT_SCRATCH`
+  - `CSEL_TOP_ATTR` (macro, line 95) `#define CSEL_TOP_ATTR`
+  - `CSS_MAX_SUB_SELS` (macro, line 99) `#define CSS_MAX_SUB_SELS`
+  - `CSS_SUB_MAX_ATTRS` (macro, line 100) `#define CSS_SUB_MAX_ATTRS`
+  - `CSS_SUB_MAX_PSEUDOS` (macro, line 101) `#define CSS_SUB_MAX_PSEUDOS`
+  - `CSEL_SUB_IS_ARG` (macro, line 138) `#define CSEL_SUB_IS_ARG(sub)`
+  - `CSEL_IS_TEXT_MAX` (macro, line 227) `#define CSEL_IS_TEXT_MAX`
+  - `CSEL_IS_MAX_ALT` (macro, line 228) `#define CSEL_IS_MAX_ALT`
+  - `CSEL_ATTRS_KNOWN` (macro, line 264) `#define CSEL_ATTRS_KNOWN`
+  - `CSEL_FOLD_PREFIX` (macro, line 287) `#define CSEL_FOLD_PREFIX`
+  - `CSEL_FOLD_MARK` (macro, line 288) `#define CSEL_FOLD_MARK`
+  - `CSEL_IDENT_SCRATCH` (macro, line 289) `#define CSEL_IDENT_SCRATCH`
 - Depends on: `include/css.h`
 - Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_has.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
 
@@ -88,17 +175,16 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `ct_interp_opacity` (function, line 12) `int ct_interp_opacity(const char *v);`
   - `ct_interp_valign` (function, line 13) `int ct_interp_valign(const char *v);`
   - `ct_expand_valign` (function, line 14) `int ct_expand_valign(const char *val, css_decl *dst, int cap);`
-  - `ct_interp_transition_property` (function, line 15) `int ct_interp_transition_property(const char *v);`
-  - `ct_interp_whitespace` (function, line 16) `int ct_interp_whitespace(const char *v);`
-  - `ct_interp_tabsize` (function, line 17) `int ct_interp_tabsize(const char *v);`
-  - `ct_interp_textdeco_style` (function, line 18) `int ct_interp_textdeco_style(const char *v);`
-  - `ct_interp_textdeco_thickness` (function, line 19) `int ct_interp_textdeco_thickness(const char *v);`
-  - `ct_interp_aspect_ratio` (function, line 20) `int ct_interp_aspect_ratio(const char *v, int *num, int *den);`
-  - `ct_interp_direction` (function, line 21) `int ct_interp_direction(const char *v);`
-  - `ct_interp_liststyle` (function, line 22) `int ct_interp_liststyle(const char *v);`
-  - `ct_interp_spacing` (function, line 23) `int ct_interp_spacing(const char *v, int *out);`
-  - `ct_emit_spacing` (function, line 24) `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
-  - `ct_expand_shadow` (function, line 25) `int ct_expand_shadow(const char *val, css_decl *dst, int cap);`
+  - `ct_interp_whitespace` (function, line 15) `int ct_interp_whitespace(const char *v);`
+  - `ct_interp_tabsize` (function, line 16) `int ct_interp_tabsize(const char *v);`
+  - `ct_interp_textdeco_style` (function, line 17) `int ct_interp_textdeco_style(const char *v);`
+  - `ct_interp_textdeco_thickness` (function, line 18) `int ct_interp_textdeco_thickness(const char *v);`
+  - `ct_interp_aspect_ratio` (function, line 19) `int ct_interp_aspect_ratio(const char *v, int *num, int *den);`
+  - `ct_interp_direction` (function, line 20) `int ct_interp_direction(const char *v);`
+  - `ct_interp_liststyle` (function, line 21) `int ct_interp_liststyle(const char *v);`
+  - `ct_interp_spacing` (function, line 22) `int ct_interp_spacing(const char *v, int *out);`
+  - `ct_emit_spacing` (function, line 23) `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
+  - `ct_expand_shadow` (function, line 24) `int ct_expand_shadow(const char *val, css_decl *dst, int cap);`
   - `FREEDOM_CSS_TEXT_H` (macro, line 2) `#define FREEDOM_CSS_TEXT_H`
 - Depends on: `include/css_decl.h`
 - Imported by: `src/css_internal.h`, `src/css_text.c`, `tests/test_css_text.c`
@@ -264,12 +350,13 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Imported by: `fuzz/fuzz_doc_title.c`, `gui/bui_window.h`, `src/doc_title.c`, `tests/test_doc_title.c`
 
 ## include/dom.h
-- Doc: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *...
+- Doc: dom_ns: /* Node at the given document-order position, or DOM_NODE_NONE if out of range....
 - Layer: utility
 - Language: h
 - Symbols:
   - `dom_status` (enum, line 26)
-  - `dom_place` (enum, line 235)
+  - `dom_ns` (enum, line 146)
+  - `dom_place` (enum, line 245)
   - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
   - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
   - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
@@ -285,33 +372,34 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `dom_matches` (function, line 118) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
   - `dom_document_position` (function, line 128) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
   - `dom_precedes` (function, line 131) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
-  - `dom_tag_name` (function, line 145) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
-  - `dom_get_attribute` (function, line 148) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
-  - `dom_attribute_names` (function, line 155) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
-  - `document` (function, line 161) `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
-  - `dom_document_title` (function, line 165) `const char *dom_document_title(const dom_index *idx, size_t *len);`
-  - `valid` (function, line 170) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-  - `DOM` (function, line 181) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-  - `dom_set_sheet_off` (function, line 186) `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);`
-  - `dom_sheet_off` (function, line 187) `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
-  - `dom_set_focus` (function, line 191) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
-  - `dom_set_shadow_top` (function, line 195) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
-  - `cycle` (function, line 217) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 244) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 269) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `dom_tree_child_count` (function, line 284) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
-  - `dom_tree_text_content` (function, line 286) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
-  - `index` (function, line 295) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 320) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 327) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 332) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `dom_tag_name` (function, line 149) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
+  - `dom_get_attribute` (function, line 152) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
+  - `dom_attribute_names` (function, line 159) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
+  - `document` (function, line 165) `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
+  - `dom_document_title` (function, line 169) `const char *dom_document_title(const dom_index *idx, size_t *len);`
+  - `valid` (function, line 174) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
+  - `dom_quirks` (function, line 185) `int dom_quirks(const dom_index *idx);`
+  - `DOM` (function, line 188) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
+  - `dom_set_sheet_off` (function, line 193) `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);`
+  - `dom_sheet_off` (function, line 194) `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
+  - `dom_set_focus` (function, line 198) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
+  - `dom_set_shadow_top` (function, line 202) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
+  - `cycle` (function, line 227) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+  - `parent` (function, line 254) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `dom_node_kind` (function, line 279) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
+  - `dom_tree_child_count` (function, line 294) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
+  - `dom_tree_text_content` (function, line 296) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
+  - `index` (function, line 305) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 330) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 337) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 342) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
   - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
   - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
-  - `DOM_KIND_NONE` (macro, line 260) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 261) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 262) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 263) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 266) `#define DOM_MAX_HANDLES`
+  - `DOM_KIND_NONE` (macro, line 270) `#define DOM_KIND_NONE`
+  - `DOM_KIND_ELEMENT` (macro, line 271) `#define DOM_KIND_ELEMENT`
+  - `DOM_KIND_TEXT` (macro, line 272) `#define DOM_KIND_TEXT`
+  - `DOM_KIND_COMMENT` (macro, line 273) `#define DOM_KIND_COMMENT`
+  - `DOM_MAX_HANDLES` (macro, line 276) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
 - Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/hit_stack.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
@@ -387,98 +475,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `XC_MAX_TABS` (macro, line 17) `#define XC_MAX_TABS`
 - Depends on: `include/json_lite.h`
 - Imported by: `fuzz/fuzz_ext_action.c`, `include/ext_api.h`, `src/ext_action.c`, `tests/test_ext_action.c`
-
-## include/ext_api.h
-- Doc: xa_frame: int      tab_op;                        /* xa_tab_op uint32_t tab_id...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `xa_result` (struct, line 29)
-  - `xa_frame` (struct, line 71)
-  - `xa_tab` (struct, line 72)
-  - `xa_tab_op` (enum, line 65)
-  - `xa_state` (type_alias, line 26) `typedef struct xa_state xa_state;`
-  - `id` (type_alias, line 71) `typedef struct xa_frame { uint32_t id;`
-  - `id` (type_alias, line 72) `typedef struct xa_tab { uint32_t id;`
-  - `xa_new` (function, line 88) `xa_state *xa_new(void);`
-  - `xa_free` (function, line 89) `void xa_free(xa_state *s);`
-  - `xa_add_ext` (function, line 92) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
-  - `xa_call` (function, line 96) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
-  - `xa_result_free` (function, line 97) `void xa_result_free(xa_result *r);`
-  - `xa_set_caller` (function, line 102) `void xa_set_caller(xa_state *s, uint32_t tab);`
-  - `xa_set_next_tab` (function, line 105) `void xa_set_next_tab(xa_state *s, uint32_t id);`
-  - `res` (function, line 109) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-  - `xa_may_inject` (function, line 117) `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);`
-  - `xa_inject_message` (function, line 122) `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...`
-  - `xa_scripts_manifest` (function, line 127) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
-  - `rules` (function, line 130) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-  - `xa_storage_restore` (function, line 139) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
-  - `xa_set_tabs` (function, line 143) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
-  - `xa_tab_events` (function, line 147) `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);`
-  - `xa_action_view` (function, line 150) `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);`
-  - `xa_action_clicked` (function, line 154) `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);`
-  - `xa_menu_rows` (function, line 157) `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);`
-  - `NULL` (function, line 160) `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
-  - `xa_grant_active_tab` (function, line 167) `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);`
-  - `xa_net_state` (function, line 169) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
-  - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
-  - `XA_MAX_EXTS` (macro, line 16) `#define XA_MAX_EXTS`
-  - `XA_MAX_AREA` (macro, line 17) `#define XA_MAX_AREA`
-  - `XA_MAX_KEYS` (macro, line 18) `#define XA_MAX_KEYS`
-  - `XA_MAX_SCRIPTS` (macro, line 19) `#define XA_MAX_SCRIPTS`
-  - `XA_MAX_RULES` (macro, line 20) `#define XA_MAX_RULES`
-  - `XA_MAX_REGEX_RULES` (macro, line 21) `#define XA_MAX_REGEX_RULES`
-  - `XA_MAX_CALL` (macro, line 22) `#define XA_MAX_CALL`
-  - `XA_MAX_TARGETS` (macro, line 23) `#define XA_MAX_TARGETS`
-  - `XA_MAX_FILES` (macro, line 24) `#define XA_MAX_FILES`
-  - `XA_MAX_INJECT` (macro, line 25) `#define XA_MAX_INJECT`
-  - `XA_VERSION_MAX` (macro, line 84) `#define XA_VERSION_MAX`
-  - `XA_MAX_FRAMES` (macro, line 85) `#define XA_MAX_FRAMES`
-  - `XA_MAX_TABS` (macro, line 86) `#define XA_MAX_TABS`
-  - `XA_CALLER_BG` (macro, line 101) `#define XA_CALLER_BG`
-- Depends on: `include/ext_action.h`, `include/ext_menu.h`
-- Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`, `tests/test_ext_host.c`
-
-## include/ext_buf.h
-- Doc: xb_str: while (c < b->n + l + 1) c *= 2; char *g = (char *)realloc(b->p, c); if (g == NULL) {...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `xb` (struct, line 14)
-  - `xb_put` (function, line 16) `static inline void xb_put(xb *b, const char *s, size_t l)`
-  - `xb_puts` (function, line 32) `static inline void xb_puts(xb *b, const char *s)`
-  - `xb_str` (function, line 35) `static inline void xb_str(xb *b, const char *s, size_t l)`
-  - `FREEDOM_EXT_BUF_H` (macro, line 6) `#define FREEDOM_EXT_BUF_H`
-  - `XB_MAX` (macro, line 12) `#define XB_MAX`
-- Imported by: `src/ext_action.c`, `src/ext_api.c`, `src/ext_menu.c`
-
-## include/ext_host.h
-- Doc: xh_out: A message a background produced; data == NULL means that background is gone (crashed or...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `xh_out` (struct, line 28)
-  - `xh_net` (struct, line 37)
-  - `xh_gate` (struct, line 77)
-  - `xh_group` (type_alias, line 23) `typedef struct xh_group xh_group;`
-  - `ext` (type_alias, line 28) `typedef struct xh_out { uint16_t ext;`
-  - `mu` (type_alias, line 77) `typedef struct xh_gate { pthread_mutex_t mu;`
-  - `xh_group_start` (function, line 47) `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);`
-  - `xh_group_fd` (function, line 50) `int xh_group_fd(const xh_group *g);`
-  - `xh_group_has` (function, line 53) `int xh_group_has(const xh_group *g, uint16_t ext);`
-  - `xh_group_post` (function, line 57) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
-  - `xh_group_take` (function, line 60) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);`
-  - `xh_filter_body` (function, line 72) `int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
-  - `xh_gate_set` (function, line 85) `void xh_gate_set(xh_gate *t, xh_group *g);`
-  - `xh_gate_filter` (function, line 89) `int xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
-  - `xh_group_free` (function, line 92) `void xh_group_free(xh_group *g);`
-  - `FREEDOM_EXT_HOST_H` (macro, line 2) `#define FREEDOM_EXT_HOST_H`
-  - `XH_MAX_INBOX` (macro, line 19) `#define XH_MAX_INBOX`
-  - `XH_MAX_OUTBOX` (macro, line 20) `#define XH_MAX_OUTBOX`
-  - `XH_MAX_FILTER` (macro, line 22) `#define XH_MAX_FILTER`
-  - `XH_GATE_INIT` (macro, line 84) `#define XH_GATE_INIT`
-- Depends on: `include/web_request.h`, `include/webext_store.h`
-- Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`, `tests/test_ext_host.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

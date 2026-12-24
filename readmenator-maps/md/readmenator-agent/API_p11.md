@@ -1,86 +1,192 @@
-# API (page 11 of 26)
+# API (page 11 of 28)
 Previous: [API_p10.md](API_p10.md)
 
+## include/mse_player.h
+Depends on: `include/mse_wire.h`
+Imported by: `gui/bui_window.h`, `src/mse_player.c`
+- `msp_new` (function) `include/mse_player.h:24` `msp_hub *msp_new(int audio);` -- page.
+- `msp_ref` (function) `include/mse_player.h:25` `msp_hub *msp_ref(msp_hub *h);`
+- `msp_stop` (function) `include/mse_player.h:29` `void msp_stop(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_unref` (function) `include/mse_player.h:31` `void msp_unref(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_request` (function) `include/mse_player.h:34` `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_advance` (function) `include/mse_player.h:37` `int msp_advance(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_next_ms` (function) `include/mse_player.h:39` `int msp_next_ms(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_lock_frame` (function) `include/mse_player.h:43` `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px);` -- The picture of the element with this node handle, locked until msp_unlock_frame; NULL (nothing * locked) when it has...
+- `msp_unlock_frame` (function) `include/mse_player.h:44` `void msp_unlock_frame(msp_hub *h);`
+- `msp_video_size` (function) `include/mse_player.h:46` `int msp_video_size(msp_hub *h, int node, int *w, int *h_px);` -- The picture of the element with this node handle, locked until msp_unlock_frame; NULL (nothing * locked) when it has...
+- `msp_size_serial` (function) `include/mse_player.h:48` `unsigned msp_size_serial(msp_hub *h);` -- The picture of the element with this node handle, locked until msp_unlock_frame; NULL (nothing * locked) when it has...
+
+## include/mse_store.h
+Imported by: `fuzz/fuzz_fmp4.c`, `include/mse_wire.h`, `src/mse_store.c`, `tests/test_mse.c`
+- `mst_open` (function) `include/mse_store.h:49` `void mst_open(mst_store *s, size_t max_bytes);`
+- `mst_close` (function) `include/mse_store.h:50` `void mst_close(mst_store *s);`
+- `mst_remove` (function) `include/mse_store.h:59` `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us);` -- Copies a media segment in.
+- `mst_find` (function) `include/mse_store.h:63` `long mst_find(const mst_store *s, int64_t t_us);` -- Index of the segment presenting t, or of the first one starting within MST_GAP_US after it; * -1 when nothing does.
+- `mst_ranges` (function) `include/mse_store.h:65` `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max);` -- Index of the segment presenting t, or of the first one starting within MST_GAP_US after it; * -1 when nothing does....
+
+## include/mse_wire.h
+Depends on: `include/mse_store.h`
+Imported by: `fuzz/fuzz_mse_wire.c`, `include/js_mse.h`, `include/mse_player.h`, `include/tab.h`, `src/mse_wire.c`, `tests/test_mse.c`
+- `mw_req_ok` (function) `include/mse_wire.h:67` `int mw_req_ok(const mw_req *q);` -- #define MW_F_SEEKING 8u typedef struct mw_rep { int32_t   status;             /* 0, or a positive mst_status, or -1...
+- `mw_write_req` (function) `include/mse_wire.h:69` `int mw_write_req(mw_io w, void *ctx, const mw_req *q);` -- typedef struct mw_rep { int32_t   status;             /* 0, or a positive mst_status, or -1: no player here uint32_t...
+- `mw_read_req` (function) `include/mse_wire.h:70` `int mw_read_req(mw_io r, void *ctx, mw_req *q);`
+- `mw_write_rep` (function) `include/mse_wire.h:71` `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p);`
+- `mw_read_rep` (function) `include/mse_wire.h:72` `int mw_read_rep(mw_io r, void *ctx, mw_rep *p);`
+
+## include/msg_port.h
+Imported by: `fuzz/fuzz_msg_port.c`, `gui/bui_window.h`, `src/msg_port.c`, `tests/test_frame_host.c`, `tests/test_msg_port.c`
+- `mp_init` (function) `include/msg_port.h:30` `void mp_init(mp_table *t);`
+- `mp_transfer` (function) `include/msg_port.h:34` `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_route` (function) `include/msg_port.h:37` `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_close` (function) `include/msg_port.h:40` `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_gone` (function) `include/msg_port.h:43` `void mp_gone(mp_table *t, uint32_t uid);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_parse` (function) `include/msg_port.h:48` `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap);` -- Parses "gid:side,gid:side" (n bytes, may be empty) into out.
+
+## include/nav_token.h
+Imported by: `fuzz/fuzz_nav_token.c`, `gui/bui_window.h`, `src/nav_token.c`, `tests/test_nav_token.c`
+- `nt_new` (function) `include/nav_token.h:20` `nt_token *nt_new(void);`
+- `nt_ref` (function) `include/nav_token.h:21` `nt_token *nt_ref(nt_token *t);`
+- `nt_unref` (function) `include/nav_token.h:22` `void nt_unref(nt_token **t);`
+- `nt_cancel` (function) `include/nav_token.h:23` `void nt_cancel(nt_token *t);`
+- `nt_cancelled` (function) `include/nav_token.h:24` `int nt_cancelled(const nt_token *t);`
+- `nt_set_foreground` (function) `include/nav_token.h:25` `void nt_set_foreground(nt_token *t, int on);`
+- `nt_foreground` (function) `include/nav_token.h:26` `int nt_foreground(const nt_token *t);`
+- `nt_id` (function) `include/nav_token.h:27` `uint64_t nt_id(const nt_token *t);`
+- `nt_set_progress` (function) `include/nav_token.h:31` `void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total);` -- How far the navigation is (spec/load_status.md): written by its threads, read by the window. * phase is an...
+- `nt_progress` (function) `include/nav_token.h:32` `int nt_progress(const nt_token *t, int64_t *now, int64_t *total);`
+
+## include/net_guard.h
+Imported by: `fuzz/fuzz_net_guard.c`, `src/net_guard.c`, `src/secure_fetch.c`, `tests/test_net_guard.c`
+- `ng_addr_is_private` (function) `include/net_guard.h:38` `int ng_addr_is_private(int family, const unsigned char *addr, size_t len);` -- 1 when the address is not globally routable (loopback, RFC 1918, link-local, CGNAT, documentation, multicast...
+- `ng_text_is_private` (function) `include/net_guard.h:42` `int ng_text_is_private(const char *ip_text);` -- As ng_addr_is_private over a textual IPv4/IPv6 address (optionally bracketed).
+- `ng_host_is_ip` (function) `include/net_guard.h:46` `int ng_host_is_ip(const char *host);` -- 1 when host is an IPv4/IPv6 literal (optionally bracketed), 0 for a name or NULL.
+- `ng_host_is_local` (function) `include/net_guard.h:50` `int ng_host_is_local(const char *host);` -- 1 when host names this machine or a private address without resolving anything: * "localhost", any "*.localhost", or...
+
+## include/net_realm.h
+Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/net_realm.c`, `tests/test_net_realm.c`
+- `NR_ROUTE_BLOCKED` (function) `include/net_realm.h:57` `* NR_ROUTE_BLOCKED (fail closed: never route what cannot be classified). A realm * whose proxy is not enabled =>...`
+- `address` (function) `include/net_realm.h:62` `* and encrypts by its address (the I2P destination / onion key), so http over it is * not a downgrade. Currently...`
+- `nr_realm_allows_http` (function) `include/net_realm.h:66` `int nr_realm_allows_http(nr_realm r);` -- 1 iff plain http:// is acceptable for this realm.
+- `nr_realm_name` (function) `include/net_realm.h:69` `const char *nr_realm_name(nr_realm r);` -- 1 iff plain http:// is acceptable for this realm.
+- `nr_route_name` (function) `include/net_realm.h:70` `const char *nr_route_name(nr_route r);`
+
+## include/os_sandbox.h
+Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
+- `flags` (function) `include/os_sandbox.h:40` `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
+- `os_policy_size` (function) `include/os_sandbox.h:44` `size_t os_policy_size(void);` -- Nonzero iff syscall_nr is on the strict allowlist (mirrors the BPF program).
+- `os_prot_allowed` (function) `include/os_sandbox.h:53` `int os_prot_allowed(long syscall_nr, unsigned long prot);` -- Pure mirror of the BPF program's EFFECTIVE decision for memory syscalls (W^X).
+- `denied` (function) `include/os_sandbox.h:60` `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
+- `os_decoder_soft_denies` (function) `include/os_sandbox.h:69` `int os_decoder_soft_denies(long syscall_nr);`
+- `os_helper_denies` (function) `include/os_sandbox.h:92` `int os_helper_denies(long syscall_nr);` -- -- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). --- A denylist, not an...
+- `namespace` (function) `include/os_sandbox.h:98` `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
+- `os_namespace_flags` (function) `include/os_sandbox.h:104` `int os_namespace_flags(void);` -- The set of CLONE_* namespace flags the worker isolates into: a new user namespace (the unprivileged enabler)...
+- `os_landlock_abi` (function) `include/os_sandbox.h:137` `int os_landlock_abi(void);` -- /* What a Landlock rule permits at/below a path. typedef enum os_fs_access { OS_FS_NONE       = 0, /* no access (not...
+- `rights` (function) `include/os_sandbox.h:142` `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
+
+## include/page_load.h
+Depends on: `include/tab.h`
+Imported by: `gui/bui_window.h`, `src/page_load.c`, `tests/test_page_load.c`
+- `pgl_css_free` (function) `include/page_load.h:24` `void pgl_css_free(pgl_css *c);`
+- `pgl_run` (function) `include/page_load.h:48` `void pgl_run(pgl_load *l);`
+- `scan` (function) `include/page_load.h:54` `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...`
+- `pgl_fonts_run` (function) `include/page_load.h:57` `void pgl_fonts_run(pgl_fonts *f);`
+- `pgl_fonts_apply` (function) `include/page_load.h:58` `int pgl_fonts_apply(pgl_fonts *f);` -- Takes *css (emptied) and copies html and url. free_ctx releases fetch_ctx.
+- `pgl_fonts_url` (function) `include/page_load.h:59` `const char *pgl_fonts_url(const pgl_fonts *f);` -- Takes *css (emptied) and copies html and url. free_ctx releases fetch_ctx.
+- `pgl_fonts_free` (function) `include/page_load.h:60` `void pgl_fonts_free(pgl_fonts *f);` -- Takes *css (emptied) and copies html and url. free_ctx releases fetch_ctx.
+
+## include/page_menu.h
+Depends on: `include/ext_menu.h`
+Imported by: `gui/bui_pagemenu.c`, `src/page_menu.c`, `tests/test_page_menu.c`
+- `pm_build` (function) `include/page_menu.h:51` `size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap);` -- typedef struct pm_ext { int ext; const char *name; const xu_row *rows; size_t n; } pm_ext; typedef struct pm_row {...
+- `pm_place` (function) `include/page_menu.h:54` `void pm_place(double px, double py, double w, const pm_row *rows, size_t n, double bx, double by, double bw, double...` -- pm_action action; char      label[XU_LABEL_MAX]; const char *keys;                   /* its shortcut, or "" int...
+- `pm_row_y` (function) `include/page_menu.h:58` `double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i);` -- int       ext;                      /* PM_EXTENSION: whose, char      id[XU_ID_MAX];            /* ...and which item...
+- `pm_row_at` (function) `include/page_menu.h:59` `int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y);`
+- `pm_takes` (function) `include/page_menu.h:60` `int pm_takes(const pm_row *r);`
+- `pm_step` (function) `include/page_menu.h:61` `int pm_step(const pm_row *rows, size_t n, int from, int dir);`
+
 ## include/page_view.h
-Depends on: `include/css.h`, `include/data_refs.h`, `include/dom.h`, `include/html_parse.h`
-Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/pv_links.c`, `src/tab_internal.h`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_js_adopt.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-- `container` (function) `include/page_view.h:280` `* cont_id groups runs of one container (-1 = none);`
-- `bx_display` (function) `include/page_view.h:281` `* bx_display (flex/grid);`
-- `order` (function) `include/page_view.h:345` `* groups the runs of ONE floated element in document order (-1 = not in a float);`
-- `itself` (function) `include/page_view.h:419` `* by itself (bx_width_cap2);`
-- `box` (function) `include/page_view.h:552` `* middle of this box (HTML 15.3.13);`
-- `CSS_LEN_UNSET` (function) `include/page_view.h:653` `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...`
-- `scale` (function) `include/page_view.h:728` `* scale(1)) and rotate in whole degrees (transform_rotate);`
-- `tree` (function) `include/page_view.h:773` `* box tree (a mask covers its whole subtree);`
-- `declare` (function) `include/page_view.h:1001` `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
-- `nonzero` (function) `include/page_view.h:1013` `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
-- `resolved` (function) `include/page_view.h:1020` `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
-- `policy` (function) `include/page_view.h:1028` `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
-- `pv_computed_new` (function) `include/page_view.h:1106` `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
-- `pv_computed_new_cached` (function) `include/page_view.h:1109` `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...` -- getComputedStyle bridge (spec/js_computed_style.md).
-- `pv_computed_get` (function) `include/page_view.h:1117` `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color...` -- Resolves native_el (a dom_native_node pointer of the SAME document) into *st; when non-NULL, *font_px receives its...
-- `pv_computed_var` (function) `include/page_view.h:1122` `int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap);` -- The computed value of the custom property `name` ("--x") of native_el, var() substituted.
-- `pv_computed_free` (function) `include/page_view.h:1124` `void pv_computed_free(pv_computed *pc);`
-- `cause` (function) `include/page_view.h:1128` `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
-- `pv_new` (function) `include/page_view.h:1140` `pv_view *pv_new(void);` -- Allocates an empty view (used by the IPC deserialiser to rebuild a view on the * receiving side).
-- `form` (function) `include/page_view.h:1159` `* form (-1 if none);`
-- `pv_set_emphasis` (function) `include/page_view.h:1191` `void pv_set_emphasis(pv_view *v, int bold, int italic);` -- Sets the inline emphasis flags (bold from <b>/<strong>/<th>, italic from <i>/<em>) on the most recently appended run.
-- `default` (function) `include/page_view.h:1196` `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
-- `pv_set_color` (function) `include/page_view.h:1199` `void pv_set_color(pv_view *v, int fg_rgb);`
-- `pv_set_bgcolor` (function) `include/page_view.h:1206` `void pv_set_bgcolor(pv_view *v, int bg_rgb);` -- Sets the author background-color (packed 0xRRGGBB, or -1 for none) on the most recently appended run.
-- `pv_set_text_style` (function) `include/page_view.h:1215` `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);` -- Sets the author text presentation (text_align as a css_align, font_scale as a font-size percent or 0, font_abs as 1...
-- `pv_text_ext_reset` (function) `include/page_view.h:1286` `void pv_text_ext_reset(pv_text_ext *e);` -- Gradient text (2026-07-19). text_fill: -webkit-text-fill-color from the nearest ancestor that sets it (packed /...
-- `ancestors` (function) `include/page_view.h:1291` `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
-- `pv_set_text_ext` (function) `include/page_view.h:1301` `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
-- `pv_set_grad_text` (function) `include/page_view.h:1307` `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);` -- Sets the gradient-text fill (grad_text_*) verbatim on the most recently appended run. n < 2 is a no-op (no gradient).
-- `run` (function) `include/page_view.h:1310` `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
-- `pv_set_row_span` (function) `include/page_view.h:1323` `void pv_set_row_span(pv_view *v, int row_span);` -- Sets the container's grid track sizes and this run's ITEM column span on the most recently appended run...
-- `pv_set_grid_area` (function) `include/page_view.h:1327` `void pv_set_grid_area(pv_view *v, int row_start, int col_start);` -- Sets the last run's RESOLVED named-grid cell (-1, -1 = auto-placed).
-- `pv_set_grid_rows` (function) `include/page_view.h:1328` `void pv_set_grid_rows(pv_view *v, int grid_rows);`
-- `pv_set_ua_tag` (function) `include/page_view.h:1333` `void pv_set_ua_tag(pv_view *v, int ua_tag);` -- Sets the last run's ua_tag (a bx_ua_tag code: the user-agent box identity of its nearest block-level ancestor).
-- `pv_set_cont_box` (function) `include/page_view.h:1337` `void pv_set_cont_box(pv_view *v, int cont_box_id);` -- Sets the last run's cont_box_id (the box enclosing its container's items; -1 = * none).
-- `pv_set_grid` (function) `include/page_view.h:1338` `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
-- `pv_set_flex` (function) `include/page_view.h:1346` `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...` -- Stage 3: sets the flex per-item values on the most recently appended run — the ITEM's resolved grow/shrink (x100, -1...
-- `pv_set_flex_mauto` (function) `include/page_view.h:1349` `void pv_set_flex_mauto(pv_view *v, int mauto);` -- Stage 3: sets the flex per-item values on the most recently appended run — the ITEM's resolved grow/shrink (x100, -1...
-- `pv_set_cont_item` (function) `include/page_view.h:1353` `void pv_set_cont_item(pv_view *v, int cont_item);` -- Sets the container-item ordinal on the most recently appended run (-1 = none). * No-op on an empty or NULL view; the...
-- `pv_set_float_w` (function) `include/page_view.h:1364` `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...` -- Stamps the float founder's own declared width halves (pv_run.float_w) on the * most recently appended run.
-- `pv_set_float` (function) `include/page_view.h:1367` `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
-- `pv_set_box` (function) `include/page_view.h:1377` `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);` -- Sets the author box model on the most recently appended run (left/right insets, width cap, centered flag, and...
-- `pv_set_box_pct` (function) `include/page_view.h:1383` `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);` -- Sets the symbolic percentage width cap (per-mille, 0 = none; Hito 32) on the most recently appended run.
-- `pv_set_box_maxw` (function) `include/page_view.h:1388` `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);` -- Sets the max-width cap (px half, 0 = none; per-mille half, 0 = none) on the most * recently appended run.
-- `pv_set_node_id` (function) `include/page_view.h:1393` `void pv_set_node_id(pv_view *v, dom_node_id node_id);` -- Keystone (Stage 0) setter for the most recently appended run: the dom_node_id of the source element.
-- `pv_set_block_id` (function) `include/page_view.h:1398` `void pv_set_block_id(pv_view *v, int block_id);` -- Box engine (Hito 23b-8) setter for the most recently appended run: the block_id of the box-carrying block it belongs...
-- `pv_set_own_box` (function) `include/page_view.h:1402` `void pv_set_own_box(pv_view *v, int box_id);` -- Records the replaced element's own box def index on the last appended run.
-- `pv_set_oof` (function) `include/page_view.h:1406` `void pv_set_oof(pv_view *v, int oof);` -- Records out-of-flow subtree membership on the last appended run (see * pv_run.oof_subtree).
-- `pv_set_justify_self` (function) `include/page_view.h:1409` `void pv_set_justify_self(pv_view *v, int justify_self);` -- Records out-of-flow subtree membership on the last appended run (see * pv_run.oof_subtree).
-- `pv_set_block_node` (function) `include/page_view.h:1412` `void pv_set_block_node(pv_view *v, dom_node_id id);` -- Records out-of-flow subtree membership on the last appended run (see * pv_run.oof_subtree).
-- `pv_set_br_line` (function) `include/page_view.h:1424` `void pv_set_br_line(pv_view *v, int br_line);` -- Sets the last appended run's PV_BR_* flags (see pv_run.br_line); other bits * are dropped.
-- `pv_ua_control_def` (function) `include/page_view.h:1434` `void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out);` -- The box the user agent's sheet alone gives a form control of this type: no value of the author's * (what a page...
-- `pv_cont_count` (function) `include/page_view.h:1442` `size_t pv_cont_count(const pv_view *v);` -- pv_cont_count is v->ncont (0 when v is NULL); pv_cont_at returns conts[i] * (i == a cont_id) or NULL when out of...
-- `pv_cont_at` (function) `include/page_view.h:1443` `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
-- `pv_set_input_checked` (function) `include/page_view.h:1447` `void pv_set_input_checked(pv_view *v, int checked);` -- Sets the input's checked state (-1 n/a, 0 unchecked, 1 checked) on the most * recently appended run.
-- `pv_set_input_extent` (function) `include/page_view.h:1451` `void pv_set_input_extent(pv_view *v, int cols, int rows);` -- Sets the input's checked state (-1 n/a, 0 unchecked, 1 checked) on the most * recently appended run.
-- `pv_set_input_placeholder` (function) `include/page_view.h:1452` `void pv_set_input_placeholder(pv_view *v, int ph_color);`
-- `pv_svg_append_root_attrs` (function) `include/page_view.h:1458` `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);` -- Appends attrs (e.g.
-- `pv_placeholder_color` (function) `include/page_view.h:1461` `int pv_placeholder_color(const css_style *ph);` -- Appends attrs (e.g.
-- `pv_set_input_select_opts` (function) `include/page_view.h:1465` `void pv_set_input_select_opts(pv_view *v, const char *select_opts);` -- Sets the <select> options string ("opt||label||opt||label") on the most recently * appended run, taking an owned copy.
-- `pv_free` (function) `include/page_view.h:1468` `void pv_free(pv_view *v);` -- Sets the <select> options string ("opt||label||opt||label") on the most recently * appended run, taking an owned copy.
-- `pv_count` (function) `include/page_view.h:1471` `size_t pv_count(const pv_view *v);` -- Sets the <select> options string ("opt||label||opt||label") on the most recently * appended run, taking an owned copy.
-- `pv_at` (function) `include/page_view.h:1472` `const pv_run *pv_at(const pv_view *v, size_t i);`
-- `pv_box_count` (function) `include/page_view.h:1476` `size_t pv_box_count(const pv_view *v);` -- Box tree accessors (Step D). pv_box_count is the number of box definitions; * pv_box_at returns boxes[i] (i == a...
-- `pv_box_at` (function) `include/page_view.h:1477` `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
-- `img_h` (function) `include/page_view.h:1486` `* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define...`
-- `pv_links_add` (function) `include/page_view.h:1499` `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);` -- PV_SVG_H_PCT_BASE - per-mille, so the layout resolves it against the box it lays out in.
-- `pv_links_find` (function) `include/page_view.h:1501` `const char *pv_links_find(const pv_links *l, dom_node_id node);` -- #define PV_SVG_H_PCT_BASE (-1000000) #define PV_SVG_H_PCT_MAX  100000      /* 10000 %: past it the marker would not...
-- `pv_links_blank_add` (function) `include/page_view.h:1503` `int pv_links_blank_add(pv_links *l, int32_t href);` -- #define PV_SVG_H_IS_PCT(h) ((h) < PV_SVG_H_PCT_BASE) #define PV_SVG_H_PCT_OF(h) (PV_SVG_H_PCT_BASE - (h)) /* An...
-- `pv_links_is_blank` (function) `include/page_view.h:1504` `int pv_links_is_blank(const pv_links *l, const char *href);`
-- `pv_links_copy` (function) `include/page_view.h:1505` `int pv_links_copy(pv_links *dst, const pv_links *src);`
-- `pv_links_clear` (function) `include/page_view.h:1506` `void pv_links_clear(pv_links *l);`
-- `pv_canvas_find` (function) `include/page_view.h:1524` `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
-- `pv_canvas_count` (function) `include/page_view.h:1525` `size_t pv_canvas_count(const pv_view *v);`
-- `pv_canvas_at` (function) `include/page_view.h:1526` `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
-- `pv_canvas_clear` (function) `include/page_view.h:1527` `void pv_canvas_clear(pv_view *v);`
-- `pv_canvas_src_node` (function) `include/page_view.h:1529` `int32_t pv_canvas_src_node(const char *src);` -- Attaches a copy of a canvas bitmap (src/pv_canvas.c).
+Depends on: `include/css.h`, `include/css_motion.h`, `include/data_refs.h`, `include/dom.h`, `include/html_parse.h`
+Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `gui/bui_files.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/pv_links.c`, `src/tab_internal.h`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_js_adopt.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
+- `container` (function) `include/page_view.h:291` `* cont_id groups runs of one container (-1 = none);`
+- `bx_display` (function) `include/page_view.h:292` `* bx_display (flex/grid);`
+- `order` (function) `include/page_view.h:356` `* groups the runs of ONE floated element in document order (-1 = not in a float);`
+- `itself` (function) `include/page_view.h:430` `* by itself (bx_width_cap2);`
+- `box` (function) `include/page_view.h:564` `* middle of this box (HTML 15.3.13);`
+- `CSS_LEN_UNSET` (function) `include/page_view.h:665` `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...`
+- `scale` (function) `include/page_view.h:740` `* scale(1)) and rotate in whole degrees (transform_rotate);`
+- `tree` (function) `include/page_view.h:785` `* box tree (a mask covers its whole subtree);`
+- `declare` (function) `include/page_view.h:992` `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
+- `nonzero` (function) `include/page_view.h:1004` `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
+- `resolved` (function) `include/page_view.h:1011` `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
+- `policy` (function) `include/page_view.h:1019` `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
+- `pv_computed_new` (function) `include/page_view.h:1097` `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
+- `pv_computed_new_cached` (function) `include/page_view.h:1100` `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...` -- getComputedStyle bridge (spec/js_computed_style.md).
+- `pv_computed_get` (function) `include/page_view.h:1108` `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color...` -- Resolves native_el (a dom_native_node pointer of the SAME document) into *st; when non-NULL, *font_px receives its...
+- `pv_computed_var` (function) `include/page_view.h:1113` `int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap);` -- The computed value of the custom property `name` ("--x") of native_el, var() substituted.
+- `pv_computed_pseudo` (function) `include/page_view.h:1117` `int pv_computed_pseudo(pv_computed *pc, const void *native_el, int which, css_style *st, double *font_px, int...` -- The style of the element's `which` (CSS_PSEUDO_*) pseudo-element, what it inherits from the element * included.
+- `pv_computed_stamp` (function) `include/page_view.h:1121` `void pv_computed_stamp(pv_computed *pc, uint64_t stamp);` -- The style of the element's `which` (CSS_PSEUDO_*) pseudo-element, what it inherits from the element * included.
+- `pv_computed_free` (function) `include/page_view.h:1123` `void pv_computed_free(pv_computed *pc);`
+- `cause` (function) `include/page_view.h:1127` `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
+- `pv_new` (function) `include/page_view.h:1139` `pv_view *pv_new(void);` -- Allocates an empty view (used by the IPC deserialiser to rebuild a view on the * receiving side).
+- `form` (function) `include/page_view.h:1158` `* form (-1 if none);`
+- `pv_set_emphasis` (function) `include/page_view.h:1190` `void pv_set_emphasis(pv_view *v, int bold, int italic);` -- Sets the inline emphasis flags (bold from <b>/<strong>/<th>, italic from <i>/<em>) on the most recently appended run.
+- `default` (function) `include/page_view.h:1195` `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
+- `pv_set_color` (function) `include/page_view.h:1198` `void pv_set_color(pv_view *v, int fg_rgb);`
+- `pv_set_bgcolor` (function) `include/page_view.h:1205` `void pv_set_bgcolor(pv_view *v, int bg_rgb);` -- Sets the author background-color (packed 0xRRGGBB, or -1 for none) on the most recently appended run.
+- `pv_set_text_style` (function) `include/page_view.h:1214` `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);` -- Sets the author text presentation (text_align as a css_align, font_scale as a font-size percent or 0, font_abs as 1...
+- `pv_text_ext_reset` (function) `include/page_view.h:1285` `void pv_text_ext_reset(pv_text_ext *e);` -- Gradient text (2026-07-19). text_fill: -webkit-text-fill-color from the nearest ancestor that sets it (packed /...
+- `ancestors` (function) `include/page_view.h:1290` `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
+- `pv_set_text_ext` (function) `include/page_view.h:1300` `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
+- `pv_set_grad_text` (function) `include/page_view.h:1306` `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);` -- Sets the gradient-text fill (grad_text_*) verbatim on the most recently appended run. n < 2 is a no-op (no gradient).
+- `run` (function) `include/page_view.h:1309` `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
+- `pv_set_row_span` (function) `include/page_view.h:1322` `void pv_set_row_span(pv_view *v, int row_span);` -- Sets the container's grid track sizes and this run's ITEM column span on the most recently appended run...
+- `pv_set_grid_area` (function) `include/page_view.h:1326` `void pv_set_grid_area(pv_view *v, int row_start, int col_start);` -- Sets the last run's RESOLVED named-grid cell (-1, -1 = auto-placed).
+- `pv_set_grid_rows` (function) `include/page_view.h:1327` `void pv_set_grid_rows(pv_view *v, int grid_rows);`
+- `pv_set_ua_tag` (function) `include/page_view.h:1332` `void pv_set_ua_tag(pv_view *v, int ua_tag);` -- Sets the last run's ua_tag (a bx_ua_tag code: the user-agent box identity of its nearest block-level ancestor).
+- `pv_set_cont_box` (function) `include/page_view.h:1336` `void pv_set_cont_box(pv_view *v, int cont_box_id);` -- Sets the last run's cont_box_id (the box enclosing its container's items; -1 = * none).
+- `pv_set_grid` (function) `include/page_view.h:1337` `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
+- `pv_set_flex` (function) `include/page_view.h:1345` `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...` -- Stage 3: sets the flex per-item values on the most recently appended run — the ITEM's resolved grow/shrink (x100, -1...
+- `pv_set_flex_mauto` (function) `include/page_view.h:1348` `void pv_set_flex_mauto(pv_view *v, int mauto);` -- Stage 3: sets the flex per-item values on the most recently appended run — the ITEM's resolved grow/shrink (x100, -1...
+- `pv_set_cont_item` (function) `include/page_view.h:1352` `void pv_set_cont_item(pv_view *v, int cont_item);` -- Sets the container-item ordinal on the most recently appended run (-1 = none). * No-op on an empty or NULL view; the...
+- `pv_set_float_w` (function) `include/page_view.h:1363` `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...` -- Stamps the float founder's own declared width halves (pv_run.float_w) on the * most recently appended run.
+- `pv_set_float` (function) `include/page_view.h:1366` `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
+- `pv_set_box` (function) `include/page_view.h:1376` `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);` -- Sets the author box model on the most recently appended run (left/right insets, width cap, centered flag, and...
+- `pv_set_box_pct` (function) `include/page_view.h:1382` `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);` -- Sets the symbolic percentage width cap (per-mille, 0 = none; Hito 32) on the most recently appended run.
+- `pv_set_box_maxw` (function) `include/page_view.h:1387` `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);` -- Sets the max-width cap (px half, 0 = none; per-mille half, 0 = none) on the most * recently appended run.
+- `pv_set_node_id` (function) `include/page_view.h:1392` `void pv_set_node_id(pv_view *v, dom_node_id node_id);` -- Keystone (Stage 0) setter for the most recently appended run: the dom_node_id of the source element.
+- `pv_set_block_id` (function) `include/page_view.h:1397` `void pv_set_block_id(pv_view *v, int block_id);` -- Box engine (Hito 23b-8) setter for the most recently appended run: the block_id of the box-carrying block it belongs...
+- `pv_set_own_box` (function) `include/page_view.h:1401` `void pv_set_own_box(pv_view *v, int box_id);` -- Records the replaced element's own box def index on the last appended run.
+- `pv_set_oof` (function) `include/page_view.h:1405` `void pv_set_oof(pv_view *v, int oof);` -- Records out-of-flow subtree membership on the last appended run (see * pv_run.oof_subtree).
+- `pv_set_justify_self` (function) `include/page_view.h:1408` `void pv_set_justify_self(pv_view *v, int justify_self);` -- Records out-of-flow subtree membership on the last appended run (see * pv_run.oof_subtree).
+- `pv_set_block_node` (function) `include/page_view.h:1411` `void pv_set_block_node(pv_view *v, dom_node_id id);` -- Records out-of-flow subtree membership on the last appended run (see * pv_run.oof_subtree).
+- `pv_set_br_line` (function) `include/page_view.h:1423` `void pv_set_br_line(pv_view *v, int br_line);` -- Sets the last appended run's PV_BR_* flags (see pv_run.br_line); other bits * are dropped.
+- `pv_ua_control_def` (function) `include/page_view.h:1433` `void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out);` -- The box the user agent's sheet alone gives a form control of this type: no value of the author's * (what a page...
+- `pv_ua_flow_def` (function) `include/page_view.h:1435` `void pv_ua_flow_def(int flow, dom_node_id node, pv_box_def *out);` -- The box the user agent's sheet alone gives a form control of this type: no value of the author's * (what a page...
+- `pv_cont_count` (function) `include/page_view.h:1443` `size_t pv_cont_count(const pv_view *v);` -- pv_cont_count is v->ncont (0 when v is NULL); pv_cont_at returns conts[i] * (i == a cont_id) or NULL when out of...
+- `pv_cont_at` (function) `include/page_view.h:1444` `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
+- `pv_set_input_checked` (function) `include/page_view.h:1448` `void pv_set_input_checked(pv_view *v, int checked);` -- Sets the input's checked state (-1 n/a, 0 unchecked, 1 checked) on the most * recently appended run.
+- `pv_set_input_extent` (function) `include/page_view.h:1452` `void pv_set_input_extent(pv_view *v, int cols, int rows);` -- Sets the input's checked state (-1 n/a, 0 unchecked, 1 checked) on the most * recently appended run.
+- `pv_set_input_placeholder` (function) `include/page_view.h:1453` `void pv_set_input_placeholder(pv_view *v, int ph_color);`
+- `pv_svg_append_root_attrs` (function) `include/page_view.h:1459` `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);` -- Appends attrs (e.g.
+- `pv_placeholder_color` (function) `include/page_view.h:1462` `int pv_placeholder_color(const css_style *ph);` -- Appends attrs (e.g.
+- `pv_set_input_select_opts` (function) `include/page_view.h:1466` `void pv_set_input_select_opts(pv_view *v, const char *select_opts);` -- Sets the <select> options string ("opt||label||opt||label") on the most recently * appended run, taking an owned copy.
+- `pv_free` (function) `include/page_view.h:1469` `void pv_free(pv_view *v);` -- Sets the <select> options string ("opt||label||opt||label") on the most recently * appended run, taking an owned copy.
+- `pv_count` (function) `include/page_view.h:1472` `size_t pv_count(const pv_view *v);` -- Sets the <select> options string ("opt||label||opt||label") on the most recently * appended run, taking an owned copy.
+- `pv_at` (function) `include/page_view.h:1473` `const pv_run *pv_at(const pv_view *v, size_t i);`
+- `pv_box_count` (function) `include/page_view.h:1477` `size_t pv_box_count(const pv_view *v);` -- Box tree accessors (Step D). pv_box_count is the number of box definitions; * pv_box_at returns boxes[i] (i == a...
+- `pv_box_at` (function) `include/page_view.h:1478` `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
+- `img_h` (function) `include/page_view.h:1487` `* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define...`
+- `pv_links_add` (function) `include/page_view.h:1500` `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);` -- PV_SVG_H_PCT_BASE - per-mille, so the layout resolves it against the box it lays out in.
+- `pv_links_find` (function) `include/page_view.h:1502` `const char *pv_links_find(const pv_links *l, dom_node_id node);` -- #define PV_SVG_H_PCT_BASE (-1000000) #define PV_SVG_H_PCT_MAX  100000      /* 10000 %: past it the marker would not...
+- `pv_links_blank_add` (function) `include/page_view.h:1504` `int pv_links_blank_add(pv_links *l, int32_t href);` -- #define PV_SVG_H_IS_PCT(h) ((h) < PV_SVG_H_PCT_BASE) #define PV_SVG_H_PCT_OF(h) (PV_SVG_H_PCT_BASE - (h)) /* An...
+- `pv_links_is_blank` (function) `include/page_view.h:1505` `int pv_links_is_blank(const pv_links *l, const char *href);`
+- `pv_links_copy` (function) `include/page_view.h:1506` `int pv_links_copy(pv_links *dst, const pv_links *src);`
+- `pv_links_clear` (function) `include/page_view.h:1507` `void pv_links_clear(pv_links *l);`
+- `pv_canvas_find` (function) `include/page_view.h:1525` `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
+- `pv_canvas_count` (function) `include/page_view.h:1526` `size_t pv_canvas_count(const pv_view *v);`
+- `pv_canvas_at` (function) `include/page_view.h:1527` `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
+- `pv_canvas_clear` (function) `include/page_view.h:1528` `void pv_canvas_clear(pv_view *v);`
+- `pv_canvas_src_node` (function) `include/page_view.h:1530` `int32_t pv_canvas_src_node(const char *src);` -- Attaches a copy of a canvas bitmap (src/pv_canvas.c).
 
 ## include/pdf_export.h
 Imported by: `fuzz/fuzz_pdf_export.c`, `gui/bui_window.h`, `src/download.c`, `src/pdf_export.c`, `tests/test_pdf_export.c`
@@ -144,14 +250,15 @@ Imported by: `fuzz/fuzz_prefs.c`, `gui/bui_window.h`, `include/profile.h`, `incl
 Depends on: `include/css.h`
 Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `tests/test_pres_hints.c`
 - `ph_parse_dimension` (function) `include/pres_hints.h:24` `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille);` -- #ifdef __cplusplus #error "Freedom is pure C11 by policy; C++ is not supported." #endif #include <stddef.h> #include...
-- `ph_apply` (function) `include/pres_hints.h:31` `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs);` -- Applies the hints of element `tag` (lower-case, NUL-terminated) to *cs; flags is a set of * PH_*.
-- `ph_parse_nonneg` (function) `include/pres_hints.h:34` `int ph_parse_nonneg(const char *s, size_t len, int *out);` -- Applies the hints of element `tag` (lower-case, NUL-terminated) to *cs; flags is a set of * PH_*.
-- `ph_parse_valign` (function) `include/pres_hints.h:38` `int ph_parse_valign(const char *s, size_t len);` -- The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_UNSET when absent * or unknown.
-- `ph_table_cellpadding` (function) `include/pres_hints.h:41` `int ph_table_cellpadding(ph_attr_fn get, void *ctx);` -- The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_UNSET when absent * or unknown.
-- `ph_cell_padding` (function) `include/pres_hints.h:45` `void ph_cell_padding(int cellpad, css_style *cs);` -- A table cell's padding: every side the cascade left unset takes cellpad px, or the UA * sheet's 1px when cellpad < 0.
-- `ph_table_border` (function) `include/pres_hints.h:52` `int ph_table_border(ph_attr_fn get, void *ctx, int *color);` -- <table border>: the frame width it asks for (absent 0, no number 1), and *color, its * bordercolor or PH_FRAME_COLOR.
-- `ph_frame` (function) `include/pres_hints.h:56` `void ph_frame(int width, int style, int color, css_style *cs);` -- Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, style * CSS_BST_OUTSET for the table...
-- `ph_row_box` (function) `include/pres_hints.h:59` `void ph_row_box(css_style *cs);` -- Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, style * CSS_BST_OUTSET for the table...
+- `ph_top_layer` (function) `include/pres_hints.h:35` `void ph_top_layer(css_style *cs, ph_top kind, int em, const css_style *backdrop);` -- em: the element's font-size in px. backdrop: its resolved ::backdrop, or NULL; the backdrop is * painted as one more...
+- `ph_apply` (function) `include/pres_hints.h:37` `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs);`
+- `ph_parse_nonneg` (function) `include/pres_hints.h:40` `int ph_parse_nonneg(const char *s, size_t len, int *out);` -- em: the element's font-size in px. backdrop: its resolved ::backdrop, or NULL; the backdrop is * painted as one more...
+- `ph_parse_valign` (function) `include/pres_hints.h:44` `int ph_parse_valign(const char *s, size_t len);` -- The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_UNSET when absent * or unknown.
+- `ph_table_cellpadding` (function) `include/pres_hints.h:47` `int ph_table_cellpadding(ph_attr_fn get, void *ctx);` -- The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_UNSET when absent * or unknown.
+- `ph_cell_padding` (function) `include/pres_hints.h:51` `void ph_cell_padding(int cellpad, css_style *cs);` -- A table cell's padding: every side the cascade left unset takes cellpad px, or the UA * sheet's 1px when cellpad < 0.
+- `ph_table_border` (function) `include/pres_hints.h:58` `int ph_table_border(ph_attr_fn get, void *ctx, int *color);` -- <table border>: the frame width it asks for (absent 0, no number 1), and *color, its * bordercolor or PH_FRAME_COLOR.
+- `ph_frame` (function) `include/pres_hints.h:62` `void ph_frame(int width, int style, int color, css_style *cs);` -- Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, style * CSS_BST_OUTSET for the table...
+- `ph_row_box` (function) `include/pres_hints.h:65` `void ph_row_box(css_style *cs);` -- Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, style * CSS_BST_OUTSET for the table...
 
 ## include/profile.h
 Depends on: `include/local_store.h`, `include/prefs.h`
@@ -161,32 +268,34 @@ Imported by: `gui/bui_window.h`, `src/profile.c`, `tests/test_profile.c`
 - `profile_close` (function) `include/profile.h:67` `void profile_close(profile_ctx *ctx);` -- Loads and decrypts prefs.bin over an out ALREADY initialised (prefs_init).
 
 ## include/render_doc.h
-Depends on: `include/page_view.h`, `include/render_policy.h`
+Depends on: `include/motion.h`, `include/page_view.h`, `include/render_policy.h`
 Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/dom_debug.h`, `src/freedom.c`, `src/render_doc.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`
-- `list` (function) `include/render_doc.h:18` `* inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides...`
-- `RD_IMAGE` (function) `include/render_doc.h:59` `* RD_IMAGE (image src) and RD_INPUT (the owning form's action);`
-- `form` (function) `include/render_doc.h:63` `* form (-1 = none);`
-- `default` (function) `include/render_doc.h:164` `* default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer...`
-- `to` (function) `include/render_doc.h:268` `* belongs to (-1 = none);`
-- `rdp_images_warning` (function) `include/render_doc.h:331` `* rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose...`
-- `rd_free` (function) `include/render_doc.h:341` `void rd_free(rd_doc *d);` -- Builds the paint-ready document from an inert display list and the page's capabilities. view == NULL is treated as...
-- `rd_count` (function) `include/render_doc.h:344` `size_t rd_count(const rd_doc *d);` -- images and caps.images is false, a single RD_NOTICE block carrying rdp_images_warning() is prepended so the user is...
-- `rd_at` (function) `include/render_doc.h:345` `const rd_block *rd_at(const rd_doc *d, size_t i);`
-- `rd_link_of` (function) `include/render_doc.h:350` `const char *rd_link_of(const rd_doc *d, dom_node_id node);` -- Box tree accessors (Step D). rd_box_count is the number of box definitions (0 when * caps.css is off); rd_box_at...
-- `rd_link_blank` (function) `include/render_doc.h:352` `int rd_link_blank(const rd_doc *d, const char *href);` -- Box tree accessors (Step D). rd_box_count is the number of box definitions (0 when * caps.css is off); rd_box_at...
-- `rd_image_url` (function) `include/render_doc.h:356` `const char *rd_image_url(const rd_doc *d, const char *url);` -- What a box image field asks for: itself, or the long data: URL it is a reference to (NULL when the * document has...
-- `rd_canvas_find` (function) `include/render_doc.h:357` `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);`
-- `rd_box_count` (function) `include/render_doc.h:358` `size_t rd_box_count(const rd_doc *d);`
-- `rd_box_at` (function) `include/render_doc.h:359` `const pv_box_def *rd_box_at(const rd_doc *d, size_t i);`
-- `rd_cont_count` (function) `include/render_doc.h:363` `size_t rd_cont_count(const rd_doc *d);` -- Container table accessors. rd_cont_count is the number of containers; rd_cont_at * returns conts[i] (i == a run's...
-- `rd_cont_at` (function) `include/render_doc.h:364` `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);`
-- `rd_kind_name` (function) `include/render_doc.h:368` `const char *rd_kind_name(rd_kind k);` -- Stable, short English name of a block kind for structured/agent output.
-- `rd_block_tag` (function) `include/render_doc.h:376` `const char *rd_block_tag(const rd_block *b);` -- Canonical HTML tag name for a block, so the presentation layer can look up its user-agent box (box_style) without...
-- `rd_block_heading_level` (function) `include/render_doc.h:383` `int rd_block_heading_level(const rd_block *b);` -- Effective heading level of a block, 0 when it is not heading content.
-- `decision` (function) `include/render_doc.h:386` `* decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char...`
-- `IMG_FAIL_OK` (function) `include/render_doc.h:392` `* IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);`
-- `rd_input_label` (function) `include/render_doc.h:397` `const char *rd_input_label(int input_type);` -- Stable, short English name of a form control type (a pv_input_type value), e.g. * "text" / "password" / "submit".
-- `rd_input_invisible` (function) `include/render_doc.h:402` `int rd_input_invisible(int input_type);` -- Nonzero iff a control of this type has no face of its own and is therefore never laid out or painted: a hidden...
+- `list` (function) `include/render_doc.h:19` `* inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides...`
+- `RD_IMAGE` (function) `include/render_doc.h:60` `* RD_IMAGE (image src) and RD_INPUT (the owning form's action);`
+- `form` (function) `include/render_doc.h:64` `* form (-1 = none);`
+- `default` (function) `include/render_doc.h:165` `* default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer...`
+- `to` (function) `include/render_doc.h:269` `* belongs to (-1 = none);`
+- `rdp_images_warning` (function) `include/render_doc.h:332` `* rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose...`
+- `rd_free` (function) `include/render_doc.h:342` `void rd_free(rd_doc *d);` -- Builds the paint-ready document from an inert display list and the page's capabilities. view == NULL is treated as...
+- `rd_count` (function) `include/render_doc.h:345` `size_t rd_count(const rd_doc *d);` -- images and caps.images is false, a single RD_NOTICE block carrying rdp_images_warning() is prepended so the user is...
+- `rd_at` (function) `include/render_doc.h:346` `const rd_block *rd_at(const rd_doc *d, size_t i);`
+- `rd_link_of` (function) `include/render_doc.h:351` `const char *rd_link_of(const rd_doc *d, dom_node_id node);` -- Box tree accessors (Step D). rd_box_count is the number of box definitions (0 when * caps.css is off); rd_box_at...
+- `rd_link_blank` (function) `include/render_doc.h:353` `int rd_link_blank(const rd_doc *d, const char *href);` -- Box tree accessors (Step D). rd_box_count is the number of box definitions (0 when * caps.css is off); rd_box_at...
+- `rd_image_url` (function) `include/render_doc.h:357` `const char *rd_image_url(const rd_doc *d, const char *url);` -- What a box image field asks for: itself, or the long data: URL it is a reference to (NULL when the * document has...
+- `rd_canvas_find` (function) `include/render_doc.h:358` `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);`
+- `rd_box_count` (function) `include/render_doc.h:359` `size_t rd_box_count(const rd_doc *d);`
+- `rd_box_at` (function) `include/render_doc.h:360` `const pv_box_def *rd_box_at(const rd_doc *d, size_t i);`
+- `rd_motion` (function) `include/render_doc.h:362` `const cmo_table *rd_motion(const rd_doc *d);` -- What a box image field asks for: itself, or the long data: URL it is a reference to (NULL when the * document has...
+- `rd_motion_show` (function) `include/render_doc.h:365` `void rd_motion_show(rd_doc *d, const mo_state *s);` -- Points each box of d at what s shows of it now (mo_get).
+- `rd_cont_count` (function) `include/render_doc.h:369` `size_t rd_cont_count(const rd_doc *d);` -- Container table accessors. rd_cont_count is the number of containers; rd_cont_at * returns conts[i] (i == a run's...
+- `rd_cont_at` (function) `include/render_doc.h:370` `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);`
+- `rd_kind_name` (function) `include/render_doc.h:374` `const char *rd_kind_name(rd_kind k);` -- Stable, short English name of a block kind for structured/agent output.
+- `rd_block_tag` (function) `include/render_doc.h:382` `const char *rd_block_tag(const rd_block *b);` -- Canonical HTML tag name for a block, so the presentation layer can look up its user-agent box (box_style) without...
+- `rd_block_heading_level` (function) `include/render_doc.h:389` `int rd_block_heading_level(const rd_block *b);` -- Effective heading level of a block, 0 when it is not heading content.
+- `decision` (function) `include/render_doc.h:392` `* decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char...`
+- `IMG_FAIL_OK` (function) `include/render_doc.h:398` `* IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);`
+- `rd_input_label` (function) `include/render_doc.h:403` `const char *rd_input_label(int input_type);` -- Stable, short English name of a form control type (a pv_input_type value), e.g. * "text" / "password" / "submit".
+- `rd_input_invisible` (function) `include/render_doc.h:408` `int rd_input_invisible(int input_type);` -- Nonzero iff a control of this type has no face of its own and is therefore never laid out or painted: a hidden...
 
 ## include/render_policy.h
 Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/render_doc.h`, `include/webcaps.h`, `src/freedom.c`, `src/render_policy.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`, `tests/test_render_policy.c`
@@ -282,15 +391,16 @@ Imported by: `fuzz/fuzz_select_menu.c`, `gui/bui_window.h`, `src/pv_media.c`, `s
 
 ## include/settings_page.h
 Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/settings_page.c`, `tests/test_settings_page.c`
-- `stp_build` (function) `include/settings_page.h:166` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);` -- size_t             n_engines; int                engine;       /* the one in use; out of range selects none const...
-- `stp_hit` (function) `include/settings_page.h:170` `const stp_item *stp_hit(const stp_layout *l, double x, double y);` -- } stp_state; typedef struct stp_layout { stp_item it[STP_MAX_ITEMS]; int      n; double   side_w;                 /*...
-- `stp_step` (function) `include/settings_page.h:174` `int stp_step(const stp_layout *l, int from, int dir);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
-- `stp_find` (function) `include/settings_page.h:177` `int stp_find(const stp_layout *l, stp_act act, int arg);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
-- `stp_wrap` (function) `include/settings_page.h:181` `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
-- `stp_line_h` (function) `include/settings_page.h:184` `double stp_line_h(stp_font f);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
-- `stp_cat_name` (function) `include/settings_page.h:190` `const char *stp_cat_name(stp_cat c);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
-- `stp_cat_title` (function) `include/settings_page.h:191` `const char *stp_cat_title(stp_cat c);`
-- `stp_list_file` (function) `include/settings_page.h:194` `const char *stp_list_file(stp_list l);` -- shows.
+- `stp_store_url` (function) `include/settings_page.h:99` `const char *stp_store_url(int store);`
+- `stp_build` (function) `include/settings_page.h:172` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);` -- size_t             n_engines; int                engine;       /* the one in use; out of range selects none const...
+- `stp_hit` (function) `include/settings_page.h:176` `const stp_item *stp_hit(const stp_layout *l, double x, double y);` -- } stp_state; typedef struct stp_layout { stp_item it[STP_MAX_ITEMS]; int      n; double   side_w;                 /*...
+- `stp_step` (function) `include/settings_page.h:180` `int stp_step(const stp_layout *l, int from, int dir);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
+- `stp_find` (function) `include/settings_page.h:183` `int stp_find(const stp_layout *l, stp_act act, int arg);` -- Keyboard focus: the next interactive item after index from in direction dir, wrapping. * from = -1 starts at the...
+- `stp_wrap` (function) `include/settings_page.h:187` `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
+- `stp_line_h` (function) `include/settings_page.h:190` `double stp_line_h(stp_font f);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
+- `stp_cat_name` (function) `include/settings_page.h:196` `const char *stp_cat_name(stp_cat c);` -- First line of s at width w: returns where the next line starts, *len is what this line * shows.
+- `stp_cat_title` (function) `include/settings_page.h:197` `const char *stp_cat_title(stp_cat c);`
+- `stp_list_file` (function) `include/settings_page.h:200` `const char *stp_list_file(stp_list l);` -- shows.
 
 ## include/sha2.h
 Imported by: `src/js_env.c`, `src/sha2.c`, `tests/test_sha2.c`
@@ -358,122 +468,6 @@ Imported by: `fuzz/fuzz_image_decode.c`, `src/js_canvas.c`, `src/svg_raster.c`, 
 Imported by: `fuzz/fuzz_svg_render.c`, `gui/bui_window.h`, `include/svg_paint.h`, `src/page_view_internal.h`, `src/svg_raster.c`, `src/svg_render.c`, `tests/test_page_view.c`, `tests/test_svg_render.c`
 - `against` (function) `include/svg_render.h:167` `* that box IS the viewport a percentage or a <symbol> measures against (SVG 2 8.9), and only the * layout knows it....`
 - `asks` (function) `include/svg_render.h:173` `* preserveAspectRatio asks (SVG 2 8.6): meet = all of the viewBox shows, slice = it covers the box, * none = each...`
-
-## include/tab.h
-Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`
-Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/ext_host.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_ext_host.c`, `tests/test_frame_host.c`, `tests/test_js_adopt.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`, `tests/test_webext.c`
-- `tab_worker_dispatch` (function) `include/tab.h:200` `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
-- `tab_open` (function) `include/tab.h:204` `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
-- `tab_parse_worker_args` (function) `include/tab.h:211` `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` -- Pure validator of the worker handoff arguments (the security-relevant surface of the exec): returns nonzero and...
-- `tab_prewarm` (function) `include/tab.h:220` `void tab_prewarm(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `tab_prewarmed` (function) `include/tab.h:223` `int tab_prewarmed(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `tab_prewarmed_pid` (function) `include/tab.h:226` `int tab_prewarmed_pid(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `tab_shutdown_spare` (function) `include/tab.h:229` `void tab_shutdown_spare(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `out_status` (function) `include/tab.h:237` `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...`
-- `tab_set_media_decoder` (function) `include/tab.h:251` `void tab_set_media_decoder(tab *t, tab_media_fn fn);`
-- `tab_set_mse` (function) `include/tab.h:258` `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));`
-- `tab_set_webgl` (function) `include/tab.h:264` `int tab_set_webgl(tab *t, int on, const char *exe);` -- WebGL for trusted loads (spec/webgl.md): on = 1 serves the worker's command streams through this tab's own isolated...
-- `video` (function) `include/tab.h:267` `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...`
-- `tab_set_fetcher` (function) `include/tab.h:272` `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);` -- Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests are then * refused). fn/ctx must...
-- `tab_inflight_request_headers` (function) `include/tab.h:277` `const char *tab_inflight_request_headers(void);` -- Inside a tab_fetch_fn call: the request headers the page attached to this XHR/fetch, already filtered by...
-- `tab_report_final_url` (function) `include/tab.h:282` `void tab_report_final_url(const char *url);` -- Where the body a tab_fetch_fn just delivered finally came from (redirects followed).
-- `tab_take_final_url` (function) `include/tab.h:283` `char *tab_take_final_url(void);`
-- `tab_report_response_headers` (function) `include/tab.h:288` `void tab_report_response_headers(const char *lines);` -- Inside a tab_fetch_fn call: reports the response header lines ("name: value\n", no Set-Cookie) the page's XHR/fetch...
-- `bytes` (function) `include/tab.h:292` `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....`
-- `tab_set_css_sink` (function) `include/tab.h:301` `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);`
-- `free_ctx` (function) `include/tab.h:308` `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...`
-- `tab_set_net_allowed` (function) `include/tab.h:316` `void tab_set_net_allowed(tab *t, int allowed);` -- Grants/revokes page-JS network access (XMLHttpRequest/fetch) for the NEXT load.
-- `none` (function) `include/tab.h:320` `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...`
-- `tab_page_keep_view` (function) `include/tab.h:327` `void tab_page_keep_view(tab_page *prev, tab_page *next);` -- For a caller that replaces its page with each tick's: when `next` is unchanged, moves the * title, text and view of...
-- `tab_set_op_net_budget_ms` (function) `include/tab.h:331` `void tab_set_op_net_budget_ms(tab *t, int ms);` -- Per-operation network time budget in ms for requests the worker issues AFTER the load * (default...
-- `tab_async_fd` (function) `include/tab.h:336` `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...`
-- `tab_async_busy` (function) `include/tab.h:342` `int tab_async_busy(const tab *t);`
-- `tab_async_done` (function) `include/tab.h:343` `int tab_async_done(const tab *t);` -- -- Asynchronous jobs (spec/tab.md "ticks asíncronos")
-- `network` (function) `include/tab.h:357` `* only for a load granted network (allow.conf AND js.conf). Called from the thread running the * operation. NULL...`
-- `tab_set_cookie_jar` (function) `include/tab.h:361` `void tab_set_cookie_jar(tab *t, tab_cookie_fn fn);`
-- `origin` (function) `include/tab.h:364` `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);`
-- `tab_set_storage` (function) `include/tab.h:366` `void tab_set_storage(tab *t, const char *blob, size_t len);` -- Seeds localStorage for the next load from the parent's in-memory store for the page origin (web_storage snapshot...
-- `exclusively` (function) `include/tab.h:372` `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...`
-- `tab_set_viewport_w` (function) `include/tab.h:379` `void tab_set_viewport_w(tab *t, int px);` -- Sets the render viewport width (px) used to evaluate @media width queries on the NEXT load, so a responsive page...
-- `tab_set_viewport` (function) `include/tab.h:383` `void tab_set_viewport(tab *t, int w, int h);` -- As tab_set_viewport_w, with the window's real height too (vh, root percentages, height queries, * innerHeight while...
-- `load` (function) `include/tab.h:387` `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);`
-- `tab_set_frame_names` (function) `include/tab.h:394` `void tab_set_frame_names(tab *t, const char *names);` -- The named windows an iframe document can reach (spec/frame_broker.md section 11): "<serial> <name>" of the frame...
-- `tab_set_has_opener` (function) `include/tab.h:398` `void tab_set_has_opener(tab *t, int on);` -- on != 0: the NEXT loads of this worker are a script-opened window with a live opener, so a * trusted page gets...
-- `tab_set_identity` (function) `include/tab.h:403` `void tab_set_identity(tab *t, const char *serialized);` -- The user's identity override (idn_serialize text, spec/identity.md) for the NEXT loads: the worker applies it to...
-- `tab_set_extensions` (function) `include/tab.h:408` `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);` -- The WebExtension bundle (webext.h, wxs_bundle_for) for the NEXT load only: copied, sent with that load and then...
-- `tab_last_subreq_stats` (function) `include/tab.h:414` `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` -- Subresources the parent served for the LAST load (the worker's TAG_SUBREQ: XHR, fetch, external scripts, ES...
-- `tab_subreq_permitted` (function) `include/tab.h:419` `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` -- Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants for this load, never the worker's...
-- `view` (function) `include/tab.h:427` `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
-- `string` (function) `include/tab.h:466` `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
-- `granted` (function) `include/tab.h:508` `* granted (allow.conf AND js.conf);`
-- `returned` (function) `include/tab.h:509` `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
-- `popstate` (function) `include/tab.h:515` `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
-- `preorder` (function) `include/tab.h:520` `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
-- `one` (function) `include/tab.h:537` `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
-- `tab_anchor_free` (function) `include/tab.h:542` `void tab_anchor_free(tab_anchor *a);`
-- `decode` (function) `include/tab.h:560` `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
-- `tab_alive` (function) `include/tab.h:573` `int tab_alive(const tab *t);` -- Same contract as tab_decode_image, for an inline data: URI image (RFC 2397 base64 variant): data_url slices the...
-- `tab_child_pid` (function) `include/tab.h:576` `pid_t tab_child_pid(const tab *t);` -- Same contract as tab_decode_image, for an inline data: URI image (RFC 2397 base64 variant): data_url slices the...
-- `tab_set_cancel` (function) `include/tab.h:580` `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);` -- While a load waits for the worker, cancelled(ctx) is polled (~10 Hz, on the loading thread): * nonzero kills the...
-- `tab_set_preview` (function) `include/tab.h:585` `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
-- `tab_dispose` (function) `include/tab.h:589` `void tab_dispose(tab *t);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
-- `tab_close` (function) `include/tab.h:593` `void tab_close(tab *t);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
-- `tab_page_free` (function) `include/tab.h:596` `void tab_page_free(tab_page *p);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
-- `tab_eval_result_free` (function) `include/tab.h:597` `void tab_eval_result_free(tab_eval_result *r);`
-- `tab_image_free` (function) `include/tab.h:598` `void tab_image_free(tab_image *img);`
-
-## include/table_layout.h
-Imported by: `fuzz/fuzz_table_layout.c`, `gui/bui_window.h`, `src/table_layout.c`, `tests/test_table_layout.c`
-- `px` (function) `include/table_layout.h:41` `* px (< 0 = auto: the table is as wide as its content, capped at avail). gap is the space * between adjacent...`
-- `percentage` (function) `include/table_layout.h:52` `* percentage (a spanning cell shares it evenly);`
-- `tl_columns_fixed` (function) `include/table_layout.h:56` `double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap, double table_w, double *out);` -- `table-layout: fixed` (CSS 2.1 17.5.2.1) for a table of declared width table_w: only the cells passed -- the ones of...
-- `tl_intrinsic` (function) `include/table_layout.h:62` `void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap, double *min_total, double *max_total);` -- The table's min-content and max-content widths (columns plus gaps): what it contributes when it is itself a cell of...
-- `height` (function) `include/table_layout.h:68` `* in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says * that cell k...`
-- `tl_fill_rows` (function) `include/table_layout.h:72` `double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap, double...` -- Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers [y[k], y[k] + h[k]] from the...
-
-## include/text_case.h
-Imported by: `fuzz/fuzz_text_case.c`, `gui/bui_window.h`, `src/text_case.c`, `tests/test_text_case.c`
-- `cp` (function) `include/text_case.h:19` `* cp (identity otherwise), so a transformed text keeps its length. */ uint32_t tc_upper(uint32_t cp);`
-- `tc_lower` (function) `include/text_case.h:21` `uint32_t tc_lower(uint32_t cp);`
-- `tc_is_lower` (function) `include/text_case.h:24` `int tc_is_lower(uint32_t cp);` -- Simple 1:1 case mapping for ASCII, Latin-1, Latin Extended-A, basic Greek and basic Cyrillic.
-- `tc_transform` (function) `include/text_case.h:29` `size_t tc_transform(const char *s, size_t n, int transform, int word_start, char *out, size_t cap);` -- Copies s[0,n) to out applying transform (CSS_TT_UPPERCASE / _LOWERCASE / _CAPITALIZE; any other value copies...
-- `tc_smallcaps_runs` (function) `include/text_case.h:41` `size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);` -- Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest, covering the whole text in order.
-
-## include/text_codec.h
-Imported by: `fuzz/fuzz_text_codec.c`, `src/js_text.c`, `src/text_codec.c`, `tests/test_text_codec.c`
-- `tcd_name` (function) `include/text_codec.h:29` `const char *tcd_name(tcd_encoding e);` -- typedef enum tcd_encoding { TCD_NONE = 0, TCD_UTF8, TCD_UTF16LE, TCD_UTF16BE, TCD_WINDOWS_1252 } tcd_encoding...
-- `tcd_scrub` (function) `include/text_codec.h:36` `void tcd_scrub(char *utf8, size_t n);` -- Decodes n more bytes to well-formed UTF-8 (NUL-terminated, the caller frees). stream = 0 ends the * text: a cut...
-
-## include/text_select.h
-Imported by: `fuzz/fuzz_text_select.c`, `gui/bui_textsel.c`, `src/text_select.c`, `tests/test_text_select.c`
-- `txs_cmp` (function) `include/text_select.h:39` `int txs_cmp(txs_pos a, txs_pos b);`
-- `txs_order` (function) `include/text_select.h:42` `int txs_order(const txs_sel *sel, txs_pos *s, txs_pos *e);` -- One painted fragment: its rectangle, the horizontal extent of the line that holds it and the * bytes of the document...
-- `txs_nearest` (function) `include/text_select.h:45` `size_t txs_nearest(const txs_piece *p, size_t n, double x, double y);` -- bytes of the document it draws. typedef struct txs_piece { double x, y, w, h; double cx0, cx1; int    layer...
-- `txs_word` (function) `include/text_select.h:48` `int txs_word(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);` -- double cx0, cx1; int    layer;           /* what paints later has the higher one size_t block, off, len; }...
-- `txs_para` (function) `include/text_select.h:49` `int txs_para(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);`
-- `txs_all` (function) `include/text_select.h:50` `int txs_all(const txs_block *b, size_t n, txs_pos *s, txs_pos *e);`
-- `txs_text` (function) `include/text_select.h:53` `size_t txs_text(const txs_block *b, size_t n, txs_pos s, txs_pos e, char *out, size_t cap);` -- int txs_cmp(txs_pos a, txs_pos b); /* The ends in document order.
-- `txs_rebase` (function) `include/text_select.h:57` `int txs_rebase(const txs_block *b, size_t n, const char *want, size_t wlen, long node, txs_pos *s, txs_pos *e);` -- Moves [*s, *e) to where the same text (want, wlen) is in these blocks; node is the element the * selection started in.
-
-## include/text_shape.h
-Imported by: `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont_load.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
-- `content` (function) `include/text_shape.h:11` `* TEXT is hostile remote content (sanitised UTF-8) and is fuzzed (make fuzz-tsh);`
-- `tsh_family_is_generic` (function) `include/text_shape.h:52` `int tsh_family_is_generic(const char *name);` -- 1 for a CSS generic family keyword (serif, sans-serif, monospace, cursive, * fantasy, system-ui, ui-*, emoji, math...
-- `wins` (function) `include/text_shape.h:58` `* the first name the resolver accepts wins (returns 1, family in out). Pure: the * resolver is injected (fontconfig...`
-- `tsh_pick_family` (function) `include/text_shape.h:68` `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...` -- The acceptance rule for one requested name given fontconfig's substituted family list subs[0..n) and their bindings...
-- `tsh_local_handle` (function) `include/text_shape.h:75` `int tsh_local_handle(const char *list);` -- Handle (>0) for an author family list that resolves to a local family, cached per list; 0 when nothing resolves, the...
-- `tsh_ready` (function) `include/text_shape.h:89` `int tsh_ready(void);` -- 1 once a fallback (sans) font resolves; lazily initialises on first call. * 0 means no font backend: the caller must...
-- `origin` (function) `include/text_shape.h:92` `* glyphs are written with positions relative to origin (0,0) on the baseline, * and *out_adv holds the total pen...`
-- `tsh_measure` (function) `include/text_shape.h:101` `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len);` -- Total advance (px) of [text,len).
-- `tsh_webfont_register` (function) `include/text_shape.h:114` `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic);` -- Registers one fetched @font-face for this document (spec/webfont.md): name is the author family (hashed with...
-- `tsh_face_generation` (function) `include/text_shape.h:122` `unsigned tsh_face_generation(void);` -- Advances whenever a face text is measured with may have been added, freed or replaced (a webfont registered or...
-- `tsh_webfont_clear` (function) `include/text_shape.h:126` `void tsh_webfont_clear(void);` -- Drops every registered webfont (document teardown / navigation).
-- `tsh_webset_new` (function) `include/text_shape.h:131` `tsh_webset *tsh_webset_new(void);`
-- `tsh_webset_use` (function) `include/text_shape.h:132` `tsh_webset *tsh_webset_use(tsh_webset *s);` -- A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7). * register/clear/draw...
-- `tsh_webset_free` (function) `include/text_shape.h:133` `void tsh_webset_free(tsh_webset *s);` -- A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7). * register/clear/draw...
-- `tsh_face` (function) `include/text_shape.h:140` `cairo_font_face_t *tsh_face(const tsh_font *f);` -- The cairo face tsh_draw paints f with (webfont, local family or bucket), or NULL when no face resolves.
-- `form` (function) `include/text_shape.h:149` `* form (spec/text_shape.md 8b). */ #define TSH_COVER_EMOJI 0x80000000u /* Splits [text,len) into maximal runs of one...`
-- `tsh_shutdown` (function) `include/text_shape.h:160` `void tsh_shutdown(void);` -- Splits [text,len) into maximal runs of one face.
 
 
 Next: [API_p12.md](API_p12.md)

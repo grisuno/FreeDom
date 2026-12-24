@@ -748,7 +748,7 @@ flush_line at a soft wrap: the inline boxes still open go on in the line it open
 | `s` | `rc_state *` |  |  |
 | `th` | `ui_theme *` |  |  |
 
-> **Inherited:** Documentation from [`break_line`](#break_line) (gui/bui_shared.h:337).
+> **Inherited:** Documentation from [`break_line`](#break_line) (gui/bui_shared.h:341).
 
 *Calls:* [`flush_line`](#flush_line), [`open_line`](#open_line)
 

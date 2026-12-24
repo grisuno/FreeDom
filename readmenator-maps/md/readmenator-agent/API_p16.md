@@ -1,5 +1,194 @@
-# API (page 16 of 26)
+# API (page 16 of 28)
 Previous: [API_p15.md](API_p15.md)
+
+## src/css_rebase.c
+Depends on: `src/css_internal.h`
+- `css_media_height` (function) `src/css_rebase.c:30` `int css_media_height(const css_media *m)`
+- `css_sheet_viewport_h` (function) `src/css_rebase.c:34` `double css_sheet_viewport_h(const css_sheet *sheet)`
+- `rem_ident_ch` (function) `src/css_rebase.c:41` `static int rem_ident_ch(char c)` -- True for a character that continues a CSS identifier, so a `rem` glued to one is * part of a name and not a unit.
+- `rem_num_starts_after` (function) `src/css_rebase.c:49` `static int rem_num_starts_after(char prev)` -- True when a number may START at a character preceded by prev -- i.e. prev cannot be part of a longer name or number.
+- `rem_emit_px` (function) `src/css_rebase.c:59` `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)` -- Appends the px equivalent of num rem.
+- `len_unit_px` (function) `src/css_rebase.c:81` `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)` -- px per unit for a unit identifier u[0,len) under c, or 0 when c leaves it alone.
+- `len_rebase` (function) `src/css_rebase.c:113` `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)` -- width family) in s[0,n) into `<number x scale>px`.
+- `rem_rebase` (function) `src/css_rebase.c:185` `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)`
+- `sheet_index` (function) `src/css_rebase.c:193` `static void sheet_index(css_sheet *sh)` -- Rewinds a sheet to empty while keeping every allocation, so the text can be * re-parsed in place.
+- `sheet_rewind` (function) `src/css_rebase.c:198` `static void sheet_rewind(css_sheet *sh)`
+- `sheet_root_font_px` (function) `src/css_rebase.c:239` `static double sheet_root_font_px(const css_sheet *sh, const css_media *m)` -- The root element's font-size in px, as the cascade resolves it (16px when the sheet leaves the root alone).
+- `strip_comments` (function) `src/css_rebase.c:245` `char *strip_comments(const char *text, size_t len, size_t *outlen)`
+- `var` (function) `src/css_rebase.c:255` `* collected and forty var() declarations -- font sizes, widths, radii, the
+     * whole theme -- ...`
+- `css_parse` (function) `src/css_rebase.c:286` `css_status css_parse(const char *text, size_t len, css_sheet **out)`
+- `css_parse_media` (function) `src/css_rebase.c:290` `css_status css_parse_media(const char *text, size_t len, const css_media *media,
+                ...`
+- `css_parse_scoped` (function) `src/css_rebase.c:295` `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
+               ...`
+- `css_parse_logged` (function) `src/css_rebase.c:300` `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
+               ...`
+- `css_free` (function) `src/css_rebase.c:407` `void css_free(css_sheet *s)`
+- `content_attr_of` (function) `src/css_rebase.c:433` `static const char *content_attr_of(const css_element *el, const char *name)` -- Looks up an attribute value on the element being styled (names are stored * lowercased by css_chain; the query is...
+- `inherit_bit` (function) `src/css_rebase.c:443` `static unsigned inherit_bit(int slot)` -- Looks up an attribute value on the element being styled (names are stored * lowercased by css_chain; the query is...
+- `css_inherit_from` (function) `src/css_rebase.c:469` `void css_inherit_from(css_style *st, const css_style *parent)`
+- `INH_LEN` (function) `src/css_rebase.c:482` `INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH)
+    INH_LEN(CSS_INH_HEIGHT, height, CSS_PCT_HEIGHT)
+...`
+- `apply_decl` (function) `src/css_rebase.c:509` `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+                     ...`
+- `page_view` (function) `src/css_rebase.c:516` `* the generated text reaches page_view (which materialises it as a synthetic * run);`
+- `css_ua_heading_em` (function) `src/css_rebase.c:1026` `double css_ua_heading_em(int level)`
+- `css_computed_font_size_for_tag` (function) `src/css_rebase.c:1031` `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
+- `computed_font_size` (function) `src/css_rebase.c:1039` `double computed_font_size(const css_style *o, const css_element *el)`
+
+## src/css_select.c
+Depends on: `include/css_select.h`
+- `csel_hex_val` (function) `src/css_select.c:23` `int csel_hex_val(char c)` -- CSS Syntax 4.3.7 escape consumption (moved from css.c; shared by quoted content values and selector identifiers).
+- `csel_emit_utf8` (function) `src/css_select.c:30` `size_t csel_emit_utf8(unsigned int cp, char *out)`
+- `csel_unescape` (function) `src/css_select.c:52` `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)`
+- `csel_escape_len` (function) `src/css_select.c:91` `size_t csel_escape_len(const char *s, size_t i, size_t b)`
+- `csel_decl_end` (function) `src/css_select.c:104` `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace)`
+- `ident_hash` (function) `src/css_select.c:121` `static unsigned long long ident_hash(const char *s, size_t n)` -- 64-bit FNV-1a of the whole identifier: what makes a folded long name exact up to * a hash collision -- and a...
+- `csel_ident_fold` (function) `src/css_select.c:127` `void csel_ident_fold(const char *src, size_t len, char *dst)`
+- `csel_ident_eq` (function) `src/css_select.c:142` `int csel_ident_eq(const char *stored, const char *tok, size_t tlen)`
+- `csel_read_ident` (function) `src/css_select.c:150` `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower)`
+- `parse_attr_sel` (function) `src/css_select.c:184` `static int parse_attr_sel(const char *s, size_t *ip, size_t b, css_attr_match *am)` -- Parses one attribute selector starting at s[*ip] == '[' (within s[.,b)) into *am.
+- `parse_nth_arg` (function) `src/css_select.c:241` `static int parse_nth_arg(const char *s, size_t a, size_t b, int *A, int *B)` -- Parses the An+B argument of the nth-child family, s[a,b) (surrounding space trimmed here).
+- `take_sub_arg` (function) `src/css_select.c:294` `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int rel);`
+- `parse_pseudo` (function) `src/css_select.c:329` `static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *pm,
+              ...`
+- `between` (function) `src/css_select.c:414` `* between ( and ) is split on commas (not inside [] or ());`
+- `simple_pseudo_kind` (function) `src/css_select.c:480` `static int simple_pseudo_kind(const char *nm)` -- The PSEUDO_* kind of an argument-less pseudo-class usable inside a * sub-selector, or -1.
+- `csel_sub_class` (function) `src/css_select.c:503` `int csel_sub_class(const css_sub_sel *sub, int k, char *out)` -- Parses one SIMPLE sub-selector span s[a,b) for :not()/:is()/:where(): only tag name, .class, #id, or [attr] (no...
+- `sub_add_class` (function) `src/css_select.c:514` `static int sub_add_class(css_sub_sel *sub, const char *name)` -- tag name, .class, #id, or [attr] (no pseudo-classes, no combinators).
+- `parse_sub_compound` (function) `src/css_select.c:523` `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub, sub_fn *fn)`
+- `take_nested_list` (function) `src/css_select.c:591` `static int take_nested_list(const char *s, const sub_fn *fn, css_sel *sel)` -- Reads the argument list of the functional pseudo-class of slot fn->slot into the free slots. * Returns 0 when the...
+- `last_arg_compound` (function) `src/css_select.c:618` `static size_t last_arg_compound(const char *s, size_t a, size_t b, int *comb, size_t *left_end)` -- The start of the LAST compound of s[a,b) (trimmed). *comb is the combinator on its left and * *left_end where what...
+- `strict` (function) `src/css_select.c:647` `* Returns 0 only when strict (the :not() list) and the argument is unreadable or
+ * the storage i...`
+- `parse_compound` (function) `src/css_select.c:691` `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,
+                  ...` -- Parses one COMPOUND selector span s[a,b) (no combinators, no surrounding space) into *cp. sel holds the sub-selector...
+- `selector` (function) `src/css_select.c:733` `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is
+ * dropped. Whitespa...`
+- `attr_bits` (function) `src/css_select.c:754` `static unsigned long long attr_bits(const char *name)` -- char folded[CSS_TOK_MAX]; if (len >= CSS_TOK_MAX) {            /* the same fold csel_ident_eq applies to long names...
+- `csel_element_feature_bits` (function) `src/css_select.c:762` `unsigned long long csel_element_feature_bits(const css_element *e)`
+- `csel_element_attr_bits` (function) `src/css_select.c:773` `unsigned long long csel_element_attr_bits(const css_element *e)`
+- `sub_req` (function) `src/css_select.c:781` `static csel_req sub_req(const css_sub_sel *u)` -- for (size_t i = 0; i < e->nclasses; ++i) if (e->classes[i] != NULL && e->classes[i][0] != '\0') b |=...
+- `compound_req` (function) `src/css_select.c:797` `static csel_req compound_req(const css_sel *sel, const css_compound *c)` -- What a compound requires of whatever element it is tested against: its tag, id, classes and attribute names; :root...
+- `sub_slot_spec` (function) `src/css_select.c:843` `static int sub_slot_spec(const css_sub_sel *u)`
+- `nested_spec` (function) `src/css_select.c:849` `static int nested_spec(const css_sel *sel, const css_sub_sel *u)` -- sel->attr_req = r.attr; } else if (above) { sel->anc_req |= r.feat; } above = above && (sel->comb[j] ==...
+- `csel_parse_core` (function) `src/css_select.c:860` `static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel)`
+- `seven` (function) `src/css_select.c:866` `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));`
+- `csel_compact_size` (function) `src/css_select.c:952` `size_t csel_compact_size(int nparts)`
+- `csel_compact_dup` (function) `src/css_select.c:958` `css_sel *csel_compact_dup(const css_sel *sel)`
+- `csel_parse` (function) `src/css_select.c:967` `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel)`
+- `el_attr_value` (function) `src/css_select.c:976` `static const char *el_attr_value(const css_element *el, const char *name)` -- The value of element attribute `name` (case-insensitive name), or NULL if absent. * A present attribute with no...
+- `ends_with` (function) `src/css_select.c:986` `static int ends_with(const char *v, const char *suf, int ci)` -- The value of element attribute `name` (case-insensitive name), or NULL if absent. * A present attribute with no...
+- `has_word` (function) `src/css_select.c:994` `static int has_word(const char *v, const char *w, int ci)` -- True if `v` is a whitespace-separated list containing the word `w` (non-empty), * case-folded when ci (the `~=`...
+- `attr_matches` (function) `src/css_select.c:1009` `static int attr_matches(const css_attr_match *am, const css_element *el)` -- size_t wl = strlen(w); if (wl == 0) return 0; const char *p = v; while (*p != '\0') { while (*p == ' ' || *p == '\t'...
+- `csel_attr_value_ok` (function) `src/css_select.c:1013` `int csel_attr_value_ok(const css_attr_match *am, const char *v)`
+- `nth_matches` (function) `src/css_select.c:1032` `static int nth_matches(int A, int B, int idx)` -- True if the 1-based index idx satisfies idx = A*m + B for some integer m >= 0. * idx <= 0 means "unknown sibling...
+- `is_form_control` (function) `src/css_select.c:1041` `static int is_form_control(const char *tag)` -- True if the 1-based index idx satisfies idx = A*m + B for some integer m >= 0. * idx <= 0 means "unknown sibling...
+- `pseudo_matches` (function) `src/css_select.c:1050` `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...` -- if (A > 0) return d >= 0 && d % A == 0; return d <= 0 && (-d) % (long)(-A) == 0; } /* Form controls for :enabled...
+- `sub_sel_matches` (function) `src/css_select.c:1054` `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)`
+- `sub_arg_matches` (function) `src/css_select.c:1080` `static int sub_arg_matches(const css_sel *sel, int idx, const css_element *el)` -- True if the argument whose subject is sel->subs[idx] matches el, its left compounds against * the ancestors.
+- `compound_matches` (function) `src/css_select.c:1200` `static int compound_matches(const css_compound *c, const css_element *el,
+                       ...` -- True if one compound matches one element (no ancestor context).
+- `built` (function) `src/css_select.c:1235` `* chains the caller built (an element without parent/prev links never matches
+ * through that com...`
+- `pseudo_is_local` (function) `src/css_select.c:1281` `static int pseudo_is_local(int kind)` -- el = css_prev_element(el); return el != NULL && complex_matches(sel, k - 1, el, target_id, allow_pseudo_el, pk)...
+- `csel_needs_structure` (function) `src/css_select.c:1294` `int csel_needs_structure(const css_sel *sel)`
+- `csel_is_shadow_scoped` (function) `src/css_select.c:1317` `int csel_is_shadow_scoped(const css_sel *sel)`
+- `csel_in_shadow` (function) `src/css_select.c:1325` `int csel_in_shadow(const css_element *el)`
+- `pseudo_state` (function) `src/css_select.c:1331` `static unsigned pseudo_state(int kind)`
+- `csel_state_hit` (function) `src/css_select.c:1355` `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)`
+- `csel_matches` (function) `src/css_select.c:1375` `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
+              ...`
+- `is_sel_ws` (function) `src/css_select.c:1385` `static int is_sel_ws(char c)`
+- `compound_end` (function) `src/css_select.c:1389` `static size_t compound_end(const char *s, size_t i, size_t b)` -- End of the compound starting at i: the first whitespace or combinator at bracket and paren * depth 0, or b.
+- `close_paren` (function) `src/css_select.c:1406` `static size_t close_paren(const char *s, size_t i, size_t b)` -- size_t esc = csel_escape_len(s, i, b); if (esc > 0) { i += esc; continue; } char c = s[i]; if (c == '[') ++br; else...
+- `trim_span` (function) `src/css_select.c:1436` `static void trim_span(const char *s, size_t *x, size_t *y)`
+- `type_len` (function) `src/css_select.c:1442` `static size_t type_len(const char *t, size_t n)` -- if (e >= y) break; i = e; while (i < y && (is_sel_ws(s[i]) || s[i] == '>' || s[i] == '+' || s[i] == '~')) ++i; q =...
+- `sb_put` (function) `src/css_select.c:1460` `static void sb_put(sel_buf *w, const char *t, size_t n)`
+- `arg_is_complex` (function) `src/css_select.c:1476` `static int arg_is_complex(const char *s, size_t x, size_t y)`
+- `find_is_site` (function) `src/css_select.c:1485` `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)` -- Finds, in the first compound of the trimmed s[a,b), an :is()/:where() with at least one * complex argument.
+- `site_spec` (function) `src/css_select.c:1549` `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` -- The specificity of the original selector: everything but the pseudo, plus (for :is) its * most specific argument.
+- `text_spec` (function) `src/css_select.c:1590` `static int text_spec(const char *t, size_t n, int depth)` -- Specificity of a selector text as csel_parse sees it, or through its own :is() rewrite; * -1 when it is not a...
+- `complex_alt` (function) `src/css_select.c:1610` `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
+          ...` -- } else if (depth < 3) { csel_is_alt *alts = (csel_is_alt *)malloc(CSEL_IS_MAX_ALT * sizeof *alts); if (alts != NULL)...
+- `push_alt` (function) `src/css_select.c:1636` `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
+         ...`
+- `expand_is_depth` (function) `src/css_select.c:1661` `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+     ...`
+- `csel_expand_is` (function) `src/css_select.c:1741` `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+             ...`
+
+## src/css_text.c
+Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`
+- `ct_family_of` (function) `src/css_text.c:18` `static int ct_family_of(const char *name)` -- Maps one font-family name (a generic keyword or a common family) to a generic css_font_family bucket; -1 if...
+- `ct_interp_fontfamily` (function) `src/css_text.c:47` `int ct_interp_fontfamily(const char *v)` -- font-family: the first recognised name in the comma-separated stack wins (its * generic bucket).
+- `ct_interp_texttransform` (function) `src/css_text.c:69` `int ct_interp_texttransform(const char *v)`
+- `ct_interp_valign` (function) `src/css_text.c:91` `int ct_interp_valign(const char *v)`
+- `ct_expand_valign` (function) `src/css_text.c:122` `int ct_expand_valign(const char *val, css_decl *dst, int cap)` -- vertical-align (CSS 2.1 section 10.8.1) has two productions: a keyword, and a <length-percentage> baseline SHIFT...
+- `ct_interp_whitespace` (function) `src/css_text.c:137` `int ct_interp_whitespace(const char *v)`
+- `ct_interp_tabsize` (function) `src/css_text.c:150` `int ct_interp_tabsize(const char *v)` -- break-spaces preserves whitespace and wraps; this engine only models the * wrap/keep distinction, so it collapses to...
+- `ct_interp_textdeco_style` (function) `src/css_text.c:161` `int ct_interp_textdeco_style(const char *v)` -- } /* tab-size: a non-negative integer (number of spaces). -1 if unsupported. int ct_interp_tabsize(const char *v) {...
+- `ct_interp_textdeco_thickness` (function) `src/css_text.c:172` `int ct_interp_textdeco_thickness(const char *v)` -- text-decoration-thickness: `from-font` (keyword -> 0), or a non-negative length * (px -> px, em/rem x16). -1 if...
+- `ct_interp_aspect_ratio` (function) `src/css_text.c:184` `int ct_interp_aspect_ratio(const char *v, int *num, int *den)` -- aspect-ratio: `auto`, a `<ratio>` such as `16/9` or `1.5`, or `auto <ratio>` (auto fallback).
+- `ct_interp_direction` (function) `src/css_text.c:226` `int ct_interp_direction(const char *v)` -- Both halves share ONE scale, so the ratio keeps its shape: clamping each half to * CSS_LEN_MAX on its own turned...
+- `ct_liststyle_kw` (function) `src/css_text.c:232` `static int ct_liststyle_kw(const char *t)`
+- `ct_liststyle_unknown_name` (function) `src/css_text.c:253` `static int ct_liststyle_unknown_name(const char *t)` -- A <counter-style> name this engine has no glyph set for.
+- `ct_interp_liststyle` (function) `src/css_text.c:264` `int ct_interp_liststyle(const char *v)` -- list-style-type, or the type token of the list-style shorthand: the first * recognised keyword wins. url() (a...
+- `ct_emit_spacing` (function) `src/css_text.c:298` `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)`
+- `ct_expand_shadow` (function) `src/css_text.c:314` `int ct_expand_shadow(const char *val, css_decl *dst, int cap)` -- text-shadow (single layer): collects up to three lengths (dx, dy, blur — blur is ignored) and an optional color, in...
+
+## src/css_transform.c
+Depends on: `src/css_internal.h`
+- `individual_slot` (function) `src/css_transform.c:13` `static int individual_slot(int slot)` -- css_transform -- `transform` as ONE property, and the individual `translate`, `rotate` and `scale` (CSS Transforms 1...
+- `expand_transform` (function) `src/css_transform.c:29` `int expand_transform(const char *val, css_decl *dst, int cap)` -- `transform` replaces the whole transform of a weaker rule: every slot is claimed, the ones the value does not name...
+- `or_identity` (function) `src/css_transform.c:106` `static int or_identity(int v, int identity)`
+- `other` (function) `src/css_transform.c:111` `* other (they measure different sides), so a turn that is not a half one keeps only its own share...`
+
+## src/css_values.c
+Depends on: `include/css.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
+- `cv_parse_num` (function) `src/css_values.c:11` `static int cv_parse_num(const char *s, double *out, const char **endp)`
+- `light_dark_arg` (function) `src/css_values.c:24` `static int light_dark_arg(const char *v, char *buf, size_t cap, const char **end)` -- light-dark(<light>, <dark>) (CSS Color 5 section 6) at v: copies the LIGHT argument, trimmed, into buf.
+- `is_light_dark` (function) `src/css_values.c:47` `static int is_light_dark(const char *v)`
+- `parse_color_depth` (function) `src/css_values.c:55` `static int parse_color_depth(const char *v, int depth)`
+- `cv_parse_color` (function) `src/css_values.c:87` `int cv_parse_color(const char *v)`
+- `cv_interp_color` (function) `src/css_values.c:92` `int cv_interp_color(const char *v)`
+- `cv_color_ok` (function) `src/css_values.c:97` `int cv_color_ok(int c)`
+- `mix_arg` (function) `src/css_values.c:106` `static int mix_arg(const char *s, size_t n, double *pct, double *alpha, int *rgb, int depth)` -- One color-mix() argument `[<pct>] <color> [<pct>]` in s[0,n): its percentage (-1 when * absent) and its alpha in...
+- `mix_solve` (function) `src/css_values.c:155` `static int mix_solve(const char *v, int depth, int *rgb_out, double *alpha_out)` -- color-mix(in <space>, c1 [p1], c2 [p2]) (CSS Color 5 §2): percentages normalised to 100, a sum under 100 scales the...
+- `mix_color` (function) `src/css_values.c:216` `static int mix_color(const char *v, int depth)`
+- `mix_alpha` (function) `src/css_values.c:224` `static int mix_alpha(const char *v, int depth)`
+- `cv_bg_alpha_of` (function) `src/css_values.c:244` `int cv_bg_alpha_of(const char *v)`
+- `fn_close` (function) `src/css_values.c:250` `static const char *fn_close(const char *open)` -- { if (p > v && (csel_ident_ch(p[-1]))) return 0; size_t n = strlen(name); for (size_t k = 0; k < n; ++k) if...
+- `alpha_of_depth` (function) `src/css_values.c:260` `static int alpha_of_depth(const char *v, int depth)`
+- `cv_interp_bg` (function) `src/css_values.c:387` `int cv_interp_bg(const char *v)`
+- `cv_parse_color_t7` (function) `src/css_values.c:432` `int cv_parse_color_t7(const char *v)`
+- `cv_text_color` (function) `src/css_values.c:449` `int cv_text_color(const char *v)`
+- `cv_filter_scale` (function) `src/css_values.c:458` `double cv_filter_scale(int pct)`
+
+## src/css_vars.c
+Depends on: `include/css_select.h`, `include/css_vars.h`
+- `name_hash` (function) `src/css_vars.c:12` `static size_t name_hash(const char *s, size_t n)`
+- `dup_n` (function) `src/css_vars.c:21` `static char *dup_n(const char *s, size_t n)`
+- `find_slot` (function) `src/css_vars.c:32` `static size_t find_slot(const cvr_table *t, const char *name, size_t nlen)` -- Index into t->slot where name lives, or the empty slot where it would go. * Requires t->nslot > t->n (the index is...
+- `grow` (function) `src/css_vars.c:45` `static int grow(cvr_table *t)` -- Requires t->nslot > t->n (the index is never full). static size_t find_slot(const cvr_table *t, const char *name...
+- `cvr_set` (function) `src/css_vars.c:67` `int cvr_set(cvr_table *t, const char *name, size_t nlen, const char *value, size_t vlen)`
+- `cvr_get` (function) `src/css_vars.c:94` `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen)`
+- `cvr_count` (function) `src/css_vars.c:100` `size_t cvr_count(const cvr_table *t)`
+- `cvr_reset` (function) `src/css_vars.c:102` `void cvr_reset(cvr_table *t)`
+- `cvr_free` (function) `src/css_vars.c:112` `void cvr_free(cvr_table *t)`
+- `is_ws` (function) `src/css_vars.c:120` `static int is_ws(char c)`
+- `without_important` (function) `src/css_vars.c:124` `static size_t without_important(const char *val, size_t n)` -- Length of val[0,n) once a trailing !important (optional blanks around the '!') * is removed, trailing blanks included.
+- `cvr_collect_decls` (function) `src/css_vars.c:139` `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b)`
+- `wide_keyword` (function) `src/css_vars.c:168` `static int wide_keyword(const char *v)` -- A stored value that is a CSS-wide keyword (Cascade 5 §7.3), compared whole and case-insensitively: 1 = initial /...
+- `scope_get` (function) `src/css_vars.c:179` `static const char *scope_get(const cvr_scope *sc, const char *name, size_t nlen)`
+- `env_value` (function) `src/css_vars.c:204` `static const char *env_value(const char *name, size_t n)` -- The value an env() name resolves to on this device class (CSS Environment Variables 1): a desktop window has no...
+- `keep_apart` (function) `src/css_vars.c:216` `static int keep_apart(char *out, size_t outcap, size_t *o, size_t at)` -- Where a substitution meets other text the tokens stay apart (CSS Variables 1 section 3): 12 next to px * is a number...
+- `resolve_rec` (function) `src/css_vars.c:225` `static int resolve_rec(const char *val, size_t vlen, char *out, size_t outcap,
+                  ...`
+- `cvr_resolve` (function) `src/css_vars.c:317` `int cvr_resolve(const char *val, char *out, size_t outcap, const cvr_scope *sc)`
+- `cvr_lookup` (function) `src/css_vars.c:326` `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen)`
 
 ## src/data_refs.c
 Depends on: `include/data_refs.h`
@@ -193,290 +382,104 @@ Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `inc
 - `index_element` (function) `src/dom.c:259` `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` -- A handle that is an ELEMENT: every element-only operation (tag, attributes, selectors, innerHTML, being a parent)...
 - `dom_build` (function) `src/dom.c:296` `dom_status dom_build(const hp_document *doc, dom_index **out)`
 - `dom_free` (function) `src/dom.c:338` `void dom_free(dom_index *idx)`
-- `dom_mutation_count` (function) `src/dom.c:350` `uint64_t dom_mutation_count(const dom_index *idx)`
-- `dom_set_focus` (function) `src/dom.c:354` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible)`
-- `dom_set_shadow_top` (function) `src/dom.c:363` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on)`
-- `dom_note_repaint` (function) `src/dom.c:369` `void dom_note_repaint(dom_index *idx)`
-- `dom_set_sheet_off` (function) `src/dom.c:373` `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off)`
-- `dom_sheet_off` (function) `src/dom.c:382` `int dom_sheet_off(const dom_index *idx, dom_node_id node)`
-- `dom_node_count` (function) `src/dom.c:386` `size_t dom_node_count(const dom_index *idx)`
-- `node_in_document` (function) `src/dom.c:394` `static int node_in_document(const lxb_dom_node_t *node)` -- 1 when `node` is in the document tree (its topmost ancestor is the document node).
-- `dom_get_element_by_id` (function) `src/dom.c:400` `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
-- `dom_is_connected` (function) `src/dom.c:406` `int dom_is_connected(const dom_index *idx, dom_node_id node)`
-- `dom_get_connected_by_id` (function) `src/dom.c:412` `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
-- `dom_get_tree_by_id` (function) `src/dom.c:416` `dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id)`
-- `connected_by_id` (function) `src/dom.c:420` `static dom_node_id connected_by_id(const dom_index *idx, const char *id, int tree_only)`
-- `copy_ids` (function) `src/dom.c:444` `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
-- `dom_live_by_tag` (function) `src/dom.c:451` `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
-- `dom_get_by_tag` (function) `src/dom.c:469` `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
+- `dom_quirks` (function) `src/dom.c:350` `int dom_quirks(const dom_index *idx)`
+- `dom_mutation_count` (function) `src/dom.c:354` `uint64_t dom_mutation_count(const dom_index *idx)`
+- `dom_set_focus` (function) `src/dom.c:358` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible)`
+- `dom_set_shadow_top` (function) `src/dom.c:367` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on)`
+- `dom_note_repaint` (function) `src/dom.c:373` `void dom_note_repaint(dom_index *idx)`
+- `dom_set_sheet_off` (function) `src/dom.c:377` `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off)`
+- `dom_sheet_off` (function) `src/dom.c:386` `int dom_sheet_off(const dom_index *idx, dom_node_id node)`
+- `dom_node_count` (function) `src/dom.c:390` `size_t dom_node_count(const dom_index *idx)`
+- `node_in_document` (function) `src/dom.c:398` `static int node_in_document(const lxb_dom_node_t *node)` -- 1 when `node` is in the document tree (its topmost ancestor is the document node).
+- `dom_get_element_by_id` (function) `src/dom.c:404` `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
+- `dom_is_connected` (function) `src/dom.c:410` `int dom_is_connected(const dom_index *idx, dom_node_id node)`
+- `dom_get_connected_by_id` (function) `src/dom.c:416` `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
+- `dom_get_tree_by_id` (function) `src/dom.c:420` `dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id)`
+- `connected_by_id` (function) `src/dom.c:424` `static dom_node_id connected_by_id(const dom_index *idx, const char *id, int tree_only)`
+- `copy_ids` (function) `src/dom.c:448` `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
+- `dom_live_by_tag` (function) `src/dom.c:455` `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
+- `dom_get_by_tag` (function) `src/dom.c:473` `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
                       dom_node_id *o...`
-- `dom_get_by_class` (function) `src/dom.c:478` `size_t dom_get_by_class(const dom_index *idx, const char *cls,
+- `dom_get_by_class` (function) `src/dom.c:482` `size_t dom_get_by_class(const dom_index *idx, const char *cls,
                         dom_node_i...`
-- `id_of` (function) `src/dom.c:492` `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` -- Complex selectors of one list kept on the stack; a longer list goes to the heap, up to the * anti-DoS cap (a page's...
-- `parse_selector_list` (function) `src/dom.c:502` `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` -- Parses a selector list "a, b, c" into up to cap css_sel.
-- `node_matches_any` (function) `src/dom.c:544` `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
+- `id_of` (function) `src/dom.c:496` `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` -- Complex selectors of one list kept on the stack; a longer list goes to the heap, up to the * anti-DoS cap (a page's...
+- `parse_selector_list` (function) `src/dom.c:506` `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` -- Parses a selector list "a, b, c" into up to cap css_sel.
+- `node_matches_any` (function) `src/dom.c:548` `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
          ...` -- s.order = (int)n; s.rule = 0; out[n++] = s; } } start = i + 1; } break; default: break; } } return n; } /* Nonzero...
-- `count` (function) `src/dom.c:553` `* count (may exceed cap), and returns DOM_NODE_NONE. */
+- `count` (function) `src/dom.c:557` `* count (may exceed cap), and returns DOM_NODE_NONE. */
 /* node_next, without entering a shadow r...`
-- `qs_walk` (function) `src/dom.c:573` `static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
+- `qs_walk` (function) `src/dom.c:577` `static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
                            con...`
-- `qs_list_parse` (function) `src/dom.c:610` `static void qs_list_parse(qs_list *q, const char *selector)`
-- `qs_list_done` (function) `src/dom.c:623` `static void qs_list_done(qs_list *q)`
-- `dom_query_selector` (function) `src/dom.c:627` `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
+- `qs_list_parse` (function) `src/dom.c:614` `static void qs_list_parse(qs_list *q, const char *selector)`
+- `qs_list_done` (function) `src/dom.c:627` `static void qs_list_done(qs_list *q)`
+- `dom_query_selector` (function) `src/dom.c:631` `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
                           ...`
-- `dom_tree_query_selector` (function) `src/dom.c:637` `dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector)`
-- `dom_tree_query_selector_all` (function) `src/dom.c:646` `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,
+- `dom_tree_query_selector` (function) `src/dom.c:641` `dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector)`
+- `dom_tree_query_selector_all` (function) `src/dom.c:650` `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,
                       ...`
-- `dom_in_shadow_tree` (function) `src/dom.c:657` `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)`
-- `dom_query_selector_all` (function) `src/dom.c:664` `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
+- `dom_in_shadow_tree` (function) `src/dom.c:661` `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)`
+- `dom_query_selector_all` (function) `src/dom.c:668` `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
                            ...`
-- `dom_matches` (function) `src/dom.c:675` `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
-- `dom_closest` (function) `src/dom.c:686` `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
+- `dom_matches` (function) `src/dom.c:679` `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
+- `dom_closest` (function) `src/dom.c:690` `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
                         const cha...`
-- `dom_document_position` (function) `src/dom.c:700` `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
-- `dom_precedes` (function) `src/dom.c:705` `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
-- `dom_node_at` (function) `src/dom.c:710` `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
-- `dom_parent` (function) `src/dom.c:715` `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
-- `dom_first_child` (function) `src/dom.c:725` `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
-- `dom_next_sibling` (function) `src/dom.c:733` `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
-- `dom_tag_name` (function) `src/dom.c:741` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
-- `dom_get_attribute` (function) `src/dom.c:752` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
+- `dom_document_position` (function) `src/dom.c:704` `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
+- `dom_precedes` (function) `src/dom.c:709` `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
+- `dom_node_at` (function) `src/dom.c:714` `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
+- `dom_parent` (function) `src/dom.c:719` `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
+- `dom_first_child` (function) `src/dom.c:729` `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
+- `dom_next_sibling` (function) `src/dom.c:737` `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
+- `dom_tag_name` (function) `src/dom.c:745` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
+- `dom_get_attribute` (function) `src/dom.c:756` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
                            ...`
-- `dom_attribute_names` (function) `src/dom.c:774` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
+- `dom_attribute_names` (function) `src/dom.c:778` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
                            con...`
-- `tops_take` (function) `src/dom.c:798` `static int tops_take(lxb_dom_node_t *root, top_slot **out, size_t *count)`
-- `tops_restore` (function) `src/dom.c:826` `static void tops_restore(top_slot *t, size_t count)`
-- `dom_tree_text_content` (function) `src/dom.c:834` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len)`
-- `dom_text_content` (function) `src/dom.c:847` `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)`
-- `dom_document_title` (function) `src/dom.c:873` `const char *dom_document_title(const dom_index *idx, size_t *len)`
-- `dom_set_text_content` (function) `src/dom.c:886` `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
+- `tops_take` (function) `src/dom.c:802` `static int tops_take(lxb_dom_node_t *root, top_slot **out, size_t *count)`
+- `tops_restore` (function) `src/dom.c:830` `static void tops_restore(top_slot *t, size_t count)`
+- `dom_tree_text_content` (function) `src/dom.c:838` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len)`
+- `dom_text_content` (function) `src/dom.c:851` `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)`
+- `dom_document_title` (function) `src/dom.c:877` `const char *dom_document_title(const dom_index *idx, size_t *len)`
+- `dom_set_text_content` (function) `src/dom.c:890` `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
                                ...`
-- `dom_set_document_title` (function) `src/dom.c:924` `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
-- `idx_push` (function) `src/dom.c:936` `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` -- } dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len) { if (idx != NULL)...
-- `dom_create_element` (function) `src/dom.c:954` `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
-- `dom_append_child` (function) `src/dom.c:974` `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-- `dom_remove_child` (function) `src/dom.c:989` `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-- `dom_set_attribute` (function) `src/dom.c:998` `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
+- `dom_set_document_title` (function) `src/dom.c:928` `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
+- `idx_push` (function) `src/dom.c:940` `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` -- } dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len) { if (idx != NULL)...
+- `created` (function) `src/dom.c:958` `static dom_status created(dom_index *idx, lxb_dom_element_t *el, const char *lower, size_t tlen, ...`
+- `dom_create_element` (function) `src/dom.c:968` `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
+- `dom_create_element_ns` (function) `src/dom.c:972` `dom_status dom_create_element_ns(dom_index *idx, dom_ns ns, const char *tag, dom_node_id *out_id)`
+- `dom_namespace` (function) `src/dom.c:989` `dom_ns dom_namespace(const dom_index *idx, dom_node_id node)`
+- `dom_append_child` (function) `src/dom.c:995` `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+- `dom_remove_child` (function) `src/dom.c:1010` `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+- `dom_set_attribute` (function) `src/dom.c:1019` `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
                              const...`
-- `dom_remove_attribute` (function) `src/dom.c:1028` `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
-- `index_subtree` (function) `src/dom.c:1038` `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` -- } return DOM_OK; } dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name) { if (idx !=...
-- `dom_set_inner_html` (function) `src/dom.c:1048` `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
+- `dom_remove_attribute` (function) `src/dom.c:1049` `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
+- `index_subtree` (function) `src/dom.c:1059` `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` -- } return DOM_OK; } dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name) { if (idx !=...
+- `dom_set_inner_html` (function) `src/dom.c:1069` `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
                               con...`
-- `ih_append` (function) `src/dom.c:1102` `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
-- `ih_free` (function) `src/dom.c:1129` `static void ih_free(ih_acc *a)`
-- `dom_get_inner_html` (function) `src/dom.c:1156` `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
+- `ih_append` (function) `src/dom.c:1123` `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
+- `ih_free` (function) `src/dom.c:1150` `static void ih_free(ih_acc *a)`
+- `dom_get_inner_html` (function) `src/dom.c:1177` `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
                            ...`
-- `dom_insert_before` (function) `src/dom.c:1190` `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
+- `dom_insert_before` (function) `src/dom.c:1211` `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
              ...`
-- `dom_clone_node` (function) `src/dom.c:1208` `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
-- `dom_move_children` (function) `src/dom.c:1228` `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
+- `dom_clone_node` (function) `src/dom.c:1229` `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
+- `dom_move_children` (function) `src/dom.c:1249` `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
                ...`
-- `char_kind` (function) `src/dom.c:1262` `static int char_kind(const lxb_dom_node_t *n)`
-- `handle_of` (function) `src/dom.c:1273` `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` -- /* --- text and comment nodes (spec/dom.md 9) --- static int char_kind(const lxb_dom_node_t *n) { switch (n->type) {...
-- `dom_node_kind` (function) `src/dom.c:1281` `int dom_node_kind(const dom_index *idx, dom_node_id node)`
-- `dom_child_node` (function) `src/dom.c:1285` `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
-- `dom_sibling_node` (function) `src/dom.c:1292` `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
-- `same_tree` (function) `src/dom.c:1302` `static int same_tree(const lxb_dom_node_t *a, const lxb_dom_node_t *b)` -- Tree-local navigation (spec/js_dom.md 7k.3): a shadow root's top-level nodes are mirrored under the host to be...
-- `tree_step` (function) `src/dom.c:1307` `static lxb_dom_node_t *tree_step(lxb_dom_node_t *c, int back, int elements)` -- Tree-local navigation (spec/js_dom.md 7k.3): a shadow root's top-level nodes are mirrored under the host to be...
-- `dom_tree_child_node` (function) `src/dom.c:1314` `dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements)`
-- `dom_tree_child_count` (function) `src/dom.c:1320` `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements)`
-- `dom_tree_sibling_node` (function) `src/dom.c:1327` `dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements)`
-- `dom_create_char_node` (function) `src/dom.c:1340` `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
+- `char_kind` (function) `src/dom.c:1283` `static int char_kind(const lxb_dom_node_t *n)`
+- `handle_of` (function) `src/dom.c:1294` `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` -- /* --- text and comment nodes (spec/dom.md 9) --- static int char_kind(const lxb_dom_node_t *n) { switch (n->type) {...
+- `dom_node_kind` (function) `src/dom.c:1302` `int dom_node_kind(const dom_index *idx, dom_node_id node)`
+- `dom_child_node` (function) `src/dom.c:1306` `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
+- `dom_sibling_node` (function) `src/dom.c:1313` `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
+- `same_tree` (function) `src/dom.c:1323` `static int same_tree(const lxb_dom_node_t *a, const lxb_dom_node_t *b)` -- Tree-local navigation (spec/js_dom.md 7k.3): a shadow root's top-level nodes are mirrored under the host to be...
+- `tree_step` (function) `src/dom.c:1328` `static lxb_dom_node_t *tree_step(lxb_dom_node_t *c, int back, int elements)` -- Tree-local navigation (spec/js_dom.md 7k.3): a shadow root's top-level nodes are mirrored under the host to be...
+- `dom_tree_child_node` (function) `src/dom.c:1335` `dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements)`
+- `dom_tree_child_count` (function) `src/dom.c:1341` `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements)`
+- `dom_tree_sibling_node` (function) `src/dom.c:1348` `dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements)`
+- `dom_create_char_node` (function) `src/dom.c:1361` `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
          ...`
-- `dom_handle_of_native` (function) `src/dom.c:1354` `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
-- `dom_native_node` (function) `src/dom.c:1360` `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
-- `dom_take_template_content` (function) `src/dom.c:1364` `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)`
-- `dom_set_custom_defined` (function) `src/dom.c:1382` `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)`
-
-## src/dom_debug.c
-Depends on: `include/box_style.h`, `include/css.h`, `include/dom_debug.h`, `include/flex_layout.h`, `include/page_view.h`
-- `dd_putc` (function) `src/dom_debug.c:31` `static void dd_putc(dd_cursor *c, char ch)`
-- `dd_emit` (function) `src/dom_debug.c:36` `static void dd_emit(dd_cursor *c, const char *s, size_t len)`
-- `dd_puts` (function) `src/dom_debug.c:40` `static void dd_puts(dd_cursor *c, const char *s)`
-- `dd_printf` (function) `src/dom_debug.c:48` `static void dd_printf(dd_cursor *c, const char *fmt, ...)` -- Formats short fixed fields (ints, hex colours, fixed tokens) only; the variable hostile fields go through dd_field.
-- `dd_w` (function) `src/dom_debug.c:80` `static int dd_w(int v)` -- A border/outline width or radius that is unset (PV_LEN_UNSET) or negative reads as * 0 ("no border"); otherwise the...
-- `dd_color` (function) `src/dom_debug.c:83` `static void dd_color(dd_cursor *c, int rgb)` -- A border/outline width or radius that is unset (PV_LEN_UNSET) or negative reads as * 0 ("no border"); otherwise the...
-- `dd_display_name` (function) `src/dom_debug.c:88` `static const char *dd_display_name(int d)`
-- `dd_justify_name` (function) `src/dom_debug.c:96` `static const char *dd_justify_name(int j)`
-- `dd_align_name` (function) `src/dom_debug.c:108` `static const char *dd_align_name(int a)`
-- `dd_position_name` (function) `src/dom_debug.c:118` `static const char *dd_position_name(int p)`
-- `dd_visibility_name` (function) `src/dom_debug.c:129` `static const char *dd_visibility_name(int v)`
-- `dd_mix_blend_name` (function) `src/dom_debug.c:137` `static const char *dd_mix_blend_name(int m)`
-- `dd_overflow_name` (function) `src/dom_debug.c:157` `static const char *dd_overflow_name(int o)`
-- `dd_cursor_name` (function) `src/dom_debug.c:166` `static const char *dd_cursor_name(int c)`
-- `dd_text_overflow_name` (function) `src/dom_debug.c:199` `static const char *dd_text_overflow_name(int t)`
-- `dd_inset` (function) `src/dom_debug.c:204` `static int dd_inset(int v)` -- case CSS_CUR_PROGRESS:    return "progress"; case CSS_CUR_NO_DROP:     return "no-drop"; case CSS_CUR_VERTICAL_TEXT...
-- `dd_object_fit_name` (function) `src/dom_debug.c:208` `static const char *dd_object_fit_name(int o)`
-- `dd_image_rendering_name` (function) `src/dom_debug.c:219` `static const char *dd_image_rendering_name(int r)`
-- `dd_border_style_name` (function) `src/dom_debug.c:228` `static const char *dd_border_style_name(int s)`
-- `dd_box_line` (function) `src/dom_debug.c:261` `static void dd_box_line(dd_cursor *c, size_t id, const pv_box_def *b)`
-- `dd_block_line` (function) `src/dom_debug.c:323` `static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b)`
-- `dd_format` (function) `src/dom_debug.c:402` `size_t dd_format(const rd_doc *doc, char *out, size_t cap)`
-- `dd_format_css` (function) `src/dom_debug.c:434` `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap)` -- } dd_puts(&c, "[blocks]\n"); for (size_t i = 0; i < nblocks; ++i) { const rd_block *b = rd_at(doc, i); if (b !=...
-
-## src/download.c
-Depends on: `include/download.h`, `include/pdf_export.h`
-- `lc` (function) `src/download.c:15` `static int lc(int c)` -- download — pure helpers for "save this resource to disk".
-- `ci_find` (function) `src/download.c:21` `static const char *ci_find(const char *hay, const char *needle)` -- #include "pdf_export.h"   /* pe_safe_basename: the single audited sanitizer #include <ctype.h> #include <stdint.h>...
-- `media_type` (function) `src/download.c:35` `static void media_type(const char *content_type, char *buf, size_t bufsz)` -- Writes the lowercased media type of content_type (the part before ';', with * surrounding spaces trimmed) into buf.
-- `ends_with` (function) `src/download.c:49` `static int ends_with(const char *s, const char *tail)`
-- `dl_is_text` (function) `src/download.c:54` `int dl_is_text(const char *content_type)`
-- `dl_is_text_path` (function) `src/download.c:65` `int dl_is_text_path(const char *path)`
-- `escape_to` (function) `src/download.c:83` `static size_t escape_to(char *o, const char *s, size_t n)`
-- `dl_text_page` (function) `src/download.c:97` `char *dl_text_page(const char *body, size_t len, const char *title, size_t *out_len)`
-- `dl_image_page` (function) `src/download.c:124` `char *dl_image_page(const char *body, size_t len, const char *content_type, const char *path, siz...`
-- `dl_is_image_page` (function) `src/download.c:164` `int dl_is_image_page(const char *html, size_t len)`
-- `b64_value` (function) `src/download.c:170` `static int b64_value(char c)`
-- `dl_original` (function) `src/download.c:177` `char *dl_original(const char *html, size_t len, char *type, size_t type_cap, size_t *out_len)`
-- `dl_should_download` (function) `src/download.c:226` `int dl_should_download(const char *content_type, const char *content_disposition)`
-- `dl_ext_for_type` (function) `src/download.c:237` `const char *dl_ext_for_type(const char *content_type)`
-- `copy_span` (function) `src/download.c:264` `static void copy_span(const char *src, const char *end, char *buf, size_t bufsz)` -- { "application/xhtml+xml",  ".html" }, { "text/plain",            ".txt"  }, { "image/png",             ".png"  }, {...
-- `extract_disposition_name` (function) `src/download.c:275` `static int extract_disposition_name(const char *cd, char *buf, size_t bufsz)` -- Extracts a filename candidate from a Content-Disposition value into buf.
-- `extract_url_name` (function) `src/download.c:313` `static int extract_url_name(const char *url, char *buf, size_t bufsz)` -- Extracts the last path segment of url (without ?query or #fragment) into buf. * Returns 1 if a non-empty candidate...
-- `has_extension` (function) `src/download.c:327` `static int has_extension(const char *name)` -- Does name already carry an extension (a '.' past the first byte with at least * one character after it)?
-- `dl_pick_name` (function) `src/download.c:332` `dl_status dl_pick_name(const char *url, const char *content_disposition,
-                       c...`
-- `dl_build_path` (function) `src/download.c:374` `dl_status dl_build_path(const char *dir, const char *name, char *out, size_t outsz)`
-- `dl_check_size` (function) `src/download.c:392` `dl_status dl_check_size(size_t len)`
-
-## src/exact_key.c
-Depends on: `include/exact_key.h`
-- `ek_init` (function) `src/exact_key.c:6` `void ek_init(ek_key *k)`
-- `ek_reset` (function) `src/exact_key.c:13` `void ek_reset(ek_key *k)`
-- `ek_put` (function) `src/exact_key.c:19` `void ek_put(ek_key *k, const void *p, size_t len)`
-- `ek_equal` (function) `src/exact_key.c:36` `int ek_equal(const ek_key *a, const ek_key *b)`
-- `ek_swap` (function) `src/exact_key.c:41` `void ek_swap(ek_key *a, ek_key *b)`
-- `ek_free` (function) `src/exact_key.c:48` `void ek_free(ek_key *k)`
-
-## src/ext_action.c
-Depends on: `include/css_color.h`, `include/data_url.h`, `include/ext_action.h`, `include/ext_buf.h`, `include/webext.h`
-- `dup_n` (function) `src/ext_action.c:36` `static char *dup_n(const char *s, size_t n)`
-- `label` (function) `src/ext_action.c:44` `static char *label(const char *s, size_t max)` -- rec      base, all;         /* the manifest's; the calls without a tab rec     *tabs; size_t   n, cap; uint64_t...
-- `package_path` (function) `src/ext_action.c:58` `static char *package_path(const char *s, int query, int *oom)` -- A file of the package as the API names it: "a.png", "/a.png", "./a.png" or its extension URL.
-- `text_of` (function) `src/ext_action.c:82` `static const char *text_of(const jsl_doc *d, int node)` -- size_t pl = strcspn(s, "?#"), n = query ? strlen(s) : pl; if (n > 1024) return NULL; for (size_t i = pl; i < n; ++i)...
-- `pick_icon` (function) `src/ext_action.c:89` `static const char *pick_icon(const jsl_doc *d, int node)` -- if (!ok) return NULL; p = dup_n(s, n); if (p == NULL) *oom = 1; return p; } /* A string without NUL inside. static...
-- `icon_drop` (function) `src/ext_action.c:106` `static void icon_drop(rec *r)`
-- `rec_clear` (function) `src/ext_action.c:115` `static void rec_clear(rec *r)`
-- `manifest_rec` (function) `src/ext_action.c:123` `static int manifest_rec(rec *r, const jsl_doc *d, int root)`
-- `xc_new` (function) `src/ext_action.c:140` `xc_action *xc_new(const jsl_doc *d, int root)`
-- `xc_free` (function) `src/ext_action.c:146` `void xc_free(xc_action *a)`
-- `tab_rec` (function) `src/ext_action.c:155` `static const rec *tab_rec(const xc_action *a, uint32_t tab)`
-- `level` (function) `src/ext_action.c:161` `static const rec *level(const xc_action *a, uint32_t tab, unsigned what)` -- if (a == NULL) return; rec_clear(&a->base); rec_clear(&a->all); for (size_t i = 0; i < a->n; ++i)...
-- `own_rec` (function) `src/ext_action.c:169` `static rec *own_rec(xc_action *a, uint32_t tab)` -- static const rec *tab_rec(const xc_action *a, uint32_t tab) { for (size_t i = 0; tab != 0 && i < a->n; ++i) if...
-- `xc_tab_load` (function) `src/ext_action.c:187` `void xc_tab_load(xc_action *a, uint32_t tab)`
-- `xc_tab_reset` (function) `src/ext_action.c:194` `int xc_tab_reset(xc_action *a, uint32_t tab, int gone)`
-- `declare` (function) `src/ext_action.c:213` `static void declare(rec *r, unsigned what, int on)` -- int some = r->old != 0; r->has &= ~r->old; r->old = 0; r->loading = 0; return some; } rec_clear(&a->tabs[i])...
-- `contrast` (function) `src/ext_action.c:219` `static uint32_t contrast(uint32_t bg)` -- rec_clear(&a->tabs[i]); a->tabs[i] = a->tabs[--a->n]; return 1; } return 0; } /* r declares what from now on, or no...
-- `xc_view_of` (function) `src/ext_action.c:224` `void xc_view_of(const xc_action *a, uint32_t tab, xc_view *out)`
-- `takes_id` (function) `src/ext_action.c:247` `static int takes_id(const char *what)`
-- `xc_call_tab` (function) `src/ext_action.c:253` `uint32_t xc_call_tab(const char *what, const jsl_doc *d, int args)`
-- `color_of` (function) `src/ext_action.c:262` `static int color_of(const jsl_doc *d, int node, uint32_t *out)` -- static const char *const v[] = { "enable", "disable", "show", "hide" }; for (size_t i = 0; i < 4; ++i) if...
-- `set_text` (function) `src/ext_action.c:286` `static int set_text(xc_action *a, uint32_t tab, unsigned what, const jsl_doc *d, int v, const cha...`
-- `set_color` (function) `src/ext_action.c:305` `static int set_color(xc_action *a, uint32_t tab, unsigned what, const jsl_doc *d, int v, const ch...`
-- `pixels_of` (function) `src/ext_action.c:317` `static uint8_t *pixels_of(const jsl_doc *d, int node, int *w, int *h)` -- } static int set_color(xc_action *a, uint32_t tab, unsigned what, const jsl_doc *d, int v, const char **why) {...
-- `set_icon` (function) `src/ext_action.c:330` `static int set_icon(xc_action *a, uint32_t tab, const jsl_doc *d, int det, const char **why)`
-- `done` (function) `src/ext_action.c:354` `static int done(char **json, xb *b)`
-- `say` (function) `src/ext_action.c:360` `static int say(char **json, const char *text, int quoted)`
-- `say_color` (function) `src/ext_action.c:367` `static int say_color(char **json, uint32_t c)`
-- `xc_call` (function) `src/ext_action.c:373` `int xc_call(xc_action *a, const char *what, const jsl_doc *d, int args, char **json, int *changed...`
-
-## src/ext_api.c
-Depends on: `include/dnr_regex.h`, `include/ext_api.h`, `include/ext_buf.h`, `include/ext_menu.h`, `include/json_lite.h`, `include/webext.h`
-- `dupn` (function) `src/ext_api.c:73` `static char *dupn(const char *s, size_t n)`
-- `tab_of` (function) `src/ext_api.c:82` `static const xa_tabrec *tab_of(const xa_tabrec *v, size_t n, uint32_t id)`
-- `tabs_free` (function) `src/ext_api.c:87` `static void tabs_free(xa_tablist *l)`
-- `sl_free` (function) `src/ext_api.c:99` `static void sl_free(xa_sl *l)`
-- `sl_add` (function) `src/ext_api.c:106` `static int sl_add(xa_sl *l, const char *s, size_t n)`
-- `sl_has` (function) `src/ext_api.c:115` `static int sl_has(const xa_sl *l, const char *s)`
-- `sl_from` (function) `src/ext_api.c:121` `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` -- char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1; l->v = g; if ((l->v[l->n] =...
-- `put_sl` (function) `src/ext_api.c:132` `static void put_sl(xb *b, const xa_sl *l)`
-- `area_free` (function) `src/ext_api.c:138` `static void area_free(xa_area *a)`
-- `cs_free` (function) `src/ext_api.c:144` `static void cs_free(xa_cs *c)`
-- `rules_free` (function) `src/ext_api.c:156` `static void rules_free(xa_rules *r)`
-- `ext_clear` (function) `src/ext_api.c:163` `static void ext_clear(xa_ext *x)`
-- `xa_new` (function) `src/ext_api.c:179` `xa_state *xa_new(void)`
-- `xa_free` (function) `src/ext_api.c:181` `void xa_free(xa_state *s)`
-- `is_origin` (function) `src/ext_api.c:191` `static int is_origin(const char *p)` -- } xa_state *xa_new(void) { return (xa_state *)calloc(1, sizeof(xa_state)); } void xa_free(xa_state *s) { if (s ==...
-- `version_ok` (function) `src/ext_api.c:196` `static int version_ok(const char *v, size_t n)` -- if (s == NULL) return; for (size_t i = 0; i < XA_MAX_EXTS; ++i) ext_clear(&s->e[i]); tabs_free(&s->prev); xa_tablist...
-- `xa_add_ext` (function) `src/ext_api.c:204` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
-- `ok_json` (function) `src/ext_api.c:248` `static void ok_json(xa_result *o, xb *b)`
-- `fail` (function) `src/ext_api.c:254` `static int fail(xa_result *o, const char *msg)`
-- `answer` (function) `src/ext_api.c:263` `static int answer(xa_result *o, const char *json)`
-- `answer_b` (function) `src/ext_api.c:271` `static int answer_b(xa_result *o, xb *b)`
-- `area_find` (function) `src/ext_api.c:279` `static long area_find(const xa_area *a, const char *k, size_t kl)`
-- `put_kv` (function) `src/ext_api.c:285` `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
-- `st_get` (function) `src/ext_api.c:293` `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-- `put_change` (function) `src/ext_api.c:331` `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...` -- if (v == NULL) { free(b.p); return -1; } put_kv(&b, &first, k, kl, v, vl); free(v); } } } else { free(b.p); return...
-- `st_set` (function) `src/ext_api.c:341` `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
-- `area_drop` (function) `src/ext_api.c:390` `static void area_drop(xa_area *a, long i)`
-- `st_remove` (function) `src/ext_api.c:398` `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
-- `st_op` (function) `src/ext_api.c:413` `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)`
-- `storage` (function) `src/ext_api.c:421` `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-- `covers` (function) `src/ext_api.c:465` `static int covers(const xa_sl *origins, const char *want)`
-- `permissions` (function) `src/ext_api.c:483` `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-- `rules_has` (function) `src/ext_api.c:502` `static int rules_has(const xa_rules *r, long id)`
-- `rules_get` (function) `src/ext_api.c:507` `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
-- `is_regex_rule` (function) `src/ext_api.c:525` `static int is_regex_rule(const char *json)`
-- `rules_update` (function) `src/ext_api.c:528` `static int rules_update(xa_rules *r, const xa_rules *other, const jsl_doc *d, int opt, xa_result *o)` -- for (int c = jsl_first(d, ids); !want && c >= 0; c = jsl_next(d, c)) want = jsl_type_of(d, c) == JSL_NUMBER &&...
-- `dnr` (function) `src/ext_api.c:590` `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-- `cs_find` (function) `src/ext_api.c:647` `static long cs_find(const xa_ext *x, int ns, const char *id)`
-- `sources_from` (function) `src/ext_api.c:654` `static int sources_from(const jsl_doc *d, int a, xa_sl *l, uint32_t *code)` -- if (strcmp(what, "getMatchedRules") == 0) return answer(o, "{\"rulesMatchedInfo\":[]}"); if (strcmp(what...
-- `cs_take` (function) `src/ext_api.c:672` `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)`
-- `put_sources` (function) `src/ext_api.c:716` `static void put_sources(xb *b, const xa_sl *l, uint32_t code, int objs)` -- if (w != NULL) { int main = strcmp(w, "MAIN") == 0, user = strcmp(w, "USER_SCRIPT") == 0; if (!main && (cs->ns ==...
-- `put_cs` (function) `src/ext_api.c:728` `static void put_cs(xb *b, const xa_cs *c, int manifest)`
-- `cs_register` (function) `src/ext_api.c:759` `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, int ns, xa_result *o)` -- if (c->js.n) { xb_puts(b, "\"js\":"); put_sources(b, &c->js, c->js_code, c->ns == XA_NS_USER); any = 1; } if...
-- `wanted` (function) `src/ext_api.c:817` `static int wanted(const jsl_doc *d, int filter, const char *id)`
-- `may_run` (function) `src/ext_api.c:829` `static int may_run(const xa_ext *x, const xa_tabrec *t, const char *url)` -- May x run code in the document at url of tab t: a host permission covers it, or activeTab was * granted and it is...
-- `frame_url` (function) `src/ext_api.c:841` `static const char *frame_url(const xa_tabrec *t, const xa_framerec *f)` -- May x run code in the document at url of tab t: a host permission covers it, or activeTab was * granted and it is...
-- `xa_may_inject` (function) `src/ext_api.c:845` `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid)`
-- `add_target` (function) `src/ext_api.c:856` `static void add_target(xa_result *o, uint32_t uid, uint32_t frame)`
-- `inject` (function) `src/ext_api.c:866` `static int inject(const xa_state *s, const xa_ext *x, const jsl_doc *d, int det, int css, xa_resu...` -- executeScript / insertCSS / removeCSS: Chrome's InjectionDetails / CSSInjection. "code" is what * the worker built...
-- `cs_list` (function) `src/ext_api.c:920` `static int cs_list(const xa_ext *x, const jsl_doc *d, int a0, int ns, xa_result *o)`
-- `cs_unregister` (function) `src/ext_api.c:934` `static int cs_unregister(xa_ext *x, const jsl_doc *d, int a0, int ns, xa_result *o)`
-- `scripting` (function) `src/ext_api.c:945` `static int scripting(const xa_state *s, xa_ext *x, const char *what, const jsl_doc *d, int args, ...`
-- `registered` (function) `src/ext_api.c:958` `static int registered(xa_ext *x, const char *what, int ns, const jsl_doc *d, int args, xa_result *o)` -- static int scripting(const xa_state *s, xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) { int...
-- `tab_visible` (function) `src/ext_api.c:974` `static int tab_visible(const xa_ext *x, const xa_tabrec *t)` -- Chrome: a tab's url and title are the extension's to see with "tabs" or a host permission * covering that URL.
-- `put_tab` (function) `src/ext_api.c:984` `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)`
-- `tab_passes` (function) `src/ext_api.c:1001` `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)` -- xb_puts(b, head); xb_puts(b, t->active ? "\"active\":true,\"highlighted\":true,"...
-- `tab_arg` (function) `src/ext_api.c:1028` `static const xa_tabrec *tab_arg(const xa_state *s, const jsl_doc *d, int a)` -- if (u >= 0) { int one = jsl_type_of(d, u) == JSL_STRING, hit = 0; for (int c = one ? u : jsl_first(d, u); c >= 0 &&...
-- `tab_url` (function) `src/ext_api.c:1040` `static int tab_url(const char *u, size_t n, char **out)` -- A URL an extension may open in a tab (Chrome's tabs.create/update): an absolute http(s) or extension URL as given...
-- `props_url` (function) `src/ext_api.c:1061` `static int props_url(const jsl_doc *d, int props, char **out)` -- size_t p = 0; while (p < n && u[p] != '?' && u[p] != '#') { if (u[p] == ':') return -1;   /* a scheme of its own...
-- `put_new_tab` (function) `src/ext_api.c:1072` `static void put_new_tab(xb *b, const xa_state *s, const xa_ext *x, const char *url, int front)` -- The Tab tabs.create resolves with, before the window opened it: right of the active one.
-- `tabs` (function) `src/ext_api.c:1093` `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...`
-- `tab_same` (function) `src/ext_api.c:1175` `static int tab_same(const xa_tabrec *a, const xa_tab *b)`
-- `dups` (function) `src/ext_api.c:1184` `static char *dups(const char *t)`
-- `xa_set_tabs` (function) `src/ext_api.c:1186` `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)`
-- `ev_open` (function) `src/ext_api.c:1231` `static void ev_open(evs *e, const char *name)`
-- `ev_close` (function) `src/ext_api.c:1236` `static void ev_close(evs *e)`
-- `put_nav` (function) `src/ext_api.c:1238` `static void put_nav(xb *b, uint32_t tab, uint32_t frame, const char *url)`
-- `ev_nav` (function) `src/ext_api.c:1245` `static void ev_nav(evs *e, const char *name, uint32_t tab, uint32_t frame, const char *url)`
-- `ev_updated` (function) `src/ext_api.c:1255` `static void ev_updated(evs *e, const xa_tabrec *t, const char *status, int url, int title)` -- tabs.onUpdated(id, {status, url, title}, tab): an address or title ext may not see is left out, * and with it an...
-- `ev_tab` (function) `src/ext_api.c:1270` `static void ev_tab(evs *e, const xa_tabrec *o, const xa_tabrec *t)`
-- `xa_tab_events` (function) `src/ext_api.c:1312` `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len)`
-- `xa_action_clicked` (function) `src/ext_api.c:1345` `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len)`
-- `notify` (function) `src/ext_api.c:1359` `static int notify(const xa_ext *x, const jsl_doc *d, int args, xa_result *o)` -- char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len) { if (len != NULL) *len = 0...
-- `web_navigation` (function) `src/ext_api.c:1374` `static int web_navigation(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d,...` -- if (!sl_has(&x->perms, "notifications")) return fail(o, "notifications: the permission is missing"); const char *t =...
-- `xa_grant_active_tab` (function) `src/ext_api.c:1398` `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id)`
-- `xa_set_next_tab` (function) `src/ext_api.c:1414` `void xa_set_next_tab(xa_state *s, uint32_t id)`
-- `xa_set_caller` (function) `src/ext_api.c:1418` `void xa_set_caller(xa_state *s, uint32_t tab)`
-- `started` (function) `src/ext_api.c:1423` `static int started(const xa_state *s, xa_ext *x, xa_result *o)` -- x->grant_url = u; x->grant_id = id; return 0; } void xa_set_next_tab(xa_state *s, uint32_t id) { if (s != NULL)...
-- `menus` (function) `src/ext_api.c:1437` `static int menus(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` -- static int started(const xa_state *s, xa_ext *x, xa_result *o) { if (s->caller != XA_CALLER_BG) return fail(o, "only...
-- `action` (function) `src/ext_api.c:1453` `static int action(const xa_state *s, xa_ext *x, const char *what, const jsl_doc *d, int args, xa_...` -- return fail(o, "contextMenus: the permission is missing"); if (x->menu == NULL && (x->menu = xu_new()) == NULL)...
-- `xa_action_view` (function) `src/ext_api.c:1464` `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out)`
-- `actions_follow` (function) `src/ext_api.c:1469` `static void actions_follow(xa_state *s, const xa_tabrec *o, const xa_tabrec *t)` -- if (tab != 0 && tab != UINT32_MAX && tab_of(s->tabs, s->ntabs, tab) == NULL) return fail(o, "action: no tab with...
-- `xa_menu_rows` (function) `src/ext_api.c:1478` `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap)`
-- `xa_menu_clicked` (function) `src/ext_api.c:1482` `char *xa_menu_clicked(xa_state *s, uint16_t ext, const char *id, const xu_ctx *c, uint32_t tab, i...`
-- `xa_call` (function) `src/ext_api.c:1503` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
-- `xa_wire` (function) `src/ext_api.c:1546` `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
-   ...`
-- `xa_inject_message` (function) `src/ext_api.c:1591` `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char...`
-- `xa_result_free` (function) `src/ext_api.c:1610` `void xa_result_free(xa_result *r)`
-- `xa_scripts_manifest` (function) `src/ext_api.c:1621` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
-- `xa_net_state` (function) `src/ext_api.c:1634` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...`
-- `put_u32` (function) `src/ext_api.c:1672` `static void put_u32(xb *b, size_t v)`
-- `get_u32` (function) `src/ext_api.c:1677` `static uint32_t get_u32(const uint8_t *p)`
-- `xa_storage_dump` (function) `src/ext_api.c:1681` `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)`
-- `xa_storage_restore` (function) `src/ext_api.c:1721` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)`
+- `dom_handle_of_native` (function) `src/dom.c:1375` `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
+- `dom_native_node` (function) `src/dom.c:1381` `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
+- `dom_take_template_content` (function) `src/dom.c:1385` `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)`
+- `dom_set_custom_defined` (function) `src/dom.c:1403` `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)`
 
 
 Next: [API_p17.md](API_p17.md)

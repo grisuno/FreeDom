@@ -47,7 +47,7 @@ static int grow(jg_table *t) {
 static int push(jg_table *t, dom_node_id node, int32_t x, int32_t y, int32_t w, int32_t h,
                 int32_t flags) {
     if (grow(t) != 0) return -1;
-    t->r[t->n++] = (jg_rect){ node, x, y, w, h, flags, x, y, w, h, 0, 0 };
+    t->r[t->n++] = (jg_rect){ node, x, y, w, h, flags, x, y, w, h, 0, 0, w, h };
     return 0;
 }
 
@@ -99,8 +99,12 @@ static int unite_extent(jg_rect *a, const jg_rect *b) {
 /* b's rect into a's, which is taken over whole when a has none yet. */
 static int unite_own(jg_rect *a, const jg_rect *b) {
     if ((a->flags & JG_EMPTY) == 0)
-        return unite(&a->x, &a->y, &a->w, &a->h, b->x, b->y, b->w, b->h);
-    a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h;
+    {
+        int ch = unite(&a->x, &a->y, &a->w, &a->h, b->x, b->y, b->w, b->h);
+        if (ch) { a->lw = a->w; a->lh = a->h; }
+        return ch;
+    }
+    a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h; a->lw = b->lw; a->lh = b->lh;
     a->flags &= ~JG_EMPTY;
     return 1;
 }
@@ -109,7 +113,7 @@ static int unite_own(jg_rect *a, const jg_rect *b) {
 static void merge_same_node(jg_rect *a, const jg_rect *b) {
     (void)unite_extent(a, b);
     if ((a->flags & JG_BOX) == 0 && (b->flags & JG_BOX) != 0) {
-        a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h;
+        a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h; a->lw = b->lw; a->lh = b->lh;
     } else if ((a->flags & JG_BOX) == (b->flags & JG_BOX)) {
         (void)unite_own(a, b);
     }
@@ -213,7 +217,7 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
     free(walked);
     for (size_t i = 0; i < t->n; ++i) {
         if ((t->r[i].flags & JG_EMPTY) == 0) continue;
-        t->r[i].h = 0;                    /* a block around nothing: as wide as it is, no height */
+        t->r[i].h = t->r[i].lh = 0;                    /* a block around nothing: as wide as it is, no height */
         t->r[i].flags &= ~JG_EMPTY;
     }
     (void)jg_finish(t);
@@ -237,6 +241,7 @@ int jg_encode(const jg_table *t, int32_t *out, size_t cap) {
         out[k++] = t->r[i].w; out[k++] = t->r[i].h;
         out[k++] = t->r[i].flags & (JG_BOX | JG_OOF | JG_SCROLL);
         out[k++] = t->r[i].scroll_top; out[k++] = t->r[i].scroll_max;
+        out[k++] = t->r[i].lw; out[k++] = t->r[i].lh;
     }
     return 0;
 }
@@ -262,13 +267,15 @@ int jg_decode(const int32_t *in, size_t n, jg_table *out) {
             || !in_range(p[3], 0) || !in_range(p[4], 0)
             || (p[5] & ~(JG_BOX | JG_OOF | JG_SCROLL)) != 0
             || !in_range(p[7], (p[5] & JG_SCROLL) != 0) || ((p[5] & JG_SCROLL) == 0 && p[7] != 0)
-            || p[6] < 0 || p[6] > p[7]
+            || p[6] < 0 || p[6] > p[7] || !in_range(p[8], 0) || !in_range(p[9], 0)
             || push(out, node, p[1], p[2], p[3], p[4], p[5]) != 0) {
             jg_free(out);
             return -1;
         }
         out->r[out->n - 1].scroll_top = p[6];
         out->r[out->n - 1].scroll_max = p[7];
+        out->r[out->n - 1].lw = p[8];
+        out->r[out->n - 1].lh = p[9];
     }
     out->scroll_x = in[0]; out->scroll_y = in[1];
     out->view_w = in[2];   out->view_h = in[3];
@@ -298,6 +305,7 @@ uint64_t jg_hash(const jg_table *t) {
         h = fnv(h, t->r[i].w); h = fnv(h, t->r[i].h);
         h = fnv(h, t->r[i].flags);
         h = fnv(h, t->r[i].scroll_top); h = fnv(h, t->r[i].scroll_max);
+        h = fnv(h, t->r[i].lw); h = fnv(h, t->r[i].lh);
     }
     return h;
 }

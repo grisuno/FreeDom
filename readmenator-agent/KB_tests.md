@@ -1,5 +1,5 @@
-# Subsystem: tests (page 1 of 12)
-Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p3.md](KB_tests_p3.md), [KB_tests_p4.md](KB_tests_p4.md), [KB_tests_p5.md](KB_tests_p5.md), [KB_tests_p6.md](KB_tests_p6.md), [KB_tests_p7.md](KB_tests_p7.md), [KB_tests_p8.md](KB_tests_p8.md), [KB_tests_p9.md](KB_tests_p9.md), [KB_tests_p10.md](KB_tests_p10.md), [KB_tests_p11.md](KB_tests_p11.md), [KB_tests_p12.md](KB_tests_p12.md)
+# Subsystem: tests (page 1 of 13)
+Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p3.md](KB_tests_p3.md), [KB_tests_p4.md](KB_tests_p4.md), [KB_tests_p5.md](KB_tests_p5.md), [KB_tests_p6.md](KB_tests_p6.md), [KB_tests_p7.md](KB_tests_p7.md), [KB_tests_p8.md](KB_tests_p8.md), [KB_tests_p9.md](KB_tests_p9.md), [KB_tests_p10.md](KB_tests_p10.md), [KB_tests_p11.md](KB_tests_p11.md), [KB_tests_p12.md](KB_tests_p12.md), [KB_tests_p13.md](KB_tests_p13.md)
 
 ## tests/itest_secure_fetch.c
 - Layer: testing
@@ -302,11 +302,12 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_defer_respects_z_order` (function, line 1435) `static void test_defer_respects_z_order(void **state)`
   - `test_defer_outermost_root_and_negative_z` (function, line 1450) `static void test_defer_outermost_root_and_negative_z(void **state)`
   - `test_defer_nested_higher_z_keeps_own_turn` (function, line 1474) `static void test_defer_nested_higher_z_keeps_own_turn(void **state)`
-  - `test_defer_uses_tree_order_not_index` (function, line 1496) `static void test_defer_uses_tree_order_not_index(void **state)`
-  - `test_defer_fails_open` (function, line 1512) `static void test_defer_fails_open(void **state)`
-  - `naive_order` (function, line 1527) `static void naive_order(const pv_box_def *b, size_t n, size_t i, char *seen, size_t *rank, size_t...`
-  - `test_tree_order_matches_recursive_walk` (function, line 1534) `static void test_tree_order_matches_recursive_walk(void **state)`
-  - `main` (function, line 1559) `int main(void)`
+  - `test_defer_inside_a_context` (function, line 1499) `static void test_defer_inside_a_context(void **state)`
+  - `test_defer_uses_tree_order_not_index` (function, line 1527) `static void test_defer_uses_tree_order_not_index(void **state)`
+  - `test_defer_fails_open` (function, line 1543) `static void test_defer_fails_open(void **state)`
+  - `naive_order` (function, line 1558) `static void naive_order(const pv_box_def *b, size_t n, size_t i, char *seen, size_t *rank, size_t...`
+  - `test_tree_order_matches_recursive_walk` (function, line 1565) `static void test_tree_order_matches_recursive_walk(void **state)`
+  - `main` (function, line 1590) `int main(void)`
   - `card` (function, line 797) `* containing block climbs the unplaced card(1) → placed ancestor(0, x=100). */ assert_true(dbl_eq(out[2].x, 100));`
   - `UNSET4` (macro, line 658) `#define UNSET4`
 - Depends on: `include/box_tree.h`, `include/css.h`, `include/page_view.h`
@@ -395,6 +396,20 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `main` (function, line 402) `int main(void)`
   - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
 - Depends on: `include/canvas2d.h`
+
+## tests/test_canvas_text.c
+- Doc: test_canvas_text -- outlines for canvas text (spec/canvas_text.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `lay` (function, line 14) `static int lay(const char *fam, const char *s, double px, int bold, double ls, cvt_metrics *m, fl...`
+  - `test_metrics` (function, line 20) `static void test_metrics(void **state)`
+  - `test_edges` (function, line 40) `static void test_edges(void **state)`
+  - `test_many_fallbacks` (function, line 57) `static void test_many_fallbacks(void **state)`
+  - `test_bidi` (function, line 73) `static void test_bidi(void **state)`
+  - `test_check` (function, line 88) `static void test_check(void **state)`
+  - `main` (function, line 101) `int main(void)`
+- Depends on: `include/canvas_text.h`
 
 ## tests/test_chrome_layout.c
 - Doc: Suite for chrome_layout (spec/chrome_layout.md).

@@ -43,10 +43,10 @@
 #include "hostblock.h"
 #include "hostedit.h"
 #include "image_decode.h"
-#include "interp.h"
 #include "js_policy.h"
 #include "link_nav.h"
 #include "media_decoder.h"
+#include "canvas_text.h"
 #include "media_frames.h"
 #include "mse_player.h"
 #include "net_realm.h"
@@ -140,10 +140,9 @@
  * author declared does not count (page_view), its padding goes through the box model. */
 #define UI_LIST_INDENT 40.0
 
-/* Vertical scrollbar in the content area's right gutter. The gutter width is
- * always reserved (subtracted from the content width) so the scroll affordance and
- * the click hit-test share one geometry and never overlap the text. */
-#define UI_SCROLLBAR_W   12.0  /* reserved gutter width on the content's right edge */
+/* The vertical scrollbar, over the content's right edge: it takes no width from the page. */
+#define UI_SCROLLBAR_W   12.0  /* open, under the pointer; also what a press on it covers */
+#define UI_SCROLLBAR_THIN 4.0  /* closed: only the thumb */
 #define UI_SCROLLBAR_MIN 28.0  /* minimum thumb height so it stays grabbable */
 #define UI_ISCROLL_W     10.0  /* overlay thumb of a scroll container inside the page */
 #define UI_SCROLLBAR_PAD 2.0   /* inset of the thumb inside the track */
@@ -235,6 +234,9 @@ typedef struct ui_input_state {
     double          rows_w, rows_em;
     size_t          seen;    /* the caret the scroll last followed */
     unsigned        seen_gen;
+    char          **files;   /* a file input's: the paths the user picked (owned) */
+    size_t          nfiles;
+    char           *file_label; /* what it shows (owned), NULL: none selected */
     double          goal;    /* the x a run of Up / Down keeps, -1 none */
 } ui_input_state;
 
@@ -298,6 +300,7 @@ typedef struct ui_bg_image {
  * own in tab_ctx.live, so leaving a tab no longer kills its scripts (an OAuth opener must still
  * be alive when its popup answers). */
 typedef struct page_live {
+    struct mo_state   *motion;     /* its CSS animations and transitions, NULL until something moves */
     struct tab        *tab_worker; /* forward-declared; tab.h is included further down */
     iq_queue        inputs;        /* events the page has not seen yet (spec/input_queue.md) */
     uint64_t        key_wait_ms;   /* when the page was last asked about a key, 0 = answered */
@@ -315,6 +318,7 @@ typedef struct page_live {
     /* Last geometry handed to the page's JS (spec/js_geom.md). */
     uint64_t geom_hash;
     uint64_t geom_page_ms;
+    uint64_t geom_sent_ms;
     /* The page's WebSockets (trusted host only), held on this side (spec/ws_hub.md). */
     struct wh_hub *ws_hub;   /* forward-declared; ws_hub.h is included further down */
     /* The page's iframes (trusted host only), routed by frame_host (spec/frame_broker.md).
@@ -504,6 +508,7 @@ typedef struct browser_window {
     double    content_total_h;  /* full height of the laid-out content, cached each paint */
      int       maximized;        /* toplevel currently maximized (from xdg states) */
      int       fullscreen;       /* toplevel currently fullscreen */
+     int       scroll_hot;       /* the scrollbar was last painted open */
      int       dragging_scroll;  /* the scrollbar thumb is being dragged */
     double    scroll_grab_dy;   /* pointer offset within the thumb at drag start */
     int       pending_g;        /* a 'g' was pressed; a second one scrolls to the top (vim gg) */
@@ -586,6 +591,8 @@ typedef struct browser_window {
 
     int         config_page;     /* this tab shows about:preferences (set only by do_load) */
     struct settings_panel *settings; /* the native panel's state (bui_settings.c), NULL until first shown */
+    struct picker_ui *picker;        /* the open file panel (bui_picker.c), NULL = none */
+    char       *picker_dir;          /* where the last pick was made (this session only) */
     struct addons_ui *addons;        /* installing an extension (bui_addons.c), NULL until first used */
     lds_state   lds;                 /* the loading bar and the status line (spec/load_status.md) */
     int         load_bar_drawn;      /* the last frame shows it */

@@ -118,3 +118,12 @@ tabla de más filas que una rejilla del motor de cajas, `caption`.
   sobrante va a las columnas con `%`, en proporción a él; las demás conservan su contenido.
 - Pesos que suman menos de `TL_WEIGHT_MIN` px no llevan proporción (reparto igual): uno desnormal la perdía por
   redondeo y las columnas sumaban más que la tabla (`fuzz-tl`).
+
+## Ancho declarado de la tabla (tanda 159)
+
+El ancho que declara una tabla es un **mínimo** (CSS 2.1 §17.5.2): si sus columnas necesitan más, la caja
+crece con ellas (`table_grown_w`), en el flujo y en un flotante. `table-layout: fixed` conserva el suyo.
+- **DADO** `table{width:100px}` con una celda de 250 px **ENTONCES** la caja mide 252 px con su borde
+  (antes se quedaba en 100 y el contenido salía de ella: la ficha de las especies de Wikipedia).
+- El min-content de una celda que contiene un flex o una rejilla es el de ese contenedor
+  (`box_min_content_w`), no el de su texto a un píxel: dos fotos en fila no se pueden partir.

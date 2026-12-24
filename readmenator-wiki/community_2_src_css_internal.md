@@ -1,41 +1,41 @@
 # src: css_internal
 
-*Community 2 | 82 files | cohesion 0.69*
+*Community 2 | 87 files | cohesion 0.70*
 
 ## Definition
 
-This community groups 82 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `BCL_MAX_SLOTS`, `BORDER_COLLAPSE_H`, `BT_LEN_AUTO`, `BT_SC_DEPTH`. Core file: `tests/test_css.c` (394 symbols). Documented purpose: any grid: no crash, refusal leaves the cells alone, and between two plain neighbours the two halves add up to the border that won (spec/border_collapse.md)..
+This community groups 87 file(s) rooted at `src` with dominant language c (cohesion 0.70). Central symbols: `AT`, `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `BCL_MAX_SLOTS`, `BORDER_COLLAPSE_H`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (395 symbols). Documented purpose: any grid: no crash, refusal leaves the cells alone, and between two plain neighbours the two halves add up to the border that won (spec/border_collapse.md)..
 
 ## Files
 
-### `src` (33 files)
+### `src` (36 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/border_collapse.c` | c | utility | 5 | yes |
-| `src/box_tree.c` | c | utility | 46 | no |
+| `src/box_tree.c` | c | utility | 49 | no |
 | `src/canvas2d.c` | c | utility | 80 | no |
 | `src/compositor.c` | c | utility | 10 | no |
-| `src/css.c` | c | utility | 113 | no |
+| `src/css.c` | c | utility | 111 | no |
 
-### `include` (22 files)
+### `include` (23 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/border_collapse.h` | h | utility | 5 | yes |
 | `include/canvas2d.h` | h | utility | 52 | no |
 | `include/compositor.h` | h | utility | 11 | no |
-| `include/css.h` | h | utility | 175 | no |
+| `include/css.h` | h | utility | 177 | no |
 | `include/css_atrule.h` | h | utility | 11 | no |
 
-### `tests` (20 files)
+### `tests` (21 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_border_collapse.c` | c | testing | 9 | yes |
 | `tests/test_canvas2d.c` | c | testing | 21 | no |
 | `tests/test_compositor.c` | c | testing | 24 | no |
-| `tests/test_css.c` | c | testing | 394 | no |
+| `tests/test_css.c` | c | testing | 395 | no |
 | `tests/test_css_atrule.c` | c | testing | 10 | yes |
 
 ### `fuzz` (6 files)
@@ -53,7 +53,7 @@ This community groups 82 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `gui/bui_valign.c` | c | utility | 9 | yes |
 
-*... and 62 more files in this community.*
+*... and 67 more files in this community.*
 
 
 ## Key Symbols
@@ -91,30 +91,30 @@ This community groups 82 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 143
-- Cross-boundary resolved imports (EXTRACTED): 64
+- Internal resolved imports (EXTRACTED): 148
+- Cross-boundary resolved imports (EXTRACTED): 65
 
 ## Connections
 
-- [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
-- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
-- [EXTRACTED] depends_on community 6 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_grid_tracks.c imports include/css.h.
+- [EXTRACTED] depends_on community 2 <-> 4 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
+- [EXTRACTED] depends_on community 5 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
+- [EXTRACTED] depends_on community 3 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_grid_tracks.c imports include/css.h.
 - [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_table_layout.c imports include/pres_hints.h.
 - [EXTRACTED] depends_on community 10 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
 ## Risks
 
 - [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
-- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
 - [layer strict] `tests/test_css.c` (testing) -> `include/flex_layout.h` (presentation)
 
 ## Open Questions
 
-- Why do 54 file(s) lack file-level docs (e.g. `fuzz/fuzz_canvas2d.c`)? What purpose do they serve?
+- Why do 59 file(s) lack file-level docs (e.g. `fuzz/fuzz_canvas2d.c`)? What purpose do they serve?
 - What would break if the most connected file in src: css_internal changed?
-- Should src: css_internal be split, given cohesion 0.69?
+- Should src: css_internal be split, given cohesion 0.70?
 
 ## Sources
 
@@ -133,9 +133,9 @@ This community groups 82 file(s) rooted at `src` with dominant language c (cohes
 - `include/css_box.h`
 - `include/css_chain.h`
 - `include/css_color.h`
+- `include/css_computed.h`
 - `include/css_counter.h`
 - `include/css_decl.h`
 - `include/css_gradient.h`
 - `include/css_index.h`
-- `include/css_length.h`
-- *... and 62 more*
+- *... and 67 more*

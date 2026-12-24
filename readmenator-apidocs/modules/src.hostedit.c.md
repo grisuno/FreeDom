@@ -15,9 +15,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_hostedit_c__he_rewrite(["he_rewrite"])
     n_src_hostedit_c__he_make_line(["he_make_line"])
-    n_src_css_internal_h__emit["css_internal.emit"]
     n_src_hostedit_c__he_rewrite --> n_src_hostedit_c__he_make_line
-    n_src_hostedit_c__he_rewrite -.-> n_src_css_internal_h__emit
 ```
 
 ## Structs
@@ -109,7 +107,7 @@ he_status he_rewrite(const char *text, const char *host, he_edit op, char *out, 
 
 **Returns:** `he_status`
 
-*Calls:* [`emit`](src.css_internal.h.md#emit), [`he_make_line`](#he_make_line)
+*Calls:* [`he_make_line`](#he_make_line)
 
 ---
 

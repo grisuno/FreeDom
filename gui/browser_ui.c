@@ -193,6 +193,14 @@ void update_hover(browser_window *w) {
 static void update_hover_inner(browser_window *w) {
     if (pagemenu_motion(w, w->ptr_x, w->ptr_y)) return;
     if (select_motion(w, w->ptr_x, w->ptr_y)) return;
+    if (picker_shown(w)) {
+        int pc = picker_hover(w, w->ptr_x, w->ptr_y);
+        w->hover_href = NULL;
+        if (pc < 0) pc = CSS_CUR_DEFAULT;
+        w->hover_cursor = pc;
+        if (pc != w->cursor_shown) set_cursor(w, pc);
+        return;
+    }
     if (w->menu_open) {
         am_layout ml = menu_layout_of(w);
         am_part part = AM_PART_NONE;
@@ -283,6 +291,7 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
     w->ptr_y = wl_fixed_to_double(y);
     if (freebug_owns_surface(w, w->ptr_focus)) { freebug_pointer_motion(w); return; }
     if (w->dragging_scroll) { scrollbar_drag_to(w); return; }
+    if (scrollbar_hot(w) != w->scroll_hot) redraw(w);
     if (w->iscroll_drag) { iscroll_drag_to(w); return; }
     if (w->tab_press >= 0) { tab_drag_motion(w); return; }
     if (ext_panel_motion(w, w->ptr_x, w->ptr_y)) { update_hover(w); return; }
@@ -459,6 +468,12 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
      * inside it goes to its worker, outside it dismisses it (spec/ext_pages.md 7). */
     if (pagemenu_press(w, w->ptr_x, w->ptr_y)) return;
     if (select_press(w, w->ptr_x, w->ptr_y)) return;
+    if (picker_shown(w) && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H) {
+        int c = w->xkb_state != NULL && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_CTRL, XKB_STATE_MODS_EFFECTIVE) > 0;
+        int s = w->xkb_state != NULL && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_SHIFT, XKB_STATE_MODS_EFFECTIVE) > 0;
+        w->sel_release = 1;                  /* the page never saw the press: nor its release */
+        if (picker_press(w, w->ptr_x, w->ptr_y, c, s)) return;
+    }
     if (addons_press(w, w->ptr_x, w->ptr_y)) return;
     if (ext_panel_press(w, w->ptr_x, w->ptr_y)) { redraw(w); return; }
     /* Dispatch mousedown before any chrome logic so JS handlers see the press even
@@ -676,6 +691,9 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             } else if (ctl->input_type == PV_IN_SELECT) {
                 click_control(w, ctl);
                 select_open(w, ctl);
+            } else if (ctl->input_type == PV_IN_FILE) {
+                click_control(w, ctl);
+                files_press(w, ctl);
             } else if (input_is_editable(ctl->input_type) && ctl->ctl_lock != 2) {
                 field_focus(w, ctl, old_nid);
                 field_press(w, w->ptr_x, w->ptr_y, w->xkb_state != NULL
@@ -778,6 +796,7 @@ static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
     int finger = w->axis_source == WL_POINTER_AXIS_SOURCE_FINGER || w->axis_source == WL_POINTER_AXIS_SOURCE_CONTINUOUS;
     double notch = w->theme.scroll_step_lines * scroll_line_px(w);
     if (pagemenu_shown(w)) return;
+    if (picker_wheel(w, finger ? v : v < 0.0 ? -3.0 * FPK_ROW_H : 3.0 * FPK_ROW_H)) return;
     if (select_wheel(w, finger ? v : v < 0.0 ? -notch : notch)) return;
     if (ext_panel_wheel(w, w->ptr_x, w->ptr_y, finger ? v : v < 0.0 ? -notch : notch)) return;
     if (field_wheel(w, w->ptr_x, w->ptr_y, finger ? v : v < 0.0 ? -notch : notch)) return;
@@ -1036,9 +1055,9 @@ ui_status ui_run_browser(const char *start_url_arg) {
     aus_init(&w.audio, AUS_PIPE_HLS);
     /* The window opens wide enough that its CONTENT is the benchmark viewport
      * (FC_PNG_PAGE_W): the headless PNG, `make parity` and the GUI then evaluate the same
-     * `@media` queries. At 900 a site like Slashdot crossed its 919px breakpoint and the GUI
+     * `@media` queries, give or take a dozen px. At 900 a site like Slashdot crossed its 919px breakpoint and the GUI
      * showed the icon-only mobile nav that no benchmark image ever shows. */
-    w.width = (int)FC_PNG_PAGE_W + (int)UI_SCROLLBAR_W;
+    w.width = (int)FC_PNG_PAGE_W + 12;
     w.height = 780;
     w.running = 1;
     w.use_csd = 1;
@@ -1259,10 +1278,11 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
     /* Initial page. Provide instructions because the strict TLS policy means
        many public sites will be rejected. */
-    if (start_url != NULL) {
-        do_load(&w, start_url);
-    } else {
-        do_load(&w, "docs/index.html");
+    {   /* an entry of the history like any other: its address shows, and Back returns to it */
+        const char *first = start_url != NULL ? start_url : "docs/index.html", *path = url_is_file(first) ? url_file_path(first) : NULL;
+        if (path != NULL && access(path, R_OK) == 0) first = path;
+        if (gui_navigate(&w, first) == BROWSER_OK) load_current(&w);
+        else do_load(&w, first);
     }
 
     /* The home page starts with an empty, focused address bar, ready for typing. A page the
@@ -1632,6 +1652,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     ext_panel_close(&w);
     settings_free(&w);
     addons_free(&w);
+    picker_free(&w);
     ext_bg_stop(&w);          /* before the store its hosts read */
     wxs_free(w.webext);
     for (size_t i = 0; i < w.n_webext_retired; ++i) wxs_free(w.webext_retired[i]);

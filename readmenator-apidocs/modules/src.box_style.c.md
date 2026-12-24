@@ -40,6 +40,8 @@ flowchart LR
     n_src_box_style_c__bx_background_layer(["bx_background_layer"])
     n_src_box_style_c__bx_place_ex(["bx_place_ex"])
     n_src_box_style_c__bx_place(["bx_place"])
+    n_src_box_style_c__BX_DISPLAY_MAX(["BX_DISPLAY_MAX"])
+    n_src_shims_kit_js__lc["kit.lc"]
     n_include_css_h__CSS_LEN_IS_INTRINSIC["css.CSS_LEN_IS_INTRINSIC"]
     n_src_box_style_c__bx_line_height_px(["bx_line_height_px"])
     n_include_css_h__css_line_height_px["css.css_line_height_px"]
@@ -53,6 +55,7 @@ flowchart LR
     n_src_box_style_c__bx_border_span --> n_src_box_style_c__bx_content_cap
     n_src_box_style_c__bx_background_layer --> n_src_box_style_c__bx_lp_px
     n_src_box_style_c__bx_place_ex --> n_src_box_style_c__bx_place
+    n_src_box_style_c__BX_DISPLAY_MAX -.-> n_src_shims_kit_js__lc
     n_src_box_style_c__bx_width_cap -.-> n_include_css_h__CSS_LEN_IS_INTRINSIC
     n_src_box_style_c__bx_line_height_px -.-> n_include_css_h__css_line_height_px
 ```
@@ -301,7 +304,7 @@ Never negative. Pure.
 
 **Returns:** `* caller has to`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_prompt.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_inner_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`pagemenu_key`](gui.bui_pagemenu.c.md#pagemenu_key), [`pagemenu_press`](gui.bui_pagemenu.c.md#pagemenu_press), [`jt_take_ws`](src.js_trusted.c.md#jt_take_ws)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_prompt.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_inner_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`pagemenu_key`](gui.bui_pagemenu.c.md#pagemenu_key), [`pagemenu_press`](gui.bui_pagemenu.c.md#pagemenu_press), [`picker_key`](gui.bui_picker.c.md#picker_key), [`picker_press`](gui.bui_picker.c.md#picker_press), [`jt_take_ws`](src.js_trusted.c.md#jt_take_ws), [`compile`](src.shims.xpath.js.md#compile), [`is`](src.shims.xpath.js.md#is) and 3 more
 
 ---
 
@@ -500,7 +503,7 @@ double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double
 
 position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px + per-mille, the pair of a <length-percentage>; unset/auto px with no percentage = auto).
 
-[`start`](include.video_controls.h.md#start) (left/top) wins over `end`. basis is the containing block's size on that axis; <= 0 = indefinite, where a percentage computes to auto.
+`start` (left/top) wins over `end`. basis is the containing block's size on that axis; <= 0 = indefinite, where a percentage computes to auto.
 
 **Parameters**
 
@@ -819,6 +822,8 @@ Both are generous, so a normal token always fits and anything longer fails close
 ```c
 #define BX_DISPLAY_MAX
 ```
+
+*Calls:* [`lc`](src.shims.kit.js.md#lc)
 
 ---
 

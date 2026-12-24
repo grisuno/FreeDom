@@ -1,6 +1,6 @@
 # src: tab_parent
 
-src: tab_parent groups 21 files (c, h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM, GLW_MAX_ARGS, GLW_MAX_OBJECTS, GLW_MAX_DIM. fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md).
+src: tab_parent groups 23 files (c, h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM, GLW_MAX_ARGS, GLW_MAX_OBJECTS, GLW_MAX_DIM. fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md).
 
 ```mermaid
 graph LR
@@ -17,26 +17,27 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (14.1)
+## fuzz (13.1)
 
 fuzz groups 2 files (c) around byte, LLVMFuzzerTestOneInput, add, write_seed, A. fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md).
 
-## include (14.2)
+## include (13.2)
 
-include groups 5 files (h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM, GLW_MAX_ARGS, GLW_MAX_OBJECTS, GLW_MAX_DIM. glw_reply: or GLW_ERR_SIZE on allocation failure.
+include groups 6 files (h) around FREEDOM_GL_WIRE_H, GLW_MAX_STREAM, GLW_MAX_ARGS, GLW_MAX_OBJECTS, GLW_MAX_DIM. fg_clear: #include <stddef.h> #define FG_SCHEME     "freedom-file:" #define...
 
-## src (14.3)
+## src (13.3)
 
 src groups 10 files (c, h) around FREEDOM_JS_WEBGL_CONSTS_H, blob_kind, op_def, any_of, ANY. blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id...
 
-## tests (14.4)
+## tests (13.4)
 
-tests groups 4 files (c) around sbuf, put, hdr, test_roundtrip_triangle, test_rejects_hostile_records. test_gl_wire -- CMocka suite for the WebGL command stream codec (spec/webgl.md).
+tests groups 5 files (c) around _GNU_SOURCE, put, setup, teardown, rd. test_file_grant -- the files a page may read are the ones the user picked, as they were.
 
 **Files**:
 
 - fuzz/fuzz_gl_wire.c
 - fuzz/fuzz_gpu_exec.c
+- include/file_grant.h
 - include/gl_wire.h
 - include/gpu_proc.h
 - include/js_webgl.h
@@ -52,6 +53,7 @@ tests groups 4 files (c) around sbuf, put, hdr, test_roundtrip_triangle, test_re
 - src/tab.c
 - src/tab_child_js.c
 - src/tab_parent.c
+- tests/test_file_grant.c
 - tests/test_gl_wire.c
 - tests/test_gpu_proc.c
 - tests/test_os_sandbox.c

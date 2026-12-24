@@ -20,7 +20,6 @@ flowchart LR
     n_src_prefetch_c__pf_scan(["pf_scan"])
     n_src_prefetch_c__pf_pooled_fetch(["pf_pooled_fetch"])
     n_src_prefetch_c__pf_pool_take(["pf_pool_take"])
-    n_src_css_internal_h__emit["css_internal.emit"]
     n_include_import_map_h__im_free["import_map.im_free"]
     n_src_import_map_c__im_parse["import_map.im_parse"]
     n_src_prefetch_c__pf_pool_finish(["pf_pool_finish"])
@@ -28,7 +27,6 @@ flowchart LR
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_list_free
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_scan
     n_src_prefetch_c__pf_pooled_fetch --> n_src_prefetch_c__pf_pool_take
-    n_src_prefetch_c__pf_scan -.-> n_src_css_internal_h__emit
     n_src_prefetch_c__pf_pool_start_page -.-> n_include_import_map_h__im_free
     n_src_prefetch_c__pf_pool_start_page -.-> n_src_import_map_c__im_parse
     n_src_prefetch_c__pf_pool_finish -.-> n_include_import_map_h__im_free
@@ -75,8 +73,6 @@ Fills out (owns the URLs; free with pf_list_free). Comment, <script> and <style>
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`pf_scan`](#pf_scan) (include/prefetch.h:63).
-
-*Calls:* [`emit`](src.css_internal.h.md#emit)
 
 *Called by:* [`pf_pool_start_page`](#pf_pool_start_page)
 

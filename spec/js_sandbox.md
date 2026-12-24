@@ -225,14 +225,16 @@ se corta igual que en la página), y vive dentro del mismo proceso confinado (se
 No abre ninguna capacidad: un realm nuevo solo tiene los intrínsecos de cómputo de QuickJS.
 
 ```c
-js_status js_install_realms(js_context *ctx);   /* define __realmNew/__realmEval/__realmClone */
+js_status js_install_realms(js_context *ctx);   /* define __realmNew/__realmEval/__realmModule/__realmAdopt */
 ```
 
 - `__realmNew()` ⇒ el objeto global de un realm nuevo, o `null` pasado `JS_REALM_MAX` (16; lo comparten los `Worker` y las ventanas de iframes del mismo origen).
 - `__realmEval(global, code, name)` ⇒ evalúa `code` como script clásico en ese realm; un error
   se relanza en el llamante como `Error` de **su** realm (mensaje + `name`), nunca como un
   objeto del realm ajeno.
-- `__realmClone(value, global)` ⇒ copia `value` al realm de `global` por el serializador de
+- `__realmModule(global, code, name)` ⇒ promesa del módulo evaluado en ese realm. La copia entre
+  realms la hace `src/shims/clone.js` (`spec/js_clone.md`).
+- (retirado) `__realmClone(value, global)` ⇒ copia `value` al realm de `global` por el serializador de
   QuickJS **sin** bytecode: datos, `Date`, `RegExp`, `Map`, `Set`, `ArrayBuffer`, typed arrays y
   ciclos cruzan; una función (o cualquier cosa no serializable) es `DataCloneError`. Los objetos
   resultantes pertenecen al realm destino (`instanceof Array` es verdadero allí).

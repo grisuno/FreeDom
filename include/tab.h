@@ -73,7 +73,9 @@ typedef enum tab_ws_kind {
     TAB_WS_EXT_MSG = 15,    /* id = extension index, data one ext_msg wire message (spec/ext_background.md);
                              * kept for any page, but only for an extension this load was given */
     TAB_WS_CLIPBOARD = 16,  /* data: text for the clipboard; the parent checks the gesture (spec/js_clipboard.md) */
-    TAB_WS_ADDONS = 17      /* id: request, data: one addon_api request (spec/ext_prompt.md) */
+    TAB_WS_ADDONS = 17,     /* id: request, data: one addon_api request (spec/ext_prompt.md) */
+    TAB_WS_FILES = 18,      /* id: <input type=file>; "?0|1\naccept" or "=label" (spec/js_blob.md) */
+    TAB_WS_FORM_MULTIPART = 19 /* "action\n" + a multipart/form-data body */
 } tab_ws_kind;
 
 typedef enum tab_ws_event_kind {
@@ -84,7 +86,8 @@ typedef enum tab_ws_event_kind {
     TAB_WSE_PORT_MSG = 9,   /* data "gid:side\nports\nJSON" for the receiving end */
     TAB_WSE_EXT_MSG = 10,   /* id = extension index, data one ext_msg wire message: to that
                              * extension's code in the page (any page), or to its background */
-    TAB_WSE_ADDONS = 11     /* id: request (0 = a change), data: the answer (spec/ext_prompt.md) */
+    TAB_WSE_ADDONS = 11,    /* id: request (0 = a change), data: the answer (spec/ext_prompt.md) */
+    TAB_WSE_FILES = 12      /* id: the control, data: tab_grant_file lines ("" = cancelled) */
 } tab_ws_event_kind;
 
 typedef struct tab_ws_op {
@@ -242,6 +245,14 @@ typedef int (*tab_fetch_fn)(void *ctx, const char *method, const char *url,
                             const char *body, size_t body_len,
                             int *out_status, char **out_body, size_t *out_body_len,
                             char **out_ctype);
+
+/* Shapes the text a trusted page draws on a canvas (cvt_layout, spec/canvas_text.md), on whatever
+ * thread serves the operation. NULL (the default): canvas text draws nothing. */
+struct cvt_req;
+struct cvt_metrics;
+typedef int (*tab_text_fn)(const struct cvt_req *q, const char *family, const char *text,
+                           struct cvt_metrics *m, float **path);
+void tab_set_text(tab *t, tab_text_fn fn);
 
 /* Video frames for drawImage(video) on a trusted page (spec/media_frames.md): decodes the media
  * bytes the worker sends into bounded frames, in the trusted parent (mf_decode_media runs the
@@ -405,6 +416,9 @@ void tab_set_identity(tab *t, const char *serialized);
 /* The WebExtension bundle (webext.h, wxs_bundle_for) for the NEXT load only: copied, sent with
  * that load and then dropped, so a bundle chosen for one URL never reaches another document.
  * NULL/0 or over WX_MAX_BUNDLE => none. The worker validates it whole (spec/webext.md). */
+/* Lets the CURRENT document of the tab read one file the user picked (spec/js_blob.md): writes its line
+ * for TAB_WSE_FILES at out and returns its length, 0 when refused. The next load forgets it. */
+size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap);
 void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);
 
 /* Subresources the parent served for the LAST load (the worker's TAG_SUBREQ: XHR,

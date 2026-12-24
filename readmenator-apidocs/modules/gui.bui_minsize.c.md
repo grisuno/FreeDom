@@ -209,7 +209,7 @@ Any placed or spanning item leaves the cells as they are.
 | `cell` | `grid_cell *` |  |  |
 | `n` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`grid_flow_columns`](#grid_flow_columns) (gui/bui_shared.h:431).
+> **Inherited:** Documentation from [`grid_flow_columns`](#grid_flow_columns) (gui/bui_shared.h:435).
 
 *Called by:* [`grid_intrinsic_w`](#grid_intrinsic_w)
 
@@ -254,7 +254,7 @@ Returns their sum with gaps, < 0 = unsolved.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`grid_solve_columns`](#grid_solve_columns) (gui/bui_shared.h:434).
+> **Inherited:** Documentation from [`grid_solve_columns`](#grid_solve_columns) (gui/bui_shared.h:438).
 
 *Calls:* [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`item_min_contribution`](#item_min_contribution), [`item_declared_basis`](gui.bui_shared.h.md#item_declared_basis), [`item_max_contribution`](gui.bui_shared.h.md#item_max_contribution), [`ov_box_clips`](gui.bui_shared.h.md#ov_box_clips), [`gtk_columns`](include.grid_tracks.h.md#gtk_columns), [`gtk_needs`](include.grid_tracks.h.md#gtk_needs), [`fx_grid_place_span`](src.flex_layout.c.md#fx_grid_place_span)
 
@@ -292,7 +292,7 @@ The grid's own min-content or max-content width, or < 0 when it cannot be solved
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`grid_intrinsic_w`](#grid_intrinsic_w) (gui/bui_shared.h:439).
+> **Inherited:** Documentation from [`grid_intrinsic_w`](#grid_intrinsic_w) (gui/bui_shared.h:443).
 
 *Calls:* [`grid_flow_columns`](#grid_flow_columns), [`grid_item_cell`](#grid_item_cell), [`grid_solve_columns`](#grid_solve_columns), [`cont_gap_px`](gui.bui_shared.h.md#cont_gap_px), [`cont_next_item`](gui.bui_shared.h.md#cont_next_item), [`item_at_level`](gui.bui_shared.h.md#item_at_level)
 

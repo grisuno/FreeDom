@@ -16,8 +16,12 @@ flowchart LR
     n_src_mse_wire_c__mw_write_req(["mw_write_req"])
     n_src_mse_wire_c__mw_req_ok(["mw_req_ok"])
     n_src_mse_wire_c__mw_read_req(["mw_read_req"])
+    n_src_shims_svg_dom_js__w["svg_dom.w"]
+    n_src_mse_wire_c__mw_write_rep(["mw_write_rep"])
     n_src_mse_wire_c__mw_write_req --> n_src_mse_wire_c__mw_req_ok
     n_src_mse_wire_c__mw_read_req --> n_src_mse_wire_c__mw_req_ok
+    n_src_mse_wire_c__mw_write_req -.-> n_src_shims_svg_dom_js__w
+    n_src_mse_wire_c__mw_write_rep -.-> n_src_shims_svg_dom_js__w
 ```
 
 ## Functions
@@ -72,7 +76,7 @@ int mw_write_req(mw_io w, void *ctx, const mw_req *q)
 
 > **Inherited:** Documentation from [`mw_write_req`](#mw_write_req) (include/mse_wire.h:69).
 
-*Calls:* [`mw_req_ok`](#mw_req_ok)
+*Calls:* [`mw_req_ok`](#mw_req_ok), [`w`](src.shims.svg_dom.js.md#w)
 
 ---
 
@@ -119,6 +123,8 @@ int mw_write_rep(mw_io w, void *ctx, const mw_rep *p)
 | `p` | `mw_rep *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`w`](src.shims.svg_dom.js.md#w)
 
 ---
 

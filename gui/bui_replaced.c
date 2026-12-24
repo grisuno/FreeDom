@@ -61,34 +61,45 @@ double repl_edges_y(const repl_edges *e) {
     return e->mt + e->bt + e->pt + e->pb + e->bb + e->mb;
 }
 
-/* Paints a replaced element's own background and solid borders around its
- * content rect (x, y, cw, ch) -- the frame the edges above reserve. */
-void paint_replaced_frame(cairo_t *cr, const rd_doc *doc, const rd_block *b,
-                                 const repl_edges *e, double x, double y,
-                                 double cw, double ch) {
-    if (cr == NULL || doc == NULL || b->own_box_id < 0) return;
-    const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
+/* Paints a replaced element's own decoration (shadow, background, borders, outline) around its
+ * content rect (x, y, cw, ch) -- the frame the edges above reserve, drawn by the painter of every
+ * other box. */
+void paint_replaced_frame(cairo_t *cr, const browser_window *w, const rd_block *b,
+                          const repl_edges *e, double x, double y, double cw, double ch) {
+    if (cr == NULL || w->doc == NULL || b->own_box_id < 0) return;
+    const pv_box_def *d = rd_box_at(w->doc, (size_t)b->own_box_id);
     if (d == NULL) return;
-    double bx = x - e->pl - e->bl, by = y - e->pt - e->bt;
-    double bw = cw + e->pl + e->pr + e->bl + e->br;
-    double bh = ch + e->pt + e->pb + e->bt + e->bb;
-    if (d->bg_rgb >= 0) {
-        set_rgb(cr, rgb_from_packed(d->bg_rgb));
-        cairo_rectangle(cr, bx + e->bl, by + e->bt, bw - e->bl - e->br, bh - e->bt - e->bb);
-        cairo_fill(cr);
-    }
-    const struct { double w; int c, st; double x, y, rw, rh; } side[4] = {
-        { e->bt, d->bord_tc, d->bord_ts, bx, by, bw, e->bt },
-        { e->bb, d->bord_bc, d->bord_bs, bx, by + bh - e->bb, bw, e->bb },
-        { e->bl, d->bord_lc, d->bord_ls, bx, by, e->bl, bh },
-        { e->br, d->bord_rc, d->bord_rs, bx + bw - e->br, by, e->br, bh },
-    };
+    rc_box bx;
+    memset(&bx, 0, sizeof bx);
+    rc_box_copy_decoration(&bx, d);
+    bx.block_id = b->own_box_id;
+    bx.x = x - e->pl - e->bl;
+    bx.top = y - e->pt - e->bt;
+    bx.w = cw + e->pl + e->pr + e->bl + e->br;
+    bx.h = ch + e->pt + e->pb + e->bt + e->bb;
+    paint_box_decoration(cr, &bx, 0.0, 0.0, find_bg_image(w, d->bg_image_url),
+                         find_bg_image(w, d->bg_image_url2), &w->theme);
+}
+
+/* Clips to the picture of a replaced element: its content rect, with the corners its border-radius
+ * leaves inside the border and the padding (CSS Backgrounds 3 5.3). Balanced by cairo_restore. */
+void repl_picture_clip(cairo_t *cr, const rd_doc *doc, const rd_block *b, const repl_edges *e,
+                       double x, double y, double cw, double ch) {
+    cairo_save(cr);
+    const pv_box_def *d = (doc != NULL && b->own_box_id >= 0) ? rd_box_at(doc, (size_t)b->own_box_id) : NULL;
+    if (d == NULL) return;
+    const int px[4] = { d->border_radius, d->border_radius_tr, d->border_radius_br, d->border_radius_bl };
+    const int pm[4] = { d->radius_tl_pct, d->radius_tr_pct, d->radius_br_pct, d->radius_bl_pct };
+    double t = e->bt + e->pt, r = e->br + e->pr, bt = e->bb + e->pb, l = e->bl + e->pl;
+    const double edge[4] = { fmax(t, l), fmax(t, r), fmax(bt, r), fmax(bt, l) };
+    double basis = fmin(cw + l + r, ch + t + bt), rc[4], widest = 0.0;
     for (int k = 0; k < 4; ++k) {
-        if (!(side[k].w > 0.0) || side[k].st < CSS_BST_SOLID) continue;
-        set_packed_rgba(cr, side[k].c >= 0 ? side[k].c : 0);
-        cairo_rectangle(cr, side[k].x, side[k].y, side[k].rw, side[k].rh);
-        cairo_fill(cr);
+        rc[k] = fmax(0.0, box_edge_px(px[k]) + basis * (double)pm[k] / 1000.0 - edge[k]);
+        widest = fmax(widest, rc[k]);
     }
+    if (!(widest > 0.0)) return;
+    box_path4(cr, x, y, cw, ch, rc);
+    cairo_clip(cr);
 }
 
 /* How far a picture on a row of its own moves into the free space of its column: the two auto
@@ -128,8 +139,7 @@ int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_
     fx->box.w = cw + e->pl + e->pr + e->bl + e->br;
     fx->box.h = ch + e->pt + e->pb + e->bt + e->bb;
     cairo_matrix_t m;
-    if (!box_transform_matrix(d, fx->box.x, fx->box.top, fx->box.w, fx->box.h, &m,
-                              (int64_t)(now_ms() - w->page_load_mono_ms)))
+    if (!box_transform_matrix(d, fx->box.x, fx->box.top, fx->box.w, fx->box.h, &m))
         return 0;
     bui_paint_backdrop_blur(cr, d, fx->box.x, fx->box.top, fx->box.w, fx->box.h);
     fx->def = d;
@@ -183,7 +193,9 @@ void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk,
     double cx = x + ed.ml + ed.bl + ed.pl, cy = y + ed.mt + ed.bt + ed.pt;
     repl_fx fx;
     if (!repl_fx_begin(cr, w, blk, &ed, cx, cy, cw, ch, &fx)) return;
-    paint_replaced_frame(cr, w->doc, blk, &ed, cx, cy, cw, ch);
+    paint_replaced_frame(cr, w, blk, &ed, cx, cy, cw, ch);
+    repl_picture_clip(cr, w->doc, blk, &ed, cx, cy, cw, ch);
     paint_svg_at(cr, blk, replaced_current_color(w, blk), cx, cy, cw, ch);
+    cairo_restore(cr);
     repl_fx_end(cr, w, &fx);
 }

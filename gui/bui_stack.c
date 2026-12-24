@@ -72,6 +72,22 @@ static void ov_content_rect(const rc_box *bx, const pv_box_def *d,
     *oh = (ch >= 1.0) ? ch : 1.0;
 }
 
+/* Clips to the padding edge (cx, cy, cw, ch) of a box whose border box is bw x bh. The curve of
+ * border-radius clips too (CSS Backgrounds 3 section 5.3): the inner radius of a corner is the
+ * outer one less the wider of its two borders. */
+static void ov_clip_to(cairo_t *cr, const pv_box_def *d, double bw, double bh,
+                       double cx, double cy, double cw, double ch) {
+    const int px[4] = { d->border_radius, d->border_radius_tr, d->border_radius_br, d->border_radius_bl };
+    const int pm[4] = { d->radius_tl_pct, d->radius_tr_pct, d->radius_br_pct, d->radius_bl_pct };
+    double bt = box_edge_px(d->bord_tw), br = box_edge_px(d->bord_rw);
+    double bb = box_edge_px(d->bord_bw), bl = box_edge_px(d->bord_lw);
+    const double edge[4] = { fmax(bt, bl), fmax(bt, br), fmax(bb, br), fmax(bb, bl) };
+    double basis = (bw < bh) ? bw : bh, rc[4];
+    for (int k = 0; k < 4; ++k)
+        rc[k] = fmax(0.0, box_edge_px(px[k]) + basis * (double)pm[k] / 1000.0 - edge[k]);
+    box_path4(cr, cx, cy, cw, ch, rc);
+}
+
 /* A row's owning box index (pv_box_def), for overflow-clip ancestor lookups and
  * (M1.1 increment 4) stacking-context grouping. rc_row.blk is populated ONLY for
  * RC_IMAGE rows (see its declaration); a text row's owning box instead rides its
@@ -130,7 +146,7 @@ static void ov_reconcile_at(cairo_t *cr, int *clip_stack, int *clip_depth,
         cairo_matrix_t around;
         if (flow_matrix(w, L, new_chain[k], stop, left, origin, &around) == FLOW_MOVED)
             cairo_transform(cr, &around);
-        cairo_rectangle(cr, cx, cy, cw, ch);
+        ov_clip_to(cr, d, bx.w, bx.h, cx, cy, cw, ch);
         cairo_set_matrix(cr, &keep);
         cairo_clip(cr);
         clip_stack[*clip_depth] = new_chain[k];
@@ -168,7 +184,7 @@ int box_forms_stacking_context(const pv_box_def *def) {
                          def->transform_skx != PV_LEN_UNSET ||
                          def->transform_sky != PV_LEN_UNSET,
     };
-    if (def->anim_duration_ms > 0) return 1;  /* Phase R1: animation needs stacking context */
+    if (def->animated) return 1;                 /* spec/motion.md 4 */
     if (def->mask_n > 0) return 1;              /* a mask composes the box through a group */
     if (def->filter_blur > 0 || def->filter_grayscale > 0 ||
         def->filter_brightness > 0 || def->filter_contrast > 0 ||
@@ -442,10 +458,8 @@ static cairo_surface_t *bui_build_mask(cairo_t *cr, const pv_box_def *def, const
 
 /* Composites the currently-pushed group back onto cr using def's opacity/mix-blend
  * (the group must already be open via cairo_push_group). Restores CAIRO_OPERATOR_OVER
- * afterwards so callers never leak a non-default operator into later paint calls.
- * elapsed_ms: time since page load in ms; used for animation-blended opacity. */
-void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
-                                    const rc_box *mbx, double mox, double moy,
+ * afterwards so callers never leak a non-default operator into later paint calls. */
+void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, const rc_box *mbx, double mox, double moy,
                                     const bui_mask_ctx *mc) {
     int needs_blur = (def && def->filter_blur > 0);
     int needs_grayscale = (def && def->filter_grayscale > 0);
@@ -644,7 +658,7 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
     } else {
         cairo_pop_group_to_source(cr);
     }
-    double alpha = box_alpha_now(def, elapsed_ms);
+    double alpha = box_alpha_now(def);
     cairo_set_operator(cr, bui_blend_operator(def ? def->mix_blend : CSS_MB_UNSET));
     int mask_x = 0, mask_y = 0;
     cairo_surface_t *mask = bui_build_mask(cr, def, mbx, mox, moy, alpha, mc, &mask_x, &mask_y);
@@ -669,69 +683,6 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
  * correctly, but a row's own cascaded background-color (paint_content_row's
  * r->bg_rgb fill, a separate draw call) does not, and paints solid on top. */
 
-/* Phase R1e: compute interpolated color from @keyframes data for a box,
- * given an array of per-stop color values (kf_colors, one 0xRRGGBB per stop).
- * Returns the static fallback_colour if the box has no active animation
- * or no valid keyframe color data. Pure math, no I/O. */
-static int anim_kf_color(const pv_box_def *def, const int *kf_colors,
-                         int fallback_colour, uint64_t page_load_ms) {
-    if (def == NULL || kf_colors == NULL) return fallback_colour;
-    if (def->anim_duration_ms <= 0 || def->anim_nkf <= 0) return fallback_colour;
-
-    int has_color = 0;
-    for (int k = 0; k < def->anim_nkf && k < CSS_MAX_KF_STOPS; ++k) {
-        if (kf_colors[k] >= 0) { has_color = 1; break; }
-    }
-    if (!has_color) return fallback_colour;
-
-    ip_keyframe kf_buf[CSS_MAX_KF_STOPS * 2];
-    int kf_n = 0;
-    for (int k = 0; k < def->anim_nkf && k < CSS_MAX_KF_STOPS; ++k) {
-        if (kf_colors[k] >= 0) {
-            kf_buf[kf_n].pct = (double)def->anim_kf_pct[k] / 100.0;
-            kf_buf[kf_n].val = (double)kf_colors[k];
-            ++kf_n;
-        }
-    }
-    if (kf_n < 2) return fallback_colour;
-
-    ip_ease_fn ease;
-    if (def->anim_timing >= 0 && def->anim_timing < IP_EASE_COUNT) {
-        ease.kind = (ip_easing)def->anim_timing;
-        ease.steps_n = 1;
-        ease.steps_dir = 0;
-        ease.cx1 = ease.cy1 = ease.cx2 = ease.cy2 = 0.0;
-    } else {
-        ease.kind = IP_EASE_LINEAR;
-        ease.steps_n = 1;
-        ease.steps_dir = 0;
-        ease.cx1 = ease.cy1 = ease.cx2 = ease.cy2 = 0.0;
-    }
-
-    int iters = (def->anim_iterations != 0) ? def->anim_iterations : 1;
-    int dir = def->anim_direction;
-    if (dir < 0 || dir > 3) dir = 0;
-    int fill = def->anim_fill_mode;
-    if (fill < 0 || fill > 3) fill = 0;
-    int delay_ms = def->anim_delay_ms;
-    if (delay_ms < 0) delay_ms = 0;
-
-    ip_anim a;
-    ip_anim_init(&a, IP_VAL_SCALAR, &ease, kf_buf, kf_n,
-                 (double)def->anim_duration_ms, (double)delay_ms,
-                 iters, dir, fill);
-    int64_t elapsed = (int64_t)(now_ms() - page_load_ms);
-    if (elapsed < 0) elapsed = 0;
-    ip_anim_tick(&a, (double)elapsed);
-    double val = ip_anim_current(&a);
-    /* The interpolated value is a packed 0xRRGGBB color. Rounding and clamping:
-     * ip_lerp_color already clamps R/G/B to [0,255] and produces a valid
-     * packed uint32_t; the double result faithfully represents that. */
-    int result = (int)(val + 0.5);
-    if (result < 0) result = 0;
-    return result;
-}
-
 void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
                                          const rc_box *bx, double ox, double oy) {
     const pv_box_def *def = (bx->block_id >= 0) ? rd_box_at(w->doc, bx->block_id) : NULL;
@@ -739,15 +690,13 @@ void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
     const ui_bg_image *bgimg2 = (def != NULL) ? find_bg_image(w, def->bg_image_url2) : NULL;
     const ui_theme *th = &w->theme;
     rc_box bx_anim = *bx;
-    if (def != NULL)
-        bx_anim.bg_rgb = anim_kf_color(def, def->anim_kf_bg, def->bg_rgb, w->page_load_mono_ms);
+    motion_background(def, &bx_anim);
     if (!box_forms_stacking_context(def)) {
         paint_box_decoration(cr, &bx_anim, ox, oy, bgimg, bgimg2, th);
         return;
     }
     cairo_matrix_t m;
-    int64_t elapsed = (int64_t)(now_ms() - w->page_load_mono_ms);
-    if (!box_transform_matrix(def, ox + bx->x, oy + bx->top, bx->w, bx->h, &m, elapsed))
+    if (!box_transform_matrix(def, ox + bx->x, oy + bx->top, bx->w, bx->h, &m))
         return;
     bui_paint_backdrop_blur(cr, def, ox + bx->x, oy + bx->top, bx->w, bx->h);
     int group = bui_group_begin(cr, w, bx->block_id);
@@ -794,8 +743,7 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
     const ui_bg_image *bgimg2 = (def != NULL) ? find_bg_image(w, def->bg_image_url2) : NULL;
     const ui_theme *th = &w->theme;
     rc_box bx_anim = *bx;
-    if (def != NULL)
-        bx_anim.bg_rgb = anim_kf_color(def, def->anim_kf_bg, def->bg_rgb, w->page_load_mono_ms);
+    motion_background(def, &bx_anim);
     /* The transforms around the box move it too (Transforms 1 section 3): a flip inside a flip is
      * upright, not upside down. */
     cairo_matrix_t around, m;
@@ -808,9 +756,8 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
         cairo_restore(cr);
         return;
     }
-    int64_t elapsed = (int64_t)(now_ms() - w->page_load_mono_ms);
     int shown = moved != FLOW_NOT_RENDERED
-                && box_transform_matrix(def, left + bx->x, origin + bx->top, bx->w, bx->h, &m, elapsed);
+                && box_transform_matrix(def, left + bx->x, origin + bx->top, bx->w, bx->h, &m);
     if (shown && moved == FLOW_MOVED) cairo_matrix_multiply(&m, &m, &around);
     if (!shown) {
         /* Not rendered: neither the box nor its own rows (the caller's row pass
@@ -826,6 +773,9 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
     cairo_transform(cr, &m);
     paint_box_decoration(cr, &bx_anim, left, origin, bgimg, bgimg2, th);
     cairo_restore(cr);
+    /* CSS 2.1 Appendix E: the context's background, then its negative z-index children, then its
+     * content. After the rows, a `::before{z-index:-1}` backdrop covered the text it sits behind. */
+    paint_owned_negz(cr, w, L, left, origin, content_top, content_h, page_w, bx->block_id);
     int ov_stack[OV_MAX_DEPTH] = {0};
     int ov_depth = 0;
     /* When overflow:hidden (or scroll/clip) is set on a box with a declared
@@ -846,7 +796,7 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
         cairo_matrix_t ctm;
         cairo_get_matrix(cr, &ctm);
         cairo_transform(cr, &m);
-        cairo_rectangle(cr, cx, cy, cw, ch);
+        ov_clip_to(cr, def, whole.w, whole.h, cx, cy, cw, ch);
         cairo_set_matrix(cr, &ctm);
         cairo_clip(cr);
     }
@@ -965,7 +915,7 @@ static void paint_sub_anchor(cairo_t *cr, const browser_window *w, const rc_oof_
     for (size_t bi = 0; bi < sub->L->nbox; ++bi) {
         rc_box ba = sub->L->boxes[bi];
         if (ba.block_id != anchor) continue;
-        if (def != NULL) ba.bg_rgb = anim_kf_color(def, def->anim_kf_bg, def->bg_rgb, w->page_load_mono_ms);
+        motion_background(def, &ba);
         paint_box_decoration(cr, &ba, left + sub->dx, origin + sub->dy,
                              def ? find_bg_image(w, def->bg_image_url) : NULL,
                              def ? find_bg_image(w, def->bg_image_url2) : NULL, &w->theme);
@@ -1094,8 +1044,7 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
                                     double page_w, const rc_layout *L) {
     /* A non-invertible transform: the box and its subtree are not rendered. */
     cairo_matrix_t m;
-    int64_t elapsed = (int64_t)(now_ms() - w->page_load_mono_ms);
-    if (!box_transform_matrix(def, left + pb->x, origin + pb->y, pb->w, pb->h, &m, elapsed))
+    if (!box_transform_matrix(def, left + pb->x, origin + pb->y, pb->w, pb->h, &m))
         return;
 
     /* clip: rect(...) for this positioned box (CSS 2.1 §11.1.2). The rect is
@@ -1131,7 +1080,6 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
     }
 
     /* Build a transient rc_box for the existing paint helper. */
-    int anim_bg = anim_kf_color(def, def->anim_kf_bg, def->bg_rgb, w->page_load_mono_ms);
     rc_box bx = {
         .x = pb->x, .top = pb->y, .w = pb->w, .h = pb->h, .block_id = -1,
         .bord_tw = def->bord_tw, .bord_rw = def->bord_rw,
@@ -1150,7 +1098,7 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
         .bsh_n = def->bsh_n,
         .outline_w = def->outline_w, .outline_style = def->outline_style,
         .outline_color = def->outline_color,
-        .bg_rgb = anim_bg,
+        .bg_rgb = def->bg_rgb,
         .bg_alpha = def->bg_alpha,
         .grad_n = def->grad_n, .grad_angle = def->grad_angle,
         .grad_c = { def->grad_c0, def->grad_c1, def->grad_c2, def->grad_c3 },
@@ -1164,6 +1112,7 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
         .bg_size_w = def->bg_size_w, .bg_size_h = def->bg_size_h,
         .bg_size_w_pct = def->bg_size_w_pct, .bg_size_h_pct = def->bg_size_h_pct,
     };
+    motion_background(def, &bx);
     memcpy(bx.bsh_x, def->bsh_x, sizeof bx.bsh_x);
     const ui_bg_image *bgimg = find_bg_image(w, def->bg_image_url);
     const ui_bg_image *bgimg2 = find_bg_image(w, def->bg_image_url2);
@@ -1190,8 +1139,8 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
         cairo_matrix_t keep;
         cairo_get_matrix(cr, &keep);
         if (needs_group) cairo_transform(cr, &m);
-        cairo_rectangle(cr, left + pb->x + obl, origin + pb->y + obt,
-                        (ow > 0.0) ? ow : 0.0, (oh > 0.0) ? oh : 0.0);
+        ov_clip_to(cr, def, pb->w, pb->h, left + pb->x + obl, origin + pb->y + obt,
+                   (ow > 0.0) ? ow : 0.0, (oh > 0.0) ? oh : 0.0);
         cairo_set_matrix(cr, &keep);
         cairo_clip(cr);
     }
@@ -1340,7 +1289,7 @@ static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_the
 
 /* Paints the negative-z positioned boxes owned by stacking-context box `owner`, right after
  * that box's own decoration and before its in-flow descendants (see negz_owner_box). */
-void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left,
+void paint_owned_negz(cairo_t *cr, browser_window *w, const rc_layout *L, double left,
                              double origin, double content_top, double content_h,
                              double page_w, int owner) {
     int ov_stack[OV_MAX_DEPTH] = {0};

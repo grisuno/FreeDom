@@ -34,23 +34,16 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_ws_hub_c__wh_free(["wh_free"])
     n_src_ws_hub_c__wh_close_all(["wh_close_all"])
-    n_include_chrome_layout_h__close["chrome_layout.close"]
     n_src_ws_hub_c__wh_open_async(["wh_open_async"])
     n_src_secure_fetch_c__sf_config_default["secure_fetch.sf_config_default"]
-    n_src_ws_hub_c__wh_on_notify(["wh_on_notify"])
-    n_src_css_internal_h__emit["css_internal.emit"]
     n_src_ws_hub_c__wh_send(["wh_send"])
     n_src_secure_fetch_c__sf_ws_send["secure_fetch.sf_ws_send"]
     n_src_ws_hub_c__wh_on_readable(["wh_on_readable"])
     n_src_secure_fetch_c__sf_ws_recv["secure_fetch.sf_ws_recv"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_ws_hub_c__wh_free --> n_src_ws_hub_c__wh_close_all
-    n_src_ws_hub_c__wh_free -.-> n_include_chrome_layout_h__close
-    n_src_ws_hub_c__wh_open_async -.-> n_include_chrome_layout_h__close
     n_src_ws_hub_c__wh_open_async -.-> n_src_secure_fetch_c__sf_config_default
-    n_src_ws_hub_c__wh_on_notify -.-> n_src_css_internal_h__emit
     n_src_ws_hub_c__wh_send -.-> n_src_secure_fetch_c__sf_ws_send
-    n_src_ws_hub_c__wh_on_readable -.-> n_src_css_internal_h__emit
     n_src_ws_hub_c__wh_on_readable -.-> n_src_secure_fetch_c__sf_ws_recv
     n_src_ws_hub_c__wh_on_readable -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -171,7 +164,7 @@ Pending opens finish on their own threads and discard their result. NULL is a no
 
 > **Inherited:** Documentation from [`wh_free`](#wh_free) (include/ws_hub.h:38).
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`wh_close_all`](#wh_close_all)
+*Calls:* [`wh_close_all`](#wh_close_all)
 
 ---
 
@@ -226,7 +219,7 @@ Returns 0 when started; -1 (nothing started) on a duplicate id, a full hub, NULL
 
 > **Inherited:** Documentation from [`wh_open_async`](#wh_open_async) (include/ws_hub.h:46).
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`sf_config_default`](src.secure_fetch.c.md#sf_config_default)
+*Calls:* [`sf_config_default`](src.secure_fetch.c.md#sf_config_default)
 
 ---
 
@@ -247,8 +240,6 @@ void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)
 | `h` | `wh_hub *` |  |  |
 | `emit` | `wh_emit_fn` |  |  |
 | `ctx` | `void *` |  |  |
-
-*Calls:* [`emit`](src.css_internal.h.md#emit)
 
 *Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
 
@@ -387,7 +378,7 @@ The connection is freed on close.
 
 > **Inherited:** Documentation from [`wh_on_readable`](#wh_on_readable) (include/ws_hub.h:70).
 
-*Calls:* [`emit`](src.css_internal.h.md#emit), [`sf_ws_recv`](src.secure_fetch.c.md#sf_ws_recv), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`sf_ws_recv`](src.secure_fetch.c.md#sf_ws_recv), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

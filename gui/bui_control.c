@@ -32,6 +32,7 @@ static int input_author_face(const browser_window *w, const rd_block *b) {
 double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b,
                          double content_w) {
     if (input_author_face(w, b) || cr == NULL) return content_w;
+    if (b->input_type == PV_IN_FILE) return files_width(cr, &w->theme, b, content_w);
     double fw = field_chars_width(cr, &w->theme, b) + 2.0 * UI_INPUT_PAD;
     return (fw > content_w) ? content_w : fw;
 }
@@ -133,6 +134,8 @@ double control_content_width(cairo_t *cr, const browser_window *w, const rd_bloc
             return select_box_width(cr, th, b, avail_w);
         case PV_IN_COLOR:
             return UI_COLOR_H;
+        case PV_IN_FILE:
+            return files_width(cr, th, b, avail_w);
         case PV_IN_TEXT: case PV_IN_PASSWORD: case PV_IN_TEXTAREA: {
             double fw = field_chars_width(cr, th, b) +
                         (input_author_face(w, b) ? 0.0 : 2.0 * UI_INPUT_PAD);
@@ -195,7 +198,7 @@ static void paint_tick(cairo_t *cr, const ui_theme *th, int dark, int radio, int
 
 /* Firefox's UA face for a non-native button -- the same values PV_UA_CSS gives <button> --
  * unless the user forced the theme. */
-static void paint_button_face(cairo_t *cr, const browser_window *w, double x, double y,
+void paint_button_face(cairo_t *cr, const browser_window *w, double x, double y,
                               double bw, double bh) {
     if (w->force_theme) {
         set_rgb(cr, w->theme.button_bg);
@@ -263,6 +266,13 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
             control_font(cr, th, b);
             draw_slice(cr, bx + 18.0, ry + ascent + UI_INPUT_PAD, b->text, strlen(b->text));
         }
+        return;
+    }
+
+    if (b->input_type == PV_IN_FILE) {
+        double fpx, fpy;
+        control_pad(w, b, &fpx, &fpy);
+        files_paint(cr, w, b, left, ry, content_w, ry + ascent + fpy, height);
         return;
     }
 

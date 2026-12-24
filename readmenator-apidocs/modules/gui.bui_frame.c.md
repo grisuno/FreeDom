@@ -1,11 +1,11 @@
 # `gui/bui_frame.c`
 
-> Source: [gui/bui_frame.c:1](../../gui/bui_frame.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
+> Source: [gui/bui_frame.c:1](../../gui/bui_frame.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`root_at`](#root_at), [`positioned_pass`](#positioned_pass)
-- **Functions:** [`geom_from_layout`](#geom_from_layout), [`paint_positioned_layer`](#paint_positioned_layer), [`bui_group_end`](#bui_group_end), [`once`](#once), [`gui_prof_now_ms`](#gui_prof_now_ms), [`gui_prof_log`](#gui_prof_log), [`layout_for_frame`](#layout_for_frame), [`layout_cache_free`](#layout_cache_free), [`paint_structured`](#paint_structured)
+- **Functions:** [`geom_from_layout`](#geom_from_layout), [`paint_positioned_layer`](#paint_positioned_layer), [`bui_group_end`](#bui_group_end), [`height`](#height), [`once`](#once), [`gui_prof_now_ms`](#gui_prof_now_ms), [`gui_prof_log`](#gui_prof_log), [`layout_for_frame`](#layout_for_frame), [`layout_cache_free`](#layout_cache_free), [`paint_structured`](#paint_structured)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Type Diagram
@@ -85,7 +85,7 @@ flowchart LR
 
 ### `root_at`
 
-`struct` | [gui/bui_frame.c:217](../../gui/bui_frame.c#L217)
+`struct` | [gui/bui_frame.c:222](../../gui/bui_frame.c#L222)
 
 ```c
 typedef struct root_at { int z; size_t order, root; } root_at;
@@ -103,7 +103,7 @@ A deferred root and where it goes: lower z first, then tree order.
 
 #### `root_at.z`
 
-`type_alias` | [gui/bui_frame.c:217](../../gui/bui_frame.c#L217)
+`type_alias` | [gui/bui_frame.c:222](../../gui/bui_frame.c#L222)
 
 ```c
 typedef struct root_at { int z;
@@ -117,7 +117,7 @@ A deferred root and where it goes: lower z first, then tree order.
 
 ### `positioned_pass`
 
-`struct` | [gui/bui_frame.c:226](../../gui/bui_frame.c#L226)
+`struct` | [gui/bui_frame.c:231](../../gui/bui_frame.c#L231)
 
 ```c
 typedef struct positioned_pass
@@ -161,7 +161,7 @@ Shared by the window and the headless export so both hand page JS the same geome
 
 ### `paint_positioned_layer`
 
-`function` | [gui/bui_frame.c:343](../../gui/bui_frame.c#L343)
+`function` | [gui/bui_frame.c:348](../../gui/bui_frame.c#L348)
 
 ```c
 void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double origin, double content_top, double content_h, double view_w, defer_paint_fn paint_deferred, void *dctx)
@@ -193,7 +193,7 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, 
 
 ### `bui_group_end`
 
-`function` | [gui/bui_frame.c:552](../../gui/bui_frame.c#L552)
+`function` | [gui/bui_frame.c:555](../../gui/bui_frame.c#L555)
 
 ```c
 bui_group_end(cr, w, group, bx, left, origin, &(bui_mask_ctx)
@@ -207,11 +207,31 @@ bui_group_end(cr, w, group, bx, left, origin, &(bui_mask_ctx)
 
 ---
 
+<a id="height"></a>
+
+### `height`
+
+`function` | [gui/bui_frame.c:572](../../gui/bui_frame.c#L572)
+
+```c
+* and a declared height (including 0px);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `px` | `including 0` |  |  |
+
+**Returns:** `* and a declared`
+
+---
+
 <a id="once"></a>
 
 ### `once`
 
-`function` | [gui/bui_frame.c:660](../../gui/bui_frame.c#L660)
+`function` | [gui/bui_frame.c:661](../../gui/bui_frame.c#L661)
 
 ```c
 * box the layout never placed loads at once (fail open);
@@ -233,7 +253,7 @@ bui_group_end(cr, w, group, bx, left, origin, &(bui_mask_ctx)
 
 ### `gui_prof_now_ms`
 
-`function` | [gui/bui_frame.c:698](../../gui/bui_frame.c#L698)
+`function` | [gui/bui_frame.c:699](../../gui/bui_frame.c#L699)
 
 ```c
 double gui_prof_now_ms(void)
@@ -251,7 +271,7 @@ FREEDOM_JS_PROFILE=1: GUI-side phase timings on stderr (same switch as the worke
 
 ### `gui_prof_log`
 
-`function` | [gui/bui_frame.c:703](../../gui/bui_frame.c#L703)
+`function` | [gui/bui_frame.c:704](../../gui/bui_frame.c#L704)
 
 ```c
 void gui_prof_log(const char *what, double ms)
@@ -272,7 +292,7 @@ void gui_prof_log(const char *what, double ms)
 
 ### `layout_for_frame`
 
-`function` | [gui/bui_frame.c:803](../../gui/bui_frame.c#L803)
+`function` | [gui/bui_frame.c:804](../../gui/bui_frame.c#L804)
 
 ```c
 rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h)
@@ -303,7 +323,7 @@ NULL only when the retained slot cannot be allocated; the caller then lays out i
 
 ### `layout_cache_free`
 
-`function` | [gui/bui_frame.c:849](../../gui/bui_frame.c#L849)
+`function` | [gui/bui_frame.c:850](../../gui/bui_frame.c#L850)
 
 ```c
 void layout_cache_free(browser_window *w)
@@ -327,7 +347,7 @@ Idempotent.
 
 ### `paint_structured`
 
-`function` | [gui/bui_frame.c:859](../../gui/bui_frame.c#L859)
+`function` | [gui/bui_frame.c:860](../../gui/bui_frame.c#L860)
 
 ```c
 void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h)

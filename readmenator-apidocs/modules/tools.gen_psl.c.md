@@ -8,17 +8,6 @@
 - **Functions:** [`main`](#main)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_tools_gen_psl_c__main(["main"])
-    n_src_css_internal_h__emit["css_internal.emit"]
-    n_tools_gen_psl_c__main -.-> n_src_css_internal_h__emit
-```
-
 ## Structs
 
 <a id="vec"></a>
@@ -53,8 +42,6 @@ int main(int argc, char **argv)
 | `argv` | `char **` |  |  |
 
 **Returns:** `int`
-
-*Calls:* [`emit`](src.css_internal.h.md#emit)
 
 ---
 

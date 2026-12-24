@@ -1487,10 +1487,41 @@ static void test_defer_nested_higher_z_keeps_own_turn(void **state) {
     assert_int_equal(root[1], 1);
     assert_int_equal(root[3], 3);   /* z 1 > section z 0: its own turn, after ::before */
     assert_int_equal(root[4], 3);   /* its content rides with it, not with the section */
-    /* Same z: the nested box keeps riding with the outer root. */
+    /* Same z: the ::before inside the section still comes earlier in the tree, so the layout keeps
+     * its turn behind it; with nothing out of flow inside, it rides with the section. */
     bx[3].z_index = PV_LEN_UNSET;
-    assert_int_equal(bt_defer_roots(bx, 5, pos, 2, in_flow, root, NULL), 1);
+    assert_int_equal(bt_defer_roots(bx, 5, pos, 2, in_flow, root, NULL), 2);
+    assert_int_equal(root[3], 3);
+    assert_int_equal(bt_defer_roots(bx, 5, pos, 1, in_flow, root, NULL), 1);
     assert_int_equal(root[3], 1);
+}
+
+static void test_defer_inside_a_context(void **state) {
+    (void)state;
+    /* 0: abs elsewhere, 1: relative z:1 wrapper, 2: section, 3: its abs ::before, 4: text z:1.
+     * The banner of the Chrome Web Store: the text went under the ::before. */
+    pv_box_def bx[5] = {
+        dbox(-1, BT_POS_ABSOLUTE, PV_LEN_UNSET), dbox(-1, BT_POS_RELATIVE, 1),
+        dbox(1, BT_POS_RELATIVE, PV_LEN_UNSET), dbox(2, BT_POS_ABSOLUTE, PV_LEN_UNSET),
+        dbox(2, BT_POS_RELATIVE, 1),
+    };
+    bt_positioned pos[2] = { { .box_index = 0, .z_index = 0 }, { .box_index = 3, .z_index = 0 } };
+    char in_flow[5] = { 0, 1, 1, 0, 1 };
+    int root[5];
+    bt_defer_roots(bx, 5, pos, 2, in_flow, root, NULL);
+    assert_int_equal(root[1], 1);
+    assert_int_equal(root[4], 4);
+    assert_int_equal(bt_defer_z(bx, 5, root, 4), 1);
+    /* Inside z:5 the text's own z is local: it takes the turn of its context. */
+    bx[1].z_index = 5;
+    bt_defer_roots(bx, 5, pos, 2, in_flow, root, NULL);
+    assert_int_equal(root[4], 4);
+    assert_int_equal(bt_defer_z(bx, 5, root, 4), 5);
+    /* A ::before stacked above it stays above: the text rides with the wrapper. */
+    bx[3].z_index = 2;
+    pos[1].z_index = 2;
+    bt_defer_roots(bx, 5, pos, 2, in_flow, root, NULL);
+    assert_int_equal(root[4], 1);
 }
 
 static void test_defer_uses_tree_order_not_index(void **state) {
@@ -1627,6 +1658,7 @@ int main(void) {
         cmocka_unit_test(test_defer_respects_z_order),
         cmocka_unit_test(test_defer_outermost_root_and_negative_z),
         cmocka_unit_test(test_defer_nested_higher_z_keeps_own_turn),
+        cmocka_unit_test(test_defer_inside_a_context),
         cmocka_unit_test(test_defer_uses_tree_order_not_index),
         cmocka_unit_test(test_defer_fails_open),
         cmocka_unit_test(test_positioned_nests_in_ancestor_context),

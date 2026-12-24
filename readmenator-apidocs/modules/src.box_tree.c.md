@@ -1,12 +1,12 @@
 # `src/box_tree.c`
 
-> Source: [src/box_tree.c:1](../../src/box_tree.c#L1) | language `c` | coverage 52.2% | [API index](../index.md)
+> Source: [src/box_tree.c:1](../../src/box_tree.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sc_chain`](#sc_chain)
 - **Type Aliases:** [`len`](#len)
-- **Functions:** [`height`](#height), [`sized`](#sized), [`bt_layout`](#bt_layout), [`bt_containing_block`](#bt_containing_block), [`block`](#block), [`bt_resolve_positioning`](#bt_resolve_positioning), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`bt_resolve_positioning_ex`](#bt_resolve_positioning_ex), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_avail`](#bt_oof_avail), [`bt_fades`](#bt_fades), [`bt_defer_roots`](#bt_defer_roots)
+- **Functions:** [`height`](#height), [`sized`](#sized), [`bt_layout`](#bt_layout), [`bt_containing_block`](#bt_containing_block), [`block`](#block), [`bt_resolve_positioning`](#bt_resolve_positioning), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`bt_resolve_positioning_ex`](#bt_resolve_positioning_ex), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_avail`](#bt_oof_avail), [`bt_fades`](#bt_fades), [`bt_defer_z`](#bt_defer_z), [`bt_defer_roots`](#bt_defer_roots)
 - **Macros:** [`BT_LEN_AUTO`](#bt_len_auto), [`BT_WRAP_EPS`](#bt_wrap_eps), [`BT_SC_DEPTH`](#bt_sc_depth)
 
 ## Type Diagram
@@ -530,9 +530,32 @@ int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_fades`](#bt_fades) (include/box_tree.h:344).
+> **Inherited:** Documentation from [`bt_fades`](#bt_fades) (include/box_tree.h:350).
 
 *Called by:* [`bt_defer_roots`](#bt_defer_roots)
+
+---
+
+<a id="bt_defer_z"></a>
+
+### `bt_defer_z`
+
+`function` | [src/box_tree.c:1026](../../src/box_tree.c#L1026)
+
+```c
+int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `boxes` | `pv_box_def *` |  |  |
+| `nbox` | `size_t` |  |  |
+| `root_of` | `int *` |  |  |
+| `root` | `size_t` |  |  |
+
+**Returns:** `int`
 
 ---
 
@@ -540,7 +563,7 @@ int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)
 
 ### `bt_defer_roots`
 
-`function` | [src/box_tree.c:1024](../../src/box_tree.c#L1024)
+`function` | [src/box_tree.c:1057](../../src/box_tree.c#L1057)
 
 ```c
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char *in_flow, int *root_of, size_t *order_of)
@@ -557,7 +580,9 @@ z(P) <= z(S) (an unset z counts 0), "earlier" meaning TREE order (a depth-first
 walk of the parent links: a child box can hold a lower id than its parent).
 order_of (nbox entries, may be NULL) receives that tree order so the painter can
 merge roots with the positioned list. root_of[i] (nbox entries, always written) gets
-the OUTERMOST deferred root that contains box i (self included) or -1. Returns
+the nearest deferred root that contains box i (self included) or -1: a root nested in another
+one stays its own when an out-of-flow box INSIDE the outer root has to paint between them (it is
+painted right after that root), and rides with the outer root otherwise. Returns
 the number of distinct roots. A box that bt_fades with boxes inside is a root too: its
 opacity groups the whole subtree (Color 4 section 3.2), and none of it leaves. Pure; bounded by nbox links per box; NULL or
 malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
@@ -576,7 +601,7 @@ malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:338).
+> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:340).
 
 *Calls:* [`bt_fades`](#bt_fades), [`bt_oof_root`](#bt_oof_root)
 

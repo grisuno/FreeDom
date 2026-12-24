@@ -390,7 +390,9 @@ size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap) {
         if (n == 0) out[0] = '\0';
         return n;
     }
-    return 0;
+    size_t n = ccm_more(in, prop, out, cap);
+    if (n == 0) out[0] = '\0';
+    return n;
 }
 
 size_t ccm_property_count(void) { return CCM_NPROPS; }

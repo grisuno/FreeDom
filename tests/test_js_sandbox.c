@@ -719,20 +719,14 @@ static void test_realms_isolate_and_clone(void **state) {
                       "__realmEval(g, 'var inner=typeof pageOnly; self=this; var n=40+2;', 'w.js');"
                       "[g.inner, g.n, typeof g.pageOnly, g.self===g].join(',')",
                  "undefined,42,undefined,true");
-    /* clone lands in the target realm, cycles and Map/Date survive */
-    realm_expect(ctx, "var o={a:[1,2],m:new Map([[1,'x']]),d:new Date(7)}; o.me=o;"
-                      "var c=__realmClone(o,g); g.c=c;"
-                      "__realmEval(g,'var ok=[Array.isArray(c.a), c.a instanceof Array, c.m.get(1), c.d.getTime(), c.me===c].join()','x');"
-                      "[g.ok, c.a instanceof Array, c!==o].join('|')",
-                 "true,true,x,7,true|false|true");
-    /* functions do not cross; a foreign global is rejected; errors come back as ours */
+    /* errors come back as ours; a module's promise is handed over */
     realm_expect(ctx, "var r=[];"
-                      "try{ __realmClone(function(){}, g); r.push('cloned'); }catch(e){ r.push(e.name); }"
-                      "try{ __realmClone(1, {}); r.push('bad'); }catch(e){ r.push(e.name); }"
+                      "try{ __realmEval({},'1','x'); r.push('bad'); }catch(e){ r.push(e.name); }"
+                      "r.push(typeof __realmModule(g,'export var a=1;','m.js').then);"
                       "try{ __realmEval(g,'null.x','boom.js'); }catch(e){ r.push(e instanceof Error, e.name); }"
                       "try{ __realmEval(g,'][','syn.js'); }catch(e){ r.push(e.name); }"
                       "r.join(',')",
-                 "DataCloneError,TypeError,true,TypeError,SyntaxError");
+                 "TypeError,function,true,TypeError,SyntaxError");
     /* bounded count */
     realm_expect(ctx, "var k=0; while(__realmNew()!==null && k<100) k++; k", "15");   /* JS_REALM_MAX 16, one already made */
     js_context_free(ctx);

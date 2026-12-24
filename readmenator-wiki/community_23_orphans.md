@@ -1,14 +1,14 @@
 # orphans
 
-*Community 23 | 28 files | cohesion 0.00*
+*Community 23 | 43 files | cohesion 0.00*
 
 ## Definition
 
-This community groups 28 file(s) rooted at `tools` with dominant language py (cohesion 0.00). Central symbols: `D4_`, `E4_`, `ECSS_`, `EMPTY_`, `FLOATED`, `LLVMFuzzerTestOneInput`, `OUT_FILE`, `PAGE_FILE`. Core file: `tests/test_flow_details.c` (29 symbols). Documented purpose: Author: Gris Iscomeback Email: grisun0[at]proton[dot]me Creation Date: 06/18/2026 License: GPL v3  Description: MCP server to monitor AFL++ fuzzing sessions and.
+This community groups 43 file(s) rooted at `tools` with dominant language py (cohesion 0.00). Central symbols: `#again`, `#fail`, `#feed`, `#get`, `#match`, `#open`, `#over`, `#own`. Core file: `src/shims/svg_dom.js` (94 symbols). Documented purpose: Author: Gris Iscomeback Email: grisun0[at]proton[dot]me Creation Date: 06/18/2026 License: GPL v3  Description: MCP server to monitor AFL++ fuzzing sessions and.
 
 ## Files
 
-### `tools` (19 files)
+### `tools` (23 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -18,11 +18,17 @@ This community groups 28 file(s) rooted at `tools` with dominant language py (co
 | `tools/fbench.py` | py | utility | 11 | yes |
 | `tools/ffbreaks.py` | py | utility | 2 | yes |
 | `tools/ffgeom.py` | py | utility | 12 | yes |
-| `tools/ffq.py` | py | utility | 1 | yes |
-| `tools/ffshot.py` | py | utility | 1 | yes |
-| `tools/fftime.py` | py | utility | 1 | yes |
-| `tools/gen_psl.c` | c | utility | 8 | no |
-| `tools/idl_dump.js` | js | utility | 1 | no |
+
+### `src/shims` (11 files)
+
+| File | Language | Layer | Symbols | Doc |
+|------|----------|-------|---------|-----|
+| `src/shims/event_source.js` | js | infrastructure | 7 | yes |
+| `src/shims/kit.js` | js | utility | 11 | yes |
+| `src/shims/motion.js` | js | utility | 1 | yes |
+| `src/shims/perf.js` | js | utility | 40 | yes |
+| `src/shims/streams.js` | js | utility | 3 | yes |
+| `src/shims/svg_dom.js` | js | utility | 94 | yes |
 
 ### `.` (6 files)
 
@@ -33,7 +39,6 @@ This community groups 28 file(s) rooted at `tools` with dominant language py (co
 | `docker_run.sh` | sh | utility | 0 | yes |
 | `fuzz.sh` | sh | utility | 0 | yes |
 | `install.sh` | sh | utility | 0 | yes |
-| `run_freedom.sh` | sh | utility | 0 | yes |
 
 ### `tests` (2 files)
 
@@ -48,7 +53,7 @@ This community groups 28 file(s) rooted at `tools` with dominant language py (co
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_site_panel.c` | c | utility | 4 | yes |
 
-*... and 8 more files in this community.*
+*... and 23 more files in this community.*
 
 
 ## Key Symbols
@@ -60,29 +65,29 @@ This community groups 28 file(s) rooted at `tools` with dominant language py (co
 - `check_text` (function, `fuzz/fuzz_site_panel.c:20`) `static void check_text(const char *s, size_t cap)`
 - `check_rect` (function, `fuzz/fuzz_site_panel.c:28`) `static void check_rect(chl_rect r)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_site_panel.c:33`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- `PAGE_FILE` (macro, `tests/test_flow_details.c:13`) `#define PAGE_FILE`
-- `OUT_FILE` (macro, `tests/test_flow_details.c:14`) `#define OUT_FILE`
-- `flow_case` (struct, `tests/test_flow_details.c:16`)
-- `check` (function, `tests/test_flow_details.c:18`) `static void check(const flow_case *c, size_t n)`
-- `test_generated_boxes_are_items` (function, `tests/test_flow_details.c:40`) `static void test_generated_boxes_are_items(void **state)`
-- `test_boxes_of_no_height` (function, `tests/test_flow_details.c:54`) `static void test_boxes_of_no_height(void **state)`
-- `test_sheet_defaults` (function, `tests/test_flow_details.c:64`) `static void test_sheet_defaults(void **state)`
-- `test_calc_values` (function, `tests/test_flow_details.c:79`) `static void test_calc_values(void **state)`
-- `test_grid_columns` (function, `tests/test_flow_details.c:91`) `static void test_grid_columns(void **state)`
-- `test_line_height_in_em_is_inherited_as_a_length` (function, `tests/test_flow_details.c:110`) `static void test_line_height_in_em_is_inherited_as_a_length(void **state)`
-- `test_inline_boxes` (function, `tests/test_flow_details.c:121`) `static void test_inline_boxes(void **state)`
-- `test_buttons_and_paragraphs` (function, `tests/test_flow_details.c:135`) `static void test_buttons_and_paragraphs(void **state)`
-- `test_sticky_rests_in_the_flow` (function, `tests/test_flow_details.c:150`) `static void test_sticky_rests_in_the_flow(void **state)`
-- `FLOATED` (macro, `tests/test_flow_details.c:160`) `#define FLOATED`
-- `test_contexts_beside_a_float` (function, `tests/test_flow_details.c:162`) `static void test_contexts_beside_a_float(void **state)`
-- `test_an_item_holds_its_floats` (function, `tests/test_flow_details.c:183`) `static void test_an_item_holds_its_floats(void **state)`
-- `test_floated_elements` (function, `tests/test_flow_details.c:193`) `static void test_floated_elements(void **state)`
-- `test_captions` (function, `tests/test_flow_details.c:204`) `static void test_captions(void **state)`
-- `test_language_and_alignment` (function, `tests/test_flow_details.c:217`) `static void test_language_and_alignment(void **state)`
-- `test_empty_blocks_and_ceilings` (function, `tests/test_flow_details.c:234`) `static void test_empty_blocks_and_ceilings(void **state)`
-- `EMPTY_` (macro, `tests/test_flow_details.c:236`) `#define EMPTY_`
-- `ECSS_` (macro, `tests/test_flow_details.c:237`) `#define ECSS_`
-- `test_table_columns_and_rows` (function, `tests/test_flow_details.c:260`) `static void test_table_columns_and_rows(void **state)`
+- `EventSource` (class, `src/shims/event_source.js:7`)
+- `constructor` (method, `src/shims/event_source.js:8`)
+- `url` (method, `src/shims/event_source.js:9`)
+- `#fail` (method, `src/shims/event_source.js:10`)
+- `#again` (method, `src/shims/event_source.js:11`) - fail() { V.get(this).state = 2; this.dispatchEvent(new g.Event('error')); }
+- `#open` (method, `src/shims/event_source.js:12`) - fail() { V.get(this).state = 2; this.dispatchEvent(new g.Event('error')); } again() { const s = V.ge
+- `#feed` (method, `src/shims/event_source.js:18`)
+- `mix` (function, `src/shims/kit.js:7`)
+- `guard` (method, `src/shims/kit.js:19`)
+- `err` (method, `src/shims/kit.js:20`)
+- `expose` (method, `src/shims/kit.js:22`) - if (!target) return; for (const k of Reflect.ownKeys(members)) { const d = gopd(members, k); d.enume
+- `fill` (method, `src/shims/kit.js:37`) - name = name \|\| C.name; for (const o of [C.prototype, C]) { for (const k of Object.getOwnPropertyName
+- `constants` (method, `src/shims/kit.js:42`)
+- `handlers` (method, `src/shims/kit.js:46`) - def(g, name, { value: C, writable: true, configurable: true, enumerable: false }); return C; }, mix,
+- `mix` (method, `src/shims/kit.js:49`)
+- `proto` (method, `src/shims/kit.js:63`)
+- `later` (method, `src/shims/kit.js:64`)
+- `lc` (method, `src/shims/kit.js:65`)
+- `nameOf` (function, `src/shims/motion.js:12`)
+- `perf` (function, `src/shims/perf.js:6`)
+- `now` (function, `src/shims/perf.js:7`)
+- `PerformanceEntry` (class, `src/shims/perf.js:8`)
+- `constructor` (method, `src/shims/perf.js:9`)
 
 ## Internal vs External Edges
 
@@ -99,7 +104,7 @@ This community groups 28 file(s) rooted at `tools` with dominant language py (co
 
 ## Open Questions
 
-- Why do 4 file(s) lack file-level docs (e.g. `docker-entrypoint.sh`)? What purpose do they serve?
+- Why do 5 file(s) lack file-level docs (e.g. `docker-entrypoint.sh`)? What purpose do they serve?
 - Is the dangerous import `subprocess` in `app.py` still required, or can it be isolated?
 - What would break if the most connected file in orphans changed?
 - Should orphans be split, given cohesion 0.00?
@@ -113,17 +118,17 @@ This community groups 28 file(s) rooted at `tools` with dominant language py (co
 - `fuzz/fuzz_site_panel.c`
 - `install.sh`
 - `run_freedom.sh`
+- `src/shims/event_source.js`
+- `src/shims/kit.js`
+- `src/shims/motion.js`
+- `src/shims/perf.js`
+- `src/shims/streams.js`
+- `src/shims/svg_dom.js`
+- `src/shims/top_layer.js`
+- `src/shims/tracks.js`
+- `src/shims/url_pattern.js`
+- `src/shims/waapi.js`
+- `src/shims/xpath.js`
 - `tests/test_flow_details.c`
 - `tests/test_site_panel.c`
-- `tools/csplit.py`
-- `tools/css_props.py`
-- `tools/emoji_table.js`
-- `tools/fbench.py`
-- `tools/ffbreaks.py`
-- `tools/ffgeom.py`
-- `tools/ffq.py`
-- `tools/ffshot.py`
-- `tools/fftime.py`
-- `tools/gen_psl.c`
-- `tools/idl_dump.js`
-- *... and 8 more*
+- *... and 23 more*

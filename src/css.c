@@ -116,12 +116,6 @@ int interp_align(const char *v) {
 int interp_fontsize_ex(const char *v, int *abs_out) {
     return cb_interp_fontsize_ex(v, abs_out);
 }
-int anim_iters(double d) {
-    if (!(d >= 0.0)) return 0;
-    if (d > CSS_ANIM_ITERS_FINITE_MAX) return -1;
-    return (int)(d + 0.5);
-}
-
 int interp_lineheight(const char *v) {
     return cb_interp_lineheight(v);
 }
@@ -160,7 +154,6 @@ int interp_fontfamily(const char *v) { return ct_interp_fontfamily(v); }
 int interp_texttransform(const char *v) { return ct_interp_texttransform(v); }
 int interp_opacity(const char *v) { return ct_interp_opacity(v); }
 int expand_valign(const char *val, css_decl *dst, int cap) { return ct_expand_valign(val, dst, cap); }
-int interp_transition_property(const char *v) { return ct_interp_transition_property(v); }
 int interp_whitespace(const char *v) { return ct_interp_whitespace(v); }
 int interp_tabsize(const char *v) { return ct_interp_tabsize(v); }
 int interp_textdeco_style(const char *v) { return ct_interp_textdeco_style(v); }
@@ -1746,98 +1739,15 @@ void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                     continue;
                 }
             }
-            /* R1b: @keyframes name { percentage { decls } ... } */
-            if (i + 9 < end && memcmp(s + i, "@keyframes", 10) == 0 &&
-                (s[i + 10] == ' ' || s[i + 10] == '\t')) {
-                size_t ns = i + 11;
-                while (ns < end && (s[ns] == ' ' || s[ns] == '\t')) ++ns;
-                size_t ne = ns;
-                while (ne < end && s[ne] != ' ' && s[ne] != '\t' && s[ne] != '{') ++ne;
-                size_t be = 0;
-                if (ne > ns && sh->nkeyframes < CSS_MAX_KEYFRAMES) {
-                    char kname[CSS_TOK_MAX];
-                    size_t kn = ne - ns;
-                    if (kn >= sizeof kname) kn = sizeof kname - 1;
-                    memcpy(kname, s + ns, kn);
-                    kname[kn] = '\0';
-                    size_t ob = ne;
-                    while (ob < end && s[ob] != '{') ++ob;
-                    if (ob < end) {
-                        be = block_end(s, ob, end);
-                        /* Parse stops: 0% { ... } 100% { ... } */
-                        size_t kp = ob + 1, ke = be - 1;
-                        int nst = 0;
-                        while (kp < ke && nst < CSS_MAX_KEYFRAME_STOPS) {
-                            while (kp < ke && (s[kp] == ' ' || s[kp] == '\t' || s[kp] == '\n')) ++kp;
-                            if (kp >= ke || (s[kp] >= '0' && s[kp] <= '9') ||
-                                (s[kp] == 'f' && ke - kp >= 4 && memcmp(s + kp, "from", 4) == 0) ||
-                                (s[kp] == 't' && ke - kp >= 2 && memcmp(s + kp, "to", 2) == 0)) {
-                                double pct;
-                                if (s[kp] == 'f') { pct = 0.0; kp += 4; }
-                                else if (s[kp] == 't') { pct = 100.0; kp += 2; }
-                                else { double d; const char *ep;
-                                       if (!parse_num(s + kp, &d, &ep)) break;
-                                       pct = d; kp = (size_t)(ep - s); }
-                                while (kp < ke && s[kp] != '{') ++kp;
-                                if (kp >= ke) break;
-                                size_t db = kp + 1;
-                                size_t de2 = db;
-                                while (de2 < ke && s[de2] != '}') ++de2;
-                                /* Parse inner declarations to extract opacity */
-                                css_decl kdecls[CSS_MAX_KEYFRAME_DECLS] = { { 0 } };  /* V-002: zero EVERY field, so a field added to css_decl cannot reintroduce the hole */
-                                const cvr_scope kvs = { &sh->vars, NULL, NULL, NULL };
-                                /* No content-string pool here: a zero-capacity
-                                 * counter makes `content` fail closed. A NULL one
-                                 * was dereferenced (SIGSEGV on hostile CSS). */
-                                size_t kncontent = 0;
-                                sheet_pools_reserve(sh);
-                                int nd = interpret_decls(s + db, de2 - db,
-                                    kdecls, CSS_MAX_KEYFRAME_DECLS, &kvs, NULL,
-                                    sh->bg_urls, &sh->nbg_urls, sh->bg_cap,
-                                    NULL, &kncontent, 0, log);
-                                int kop = -1, kbg = -1, kfg = -1, ktx = CSS_LEN_UNSET, kty = CSS_LEN_UNSET, ksx = 0, ksy = 0, krot = 0;
-                                for (int dd = 0; dd < nd; ++dd) {
-                                    int p = kdecls[dd].prop;
-                                    if (p == P_OPACITY)
-                                        kop = kdecls[dd].ival;
-                                    else if (p == P_BG)
-                                        kbg = kdecls[dd].ival;
-                                    else if (p == P_COLOR)
-                                        kfg = kdecls[dd].ival;
-                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_TX || p == P_INDIV_TX))
-                                        ktx = kdecls[dd].ival;
-                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_TY || p == P_INDIV_TY))
-                                        kty = kdecls[dd].ival;
-                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_SX || p == P_INDIV_SX))
-                                        ksx = kdecls[dd].ival;
-                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_SY || p == P_INDIV_SY))
-                                        ksy = kdecls[dd].ival;
-                                    else if (kdecls[dd].ival != CSS_LEN_UNSET && (p == P_TRANSFORM_ROTATE || p == P_INDIV_ROTATE))
-                                        krot = kdecls[dd].ival;
-                                }
-                                int kfi = sh->nkeyframes;
-                                sh->keyframes[kfi].stops[nst].pct = pct;
-                                sh->keyframes[kfi].stops[nst].opacity = kop;
-                                sh->keyframes[kfi].stops[nst].bg_color = kbg;
-                                sh->keyframes[kfi].stops[nst].fg_color = kfg;
-                                sh->keyframes[kfi].stops[nst].transform_tx = ktx;
-                                sh->keyframes[kfi].stops[nst].transform_ty = kty;
-                                sh->keyframes[kfi].stops[nst].transform_sx = ksx;
-                                sh->keyframes[kfi].stops[nst].transform_sy = ksy;
-                                sh->keyframes[kfi].stops[nst].transform_rotate = krot;
-                                ++nst;
-                                kp = de2 + 1;
-                            } else break;
-                        }
-                        if (nst >= 2) {
-                            memcpy(sh->keyframes[sh->nkeyframes].name, kname, kn + 1);
-                            sh->keyframes[sh->nkeyframes].nstops = nst;
-                            ++sh->nkeyframes;
-                        }
-                    }
+            {
+                static const char *const KF[] = { "keyframes", "-webkit-keyframes", "-moz-keyframes" };
+                size_t kn = 0, q, ba, bb, be;
+                for (int k = 0; k < 3 && kn == 0; ++k) if (at_keyword(s, i, end, KF[k])) kn = strlen(KF[k]) + 1;
+                if (kn > 0) {
+                    if (at_block(s, i + kn, end, &q, &ba, &bb, &be)) css_parse_keyframes(sh, s, i + kn, q, bb, log);
+                    i = be;
+                    continue;
                 }
-                i = (be > 0) ? be : skip_at_rule(s, i, end);
-                continue;
             }
             i = skip_at_rule(s, i, end);
             continue;

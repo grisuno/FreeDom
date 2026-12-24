@@ -34,7 +34,6 @@ flowchart LR
     n_src_css_counter_c__cnt_is_marker(["cnt_is_marker"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_css_nest_c__put_358["css_nest.put"]
     n_src_css_counter_c__cnt_parse_content(["cnt_parse_content"])
     n_src_css_counter_c__cnt_quotes(["cnt_quotes"])
     n_src_css_counter_c__cnt_parse_decls --> n_src_css_counter_c__cnt_hash
@@ -43,7 +42,6 @@ flowchart LR
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_is_marker
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_css_color_c__strncmp
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_wamr_glue_c__memcpy
-    n_src_css_counter_c__cnt_format -.-> n_src_css_nest_c__put_358
     n_src_css_counter_c__cnt_is_marker -.-> n_src_css_color_c__strncmp
     n_src_css_counter_c__cnt_parse_content -.-> n_src_wamr_glue_c__memcpy
     n_src_css_counter_c__cnt_quotes -.-> n_src_wamr_glue_c__memcpy
@@ -171,8 +169,6 @@ Returns the length written; always NUL-terminated when cap > 0.
 **Returns:** `size_t`
 
 > **Inherited:** Documentation from [`cnt_format`](#cnt_format) (include/css_counter.h:54).
-
-*Calls:* [`put`](src.css_nest.c.md#put)
 
 *Called by:* [`cnt_resolve`](#cnt_resolve)
 

@@ -761,3 +761,15 @@ El elemento que limpia puede no generar caja (`<br clear=all>`, `::before{clear:
 primer run que lo sigue lleva `clear_before` y la línea baja bajo los flotantes de ese lado antes de
 abrirse (CSS 2.1 §9.5.2). **Dado** un flotante de 100 px y `<br style=clear:left>texto` ⇒ el texto
 empieza en y=100.
+
+## 7e. Un flotante que contiene flotantes (tanda 159)
+
+`float_place_whole` (gui/bui_bfc.c) coloca con las reglas de CSS 2.1 §9.5.1 el flotante exterior completo:
+su contenido es un contexto de formato (`layout_bfc`), queda a la altura del flujo o por debajo de lo que
+limpia, a la primera altura donde cabe, y el flujo sigue donde estaba, con las líneas a su lado.
+- **DADO** `table{float:right}` con un icono `float:right` en una celda **ENTONCES** el párrafo que sigue
+  corre a su izquierda, y la siguiente tabla con `clear:right` empieza en su borde inferior.
+- La vía de columnas diferidas (§7d) queda para lo que no es un flotante completo: el que sigue en otra parte
+  de la página, o una banda con márgenes negativos (el raíl «santo grial»).
+- Un contenedor flex/grid/tabla cuyos ítems contienen flotantes está dentro del flotante exterior si su caja
+  lo está (`cont_in_outer_float`); antes se maquetaba como si no flotara.

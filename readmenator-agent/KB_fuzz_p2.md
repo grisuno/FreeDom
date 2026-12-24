@@ -1,6 +1,31 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_js_sandbox.c
+- Doc: fz_mod: Module host for the fuzzer: every "./" specifier resolves, and "./self.js" loads the...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fz_mod` (struct, line 22)
+  - `fz_resolve` (function, line 24) `static int fz_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
+  - `fz_fetch` (function, line 34) `static char *fz_fetch(void *host, const char *url, size_t *len)`
+  - `LLVMFuzzerTestOneInput` (function, line 49) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `js_sandbox` (function, line 2) `* libFuzzer harness for js_sandbox (Hito 3). * * Goal: arbitrary bytes treated as untrusted script through the full...`
+- Depends on: `include/js_sandbox.h`
+
+## fuzz/fuzz_json_lite.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/json_lite.h`
+
+## fuzz/fuzz_line_break.c
+- Doc: the scanner ends, only moves forward, cuts on code point starts, and the two derived calls agree...
+- Layer: utility
+- Language: c
+- Depends on: `include/line_break.h`
+
 ## fuzz/fuzz_link_preview.c
 - Doc: Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
 - Layer: utility
@@ -46,6 +71,22 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/media_probe.h`
+
+## fuzz/fuzz_motion.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `longhand` (function, line 19) `static void longhand(const char *txt, int list)`
+  - `shorthand` (function, line 37) `static void shorthand(const char *txt, int tr)`
+  - `on_ev` (function, line 49) `static void on_ev(void *user, int32_t node, int ev, int anim, uint32_t what, double after, double...`
+  - `within` (function, line 55) `static int within(const cmo_ease *e)`
+  - `bound` (function, line 59) `static void bound(const cmo_table *t, const mo_state *s, const cmo_node *n, int first)`
+  - `take` (function, line 81) `static size_t take(const uint8_t **p, size_t *n, void *dst, size_t want)`
+  - `ease_of` (function, line 89) `static cmo_ease ease_of(uint8_t b)`
+  - `wire` (function, line 96) `static void wire(const uint8_t *p, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 156) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+  - `CHECK` (macro, line 17) `#define CHECK(c)`
+- Depends on: `include/motion.h`
 
 ## fuzz/fuzz_mse_wire.c
 - Layer: utility

@@ -8,6 +8,17 @@
 - **Functions:** [`ccm_ua_display`](#ccm_ua_display), [`ccm_get`](#ccm_get), [`ccm_property_count`](#ccm_property_count), [`ccm_property_name`](#ccm_property_name)
 - **Macros:** [`LEN_FIELD`](#len_field), [`LP_FIELD`](#lp_field), [`CCM_NPROPS`](#ccm_nprops)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_css_computed_c__ccm_get(["ccm_get"])
+    n_include_css_computed_h__ccm_more["css_computed.ccm_more"]
+    n_src_css_computed_c__ccm_get -.-> n_include_css_computed_h__ccm_more
+```
+
 ## Structs
 
 <a id="ccm_prop"></a>
@@ -71,7 +82,9 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ccm_get`](#ccm_get) (include/css_computed.h:30).
+> **Inherited:** Documentation from [`ccm_get`](#ccm_get) (include/css_computed.h:31).
+
+*Calls:* [`ccm_more`](include.css_computed.h.md#ccm_more)
 
 ---
 
@@ -79,7 +92,7 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 ### `ccm_property_count`
 
-`function` | [src/css_computed.c:396](../../src/css_computed.c#L396)
+`function` | [src/css_computed.c:398](../../src/css_computed.c#L398)
 
 ```c
 size_t ccm_property_count(void)
@@ -89,7 +102,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ccm_property_count`](#ccm_property_count) (include/css_computed.h:36).
+> **Inherited:** Documentation from [`ccm_property_count`](#ccm_property_count) (include/css_computed.h:42).
 
 ---
 
@@ -97,7 +110,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 ### `ccm_property_name`
 
-`function` `const` | [src/css_computed.c:398](../../src/css_computed.c#L398)
+`function` `const` | [src/css_computed.c:400](../../src/css_computed.c#L400)
 
 ```c
 const char *ccm_property_name(size_t i)

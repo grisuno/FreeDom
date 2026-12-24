@@ -1,4 +1,4 @@
-# API (page 5 of 26)
+# API (page 5 of 28)
 Previous: [API_p4.md](API_p4.md)
 
 ## gui/bui_paint.c
@@ -8,54 +8,54 @@ Depends on: `gui/bui_shared.h`
 - `align_inline_boxes` (function) `gui/bui_paint.c:36` `void align_inline_boxes(rc_layout *L, double content_w)`
 - `upstream` (function) `gui/bui_paint.c:78` `* upstream (see spec/css.md). */
 void box_path4(cairo_t *cr, double x, double y, double w, double...`
-- `box_path` (function) `gui/bui_paint.c:106` `void box_path(cairo_t *cr, double x, double y, double w, double h, double r)` -- One radius for all four corners: the shape every non-border-radius caller * (shadow blur, backdrop clip) still wants.
-- `box_shadow_layers` (function) `gui/bui_paint.c:119` `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])` -- The box-shadow layers of a box as {dx, dy, blur, spread, color, inset} rows, first on * top; returns how many (0 =...
-- `cr_mask_cache` (function) `gui/bui_paint.c:143` `static mkc_cache *cr_mask_cache(cairo_t *cr)`
-- `shadow_mask_surface` (function) `gui/bui_paint.c:181` `static cairo_surface_t *shadow_mask_surface(mkc_cache *mc, const mkc_key *k)` -- The blurred mask for k as an A8 surface the caller masks with and destroys: from the window's cache when it holds k...
-- `paint_box_shadow_layer` (function) `gui/bui_paint.c:221` `static void paint_box_shadow_layer(cairo_t *cr, double x, double y, double w, double h,
+- `box_path` (function) `gui/bui_paint.c:108` `void box_path(cairo_t *cr, double x, double y, double w, double h, double r)` -- One radius for all four corners: the shape every non-border-radius caller * (shadow blur, backdrop clip) still wants.
+- `box_shadow_layers` (function) `gui/bui_paint.c:121` `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])` -- The box-shadow layers of a box as {dx, dy, blur, spread, color, inset} rows, first on * top; returns how many (0 =...
+- `cr_mask_cache` (function) `gui/bui_paint.c:145` `static mkc_cache *cr_mask_cache(cairo_t *cr)`
+- `shadow_mask_surface` (function) `gui/bui_paint.c:183` `static cairo_surface_t *shadow_mask_surface(mkc_cache *mc, const mkc_key *k)` -- The blurred mask for k as an A8 surface the caller masks with and destroys: from the window's cache when it holds k...
+- `paint_box_shadow_layer` (function) `gui/bui_paint.c:223` `static void paint_box_shadow_layer(cairo_t *cr, double x, double y, double w, double h,
          ...`
-- `rect` (function) `gui/bui_paint.c:285` `* across rect (x,y,w,h): the gradient line runs through the rect center, long * enough that the first/last stops...`
-- `text` (function) `gui/bui_paint.c:289` `* fill and gradient text (2026-07-19). */
+- `rect` (function) `gui/bui_paint.c:287` `* across rect (x,y,w,h): the gradient line runs through the rect center, long * enough that the first/last stops...`
+- `text` (function) `gui/bui_paint.c:291` `* fill and gradient text (2026-07-19). */
 cairo_pattern_t *bui_linear_grad(double x, double y, do...`
-- `grad_stop` (function) `gui/bui_paint.c:316` `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)` -- Stop k of a gradient (spec/css.md, stop alpha): its colour and opacity.
-- `bui_grad_color_at` (function) `gui/bui_paint.c:331` `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
+- `grad_stop` (function) `gui/bui_paint.c:318` `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)` -- Stop k of a gradient (spec/css.md, stop alpha): its colour and opacity.
+- `bui_grad_color_at` (function) `gui/bui_paint.c:333` `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
                    ...` -- Interpolated gradient color at fraction t (0..1) of the stop run.
-- `spaced` (function) `gui/bui_paint.c:362` `* or evenly spaced (bui_grad_color_at). */
+- `spaced` (function) `gui/bui_paint.c:364` `* or evenly spaced (bui_grad_color_at). */
 static void bui_paint_conic(cairo_t *cr, double x, dou...`
-- `paint_bg_layer` (function) `gui/bui_paint.c:395` `static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img,
+- `paint_bg_layer` (function) `gui/bui_paint.c:397` `static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img,
                ...` -- Paints one background-image layer into the box rect (x,y,w,h) with `radius_c` corners.
-- `paint_gradient_fill` (function) `gui/bui_paint.c:441` `static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double y,
+- `paint_gradient_fill` (function) `gui/bui_paint.c:443` `static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double y,
               ...` -- Fills (x,y,w,h) with the box's gradient (conic, radial or linear), clipped to the rounded * path.
-- `paint_gradient_tiled` (function) `gui/bui_paint.c:488` `static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double y,
+- `paint_gradient_tiled` (function) `gui/bui_paint.c:490` `static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double y,
              ...` -- A gradient with an explicit px background-size repeats as a tile (`radial-gradient(circle, #8a8a934d .8px, #0000...
-- `snap_to_device` (function) `gui/bui_paint.c:517` `void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h)` -- Moves a rectangle's edges to whole device pixels, as Firefox does at paint time: a 1px border on a * fractional edge...
-- `paint_box_decoration` (function) `gui/bui_paint.c:529` `void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
+- `snap_to_device` (function) `gui/bui_paint.c:519` `void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h)` -- Moves a rectangle's edges to whole device pixels, as Firefox does at paint time: a 1px border on a * fractional edge...
+- `paint_box_decoration` (function) `gui/bui_paint.c:531` `void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
                   ...`
-- `layer` (function) `gui/bui_paint.c:597` `* first layer (CSS multi-background: the first declared URL is the topmost) * and OVER bg_rgb/gradient, UNDER the...`
-- `cairo_set_dash` (function) `gui/bui_paint.c:633` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/bui_paint.c:636` `cairo_set_dash(cr, (double[])`
-- `paint_deco_line` (function) `gui/bui_paint.c:672` `static void paint_deco_line(cairo_t *cr, double x0, double x1, double ly,
+- `layer` (function) `gui/bui_paint.c:599` `* first layer (CSS multi-background: the first declared URL is the topmost) * and OVER bg_rgb/gradient, UNDER the...`
+- `cairo_set_dash` (function) `gui/bui_paint.c:635` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/bui_paint.c:638` `cairo_set_dash(cr, (double[])`
+- `paint_deco_line` (function) `gui/bui_paint.c:674` `static void paint_deco_line(cairo_t *cr, double x0, double x1, double ly,
                        ...` -- Paints one text-decoration line at a given y.
-- `cairo_set_dash` (function) `gui/bui_paint.c:706` `cairo_set_dash(cr, (double[])`
 - `cairo_set_dash` (function) `gui/bui_paint.c:708` `cairo_set_dash(cr, (double[])`
-- `paint_inline_replaced` (function) `gui/bui_paint.c:718` `static void paint_inline_replaced(cairo_t *cr, browser_window *w,
+- `cairo_set_dash` (function) `gui/bui_paint.c:710` `cairo_set_dash(cr, (double[])`
+- `paint_inline_replaced` (function) `gui/bui_paint.c:720` `static void paint_inline_replaced(cairo_t *cr, browser_window *w,
                                ...` -- if (style == CSS_TDS_DASHED) { double on = 4.0 * thick, off = 2.0 * thick; cairo_set_dash(cr, (double[]){ on, off }...
-- `exactly` (function) `gui/bui_paint.c:729` `* the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width...`
-- `fip_lower` (function) `gui/bui_paint.c:759` `static size_t fip_lower(const browser_window *w, uintptr_t addr)` -- Row painting modes: the block-level BAND (a banner or the row's background) and the row's CONTENT.
-- `fip_paint_frag` (function) `gui/bui_paint.c:770` `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
+- `exactly` (function) `gui/bui_paint.c:731` `* the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width...`
+- `fip_lower` (function) `gui/bui_paint.c:763` `static size_t fip_lower(const browser_window *w, uintptr_t addr)` -- Row painting modes: the block-level BAND (a banner or the row's background) and the row's CONTENT.
+- `fip_paint_frag` (function) `gui/bui_paint.c:774` `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
               ...` -- Highlights the parts of fragment f that are matches, behind its glyphs.
-- `fip_clear_hits` (function) `gui/bui_paint.c:791` `void fip_clear_hits(browser_window *w)`
-- `fip_hit_cmp` (function) `gui/bui_paint.c:802` `static int fip_hit_cmp(const void *a, const void *b)`
-- `fip_collect` (function) `gui/bui_paint.c:808` `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,
+- `fip_clear_hits` (function) `gui/bui_paint.c:795` `void fip_clear_hits(browser_window *w)`
+- `fip_hit_cmp` (function) `gui/bui_paint.c:806` `static int fip_hit_cmp(const void *a, const void *b)`
+- `fip_collect` (function) `gui/bui_paint.c:812` `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,
      ...` -- w->fip_hits = NULL; w->fip_y = NULL; w->fip_nhit = 0; w->fip_total = 0; w->fip_cur = -1; w->fip_trunc = 0; } static...
-- `fip_sync` (function) `gui/bui_paint.c:830` `void fip_sync(browser_window *w, const rc_layout *L)` -- Recomputes the matches against layout L when the query, the layout or the document * changed.
-- `fip_reveal` (function) `gui/bui_paint.c:880` `void fip_reveal(browser_window *w, double content_h)` -- } qsort(w->fip_hits, ns, sizeof *w->fip_hits, fip_hit_cmp); for (size_t i = 0; i < nm; ++i) w->fip_y[i] =...
-- `paint_content_row` (function) `gui/bui_paint.c:890` `void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L,
+- `fip_sync` (function) `gui/bui_paint.c:834` `void fip_sync(browser_window *w, const rc_layout *L)` -- Recomputes the matches against layout L when the query, the layout or the document * changed.
+- `fip_reveal` (function) `gui/bui_paint.c:884` `void fip_reveal(browser_window *w, double content_h)` -- } qsort(w->fip_hits, ns, sizeof *w->fip_hits, fip_hit_cmp); for (size_t i = 0; i < nm; ++i) w->fip_y[i] =...
+- `paint_content_row` (function) `gui/bui_paint.c:894` `void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L,
                       ...`
-- `paint_content_row_ex` (function) `gui/bui_paint.c:896` `void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
+- `paint_content_row_ex` (function) `gui/bui_paint.c:900` `void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
                    ...`
-- `bg` (function) `gui/bui_paint.c:951` `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);`
-- `ov_box_clips` (function) `gui/bui_paint.c:1118` `int ov_box_clips(const pv_box_def *d)` -- Returns nonzero if a box clips content on either axis (single predicate with * the layout path's close_top_box...
+- `bg` (function) `gui/bui_paint.c:957` `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);`
+- `ov_box_clips` (function) `gui/bui_paint.c:1124` `int ov_box_clips(const pv_box_def *d)` -- Returns nonzero if a box clips content on either axis (single predicate with * the layout path's close_top_box...
 
 ## gui/bui_pane.c
 Depends on: `gui/bui_shared.h`
@@ -78,6 +78,42 @@ Depends on: `gui/bui_shared.h`
 - `pane_select` (function) `gui/bui_pane.c:180` `const rd_block *pane_select(const doc_pane *p, dom_node_id node, double *x, double *y, double *bw...`
 - `pane_wheel` (function) `gui/bui_pane.c:195` `int pane_wheel(doc_pane *p, double x, double y, double delta)`
 - `pane_geometry` (function) `gui/bui_pane.c:212` `void pane_geometry(const doc_pane *p, jg_table *g)`
+
+## gui/bui_picker.c
+Depends on: `gui/bui_shared.h`
+- `layout_of` (function) `gui/bui_picker.c:42` `static int layout_of(const browser_window *w, fpk_layout *l)`
+- `drop_entries` (function) `gui/bui_picker.c:47` `static void drop_entries(struct picker_ui *p)`
+- `by_order` (function) `gui/bui_picker.c:58` `static int by_order(const void *a, const void *b)`
+- `go` (function) `gui/bui_picker.c:61` `static int go(browser_window *w, const char *dir)` -- static void drop_entries(struct picker_ui *p) { for (size_t i = 0; i < p->n; ++i) free((void...
+- `add_place` (function) `gui/bui_picker.c:100` `static void add_place(struct picker_ui *p, const char *label, const char *path)`
+- `find_places` (function) `gui/bui_picker.c:111` `static void find_places(struct picker_ui *p)` -- return 0; } static void add_place(struct picker_ui *p, const char *label, const char *path) { struct stat st; if...
+- `free_picker` (function) `gui/bui_picker.c:140` `static void free_picker(browser_window *w)`
+- `picker_free` (function) `gui/bui_picker.c:148` `void picker_free(browser_window *w)`
+- `picker_shown` (function) `gui/bui_picker.c:150` `int picker_shown(const browser_window *w)`
+- `finish` (function) `gui/bui_picker.c:153` `static void finish(browser_window *w, char **paths, size_t n)` -- static void free_picker(browser_window *w) { struct picker_ui *p = w->picker; w->picker = NULL; if (p == NULL)...
+- `picker_cancel` (function) `gui/bui_picker.c:166` `void picker_cancel(browser_window *w)`
+- `picker_open` (function) `gui/bui_picker.c:168` `void picker_open(browser_window *w, const char *title, const char *ok, const char *accept, int mu...`
+- `accept_selection` (function) `gui/bui_picker.c:192` `static void accept_selection(browser_window *w)`
+- `go_up` (function) `gui/bui_picker.c:212` `static void go_up(browser_window *w)`
+- `take` (function) `gui/bui_picker.c:225` `static void take(browser_window *w, long row, int ctrl, int shift)` -- static void go_up(browser_window *w) { char up[PATH_MAX], from[PATH_MAX]; struct picker_ui *p = w->picker...
+- `picker_press` (function) `gui/bui_picker.c:243` `int picker_press(browser_window *w, double x, double y, int ctrl, int shift)`
+- `picker_hover` (function) `gui/bui_picker.c:277` `int picker_hover(browser_window *w, double x, double y)`
+- `picker_wheel` (function) `gui/bui_picker.c:295` `int picker_wheel(browser_window *w, double delta)`
+- `picker_key` (function) `gui/bui_picker.c:307` `int picker_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)`
+- `ink` (function) `gui/bui_picker.c:346` `static void ink(cairo_t *cr, const ui_theme *th, double a)`
+- `put` (function) `gui/bui_picker.c:351` `static void put(cairo_t *cr, chl_rect r, const char *s, int at_start)` -- } break; } redraw(w); return 1; } /* --- painting --- static void ink(cairo_t *cr, const ui_theme *th, double a) {...
+- `icon` (function) `gui/bui_picker.c:376` `static void icon(cairo_t *cr, const ui_theme *th, double x, double cy, int dir)`
+- `push_button` (function) `gui/bui_picker.c:398` `static void push_button(cairo_t *cr, const ui_theme *th, chl_rect r, const char *s, int primary, ...`
+- `put` (function) `gui/bui_picker.c:408` `put(cr, (chl_rect)`
+- `paint_rows` (function) `gui/bui_picker.c:411` `static void paint_rows(cairo_t *cr, const ui_theme *th, const struct picker_ui *p, const fpk_layo...`
+- `put` (function) `gui/bui_picker.c:427` `put(cr, (chl_rect)`
+- `put` (function) `gui/bui_picker.c:432` `put(cr, (chl_rect)`
+- `picker_paint` (function) `gui/bui_picker.c:449` `void picker_paint(cairo_t *cr, browser_window *w)`
+- `put` (function) `gui/bui_picker.c:485` `put(cr, (chl_rect)`
+- `put` (function) `gui/bui_picker.c:494` `put(cr, (chl_rect)`
+- `put` (function) `gui/bui_picker.c:518` `put(cr, (chl_rect)`
+- `open_picked` (function) `gui/bui_picker.c:530` `static void open_picked(browser_window *w, const picker_for *who, char **paths, size_t n)`
+- `open_file_dialog` (function) `gui/bui_picker.c:541` `void open_file_dialog(browser_window *w)`
 
 ## gui/bui_popup.c
 Depends on: `gui/bui_shared.h`
@@ -125,14 +161,14 @@ Depends on: `gui/bui_shared.h`
 - `repl_avail` (function) `gui/bui_replaced.c:44` `double repl_avail(const rd_doc *doc, const rd_block *b, const repl_edges *e, double content_w, in...`
 - `repl_edges_x` (function) `gui/bui_replaced.c:56` `double repl_edges_x(const repl_edges *e)`
 - `repl_edges_y` (function) `gui/bui_replaced.c:60` `double repl_edges_y(const repl_edges *e)`
-- `repl_ascent` (function) `gui/bui_replaced.c:108` `double repl_ascent(const rd_block *b, double h, double font_px)` -- The part of an inline picture h px tall (margin box) above the baseline: all of it, unless its vertical-align says...
-- `repl_fx_begin` (function) `gui/bui_replaced.c:119` `int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e,
+- `repl_ascent` (function) `gui/bui_replaced.c:119` `double repl_ascent(const rd_block *b, double h, double font_px)` -- The part of an inline picture h px tall (margin box) above the baseline: all of it, unless its vertical-align says...
+- `repl_fx_begin` (function) `gui/bui_replaced.c:130` `int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e,
        ...` -- Opens the group a replaced element composes in; repl_fx_end closes it.
-- `repl_fx_end` (function) `gui/bui_replaced.c:142` `void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)`
-- `paint_svg_at` (function) `gui/bui_replaced.c:151` `static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
+- `repl_fx_end` (function) `gui/bui_replaced.c:152` `void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)`
+- `paint_svg_at` (function) `gui/bui_replaced.c:161` `static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
                          doub...` -- Draws one SVG block into an arbitrary rect.
-- `replaced_current_color` (function) `gui/bui_replaced.c:169` `static int replaced_current_color(const browser_window *w, const rd_block *blk)` -- Resolves currentColor for a replaced element: the run's own author colour when it has one, else the theme's text...
-- `paint_svg_box` (function) `gui/bui_replaced.c:178` `void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk,
+- `replaced_current_color` (function) `gui/bui_replaced.c:179` `static int replaced_current_color(const browser_window *w, const rd_block *blk)` -- Resolves currentColor for a replaced element: the run's own author colour when it has one, else the theme's text...
+- `paint_svg_box` (function) `gui/bui_replaced.c:188` `void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                          ...` -- Resolves currentColor for a replaced element: the run's own author colour when it has one, else the theme's text...
 
 ## gui/bui_select.c
@@ -185,31 +221,33 @@ Depends on: `gui/bui_shared.h`, `include/utf8_step.h`
 - `toggle_ext` (function) `gui/bui_settings.c:352` `static void toggle_ext(browser_window *w, size_t i)`
 - `remove_ext` (function) `gui/bui_settings.c:360` `static void remove_ext(browser_window *w, size_t i)`
 - `open_ext_options` (function) `gui/bui_settings.c:379` `static void open_ext_options(browser_window *w, size_t i)`
-- `set_focus` (function) `gui/bui_settings.c:390` `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)` -- exts_refresh(w); } static void open_ext_options(browser_window *w, size_t i) { struct settings_panel *p =...
-- `activate` (function) `gui/bui_settings.c:396` `static void activate(browser_window *w, stp_act act, int arg)`
-- `settings_shown` (function) `gui/bui_settings.c:450` `int settings_shown(const browser_window *w)`
-- `settings_free` (function) `gui/bui_settings.c:452` `void settings_free(browser_window *w)`
-- `settings_open` (function) `gui/bui_settings.c:460` `int settings_open(browser_window *w, const char *query)`
-- `settings_field` (function) `gui/bui_settings.c:477` `tf_field *settings_field(browser_window *w)`
-- `settings_field_changed` (function) `gui/bui_settings.c:482` `void settings_field_changed(browser_window *w)`
-- `field_shift` (function) `gui/bui_settings.c:490` `static double field_shift(cairo_t *cr, const tf_field *f, double room)` -- tf_field *settings_field(browser_window *w) { if (!settings_shown(w) || w->url_bar_focused || w->settings->focus !=...
-- `settings_press` (function) `gui/bui_settings.c:495` `void settings_press(browser_window *w, double x, double y)`
-- `settings_hover` (function) `gui/bui_settings.c:524` `int settings_hover(browser_window *w, double x, double y)`
-- `reveal_focus` (function) `gui/bui_settings.c:536` `static void reveal_focus(browser_window *w)` -- } int settings_hover(browser_window *w, double x, double y) { struct settings_panel *p = w->settings; double top, h...
-- `settings_focus_search` (function) `gui/bui_settings.c:549` `void settings_focus_search(browser_window *w)`
-- `settings_key` (function) `gui/bui_settings.c:556` `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
-- `ink` (function) `gui/bui_settings.c:594` `static void ink(cairo_t *cr, ui_rgb c, double a)`
-- `draw_text` (function) `gui/bui_settings.c:597` `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)` -- else if (sym == XKB_KEY_Home)  tf_home(f); else if (sym == XKB_KEY_End)   tf_end(f); else if (n > 0 && (unsigned...
-- `draw_label` (function) `gui/bui_settings.c:617` `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)` -- memcpy(line, s, len); line[len] = '\0'; use_font(cr, f); cairo_font_extents_t fe; cairo_font_extents(cr, &fe)...
-- `check_mark` (function) `gui/bui_settings.c:632` `static void check_mark(cairo_t *cr, double x, double cy)`
-- `cat_icon` (function) `gui/bui_settings.c:644` `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)` -- } static void check_mark(cairo_t *cr, double x, double cy) { cairo_new_path(cr); cairo_set_line_width(cr, 2.0)...
-- `paint_field` (function) `gui/bui_settings.c:697` `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
-- `paint_item` (function) `gui/bui_settings.c:733` `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
-- `draw_label` (function) `gui/bui_settings.c:759` `draw_label(cr, it->label, (stp_rect)`
-- `draw_label` (function) `gui/bui_settings.c:810` `draw_label(cr, it->label, (stp_rect)`
-- `draw_label` (function) `gui/bui_settings.c:836` `draw_label(cr, it->label, (stp_rect)`
-- `draw_label` (function) `gui/bui_settings.c:838` `draw_label(cr, it->sub, (stp_rect)`
-- `settings_paint` (function) `gui/bui_settings.c:850` `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
+- `install_picked` (function) `gui/bui_settings.c:390` `static void install_picked(browser_window *w, const picker_for *who, char **paths, size_t n)` -- exts_refresh(w); } static void open_ext_options(browser_window *w, size_t i) { struct settings_panel *p =...
+- `set_focus` (function) `gui/bui_settings.c:403` `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)` -- /* The package the user chose, asked about in the same panel as one of a store. static void...
+- `activate` (function) `gui/bui_settings.c:409` `static void activate(browser_window *w, stp_act act, int arg)`
+- `settings_shown` (function) `gui/bui_settings.c:467` `int settings_shown(const browser_window *w)`
+- `settings_free` (function) `gui/bui_settings.c:469` `void settings_free(browser_window *w)`
+- `settings_open` (function) `gui/bui_settings.c:477` `int settings_open(browser_window *w, const char *query)`
+- `settings_field` (function) `gui/bui_settings.c:494` `tf_field *settings_field(browser_window *w)`
+- `settings_field_changed` (function) `gui/bui_settings.c:499` `void settings_field_changed(browser_window *w)`
+- `field_shift` (function) `gui/bui_settings.c:507` `static double field_shift(cairo_t *cr, const tf_field *f, double room)` -- tf_field *settings_field(browser_window *w) { if (!settings_shown(w) || w->url_bar_focused || w->settings->focus !=...
+- `settings_press` (function) `gui/bui_settings.c:512` `void settings_press(browser_window *w, double x, double y)`
+- `settings_hover` (function) `gui/bui_settings.c:541` `int settings_hover(browser_window *w, double x, double y)`
+- `reveal_focus` (function) `gui/bui_settings.c:553` `static void reveal_focus(browser_window *w)` -- } int settings_hover(browser_window *w, double x, double y) { struct settings_panel *p = w->settings; double top, h...
+- `settings_focus_search` (function) `gui/bui_settings.c:566` `void settings_focus_search(browser_window *w)`
+- `settings_key` (function) `gui/bui_settings.c:573` `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+- `ink` (function) `gui/bui_settings.c:611` `static void ink(cairo_t *cr, ui_rgb c, double a)`
+- `draw_text` (function) `gui/bui_settings.c:614` `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)` -- else if (sym == XKB_KEY_Home)  tf_home(f); else if (sym == XKB_KEY_End)   tf_end(f); else if (n > 0 && (unsigned...
+- `draw_label` (function) `gui/bui_settings.c:634` `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)` -- memcpy(line, s, len); line[len] = '\0'; use_font(cr, f); cairo_font_extents_t fe; cairo_font_extents(cr, &fe)...
+- `check_mark` (function) `gui/bui_settings.c:649` `static void check_mark(cairo_t *cr, double x, double cy)`
+- `cat_icon` (function) `gui/bui_settings.c:661` `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)` -- } static void check_mark(cairo_t *cr, double x, double cy) { cairo_new_path(cr); cairo_set_line_width(cr, 2.0)...
+- `paint_field` (function) `gui/bui_settings.c:714` `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
+- `paint_item` (function) `gui/bui_settings.c:750` `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
+- `draw_label` (function) `gui/bui_settings.c:776` `draw_label(cr, it->label, (stp_rect)`
+- `set_rgb` (function) `gui/bui_settings.c:817` `set_rgb(cr, strong ? (ui_rgb)`
+- `draw_label` (function) `gui/bui_settings.c:827` `draw_label(cr, it->label, (stp_rect)`
+- `draw_label` (function) `gui/bui_settings.c:853` `draw_label(cr, it->label, (stp_rect)`
+- `draw_label` (function) `gui/bui_settings.c:855` `draw_label(cr, it->sub, (stp_rect)`
+- `settings_paint` (function) `gui/bui_settings.c:867` `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
 
 
 Next: [API_p6.md](API_p6.md)

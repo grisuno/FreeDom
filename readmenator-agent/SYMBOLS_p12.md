@@ -1,8 +1,254 @@
-# Symbols (page 12 of 34)
+# Symbols (page 12 of 36)
 Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `PH_DIM_MAX_PX` | macro | `include/pres_hints.h:18` | `#define PH_DIM_MAX_PX` |
+| `PH_FRAME_COLOR` | macro | `include/pres_hints.h:54` | `#define PH_FRAME_COLOR` |
+| `PH_QUIRKS` | macro | `include/pres_hints.h:27` | `#define PH_QUIRKS` |
+| `ph_apply` | function | `include/pres_hints.h:37` | `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs);` |
+| `ph_cell_padding` | function | `include/pres_hints.h:51` | `void ph_cell_padding(int cellpad, css_style *cs);` |
+| `ph_frame` | function | `include/pres_hints.h:62` | `void ph_frame(int width, int style, int color, css_style *cs);` |
+| `ph_parse_dimension` | function | `include/pres_hints.h:24` | `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille);` |
+| `ph_parse_nonneg` | function | `include/pres_hints.h:40` | `int ph_parse_nonneg(const char *s, size_t len, int *out);` |
+| `ph_parse_valign` | function | `include/pres_hints.h:44` | `int ph_parse_valign(const char *s, size_t len);` |
+| `ph_row_box` | function | `include/pres_hints.h:65` | `void ph_row_box(css_style *cs);` |
+| `ph_table_border` | function | `include/pres_hints.h:58` | `int ph_table_border(ph_attr_fn get, void *ctx, int *color);` |
+| `ph_table_cellpadding` | function | `include/pres_hints.h:47` | `int ph_table_cellpadding(ph_attr_fn get, void *ctx);` |
+| `ph_top` | enum | `include/pres_hints.h:32` | `` |
+| `ph_top_layer` | function | `include/pres_hints.h:35` | `void ph_top_layer(css_style *cs, ph_top kind, int em, const css_style *backdrop);` |
+| `FREEDOM_PROFILE_H` | macro | `include/profile.h:2` | `#define FREEDOM_PROFILE_H` |
+| `PROFILE_KEY_FILE` | macro | `include/profile.h:32` | `#define PROFILE_KEY_FILE` |
+| `PROFILE_PREFS_FILE` | macro | `include/profile.h:33` | `#define PROFILE_PREFS_FILE` |
+| `absent` | function | `include/profile.h:53` | `* the keyfile when absent (0600, atomic write);` |
+| `closed` | function | `include/profile.h:54` | `* wrong size fails closed (PROFILE_ERR_KEY, never overwritten). Derives the * AEAD key (Argon2id, per-device salt)...` |
+| `dir` | type_alias | `include/profile.h:45` | `typedef struct profile_ctx { char dir[1024];` |
+| `profile_close` | function | `include/profile.h:67` | `void profile_close(profile_ctx *ctx);` |
+| `profile_ctx` | struct | `include/profile.h:46` | `` |
+| `profile_status` | enum | `include/profile.h:35` | `` |
+| `FREEDOM_PSL_DATA_H` | macro | `include/psl_data.h:2` | `#define FREEDOM_PSL_DATA_H` |
+| `psl_exceptions` | variable | `include/psl_data.h:25` | `extern const char *const psl_exceptions[];` |
+| `psl_exceptions_n` | variable | `include/psl_data.h:26` | `extern const size_t psl_exceptions_n;` |
+| `psl_rules` | variable | `include/psl_data.h:21` | `extern const char *const psl_rules[];` |
+| `psl_rules_n` | variable | `include/psl_data.h:22` | `extern const size_t psl_rules_n;` |
+| `psl_wildcards` | variable | `include/psl_data.h:23` | `extern const char *const psl_wildcards[];` |
+| `psl_wildcards_n` | variable | `include/psl_data.h:24` | `extern const size_t psl_wildcards_n;` |
+| `FREEDOM_RENDER_DOC_H` | macro | `include/render_doc.h:2` | `#define FREEDOM_RENDER_DOC_H` |
+| `IMG_FAIL_OK` | function | `include/render_doc.h:398` | `* IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);` |
+| `RD_IMAGE` | function | `include/render_doc.h:60` | `* RD_IMAGE (image src) and RD_INPUT (the owning form's action);` |
+| `RD_UA_CONTROL_FONT` | macro | `include/render_doc.h:66` | `#define RD_UA_CONTROL_FONT` |
+| `RD_UA_CONTROL_INK` | macro | `include/render_doc.h:67` | `#define RD_UA_CONTROL_INK` |
+| `decision` | function | `include/render_doc.h:392` | `* decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char...` |
+| `default` | function | `include/render_doc.h:165` | `* default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer...` |
+| `form` | function | `include/render_doc.h:64` | `* form (-1 = none);` |
+| `img_fail_reason` | enum | `include/render_doc.h:35` | `` |
+| `kind` | type_alias | `include/render_doc.h:68` | `typedef struct rd_block { rd_kind kind;` |
+| `list` | function | `include/render_doc.h:19` | `* inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides...` |
+| `rd_at` | function | `include/render_doc.h:346` | `const rd_block *rd_at(const rd_doc *d, size_t i);` |
+| `rd_block` | struct | `include/render_doc.h:69` | `` |
+| `rd_block_heading_level` | function | `include/render_doc.h:389` | `int rd_block_heading_level(const rd_block *b);` |
+| `rd_block_tag` | function | `include/render_doc.h:382` | `const char *rd_block_tag(const rd_block *b);` |
+| `rd_box_at` | function | `include/render_doc.h:360` | `const pv_box_def *rd_box_at(const rd_doc *d, size_t i);` |
+| `rd_box_count` | function | `include/render_doc.h:359` | `size_t rd_box_count(const rd_doc *d);` |
+| `rd_canvas_find` | function | `include/render_doc.h:358` | `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);` |
+| `rd_cont_at` | function | `include/render_doc.h:370` | `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);` |
+| `rd_cont_count` | function | `include/render_doc.h:369` | `size_t rd_cont_count(const rd_doc *d);` |
+| `rd_count` | function | `include/render_doc.h:345` | `size_t rd_count(const rd_doc *d);` |
+| `rd_doc` | struct | `include/render_doc.h:283` | `` |
+| `rd_free` | function | `include/render_doc.h:342` | `void rd_free(rd_doc *d);` |
+| `rd_image_url` | function | `include/render_doc.h:357` | `const char *rd_image_url(const rd_doc *d, const char *url);` |
+| `rd_input_invisible` | function | `include/render_doc.h:408` | `int rd_input_invisible(int input_type);` |
+| `rd_input_label` | function | `include/render_doc.h:403` | `const char *rd_input_label(int input_type);` |
+| `rd_kind` | enum | `include/render_doc.h:43` | `` |
+| `rd_kind_name` | function | `include/render_doc.h:374` | `const char *rd_kind_name(rd_kind k);` |
+| `rd_link_blank` | function | `include/render_doc.h:353` | `int rd_link_blank(const rd_doc *d, const char *href);` |
+| `rd_link_of` | function | `include/render_doc.h:351` | `const char *rd_link_of(const rd_doc *d, dom_node_id node);` |
+| `rd_motion` | function | `include/render_doc.h:362` | `const cmo_table *rd_motion(const rd_doc *d);` |
+| `rd_motion_show` | function | `include/render_doc.h:365` | `void rd_motion_show(rd_doc *d, const mo_state *s);` |
+| `rd_status` | enum | `include/render_doc.h:323` | `` |
+| `rdp_images_warning` | function | `include/render_doc.h:332` | `* rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose...` |
+| `to` | function | `include/render_doc.h:269` | `* belongs to (-1 = none);` |
+| `FREEDOM_RENDER_POLICY_H` | macro | `include/render_policy.h:2` | `#define FREEDOM_RENDER_POLICY_H` |
+| `RDP_TRACKER_MAX_DIM` | macro | `include/render_policy.h:27` | `#define RDP_TRACKER_MAX_DIM` |
+| `images` | type_alias | `include/render_policy.h:32` | `typedef struct rdp_caps { bool images;` |
+| `rdp_caps` | struct | `include/render_policy.h:32` | `` |
+| `rdp_images_warning` | function | `include/render_policy.h:69` | `const char *rdp_images_warning(void);` |
+| `rdp_img_decision` | enum | `include/render_policy.h:39` | `` |
+| `rdp_img_reason` | function | `include/render_policy.h:66` | `const char *rdp_img_reason(rdp_img_decision d);` |
+| `rdp_is_tracking_pixel` | function | `include/render_policy.h:53` | `int rdp_is_tracking_pixel(int w, int h);` |
+| `size` | function | `include/render_policy.h:56` | `* announced size (e.g. <img width height>);` |
+| `FREEDOM_RENDERER_H` | macro | `include/renderer.h:2` | `#define FREEDOM_RENDERER_H` |
+| `RD_MAX_FIELD` | macro | `include/renderer.h:38` | `#define RD_MAX_FIELD` |
+| `RD_MAX_INPUT` | macro | `include/renderer.h:37` | `#define RD_MAX_INPUT` |
+| `rd_result` | struct | `include/renderer.h:29` | `` |
+| `rd_result_free` | function | `include/renderer.h:46` | `void rd_result_free(rd_result *out);` |
+| `rd_status` | enum | `include/renderer.h:20` | `` |
+| `status` | type_alias | `include/renderer.h:28` | `typedef struct rd_result { rd_status status;` |
+| `FREEDOM_REQ_META_H` | macro | `include/req_meta.h:4` | `#define FREEDOM_REQ_META_H` |
+| `RQM_ORIGIN_MAX` | macro | `include/req_meta.h:18` | `#define RQM_ORIGIN_MAX` |
+| `RQM_REFERER_MAX` | macro | `include/req_meta.h:17` | `#define RQM_REFERER_MAX` |
+| `RQM_RP_DEFAULT` | macro | `include/req_meta.h:46` | `#define RQM_RP_DEFAULT` |
+| `RQM_RP_SCAN_MAX` | macro | `include/req_meta.h:47` | `#define RQM_RP_SCAN_MAX` |
+| `is` | function | `include/req_meta.h:37` | `* origin where it is (a trusted page). */ int rqm_referer(const char *initiator, const char *target, int share, char...` |
+| `rqm_accept` | function | `include/req_meta.h:22` | `const char *rqm_accept(rqm_dest d);` |
+| `rqm_ask` | struct | `include/req_meta.h:75` | `` |
+| `rqm_dest_line` | function | `include/req_meta.h:70` | `const char *rqm_dest_line(rqm_dest d);` |
+| `rqm_dest_token` | function | `include/req_meta.h:23` | `const char *rqm_dest_token(rqm_dest d);` |
+| `rqm_is_navigation` | function | `include/req_meta.h:26` | `int rqm_is_navigation(rqm_dest d);` |
+| `rqm_mode` | function | `include/req_meta.h:24` | `const char *rqm_mode(rqm_dest d);` |
+| `rqm_origin` | function | `include/req_meta.h:62` | `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method, int share, char *out...` |
+| `rqm_origin_of` | function | `include/req_meta.h:34` | `int rqm_origin_of(const char *url, char *out, size_t cap);` |
+| `rqm_priority` | function | `include/req_meta.h:25` | `const char *rqm_priority(rqm_dest d);` |
+| `rqm_referer_policy` | function | `include/req_meta.h:51` | `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p, char *out, size_t cap);` |
+| `rqm_site_token` | function | `include/req_meta.h:30` | `const char *rqm_site_token(rqm_site s);` |
+| `rqm_take_dest` | function | `include/req_meta.h:68` | `const char *rqm_take_dest(const char *block, rqm_dest *d);` |
+| `FREEDOM_REQUEST_POLICY_H` | macro | `include/request_policy.h:2` | `#define FREEDOM_REQUEST_POLICY_H` |
+| `RP_HDR_MAX_BYTES` | macro | `include/request_policy.h:44` | `#define RP_HDR_MAX_BYTES` |
+| `RP_HDR_MAX_COUNT` | macro | `include/request_policy.h:43` | `#define RP_HDR_MAX_COUNT` |
+| `RP_HDR_NAME_MAX` | macro | `include/request_policy.h:45` | `#define RP_HDR_NAME_MAX` |
+| `RP_HDR_VALUE_MAX` | macro | `include/request_policy.h:46` | `#define RP_HDR_VALUE_MAX` |
+| `RP_METHOD_MAX` | macro | `include/request_policy.h:64` | `#define RP_METHOD_MAX` |
+| `rp_decision` | enum | `include/request_policy.h:21` | `` |
+| `rp_headers_drop` | function | `include/request_policy.h:60` | `void rp_headers_drop(char *lines, const char *name);` |
+| `rp_headers_have` | function | `include/request_policy.h:73` | `static inline int rp_headers_have(const char *lines, const char *name)` |
+| `rp_host_of` | function | `include/request_policy.h:30` | `int rp_host_of(const char *url, char *out, size_t out_size);` |
+| `rp_method_ok` | function | `include/request_policy.h:65` | `int rp_method_ok(const char *m);` |
+| `rp_redirect_to_get` | function | `include/request_policy.h:69` | `int rp_redirect_to_get(long code, const char *method);` |
+| `rp_same_site` | function | `include/request_policy.h:37` | `int rp_same_site(const char *top_level_url, const char *request_url);` |
+| `rp_sanitize_request_headers` | function | `include/request_policy.h:57` | `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap);` |
+| `rp_site_of` | function | `include/request_policy.h:34` | `int rp_site_of(const char *host, char *out, size_t out_size);` |
+| `FREEDOM_SCROLL_REQ_H` | macro | `include/scroll_req.h:2` | `#define FREEDOM_SCROLL_REQ_H` |
+| `SRQ_MAX_COORD` | macro | `include/scroll_req.h:21` | `#define SRQ_MAX_COORD` |
+| `SRQ_WIRE_N` | macro | `include/scroll_req.h:22` | `#define SRQ_WIRE_N` |
+| `kind` | type_alias | `include/scroll_req.h:36` | `typedef struct srq_req { int kind;` |
+| `scroll` | type_alias | `include/scroll_req.h:47` | `typedef struct srq_view { double scroll;` |
+| `srq_behavior` | enum | `include/scroll_req.h:31` | `` |
+| `srq_block` | enum | `include/scroll_req.h:33` | `` |
+| `srq_decode` | function | `include/scroll_req.h:65` | `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out);` |
+| `srq_encode` | function | `include/scroll_req.h:59` | `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N]);` |
+| `srq_kind` | enum | `include/scroll_req.h:24` | `` |
+| `srq_req` | struct | `include/scroll_req.h:37` | `` |
+| `srq_smooth` | function | `include/scroll_req.h:77` | `int srq_smooth(const srq_req *r, int root_smooth);` |
+| `srq_target` | function | `include/scroll_req.h:72` | `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom, double *out);` |
+| `srq_view` | struct | `include/scroll_req.h:48` | `` |
+| `FREEDOM_SECURE_FETCH_H` | macro | `include/secure_fetch.h:2` | `#define FREEDOM_SECURE_FETCH_H` |
+| `SF_CONNECT_TIMEOUT_MS` | macro | `include/secure_fetch.h:264` | `#define SF_CONNECT_TIMEOUT_MS` |
+| `SF_DEFAULT_KEX_GROUPS` | macro | `include/secure_fetch.h:214` | `#define SF_DEFAULT_KEX_GROUPS` |
+| `SF_DEFAULT_MAX_BODY` | macro | `include/secure_fetch.h:240` | `#define SF_DEFAULT_MAX_BODY` |
+| `SF_DEFAULT_MAX_REDIRECTS` | macro | `include/secure_fetch.h:266` | `#define SF_DEFAULT_MAX_REDIRECTS` |
+| `SF_DEFAULT_TIMEOUT_MS` | macro | `include/secure_fetch.h:241` | `#define SF_DEFAULT_TIMEOUT_MS` |
+| `SF_DEFAULT_USER_AGENT` | macro | `include/secure_fetch.h:239` | `#define SF_DEFAULT_USER_AGENT` |
+| `SF_HDR_CANCEL` | macro | `include/secure_fetch.h:87` | `#define SF_HDR_CANCEL` |
+| `SF_IMPERSONATE_KEX_GROUPS` | macro | `include/secure_fetch.h:223` | `#define SF_IMPERSONATE_KEX_GROUPS` |
+| `SF_IMPERSONATE_TLS12_CIPHERS` | macro | `include/secure_fetch.h:228` | `#define SF_IMPERSONATE_TLS12_CIPHERS` |
+| `SF_IMPERSONATE_TLS13_CIPHERS` | macro | `include/secure_fetch.h:224` | `#define SF_IMPERSONATE_TLS13_CIPHERS` |
+| `SF_MAX_URL` | macro | `include/secure_fetch.h:267` | `#define SF_MAX_URL` |
+| `SF_META_MAX` | macro | `include/secure_fetch.h:84` | `#define SF_META_MAX` |
+| `SF_RESPONSE_HEADERS_MAX` | macro | `include/secure_fetch.h:85` | `#define SF_RESPONSE_HEADERS_MAX` |
+| `SF_SUBRESOURCE_TIMEOUT_MS` | macro | `include/secure_fetch.h:265` | `#define SF_SUBRESOURCE_TIMEOUT_MS` |
+| `SF_WS_MAX_MESSAGE` | macro | `include/secure_fetch.h:374` | `#define SF_WS_MAX_MESSAGE` |
+| `bits` | function | `include/secure_fetch.h:392` | `* *flags receives CURLWS_* bits (text/binary/close/cont);` |
+| `connection` | function | `include/secure_fetch.h:406` | `* on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding...` |
+| `exhausted` | function | `include/secure_fetch.h:437` | `* is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status...` |
+| `left` | function | `include/secure_fetch.h:441` | `* POST only if it never left (request_sent 0): resending one that the server may already have * acted on spends a...` |
+| `page` | function | `include/secure_fetch.h:284` | `* a trusted page (the caller gates). Safe from any thread. */ char *sf_document_cookie(const char *url, const char...` |
+| `policy` | type_alias | `include/secure_fetch.h:90` | `typedef struct sf_config { sf_policy policy;` |
+| `rp_sanitize_request_headers` | function | `include/secure_fetch.h:129` | `* rp_sanitize_request_headers ("Name: value\n" lines);` |
+| `sf_accept_language_or_default` | function | `include/secure_fetch.h:302` | `const char *sf_accept_language_or_default(const char *lang);` |
+| `sf_chain_info` | struct | `include/secure_fetch.h:68` | `` |
+| `sf_config` | struct | `include/secure_fetch.h:91` | `` |
+| `sf_cookie_lines` | function | `include/secure_fetch.h:288` | `char **sf_cookie_lines(size_t *n);` |
+| `sf_cookie_lines_free` | function | `include/secure_fetch.h:289` | `void sf_cookie_lines_free(char **v, size_t n);` |
+| `sf_cookie_sent_for` | function | `include/secure_fetch.h:280` | `size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz);` |
+| `sf_cookie_store` | function | `include/secure_fetch.h:290` | `int sf_cookie_store(const char *line);` |
+| `sf_document_url` | function | `include/secure_fetch.h:344` | `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);` |
+| `sf_get` | function | `include/secure_fetch.h:415` | `* sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects...` |
+| `sf_global_init` | function | `include/secure_fetch.h:275` | `void sf_global_init(void);` |
+| `sf_header_value` | function | `include/secure_fetch.h:355` | `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);` |
+| `sf_impersonate_kex_groups` | function | `include/secure_fetch.h:306` | `const char *sf_impersonate_kex_groups(void);` |
+| `sf_impersonate_tls13_ciphers` | function | `include/secure_fetch.h:307` | `const char *sf_impersonate_tls13_ciphers(void);` |
+| `sf_is_redirect_code` | function | `include/secure_fetch.h:338` | `int sf_is_redirect_code(long http_code);` |
+| `sf_policy` | enum | `include/secure_fetch.h:48` | `` |
+| `sf_proxy_type` | enum | `include/secure_fetch.h:77` | `` |
+| `sf_rcache_clear` | function | `include/secure_fetch.h:466` | `void sf_rcache_clear(void);` |
+| `sf_rcache_get` | function | `include/secure_fetch.h:465` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);` |
+| `sf_rcache_put` | function | `include/secure_fetch.h:464` | `int sf_rcache_put(const char *from, const char *to, time_t now);` |
+| `sf_rcache_set_backing` | function | `include/secure_fetch.h:475` | `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);` |
+| `sf_response` | struct | `include/secure_fetch.h:176` | `` |
+| `sf_response_free` | function | `include/secure_fetch.h:426` | `void sf_response_free(sf_response *resp);` |
+| `sf_status` | enum | `include/secure_fetch.h:25` | `` |
+| `sf_user_agent_or_default` | function | `include/secure_fetch.h:298` | `const char *sf_user_agent_or_default(const char *ua);` |
+| `sf_ws` | type_alias | `include/secure_fetch.h:375` | `typedef struct sf_ws sf_ws;` |
+| `sf_ws_close` | function | `include/secure_fetch.h:402` | `void sf_ws_close(sf_ws *ws);` |
+| `sf_ws_fd` | function | `include/secure_fetch.h:399` | `int sf_ws_fd(const sf_ws *ws);` |
+| `sf_xfer_phase` | enum | `include/secure_fetch.h:89` | `` |
+| `skipped` | function | `include/secure_fetch.h:327` | `* skipped (a classical key exchange is accepted);` |
+| `status` | type_alias | `include/secure_fetch.h:175` | `typedef struct sf_response { sf_status status;` |
+| `validators` | function | `include/secure_fetch.h:19` | `* The security logic lives in pure validators (no I/O);` |
+| `FREEDOM_SEL_SYNTAX_H` | macro | `include/sel_syntax.h:5` | `#define FREEDOM_SEL_SYNTAX_H` |
+| `SX_MAX_DEPTH` | macro | `include/sel_syntax.h:11` | `#define SX_MAX_DEPTH` |
+| `sx_valid` | function | `include/sel_syntax.h:14` | `int sx_valid(const char *s, size_t n);` |
+| `FREEDOM_SELECT_MENU_H` | macro | `include/select_menu.h:2` | `#define FREEDOM_SELECT_MENU_H` |
+| `SM_DISABLED` | macro | `include/select_menu.h:16` | `#define SM_DISABLED` |
+| `SM_FLAGS` | macro | `include/select_menu.h:20` | `#define SM_FLAGS` |
+| `SM_GROUP` | macro | `include/select_menu.h:17` | `#define SM_GROUP` |
+| `SM_HIDDEN` | macro | `include/select_menu.h:19` | `#define SM_HIDDEN` |
+| `SM_IN_GROUP` | macro | `include/select_menu.h:18` | `#define SM_IN_GROUP` |
+| `SM_MAX_ROWS` | macro | `include/select_menu.h:22` | `#define SM_MAX_ROWS` |
+| `SM_SELECTED` | macro | `include/select_menu.h:15` | `#define SM_SELECTED` |
+| `h` | type_alias | `include/select_menu.h:55` | `typedef struct sm_box { double x, y, w, h;` |
+| `sm_append` | function | `include/select_menu.h:36` | `int sm_append(sm_buf *b, unsigned flags, const char *value, size_t vlen, const char *label, size_t llen);` |
+| `sm_box` | struct | `include/select_menu.h:56` | `` |
+| `sm_buf` | struct | `include/select_menu.h:32` | `` |
+| `sm_current` | function | `include/select_menu.h:44` | `int sm_current(const char *opts, int choice, sm_opt *out);` |
+| `sm_opt` | struct | `include/select_menu.h:24` | `` |
+| `sm_parse` | function | `include/select_menu.h:40` | `size_t sm_parse(const char *opts, int visible, sm_opt *out, size_t cap);` |
+| `sm_pickable` | function | `include/select_menu.h:47` | `int sm_pickable(const sm_opt *o);` |
+| `sm_place` | function | `include/select_menu.h:64` | `int sm_place(double ax, double ay, double aw, double ah, double want_w, size_t n, double row_h, double vx, double...` |
+| `sm_row_at` | function | `include/select_menu.h:71` | `int sm_row_at(const sm_box *b, size_t n, size_t first, double px, double py);` |
+| `sm_scroll` | function | `include/select_menu.h:68` | `size_t sm_scroll(const sm_box *b, size_t n, size_t first, int row);` |
+| `sm_step` | function | `include/select_menu.h:51` | `int sm_step(const sm_opt *o, size_t n, int from, int dir, size_t steps);` |
+| `sm_type` | function | `include/select_menu.h:54` | `int sm_type(const sm_opt *o, size_t n, int from, const char *prefix, size_t len);` |
+| `FREEDOM_SETTINGS_PAGE_H` | macro | `include/settings_page.h:2` | `#define FREEDOM_SETTINGS_PAGE_H` |
+| `STP_COLUMN_W` | macro | `include/settings_page.h:24` | `#define STP_COLUMN_W` |
+| `STP_COMPACT_W` | macro | `include/settings_page.h:23` | `#define STP_COMPACT_W` |
+| `STP_MAX_ENGINES` | macro | `include/settings_page.h:20` | `#define STP_MAX_ENGINES` |
+| `STP_MAX_EXTS` | macro | `include/settings_page.h:19` | `#define STP_MAX_EXTS` |
+| `STP_MAX_HOSTS` | macro | `include/settings_page.h:18` | `#define STP_MAX_HOSTS` |
+| `STP_MAX_ITEMS` | macro | `include/settings_page.h:17` | `#define STP_MAX_ITEMS` |
+| `STP_SIDE_NARROW` | macro | `include/settings_page.h:22` | `#define STP_SIDE_NARROW` |
+| `STP_SIDE_W` | macro | `include/settings_page.h:21` | `#define STP_SIDE_W` |
+| `cat` | type_alias | `include/settings_page.h:135` | `typedef struct stp_state { stp_cat cat;` |
+| `h` | type_alias | `include/settings_page.h:118` | `typedef struct stp_rect { double x, y, w, h;` |
+| `it` | type_alias | `include/settings_page.h:163` | `typedef struct stp_layout { stp_item it[STP_MAX_ITEMS];` |
+| `kind` | type_alias | `include/settings_page.h:122` | `typedef struct stp_item { stp_kind kind;` |
+| `stp_act` | enum | `include/settings_page.h:74` | `` |
+| `stp_build` | function | `include/settings_page.h:172` | `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out);` |
+| `stp_cat` | enum | `include/settings_page.h:26` | `` |
+| `stp_cat_name` | function | `include/settings_page.h:196` | `const char *stp_cat_name(stp_cat c);` |
+| `stp_cat_title` | function | `include/settings_page.h:197` | `const char *stp_cat_title(stp_cat c);` |
+| `stp_field` | enum | `include/settings_page.h:62` | `` |
+| `stp_find` | function | `include/settings_page.h:183` | `int stp_find(const stp_layout *l, stp_act act, int arg);` |
+| `stp_font` | enum | `include/settings_page.h:114` | `` |
+| `stp_hit` | function | `include/settings_page.h:176` | `const stp_item *stp_hit(const stp_layout *l, double x, double y);` |
+| `stp_item` | struct | `include/settings_page.h:122` | `` |
+| `stp_js` | enum | `include/settings_page.h:38` | `` |
+| `stp_kind` | enum | `include/settings_page.h:101` | `` |
+| `stp_layout` | struct | `include/settings_page.h:164` | `` |
+| `stp_line_h` | function | `include/settings_page.h:190` | `double stp_line_h(stp_font f);` |
+| `stp_list` | enum | `include/settings_page.h:41` | `` |
+| `stp_list_file` | function | `include/settings_page.h:200` | `const char *stp_list_file(stp_list l);` |
+| `stp_opt` | enum | `include/settings_page.h:44` | `` |
+| `stp_rect` | struct | `include/settings_page.h:119` | `` |
+| `stp_state` | struct | `include/settings_page.h:135` | `` |
+| `stp_step` | function | `include/settings_page.h:180` | `int stp_step(const stp_layout *l, int from, int dir);` |
+| `stp_store` | enum | `include/settings_page.h:98` | `` |
+| `stp_store_url` | function | `include/settings_page.h:99` | `const char *stp_store_url(int store);` |
+| `stp_theme` | enum | `include/settings_page.h:37` | `` |
+| `stp_wrap` | function | `include/settings_page.h:187` | `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len);` |
+| `FREEDOM_SHA2_H` | macro | `include/sha2.h:2` | `#define FREEDOM_SHA2_H` |
+| `SHA_MAX_DIGEST` | macro | `include/sha2.h:18` | `#define SHA_MAX_DIGEST` |
+| `sha_alg` | enum | `include/sha2.h:16` | `` |
 | `sha_alg_from_name` | function | `include/sha2.h:24` | `int sha_alg_from_name(const char *name, sha_alg *out);` |
 | `sha_digest` | function | `include/sha2.h:28` | `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out);` |
 | `sha_digest_len` | function | `include/sha2.h:21` | `size_t sha_digest_len(sha_alg alg);` |
@@ -99,87 +345,91 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `user_space` | type_alias | `include/svg_render.h:119` | `typedef struct sv_grad { int radial, user_space;` |
 | `verb` | type_alias | `include/svg_render.h:74` | `typedef struct sv_seg { int verb;` |
 | `FREEDOM_TAB_H` | macro | `include/tab.h:2` | `#define FREEDOM_TAB_H` |
-| `TAB_ANCHOR_REPLACE` | macro | `include/tab.h:539` | `#define TAB_ANCHOR_REPLACE` |
-| `TAB_JOB_INPUT` | macro | `include/tab.h:347` | `#define TAB_JOB_INPUT` |
-| `TAB_MAX_COOKIES` | macro | `include/tab.h:359` | `#define TAB_MAX_COOKIES` |
-| `TAB_MAX_FRAME_NAMES` | macro | `include/tab.h:393` | `#define TAB_MAX_FRAME_NAMES` |
-| `TAB_MAX_INPUT` | macro | `include/tab.h:196` | `#define TAB_MAX_INPUT` |
-| `TAB_MAX_OPENS` | macro | `include/tab.h:98` | `#define TAB_MAX_OPENS` |
-| `TAB_POINTER_LEFT_PAGE` | macro | `include/tab.h:462` | `#define TAB_POINTER_LEFT_PAGE` |
-| `bytes` | function | `include/tab.h:292` | `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....` |
-| `decode` | function | `include/tab.h:560` | `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...` |
-| `exclusively` | function | `include/tab.h:372` | `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...` |
-| `free_ctx` | function | `include/tab.h:308` | `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...` |
-| `granted` | function | `include/tab.h:508` | `* granted (allow.conf AND js.conf);` |
-| `kind` | type_alias | `include/tab.h:89` | `typedef struct tab_ws_op { int kind;` |
-| `kind` | type_alias | `include/tab.h:527` | `typedef struct tab_anchor { int kind;` |
-| `load` | function | `include/tab.h:387` | `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);` |
-| `mf_set` | struct | `include/tab.h:249` | `` |
-| `network` | function | `include/tab.h:357` | `* only for a load granted network (allow.conf AND js.conf). Called from the thread running the * operation. NULL...` |
-| `none` | function | `include/tab.h:320` | `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...` |
-| `one` | function | `include/tab.h:537` | `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...` |
-| `origin` | function | `include/tab.h:364` | `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);` |
-| `out_status` | function | `include/tab.h:237` | `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...` |
-| `popstate` | function | `include/tab.h:515` | `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...` |
-| `preorder` | function | `include/tab.h:520` | `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...` |
+| `TAB_ANCHOR_REPLACE` | macro | `include/tab.h:553` | `#define TAB_ANCHOR_REPLACE` |
+| `TAB_JOB_INPUT` | macro | `include/tab.h:358` | `#define TAB_JOB_INPUT` |
+| `TAB_MAX_COOKIES` | macro | `include/tab.h:370` | `#define TAB_MAX_COOKIES` |
+| `TAB_MAX_FRAME_NAMES` | macro | `include/tab.h:404` | `#define TAB_MAX_FRAME_NAMES` |
+| `TAB_MAX_INPUT` | macro | `include/tab.h:199` | `#define TAB_MAX_INPUT` |
+| `TAB_MAX_OPENS` | macro | `include/tab.h:101` | `#define TAB_MAX_OPENS` |
+| `TAB_POINTER_LEFT_PAGE` | macro | `include/tab.h:476` | `#define TAB_POINTER_LEFT_PAGE` |
+| `bytes` | function | `include/tab.h:303` | `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....` |
+| `cvt_metrics` | struct | `include/tab.h:252` | `` |
+| `cvt_req` | struct | `include/tab.h:251` | `` |
+| `decode` | function | `include/tab.h:574` | `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...` |
+| `exclusively` | function | `include/tab.h:383` | `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...` |
+| `free_ctx` | function | `include/tab.h:319` | `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...` |
+| `granted` | function | `include/tab.h:522` | `* granted (allow.conf AND js.conf);` |
+| `kind` | type_alias | `include/tab.h:92` | `typedef struct tab_ws_op { int kind;` |
+| `kind` | type_alias | `include/tab.h:541` | `typedef struct tab_anchor { int kind;` |
+| `load` | function | `include/tab.h:398` | `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);` |
+| `mf_set` | struct | `include/tab.h:260` | `` |
+| `network` | function | `include/tab.h:368` | `* only for a load granted network (allow.conf AND js.conf). Called from the thread running the * operation. NULL...` |
+| `none` | function | `include/tab.h:331` | `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...` |
+| `one` | function | `include/tab.h:551` | `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...` |
+| `origin` | function | `include/tab.h:375` | `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);` |
+| `out_status` | function | `include/tab.h:240` | `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...` |
+| `popstate` | function | `include/tab.h:529` | `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...` |
+| `preorder` | function | `include/tab.h:534` | `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...` |
 | `replace` | type_alias | `include/tab.h:57` | `typedef struct tab_hist_op { int replace;` |
-| `returned` | function | `include/tab.h:509` | `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...` |
-| `string` | function | `include/tab.h:466` | `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...` |
+| `returned` | function | `include/tab.h:523` | `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...` |
+| `string` | function | `include/tab.h:480` | `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...` |
 | `tab` | type_alias | `include/tab.h:49` | `typedef struct tab tab;` |
-| `tab_alive` | function | `include/tab.h:573` | `int tab_alive(const tab *t);` |
-| `tab_anchor` | struct | `include/tab.h:527` | `` |
-| `tab_anchor_free` | function | `include/tab.h:542` | `void tab_anchor_free(tab_anchor *a);` |
-| `tab_async_busy` | function | `include/tab.h:342` | `int tab_async_busy(const tab *t);` |
-| `tab_async_done` | function | `include/tab.h:343` | `int tab_async_done(const tab *t);` |
-| `tab_async_fd` | function | `include/tab.h:336` | `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...` |
-| `tab_child_pid` | function | `include/tab.h:576` | `pid_t tab_child_pid(const tab *t);` |
-| `tab_close` | function | `include/tab.h:593` | `void tab_close(tab *t);` |
-| `tab_dispose` | function | `include/tab.h:589` | `void tab_dispose(tab *t);` |
-| `tab_eval_result` | struct | `include/tab.h:174` | `` |
-| `tab_eval_result_free` | function | `include/tab.h:597` | `void tab_eval_result_free(tab_eval_result *r);` |
+| `tab_alive` | function | `include/tab.h:587` | `int tab_alive(const tab *t);` |
+| `tab_anchor` | struct | `include/tab.h:541` | `` |
+| `tab_anchor_free` | function | `include/tab.h:556` | `void tab_anchor_free(tab_anchor *a);` |
+| `tab_async_busy` | function | `include/tab.h:353` | `int tab_async_busy(const tab *t);` |
+| `tab_async_done` | function | `include/tab.h:354` | `int tab_async_done(const tab *t);` |
+| `tab_async_fd` | function | `include/tab.h:347` | `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...` |
+| `tab_child_pid` | function | `include/tab.h:590` | `pid_t tab_child_pid(const tab *t);` |
+| `tab_close` | function | `include/tab.h:607` | `void tab_close(tab *t);` |
+| `tab_dispose` | function | `include/tab.h:603` | `void tab_dispose(tab *t);` |
+| `tab_eval_result` | struct | `include/tab.h:177` | `` |
+| `tab_eval_result_free` | function | `include/tab.h:611` | `void tab_eval_result_free(tab_eval_result *r);` |
+| `tab_grant_file` | function | `include/tab.h:421` | `size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap);` |
 | `tab_hist_op` | struct | `include/tab.h:57` | `` |
-| `tab_image` | struct | `include/tab.h:187` | `` |
-| `tab_image_free` | function | `include/tab.h:598` | `void tab_image_free(tab_image *img);` |
-| `tab_inflight_request_headers` | function | `include/tab.h:277` | `const char *tab_inflight_request_headers(void);` |
-| `tab_last_subreq_stats` | function | `include/tab.h:414` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` |
-| `tab_open` | function | `include/tab.h:204` | `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...` |
-| `tab_page` | struct | `include/tab.h:100` | `` |
-| `tab_page_free` | function | `include/tab.h:596` | `void tab_page_free(tab_page *p);` |
-| `tab_page_keep_view` | function | `include/tab.h:327` | `void tab_page_keep_view(tab_page *prev, tab_page *next);` |
-| `tab_parse_worker_args` | function | `include/tab.h:211` | `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` |
-| `tab_prewarm` | function | `include/tab.h:220` | `void tab_prewarm(void);` |
-| `tab_prewarmed` | function | `include/tab.h:223` | `int tab_prewarmed(void);` |
-| `tab_prewarmed_pid` | function | `include/tab.h:226` | `int tab_prewarmed_pid(void);` |
-| `tab_report_final_url` | function | `include/tab.h:282` | `void tab_report_final_url(const char *url);` |
-| `tab_report_response_headers` | function | `include/tab.h:288` | `void tab_report_response_headers(const char *lines);` |
-| `tab_set_cancel` | function | `include/tab.h:580` | `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);` |
-| `tab_set_cookie_jar` | function | `include/tab.h:361` | `void tab_set_cookie_jar(tab *t, tab_cookie_fn fn);` |
-| `tab_set_css_sink` | function | `include/tab.h:301` | `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);` |
-| `tab_set_extensions` | function | `include/tab.h:408` | `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);` |
-| `tab_set_fetcher` | function | `include/tab.h:272` | `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);` |
-| `tab_set_frame_names` | function | `include/tab.h:394` | `void tab_set_frame_names(tab *t, const char *names);` |
-| `tab_set_has_opener` | function | `include/tab.h:398` | `void tab_set_has_opener(tab *t, int on);` |
-| `tab_set_identity` | function | `include/tab.h:403` | `void tab_set_identity(tab *t, const char *serialized);` |
-| `tab_set_media_decoder` | function | `include/tab.h:251` | `void tab_set_media_decoder(tab *t, tab_media_fn fn);` |
-| `tab_set_mse` | function | `include/tab.h:258` | `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));` |
-| `tab_set_net_allowed` | function | `include/tab.h:316` | `void tab_set_net_allowed(tab *t, int allowed);` |
-| `tab_set_op_net_budget_ms` | function | `include/tab.h:331` | `void tab_set_op_net_budget_ms(tab *t, int ms);` |
-| `tab_set_preview` | function | `include/tab.h:585` | `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);` |
-| `tab_set_storage` | function | `include/tab.h:366` | `void tab_set_storage(tab *t, const char *blob, size_t len);` |
-| `tab_set_viewport` | function | `include/tab.h:383` | `void tab_set_viewport(tab *t, int w, int h);` |
-| `tab_set_viewport_w` | function | `include/tab.h:379` | `void tab_set_viewport_w(tab *t, int px);` |
-| `tab_set_webgl` | function | `include/tab.h:264` | `int tab_set_webgl(tab *t, int on, const char *exe);` |
-| `tab_shutdown_spare` | function | `include/tab.h:229` | `void tab_shutdown_spare(void);` |
+| `tab_image` | struct | `include/tab.h:190` | `` |
+| `tab_image_free` | function | `include/tab.h:612` | `void tab_image_free(tab_image *img);` |
+| `tab_inflight_request_headers` | function | `include/tab.h:288` | `const char *tab_inflight_request_headers(void);` |
+| `tab_last_subreq_stats` | function | `include/tab.h:428` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` |
+| `tab_open` | function | `include/tab.h:207` | `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...` |
+| `tab_page` | struct | `include/tab.h:103` | `` |
+| `tab_page_free` | function | `include/tab.h:610` | `void tab_page_free(tab_page *p);` |
+| `tab_page_keep_view` | function | `include/tab.h:338` | `void tab_page_keep_view(tab_page *prev, tab_page *next);` |
+| `tab_parse_worker_args` | function | `include/tab.h:214` | `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` |
+| `tab_prewarm` | function | `include/tab.h:223` | `void tab_prewarm(void);` |
+| `tab_prewarmed` | function | `include/tab.h:226` | `int tab_prewarmed(void);` |
+| `tab_prewarmed_pid` | function | `include/tab.h:229` | `int tab_prewarmed_pid(void);` |
+| `tab_report_final_url` | function | `include/tab.h:293` | `void tab_report_final_url(const char *url);` |
+| `tab_report_response_headers` | function | `include/tab.h:299` | `void tab_report_response_headers(const char *lines);` |
+| `tab_set_cancel` | function | `include/tab.h:594` | `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);` |
+| `tab_set_cookie_jar` | function | `include/tab.h:372` | `void tab_set_cookie_jar(tab *t, tab_cookie_fn fn);` |
+| `tab_set_css_sink` | function | `include/tab.h:312` | `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);` |
+| `tab_set_extensions` | function | `include/tab.h:422` | `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);` |
+| `tab_set_fetcher` | function | `include/tab.h:283` | `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);` |
+| `tab_set_frame_names` | function | `include/tab.h:405` | `void tab_set_frame_names(tab *t, const char *names);` |
+| `tab_set_has_opener` | function | `include/tab.h:409` | `void tab_set_has_opener(tab *t, int on);` |
+| `tab_set_identity` | function | `include/tab.h:414` | `void tab_set_identity(tab *t, const char *serialized);` |
+| `tab_set_media_decoder` | function | `include/tab.h:262` | `void tab_set_media_decoder(tab *t, tab_media_fn fn);` |
+| `tab_set_mse` | function | `include/tab.h:269` | `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));` |
+| `tab_set_net_allowed` | function | `include/tab.h:327` | `void tab_set_net_allowed(tab *t, int allowed);` |
+| `tab_set_op_net_budget_ms` | function | `include/tab.h:342` | `void tab_set_op_net_budget_ms(tab *t, int ms);` |
+| `tab_set_preview` | function | `include/tab.h:599` | `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);` |
+| `tab_set_storage` | function | `include/tab.h:377` | `void tab_set_storage(tab *t, const char *blob, size_t len);` |
+| `tab_set_text` | function | `include/tab.h:255` | `void tab_set_text(tab *t, tab_text_fn fn);` |
+| `tab_set_viewport` | function | `include/tab.h:394` | `void tab_set_viewport(tab *t, int w, int h);` |
+| `tab_set_viewport_w` | function | `include/tab.h:390` | `void tab_set_viewport_w(tab *t, int px);` |
+| `tab_set_webgl` | function | `include/tab.h:275` | `int tab_set_webgl(tab *t, int on, const char *exe);` |
+| `tab_shutdown_spare` | function | `include/tab.h:232` | `void tab_shutdown_spare(void);` |
 | `tab_status` | enum | `include/tab.h:34` | `` |
-| `tab_subreq_permitted` | function | `include/tab.h:419` | `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` |
-| `tab_take_final_url` | function | `include/tab.h:283` | `char *tab_take_final_url(void);` |
-| `tab_worker_dispatch` | function | `include/tab.h:200` | `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...` |
-| `tab_ws_event_kind` | enum | `include/tab.h:79` | `` |
+| `tab_subreq_permitted` | function | `include/tab.h:433` | `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` |
+| `tab_take_final_url` | function | `include/tab.h:294` | `char *tab_take_final_url(void);` |
+| `tab_worker_dispatch` | function | `include/tab.h:203` | `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...` |
+| `tab_ws_event_kind` | enum | `include/tab.h:81` | `` |
 | `tab_ws_kind` | enum | `include/tab.h:64` | `` |
-| `tab_ws_op` | struct | `include/tab.h:90` | `` |
-| `video` | function | `include/tab.h:267` | `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...` |
-| `view` | function | `include/tab.h:427` | `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...` |
-| `width` | type_alias | `include/tab.h:187` | `typedef struct tab_image { uint32_t width;` |
+| `tab_ws_op` | struct | `include/tab.h:93` | `` |
+| `video` | function | `include/tab.h:278` | `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...` |
+| `view` | function | `include/tab.h:441` | `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...` |
+| `width` | type_alias | `include/tab.h:190` | `typedef struct tab_image { uint32_t width;` |
 | `FREEDOM_TABLE_LAYOUT_H` | macro | `include/table_layout.h:11` | `#define FREEDOM_TABLE_LAYOUT_H` |
 | `TL_MAX_COLS` | macro | `include/table_layout.h:20` | `#define TL_MAX_COLS` |
 | `TL_PER_MILLE` | macro | `include/table_layout.h:26` | `#define TL_PER_MILLE` |
@@ -246,255 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `tsh_pick_family` | function | `include/text_shape.h:68` | `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...` |
 | `tsh_ready` | function | `include/text_shape.h:89` | `int tsh_ready(void);` |
 | `tsh_run` | struct | `include/text_shape.h:145` | `` |
-| `tsh_shutdown` | function | `include/text_shape.h:160` | `void tsh_shutdown(void);` |
-| `tsh_status` | enum | `include/text_shape.h:80` | `` |
-| `tsh_webfont_clear` | function | `include/text_shape.h:126` | `void tsh_webfont_clear(void);` |
-| `tsh_webfont_register` | function | `include/text_shape.h:114` | `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic);` |
-| `tsh_webset` | type_alias | `include/text_shape.h:130` | `typedef struct tsh_webset tsh_webset;` |
-| `tsh_webset_free` | function | `include/text_shape.h:133` | `void tsh_webset_free(tsh_webset *s);` |
-| `tsh_webset_new` | function | `include/text_shape.h:131` | `tsh_webset *tsh_webset_new(void);` |
-| `tsh_webset_use` | function | `include/text_shape.h:132` | `tsh_webset *tsh_webset_use(tsh_webset *s);` |
-| `wins` | function | `include/text_shape.h:58` | `* the first name the resolver accepts wins (returns 1, family in out). Pure: the * resolver is injected (fontconfig...` |
-| `FREEDOM_TEXTFIELD_H` | macro | `include/textfield.h:8` | `#define FREEDOM_TEXTFIELD_H` |
-| `TF_MAX` | macro | `include/textfield.h:16` | `#define TF_MAX` |
-| `TF_UNDO_MAX` | macro | `include/textfield.h:17` | `#define TF_UNDO_MAX` |
-| `tf_backspace` | function | `include/textfield.h:53` | `void tf_backspace(tf_field *f);` |
-| `tf_clear` | function | `include/textfield.h:46` | `void tf_clear(tf_field *f);` |
-| `tf_cursor` | function | `include/textfield.h:76` | `size_t tf_cursor(const tf_field *f);` |
-| `tf_delete` | function | `include/textfield.h:54` | `void tf_delete(tf_field *f);` |
-| `tf_edge` | function | `include/textfield.h:60` | `void tf_edge(tf_field *f, int dir, int extend);` |
-| `tf_end` | function | `include/textfield.h:63` | `void tf_end(tf_field *f);` |
-| `tf_field` | struct | `include/textfield.h:22` | `` |
-| `tf_free` | function | `include/textfield.h:41` | `void tf_free(tf_field *f);` |
-| `tf_history` | struct | `include/textfield.h:19` | `` |
-| `tf_home` | function | `include/textfield.h:62` | `void tf_home(tf_field *f);` |
-| `tf_init` | function | `include/textfield.h:40` | `void tf_init(tf_field *f);` |
-| `tf_len` | function | `include/textfield.h:75` | `size_t tf_len(const tf_field *f);` |
-| `tf_move` | function | `include/textfield.h:57` | `void tf_move(tf_field *f, long delta);` |
-| `tf_pick_word` | function | `include/textfield.h:65` | `void tf_pick_word(tf_field *f, size_t pos);` |
-| `tf_redo` | function | `include/textfield.h:72` | `int tf_redo(tf_field *f);` |
-| `tf_select_all` | function | `include/textfield.h:64` | `void tf_select_all(tf_field *f);` |
-| `tf_selection` | function | `include/textfield.h:68` | `int tf_selection(const tf_field *f, size_t *a, size_t *b);` |
-| `tf_status` | enum | `include/textfield.h:33` | `` |
-| `tf_step` | function | `include/textfield.h:58` | `void tf_step(tf_field *f, long delta, int extend);` |
-| `tf_take` | function | `include/textfield.h:42` | `void tf_take(tf_field *dst, tf_field *src);` |
-| `tf_text` | function | `include/textfield.h:74` | `const char *tf_text(const tf_field *f);` |
-| `tf_to` | function | `include/textfield.h:61` | `void tf_to(tf_field *f, size_t pos, int extend);` |
-| `tf_undo` | function | `include/textfield.h:71` | `int tf_undo(tf_field *f);` |
-| `tf_word` | function | `include/textfield.h:59` | `void tf_word(tf_field *f, int dir, int extend);` |
-| `FREEDOM_TLS_IMPERSONATE_H` | macro | `include/tls_impersonate.h:2` | `#define FREEDOM_TLS_IMPERSONATE_H` |
-| `TI_MAGIC` | macro | `include/tls_impersonate.h:60` | `#define TI_MAGIC` |
-| `TI_MAX_BODY` | macro | `include/tls_impersonate.h:64` | `#define TI_MAX_BODY` |
-| `TI_MAX_CHAIN` | macro | `include/tls_impersonate.h:67` | `#define TI_MAX_CHAIN` |
-| `TI_MAX_GROUP` | macro | `include/tls_impersonate.h:68` | `#define TI_MAX_GROUP` |
-| `TI_MAX_HEADERS` | macro | `include/tls_impersonate.h:63` | `#define TI_MAX_HEADERS` |
-| `TI_MAX_METHOD` | macro | `include/tls_impersonate.h:62` | `#define TI_MAX_METHOD` |
-| `TI_MAX_RESP_BODY` | macro | `include/tls_impersonate.h:66` | `#define TI_MAX_RESP_BODY` |
-| `TI_MAX_RESP_HDR` | macro | `include/tls_impersonate.h:65` | `#define TI_MAX_RESP_HDR` |
-| `TI_MAX_URL` | macro | `include/tls_impersonate.h:61` | `#define TI_MAX_URL` |
-| `chain` | function | `include/tls_impersonate.h:32` | `* * The response carries the peer certificate chain (DER) and the negotiated group so * the TRUSTED PARENT...` |
-| `path` | function | `include/tls_impersonate.h:26` | `* Zero Knowledge path (PQ-hybrid, VERIFYPEER). * * 2. ti_encode_x / ti_decode_x — the length-prefixed, fail-closed...` |
-| `status` | type_alias | `include/tls_impersonate.h:82` | `typedef struct ti_resp { long status;` |
-| `success` | function | `include/tls_impersonate.h:97` | `* ti_decode_* returns 0 on success (out fully populated), <0 on any malformed, * truncated or over-cap input (out...` |
-| `ti_decode_req` | function | `include/tls_impersonate.h:101` | `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out);` |
-| `ti_decode_resp` | function | `include/tls_impersonate.h:105` | `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out);` |
-| `ti_encode_resp` | function | `include/tls_impersonate.h:104` | `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap);` |
-| `ti_profile` | enum | `include/tls_impersonate.h:41` | `` |
-| `ti_req` | struct | `include/tls_impersonate.h:72` | `` |
-| `ti_req_free` | function | `include/tls_impersonate.h:102` | `void ti_req_free(ti_req *r);` |
-| `ti_resp` | struct | `include/tls_impersonate.h:82` | `` |
-| `ti_resp_free` | function | `include/tls_impersonate.h:106` | `void ti_resp_free(ti_resp *r);` |
-| `ti_should_impersonate` | function | `include/tls_impersonate.h:56` | `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled, int user_opt_in);` |
-| `FREEDOM_UI_H` | macro | `include/ui.h:2` | `#define FREEDOM_UI_H` |
-| `available` | function | `include/ui.h:91` | `* cheapest artifact to inspect a render where no display is available (CI, an AI * agent): export, then read the PNG...` |
-| `disk` | function | `include/ui.h:118` | `* images are read from disk (confined to the document directory by render_doc). * top_url is the page origin (https...` |
-| `fh_host` | struct | `include/ui.h:130` | `` |
-| `images` | function | `include/ui.h:120` | `* fetcher loads no images (placeholders, as before). Any image that fails falls back * to its placeholder...` |
-| `jg_table` | struct | `include/ui.h:100` | `` |
-| `offset` | type_alias | `include/ui.h:30` | `typedef struct ui_line { size_t offset;` |
-| `out` | function | `include/ui.h:103` | `* ui_render_png does and fills *out (jg_init'ed by the caller) with one rect per * element in document coordinates...` |
-| `placeholders` | function | `include/ui.h:113` | `* above always draw image placeholders (no worker to decode hostile bytes);` |
-| `rd_doc` | struct | `include/ui.h:74` | `` |
-| `shortcut` | function | `include/ui.h:71` | `* from a keyboard shortcut (Ctrl+Shift+E only relaxes a weak-but-valid certificate). */ void...` |
-| `space` | function | `include/ui.h:44` | `* Breaks at the last fitting space (the break space is consumed), hard-breaks * words longer than max_cols, and...` |
-| `tab` | struct | `include/ui.h:110` | `` |
-| `ui_clamp_scroll` | function | `include/ui.h:55` | `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines);` |
-| `ui_layout` | struct | `include/ui.h:35` | `` |
-| `ui_layout_free` | function | `include/ui.h:52` | `void ui_layout_free(ui_layout *lay);` |
-| `ui_line` | struct | `include/ui.h:30` | `` |
-| `ui_persisted_prefs` | function | `include/ui.h:161` | `int ui_persisted_prefs(prefs_state *out);` |
-| `ui_render_viewport_w` | function | `include/ui.h:156` | `int ui_render_viewport_w(void);` |
-| `ui_status` | enum | `include/ui.h:20` | `` |
-| `FREEDOM_URL_H` | macro | `include/url.h:2` | `#define FREEDOM_URL_H` |
-| `URL_ERR_NOT_HTTPS` | function | `include/url.h:131` | `* URL_ERR_NOT_HTTPS (out untouched);` |
-| `URL_MAX_LEN` | macro | `include/url.h:30` | `#define URL_MAX_LEN` |
-| `URL_SEARCH_ENDPOINT` | macro | `include/url.h:76` | `#define URL_SEARCH_ENDPOINT` |
-| `none` | function | `include/url.h:227` | `* that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not * fit (*out is...` |
-| `password` | function | `include/url.h:182` | `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...` |
-| `path` | function | `include/url.h:137` | `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);` |
-| `url` | function | `include/url.h:148` | `* Every field ALIASES the input url (not owned, valid while url is alive);` |
-| `url_authority_len` | function | `include/url.h:51` | `size_t url_authority_len(const char *url);` |
-| `url_file_path` | function | `include/url.h:143` | `const char *url_file_path(const char *s);` |
-| `url_has_scheme` | function | `include/url.h:46` | `int url_has_scheme(const char *s);` |
-| `url_is_extension` | function | `include/url.h:206` | `int url_is_extension(const char *s);` |
-| `url_is_https` | function | `include/url.h:42` | `int url_is_https(const char *s);` |
-| `url_omni_kind` | enum | `include/url.h:78` | `` |
-| `url_parts` | struct | `include/url.h:151` | `` |
-| `url_search_endpoint` | function | `include/url.h:117` | `const char *url_search_endpoint(url_search_engine e);` |
-| `url_search_engine` | enum | `include/url.h:101` | `` |
-| `url_search_engine_host` | function | `include/url.h:119` | `const char *url_search_engine_host(url_search_engine e);` |
-| `url_search_engine_name` | function | `include/url.h:118` | `const char *url_search_engine_name(url_search_engine e);` |
-| `url_split` | function | `include/url.h:176` | `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...` |
-| `url_status` | enum | `include/url.h:32` | `` |
-| `FREEDOM_URL_WHATWG_H` | macro | `include/url_whatwg.h:6` | `#define FREEDOM_URL_WHATWG_H` |
-| `UW_MAX_LEN` | macro | `include/url_whatwg.h:14` | `#define UW_MAX_LEN` |
-| `part` | type_alias | `include/url_whatwg.h:26` | `typedef struct uw_url { uw_span part[UW_N];` |
-| `setter` | function | `include/url_whatwg.h:32` | `* UW_ORIGIN has no setter (UW_ERR_INVALID). */ uw_status uw_set(uw_url *u, uw_part part, const char *value, size_t...` |
-| `uw_free` | function | `include/url_whatwg.h:36` | `void uw_free(uw_url *u);` |
-| `uw_part` | enum | `include/url_whatwg.h:18` | `` |
-| `uw_span` | struct | `include/url_whatwg.h:23` | `` |
-| `uw_status` | enum | `include/url_whatwg.h:16` | `` |
-| `uw_url` | struct | `include/url_whatwg.h:26` | `` |
-| `FREEDOM_UTF8_STEP_H` | macro | `include/utf8_step.h:2` | `#define FREEDOM_UTF8_STEP_H` |
-| `U8_MAX` | macro | `include/utf8_step.h:16` | `#define U8_MAX` |
-| `u8_next` | function | `include/utf8_step.h:29` | `static inline size_t u8_next(const char *s, size_t len, size_t pos)` |
-| `u8_prev` | function | `include/utf8_step.h:21` | `static inline size_t u8_prev(const char *s, size_t pos)` |
-| `UTIL_H` | macro | `include/util.h:5` | `#define UTIL_H` |
-| `fnv1a` | function | `include/util.h:67` | `static inline uint64_t fnv1a(const char *s, size_t n)` |
-| `mem_contains_ci` | function | `include/util.h:43` | `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)` |
-| `read_full` | function | `include/util.h:26` | `static inline int read_full(int fd, void *buf, size_t n)` |
-| `utf8_seq_len` | function | `include/util.h:57` | `static inline size_t utf8_seq_len(unsigned char c)` |
-| `write_full` | function | `include/util.h:15` | `static inline int write_full(int fd, const void *buf, size_t n)` |
-| `FREEDOM_VIDEO_CONTROLS_H` | macro | `include/video_controls.h:2` | `#define FREEDOM_VIDEO_CONTROLS_H` |
-| `VCL_BAR_H` | macro | `include/video_controls.h:18` | `#define VCL_BAR_H` |
-| `VCL_MAX_SEGMENT_S` | macro | `include/video_controls.h:24` | `#define VCL_MAX_SEGMENT_S` |
-| `VCL_MIN_H` | macro | `include/video_controls.h:20` | `#define VCL_MIN_H` |
-| `VCL_MIN_W` | macro | `include/video_controls.h:19` | `#define VCL_MIN_W` |
-| `VCL_PAD` | macro | `include/video_controls.h:21` | `#define VCL_PAD` |
-| `VCL_SEEK_STEP_S` | macro | `include/video_controls.h:25` | `#define VCL_SEEK_STEP_S` |
-| `VCL_TEXT_W` | macro | `include/video_controls.h:22` | `#define VCL_TEXT_W` |
-| `VCL_TRACK_H` | macro | `include/video_controls.h:23` | `#define VCL_TRACK_H` |
-| `bar` | type_alias | `include/video_controls.h:28` | `typedef struct vcl_geom { vcl_rect bar;` |
-| `frac` | function | `include/video_controls.h:50` | `* *frac (may be NULL) receives the track position for VCL_HIT_SEEK, else 0. */ vcl_hit_kind vcl_hit(const vcl_geom...` |
-| `h` | type_alias | `include/video_controls.h:26` | `typedef struct vcl_rect { double x, y, w, h;` |
-| `start` | function | `include/video_controls.h:61` | `* in *start (may be NULL). NULL/empty playlist => 0 and *start = 0. */ size_t vcl_segment_at(const hls_playlist *pl...` |
-| `vcl_clamp_frac` | function | `include/video_controls.h:71` | `double vcl_clamp_frac(double f);` |
-| `vcl_format_time` | function | `include/video_controls.h:75` | `size_t vcl_format_time(double seconds, char *buf, size_t cap);` |
-| `vcl_geom` | struct | `include/video_controls.h:29` | `` |
-| `vcl_hit_kind` | enum | `include/video_controls.h:38` | `` |
-| `vcl_layout` | function | `include/video_controls.h:47` | `int vcl_layout(double x, double y, double w, double h, vcl_geom *g);` |
-| `vcl_position` | function | `include/video_controls.h:68` | `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total);` |
-| `vcl_rect` | struct | `include/video_controls.h:27` | `` |
-| `vcl_seg_duration` | function | `include/video_controls.h:55` | `double vcl_seg_duration(double d);` |
-| `vcl_segment_start` | function | `include/video_controls.h:65` | `double vcl_segment_start(const hls_playlist *pl, size_t idx);` |
-| `vcl_total` | function | `include/video_controls.h:58` | `double vcl_total(const hls_playlist *pl);` |
-| `FREEDOM_VIDEO_PICK_H` | macro | `include/video_pick.h:2` | `#define FREEDOM_VIDEO_PICK_H` |
-| `page` | function | `include/video_pick.h:21` | `* click belongs to the page (spec/mse.md). */ int vpk_own_player(const pv_view *v);` |
-| `vpk_first_video` | function | `include/video_pick.h:18` | `const char *vpk_first_video(const pv_view *v);` |
-| `vpk_for_frame` | function | `include/video_pick.h:27` | `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);` |
-| `vpk_playable` | function | `include/video_pick.h:15` | `int vpk_playable(const char *src);` |
-| `FREEDOM_VIDEO_SCAN_H` | macro | `include/video_scan.h:2` | `#define FREEDOM_VIDEO_SCAN_H` |
-| `VSC_URL_MAX` | macro | `include/video_scan.h:10` | `#define VSC_URL_MAX` |
-| `vsc_document` | function | `include/video_scan.h:15` | `int vsc_document(const char *body, size_t blen, char *out, size_t outsz);` |
-| `FREEDOM_WAMR_GLUE_H` | macro | `include/wamr_glue.h:2` | `#define FREEDOM_WAMR_GLUE_H` |
-| `wasm_engine_t` | struct | `include/wamr_glue.h:18` | `` |
-| `wasm_instance_t` | struct | `include/wamr_glue.h:17` | `` |
-| `wg_engine_new` | function | `include/wamr_glue.h:24` | `struct wasm_engine_t *wg_engine_new(size_t budget);` |
-| `wg_heap_used` | function | `include/wamr_glue.h:27` | `size_t wg_heap_used(void);` |
-| `wg_memory` | function | `include/wamr_glue.h:34` | `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size);` |
-| `wg_memory_grow` | function | `include/wamr_glue.h:38` | `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta);` |
-| `wg_prime_stack` | function | `include/wamr_glue.h:42` | `void wg_prime_stack(void);` |
-| `wg_quiet` | function | `include/wamr_glue.h:45` | `void wg_quiet(void);` |
-| `wg_set_budget` | function | `include/wamr_glue.h:30` | `int wg_set_budget(struct wasm_instance_t *inst, int instructions);` |
-| `FREEDOM_WEB_REQUEST_H` | macro | `include/web_request.h:2` | `#define FREEDOM_WEB_REQUEST_H` |
-| `WR_MAX_EXTS` | macro | `include/web_request.h:17` | `#define WR_MAX_EXTS` |
-| `WR_MAX_FILTERS` | macro | `include/web_request.h:22` | `#define WR_MAX_FILTERS` |
-| `WR_MAX_HEADERS` | macro | `include/web_request.h:20` | `#define WR_MAX_HEADERS` |
-| `WR_MAX_LISTENERS` | macro | `include/web_request.h:18` | `#define WR_MAX_LISTENERS` |
-| `WR_MAX_REDIRECTS` | macro | `include/web_request.h:23` | `#define WR_MAX_REDIRECTS` |
-| `WR_MAX_URL` | macro | `include/web_request.h:21` | `#define WR_MAX_URL` |
-| `WR_MAX_URLS` | macro | `include/web_request.h:19` | `#define WR_MAX_URLS` |
-| `from` | function | `include/web_request.h:84` | `* permissions cover where it came from (r->url) and who asked. Forgets the request either way. */ int...` |
-| `url` | function | `include/web_request.h:74` | `* goes to url (cap bytes);` |
-| `wr_answer_headers` | function | `include/web_request.h:81` | `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);` |
-| `wr_answer_id` | function | `include/web_request.h:71` | `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen);` |
-| `wr_ext_gone` | function | `include/web_request.h:63` | `void wr_ext_gone(wr_state *s, uint16_t ext);` |
-| `wr_filter_piece` | function | `include/web_request.h:88` | `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);` |
-| `wr_free` | function | `include/web_request.h:49` | `void wr_free(wr_state *s);` |
-| `wr_may_block` | function | `include/web_request.h:56` | `int wr_may_block(const wr_state *s, uint16_t ext);` |
-| `wr_message` | function | `include/web_request.h:60` | `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);` |
-| `wr_new` | function | `include/web_request.h:48` | `wr_state *wr_new(void);` |
-| `wr_question` | function | `include/web_request.h:67` | `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking...` |
-| `wr_request` | struct | `include/web_request.h:32` | `` |
-| `wr_set_ext` | function | `include/web_request.h:53` | `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);` |
-| `wr_state` | type_alias | `include/web_request.h:29` | `typedef struct wr_state wr_state;` |
-| `wr_type_name` | function | `include/web_request.h:91` | `const char *wr_type_name(int dest);` |
-| `FREEDOM_WEB_STORAGE_H` | macro | `include/web_storage.h:2` | `#define FREEDOM_WEB_STORAGE_H` |
-| `WST_MAX_KEYS` | macro | `include/web_storage.h:18` | `#define WST_MAX_KEYS` |
-| `WST_MAX_ORIGINS` | macro | `include/web_storage.h:17` | `#define WST_MAX_ORIGINS` |
-| `WST_ORIGIN_MAX` | macro | `include/web_storage.h:20` | `#define WST_ORIGIN_MAX` |
-| `WST_QUOTA` | macro | `include/web_storage.h:19` | `#define WST_QUOTA` |
-| `full` | function | `include/web_storage.h:45` | `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...` |
-| `wst_db` | type_alias | `include/web_storage.h:21` | `typedef struct wst_db wst_db;` |
-| `wst_decode_check` | function | `include/web_storage.h:37` | `int wst_decode_check(const char *blob, size_t len);` |
-| `wst_encode` | function | `include/web_storage.h:33` | `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);` |
-| `wst_free` | function | `include/web_storage.h:28` | `void wst_free(wst_db *db);` |
-| `wst_new` | function | `include/web_storage.h:25` | `wst_db *wst_new(void);` |
-| `wst_origin_bytes` | function | `include/web_storage.h:59` | `size_t wst_origin_bytes(const wst_db *db, const char *origin);` |
-| `wst_replace` | function | `include/web_storage.h:42` | `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);` |
-| `CWS_ID_LEN` | macro | `include/web_store.h:17` | `#define CWS_ID_LEN` |
-| `CWS_MAX_PROOFS` | macro | `include/web_store.h:19` | `#define CWS_MAX_PROOFS` |
-| `CWS_URL_MAX` | macro | `include/web_store.h:18` | `#define CWS_URL_MAX` |
-| `FREEDOM_WEB_STORE_H` | macro | `include/web_store.h:2` | `#define FREEDOM_WEB_STORE_H` |
-| `cws_crx_id` | function | `include/web_store.h:34` | `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1]);` |
-| `cws_crx_url` | function | `include/web_store.h:31` | `int cws_crx_url(const char *id, char *out, size_t cap);` |
-| `cws_item_id` | function | `include/web_store.h:28` | `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1]);` |
-| `cws_status` | enum | `include/web_store.h:21` | `` |
-| `FREEDOM_WEBCAPS_H` | macro | `include/webcaps.h:2` | `#define FREEDOM_WEBCAPS_H` |
-| `WC_TICKS_UNLIMITED` | macro | `include/webcaps.h:92` | `#define WC_TICKS_UNLIMITED` |
-| `WC_TICKS_UNTRUSTED` | macro | `include/webcaps.h:91` | `#define WC_TICKS_UNTRUSTED` |
-| `js` | type_alias | `include/webcaps.h:38` | `typedef struct wc_caps { /* leak-free (global): granted by user toggle or allow.conf presentation-trust. */ bool js;` |
-| `js_mode` | type_alias | `include/webcaps.h:58` | `typedef struct wc_input { jsp_mode js_mode;` |
-| `wc_caps` | struct | `include/webcaps.h:38` | `` |
-| `wc_input` | struct | `include/webcaps.h:58` | `` |
-| `wc_tick_quota` | function | `include/webcaps.h:93` | `int wc_tick_quota(const wc_caps *c);` |
-| `FREEDOM_WEBCRYPTO_H` | macro | `include/webcrypto.h:4` | `#define FREEDOM_WEBCRYPTO_H` |
-| `WCR_MAX_DER` | macro | `include/webcrypto.h:16` | `#define WCR_MAX_DER` |
-| `WCR_MAX_DIGEST` | macro | `include/webcrypto.h:17` | `#define WCR_MAX_DIGEST` |
-| `WCR_MAX_POINT` | macro | `include/webcrypto.h:15` | `#define WCR_MAX_POINT` |
-| `WCR_MAX_SCALAR` | macro | `include/webcrypto.h:14` | `#define WCR_MAX_SCALAR` |
-| `wcr_aes_cbc` | function | `include/webcrypto.h:46` | `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, size_t n, uint8_t...` |
-| `wcr_aes_ctr` | function | `include/webcrypto.h:49` | `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits, const uint8_t *in...` |
-| `wcr_aes_gcm` | function | `include/webcrypto.h:42` | `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad...` |
-| `wcr_ec_check` | function | `include/webcrypto.h:27` | `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen);` |
-| `wcr_ec_generate` | function | `include/webcrypto.h:25` | `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q);` |
-| `wcr_ec_pair_check` | function | `include/webcrypto.h:29` | `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q);` |
-| `wcr_ecdh` | function | `include/webcrypto.h:31` | `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z);` |
-| `wcr_ecdsa_sign` | function | `include/webcrypto.h:33` | `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q, const uint8_t *msg, size_t n...` |
-| `wcr_ecdsa_verify` | function | `include/webcrypto.h:36` | `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n, const uint8_t *sig...` |
-| `wcr_hash_len` | function | `include/webcrypto.h:21` | `size_t wcr_hash_len(wcr_hash h);` |
-| `wcr_hkdf` | function | `include/webcrypto.h:51` | `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn, const uint8_t *info, size_t...` |
-| `wcr_hmac` | function | `include/webcrypto.h:39` | `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *out);` |
-| `wcr_pbkdf2` | function | `include/webcrypto.h:53` | `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn, unsigned iterations...` |
-| `wcr_pkcs8_decode` | function | `include/webcrypto.h:59` | `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q);` |
-| `wcr_pkcs8_encode` | function | `include/webcrypto.h:58` | `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);` |
-| `wcr_point_len` | function | `include/webcrypto.h:20` | `size_t wcr_point_len(wcr_curve c);` |
-| `wcr_prime` | function | `include/webcrypto.h:61` | `void wcr_prime(void);` |
-| `wcr_random` | function | `include/webcrypto.h:23` | `int wcr_random(uint8_t *out, size_t n);` |
-| `wcr_scalar_len` | function | `include/webcrypto.h:19` | `size_t wcr_scalar_len(wcr_curve c);` |
-| `wcr_spki_decode` | function | `include/webcrypto.h:57` | `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q);` |
-| `wcr_spki_encode` | function | `include/webcrypto.h:56` | `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);` |
-| `FREEDOM_WEBCRYPTO_RSA_H` | macro | `include/webcrypto_rsa.h:5` | `#define FREEDOM_WEBCRYPTO_RSA_H` |
-| `WRS_MAX_BITS` | macro | `include/webcrypto_rsa.h:15` | `#define WRS_MAX_BITS` |
-| `WRS_MAX_DER` | macro | `include/webcrypto_rsa.h:17` | `#define WRS_MAX_DER` |
-| `WRS_MAX_MOD` | macro | `include/webcrypto_rsa.h:16` | `#define WRS_MAX_MOD` |
-| `WRS_MIN_BITS` | macro | `include/webcrypto_rsa.h:14` | `#define WRS_MIN_BITS` |
-| `WRS_PARTS` | macro | `include/webcrypto_rsa.h:18` | `#define WRS_PARTS` |
-| `n` | type_alias | `include/webcrypto_rsa.h:27` | `typedef struct wrs_part { size_t n;` |
-| `priv` | type_alias | `include/webcrypto_rsa.h:21` | `typedef struct wrs_key { int priv;` |
-| `wrs_decrypt` | function | `include/webcrypto_rsa.h:40` | `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...` |
-| `wrs_encrypt` | function | `include/webcrypto_rsa.h:38` | `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...` |
-| `wrs_from_parts` | function | `include/webcrypto_rsa.h:36` | `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out);` |
-| `wrs_generate` | function | `include/webcrypto_rsa.h:31` | `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub);` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

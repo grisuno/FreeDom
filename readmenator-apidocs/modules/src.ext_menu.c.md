@@ -35,7 +35,6 @@ flowchart LR
     n_src_ext_menu_c__xu_restore(["xu_restore"])
     n_src_ext_menu_c__xu_create(["xu_create"])
     n_src_ext_menu_c__xu_new(["xu_new"])
-    n_gui_bui_stack_c__fill["bui_stack.fill"]
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
     n_src_ext_menu_c__xu_update(["xu_update"])
     n_src_ext_menu_c__xu_click(["xu_click"])
@@ -45,7 +44,6 @@ flowchart LR
     n_src_ext_menu_c__xu_restore --> n_src_ext_menu_c__xu_create
     n_src_ext_menu_c__xu_restore --> n_src_ext_menu_c__xu_free
     n_src_ext_menu_c__xu_restore --> n_src_ext_menu_c__xu_new
-    n_src_ext_menu_c__xu_create -.-> n_gui_bui_stack_c__fill
     n_src_ext_menu_c__xu_create -.-> n_src_json_lite_c__jsl_type_of
     n_src_ext_menu_c__xu_update -.-> n_src_json_lite_c__jsl_type_of
     n_src_ext_menu_c__xu_click -.-> n_include_ext_buf_h__xb_puts
@@ -190,7 +188,7 @@ The API calls, on nodes of a parsed call.
 
 > **Inherited:** Documentation from [`xu_create`](#xu_create) (include/ext_menu.h:48).
 
-*Calls:* [`fill`](gui.bui_stack.c.md#fill), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
+*Calls:* [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
 
 *Called by:* [`xu_restore`](#xu_restore)
 

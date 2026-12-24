@@ -16,19 +16,19 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (13.1)
+## fuzz (12.1)
 
 fuzz groups 3 files (c) around QUOTA, LLVMFuzzerTestOneInput, FMZ_CANARY, FMZ_MAX, LLVMFuzzerTestOneInput. fuzz_media_convert -- one converter across frames of hostile geometry and pixel format
 
-## include (13.2)
+## include (12.2)
 
 include groups 7 files (h) around FREEDOM_MSE_STORE_H, MST_MAX_SEGS, MST_MAX_INITS, MST_MAX_INIT_BYTES, MST_MAX_BYTES_VIDEO. aus_play: #define AUS_PIPE_HLS (1 << 20)      /* ~6 s of 44.1 kHz stereo: absorbs...
 
-## src (13.3)
+## src (12.3)
 
 src groups 8 files (c) around _GNU_SOURCE, AUS_PLAYERS, AUS_RETRY_MS, aus_init, aus_stop. exec_player: SIGKILL + blocking reap: a raw PCM player holds no state, and it MUST...
 
-## tests (13.4)
+## tests (12.4)
 
 tests groups 6 files (c, h) around CANARY, gray_frame, canary_buf, assert_canary, test_no_write_past_buffer. test_media_convert -- spec/media_convert.md.
 

@@ -1,13 +1,30 @@
 # `include/pres_hints.h`
 
-> Source: [include/pres_hints.h:1](../../include/pres_hints.h#L1) | language `h` | coverage 86.7% | [API index](../index.md)
+> Source: [include/pres_hints.h:1](../../include/pres_hints.h#L1) | language `h` | coverage 82.4% | [API index](../index.md)
 
 pres_hints (ph_) -- HTML presentational attributes as zero-specificity style.
 
 ## Contents
 
-- **Functions:** [`ph_parse_dimension`](#ph_parse_dimension), [`ph_apply`](#ph_apply), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_parse_valign`](#ph_parse_valign), [`ph_table_cellpadding`](#ph_table_cellpadding), [`ph_cell_padding`](#ph_cell_padding), [`ph_table_border`](#ph_table_border), [`ph_frame`](#ph_frame), [`ph_row_box`](#ph_row_box)
+- **Enums:** [`ph_top`](#ph_top)
+- **Functions:** [`ph_parse_dimension`](#ph_parse_dimension), [`ph_top_layer`](#ph_top_layer), [`ph_apply`](#ph_apply), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_parse_valign`](#ph_parse_valign), [`ph_table_cellpadding`](#ph_table_cellpadding), [`ph_cell_padding`](#ph_cell_padding), [`ph_table_border`](#ph_table_border), [`ph_frame`](#ph_frame), [`ph_row_box`](#ph_row_box)
 - **Macros:** [`PH_ATTR_MAX`](#ph_attr_max), [`PH_DIM_MAX_PX`](#ph_dim_max_px), [`PH_CENTERED`](#ph_centered), [`PH_QUIRKS`](#ph_quirks), [`PH_FRAME_COLOR`](#ph_frame_color)
+
+## Enums
+
+<a id="ph_top"></a>
+
+### `ph_top`
+
+`enum` | [include/pres_hints.h:32](../../include/pres_hints.h#L32)
+
+```c
+typedef enum ph_top { PH_TOP_NONE = 0, PH_TOP_DIALOG, PH_TOP_MODAL, PH_TOP_POPOVER } ph_top;
+```
+
+The UA sheet's box of a dialog or a popover (HTML 15.3.10, 15.3.3), on what the author left unset.
+
+---
 
 ## Functions
 
@@ -38,19 +55,38 @@ Parses an HTML dimension: 1 with *px set (percent 0), 2 with *per_mille set, 0 =
 
 ---
 
+<a id="ph_top_layer"></a>
+
+### `ph_top_layer`
+
+`function` | [include/pres_hints.h:35](../../include/pres_hints.h#L35)
+
+```c
+void ph_top_layer(css_style *cs, ph_top kind, int em, const css_style *backdrop);
+```
+
+em: the element's font-size in px. backdrop: its resolved ::backdrop, or NULL; the backdrop is painted as one more outer shadow layer, wide enough to cover any window.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `css_style *` |  |  |
+| `kind` | `ph_top` |  |  |
+| `em` | `int` |  |  |
+| `backdrop` | `css_style *` |  |  |
+
+---
+
 <a id="ph_apply"></a>
 
 ### `ph_apply`
 
-`function` | [include/pres_hints.h:31](../../include/pres_hints.h#L31)
+`function` | [include/pres_hints.h:37](../../include/pres_hints.h#L37)
 
 ```c
 void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs);
 ```
-
-Applies the hints of element [`tag`](include.css_select.h.md#tag) (lower-case, NUL-terminated) to *cs; flags is a set of PH_*.
-
-No-op on a NULL tag, getter or style.
 
 **Parameters**
 
@@ -70,7 +106,7 @@ No-op on a NULL tag, getter or style.
 
 ### `ph_parse_nonneg`
 
-`function` | [include/pres_hints.h:34](../../include/pres_hints.h#L34)
+`function` | [include/pres_hints.h:40](../../include/pres_hints.h#L40)
 
 ```c
 int ph_parse_nonneg(const char *s, size_t len, int *out);
@@ -94,7 +130,7 @@ HTML "rules for parsing non-negative integers": 1 with *out set (0 is valid), 0 
 
 ### `ph_parse_valign`
 
-`function` | [include/pres_hints.h:38](../../include/pres_hints.h#L38)
+`function` | [include/pres_hints.h:44](../../include/pres_hints.h#L44)
 
 ```c
 int ph_parse_valign(const char *s, size_t len);
@@ -121,13 +157,13 @@ The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_U
 
 ### `ph_table_cellpadding`
 
-`function` | [include/pres_hints.h:41](../../include/pres_hints.h#L41)
+`function` | [include/pres_hints.h:47](../../include/pres_hints.h#L47)
 
 ```c
 int ph_table_cellpadding(ph_attr_fn get, void *ctx);
 ```
 
-The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent/invalid.
+The cellpadding of a <table> whose attributes [`get`](src.shims.worker.js.md#get) reads: px, or -1 when absent/invalid.
 
 **Parameters**
 
@@ -144,7 +180,7 @@ The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent
 
 ### `ph_cell_padding`
 
-`function` | [include/pres_hints.h:45](../../include/pres_hints.h#L45)
+`function` | [include/pres_hints.h:51](../../include/pres_hints.h#L51)
 
 ```c
 void ph_cell_padding(int cellpad, css_style *cs);
@@ -167,7 +203,7 @@ No-op on a NULL style.
 
 ### `ph_table_border`
 
-`function` | [include/pres_hints.h:52](../../include/pres_hints.h#L52)
+`function` | [include/pres_hints.h:58](../../include/pres_hints.h#L58)
 
 ```c
 int ph_table_border(ph_attr_fn get, void *ctx, int *color);
@@ -191,7 +227,7 @@ int ph_table_border(ph_attr_fn get, void *ctx, int *color);
 
 ### `ph_frame`
 
-`function` | [include/pres_hints.h:56](../../include/pres_hints.h#L56)
+`function` | [include/pres_hints.h:62](../../include/pres_hints.h#L62)
 
 ```c
 void ph_frame(int width, int style, int color, css_style *cs);
@@ -214,7 +250,7 @@ Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, 
 
 ### `ph_row_box`
 
-`function` | [include/pres_hints.h:59](../../include/pres_hints.h#L59)
+`function` | [include/pres_hints.h:65](../../include/pres_hints.h#L65)
 
 ```c
 void ph_row_box(css_style *cs);
@@ -288,7 +324,7 @@ an ancestor centres its block children (<center>, align=center)
 
 ### `PH_FRAME_COLOR`
 
-`macro` | [include/pres_hints.h:48](../../include/pres_hints.h#L48)
+`macro` | [include/pres_hints.h:54](../../include/pres_hints.h#L54)
 
 ```c
 #define PH_FRAME_COLOR

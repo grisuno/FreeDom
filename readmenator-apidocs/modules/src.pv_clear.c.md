@@ -2,7 +2,7 @@
 
 > Source: [src/pv_clear.c:1](../../src/pv_clear.c#L1) | language `c` | coverage 100.0% | [API index](../index.md)
 
-Freedom - `clear` belongs to the element, not to each run in it (CSS 2.1 9.5.2, spec/float.md).
+Freedom - [`clear`](src.shims.perf.js.md#clear) belongs to the element, not to each run in it (CSS 2.1 9.5.2, spec/float.md).
 
 ## Contents
 
@@ -31,7 +31,7 @@ flowchart LR
 int pv_clear_pass(pv_view *v, const pv_node_map *map)
 ```
 
-Keeps `clear` on the first run of its block only. -1 on allocation failure.
+Keeps [`clear`](src.shims.perf.js.md#clear) on the first run of its block only. -1 on allocation failure.
 
 **Parameters**
 
@@ -42,7 +42,7 @@ Keeps `clear` on the first run of its block only. -1 on allocation failure.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_clear_pass`](#pv_clear_pass) (src/page_view_internal.h:511).
+> **Inherited:** Documentation from [`pv_clear_pass`](#pv_clear_pass) (src/page_view_internal.h:520).
 
 ---
 
@@ -66,7 +66,7 @@ Before the walk visits n (NULL at its end), v->count runs emitted so far.
 | `v` | `pv_view *` |  |  |
 | `n` | `lxb_dom_node_t *` |  |  |
 
-> **Inherited:** Documentation from [`pv_clear_gap_leave`](#pv_clear_gap_leave) (src/page_view_internal.h:598).
+> **Inherited:** Documentation from [`pv_clear_gap_leave`](#pv_clear_gap_leave) (src/page_view_internal.h:608).
 
 *Calls:* [`node_tag`](src.page_view_internal.h.md#node_tag)
 
@@ -93,6 +93,6 @@ n starts, with the css_clear of its own style (0 when it is not an in-flow eleme
 | `n` | `lxb_dom_node_t *` |  |  |
 | `clear` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_clear_gap_enter`](#pv_clear_gap_enter) (src/page_view_internal.h:600).
+> **Inherited:** Documentation from [`pv_clear_gap_enter`](#pv_clear_gap_enter) (src/page_view_internal.h:610).
 
 ---

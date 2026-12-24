@@ -414,6 +414,25 @@ static int ua_controls(rd_doc *d, const pv_view *view) {
     }
     for (size_t i = 0; i < nb; ++i)        /* a <button> outside any form has no run of its own */
         if (map[i] < 0 && pv_box_at(view, i)->vcenter) ua_box_keep(PV_IN_SUBMIT_BOX, view, i, map, def, &made);
+    for (size_t i = 0; i < nb; ++i) {      /* a list keeps its indent, or its markers fall off the page */
+        const pv_box_def *u = pv_box_at(view, i);
+        if (map[i] >= 0 || u->ua_flow == 0) continue;
+        pv_ua_flow_def(u->ua_flow, u->node_id, &def[made]);
+        map[i] = (int)made++;
+    }
+    /* A <button> in a <p>: the paragraph's margins are the paragraph's box's, not the label's. */
+    for (size_t i = 0; i < nb; ++i) {
+        if (map[i] < 0 || !def[map[i]].vcenter) continue;
+        int up = pv_box_at(view, i)->parent_id;
+        while (up >= 0 && (size_t)up < nb && pv_box_at(view, (size_t)up)->display == CSS_DISP_INLINE) up = pv_box_at(view, (size_t)up)->parent_id;
+        if (up < 0 || (size_t)up >= nb || map[up] >= 0) continue;
+        const pv_box_def *u = pv_box_at(view, (size_t)up);
+        const bx_box ua = bx_block_ua_box(0, 0, (bx_ua_tag)u->ua_tag);
+        if (ua.margin.top <= 0.0 && ua.margin.bottom <= 0.0) continue;
+        ua_box_keep(PV_IN_HIDDEN, view, (size_t)up, map, def, &made);
+        def[map[up]].ua_tag = u->ua_tag;
+        def[map[up]].font_px = u->font_px;
+    }
     /* A float holding a control is laid out in its founder's box: that one stays too, bare. */
     for (size_t i = 0; i < n; ++i) {
         const pv_run *r = pv_at(view, i);
@@ -443,7 +462,10 @@ static int ua_controls(rd_doc *d, const pv_view *view) {
         b->float_obox = UA_BOX(b->float_obox);
         b->own_box_id = -1;
     }
-    for (size_t i = 0; i < d->ncont; ++i) d->conts[i].box_id = UA_BOX(d->conts[i].box_id);
+    for (size_t i = 0; i < d->ncont; ++i) {
+        d->conts[i].box_id = UA_BOX(d->conts[i].box_id);
+        d->conts[i].outer_box = 0;               /* the box it named may be gone: ask the runs */
+    }
     /* A notice block at the head has no run of its own. */
     size_t skip = d->count - n;
     for (size_t i = 0; i < n; ++i) {
@@ -451,7 +473,10 @@ static int ua_controls(rd_doc *d, const pv_view *view) {
         rd_block *b = &d->blocks[skip + i];
         b->block_id = UA_BOX(r->block_id);
         int face = b->block_id >= 0 && def[b->block_id].display == CSS_DISP_INLINE_BLOCK;
-        if (face) b->fg_rgb = RD_UA_CONTROL_INK;                /* its face is light in every theme */
+        if (face) {
+            b->fg_rgb = RD_UA_CONTROL_INK;                      /* its face is light in every theme */
+            b->box_mt = b->box_mb = 0;
+        }
         if (r->kind == PV_INPUT) {
             b->own_box_id = UA_BOX(r->own_box_id);
             b->ctl_cols = r->ctl_cols;                          /* size, cols, rows: markup, not style */
@@ -478,18 +503,20 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
     rd_doc *d = (rd_doc *)calloc(1, sizeof *d);
     if (d == NULL) return RD_ERR_OOM;
 
-    d->canvas_bg = (view != NULL) ? view->canvas_bg : -1;
+    d->canvas_bg = (view != NULL && caps.css) ? view->canvas_bg : -1;
     d->html_max_width = (view != NULL) ? view->html_max_width : -1;
     d->html_margin_top = (view != NULL) ? view->html_margin_top : 0;
-    for (int k = 0; k < 4; ++k) d->root_m[k] = (view != NULL) ? view->root_m[k] : 0;
+    /* Without author CSS the body has no box of its own to hold a margin it declared. */
+    for (int k = 0; k < 4; ++k) d->root_m[k] = !caps.css ? PV_UA_BODY_MARGIN : (view != NULL) ? view->root_m[k] : 0;
     d->html_center = (view != NULL) ? view->html_center : 0;
     d->scroll_smooth = (view != NULL) ? view->scroll_smooth : 0;
     d->scroll_pad_top = (view != NULL) ? (double)view->scroll_pad_top : 0.0;
     d->scroll_pad_bottom = (view != NULL) ? (double)view->scroll_pad_bottom : 0.0;
     d->author_css = caps.css ? 1 : 0;
-    if (pv_canvas_count(view) > 0 || (view != NULL && (view->links.n > 0 || view->links.nblank > 0 || view->data.n > 0))) {
+    if (pv_canvas_count(view) > 0 || (view != NULL && (view->links.n > 0 || view->links.nblank > 0 || view->data.n > 0 || view->motion.nnode > 0))) {
         d->canv = pv_new();
         if (d->canv != NULL) (void)pv_links_copy(&d->canv->links, &view->links);
+        if (d->canv != NULL) (void)cmo_table_copy(&d->canv->motion, &view->motion);
         for (size_t i = 0; d->canv != NULL && i < view->data.n; ++i)
             (void)dr_add(&d->canv->data, view->data.v[i].url, view->data.v[i].len);
         for (size_t i = 0; d->canv != NULL && i < pv_canvas_count(view); ++i) {
@@ -500,7 +527,13 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
 
     size_t n = pv_count(view);
     for (size_t i = 0; i < n; ++i) {
-        if (pv_at(view, i)->kind == PV_IMAGE) { d->has_images = 1; break; }
+        const pv_run *r = pv_at(view, i);
+        if (r->kind != PV_IMAGE) continue;
+        /* A frame and a canvas are boxes of the page itself: nothing remote to warn about. */
+        if (r->href != NULL && (strncmp(r->href, PV_FRAME_SCHEME, sizeof PV_FRAME_SCHEME - 1) == 0 ||
+                                pv_canvas_src_node(r->href) >= 0)) continue;
+        d->has_images = 1;
+        break;
     }
     /* A CSS background-image counts too, but only when author CSS itself would be
      * honored (caps.css off means no box decoration renders at all, so there is
@@ -917,6 +950,16 @@ const pv_box_def *rd_box_at(const rd_doc *d, size_t i) {
     return &d->boxes[i];
 }
 
+const cmo_table *rd_motion(const rd_doc *d) {
+    return d != NULL && d->canv != NULL && d->canv->motion.nnode > 0 ? &d->canv->motion : NULL;
+}
+
+void rd_motion_show(rd_doc *d, const mo_state *s) {
+    if (rd_motion(d) == NULL) return;
+    for (size_t i = 0; i < d->nbox; ++i)
+        d->boxes[i].mo = mo_get(s, d->boxes[i].motion_key);
+}
+
 size_t rd_cont_count(const rd_doc *d) {
     return (d != NULL) ? d->ncont : 0;
 }
@@ -993,6 +1036,7 @@ const char *rd_input_label(int input_type) {
         case PV_IN_RADIO:    return "radio";
         case PV_IN_RANGE:    return "range";
         case PV_IN_COLOR:    return "color";
+        case PV_IN_FILE:     return "file";
         case PV_IN_SELECT:   return "select";
         case PV_IN_PROGRESS: return "progress";
         case PV_IN_METER:    return "meter";

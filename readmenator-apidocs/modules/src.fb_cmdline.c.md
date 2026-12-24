@@ -186,7 +186,7 @@ Returns the prefix length, or -1 when nothing is completable.
 size_t fbc_names_expr(const char *base, char *out, size_t cap)
 ```
 
-JS expression returning the newline-joined property names reachable from the path `base` (no getter is run).
+JS expression returning the newline-joined property names reachable from the path [`base`](src.shims.waapi.js.md#base) (no getter is run).
 
 Returns its length, 0 on a bad path or small cap.
 

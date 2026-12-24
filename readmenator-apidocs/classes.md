@@ -17,6 +17,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`addons_removed`](modules/gui.bui_shared.h.md#addons_removed) enum in `gui/bui_shared.h`
 - [`addons_ui`](modules/gui.bui_addons.c.md#addons_ui) struct in `gui/bui_addons.c`
 - [`addr`](modules/gui.bui_window.h.md#addr) type_alias in `gui/bui_window.h`
+- [`advance`](modules/include.canvas_text.h.md#advance) type_alias in `include/canvas_text.h`
 - [`allowlisted`](modules/gui.bui_window.h.md#allowlisted) type_alias in `gui/bui_window.h`
 - [`alpha`](modules/gui.bui_shared.h.md#alpha) type_alias in `gui/bui_shared.h`
 - [`am_action`](modules/include.app_menu.h.md#am_action) enum in `include/app_menu.h`
@@ -25,9 +26,15 @@ Project types nested under the project types they derive from. External bases ar
 - [`am_part`](modules/include.app_menu.h.md#am_part) enum in `include/app_menu.h`
 - [`am_rect`](modules/include.app_menu.h.md#am_rect) struct in `include/app_menu.h`
 - [`anc_kind`](modules/include.anchor.h.md#anc_kind) enum in `include/anchor.h`
+- [`AnimationEffect`](modules/src.shims.waapi.js.md#animationeffect) class in `src/shims/waapi.js`
+  - [`KeyframeEffect`](modules/src.shims.waapi.js.md#keyframeeffect) class in `src/shims/waapi.js`
+- [`AnimationPlaybackEvent`](modules/src.shims.tracks.js.md#animationplaybackevent) class in `src/shims/tracks.js`(g.Event, g)
+- [`AnimationTimeline`](modules/src.shims.waapi.js.md#animationtimeline) class in `src/shims/waapi.js`
+  - [`DocumentTimeline`](modules/src.shims.waapi.js.md#documenttimeline) class in `src/shims/waapi.js`
 - [`apply_ctx`](modules/gui.bui_iscroll.c.md#apply_ctx) struct in `gui/bui_iscroll.c`
 - [`arg`](modules/src.dnr_regex.c.md#arg) type_alias in `src/dnr_regex.c`
 - [`asc`](modules/gui.bui_window.h.md#asc) type_alias in `gui/bui_window.h`
+- [`at`](modules/include.css_motion.h.md#at) type_alias in `include/css_motion.h`
 - [`attr_span`](modules/src.prefetch.c.md#attr_span) struct in `src/prefetch.c`
 - [`attr_src`](modules/fuzz.fuzz_table_layout.c.md#attr_src) struct in `fuzz/fuzz_table_layout.c`
 - [`aus_sink`](modules/include.audio_sink.h.md#aus_sink) struct in `include/audio_sink.h`
@@ -45,6 +52,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`best`](modules/src.dnr.c.md#best) struct in `src/dnr.c`
 - [`bh_rect`](modules/include.box_hit.h.md#bh_rect) struct in `include/box_hit.h`
 - [`bits`](modules/src.dnr_regex.c.md#bits) type_alias in `src/dnr_regex.c`
+- [`Blob`](modules/src.js_blob.c.md#blob) class in `src/js_blob.c`
 - [`blob_kind`](modules/src.gl_wire.c.md#blob_kind) enum in `src/gl_wire.c`
 - [`block_id`](modules/gui.bui_layout.h.md#block_id) type_alias in `gui/bui_layout.h`
 - [`body_font`](modules/gui.browser_ui_internal.h.md#body_font) type_alias in `gui/browser_ui_internal.h`
@@ -61,6 +69,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`browser_window`](modules/gui.bui_window.h.md#browser_window) struct in `gui/bui_window.h`
 - [`bs`](modules/gui.bui_window.h.md#bs) type_alias in `gui/bui_window.h`
 - [`bt`](modules/src.dnr_regex.c.md#bt) struct in `src/dnr_regex.c`
+- [`bt`](modules/src.tab_child_box.c.md#bt) type_alias in `src/tab_child_box.c`
 - [`bt_node`](modules/include.box_tree.h.md#bt_node) struct in `include/box_tree.h`
 - [`bt_positioned`](modules/include.box_tree.h.md#bt_positioned) struct in `include/box_tree.h`
 - [`bt_size`](modules/include.box_tree.h.md#bt_size) struct in `include/box_tree.h`
@@ -89,6 +98,8 @@ Project types nested under the project types they derive from. External bases ar
 - [`c2d_state`](modules/src.canvas2d.c.md#c2d_state) struct in `src/canvas2d.c`
 - [`c2d_status`](modules/include.canvas2d.h.md#c2d_status) enum in `include/canvas2d.h`
 - [`c2d_style`](modules/src.canvas2d.c.md#c2d_style) struct in `src/canvas2d.c`
+- [`Cache`](modules/src.shims.platform.js.md#cache) class in `src/shims/platform.js`
+- [`CacheStorage`](modules/src.shims.platform.js.md#cachestorage) class in `src/shims/platform.js`
 - [`calc_parser`](modules/src.css_box.c.md#calc_parser) struct in `src/css_box.c`
 - [`calc_val`](modules/src.css_box.c.md#calc_val) struct in `src/css_box.c`
 - [`call`](modules/src.ext_inject.c.md#call) type_alias in `src/ext_inject.c`
@@ -98,6 +109,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`car_ops`](modules/include.css_atrule.h.md#car_ops) struct in `include/css_atrule.h`
 - [`cat`](modules/include.settings_page.h.md#cat) type_alias in `include/settings_page.h`
 - [`cat_info`](modules/src.settings_page.c.md#cat_info) struct in `src/settings_page.c`
+- [`cb_edges`](modules/src.tab_child_box.c.md#cb_edges) struct in `src/tab_child_box.c`
 - [`cb_lp3`](modules/include.css_box.h.md#cb_lp3) struct in `include/css_box.h`
 - [`cc_cp`](modules/src.css_color.c.md#cc_cp) struct in `src/css_color.c`
 - [`cc_cv`](modules/src.css_color.c.md#cc_cv) struct in `src/css_color.c`
@@ -140,6 +152,13 @@ Project types nested under the project types they derive from. External bases ar
 - [`cm_clip`](modules/include.css_mask.h.md#cm_clip) enum in `include/css_mask.h`
 - [`cm_comp`](modules/include.css_mask.h.md#cm_comp) enum in `include/css_mask.h`
 - [`cm_layer`](modules/include.css_mask.h.md#cm_layer) struct in `include/css_mask.h`
+- [`cmo_css`](modules/include.css_motion.h.md#cmo_css) struct in `include/css_motion.h`
+- [`cmo_ease`](modules/include.css_motion.h.md#cmo_ease) struct in `include/css_motion.h`
+- [`cmo_kf`](modules/include.css_motion.h.md#cmo_kf) struct in `include/css_motion.h`
+- [`cmo_node`](modules/include.css_motion.h.md#cmo_node) struct in `include/css_motion.h`
+- [`cmo_stop`](modules/include.css_motion.h.md#cmo_stop) struct in `include/css_motion.h`
+- [`cmo_table`](modules/include.css_motion.h.md#cmo_table) struct in `include/css_motion.h`
+- [`cmo_vals`](modules/include.css_motion.h.md#cmo_vals) struct in `include/css_motion.h`
 - [`cmq_container`](modules/include.css_mq.h.md#cmq_container) struct in `include/css_mq.h`
 - [`cmq_env`](modules/include.css_mq.h.md#cmq_env) struct in `include/css_mq.h`
 - [`cn_item`](modules/src.css_nest.c.md#cn_item) struct in `src/css_nest.c`
@@ -212,7 +231,6 @@ Project types nested under the project types they derive from. External bases ar
 - [`css_image_rendering`](modules/include.css.h.md#css_image_rendering) enum in `include/css.h`
 - [`css_isolation`](modules/include.css.h.md#css_isolation) enum in `include/css.h`
 - [`css_justify`](modules/include.css.h.md#css_justify) enum in `include/css.h`
-- [`css_sheet.css_keyframe_stop`](modules/src.css_internal.h.md#css_sheet-css_keyframe_stop) struct in `src/css_internal.h`
 - [`css_list_pos`](modules/include.css.h.md#css_list_pos) enum in `include/css.h`
 - [`css_list_style`](modules/include.css.h.md#css_list_style) enum in `include/css.h`
 - [`css_match`](modules/src.css_internal.h.md#css_match) struct in `src/css_internal.h`
@@ -256,6 +274,10 @@ Project types nested under the project types they derive from. External bases ar
 - [`cvr_table`](modules/include.css.h.md#cvr_table) struct in `include/css.h`
 - [`cvr_table`](modules/include.css_chain.h.md#cvr_table) struct in `include/css_chain.h`
 - [`cvr_table`](modules/include.css_vars.h.md#cvr_table) struct in `include/css_vars.h`
+- [`cvt_metrics`](modules/include.canvas_text.h.md#cvt_metrics) struct in `include/canvas_text.h`
+- [`cvt_metrics`](modules/include.tab.h.md#cvt_metrics) struct in `include/tab.h`
+- [`cvt_req`](modules/include.canvas_text.h.md#cvt_req) struct in `include/canvas_text.h`
+- [`cvt_req`](modules/include.tab.h.md#cvt_req) struct in `include/tab.h`
 - [`cws_status`](modules/include.web_store.h.md#cws_status) enum in `include/web_store.h`
 - [`cx_item`](modules/include.compositor.h.md#cx_item) struct in `include/compositor.h`
 - [`cx_layer`](modules/include.compositor.h.md#cx_layer) enum in `include/compositor.h`
@@ -282,8 +304,10 @@ Project types nested under the project types they derive from. External bases ar
 - [`dom_index`](modules/include.dom.h.md#dom_index) type_alias in `include/dom.h`
 - [`dom_index`](modules/src.dom.c.md#dom_index) struct in `src/dom.c`
 - [`dom_node_id`](modules/include.dom.h.md#dom_node_id) type_alias in `include/dom.h`
+- [`dom_ns`](modules/include.dom.h.md#dom_ns) enum in `include/dom.h`
 - [`dom_place`](modules/include.dom.h.md#dom_place) enum in `include/dom.h`
 - [`dom_status`](modules/include.dom.h.md#dom_status) enum in `include/dom.h`
+- [`DOMQuad`](modules/src.shims.platform.js.md#domquad) class in `src/shims/platform.js`
 - [`dr_entry`](modules/include.data_refs.h.md#dr_entry) struct in `include/data_refs.h`
 - [`dr_table`](modules/include.data_refs.h.md#dr_table) struct in `include/data_refs.h`
 - [`drx`](modules/include.dnr_regex.h.md#drx) type_alias in `include/dnr_regex.h`
@@ -297,6 +321,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`edit_kind`](modules/src.textfield.c.md#edit_kind) enum in `src/textfield.c`
 - [`ek_key`](modules/include.exact_key.h.md#ek_key) struct in `include/exact_key.h`
 - [`cb_lp3.em`](modules/include.css_box.h.md#cb_lp3-em) type_alias in `include/css_box.h`
+- [`Empty`](modules/src.shims.tracks.js.md#empty) class in `src/shims/tracks.js`
 - [`enc`](modules/src.url_whatwg.c.md#enc) type_alias in `src/url_whatwg.c`
 - [`end`](modules/include.find_text.h.md#end) type_alias in `include/find_text.h`
 - [`end`](modules/include.text_shape.h.md#end) type_alias in `include/text_shape.h`
@@ -304,7 +329,22 @@ Project types nested under the project types they derive from. External bases ar
 - [`end_us`](modules/include.mse_store.h.md#end_us) type_alias in `include/mse_store.h`
 - [`ent`](modules/src.http_cache.c.md#ent) struct in `src/http_cache.c`
 - [`epoch_ms`](modules/include.media_decoder.h.md#epoch_ms) type_alias in `include/media_decoder.h`
+- [`EventCounts`](modules/src.shims.perf.js.md#eventcounts) class in `src/shims/perf.js`
 - [`EventTarget`](modules/src.js_event_target.c.md#eventtarget) class in `src/js_event_target.c`
+  - [`EventSource`](modules/src.shims.event_source.js.md#eventsource) class in `src/shims/event_source.js`
+  - [`MediaRecorder`](modules/src.shims.platform.js.md#mediarecorder) class in `src/shims/platform.js`
+  - [`MediaStream`](modules/src.shims.platform.js.md#mediastream) class in `src/shims/platform.js`
+  - [`MediaStreamTrack`](modules/src.shims.platform.js.md#mediastreamtrack) class in `src/shims/platform.js`
+  - [`Notification`](modules/src.shims.platform.js.md#notification) class in `src/shims/platform.js`
+  - [`ServiceWorkerContainer`](modules/src.shims.platform.js.md#serviceworkercontainer) class in `src/shims/platform.js`
+  - [`SpeechSynthesis`](modules/src.shims.platform.js.md#speechsynthesis) class in `src/shims/platform.js`
+  - [`SpeechSynthesisUtterance`](modules/src.shims.platform.js.md#speechsynthesisutterance) class in `src/shims/platform.js`
+  - [`CloseWatcher`](modules/src.shims.top_layer.js.md#closewatcher) class in `src/shims/top_layer.js`
+  - [`TextTrack`](modules/src.shims.tracks.js.md#texttrack) class in `src/shims/tracks.js`
+  - [`TextTrackCue`](modules/src.shims.tracks.js.md#texttrackcue) class in `src/shims/tracks.js`
+    - [`VTTCue`](modules/src.shims.tracks.js.md#vttcue) class in `src/shims/tracks.js`
+  - [`Animation`](modules/src.shims.waapi.js.md#animation) class in `src/shims/waapi.js`
+  - [`Worker`](modules/src.shims.worker.js.md#worker) class in `src/shims/worker.js`
 - [`evs`](modules/src.ext_api.c.md#evs) struct in `src/ext_api.c`
 - [`exclude_globs`](modules/include.webext.h.md#exclude_globs) type_alias in `include/webext.h`
 - [`exec`](modules/src.js_webgl.c.md#exec) type_alias in `src/js_webgl.c`
@@ -316,13 +356,16 @@ Project types nested under the project types they derive from. External bases ar
 - [`ext_panel`](modules/gui.bui_popup.c.md#ext_panel) struct in `gui/bui_popup.c`
 - [`ext_perm`](modules/src.webext_store.c.md#ext_perm) struct in `src/webext_store.c`
 - [`ext_req`](modules/gui.bui_shared.h.md#ext_req) struct in `gui/bui_shared.h`
+- [`extends`](modules/src.shims.tracks.js.md#extends) class in `src/shims/tracks.js`
 - [`f`](modules/include.frame_broker.h.md#f) type_alias in `include/frame_broker.h`
 - [`f`](modules/include.media_frames.h.md#f) type_alias in `include/media_frames.h`
 - [`f4_init`](modules/include.fmp4.h.md#f4_init) struct in `include/fmp4.h`
 - [`f4_kind`](modules/include.fmp4.h.md#f4_kind) enum in `include/fmp4.h`
 - [`f4_seg`](modules/include.fmp4.h.md#f4_seg) struct in `include/fmp4.h`
 - [`f4_track`](modules/include.fmp4.h.md#f4_track) struct in `include/fmp4.h`
+- [`face`](modules/src.canvas_text.c.md#face) struct in `src/canvas_text.c`
 - [`face`](modules/src.text_shape.c.md#face) type_alias in `src/text_shape.c`
+- [`fallback`](modules/src.canvas_text.c.md#fallback) type_alias in `src/canvas_text.c`
 - [`family`](modules/gui.bui_layout.h.md#family) type_alias in `gui/bui_layout.h`
 - [`family`](modules/include.text_shape.h.md#family) type_alias in `include/text_shape.h`
 - [`family`](modules/include.webfont.h.md#family) type_alias in `include/webfont.h`
@@ -343,6 +386,9 @@ Project types nested under the project types they derive from. External bases ar
 - [`fetch_ctx`](modules/src.secure_fetch.c.md#fetch_ctx) struct in `src/secure_fetch.c`
 - [`fetch_job`](modules/gui.bui_window.h.md#fetch_job) struct in `gui/bui_window.h`
 - [`fetch_prep`](modules/gui.bui_window.h.md#fetch_prep) struct in `gui/bui_window.h`
+- [`fg_file`](modules/src.file_grant.c.md#fg_file) struct in `src/file_grant.c`
+- [`fg_set`](modules/include.file_grant.h.md#fg_set) type_alias in `include/file_grant.h`
+- [`fg_set`](modules/src.file_grant.c.md#fg_set) struct in `src/file_grant.c`
 - [`fh_host`](modules/include.frame_host.h.md#fh_host) type_alias in `include/frame_host.h`
 - [`fh_host`](modules/include.ui.h.md#fh_host) struct in `include/ui.h`
 - [`fh_host`](modules/src.frame_host.c.md#fh_host) struct in `src/frame_host.c`
@@ -350,6 +396,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`fh_slot`](modules/src.frame_host.c.md#fh_slot) struct in `src/frame_host.c`
 - [`field_box`](modules/gui.bui_window.h.md#field_box) struct in `gui/bui_window.h`
 - [`file`](modules/src.text_shape.c.md#file) type_alias in `src/text_shape.c`
+- [`FileList`](modules/src.js_blob.c.md#filelist) class in `src/js_blob.c`
 - [`final_url`](modules/include.http_cache.h.md#final_url) type_alias in `include/http_cache.h`
 - [`fip_hit`](modules/gui.bui_window.h.md#fip_hit) struct in `gui/bui_window.h`
 - [`flags`](modules/include.gl_wire.h.md#flags) type_alias in `include/gl_wire.h`
@@ -359,6 +406,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`fm_field`](modules/include.form.h.md#fm_field) struct in `include/form.h`
 - [`fm_kind`](modules/include.form.h.md#fm_kind) enum in `include/form.h`
 - [`fm_method`](modules/include.form.h.md#fm_method) enum in `include/form.h`
+- [`fm_part`](modules/include.form.h.md#fm_part) struct in `include/form.h`
 - [`fm_plan`](modules/include.form.h.md#fm_plan) struct in `include/form.h`
 - [`fm_status`](modules/include.form.h.md#fm_status) enum in `include/form.h`
 - [`fn`](modules/src.js_cookie.c.md#fn) type_alias in `src/js_cookie.c`
@@ -370,6 +418,10 @@ Project types nested under the project types they derive from. External bases ar
 - [`cl_ctx.font_size`](modules/include.css_length.h.md#cl_ctx-font_size) type_alias in `include/css_length.h`
 - [`form_rec`](modules/src.page_view_internal.h.md#form_rec) struct in `src/page_view_internal.h`
 - [`form_table`](modules/src.page_view_internal.h.md#form_table) struct in `src/page_view_internal.h`
+- [`FormData`](modules/src.js_blob.c.md#formdata) class in `src/js_blob.c`
+- [`fpk_entry`](modules/include.file_picker.h.md#fpk_entry) struct in `include/file_picker.h`
+- [`fpk_layout`](modules/include.file_picker.h.md#fpk_layout) struct in `include/file_picker.h`
+- [`fpk_part`](modules/include.file_picker.h.md#fpk_part) enum in `include/file_picker.h`
 - [`frag_hit`](modules/gui.bui_layout.h.md#frag_hit) struct in `gui/bui_layout.h`
 - [`frame`](modules/src.ext_inject.c.md#frame) type_alias in `src/ext_inject.c`
 - [`frame_tgt`](modules/gui.bui_layout.h.md#frame_tgt) struct in `gui/bui_layout.h`
@@ -398,6 +450,10 @@ Project types nested under the project types they derive from. External bases ar
 - [`fz_out`](modules/fuzz.fuzz_css_import.c.md#fz_out) struct in `fuzz/fuzz_css_import.c`
 - [`fz_parent`](modules/fuzz.fuzz_js_geom.c.md#fz_parent) struct in `fuzz/fuzz_js_geom.c`
 - [`gctx`](modules/src.gpu_exec.c.md#gctx) struct in `src/gpu_exec.c`
+- [`Geolocation`](modules/src.shims.platform.js.md#geolocation) class in `src/shims/platform.js`
+- [`GeolocationCoordinates`](modules/src.shims.platform.js.md#geolocationcoordinates) class in `src/shims/platform.js`
+- [`GeolocationPosition`](modules/src.shims.platform.js.md#geolocationposition) class in `src/shims/platform.js`
+- [`GeolocationPositionError`](modules/src.shims.platform.js.md#geolocationpositionerror) class in `src/shims/platform.js`
 - [`gid`](modules/include.msg_port.h.md#gid) type_alias in `include/msg_port.h`
 - [`gid`](modules/include.msg_port.h.md#gid) type_alias in `include/msg_port.h`
 - [`gif_bits`](modules/src.image_decode.c.md#gif_bits) struct in `src/image_decode.c`
@@ -487,6 +543,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
 - [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
 - [`id`](modules/src.ext_host.c.md#id) type_alias in `src/ext_host.c`
+- [`id`](modules/src.shims.platform.js.md#id) class in `src/shims/platform.js`
 - [`id`](modules/src.tab_child_js.c.md#id) type_alias in `src/tab_child_js.c`
 - [`id`](modules/src.web_request.c.md#id) type_alias in `src/web_request.c`
 - [`id`](modules/src.web_request.c.md#id) type_alias in `src/web_request.c`
@@ -518,13 +575,6 @@ Project types nested under the project types they derive from. External bases ar
 - [`inner`](modules/include.prefetch.h.md#inner) type_alias in `include/prefetch.h`
 - [`instr`](modules/src.dnr_regex.c.md#instr) struct in `src/dnr_regex.c`
 - [`io`](modules/fuzz.fuzz_mse_wire.c.md#io) struct in `fuzz/fuzz_mse_wire.c`
-- [`ip_anim`](modules/include.interp.h.md#ip_anim) struct in `include/interp.h`
-- [`ip_direction`](modules/include.interp.h.md#ip_direction) enum in `include/interp.h`
-- [`ip_ease_fn`](modules/include.interp.h.md#ip_ease_fn) struct in `include/interp.h`
-- [`ip_easing`](modules/include.interp.h.md#ip_easing) enum in `include/interp.h`
-- [`ip_fill_mode`](modules/include.interp.h.md#ip_fill_mode) enum in `include/interp.h`
-- [`ip_keyframe`](modules/include.interp.h.md#ip_keyframe) struct in `include/interp.h`
-- [`ip_val_kind`](modules/include.interp.h.md#ip_val_kind) enum in `include/interp.h`
 - [`iq_item`](modules/include.input_queue.h.md#iq_item) struct in `include/input_queue.h`
 - [`iq_kind`](modules/include.input_queue.h.md#iq_kind) enum in `include/input_queue.h`
 - [`iq_queue`](modules/include.input_queue.h.md#iq_queue) struct in `include/input_queue.h`
@@ -532,6 +582,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`isc_entry`](modules/include.inner_scroll.h.md#isc_entry) struct in `include/inner_scroll.h`
 - [`isc_table`](modules/include.inner_scroll.h.md#isc_table) struct in `include/inner_scroll.h`
 - [`it`](modules/include.settings_page.h.md#it) type_alias in `include/settings_page.h`
+- [`item`](modules/src.canvas_text.c.md#item) struct in `src/canvas_text.c`
 - [`item_sides`](modules/gui.bui_layout.h.md#item_sides) struct in `gui/bui_layout.h`
 - [`jc_canvas`](modules/src.js_canvas.c.md#jc_canvas) type_alias in `src/js_canvas.c`
 - [`jc_canvas`](modules/src.js_canvas.c.md#jc_canvas) struct in `src/js_canvas.c`
@@ -575,10 +626,13 @@ Project types nested under the project types they derive from. External bases ar
 - [`jt_ws_event_kind`](modules/include.js_trusted.h.md#jt_ws_event_kind) enum in `include/js_trusted.h`
 - [`jt_ws_kind`](modules/include.js_trusted.h.md#jt_ws_kind) enum in `include/js_trusted.h`
 - [`jt_ws_op`](modules/include.js_trusted.h.md#jt_ws_op) struct in `include/js_trusted.h`
+- [`jump`](modules/include.css_motion.h.md#jump) type_alias in `include/css_motion.h`
 - [`jw_host`](modules/src.js_wasm.c.md#jw_host) struct in `src/js_wasm.c`
 - [`jw_inst`](modules/src.js_wasm.c.md#jw_inst) type_alias in `src/js_wasm.c`
 - [`jw_inst`](modules/src.js_wasm.c.md#jw_inst) struct in `src/js_wasm.c`
 - [`jw_mod`](modules/src.js_wasm.c.md#jw_mod) struct in `src/js_wasm.c`
+- [`jwb_source`](modules/include.js_web_data.h.md#jwb_source) struct in `include/js_web_data.h`
+- [`jwb_z`](modules/src.js_web.c.md#jwb_z) struct in `src/js_web.c`
 - [`jx_msg`](modules/include.js_ext.h.md#jx_msg) struct in `include/js_ext.h`
 - [`jx_port`](modules/include.js_ext.h.md#jx_port) type_alias in `include/js_ext.h`
 - [`jx_port`](modules/src.js_ext.c.md#jx_port) struct in `src/js_ext.c`
@@ -594,7 +648,6 @@ Project types nested under the project types they derive from. External bases ar
 - [`kind`](modules/include.ext_msg.h.md#kind) type_alias in `include/ext_msg.h`
 - [`kind`](modules/include.form.h.md#kind) type_alias in `include/form.h`
 - [`kind`](modules/include.input_queue.h.md#kind) type_alias in `include/input_queue.h`
-- [`kind`](modules/include.interp.h.md#kind) type_alias in `include/interp.h`
 - [`kind`](modules/include.js_trusted.h.md#kind) type_alias in `include/js_trusted.h`
 - [`kind`](modules/include.link_preview.h.md#kind) type_alias in `include/link_preview.h`
 - [`kind`](modules/include.page_view.h.md#kind) type_alias in `include/page_view.h`
@@ -610,7 +663,9 @@ Project types nested under the project types they derive from. External bases ar
 - [`kind`](modules/src.css_mq.c.md#kind) type_alias in `src/css_mq.c`
 - [`kont`](modules/src.dnr_regex.c.md#kont) struct in `src/dnr_regex.c`
 - [`kv`](modules/fuzz.fuzz_ext_api.c.md#kv) struct in `fuzz/fuzz_ext_api.c`
+- [`kw`](modules/src.css_computed_more.c.md#kw) struct in `src/css_computed_more.c`
 - [`gui_load.l`](modules/gui.bui_window.h.md#gui_load-l) type_alias in `gui/bui_window.h`
+- [`label`](modules/gui.bui_picker.c.md#label) type_alias in `gui/bui_picker.c`
 - [`label`](modules/include.ext_menu.h.md#label) type_alias in `include/ext_menu.h`
 - [`label_row`](modules/src.text_codec.c.md#label_row) struct in `src/text_codec.c`
 - [`cx_item.layer`](modules/include.compositor.h.md#cx_item-layer) type_alias in `include/compositor.h`
@@ -622,6 +677,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`len`](modules/include.fmp4.h.md#len) type_alias in `include/fmp4.h`
 - [`len`](modules/src.box_tree.c.md#len) type_alias in `src/box_tree.c`
 - [`len_rebase_ctx`](modules/src.css_internal.h.md#len_rebase_ctx) struct in `src/css_internal.h`
+- [`letter_spacing`](modules/include.canvas_text.h.md#letter_spacing) type_alias in `include/canvas_text.h`
 - [`fb_entry.level`](modules/include.freebug.h.md#fb_entry-level) type_alias in `include/freebug.h`
 - [`js_mem_state.limit`](modules/src.js_sandbox.c.md#js_mem_state-limit) type_alias in `src/js_sandbox.c`
 - [`live`](modules/src.gpu_exec.c.md#live) type_alias in `src/gpu_exec.c`
@@ -648,6 +704,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`m`](modules/src.webext_store.c.md#m) type_alias in `src/webext_store.c`
 - [`manifest_version`](modules/include.webext.h.md#manifest_version) type_alias in `include/webext.h`
 - [`mark`](modules/src.url_whatwg.c.md#mark) struct in `src/url_whatwg.c`
+- [`mask`](modules/include.css_motion.h.md#mask) type_alias in `include/css_motion.h`
 - [`ft_span.match`](modules/include.find_text.h.md#ft_span-match) type_alias in `include/find_text.h`
 - [`max_bytes`](modules/include.html_parse.h.md#max_bytes) type_alias in `include/html_parse.h`
 - [`js_limits.max_source_bytes`](modules/include.js_sandbox.h.md#js_limits-max_source_bytes) type_alias in `include/js_sandbox.h`
@@ -656,6 +713,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`md_cmd`](modules/include.media_decoder.h.md#md_cmd) enum in `include/media_decoder.h`
 - [`md_pacer`](modules/include.media_decoder.h.md#md_pacer) struct in `include/media_decoder.h`
 - [`md_resp`](modules/include.media_decoder.h.md#md_resp) enum in `include/media_decoder.h`
+- [`MediaMetadata`](modules/src.shims.tracks.js.md#mediametadata) class in `src/shims/tracks.js`
 - [`mem_src`](modules/src.media_decoder.c.md#mem_src) struct in `src/media_decoder.c`
 - [`mf_frame`](modules/include.media_frames.h.md#mf_frame) struct in `include/media_frames.h`
 - [`mf_set`](modules/include.media_frames.h.md#mf_set) struct in `include/media_frames.h`
@@ -666,7 +724,12 @@ Project types nested under the project types they derive from. External bases ar
 - [`mkc_key`](modules/include.mask_cache.h.md#mkc_key) struct in `include/mask_cache.h`
 - [`mkv`](modules/src.media_probe.c.md#mkv) struct in `src/media_probe.c`
 - [`mlink`](modules/fuzz.fuzz_popup_link.c.md#mlink) struct in `fuzz/fuzz_popup_link.c`
+- [`mo_el`](modules/src.motion.c.md#mo_el) struct in `src/motion.c`
+- [`mo_run`](modules/src.motion.c.md#mo_run) struct in `src/motion.c`
+- [`mo_state`](modules/include.motion.h.md#mo_state) type_alias in `include/motion.h`
+- [`mo_state`](modules/src.motion.c.md#mo_state) struct in `src/motion.c`
 - [`modhits`](modules/src.dnr.c.md#modhits) struct in `src/dnr.c`
+- [`mp_buf`](modules/src.form.c.md#mp_buf) struct in `src/form.c`
 - [`mp_chan`](modules/include.msg_port.h.md#mp_chan) struct in `include/msg_port.h`
 - [`mp_ref`](modules/include.msg_port.h.md#mp_ref) struct in `include/msg_port.h`
 - [`mp_table`](modules/include.msg_port.h.md#mp_table) struct in `include/msg_port.h`
@@ -687,6 +750,8 @@ Project types nested under the project types they derive from. External bases ar
 - [`mw_op`](modules/include.mse_wire.h.md#mw_op) enum in `include/mse_wire.h`
 - [`mw_rep`](modules/include.mse_wire.h.md#mw_rep) struct in `include/mse_wire.h`
 - [`mw_req`](modules/include.mse_wire.h.md#mw_req) struct in `include/mse_wire.h`
+- [`cmo_css.n`](modules/include.css_motion.h.md#cmo_css-n) type_alias in `include/css_motion.h`
+- [`n`](modules/include.css_motion.h.md#n) type_alias in `include/css_motion.h`
 - [`n`](modules/include.webcrypto_rsa.h.md#n) type_alias in `include/webcrypto_rsa.h`
 - [`n`](modules/src.dnr.c.md#n) type_alias in `src/dnr.c`
 - [`n`](modules/src.dnr.c.md#n) type_alias in `src/dnr.c`
@@ -718,6 +783,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`nt_token`](modules/include.nav_token.h.md#nt_token) type_alias in `include/nav_token.h`
 - [`nt_token`](modules/src.nav_token.c.md#nt_token) struct in `src/nav_token.c`
 - [`obuf`](modules/src.dnr_redirect.c.md#obuf) struct in `src/dnr_redirect.c`
+- [`of`](modules/src.shims.clone.js.md#of) class in `src/shims/clone.js`
 - [`off`](modules/include.text_select.h.md#off) type_alias in `include/text_select.h`
 - [`offset`](modules/include.ui.h.md#offset) type_alias in `include/ui.h`
 - [`ok`](modules/include.subreq_batch.h.md#ok) type_alias in `include/subreq_batch.h`
@@ -729,6 +795,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ho_op.op`](modules/include.header_ops.h.md#ho_op-op) type_alias in `include/header_ops.h`
 - [`op_def`](modules/src.gl_wire.c.md#op_def) struct in `src/gl_wire.c`
 - [`opacity`](modules/include.svg_render.h.md#opacity) type_alias in `include/svg_render.h`
+- [`open`](modules/include.file_picker.h.md#open) type_alias in `include/file_picker.h`
 - [`opener`](modules/include.popup_link.h.md#opener) type_alias in `include/popup_link.h`
 - [`order`](modules/include.perf_trace.h.md#order) enum in `include/perf_trace.h`
 - [`os_fs_access`](modules/include.os_sandbox.h.md#os_fs_access) enum in `include/os_sandbox.h`
@@ -748,11 +815,19 @@ Project types nested under the project types they derive from. External bases ar
 - [`parser`](modules/src.json_lite.c.md#parser) struct in `src/json_lite.c`
 - [`part`](modules/include.url_whatwg.h.md#part) type_alias in `include/url_whatwg.h`
 - [`pc`](modules/src.dnr_regex.c.md#pc) type_alias in `src/dnr_regex.c`
-- [`pct`](modules/include.interp.h.md#pct) type_alias in `include/interp.h`
 - [`pd_profile`](modules/tools.pngdiff.c.md#pd_profile) struct in `tools/pngdiff.c`
 - [`pd_reader`](modules/tools.pngdiff.c.md#pd_reader) struct in `tools/pngdiff.c`
 - [`pe_status`](modules/include.pdf_export.h.md#pe_status) enum in `include/pdf_export.h`
+- [`pen`](modules/src.canvas_text.c.md#pen) struct in `src/canvas_text.c`
 - [`oof_line.pending`](modules/src.page_view_internal.h.md#oof_line-pending) type_alias in `src/page_view_internal.h`
+- [`PerformanceEntry`](modules/src.shims.perf.js.md#performanceentry) class in `src/shims/perf.js`
+  - [`PerformanceMark`](modules/src.shims.perf.js.md#performancemark) class in `src/shims/perf.js`
+  - [`PerformanceMeasure`](modules/src.shims.perf.js.md#performancemeasure) class in `src/shims/perf.js`
+  - [`PerformancePaintTiming`](modules/src.shims.perf.js.md#performancepainttiming) class in `src/shims/perf.js`
+  - [`PerformanceResourceTiming`](modules/src.shims.perf.js.md#performanceresourcetiming) class in `src/shims/perf.js`
+    - [`PerformanceNavigationTiming`](modules/src.shims.perf.js.md#performancenavigationtiming) class in `src/shims/perf.js`
+- [`PerformanceObserver`](modules/src.shims.perf.js.md#performanceobserver) class in `src/shims/perf.js`
+- [`PerformanceObserverEntryList`](modules/src.shims.perf.js.md#performanceobserverentrylist) class in `src/shims/perf.js`
 - [`perm_block`](modules/src.web_request.c.md#perm_block) type_alias in `src/web_request.c`
 - [`pf_gated_fetch`](modules/include.prefetch.h.md#pf_gated_fetch) struct in `include/prefetch.h`
 - [`pf_job`](modules/include.prefetch.h.md#pf_job) struct in `include/prefetch.h`
@@ -765,12 +840,16 @@ Project types nested under the project types they derive from. External bases ar
 - [`pgl_fonts`](modules/include.page_load.h.md#pgl_fonts) type_alias in `include/page_load.h`
 - [`pgl_fonts`](modules/src.page_load.c.md#pgl_fonts) struct in `src/page_load.c`
 - [`pgl_load`](modules/include.page_load.h.md#pgl_load) struct in `include/page_load.h`
+- [`ph_top`](modules/include.pres_hints.h.md#ph_top) enum in `include/pres_hints.h`
 - [`pic`](modules/src.mse_player.c.md#pic) struct in `src/mse_player.c`
 - [`pic_guard`](modules/gui.bui_hit.c.md#pic_guard) struct in `gui/bui_hit.c`
+- [`picker_for`](modules/gui.bui_shared.h.md#picker_for) struct in `gui/bui_shared.h`
+- [`picker_ui`](modules/gui.bui_picker.c.md#picker_ui) struct in `gui/bui_picker.c`
 - [`pid`](modules/include.audio_sink.h.md#pid) type_alias in `include/audio_sink.h`
 - [`piece`](modules/include.find_text.h.md#piece) type_alias in `include/find_text.h`
 - [`piece`](modules/src.dnr_redirect.c.md#piece) struct in `src/dnr_redirect.c`
 - [`pieces`](modules/gui.bui_textsel.c.md#pieces) struct in `gui/bui_textsel.c`
+- [`pk_place`](modules/gui.bui_picker.c.md#pk_place) struct in `gui/bui_picker.c`
 - [`pl`](modules/gui.bui_window.h.md#pl) type_alias in `gui/bui_window.h`
 - [`pl_link_entry`](modules/include.popup_link.h.md#pl_link_entry) struct in `include/popup_link.h`
 - [`pl_note`](modules/include.popup_link.h.md#pl_note) struct in `include/popup_link.h`
@@ -799,6 +878,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`priority`](modules/src.dnr.c.md#priority) type_alias in `src/dnr.c`
 - [`priv`](modules/include.webcrypto_rsa.h.md#priv) type_alias in `include/webcrypto_rsa.h`
 - [`jd_iframe_track.processed`](modules/include.js_dom.h.md#jd_iframe_track-processed) type_alias in `include/js_dom.h`
+- [`ProcessingInstruction`](modules/src.shims.platform.js.md#processinginstruction) class in `src/shims/platform.js`
 - [`profile_ctx`](modules/include.profile.h.md#profile_ctx) struct in `include/profile.h`
 - [`profile_status`](modules/include.profile.h.md#profile_status) enum in `include/profile.h`
 - [`css_drop.prop`](modules/include.css.h.md#css_drop-prop) type_alias in `include/css.h`
@@ -846,6 +926,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`cl_lp.px`](modules/include.css_length.h.md#cl_lp-px) type_alias in `include/css_length.h`
 - [`calc_val.px`](modules/src.css_box.c.md#calc_val-px) type_alias in `src/css_box.c`
 - [`qs_list`](modules/src.dom.c.md#qs_list) struct in `src/dom.c`
+- [`query`](modules/src.canvas_text.c.md#query) struct in `src/canvas_text.c`
 - [`r`](modules/include.ext_msg.h.md#r) type_alias in `include/ext_msg.h`
 - [`r`](modules/src.svg_render.c.md#r) type_alias in `src/svg_render.c`
 - [`rank`](modules/src.dnr.c.md#rank) type_alias in `src/dnr.c`
@@ -885,6 +966,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`repl_edges`](modules/gui.bui_window.h.md#repl_edges) struct in `gui/bui_window.h`
 - [`repl_fx`](modules/gui.bui_shared.h.md#repl_fx) struct in `gui/bui_shared.h`
 - [`replace`](modules/include.tab.h.md#replace) type_alias in `include/tab.h`
+- [`ReportingObserver`](modules/src.shims.platform.js.md#reportingobserver) class in `src/shims/platform.js`
 - [`root_at`](modules/gui.bui_frame.c.md#root_at) struct in `gui/bui_frame.c`
 - [`row_h`](modules/include.page_menu.h.md#row_h) type_alias in `include/page_menu.h`
 - [`grid_cell.row_span`](modules/gui.bui_shared.h.md#grid_cell-row_span) type_alias in `gui/bui_shared.h`
@@ -948,6 +1030,8 @@ Project types nested under the project types they derive from. External bases ar
 - [`span`](modules/include.grid_tracks.h.md#span) type_alias in `include/grid_tracks.h`
 - [`span`](modules/src.fmp4.c.md#span) struct in `src/fmp4.c`
 - [`span`](modules/src.web_store.c.md#span) struct in `src/web_store.c`
+- [`spec`](modules/include.css_motion.h.md#spec) type_alias in `include/css_motion.h`
+- [`spec`](modules/src.motion.c.md#spec) type_alias in `src/motion.c`
 - [`sqb`](modules/include.subreq_batch.h.md#sqb) type_alias in `include/subreq_batch.h`
 - [`sqb`](modules/src.subreq_batch.c.md#sqb) struct in `src/subreq_batch.c`
 - [`sqb_job`](modules/src.subreq_batch.c.md#sqb_job) struct in `src/subreq_batch.c`
@@ -983,6 +1067,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`stp_opt`](modules/include.settings_page.h.md#stp_opt) enum in `include/settings_page.h`
 - [`stp_rect`](modules/include.settings_page.h.md#stp_rect) struct in `include/settings_page.h`
 - [`stp_state`](modules/include.settings_page.h.md#stp_state) struct in `include/settings_page.h`
+- [`stp_store`](modules/include.settings_page.h.md#stp_store) enum in `include/settings_page.h`
 - [`stp_theme`](modules/include.settings_page.h.md#stp_theme) enum in `include/settings_page.h`
 - [`strmap`](modules/src.dom.c.md#strmap) struct in `src/dom.c`
 - [`stroke`](modules/src.svg_render.c.md#stroke) type_alias in `src/svg_render.c`
@@ -1006,6 +1091,13 @@ Project types nested under the project types they derive from. External bases ar
 - [`sv_stop`](modules/include.svg_render.h.md#sv_stop) struct in `include/svg_render.h`
 - [`sv_tag`](modules/src.svg_render.c.md#sv_tag) struct in `src/svg_render.c`
 - [`sv_verb`](modules/include.svg_render.h.md#sv_verb) enum in `include/svg_render.h`
+- [`SVGLength`](modules/src.shims.svg_dom.js.md#svglength) class in `src/shims/svg_dom.js`
+- [`SVGPointList`](modules/src.shims.svg_dom.js.md#svgpointlist) class in `src/shims/svg_dom.js`
+- [`SVGPreserveAspectRatio`](modules/src.shims.svg_dom.js.md#svgpreserveaspectratio) class in `src/shims/svg_dom.js`
+- [`SVGRect`](modules/src.shims.svg_dom.js.md#svgrect) class in `src/shims/svg_dom.js`
+- [`SVGStringList`](modules/src.shims.svg_dom.js.md#svgstringlist) class in `src/shims/svg_dom.js`
+- [`SVGTransform`](modules/src.shims.svg_dom.js.md#svgtransform) class in `src/shims/svg_dom.js`
+- [`SVGTransformList`](modules/src.shims.svg_dom.js.md#svgtransformlist) class in `src/shims/svg_dom.js`
 - [`svm_buf`](modules/src.pv_svg_markup.c.md#svm_buf) struct in `src/pv_svg_markup.c`
 - [`sx_in`](modules/src.sel_syntax.c.md#sx_in) struct in `src/sel_syntax.c`
 - [`t`](modules/include.fmp4.h.md#t) type_alias in `include/fmp4.h`
@@ -1055,10 +1147,14 @@ Project types nested under the project types they derive from. External bases ar
 - [`tl_fill`](modules/src.table_layout.c.md#tl_fill) struct in `src/table_layout.c`
 - [`tls_capture`](modules/src.secure_fetch.c.md#tls_capture) struct in `src/secure_fetch.c`
 - [`to`](modules/src.js_mse.c.md#to) type_alias in `src/js_mse.c`
+- [`to`](modules/src.motion.c.md#to) type_alias in `src/motion.c`
 - [`to_bg`](modules/include.ext_msg.h.md#to_bg) type_alias in `include/ext_msg.h`
+- [`token`](modules/src.file_grant.c.md#token) type_alias in `src/file_grant.c`
 - [`top_slot`](modules/src.dom.c.md#top_slot) struct in `src/dom.c`
 - [`tor_enabled`](modules/include.net_realm.h.md#tor_enabled) type_alias in `include/net_realm.h`
 - [`track`](modules/src.mse_player.c.md#track) struct in `src/mse_player.c`
+- [`TrustedTypePolicy`](modules/src.shims.platform.js.md#trustedtypepolicy) class in `src/shims/platform.js`
+- [`TrustedTypePolicyFactory`](modules/src.shims.platform.js.md#trustedtypepolicyfactory) class in `src/shims/platform.js`
 - [`tsh_cover_ctx`](modules/src.text_shape.c.md#tsh_cover_ctx) struct in `src/text_shape.c`
 - [`tsh_entry`](modules/src.text_shape.c.md#tsh_entry) struct in `src/text_shape.c`
 - [`tsh_fb`](modules/src.text_shape.c.md#tsh_fb) struct in `src/text_shape.c`
@@ -1090,6 +1186,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ui_theme_mode`](modules/gui.browser_ui_internal.h.md#ui_theme_mode) enum in `gui/browser_ui_internal.h`
 - [`ui_window`](modules/gui.ui_render.c.md#ui_window) struct in `gui/ui_render.c`
 - [`frame_tgt.uid`](modules/gui.bui_layout.h.md#frame_tgt-uid) type_alias in `gui/bui_layout.h`
+- [`picker_for.uid`](modules/gui.bui_shared.h.md#picker_for-uid) type_alias in `gui/bui_shared.h`
 - [`uid`](modules/include.ext_msg.h.md#uid) type_alias in `include/ext_msg.h`
 - [`il_result.uid`](modules/include.image_loader.h.md#il_result-uid) type_alias in `include/image_loader.h`
 - [`ulocation`](modules/src.gpu_exec.c.md#ulocation) struct in `src/gpu_exec.c`
@@ -1100,19 +1197,20 @@ Project types nested under the project types they derive from. External bases ar
 - [`url_parts`](modules/src.webext.c.md#url_parts) struct in `src/webext.c`
 - [`url_search_engine`](modules/include.url.h.md#url_search_engine) enum in `include/url.h`
 - [`url_status`](modules/include.url.h.md#url_status) enum in `include/url.h`
+- [`URLPattern`](modules/src.shims.url_pattern.js.md#urlpattern) class in `src/shims/url_pattern.js`
 - [`URLSearchParams`](modules/src.js_url.c.md#urlsearchparams) class in `src/js_url.c`
 - [`used`](modules/include.frame_broker.h.md#used) type_alias in `include/frame_broker.h`
 - [`used`](modules/src.text_shape.c.md#used) type_alias in `src/text_shape.c`
 - [`used`](modules/src.ws_hub.c.md#used) type_alias in `src/ws_hub.c`
 - [`user_agent`](modules/include.identity.h.md#user_agent) type_alias in `include/identity.h`
 - [`sv_grad.user_space`](modules/include.svg_render.h.md#sv_grad-user_space) type_alias in `include/svg_render.h`
+- [`UserActivation`](modules/src.shims.platform.js.md#useractivation) class in `src/shims/platform.js`
 - [`uw_part`](modules/include.url_whatwg.h.md#uw_part) enum in `include/url_whatwg.h`
 - [`uw_span`](modules/include.url_whatwg.h.md#uw_span) struct in `include/url_whatwg.h`
 - [`uw_status`](modules/include.url_whatwg.h.md#uw_status) enum in `include/url_whatwg.h`
 - [`uw_url`](modules/include.url_whatwg.h.md#uw_url) struct in `include/url_whatwg.h`
 - [`v`](modules/src.css_color.c.md#v) type_alias in `src/css_color.c`
 - [`stack.v`](modules/src.textfield.c.md#stack-v) type_alias in `src/textfield.c`
-- [`val_kind`](modules/include.interp.h.md#val_kind) type_alias in `include/interp.h`
 - [`value`](modules/include.cookie.h.md#value) type_alias in `include/cookie.h`
 - [`vcl_geom`](modules/include.video_controls.h.md#vcl_geom) struct in `include/video_controls.h`
 - [`vcl_hit_kind`](modules/include.video_controls.h.md#vcl_hit_kind) enum in `include/video_controls.h`
@@ -1121,7 +1219,10 @@ Project types nested under the project types they derive from. External bases ar
 - [`verb`](modules/include.addon_api.h.md#verb) type_alias in `include/addon_api.h`
 - [`verb`](modules/include.svg_render.h.md#verb) type_alias in `include/svg_render.h`
 - [`verdict`](modules/include.dnr.h.md#verdict) type_alias in `include/dnr.h`
+- [`ViewTransition`](modules/src.shims.platform.js.md#viewtransition) class in `src/shims/platform.js`
 - [`vm`](modules/src.dnr_regex.c.md#vm) struct in `src/dnr_regex.c`
+- [`VTTRegion`](modules/src.shims.tracks.js.md#vttregion) class in `src/shims/tracks.js`
+- [`WakeLock`](modules/src.shims.platform.js.md#wakelock) class in `src/shims/platform.js`
 - [`walk`](modules/src.dnr_regex.c.md#walk) struct in `src/dnr_regex.c`
 - [`walk`](modules/src.ext_menu.c.md#walk) struct in `src/ext_menu.c`
 - [`walk`](modules/src.fmp4.c.md#walk) struct in `src/fmp4.c`
@@ -1153,6 +1254,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`wl_guard`](modules/include.wl_guard.h.md#wl_guard) type_alias in `include/wl_guard.h`
 - [`wl_guard`](modules/src.wl_guard.c.md#wl_guard) struct in `src/wl_guard.c`
 - [`pv_text_ext.word_spacing`](modules/include.page_view.h.md#pv_text_ext-word_spacing) type_alias in `include/page_view.h`
+- [`wr`](modules/src.css_computed_more.c.md#wr) struct in `src/css_computed_more.c`
 - [`wr_ext`](modules/src.web_request.c.md#wr_ext) struct in `src/web_request.c`
 - [`wr_filter`](modules/src.web_request.c.md#wr_filter) struct in `src/web_request.c`
 - [`wr_list`](modules/src.web_request.c.md#wr_list) struct in `src/web_request.c`
@@ -1228,6 +1330,9 @@ Project types nested under the project types they derive from. External bases ar
 - [`xm_router`](modules/include.ext_msg.h.md#xm_router) struct in `include/ext_msg.h`
 - [`xm_sender`](modules/include.ext_msg.h.md#xm_sender) struct in `include/ext_msg.h`
 - [`xp_status`](modules/include.ext_persist.h.md#xp_status) enum in `include/ext_persist.h`
+- [`XPathEvaluator`](modules/src.shims.xpath.js.md#xpathevaluator) class in `src/shims/xpath.js`
+- [`XPathExpression`](modules/src.shims.xpath.js.md#xpathexpression) class in `src/shims/xpath.js`
+- [`XPathResult`](modules/src.shims.xpath.js.md#xpathresult) class in `src/shims/xpath.js`
 - [`xpr_act`](modules/include.ext_prompt.h.md#xpr_act) enum in `include/ext_prompt.h`
 - [`xpr_button`](modules/include.ext_prompt.h.md#xpr_button) struct in `include/ext_prompt.h`
 - [`xpr_font`](modules/include.ext_prompt.h.md#xpr_font) enum in `include/ext_prompt.h`
@@ -1243,6 +1348,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`xu_row`](modules/include.ext_menu.h.md#xu_row) struct in `include/ext_menu.h`
 - [`xu_type`](modules/include.ext_menu.h.md#xu_type) enum in `include/ext_menu.h`
 - [`root_at.z`](modules/gui.bui_frame.c.md#root_at-z) type_alias in `gui/bui_frame.c`
+- [`z`](modules/src.js_web.c.md#z) type_alias in `src/js_web.c`
 - [`zr_archive`](modules/include.zip_read.h.md#zr_archive) type_alias in `include/zip_read.h`
 - [`zr_archive`](modules/src.zip_read.c.md#zr_archive) struct in `src/zip_read.c`
 - [`zr_entry`](modules/src.zip_read.c.md#zr_entry) struct in `src/zip_read.c`

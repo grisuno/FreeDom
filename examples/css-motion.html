@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CSS motion</title>
+<style>
+body { font: 14px sans-serif; margin: 20px; }
+h2 { font-size: 16px; margin: 16px 0 6px; }
+.row { display: flex; gap: 12px; }
+.b { width: 80px; height: 50px; background: #36c; color: #fff; border-radius: 6px; padding: 4px; box-sizing: border-box; }
+@keyframes slide { from { transform: translateX(0) } to { transform: translateX(100%) } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .2 } }
+@keyframes tint { from { background-color: #c33 } to { background-color: #3c3 } }
+@keyframes stripes { to { background-position: 40px 0 } }
+@-webkit-keyframes pop { 0% { transform: scale(.3); opacity: 0 } 60% { transform: scale(1.2) } 100% { transform: none; opacity: 1 } }
+.hold .b { animation-play-state: paused; }
+.spinner { width: 40px; height: 40px; border: 4px solid #ccc; border-top-color: #36c; border-radius: 50%; animation: spin 1s linear infinite; box-sizing: border-box; }
+.dots::before { content: ""; display: block; width: 20px; height: 20px; background: #c33; border-radius: 50%; animation: pulse 1.2s infinite; }
+.bar { height: 20px; background: repeating-linear-gradient(45deg, #36c 0 10px, #69f 10px 20px); }
+.t { transition: transform .4s cubic-bezier(.34,1.56,.64,1), background-color .4s, opacity .4s; }
+.t:hover { transform: translateY(-10px) scale(1.1); background-color: #c33; opacity: .7; }
+</style></head><body>
+<h2>Held at a known time (paused, negative delay)</h2>
+<div class="row hold">
+<div class="b" style="animation: slide 1s linear -.25s paused">slide 25%</div>
+<div class="b" style="animation: spin 1s linear -.125s paused">spin 45&deg;</div>
+<div class="b" style="animation: pulse 1s linear -.5s paused">pulse .2</div>
+<div class="b" style="animation: tint 1s linear -.5s paused">tint half</div>
+<div class="b" style="animation: pop 1s linear -.6s paused">pop 1.2</div>
+<div class="b" style="animation: slide 1s cubic-bezier(.4,0,.2,1) -.5s paused">bezier</div>
+<div class="b" style="animation: slide 1s steps(4) -.6s paused">steps</div>
+<div class="b" style="animation: slide 1s linear -1.25s 2 alternate paused">alternate</div>
+</div>
+<h2>Fill</h2>
+<div class="row">
+<div class="b" style="animation: pulse 1s linear 100s backwards; opacity: .4">backwards</div>
+<div class="b" style="animation: slide .01s linear forwards">forwards</div>
+<div class="b" style="animation: slide .01s linear">none</div>
+</div>
+<h2>Running</h2>
+<div class="row"><div class="spinner"></div><div class="dots"></div>
+<div class="b" style="animation: slide 2s ease-in-out infinite alternate">ease</div></div>
+<h2>Hover</h2>
+<div class="row"><div class="b t">hover me</div><div class="b t">hover me</div></div>
+</body></html>

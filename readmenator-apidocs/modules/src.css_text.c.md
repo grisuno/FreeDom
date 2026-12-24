@@ -171,7 +171,7 @@ every glyph, and the whole declaration was dropped.
 
 ### `ct_interp_whitespace`
 
-`function` | [src/css_text.c:182](../../src/css_text.c#L182)
+`function` | [src/css_text.c:137](../../src/css_text.c#L137)
 
 ```c
 int ct_interp_whitespace(const char *v)
@@ -193,7 +193,7 @@ int ct_interp_whitespace(const char *v)
 
 ### `ct_interp_tabsize`
 
-`function` | [src/css_text.c:195](../../src/css_text.c#L195)
+`function` | [src/css_text.c:150](../../src/css_text.c#L150)
 
 ```c
 int ct_interp_tabsize(const char *v)
@@ -217,7 +217,7 @@ tab-size: a non-negative integer (number of spaces). -1 if unsupported.
 
 ### `ct_interp_textdeco_style`
 
-`function` | [src/css_text.c:206](../../src/css_text.c#L206)
+`function` | [src/css_text.c:161](../../src/css_text.c#L161)
 
 ```c
 int ct_interp_textdeco_style(const char *v)
@@ -241,7 +241,7 @@ text-decoration-style: solid/wavy/dotted/dashed/double. -1 if unknown.
 
 ### `ct_interp_textdeco_thickness`
 
-`function` | [src/css_text.c:217](../../src/css_text.c#L217)
+`function` | [src/css_text.c:172](../../src/css_text.c#L172)
 
 ```c
 int ct_interp_textdeco_thickness(const char *v)
@@ -265,7 +265,7 @@ text-decoration-thickness: `from-font` (keyword -> 0), or a non-negative length 
 
 ### `ct_interp_aspect_ratio`
 
-`function` | [src/css_text.c:229](../../src/css_text.c#L229)
+`function` | [src/css_text.c:184](../../src/css_text.c#L184)
 
 ```c
 int ct_interp_aspect_ratio(const char *v, int *num, int *den)
@@ -293,7 +293,7 @@ Stores both numerator and denominator x1000 (for sub-integer ratios like 1.5 -> 
 
 ### `ct_interp_direction`
 
-`function` | [src/css_text.c:271](../../src/css_text.c#L271)
+`function` | [src/css_text.c:226](../../src/css_text.c#L226)
 
 ```c
 int ct_interp_direction(const char *v)
@@ -317,7 +317,7 @@ direction: ltr/rtl. -1 if unknown.
 
 ### `ct_interp_liststyle`
 
-`function` | [src/css_text.c:309](../../src/css_text.c#L309)
+`function` | [src/css_text.c:264](../../src/css_text.c#L264)
 
 ```c
 int ct_interp_liststyle(const char *v)
@@ -341,7 +341,7 @@ list-style-type, or the type token of the list-style shorthand: the first recogn
 
 ### `ct_emit_spacing`
 
-`function` | [src/css_text.c:343](../../src/css_text.c#L343)
+`function` | [src/css_text.c:298](../../src/css_text.c#L298)
 
 ```c
 int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)
@@ -366,7 +366,7 @@ int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)
 
 ### `ct_expand_shadow`
 
-`function` | [src/css_text.c:359](../../src/css_text.c#L359)
+`function` | [src/css_text.c:314](../../src/css_text.c#L314)
 
 ```c
 int ct_expand_shadow(const char *val, css_decl *dst, int cap)

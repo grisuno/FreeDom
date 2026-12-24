@@ -278,7 +278,7 @@ css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int wh
 
 *Calls:* [`css_resolve_pseudo`](src.css_cascade.c.md#css_resolve_pseudo)
 
-*Called by:* [`cached_pseudo_style`](src.pv_style.c.md#cached_pseudo_style)
+*Called by:* [`cached_element_style_ref`](src.pv_style.c.md#cached_element_style_ref), [`cached_pseudo_style`](src.pv_style.c.md#cached_pseudo_style)
 
 ---
 

@@ -11,6 +11,7 @@
 #include "js_dom_ext.h"
 #include <stdlib.h>
 #include "js_dom.h"
+#include "js_dynscript.h"
 #include <math.h>
 #include "js_sandbox.h"
 #include "js_native_internal.h"
@@ -434,90 +435,19 @@ static const char JDX_SHIM[] =
     "  d.elementsFromPoint=function elementsFromPoint(x,y){ return under(arguments.length,x,y,0); };"
     "})()";
 
-/* Binary data and in-page messaging: Blob/File/FileReader, object URLs,
+/* In-page messaging over the data interfaces of js_blob: object URLs,
  * structuredClone, MessageChannel, BroadcastChannel. Nothing here reaches the
  * network or another window: object URLs are opaque names (no fetch of blob: yet),
  * channels deliver within this page's own realm, asynchronously like a browser. */
 static const char JDX_DATA_SHIM[] =
     "(function(){ var g=__G;"
-    "  function u8(s){ s=String(s); var o=[];"
-    "    for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i);"
-    "      if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){ var d=s.charCodeAt(i+1);"
-    "        if(d>=0xDC00&&d<=0xDFFF){ c=0x10000+((c-0xD800)<<10)+(d-0xDC00); i++; } }"
-    "      if(c<0x80) o.push(c); else if(c<0x800) o.push(0xC0|c>>6,0x80|c&63);"
-    "      else if(c<0x10000) o.push(0xE0|c>>12,0x80|c>>6&63,0x80|c&63);"
-    "      else o.push(0xF0|c>>18,0x80|c>>12&63,0x80|c>>6&63,0x80|c&63); }"
-    "    return new Uint8Array(o); }"
-    "  function fromU8(b){ var s='', i=0;"
-    "    while(i<b.length){ var c=b[i++];"
-    "      if(c>=0xF0&&i+2<b.length+0){ c=((c&7)<<18)|((b[i++]&63)<<12)|((b[i++]&63)<<6)|(b[i++]&63); c-=0x10000;"
-    "        s+=String.fromCharCode(0xD800+(c>>10),0xDC00+(c&1023)); continue; }"
-    "      if(c>=0xE0) c=((c&15)<<12)|((b[i++]&63)<<6)|(b[i++]&63);"
-    "      else if(c>=0xC0) c=((c&31)<<6)|(b[i++]&63);"
-    "      s+=String.fromCharCode(c); } return s; }"
-    "  function bytesOf(p){ if(p instanceof Blob) return p._b;"
-    "    if(p instanceof ArrayBuffer) return new Uint8Array(p);"
-    "    if(p&&ArrayBuffer.isView(p)) return new Uint8Array(p.buffer,p.byteOffset,p.byteLength);"
-    "    return u8(p); }"
-    "  function Blob(parts,opt){ var chunks=(parts||[]).map(bytesOf), n=0;"
-    "    chunks.forEach(function(c){ n+=c.length; }); var b=new Uint8Array(n), o=0;"
-    "    chunks.forEach(function(c){ b.set(c,o); o+=c.length; });"
-    "    this._b=b; this.size=n; this.type=(opt&&opt.type)?String(opt.type).toLowerCase():''; }"
-    "  Blob.prototype.text=function(){ return Promise.resolve(fromU8(this._b)); };"
-    "  Blob.prototype.arrayBuffer=function(){ return Promise.resolve(this._b.slice().buffer); };"
-    "  Blob.prototype.bytes=function(){ return Promise.resolve(this._b.slice()); };"
-    "  Blob.prototype.slice=function(a,e,t){ var n=this.size; a=a===undefined?0:a|0; e=e===undefined?n:e|0;"
-    "    if(a<0) a=Math.max(n+a,0); if(e<0) e=Math.max(n+e,0); a=Math.min(a,n); e=Math.min(Math.max(e,a),n);"
-    "    var r=new Blob([],{type:t||''}); r._b=this._b.slice(a,e); r.size=r._b.length; return r; };"
-    "  Blob.prototype.stream=function(){ var self=this, done=false; return { getReader:function(){ return {"
-    "    read:function(){ if(done) return Promise.resolve({done:true,value:undefined}); done=true;"
-    "      return Promise.resolve({done:false,value:self._b.slice()}); }, releaseLock:function(){},"
-    "    cancel:function(){ return Promise.resolve(); } }; } }; };"
-    "  function File(parts,name,opt){ Blob.call(this,parts,opt); this.name=String(name);"
-    "    this.lastModified=0; this.webkitRelativePath=''; }"
-    "  File.prototype=Object.create(Blob.prototype); File.prototype.constructor=File;"
-    "  g.Blob=Blob; g.File=File;"
-    "  function FileReader(){ this.readyState=0; this.result=null; this.error=null; this._l={}; }"
-    "  FileReader.EMPTY=0; FileReader.LOADING=1; FileReader.DONE=2;"
-    "  FileReader.prototype.addEventListener=function(t,f){ (this._l[t]=this._l[t]||[]).push(f); };"
-    "  FileReader.prototype.removeEventListener=function(t,f){ var a=this._l[t]; if(a){ var i=a.indexOf(f); if(i>=0) a.splice(i,1); } };"
-    "  function finish(fr,val){ fr.readyState=1; g.__later(function(){ fr.readyState=2; fr.result=val;"
-    "    ['load','loadend'].forEach(function(t){ var n=fr.result, sz=n===null?0:(n.byteLength!==undefined?n.byteLength:n.length);"
-    "      var ev=g.__evSet(new g.ProgressEvent(t,{lengthComputable:true,loaded:sz,total:sz}),{target:fr,currentTarget:fr,trusted:true}); if(typeof fr['on'+t]==='function') fr['on'+t](ev);"
-    "      (fr._l[t]||[]).forEach(function(f){ f.call(fr,ev); }); }); },0); }"
-    "  FileReader.prototype.readAsText=function(b){ finish(this, fromU8(bytesOf(b))); };"
-    "  FileReader.prototype.readAsArrayBuffer=function(b){ finish(this, bytesOf(b).slice().buffer); };"
-    "  FileReader.prototype.readAsBinaryString=function(b){ var x=bytesOf(b), s='';"
-    "    for(var i=0;i<x.length;i++) s+=String.fromCharCode(x[i]); finish(this,s); };"
-    "  FileReader.prototype.readAsDataURL=function(b){ var x=bytesOf(b), s='';"
-    "    for(var i=0;i<x.length;i++) s+=String.fromCharCode(x[i]);"
-    "    var t=(b&&b.type)||'application/octet-stream';"
-    "    finish(this, 'data:'+t+';base64,'+(typeof g.btoa==='function'?g.btoa(s):'')); };"
-    "  FileReader.prototype.abort=function(){ this.readyState=2; };"
-    "  g.FileReader=FileReader;"
+    "  var Blob=g.Blob;"
     "  var objUrls={}, seq=0;"
     "  if(g.URL){ g.URL.createObjectURL=function(b){ var u='blob:'+((g.location&&g.location.origin)||'null')+'/'+(++seq);"
     "      objUrls[u]=b; return u; };"
     "    g.URL.revokeObjectURL=function(u){ delete objUrls[u]; }; }"
     "  g.__objectUrl=function(u){ return objUrls[u]||null; };"
-    /* structuredClone: HTML's serialisable subset, cycles preserved; a function or a
-     * symbol is a DataCloneError like in a browser. */
-    "  function dcErr(){ var e=new Error('The object could not be cloned.'); e.name='DataCloneError'; return e; }"
-    "  function clone(v,seen){ if(v===null||typeof v!=='object'){"
-    "      if(typeof v==='function'||typeof v==='symbol') throw dcErr(); return v; }"
-    "    if(seen.has(v)) return seen.get(v); var r;"
-    "    if(v instanceof Date) r=new Date(v.getTime());"
-    "    else if(v instanceof RegExp) r=new RegExp(v.source,v.flags);"
-    "    else if(v instanceof ArrayBuffer) r=v.slice(0);"
-    "    else if(ArrayBuffer.isView(v)) r=new v.constructor(v);"
-    "    else if(v instanceof Blob){ r=v.slice(0,v.size,v.type); if(v instanceof File){ r=new File([v._b],v.name,{type:v.type}); } }"
-    "    else if(v instanceof Map){ r=new Map(); seen.set(v,r); v.forEach(function(x,k){ r.set(clone(k,seen),clone(x,seen)); }); return r; }"
-    "    else if(v instanceof Set){ r=new Set(); seen.set(v,r); v.forEach(function(x){ r.add(clone(x,seen)); }); return r; }"
-    "    else if(Array.isArray(v)){ r=[]; seen.set(v,r); for(var i=0;i<v.length;i++) r[i]=clone(v[i],seen); return r; }"
-    "    else if(v instanceof Error){ r=new Error(v.message); r.name=v.name; }"
-    "    else { r={}; seen.set(v,r); Object.keys(v).forEach(function(k){ r[k]=clone(v[k],seen); }); return r; }"
-    "    seen.set(v,r); return r; }"
-    "  g.structuredClone=function(v){ return clone(v,new Map()); };"
+    "  g.__blobText=function(u){ var b=objUrls[u]; return b&&b._b?new g.TextDecoder().decode(b._b):null; };"
     /* MessageChannel / BroadcastChannel: in-page, async, cloned payloads. */
     /* A port whose other end lives in ANOTHER window (spec/msg_port.md) is remote: _gid/_side name
      * its end, its posts are ops the parent routes to the holder of the other end. */
@@ -576,17 +506,17 @@ static const char JDX_DATA_SHIM[] =
     "      p._gid=+m[1]; p._side=+m[2]; RP[r]=p; NPORT++; out.push(p); });"
     "    return out; };"
     "  g.__portMsg=function(ref,portsStr,json){ var p=RP[ref]; if(!p||p._closed) return 0;"
-    "    var v; try{ v=JSON.parse(json); }catch(e){ return 0; }"
-    "    enqueue(p,v,g.__portsIn(portsStr)); return 1; };"
-    "  function wire(p,d,tr){ var s; try{ s=JSON.stringify(d); }catch(e){ throw dce(); } if(s===undefined) s='null';"
+    "    var ps=g.__portsIn(portsStr), v; try{ v=g.__unpackMsg(json,ps); }catch(e){ return 0; }"
+    "    enqueue(p,v,ps); return 1; };"
+    "  function wire(p,d,tr){ var s=g.__packMsg(d,tr);"
     "    if(s.length>1048576) throw dce(); var ps=g.__portsOut(tr,p);"
     "    if(g.__wsOps&&g.__wsOps.length<256) g.__wsOps.push([12,0,p._gid+':'+p._side+'\\n'+ps+'\\n'+s]); }"
     "  function flush(p){ var b=p._back; if(!b) return; p._back=null; b.forEach(function(m){ wire(p,m[0],m[1]); }); }"
     "  Port.prototype.postMessage=function(d,tr){ if(tr&&!Array.isArray(tr)&&typeof tr==='object') tr=tr.transfer;"
     "    if(this._closed||this._gone) return;"
     "    if(this._gid){ flush(this); wire(this,d,tr); return; }"
-    "    var o=this._other, data=g.structuredClone(d), ps=g.__portsMove(tr,this);"
-    "    if(o&&!o._closed) enqueue(o,data,ps); };"
+    "    var o=this._other, x=g.__cloneTo(d,g,tr,this);"
+    "    if(o&&!o._closed) enqueue(o,x.value,x.ports); };"
     "  Port.prototype.addEventListener=function(t,f){ if(t==='message'&&f&&this._l.indexOf(f)<0) this._l.push(f); };"
     "  Port.prototype.removeEventListener=function(t,f){ var i=this._l.indexOf(f); if(i>=0) this._l.splice(i,1); };"
     "  Port.prototype.start=function(){ if(this._on||this._gone) return; this._on=true;"
@@ -906,9 +836,27 @@ static const char JDX_PLATFORM_SHIM[] =
     "  if(typeof g.DOMMatrix!=='function'){\n"
     "    var M=function(init){ var m=this; m.__m=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];\n"
     "      if(typeof init==='string'){ var s=init.trim(), r=/^matrix(3d)?\\(([^)]*)\\)$/.exec(s);\n"
-    "        if(s&&s!=='none'){ if(!r) throw new TypeError('Invalid matrix string'); init=r[2].split(',').map(parseFloat); } else init=null; }\n"
+    "        if(s&&s!=='none'&&!r){ list(m,s); return; } init=(s&&s!=='none')?r[2].split(',').map(parseFloat):null; }\n"
     "      if(init&&init.length===6) m.__m=[init[0],init[1],0,0,init[2],init[3],0,0,0,0,1,0,init[4],init[5],0,1];\n"
     "      else if(init&&init.length===16) m.__m=Array.prototype.slice.call(init,0,16).map(Number); };\n"
+    /* A transform list (CSS Transforms 1): absolute lengths and any angle, as the interface requires. */
+    "    function list(m,s){ function bad(){ throw new g.DOMException('Failed to parse transform list','SyntaxError'); }\n"
+    "      var L={px:1,cm:96/2.54,mm:9.6/2.54,'in':96,pt:4/3,pc:16,q:2.4/2.54}, R={deg:1,rad:180/Math.PI,grad:.9,turn:360}, re=/\\s*([a-z0-9]+)\\(([^()]*)\\)/giy, at=0, f;\n"
+    "      while((f=re.exec(s))){ at=re.lastIndex; var n=f[1].toLowerCase(), o=new M(), a=f[2].split(',').map(function(t){ var q=/^([-+]?(?:\\d*\\.)?\\d+(?:e[-+]?\\d+)?)([a-z%]*)$/i.exec(t.trim()); if(!q) bad(); return [+q[1],q[2].toLowerCase()]; });\n"
+    "        function num(i,z){ var v=a[i]; if(!v) return z; if(v[1]==='%') return v[0]/100; if(v[1]) bad(); return v[0]; }\n"
+    "        function len(i){ var v=a[i]; if(!v) return 0; if(L[v[1]]) return v[0]*L[v[1]]; if(v[1]||v[0]) bad(); return 0; }\n"
+    "        function ang(i){ var v=a[i]; if(!v) return 0; if(R[v[1]]) return v[0]*R[v[1]]; if(v[1]||v[0]) bad(); return 0; }\n"
+    "        switch(n){ case 'translate': o.translateSelf(len(0),len(1)); break; case 'translatex': o.translateSelf(len(0)); break; case 'translatey': o.translateSelf(0,len(0)); break;\n"
+    "          case 'translatez': o.translateSelf(0,0,len(0)); break; case 'translate3d': o.translateSelf(len(0),len(1),len(2)); break;\n"
+    "          case 'scale': o.scaleSelf(num(0,1),num(1,num(0,1))); break; case 'scalex': o.scaleSelf(num(0,1),1); break; case 'scaley': o.scaleSelf(1,num(0,1)); break;\n"
+    "          case 'scalez': o.scaleSelf(1,1,num(0,1)); break; case 'scale3d': o.scaleSelf(num(0,1),num(1,1),num(2,1)); break;\n"
+    "          case 'rotate': case 'rotatez': o.rotateSelf(0,0,ang(0)); break; case 'rotatex': o.rotateSelf(ang(0),0,0); break; case 'rotatey': o.rotateSelf(0,ang(0),0); break;\n"
+    "          case 'rotate3d': o.rotateAxisAngleSelf(num(0,0),num(1,0),num(2,0),ang(3)); break;\n"
+    "          case 'skewx': o.skewXSelf(ang(0)); break; case 'skewy': o.skewYSelf(ang(0)); break; case 'skew': o.__m[4]=Math.tan(ang(0)*Math.PI/180); o.__m[1]=Math.tan(ang(1)*Math.PI/180); break;\n"
+    "          case 'perspective': var p=len(0); if(p<0) bad(); o.__m[11]=-1/Math.max(p,1); break;\n"
+    "          case 'matrix': case 'matrix3d': var v=a.map(function(x,i){ return num(i,0); }); if(v.length!==(n==='matrix'?6:16)) bad(); o=new M(v); break; default: bad(); }\n"
+    "        m.multiplySelf(o); }\n"
+    "      if(!at||s.slice(at).trim()) bad(); }\n"
     "    var A=M.prototype, names=['m11','m12','m13','m14','m21','m22','m23','m24','m31','m32','m33','m34','m41','m42','m43','m44'];\n"
     "    names.forEach(function(n,i){ Object.defineProperty(A,n,{get:function(){ return this.__m[i]; },set:function(v){ this.__m[i]=+v; },enumerable:true,configurable:true}); });\n"
     "    [['a','m11'],['b','m12'],['c','m21'],['d','m22'],['e','m41'],['f','m42']].forEach(function(p){\n"
@@ -929,6 +877,10 @@ static const char JDX_PLATFORM_SHIM[] =
     "      if(ry){ c=Math.cos(ry*k); s=Math.sin(ry*k); this.multiplySelf(mk([c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1])); }\n"
     "      if(rx){ c=Math.cos(rx*k); s=Math.sin(rx*k); this.multiplySelf(mk([1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1])); }\n"
     "      return this; };\n"
+    "    A.rotateAxisAngleSelf=function(x,y,z,a){ x=+x||0; y=+y||0; z=+z||0; var l=Math.hypot(x,y,z); if(!l) return this; x/=l; y/=l; z/=l; a=(+a||0)*Math.PI/180;\n"
+    "      var c=Math.cos(a), s=Math.sin(a), t=1-c; return this.multiplySelf(mk([t*x*x+c,t*x*y+s*z,t*x*z-s*y,0,t*x*y-s*z,t*y*y+c,t*y*z+s*x,0,t*x*z+s*y,t*y*z-s*x,t*z*z+c,0,0,0,0,1])); };\n"
+    "    A.rotateFromVectorSelf=function(x,y){ return this.rotateSelf(0,0,Math.atan2(+y||0,+x||0)*180/Math.PI); };\n"
+    "    A.setMatrixValue=function(s){ this.__m=new M(String(s)).__m; return this; };\n"
     "    A.skewXSelf=function(a){ return this.multiplySelf(mk([1,0,0,0,Math.tan((+a||0)*Math.PI/180),1,0,0,0,0,1,0,0,0,0,1])); };\n"
     "    A.skewYSelf=function(a){ return this.multiplySelf(mk([1,Math.tan((+a||0)*Math.PI/180),0,0,0,1,0,0,0,0,1,0,0,0,0,1])); };\n"
     "    A.invertSelf=function(){ var a=this.__m, n=[], i, j, k;\n"
@@ -939,7 +891,7 @@ static const char JDX_PLATFORM_SHIM[] =
     "        for(k=0;k<4;k++){ if(k===i) continue; var f=n[k][i]; for(j=0;j<8;j++) n[k][j]-=f*n[i][j]; } }\n"
     "      var r=[]; for(j=0;j<4;j++) for(i=0;i<4;i++) r[j*4+i]=n[i][4+j]; this.__m=r; return this; };\n"
     "    A.inverse=function(){ return mk(this.__m.slice()).invertSelf(); };\n"
-    "    ['translate','scale','rotate','skewX','skewY'].forEach(function(nm){\n"
+    "    ['translate','scale','rotate','rotateAxisAngle','rotateFromVector','skewX','skewY'].forEach(function(nm){\n"
     "      A[nm]=function(){ var c=mk(this.__m.slice()); return c[nm+'Self'].apply(c,arguments); }; });\n"
     "    A.flipX=function(){ return this.multiply(mk([-1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])); };\n"
     "    A.flipY=function(){ return this.multiply(mk([1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1])); };\n"
@@ -1082,6 +1034,8 @@ static const char JDX_PLATFORM_SHIM[] =
     "    function collection(s){ var l=opts(s), c=l.slice();\n"
     "      ownV(c,'item',function(i){ return l[i|0]||null; });\n"
     "      ownV(c,'namedItem',function(n){ n=String(n); for(var i=0;i<l.length;i++) if(l[i].id===n||l[i].getAttribute('name')===n) return l[i]; return null; });\n"
+    "      ownV(c,'add',function(o,b){ if(typeof b==='number') b=l[b]; s.insertBefore(o,b||null); });\n"
+    "      ownV(c,'remove',function(i){ if(l[i|0]) l[i|0].remove(); });\n"
     "      ownA(c,'selectedIndex',function(){ return idx(s,l); },function(v){ choose(s,v|0); });\n"
     "      return c; }\n"
     "    ownA(SP,'options',function(){ return collection(this); });\n"
@@ -1166,8 +1120,10 @@ static const char JDX_PLATFORM_SHIM[] =
     "    function sendForm(f,sub){ function at(n){ return (sub&&sub.hasAttribute('form'+n))?sub.getAttribute('form'+n):f.getAttribute(n); }\n"
     "      var m=String(at('method')||'get').toLowerCase(), a=at('action'), p=new g.URLSearchParams(); if(m==='dialog') return;\n"
     "      function add(k,v){ p.append(k,String(v).replace(/\\r\\n|\\r|\\n/g,'\\r\\n')); }\n"
-    "      new g.FormData(f)._e.forEach(function(e){ if(typeof e[1]==='string') add(e[0],e[1]); });\n"
-    "      if(sub&&sub.getAttribute('name')) add(sub.getAttribute('name'),sub.getAttribute('value')||'');\n"
+    "      var fd=new g.FormData(f); if(sub&&sub.getAttribute('name')) fd.append(sub.getAttribute('name'),sub.getAttribute('value')||'');\n"
+    "      if(m==='post'&&String(at('enctype')||'').toLowerCase()==='multipart/form-data'&&g.__multipart&&Array.isArray(g.__wsOps)&&g.__wsOps.length<256){\n"
+    "        a=(a===null||a==='')?String(g.location.href):a; if(a.indexOf('\\n')<0) g.__wsOps.push([19,0,new g.Blob([a+'\\n',g.__multipart(fd)[0]])._b]); return; }\n"
+    "      fd._e.forEach(function(e){ add(e[0],typeof e[1]==='string'?e[1]:e[1].name); });\n"
     "      a=(a===null||a==='')?String(g.location.href):a; var q=p.toString();\n"
     "      var tg=at('target');\n"
     "      if(m==='post'){ if(toTarget(tg,a,q,false)) return; if(Array.isArray(g.__wsOps)&&g.__wsOps.length<256&&a.indexOf('\\n')<0) g.__wsOps.push([14,0,a+'\\n'+q]); return; }\n"
@@ -1201,7 +1157,8 @@ static const char JDX_PLATFORM_SHIM[] =
     /* A label's activation behaviour (HTML 4.10.4): the nearest label at or above a clicked element
      * clicks its control -- and, for the user's own click, focuses it -- unless something
      * interactive inside the label was hit first. */
-    "  g.__labelActivate=function(t,user){ for(var i=0;t&&i<256;i++,t=t.parentNode){ var n=String(t.tagName||'').toLowerCase();\n"
+    "  function isFile(e){ return !!e&&String(e.tagName||'').toLowerCase()==='input'&&String(attr(e,'type')||'').toLowerCase()==='file'; }\n"
+    "  g.__labelActivate=function(t,user){ if(user&&isFile(t)){ if(g.__pickFiles) g.__pickFiles(t); return; } for(var i=0;t&&i<256;i++,t=t.parentNode){ var n=String(t.tagName||'').toLowerCase();\n"
     "      if(/^(button|input|select|textarea|iframe|summary)$/.test(n)||(n==='a'&&attr(t,'href')!==null)) return;\n"
     "      if(n==='label') break; }\n"
     "    if(!t||!t.getAttribute) return; var fo=attr(t,'for');\n"
@@ -1231,6 +1188,7 @@ static const char JDX_PLATFORM_SHIM[] =
     "    var go=el.dispatchEvent(ev);\n"
     "    if(!go){ if(box) el.checked=was; else if(radio&&!was){ el.checked=false; peers.forEach(function(o){ o.checked=true; }); } return; }\n"
     "    if(box||(radio&&!was)){ fireIC(el); return; }\n"
+    "    if(isFile(el)){ if(g.__pickFiles) g.__pickFiles(el); return; }\n"
     "    if(inClick) return; inClick=true;\n"
     "    try{\n"
     "      if(tag==='label'){ inClick=false; g.__labelActivate(el,false); }\n"
@@ -1351,8 +1309,10 @@ static const char JDX_PLATFORM_SHIM[] =
     "      Object.defineProperty(ctl,'desiredSize',{get:function(){ return rc.desiredSize; }});\n"
     "      this.readable=readable;\n"
     "      this.writable=new WS({ start:function(){ return (typeof tr.start==='function')?tr.start(ctl):undefined; },\n"
-    "        write:function(c){ if(typeof tr.transform==='function') return tr.transform(c,ctl); ctl.enqueue(c); },\n"
-    "        close:function(){ var f=(typeof tr.flush==='function')?tr.flush(ctl):undefined; return P.resolve(f).then(function(){ try{ rc.close(); }catch(e){} }); },\n"
+    "        write:function(c){ if(typeof tr.transform!=='function'){ ctl.enqueue(c); return; }\n"
+    "          try{ return P.resolve(tr.transform(c,ctl)).catch(function(e){ rc.error(e); throw e; }); }catch(e){ rc.error(e); throw e; } },\n"
+    "        close:function(){ var f; try{ f=(typeof tr.flush==='function')?tr.flush(ctl):undefined; }catch(e){ rc.error(e); throw e; }\n"
+    "          return P.resolve(f).then(function(){ try{ rc.close(); }catch(e){} },function(e){ rc.error(e); throw e; }); },\n"
     "        abort:function(r){ rc.error(r); } }); };\n"
     "    function viaTransform(self,tr,enc){ var t=new TS(tr); self.readable=t.readable; self.writable=t.writable; self.encoding=enc; }\n"
     "    var TES=function(){ var te=new g.TextEncoder(); viaTransform(this,{transform:function(c,k){ k.enqueue(te.encode(String(c))); }},'utf-8'); };\n"
@@ -1364,7 +1324,8 @@ static const char JDX_PLATFORM_SHIM[] =
     "    function bytesStream(u8){ var sent=false; return new RS({pull:function(c){ if(!sent){ sent=true; if(u8.length) c.enqueue(u8); } c.close(); }}); }\n"
     "    function bodyInstall(R){ if(!R||!R.prototype||('body' in R.prototype)) return;\n"
     "      Object.defineProperty(R.prototype,'body',{configurable:true,get:function(){ if(this.__bs!==undefined) return this.__bs; var b=null;\n"
-    "        if(this._raw||(this._body!==null&&this._body!==undefined)){ var u8;\n"
+    "        if(this._body instanceof RS) b=this._body;\n"
+    "        else if(this._raw||(this._body!==null&&this._body!==undefined)){ var u8;\n"
     "          if(this._raw) u8=new Uint8Array(this._raw);\n"
     "          else if(typeof this._body==='string') u8=new g.TextEncoder().encode(this._body);\n"
     "          else if(this._body&&this._body._b) u8=new Uint8Array(this._body._b);\n"
@@ -1375,23 +1336,9 @@ static const char JDX_PLATFORM_SHIM[] =
     "  }\n"
     "})()\n";
 
-/* navigator.geolocation over the user's fixed coordinates (spec/identity.md). The numbers arrive in the carrier global __geoCfg (read once, then deleted), never as source text. Callbacks fire as microtasks; there is no sensor and no network lookup behind it. */
-static const char JDX_GEO_SHIM[] =
-    "(function(){ var g=__G, cfg=g.__geoCfg; try{ delete g.__geoCfg; }catch(e){}\n"
-    "  if(!cfg||!g.navigator) return;\n"
-    "  var lat=cfg[0], lon=cfg[1], acc=cfg[2], wid=0, off={};\n"
-    "  function pos(){ return {coords:{latitude:lat,longitude:lon,accuracy:acc,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:Date.now()}; }\n"
-    "  function need(f){ if(typeof f!=='function') throw new TypeError('Geolocation: the success callback is not a function'); }\n"
-    "  var geo={ getCurrentPosition:function(ok){ need(ok); Promise.resolve().then(function(){ ok(pos()); }); },\n"
-    "    watchPosition:function(ok){ need(ok); var id=++wid; Promise.resolve().then(function(){ if(!off[id]) ok(pos()); }); return id; },\n"
-    "    clearWatch:function(id){ off[id]=1; } };\n"
-    "  var nav=g.navigator, tgt=Object.isExtensible(nav)?nav:Object.getPrototypeOf(nav);\n"
-    "  Object.defineProperty(tgt,'geolocation',{get:function(){ return geo; },configurable:false,enumerable:true});\n"
-    "})()\n";
-
 /* indexedDB over page-lifetime memory (spec/js_platform.md): object stores, indexes, cursors, key ranges, versionchange transactions with rollback. Installed ONLY for a trusted host (allow.conf AND js.conf); nothing touches disk. */
 static const char JDX_IDB_SHIM[] =
-    "(function(){ var g=__G; if(typeof g.indexedDB!=='undefined'||typeof g.structuredClone!=='function') return;\n"
+    "(function(){ var g=__G; if(typeof g.indexedDB!=='undefined') return;\n"
     "  var P=Promise, DBS={};\n"
     "  function dex(m,n){ return (typeof g.DOMException==='function')?new g.DOMException(m,n):Object.assign(new Error(m),{name:n}); }\n"
     "  function ctype(k){ return typeof k==='number'?1:(k instanceof Date?2:(typeof k==='string'?3:(Array.isArray(k)?4:0))); }\n"
@@ -1442,7 +1389,7 @@ static const char JDX_IDB_SHIM[] =
     "    indexNames:{get:function(){ return strList(Object.keys(this.__d.idx)); }} });\n"
     "  function find(d,key){ var lo=0, hi=d.rec.length; while(lo<hi){ var m=(lo+hi)>>1; if(cmp(d.rec[m].k,key)<0) lo=m+1; else hi=m; } return lo; }\n"
     "  function writable(s){ if(s.transaction.mode==='readonly') throw dex('The transaction is read-only.','ReadOnlyError'); }\n"
-    "  function put(s,val,key,noOver){ writable(s); var d=s.__d, v=structuredClone(val), k=key;\n"
+    "  function put(s,val,key,noOver){ writable(s); var d=s.__d, v=g.structuredClone(val), k=key;\n"
     "    if(d.keyPath!==null){ if(key!==undefined) throw dex('The object store uses in-line keys and the key parameter was provided.','DataError');\n"
     "      k=keyOf(v,d.keyPath); if(k===undefined&&d.auto){ k=d.next; setPath(v,d.keyPath,k); } }\n"
     "    else if(k===undefined&&d.auto) k=d.next;\n"
@@ -1458,9 +1405,9 @@ static const char JDX_IDB_SHIM[] =
     "    return k; }\n"
     "  Store.prototype.add=function(v,k){ var s=this; return s.transaction.__push(s,function(){ return put(s,v,k,true); }); };\n"
     "  Store.prototype.put=function(v,k){ var s=this; return s.transaction.__push(s,function(){ return put(s,v,k,false); }); };\n"
-    "  Store.prototype.get=function(q){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ var r=s.__d.rec.filter(function(x){ return kr.includes(x.k); })[0]; return r?structuredClone(r.v):undefined; }); };\n"
+    "  Store.prototype.get=function(q){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ var r=s.__d.rec.filter(function(x){ return kr.includes(x.k); })[0]; return r?g.structuredClone(r.v):undefined; }); };\n"
     "  Store.prototype.getKey=function(q){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ var r=s.__d.rec.filter(function(x){ return kr.includes(x.k); })[0]; return r?r.k:undefined; }); };\n"
-    "  Store.prototype.getAll=function(q,n){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ var a=s.__d.rec.filter(function(x){ return kr.includes(x.k); }); if(n) a=a.slice(0,n); return a.map(function(x){ return structuredClone(x.v); }); }); };\n"
+    "  Store.prototype.getAll=function(q,n){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ var a=s.__d.rec.filter(function(x){ return kr.includes(x.k); }); if(n) a=a.slice(0,n); return a.map(function(x){ return g.structuredClone(x.v); }); }); };\n"
     "  Store.prototype.getAllKeys=function(q,n){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ var a=s.__d.rec.filter(function(x){ return kr.includes(x.k); }); if(n) a=a.slice(0,n); return a.map(function(x){ return x.k; }); }); };\n"
     "  Store.prototype.count=function(q){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ return s.__d.rec.filter(function(x){ return kr.includes(x.k); }).length; }); };\n"
     "  Store.prototype.delete=function(q){ var s=this, kr=range(q); return s.transaction.__push(s,function(){ writable(s); var d=s.__d, gone=d.rec.filter(function(x){ return kr.includes(x.k); });\n"
@@ -1477,7 +1424,7 @@ static const char JDX_IDB_SHIM[] =
     "  cacc(IDBCursor.prototype,'key',function(){ var c=cst(this); return c.it?rkey(c.it):undefined; });\n"
     "  cacc(IDBCursor.prototype,'primaryKey',function(){ var c=cst(this); return c.it?c.it.k:undefined; });\n"
     "  cacc(IDBCursor.prototype,'request',function(){ return cst(this).req; });\n"
-    "  cacc(IDBCursorWithValue.prototype,'value',function(){ var c=cst(this); if(!c.it) return undefined; if(!c.has){ c.has=true; c.val=structuredClone(c.it.v); } return c.val; });\n"
+    "  cacc(IDBCursorWithValue.prototype,'value',function(){ var c=cst(this); if(!c.it) return undefined; if(!c.has){ c.has=true; c.val=g.structuredClone(c.it.v); } return c.val; });\n"
     "  function move(c,skip){ if(c.busy||!c.it) throw dex('The cursor is being iterated or has iterated past its end.','InvalidStateError'); var tx=c.s.transaction;\n"
     "    if(tx.__done) throw dex('The transaction has finished.','TransactionInactiveError');\n"
     "    c.busy=true; c.req.readyState='pending'; tx.__q.push({r:c.req,fn:function(){ skip(); return step(c); }}); tx.__kick(); }\n"
@@ -1508,9 +1455,9 @@ static const char JDX_IDB_SHIM[] =
     "    this.objectStore.__d.rec.forEach(function(r){ var ik=keyOf(r.v,x.keyPath); if(ik===undefined) return;\n"
     "      (x.multi&&Array.isArray(ik)?ik:[ik]).forEach(function(kk){ if(validKey(kk)&&kr.includes(kk)) out.push({k:r.k,v:r.v,ik:kk}); }); });\n"
     "    out.sort(function(a,b){ return cmp(a.ik,b.ik)||cmp(a.k,b.k); }); return out; };\n"
-    "  Index.prototype.get=function(q){ var ix=this; return ix.objectStore.transaction.__push(ix,function(){ var r=ix.__rows(q)[0]; return r?structuredClone(r.v):undefined; }); };\n"
+    "  Index.prototype.get=function(q){ var ix=this; return ix.objectStore.transaction.__push(ix,function(){ var r=ix.__rows(q)[0]; return r?g.structuredClone(r.v):undefined; }); };\n"
     "  Index.prototype.getKey=function(q){ var ix=this; return ix.objectStore.transaction.__push(ix,function(){ var r=ix.__rows(q)[0]; return r?r.k:undefined; }); };\n"
-    "  Index.prototype.getAll=function(q,n){ var ix=this; return ix.objectStore.transaction.__push(ix,function(){ var a=ix.__rows(q); if(n) a=a.slice(0,n); return a.map(function(r){ return structuredClone(r.v); }); }); };\n"
+    "  Index.prototype.getAll=function(q,n){ var ix=this; return ix.objectStore.transaction.__push(ix,function(){ var a=ix.__rows(q); if(n) a=a.slice(0,n); return a.map(function(r){ return g.structuredClone(r.v); }); }); };\n"
     "  Index.prototype.getAllKeys=function(q,n){ var ix=this; return ix.objectStore.transaction.__push(ix,function(){ var a=ix.__rows(q); if(n) a=a.slice(0,n); return a.map(function(r){ return r.k; }); }); };\n"
     "  Index.prototype.count=function(q){ var ix=this; return ix.objectStore.transaction.__push(ix,function(){ return ix.__rows(q).length; }); };\n"
     "  Index.prototype.openCursor=function(q,dir){ var ix=this; return cursorReq(ix.objectStore,function(){ return ix.__rows(q); },dir||'next',true,ix); };\n"
@@ -1558,82 +1505,6 @@ static int run(JSContext *ctx, const char *src, size_t len, const char *name) {
     JS_FreeValue(ctx, r);
     return ok ? 0 : -1;
 }
-
-/* Dynamic <script> (HTML 4.12.1 "prepare the script element"): a script inserted by script runs
- * once, when it becomes connected -- an inline one synchronously, one with `src` on a later task.
- * This is the base of every lazy JS loader (webpack chunks, analytics, polyfill injectors).
- * A src loads through the SAME gated path as XHR (the parent re-applies the network policy; no
- * XHR means no network, and the script fires `error`), only as a JS MIME type, and a data: URL
- * needs no network at all. The fetch is ASYNC (a dead third-party host must not freeze the page):
- * an inserted script is async by default and runs when it arrives; `el.async = false` scripts
- * run in insertion order (HTML's "list of scripts that will execute in order as soon as
- * possible"). Modules go through import(). A throw is reported like any uncaught
- * error and never propagates into the inserting script. Bounds: 4096 started scripts. */
-static const char JDX_DYNSCRIPT_SHIM[] =
-    "(function(){ var g=__G; if(typeof __dom==='undefined'||typeof g.__wrap!=='function') return;"
-    "  var started={}, nstarted=0, MAXS=4096;"
-    "  function lc(s){ return String(s).toLowerCase(); }"
-    "  function jsType(t){ t=lc(t==null?'':t).replace(/;.*$/,'').replace(/^\\s+|\\s+$/g,'');"
-    "    return t===''||t==='text/javascript'||t==='application/javascript'||t==='text/ecmascript'"
-    "      ||t==='application/ecmascript'||t==='application/x-javascript'||t==='text/jscript'; }"
-    "  function connected(h){ var p=h, n=0; while(p!==null&&p!==undefined&&n++<100000){"
-    "    var q=__dom.parent(p); if(q===null||q===undefined) return __dom.tagName(p)==='html'; p=q; } return false; }"
-    "  function dataSrc(u){ var i=u.indexOf(','); if(i<0||lc(u.slice(0,5))!=='data:') return null;"
-    "    var meta=u.slice(5,i), pl=u.slice(i+1), b64=/;base64$/i.test(meta);"
-    "    try{ return { mime:lc(meta.replace(/;base64$/i,'').split(';')[0]), text:b64?String(g.atob(pl)):decodeURIComponent(pl) }; }"
-    "    catch(e){ return null; } }"
-    "  function fire(el,type){ if(!el) return; var ev; try{ ev=new g.Event(type); }catch(e){ return; }"
-    "    try{ var f=el['on'+type]; if(typeof f==='function') f.call(el,ev); }catch(e){ if(g.__reportError) g.__reportError(e); }"
-    "    try{ el.dispatchEvent(ev); }catch(e){} }"
-    "  function exec(code,el){ var d=g.document, prev=d.currentScript;"
-    "    try{ d.currentScript=el; (0,g.eval)(code); }"
-    "    catch(e){ if(g.__reportError) g.__reportError(e); else try{ console.error(e); }catch(x){} }"
-    "    finally{ d.currentScript=prev; if(g.__docWriteEnd) g.__docWriteEnd(el); } }"
-    "  var ordq=[];"
-    "  function drainOrdered(){ while(ordq.length>0&&ordq[0].ready){ var it=ordq.shift();"
-    "    if(it.body===null) fire(it.el,'error'); else { exec(it.body,it.el); fire(it.el,'load'); } } }"
-    /* document.write (js_doc_write): a written <script src> blocks what follows it. */
-    "  var blocking=false;"
-    "  g.__scriptsBlocking=function(f){ var was=blocking; blocking=true; try{ f(); } finally{ blocking=was; } };"
-    "  function text(r){ return r&&r.status>=200&&r.status<300&&/javascript|ecmascript/i.test(String(r.contentType||''))?String(r.body||''):null; }"
-    "  function load(u,cb,now){ var d=dataSrc(u); if(d){ cb(jsType(d.mime)||d.mime==='text/plain'?d.text:null); return; }"
-    "    if(typeof g.__netGet!=='function'){ cb(null); return; }"
-    "    if(now){ cb(text(g.__netGet('script',u))); return; } g.__netGet('script',u,function(r){ cb(text(r)); }); }"
-    "  function start(el){ var h=el._h; if(started[h]||nstarted>=MAXS||!connected(h)) return;"
-    "    var type=__dom.getAttribute(h,'type'), mod=(type!==null&&lc(type)==='module');"
-    "    if(!mod&&type!==null&&!jsType(type)) return;"
-    "    if(__dom.getAttribute(h,'nomodule')!==null) return;"
-    "    var src=__dom.getAttribute(h,'src');"
-    "    if(src===null&&typeof el.src==='string'&&el.src!=='') src=el.src;"
-    "    if(src===null||src===''){ if(src===''&&__dom.getAttribute(h,'src')!==null) return;"
-    "      var code=(typeof el.text==='string'&&el.text!=='')?el.text:String(__dom.textContent(h)||'');"
-    "      if(code===''||mod) return; started[h]=1; nstarted++; exec(code,el); return; }"
-    "    started[h]=1; nstarted++;"
-    "    var url; try{ url=new g.URL(src,g.location.href).href; }catch(e){ url=String(src); }"
-    /* HTML's "force async": a script created by script is async unless the page wrote async=false.
-     * The written value lives in __async (js_reflect); the getter then keeps answering true. */
-    "    if(el.__async===undefined) Object.defineProperty(el,'__async',{value:true,writable:true,configurable:true});"
-    "    if(blocking&&!mod&&__dom.getAttribute(h,'async')===null&&__dom.getAttribute(h,'defer')===null){"
-    "      load(url,function(body){ if(body===null) fire(el,'error'); else { exec(body,el); fire(el,'load'); } },true); return; }"
-    "    var it=(!mod&&el.__async===false)?{el:el,ready:0,body:null}:null; if(it) ordq.push(it);"
-    "    g.__later(function(){"
-    "      if(mod){ var p; try{ p=g.eval('(u)=>import(u)')(url); }catch(e){ fire(el,'error'); return; }"
-    "        p.then(function(){ fire(el,'load'); },function(e){ fire(el,'error'); }); return; }"
-    "      runSrc(el,url,it); },0); }"
-    "  function runSrc(el,url,it){ load(url,function(body){ if(it){ it.ready=1; it.body=body; drainOrdered(); return; }"
-    "    if(body===null){ fire(el,'error'); return; } exec(body,el); fire(el,'load'); }); }"
-    /* A parser-inserted <script async src> (tab.c): fetched without blocking the scripts after it,
-     * run when it lands, its load/error fired on its own element. */
-    "  g.__startParserAsync=function(src){ src=String(src); var el=null, L=g.document.getElementsByTagName('script');"
-    "    for(var i=0;i<L.length&&i<4096;i++){ var h=L[i]._h; if(!started[h]&&__dom.getAttribute(h,'src')===src){ el=L[i]; started[h]=1; nstarted++; break; } }"
-    "    var url; try{ url=new g.URL(src,g.location.href).href; }catch(e){ url=src; }"
-    "    runSrc(el,url,null); };"
-    "  function scan(n,depth){ if(!n||depth>64) return;"
-    "    if(n.nodeType===1&&n._h!==undefined){ if(lc(n.localName||n.tagName||'')==='script') start(n);"
-    "      else if(__dom.firstChild(n._h)!==null&&typeof n.querySelectorAll==='function'){ var l=n.querySelectorAll('script');"
-    "        for(var i=0;i<l.length&&i<1024;i++) start(l[i]); } } }"
-    "  g.__scriptsInserted=function(nodes){ if(!nodes) return; for(var i=0;i<nodes.length;i++) scan(nodes[i],0); };"
-    "})()";
 
 /* Focus (HTML 6.6): one focused element per document. focus()/blur() move it with
  * focus/focusin and blur/focusout (relatedTarget set), document.activeElement reads it (the body
@@ -1764,7 +1635,7 @@ int jdx_install(JSContext *ctx) {
     if (run(ctx, JDX_DATA_SHIM, sizeof JDX_DATA_SHIM - 1, "<data-ext>") != 0) return -1;
     if (run(ctx, JDX_MUTATION_SHIM, sizeof JDX_MUTATION_SHIM - 1, "<mutation-observer>") != 0) return -1;
     if (run(ctx, JDX_PLATFORM_SHIM, sizeof JDX_PLATFORM_SHIM - 1, "<platform>") != 0) return -1;
-    if (run(ctx, JDX_DYNSCRIPT_SHIM, sizeof JDX_DYNSCRIPT_SHIM - 1, "<dyn-script>") != 0) return -1;
+    if (jds_install(ctx) != 0) return -1;
     if (run(ctx, JDX_FOCUS_SHIM, sizeof JDX_FOCUS_SHIM - 1, "<focus>") != 0) return -1;
     return 0;
 }
@@ -1797,16 +1668,14 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
         || accuracy_m < 1.0 || accuracy_m > 100000.0) return JD_ERR_INTERNAL;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
-    JSValue arr = JS_NewArray(jsctx);
-    if (JS_IsException(arr)) return JD_ERR_OOM;
-    JS_SetPropertyUint32(jsctx, arr, 0, JS_NewFloat64(jsctx, lat));
-    JS_SetPropertyUint32(jsctx, arr, 1, JS_NewFloat64(jsctx, lon));
-    JS_SetPropertyUint32(jsctx, arr, 2, JS_NewFloat64(jsctx, accuracy_m));
-    JSValue global = JS_GetGlobalObject(jsctx);
-    int rc = JS_SetPropertyStr(jsctx, global, "__geoCfg", arr);
-    JS_FreeValue(jsctx, global);
-    if (rc < 0) return JD_ERR_INTERNAL;
-    return (run(jsctx, JDX_GEO_SHIM, sizeof JDX_GEO_SHIM - 1, "<geolocation>") == 0) ? JD_OK : JD_ERR_INTERNAL;
+    JSValue a[3] = { JS_NewFloat64(jsctx, lat), JS_NewFloat64(jsctx, lon), JS_NewFloat64(jsctx, accuracy_m) };
+    JSValue g = JS_GetGlobalObject(jsctx), f = JS_GetPropertyStr(jsctx, g, "__hostPlace");
+    JSValue r = JS_IsFunction(jsctx, f) ? JS_Call(jsctx, f, g, 3, a) : JS_EXCEPTION;
+    int ok = !JS_IsException(r);
+    JS_FreeValue(jsctx, r);
+    JS_FreeValue(jsctx, f);
+    JS_FreeValue(jsctx, g);
+    return ok ? JD_OK : JD_ERR_INTERNAL;
 }
 
 jd_status jd_install_indexeddb(js_context *ctx) {

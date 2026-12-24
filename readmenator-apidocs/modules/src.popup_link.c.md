@@ -36,7 +36,7 @@ void pl_init(pl_table *t)
 int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token)
 ```
 
-Records that opener_uid opened popup_uid as `token`.
+Records that opener_uid opened popup_uid as [`token`](src.file_grant.c.md#token).
 
 0 / -1 (zero uid, opener == popup, token out of 1..PL_MAX_TOKEN, popup already has an opener, (opener, token) already used, full table).
 
@@ -151,7 +151,7 @@ Routes a message from from_uid. id == 0: to its opener, rel "w<token>". id > 0: 
 size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap)
 ```
 
-Tab uid is gone: removes every link it is part of and writes up to cap notifications (openers learn their popup `token` closed; popups learn id 0, their opener is gone).
+Tab uid is gone: removes every link it is part of and writes up to cap notifications (openers learn their popup [`token`](src.file_grant.c.md#token) closed; popups learn id 0, their opener is gone).
 
 Returns how many were written; links beyond cap are removed all the same.
 

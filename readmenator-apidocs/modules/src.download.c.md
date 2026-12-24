@@ -20,6 +20,8 @@ flowchart LR
     n_src_download_c__dl_pick_name(["dl_pick_name"])
     n_src_download_c__dl_ext_for_type(["dl_ext_for_type"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_download_c__dl_is_text_path(["dl_is_text_path"])
+    n_src_shims_kit_js__lc["kit.lc"]
     n_src_download_c__DL_ESC_MAX(["DL_ESC_MAX"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_download_c__dl_text_page(["dl_text_page"])
@@ -30,6 +32,7 @@ flowchart LR
     n_src_download_c__dl_should_download --> n_src_download_c__dl_is_text
     n_src_download_c__dl_pick_name --> n_src_download_c__dl_ext_for_type
     n_src_download_c__dl_is_text -.-> n_src_css_color_c__strncmp
+    n_src_download_c__dl_is_text_path -.-> n_src_shims_kit_js__lc
     n_src_download_c__DL_ESC_MAX -.-> n_src_wamr_glue_c__memcpy
     n_src_download_c__dl_text_page -.-> n_src_wamr_glue_c__memcpy
     n_src_download_c__dl_image_page -.-> n_src_css_color_c__strncmp
@@ -94,6 +97,8 @@ dl_is_text for a local file, by its extension (.txt, .json, .c, ...).
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`dl_is_text_path`](#dl_is_text_path) (include/download.h:50).
+
+*Calls:* [`lc`](src.shims.kit.js.md#lc)
 
 ---
 

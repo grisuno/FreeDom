@@ -29,9 +29,9 @@ flowchart LR
     n_gui_bui_shared_h__box_transform_matrix["bui_shared.box_transform_matrix"]
     n_gui_bui_shared_h__bui_group_begin["bui_shared.bui_group_begin"]
     n_gui_bui_shared_h__bui_paint_backdrop_blur["bui_shared.bui_paint_backdrop_blur"]
-    n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
     n_gui_bui_shared_h__bui_group_end["bui_shared.bui_group_end"]
     n_gui_bui_shared_h__paint_replaced_frame["bui_shared.paint_replaced_frame"]
+    n_gui_bui_shared_h__repl_picture_clip["bui_shared.repl_picture_clip"]
     n_gui_bui_replaced_c__repl_avail --> n_gui_bui_replaced_c__repl_edges_x
     n_gui_bui_replaced_c__paint_svg_box --> n_gui_bui_replaced_c__repl_edges_x
     n_gui_bui_replaced_c__paint_svg_box --> n_gui_bui_replaced_c__repl_edges_y
@@ -46,9 +46,9 @@ flowchart LR
     n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__box_transform_matrix
     n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__bui_group_begin
     n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__bui_paint_backdrop_blur
-    n_gui_bui_replaced_c__repl_fx_begin -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_replaced_c__repl_fx_end -.-> n_gui_bui_shared_h__bui_group_end
     n_gui_bui_replaced_c__paint_svg_box -.-> n_gui_bui_shared_h__paint_replaced_frame
+    n_gui_bui_replaced_c__paint_svg_box -.-> n_gui_bui_shared_h__repl_picture_clip
 ```
 
 ## Functions
@@ -178,7 +178,7 @@ double repl_edges_y(const repl_edges *e)
 
 ### `repl_ascent`
 
-`function` | [gui/bui_replaced.c:108](../../gui/bui_replaced.c#L108)
+`function` | [gui/bui_replaced.c:119](../../gui/bui_replaced.c#L119)
 
 ```c
 double repl_ascent(const rd_block *b, double h, double font_px)
@@ -206,7 +206,7 @@ The part of an inline picture h px tall (margin box) above the baseline: all of 
 
 ### `repl_fx_begin`
 
-`function` | [gui/bui_replaced.c:119](../../gui/bui_replaced.c#L119)
+`function` | [gui/bui_replaced.c:130](../../gui/bui_replaced.c#L130)
 
 ```c
 int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e, double x, double y, double cw, double ch, repl_fx *fx)
@@ -232,7 +232,7 @@ Opens the group a replaced element composes in; repl_fx_end closes it.
 
 **Returns:** `int`
 
-*Calls:* [`box_forms_stacking_context`](gui.bui_shared.h.md#box_forms_stacking_context), [`box_transform_matrix`](gui.bui_shared.h.md#box_transform_matrix), [`bui_group_begin`](gui.bui_shared.h.md#bui_group_begin), [`bui_paint_backdrop_blur`](gui.bui_shared.h.md#bui_paint_backdrop_blur), [`now_ms`](gui.bui_shared.h.md#now_ms)
+*Calls:* [`box_forms_stacking_context`](gui.bui_shared.h.md#box_forms_stacking_context), [`box_transform_matrix`](gui.bui_shared.h.md#box_transform_matrix), [`bui_group_begin`](gui.bui_shared.h.md#bui_group_begin), [`bui_paint_backdrop_blur`](gui.bui_shared.h.md#bui_paint_backdrop_blur)
 
 *Called by:* [`paint_svg_box`](#paint_svg_box)
 
@@ -242,7 +242,7 @@ Opens the group a replaced element composes in; repl_fx_end closes it.
 
 ### `repl_fx_end`
 
-`function` | [gui/bui_replaced.c:142](../../gui/bui_replaced.c#L142)
+`function` | [gui/bui_replaced.c:152](../../gui/bui_replaced.c#L152)
 
 ```c
 void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)
@@ -266,7 +266,7 @@ void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)
 
 ### `paint_svg_box`
 
-`function` | [gui/bui_replaced.c:178](../../gui/bui_replaced.c#L178)
+`function` | [gui/bui_replaced.c:188](../../gui/bui_replaced.c#L188)
 
 ```c
 void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double ow, double oh, double cb_w)
@@ -287,7 +287,7 @@ Paints an <svg> in its MARGIN box: the picture inside its own edges, framed by t
 | `oh` | `double` |  |  |
 | `cb_w` | `double` |  |  |
 
-*Calls:* [`repl_edges_x`](#repl_edges_x), [`repl_edges_y`](#repl_edges_y), [`repl_fx_begin`](#repl_fx_begin), [`repl_fx_end`](#repl_fx_end), [`replaced_edges`](#replaced_edges), [`paint_replaced_frame`](gui.bui_shared.h.md#paint_replaced_frame)
+*Calls:* [`repl_edges_x`](#repl_edges_x), [`repl_edges_y`](#repl_edges_y), [`repl_fx_begin`](#repl_fx_begin), [`repl_fx_end`](#repl_fx_end), [`replaced_edges`](#replaced_edges), [`paint_replaced_frame`](gui.bui_shared.h.md#paint_replaced_frame), [`repl_picture_clip`](gui.bui_shared.h.md#repl_picture_clip)
 
 ---
 

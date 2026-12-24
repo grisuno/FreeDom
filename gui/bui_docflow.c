@@ -667,11 +667,13 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
     if (image_row_rect(w, blk, left, ry, content_w, flexed, &ix, &iy, &dw, &dh, &pending) && !pending) {
         repl_fx fx;
         if (!repl_fx_begin(cr, w, blk, &ed, ix, iy, dw, dh, &fx)) return;
-        paint_replaced_frame(cr, w->doc, blk, &ed, ix, iy, dw, dh);
+        paint_replaced_frame(cr, w, blk, &ed, ix, iy, dw, dh);
+        repl_picture_clip(cr, w->doc, blk, &ed, ix, iy, dw, dh);
         if (w->video_host_href == NULL || blk->href == NULL
             || strcmp(blk->href, w->video_host_href) != 0
             || !blit_video_frame(cr, w, ix, iy, dw, dh))
             blit_image_box(cr, w, blk, ix, iy, dw, dh);
+        cairo_restore(cr);
         repl_fx_end(cr, w, &fx);
         return;
     }
@@ -695,7 +697,7 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
     if (placeholder_display_size(w->doc, blk, box_w, &pdw, &pdh)) {
         double ax = repl_row_shift(w->doc, blk, content_w - repl_edges_x(&ed) - pdw);
         double bx = left + ox + ax, by = ry + oy;
-        paint_replaced_frame(cr, w->doc, blk, &ed, bx, by, pdw, pdh);
+        paint_replaced_frame(cr, w, blk, &ed, bx, by, pdw, pdh);
         /* HTML 4.8.4.4: an unavailable image is its reserved box with its `alt`
          * text in it, in the element's colour, clipped to the box -- and nothing
          * else. The frame this used to stroke (red when blocked) was a diagnostic

@@ -25,6 +25,7 @@ flowchart LR
     n_gui_bui_field_c__field_press(["field_press"])
     n_gui_bui_field_c__field_motion(["field_motion"])
     n_gui_bui_field_c__field_release(["field_release"])
+    n_gui_bui_shared_h__files_forget["bui_shared.files_forget"]
     n_gui_bui_shared_h__input_is_editable["bui_shared.input_is_editable"]
     n_gui_bui_shared_h__find_input_state["bui_shared.find_input_state"]
     n_src_textfield_c__tf_set["textfield.tf_set"]
@@ -35,7 +36,6 @@ flowchart LR
     n_gui_bui_shared_h__key_sym_to_js_key["bui_shared.key_sym_to_js_key"]
     n_gui_bui_shared_h__key_sym_to_keycode["bui_shared.key_sym_to_keycode"]
     n_gui_bui_shared_h__settings_field["bui_shared.settings_field"]
-    n_src_textfield_c__tf_insert["textfield.tf_insert"]
     n_gui_bui_field_c__field_states_free --> n_gui_bui_field_c__field_state_free
     n_gui_bui_field_c__field_paint --> n_gui_bui_field_c__field_state_free
     n_gui_bui_field_c__field_paste --> n_gui_bui_field_c__field_focused
@@ -48,6 +48,7 @@ flowchart LR
     n_gui_bui_field_c__field_press --> n_gui_bui_field_c__field_focused
     n_gui_bui_field_c__field_motion --> n_gui_bui_field_c__field_focused
     n_gui_bui_field_c__field_release --> n_gui_bui_field_c__field_focused
+    n_gui_bui_field_c__field_state_free -.-> n_gui_bui_shared_h__files_forget
     n_gui_bui_field_c__field_focused -.-> n_gui_bui_shared_h__input_is_editable
     n_gui_bui_field_c__field_paint -.-> n_gui_bui_shared_h__find_input_state
     n_gui_bui_field_c__field_paint -.-> n_src_textfield_c__tf_set
@@ -59,7 +60,6 @@ flowchart LR
     n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__key_sym_to_keycode
     n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__settings_field
-    n_gui_bui_field_c__field_key -.-> n_src_textfield_c__tf_insert
 ```
 
 ## Functions
@@ -80,6 +80,8 @@ void field_state_free(ui_input_state *st)
 |---|---|---|---|
 | `st` | `ui_input_state *` |  |  |
 
+*Calls:* [`files_forget`](gui.bui_shared.h.md#files_forget)
+
 *Called by:* [`field_paint`](#field_paint), [`field_states_free`](#field_states_free)
 
 ---
@@ -88,7 +90,7 @@ void field_state_free(ui_input_state *st)
 
 ### `field_states_free`
 
-`function` | [gui/bui_field.c:30](../../gui/bui_field.c#L30)
+`function` | [gui/bui_field.c:31](../../gui/bui_field.c#L31)
 
 ```c
 void field_states_free(ui_input_state *st, size_t n)
@@ -109,7 +111,7 @@ void field_states_free(ui_input_state *st, size_t n)
 
 ### `field_focused`
 
-`function` | [gui/bui_field.c:35](../../gui/bui_field.c#L35)
+`function` | [gui/bui_field.c:36](../../gui/bui_field.c#L36)
 
 ```c
 ui_input_state *field_focused(const browser_window *w)
@@ -133,7 +135,7 @@ ui_input_state *field_focused(const browser_window *w)
 
 ### `field_paint`
 
-`function` | [gui/bui_field.c:296](../../gui/bui_field.c#L296)
+`function` | [gui/bui_field.c:297](../../gui/bui_field.c#L297)
 
 ```c
 void field_paint(cairo_t *cr, browser_window *w, const rd_block *b, int focused, int author_face, field_box f)
@@ -160,7 +162,7 @@ cr carries the control's font; f is its text area, one line high for a one-line 
 
 ### `field_paste`
 
-`function` | [gui/bui_field.c:373](../../gui/bui_field.c#L373)
+`function` | [gui/bui_field.c:374](../../gui/bui_field.c#L374)
 
 ```c
 int field_paste(browser_window *w, const char *text, size_t len)
@@ -184,7 +186,7 @@ int field_paste(browser_window *w, const char *text, size_t len)
 
 ### `field_selected`
 
-`function` | [gui/bui_field.c:382](../../gui/bui_field.c#L382)
+`function` | [gui/bui_field.c:383](../../gui/bui_field.c#L383)
 
 ```c
 char *field_selected(const browser_window *w)
@@ -200,7 +202,7 @@ char *field_selected(const browser_window *w)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:124).
+> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:127).
 
 *Calls:* [`field_focused`](#field_focused)
 
@@ -212,7 +214,7 @@ char *field_selected(const browser_window *w)
 
 ### `field_cut`
 
-`function` | [gui/bui_field.c:389](../../gui/bui_field.c#L389)
+`function` | [gui/bui_field.c:390](../../gui/bui_field.c#L390)
 
 ```c
 void field_cut(browser_window *w)
@@ -226,7 +228,7 @@ malloc'd, NULL without a selection
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:125).
+> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:128).
 
 *Calls:* [`field_focused`](#field_focused), [`field_selected`](#field_selected), [`clipboard_set`](gui.bui_shared.h.md#clipboard_set)
 
@@ -236,7 +238,7 @@ malloc'd, NULL without a selection
 
 ### `field_select_all`
 
-`function` | [gui/bui_field.c:400](../../gui/bui_field.c#L400)
+`function` | [gui/bui_field.c:401](../../gui/bui_field.c#L401)
 
 ```c
 void field_select_all(browser_window *w)
@@ -258,7 +260,7 @@ void field_select_all(browser_window *w)
 
 ### `field_key`
 
-`function` | [gui/bui_field.c:439](../../gui/bui_field.c#L439)
+`function` | [gui/bui_field.c:440](../../gui/bui_field.c#L440)
 
 ```c
 int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)
@@ -285,7 +287,7 @@ int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int 
 
 ### `field_press`
 
-`function` | [gui/bui_field.c:518](../../gui/bui_field.c#L518)
+`function` | [gui/bui_field.c:519](../../gui/bui_field.c#L519)
 
 ```c
 void field_press(browser_window *w, double x, double y, int shift)
@@ -308,7 +310,7 @@ void field_press(browser_window *w, double x, double y, int shift)
 
 ### `field_motion`
 
-`function` | [gui/bui_field.c:546](../../gui/bui_field.c#L546)
+`function` | [gui/bui_field.c:547](../../gui/bui_field.c#L547)
 
 ```c
 int field_motion(browser_window *w, double x, double y)
@@ -332,7 +334,7 @@ int field_motion(browser_window *w, double x, double y)
 
 ### `field_release`
 
-`function` | [gui/bui_field.c:556](../../gui/bui_field.c#L556)
+`function` | [gui/bui_field.c:557](../../gui/bui_field.c#L557)
 
 ```c
 void field_release(browser_window *w)
@@ -346,7 +348,7 @@ void field_release(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:130).
+> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:133).
 
 *Calls:* [`field_focused`](#field_focused)
 
@@ -356,7 +358,7 @@ void field_release(browser_window *w)
 
 ### `field_wheel`
 
-`function` | [gui/bui_field.c:562](../../gui/bui_field.c#L562)
+`function` | [gui/bui_field.c:563](../../gui/bui_field.c#L563)
 
 ```c
 int field_wheel(browser_window *w, double x, double y, double dy)

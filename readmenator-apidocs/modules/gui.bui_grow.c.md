@@ -73,7 +73,7 @@ Spends `extra` px of new cross space inside the recorded flex container [`cont_i
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`grow_container`](#grow_container) (gui/bui_shared.h:455).
+> **Inherited:** Documentation from [`grow_container`](#grow_container) (gui/bui_shared.h:459).
 
 *Called by:* [`fit_container`](#fit_container)
 
@@ -104,7 +104,7 @@ An item left shorter than its content scrolls when it is a scroll container. Ret
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`fit_container`](#fit_container) (gui/bui_shared.h:460).
+> **Inherited:** Documentation from [`fit_container`](#fit_container) (gui/bui_shared.h:464).
 
 *Calls:* [`grow_container`](#grow_container)
 

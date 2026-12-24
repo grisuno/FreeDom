@@ -88,19 +88,10 @@ static JSValue m_perf_now_exact(JSContext *ctx, JSValueConst this_val,
     return JS_NewFloat64(ctx, (double)(uint64_t)elapsed);
 }
 
-/* Inert helpers for the performance surface: a no-op and an empty-array getter.
- * getEntriesByType/mark/measure exist on real pages; returning nothing leaks no
- * timing (Zero Knowledge) while keeping analytics scripts from throwing. */
 static JSValue m_noop(JSContext *ctx, JSValueConst this_val,
                       int argc, JSValueConst *argv) {
     (void)ctx; (void)this_val; (void)argc; (void)argv;
     return JS_UNDEFINED;
-}
-
-static JSValue m_empty_array(JSContext *ctx, JSValueConst this_val,
-                             int argc, JSValueConst *argv) {
-    (void)this_val; (void)argc; (void)argv;
-    return JS_NewArray(ctx);
 }
 
 /* --- crypto native functions (Hito 30b: blend-in surface) --- */
@@ -514,17 +505,9 @@ static int build_performance(JSContext *ctx, JSValueConst global, int exact) {
           && def_val(ctx, perf, "timeOrigin",
                      JS_NewFloat64(ctx, exact ? (double)wall_clock_ms() : PERF_ORIGIN_EPOCH)) == 0
           && build_perf_timing(ctx, perf) == 0
-          && build_perf_navigation(ctx, perf) == 0
-          && def_fn(ctx, perf, "getEntries", m_empty_array) == 0
-          && def_fn(ctx, perf, "getEntriesByType", m_empty_array) == 0
-          && def_fn(ctx, perf, "getEntriesByName", m_empty_array) == 0
-          && def_fn(ctx, perf, "mark", m_noop) == 0
-          && def_fn(ctx, perf, "measure", m_noop) == 0
-          && def_fn(ctx, perf, "clearMarks", m_noop) == 0
-          && def_fn(ctx, perf, "clearMeasures", m_noop) == 0
-          && def_fn(ctx, perf, "clearResourceTimings", m_noop) == 0
-          && def_fn(ctx, perf, "setResourceTimingBufferSize", m_noop) == 0;
+          && build_perf_navigation(ctx, perf) == 0;
     if (!ok) { JS_FreeValue(ctx, perf); return -1; }
+    /* Its methods come from the prototype (src/shims/perf.js), as in Firefox. */
     JS_PreventExtensions(ctx, perf);
     return (JS_DefinePropertyValueStr(ctx, global, "performance", perf,
                                       JS_PROP_ENUMERABLE) < 0) ? -1 : 0;

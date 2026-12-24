@@ -2,20 +2,20 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 827 files at commit `74476654583a`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 879 files at commit `71f241d1da0e`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (434), `null` (406), `spec` (365), `size` (345), `const` (342), `max` (335), `its` (326), `not` (324), `out` (320), `include` (313), `char` (285), `free` (273), `static` (270), `freedom` (270), `void` (263)
-- Subsystem `src: tab_internal`: 123 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
-- Subsystem `include: bui_window`: 117 files, core `gui/bui_window.h`: field_box: Live editable state for one form text control, aliasing a block of the current rd_doc...
-- Subsystem `src: css_internal`: 82 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
-- Subsystem `src: page_view_internal`: 77 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
+- Domain vocabulary (term, files): `one` (460), `null` (428), `spec` (388), `const` (365), `size` (365), `its` (351), `max` (350), `not` (342), `out` (335), `include` (330), `char` (298), `text` (289), `free` (287), `static` (284), `freedom` (281)
+- Subsystem `src: tab_internal`: 131 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
+- Subsystem `include: bui_window`: 112 files, core `gui/bui_window.h`: field_box: Live editable state for one form text control, aliasing a block of the current rd_doc...
+- Subsystem `src: css_internal`: 87 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
+- Subsystem `gui`: 81 files, core `gui/bui_shared.h`: ext_entry: void textsel_all(browser_window *w); void textsel_press(browser_window *w, double x...
+- Subsystem `src: page_view_internal`: 75 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
 - Subsystem `src: ext_api`: 58 files, core `src/ext_api.c`: sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1...
-- Subsystem `src: secure_fetch`: 49 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
-- Subsystem `gui`: 48 files, core `gui/bui_shared.h`: ext_entry: void textsel_all(browser_window *w); void textsel_press(browser_window *w, double x...
-- Subsystem `include: bui_settings`: 37 files, core `gui/bui_settings.c`: hosts_refresh: } typedef struct host_pick { const char *want; const char **v; size_t n, cap; }...
+- Subsystem `src: secure_fetch`: 53 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
+- Subsystem `src: svg_render`: 37 files, core `src/svg_render.c`: svg_render — inline <svg> markup -> a bounded list of geometric shapes.
 - Business rules that the code cannot show live in section 7: record them there.
 
 ## 2. Workflow
@@ -60,7 +60,7 @@ Declared:
 
 Measured baseline:
 - Security findings at medium or above: 0 (see `readmenator-agent/SECURITY.md`); do not add new ones.
-- Dependency cycles: 1; layer violations: 38 (see `readmenator-agent/GOTCHAS.md`).
+- Dependency cycles: 4; layer violations: 38 (see `readmenator-agent/GOTCHAS.md`).
 
 ## 4. Style norms
 
@@ -68,11 +68,11 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 567 files, 11501 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (2%); median file 180 lines, max 8020.
-- h: 229 files, 4904 symbols; docstrings on 32% of symbols; functions snake_case (99%); types PascalCase (0%); median file 60 lines, max 1531.
-- py: 20 files, 76 symbols; docstrings on 17% of symbols; functions snake_case (100%); median file 123 lines, max 345.
-- sh: 5 files, 0 symbols; median file 10 lines, max 90.
-- Tests: 173 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
+- c: 593 files, 11891 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (3%); median file 179 lines, max 8020.
+- h: 238 files, 5065 symbols; docstrings on 32% of symbols; functions snake_case (99%); types PascalCase (0%); median file 56 lines, max 1532.
+- py: 23 files, 82 symbols; docstrings on 17% of symbols; functions snake_case (100%); median file 96 lines, max 345.
+- js: 16 files, 452 symbols; docstrings on 10% of symbols; functions snake_case (62%); types PascalCase (95%); median file 123 lines, max 364.
+- Tests: 179 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
 ## 5. Minimum deliverables
 
@@ -83,15 +83,18 @@ Measured baseline:
 - Tests pass: `python -m pytest -q`.
 - Docstring coverage stays at or above 29%.
 - No new security findings at medium or above (current: 0).
-- No new dependency cycles (current: 1).
+- No new dependency cycles (current: 4).
 - Files stay under 300 lines where possible (`readmenator . lint`).
 - Docs refreshed: `readmenator . --rebuild`, and decisions recorded in section 7.
 
 ## 6. Risks to respect
 
 - God nodes (changes ripple widely): `gui/bui_window.h`, `gui/bui_shared.h`, `src/tab_internal.h`, `include/css.h`, `include/js_sandbox.h`
-- Hotspots (complex and central): `gui/bui_window.h`, `gui/bui_shared.h`, `src/tab_internal.h`, `tests/test_js_dom.c`, `src/page_view_internal.h`
+- Hotspots (complex and central): `src/shims/svg_dom.js`, `src/shims/platform.js`, `gui/bui_shared.h`, `src/shims/waapi.js`, `gui/bui_window.h`
 - Cycle: `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
+- Cycle: `src/shims/clone.js` -> `src/shims/platform.js` -> `src/shims/clone.js`
+- Cycle: `src/shims/clone.js` -> `src/shims/platform.js` -> `src/shims/clone.js`
+- Cycle: `src/shims/clone.js` -> `src/shims/platform.js` -> `src/shims/clone.js`
 - Full blast radius: `readmenator-agent/GOTCHAS.md`; findings: `readmenator-agent/SECURITY.md`.
 
 ## 7. Session log (preserved across rebuilds)

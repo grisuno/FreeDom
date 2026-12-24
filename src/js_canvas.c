@@ -26,6 +26,8 @@ typedef struct jc_canvas jc_canvas;
 typedef struct jc_state {
     int        refs;
     int        dirty;
+    jc_text_fn text;          /* who shapes text for this page, or NULL (spec/canvas_text.md) */
+    void      *text_user;
     size_t     canvas_bytes;
     size_t     live;
     size_t     image_bytes;
@@ -525,6 +527,77 @@ static JSValue n_snap(JSContext *ctx, JSValueConst this_val, int argc, JSValueCo
     return new_image(ctx, s, &px);
 }
 
+/* (family, text, px, bold, italic, letterSpacing, outline, rtl) -> [advance, left, right, top, bottom,
+ * ascent, descent, Float32Array|null], or null when nobody shapes for this page. */
+static JSValue n_layout(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    jc_state *s = (jc_state *)JS_GetOpaque(this_val, g_state_class);
+    if (s == NULL || s->text == NULL || argc < 8) return JS_NULL;
+    size_t fl = 0, tl = 0;
+    const char *fam = JS_ToCStringLen(ctx, &fl, argv[0]);
+    const char *txt = fam != NULL ? JS_ToCStringLen(ctx, &tl, argv[1]) : NULL;
+    if (txt == NULL) { JS_FreeCString(ctx, fam); return JS_EXCEPTION; }
+    cvt_req q = { .bold = JS_ToBool(ctx, argv[3]) > 0, .italic = JS_ToBool(ctx, argv[4]) > 0,
+                  .outline = JS_ToBool(ctx, argv[6]) > 0, .rtl = JS_ToBool(ctx, argv[7]) > 0, .family_len = (uint32_t)(fl <= CVT_MAX_FAMILY ? fl : CVT_MAX_FAMILY + 1),
+                  .text_len = (uint32_t)(tl <= CVT_MAX_TEXT ? tl : CVT_MAX_TEXT + 1) };
+    cvt_metrics m;
+    float *path = NULL;
+    JSValue out = JS_NULL;
+    if (JS_ToFloat64(ctx, &q.px, argv[2]) == 0 && JS_ToFloat64(ctx, &q.letter_spacing, argv[5]) == 0 && cvt_req_ok(&q) &&
+        strlen(fam) == fl && s->text(s->text_user, &q, fam, txt, &m, &path) == 0) {
+        const double v[7] = { m.advance, m.left, m.right, m.top, m.bottom, m.ascent, m.descent };
+        out = JS_NewArray(ctx);
+        for (uint32_t i = 0; i < 7; ++i) (void)JS_DefinePropertyValueUint32(ctx, out, i, JS_NewFloat64(ctx, v[i]), JS_PROP_C_W_E);
+        JSValue a = JS_NULL;
+        if (m.npath != 0) {
+            JSValue ab = JS_NewArrayBufferCopy(ctx, (const uint8_t *)path, (size_t)m.npath * sizeof *path);
+            JSValueConst arg[3] = { ab, JS_UNDEFINED, JS_UNDEFINED };   /* it reads all three */
+            a = JS_IsException(ab) ? JS_NULL : JS_NewTypedArray(ctx, 3, arg, JS_TYPED_ARRAY_FLOAT32);
+            JS_FreeValue(ctx, ab);
+        }
+        (void)JS_DefinePropertyValueUint32(ctx, out, 7, a, JS_PROP_C_W_E);
+    }
+    free(path);
+    JS_FreeCString(ctx, txt);
+    JS_FreeCString(ctx, fam);
+    return out;
+}
+
+/* (canvas, 0 fill | 1 stroke, path, x, y, x scale): the outline over the current path set aside. */
+static JSValue n_text(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    jc_canvas *cv = argc > 0 ? canvas_of(argv[0]) : NULL;
+    int32_t which = 0;
+    double x = 0, y = 0, sx = 1;
+    if (cv == NULL || cv->c == NULL || argc < 6 || JS_ToInt32(ctx, &which, argv[1]) != 0 || JS_ToFloat64(ctx, &x, argv[3]) != 0 ||
+        JS_ToFloat64(ctx, &y, argv[4]) != 0 || JS_ToFloat64(ctx, &sx, argv[5]) != 0) return JS_UNDEFINED;
+    size_t off = 0, len = 0, per = 0, total = 0;
+    JSValue ab = JS_GetTypedArrayBuffer(ctx, argv[2], &off, &len, &per);
+    const uint8_t *b = JS_IsException(ab) ? NULL : JS_GetArrayBuffer(ctx, &total, ab);
+    if (b != NULL && per == sizeof(float) && off <= total && len <= total - off && cvt_check((const float *)(const void *)(b + off), len / per)) {
+        const float *p = (const float *)(const void *)(b + off);
+        size_t n = len / per;
+        c2d_path_stash(cv->c);
+        #define X(k) (x + (double)p[i + (k)] * sx)
+        #define Y(k) (y + (double)p[i + (k)])
+        for (size_t i = 0; i < n;) {
+            switch ((int)p[i++]) {
+                case CVT_MOVE:  c2d_move_to(cv->c, X(0), Y(1)); i += 2; break;
+                case CVT_LINE:  c2d_line_to(cv->c, X(0), Y(1)); i += 2; break;
+                case CVT_QUAD:  c2d_quad_to(cv->c, X(0), Y(1), X(2), Y(3)); i += 4; break;
+                case CVT_CUBIC: c2d_bezier_to(cv->c, X(0), Y(1), X(2), Y(3), X(4), Y(5)); i += 6; break;
+                default:        c2d_close_path(cv->c); break;
+            }
+        }
+        #undef X
+        #undef Y
+        if (which == 1) c2d_stroke(cv->c); else c2d_fill(cv->c, 0);
+        c2d_path_unstash(cv->c);
+        cv->st->dirty = 1;
+    }
+    JS_FreeValue(ctx, ab);
+    return JS_UNDEFINED;
+}
+
 static const JSCFunctionListEntry NATIVES[] = {
     JS_CFUNC_DEF("create", 2, n_create),
     JS_CFUNC_DEF("resize", 3, n_resize),
@@ -545,6 +618,7 @@ static const JSCFunctionListEntry NATIVES[] = {
     JS_CFUNC_DEF("fromRGBA", 3, n_from_rgba),
     JS_CFUNC_DEF("fromARGB", 3, n_from_argb),
     JS_CFUNC_DEF("snap", 1, n_snap),
+    JS_CFUNC_DEF("text", 6, n_text),
 };
 
 /* The page surface (spec/js_canvas.md). LOAD is 1 on a trusted page (fetch exists). */
@@ -674,12 +748,34 @@ static const char JC_SHIM[] =
     "  meth('isPointInStroke',function(){ rec(this); return false; },2);"
     "  meth('drawFocusIfNeeded',function(){ rec(this); },1);"
     "  meth('scrollPathIntoView',function(){ rec(this); },0);"
-    "  meth('fillText',function(){ rec(this); },3);"
-    "  meth('strokeText',function(){ rec(this); },3);"
-    "  meth('measureText',function(t){ rec(this); var w=String(t).length*8;"
-    "    var m={width:w,actualBoundingBoxLeft:0,actualBoundingBoxRight:w,actualBoundingBoxAscent:10,actualBoundingBoxDescent:2,"
-    "      fontBoundingBoxAscent:12,fontBoundingBoxDescent:3,emHeightAscent:12,emHeightDescent:3,hangingBaseline:10,alphabeticBaseline:0,ideographicBaseline:-3};"
-    "    if(typeof g.TextMetrics==='function') Object.setPrototypeOf(m,g.TextMetrics.prototype); return m; },1);"
+    /* Text (spec/canvas_text.md): the trusted side answers with outlines, filled or stroked here. */
+    "  var FONTS=new Map(), TEXT=new Map();"
+    "  function fontOf(f){ var z=FONTS.get(f); if(z) return z; var m=/^(.*?)(\\d*\\.?\\d+)(px|pt|pc|in|cm|mm|em|rem|%|vh|vw)(?:\\s*\\/\\s*\\S+)?\\s+(.+)$/i.exec(f), p=m?m[1].toLowerCase():'';"
+    "    if(!m) return null; var U={px:1,pt:4/3,pc:16,in:96,cm:96/2.54,mm:9.6/2.54,em:16,rem:16,'%':0.16,vh:g.innerHeight/100,vw:g.innerWidth/100}, w=/\\b([1-9]\\d{2})\\b/.exec(p);"
+    "    z={px:+m[2]*U[m[3].toLowerCase()],bold:w?+w[1]>=600:/\\bbold(er)?\\b/.test(p),ital:/\\b(italic|oblique)\\b/.test(p),fam:m[4]};"
+    "    if(FONTS.size>=256) FONTS.clear(); FONTS.set(f,z); return z; }"
+    "  function lay(r,t,draw){ var f=fontOf(r.s.font); if(!f||typeof N.layout!=='function') return null; t=String(t).replace(/[\\t\\n\\f\\r\\v]/g,' ').slice(0,4000);"
+    "    var ls=parseFloat(r.s.ls)||0, rtl=r.s.dir==='rtl', k=r.s.font+'\\n'+ls+rtl+'\\n'+t, z=TEXT.get(k); if(z&&(!draw||z.drawn)) return z;"
+    "    var a=N.layout(f.fam,t,f.px,f.bold,f.ital,ls,draw,rtl); if(!a) return null; z={w:a[0],l:a[1],r:a[2],t:a[3],b:a[4],asc:a[5],desc:a[6],path:a[7],drawn:draw};"
+    "    if(TEXT.size>=512) TEXT.delete(TEXT.keys().next().value); TEXT.set(k,z); return z; }"
+    "  function shift(r,z){ var a=r.s.align, rtl=r.s.dir==='rtl'; if(a==='center') return z.w/2; return (a==='right'||(a==='end'&&!rtl)||(a==='start'&&rtl))?z.w:0; }"
+    "  function rise(r,z){ var f=fontOf(r.s.font), h=z.asc+z.desc||1, up=f.px*z.asc/h, dn=f.px-up;"
+    "    switch(r.s.base){ case 'top': case 'hanging': return up; case 'middle': return (up-dn)/2; case 'bottom': case 'ideographic': return -dn; } return 0; }"
+    "  function textAt(which){ return function(t,x,y,max){ var r=rec(this); x=+x; y=+y; if(!fin(x,y)||(max!==undefined&&!(+max>0))) return;"
+    "    var z=lay(r,t,true); if(!z||!z.path) return; use(r,which); var sx=max!==undefined&&z.w>+max?+max/z.w:1; N.text(r.c,which,z.path,x-shift(r,z)*sx,y+rise(r,z),sx); }; }"
+    "  meth('fillText',textAt(0),3);"
+    "  meth('strokeText',textAt(1),3);"
+    "  function TextMetrics(){ throw new TypeError('Illegal constructor.'); } var TM=new WeakMap();"
+    "  ['width','actualBoundingBoxLeft','actualBoundingBoxRight','fontBoundingBoxAscent','fontBoundingBoxDescent','actualBoundingBoxAscent','actualBoundingBoxDescent',"
+    "   'emHeightAscent','emHeightDescent','hangingBaseline','alphabeticBaseline','ideographicBaseline'].forEach(function(k){"
+    "    Object.defineProperty(TextMetrics.prototype,k,{get:function(){ return TM.get(this)[k]; },enumerable:true,configurable:true}); });"
+    "  defv(g,'TextMetrics',TextMetrics);"
+    "  meth('measureText',function(t){ var r=rec(this), f=fontOf(r.s.font), z=lay(r,t,false), px=f?f.px:10;"
+    /* Without the trusted shaper (a page with no grant) the measure is a fixed one that says nothing of the fonts. */
+    "    if(!z) z={w:String(t).length*px/2,l:0,r:String(t).length*px/2,t:-px*.7,b:px*.2,asc:px*.9,desc:px*.25};"
+    "    var s=shift(r,z), y=rise(r,z), h=z.asc+z.desc||1, up=px*z.asc/h, m=Object.create(TextMetrics.prototype);"
+    "    TM.set(m,{width:z.w,actualBoundingBoxLeft:s-z.l,actualBoundingBoxRight:z.r-s,fontBoundingBoxAscent:z.asc-y,fontBoundingBoxDescent:z.desc+y,"
+    "      actualBoundingBoxAscent:-z.t-y,actualBoundingBoxDescent:z.b+y,emHeightAscent:up-y,emHeightDescent:px-up+y,hangingBaseline:up*.8-y,alphabeticBaseline:-y,ideographicBaseline:-(px-up)-y}); return m; },1);"
     "  meth('setLineDash',function(seg){ var r=rec(this); var a=Array.prototype.slice.call(seg||[]).map(Number);"
     "    for(var i=0;i<a.length;i++) if(!isFinite(a[i])||a[i]<0) return;"
     "    if(N.dash(r.c,a,r.s.doff)) r.s.dash=a.length%2?a.concat(a):a; },1);"
@@ -763,16 +859,37 @@ static const char JC_SHIM[] =
     "        var k=(t==='webgl2')?'2':'1'; if(cv.gl) return cv.glt===k?cv.gl:null;"
     "        var b=mk(el); if(S.get(b).c===null) return null; var gl=g.__glCtx(el,t,at); if(!gl) return null;"
     "        cv.back=b; N.bind(S.get(b).c,h); cv.gl=gl; cv.glt=k; return gl; }"
-    "      if(t!=='2d'||cv.gl) return null;"
+    "      if(t==='bitmaprenderer'){ if(cv.ctx!==null||cv.gl) return null; if(cv.br) return cv.br; var bk=mk(el); if(S.get(bk).c===null) return null;"
+    "        cv.back=bk; N.bind(S.get(bk).c,h); cv.br=Object.create(ImageBitmapRenderingContext.prototype); OS.set(cv.br,{el:el,back:bk}); return cv.br; }"
+    "      if(t!=='2d'||cv.gl||cv.br) return null;"
     "      if(cv.ctx===null){ var o=mk(el); if(S.get(o).c===null) return null; cv.ctx=o; N.bind(S.get(o).c,h); }"
     "      return cv.ctx; };"
     "    el.toDataURL=function(){ return pngOf(cv,el); };"
     "    el.toBlob=function(cb,type){ if(typeof cb!=='function') throw new TypeError('toBlob: callback required');"
     "      var u=pngOf(cv,el); __G.__later(function(){ if(u==='data:,'){ cb(null); return; }"
-    "        var bin=g.atob(u.slice(u.indexOf(',')+1)), a=new Uint8Array(bin.length);"
-    "        for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); cb(new g.Blob([a],{type:'image/png'})); },0); };"
+    "        cb(pngBlob(u)); },0); };"
     "    el.transferControlToOffscreen=function(){ throw dex('Not supported','InvalidStateError'); };"
     "  };"
+    /* OffscreenCanvas (HTML 4.12.5.3): a surface with no element, on the same 2D engine. */
+    "  function O2D(){ throw new TypeError('Illegal constructor'); }"
+    "  Object.getOwnPropertyNames(P).forEach(function(k){ if(k!=='constructor'&&k!=='drawFocusIfNeeded'&&k!=='scrollPathIntoView') Object.defineProperty(O2D.prototype,k,Object.getOwnPropertyDescriptor(P,k)); });"
+    "  defv(g,'OffscreenCanvasRenderingContext2D',O2D);"
+    "  var OS=new WeakMap();"
+    "  function side(v){ v=+v; if(!(v>=0&&v<=32767)) throw new TypeError(\"OffscreenCanvas: Value is out of range for argument\"); return Math.floor(v); }"
+    "  function OffscreenCanvas(w,h){ if(!(this instanceof OffscreenCanvas)) throw new TypeError(\"Constructor OffscreenCanvas requires 'new'\"); OS.set(this,{w:side(w),h:side(h)}); CV.set(this,{ctx:null,back:null,gl:null,glt:null}); }"
+    "  var OP=OffscreenCanvas.prototype;"
+    "  ['width','height'].forEach(function(k){ Object.defineProperty(OP,k,{enumerable:true,configurable:true,get:function(){ return OS.get(this)[k[0]]; },"
+    "    set:function(v){ OS.get(this)[k[0]]=side(v); var o=CV.get(this).ctx; if(o){ var r=S.get(o); N.resize(r.c,this.width,this.height); r.s=fresh(); r.stack=[]; r.over=0; } }}); });"
+    "  defv(OP,'getContext',function(t){ var cv=CV.get(this); if(String(t)!=='2d') return null; if(!cv.ctx){ var o=mk(this); if(S.get(o).c===null) return null; Object.setPrototypeOf(o,O2D.prototype); cv.ctx=o; } return cv.ctx; });"
+    "  defv(OP,'convertToBlob',function(){ var u=pngOf(CV.get(this),this); return new Promise(function(ok,no){ if(u==='data:,') no(dex('The canvas has no pixels.','IndexSizeError')); else ok(pngBlob(u)); }); });"
+    "  defv(OP,'transferToImageBitmap',function(){ var cv=CV.get(this); if(!cv.ctx) throw dex('The canvas has no context.','InvalidStateError'); var b=bitmap(N.snap(surf(cv))); N.resize(surf(cv),this.width,this.height); return b; });"
+    "  defv(g,'OffscreenCanvas',OffscreenCanvas);"
+    "  function pngBlob(u){ var bin=g.atob(u.slice(u.indexOf(',')+1)), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new g.Blob([a],{type:'image/png'}); }"
+    "  function ImageBitmapRenderingContext(){ throw new TypeError('Illegal constructor'); }"
+    "  Object.defineProperty(ImageBitmapRenderingContext.prototype,'canvas',{enumerable:true,configurable:true,get:function(){ return OS.get(this).el; }});"
+    "  defv(ImageBitmapRenderingContext.prototype,'transferFromImageBitmap',function(b){ var o=OS.get(this), c=S.get(o.back).c, z=[o.el.width,o.el.height]; N.resize(c,z[0],z[1]);"
+    "    if(b===null||b===undefined) return; var s=IM.get(b); if(!s) throw dex('The ImageBitmap is detached.','InvalidStateError'); var d=N.dims(s); N.draw(c,s,0,0,d[0]*d[2],d[1]*d[2],0,0,z[0],z[1]); IM.delete(b); });"
+    "  defv(g,'ImageBitmapRenderingContext',ImageBitmapRenderingContext);"
     /* HTMLImageElement width/height (HTML 4.8.4.3.2): the rendered size when laid out, else the
      * attribute, else the natural size of an available image, else 0. */
     "  function sizeProps(el,nat){ ['width','height'].forEach(function(k){"
@@ -831,7 +948,7 @@ static const char JC_SHIM[] =
     "  }"
     "})";
 
-jd_status jc_install(js_context *ctx, int load_images) {
+jd_status jc_install(js_context *ctx, int load_images, jc_text_fn text, void *user) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
@@ -846,10 +963,13 @@ jd_status jc_install(js_context *ctx, int load_images) {
     jc_state *s = (jc_state *)calloc(1, sizeof *s);
     if (s == NULL) return JD_ERR_INTERNAL;
     s->refs = 1;
+    s->text = text;
+    s->text_user = user;
     JSValue n = JS_NewObjectClass(jsctx, (int)g_state_class);
     if (JS_IsException(n)) { free(s); return JD_ERR_INTERNAL; }
     JS_SetOpaque(n, s);
     JS_SetPropertyFunctionList(jsctx, n, NATIVES, (int)(sizeof NATIVES / sizeof NATIVES[0]));
+    if (text != NULL) (void)JS_DefinePropertyValueStr(jsctx, n, "layout", JS_NewCFunction(jsctx, n_layout, "layout", 8), JS_PROP_CONFIGURABLE);
     JSValue global = JS_GetGlobalObject(jsctx);
     JS_DefinePropertyValueStr(jsctx, global, "__c2dN", n, JS_PROP_CONFIGURABLE);
     JS_FreeValue(jsctx, global);

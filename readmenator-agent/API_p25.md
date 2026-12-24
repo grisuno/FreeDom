@@ -1,466 +1,498 @@
-# API (page 25 of 26)
+# API (page 25 of 28)
 Previous: [API_p24.md](API_p24.md)
 
-## src/text_shape.c
-Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`, `src/emoji_pres.inc`
-- `entry_opsz_for` (function) `src/text_shape.c:68` `static int entry_opsz_for(const tsh_entry *e, double px)` -- The optical size a face is set at for a font size of px (CSS Fonts 4 section 8.1, * font-optical-sizing:auto): the...
-- `entry_apply_size` (function) `src/text_shape.c:77` `static void entry_apply_size(tsh_entry *e, double px)` -- Points the entry's HarfBuzz font at the instance for this size.
-- `generic_name` (function) `src/text_shape.c:104` `static const char *generic_name(int family)`
-- `lib_unref` (function) `src/text_shape.c:124` `static void lib_unref(ft_lib *l)`
-- `backend_init` (function) `src/text_shape.c:130` `static int backend_init(void)`
-- `read_font_file` (function) `src/text_shape.c:150` `static unsigned char *read_font_file(const char *path, long *out_n)`
-- `ft_owned_free` (function) `src/text_shape.c:172` `static void ft_owned_free(void *p)`
-- `cairo_owning` (function) `src/text_shape.c:181` `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)` -- FT_Face        face; unsigned char *bytes; ft_lib        *lib; } ft_owned; static void ft_owned_free(void *p) {...
-- `instance_weight` (function) `src/text_shape.c:202` `static int instance_weight(FT_Face ft)` -- The wght of the named instance fontconfig chose in a variable system font, or 0: its OS/2 table * still states the...
-- `entry_describe` (function) `src/text_shape.c:216` `static void entry_describe(tsh_entry *e)`
-- `entry_synth` (function) `src/text_shape.c:226` `static int entry_synth(const tsh_entry *e, int bold, int italic)` -- FT_Done_MM_Var(ft->glyph->library, mm); return weight; } static void entry_describe(tsh_entry *e) { const TT_OS2...
-- `synth_bold_advance` (function) `src/text_shape.c:232` `static double synth_bold_advance(double px)` -- int inst = instance_weight(e->ftface); int weight = e->has_wght ? e->wght : (inst > 0) ? inst : (os2 != NULL &&...
-- `synth_base_free` (function) `src/text_shape.c:234` `static void synth_base_free(void *p)`
-- `entry_face` (function) `src/text_shape.c:238` `static cairo_font_face_t *entry_face(tsh_entry *e, int faux)` -- The Cairo face that paints e, emboldened when faux.
-- `set_run_font` (function) `src/text_shape.c:259` `static void set_run_font(cairo_t *cr, tsh_entry *e, int how, double px)`
-- `characters` (function) `src/text_shape.c:268` `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...`
-- `load_entry_named` (function) `src/text_shape.c:271` `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)`
-- `load_entry_file` (function) `src/text_shape.c:301` `static int load_entry_file(tsh_entry *e, const char *path, int index)` -- Loads face `index` of the font file at `path` into e (FreeType + cairo + * HarfBuzz over one owned copy of the bytes).
-- `load_entry` (function) `src/text_shape.c:331` `static int load_entry(tsh_entry *e, int family, int bold, int italic)`
-- `get_entry` (function) `src/text_shape.c:335` `static tsh_entry *get_entry(int family, int bold, int italic)`
-- `next_gen` (function) `src/text_shape.c:372` `static unsigned next_gen(void)`
-- `web_entry_free` (function) `src/text_shape.c:378` `static void web_entry_free(tsh_web *w)`
-- `slice` (function) `src/text_shape.c:388` `* woff2 slice (spec/webfont.md);`
-- `web_magic_ok` (function) `src/text_shape.c:389` `static int web_magic_ok(const unsigned char *b, size_t n)` -- True for font programs FreeType parses without new decoders: wOFF/TrueType/ CFF-OpenType (and the mac aliases). wOF2...
-- `web_make_entry` (function) `src/text_shape.c:446` `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, double weight,...`
-- `blob` (function) `src/text_shape.c:465` `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...`
-- `key_weight` (function) `src/text_shape.c:499` `static double key_weight(int bold)`
-- `tsh_face_generation` (function) `src/text_shape.c:502` `unsigned tsh_face_generation(void)` -- e->nbytes = (long)nbytes; e->ftface = ft; e->cface = cf; e->blob = blob; e->hbface = hf; e->hbfont = hfont...
-- `tsh_webfont_register` (function) `src/text_shape.c:506` `int tsh_webfont_register(const char *name,
-                         const unsigned char *bytes, s...`
-- `tsh_webfont_clear` (function) `src/text_shape.c:565` `void tsh_webfont_clear(void)`
-- `tsh_webset_new` (function) `src/text_shape.c:571` `tsh_webset *tsh_webset_new(void)`
-- `tsh_webset_use` (function) `src/text_shape.c:577` `tsh_webset *tsh_webset_use(tsh_webset *s)`
-- `tsh_webset_free` (function) `src/text_shape.c:583` `void tsh_webset_free(tsh_webset *s)`
-- `web_slot` (function) `src/text_shape.c:591` `static tsh_entry *web_slot(unsigned h, int bold, int italic)`
-- `web_weighted` (function) `src/text_shape.c:605` `static tsh_entry *web_weighted(unsigned face, int bold, int italic)` -- The instance wf_weight_face names: made once from the family's variable face, or the family's own * 400/700 face...
-- `web_find` (function) `src/text_shape.c:634` `static tsh_entry *web_find(unsigned h, int bold, int italic)` -- A family that lacks the style asked for answers with the nearest face it has (CSS Fonts 4 5.2): the * slope first...
-- `entry_free` (function) `src/text_shape.c:643` `static void entry_free(tsh_entry *e)`
-- `ascii_ieq` (function) `src/text_shape.c:655` `static int ascii_ieq(const char *a, const char *b)`
-- `tsh_family_is_generic` (function) `src/text_shape.c:664` `int tsh_family_is_generic(const char *name)`
-- `tsh_pick_from_list` (function) `src/text_shape.c:676` `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,
-                  ...`
-- `tsh_pick_family` (function) `src/text_shape.c:697` `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,
-        ...`
-- `fc_installed` (function) `src/text_shape.c:710` `static int fc_installed(const char *name, void *ctx)` -- const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...
-- `fc_resolve` (function) `src/text_shape.c:753` `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)`
-- `local_clear` (function) `src/text_shape.c:798` `static void local_clear(void)`
-- `lfam_index` (function) `src/text_shape.c:809` `static int lfam_index(const char *fam)`
-- `tsh_local_handle` (function) `src/text_shape.c:817` `int tsh_local_handle(const char *list)`
-- `local_entry` (function) `src/text_shape.c:836` `static tsh_entry *local_entry(int handle, int bold, int italic)`
-- `get_entry_ex` (function) `src/text_shape.c:856` `static tsh_entry *get_entry_ex(const tsh_font *f)` -- Entry for a full font selector: a registered @font-face wins over the local bucket stack; a set-but-unregistered...
-- `tsh_ready` (function) `src/text_shape.c:868` `int tsh_ready(void)`
-- `tsh_shape` (function) `src/text_shape.c:873` `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,
-                ...`
-- `utf8_next` (function) `src/text_shape.c:923` `static unsigned utf8_next(const char *s, size_t n, size_t *len)` -- Decodes one UTF-8 sequence at s[0..n): the code point (U+FFFD for a malformed * sequence) and its byte length (>= 1...
-- `is_private_use` (function) `src/text_shape.c:942` `static int is_private_use(unsigned cp)` -- if (l > n) l = 1; if (l == 1) { *len = 1; return (c < 0x80) ? c : 0xFFFDu; } unsigned cp = c & (0x7fu >> l); for...
-- `rides_previous` (function) `src/text_shape.c:947` `static int rides_previous(unsigned cp)` -- cp = (cp << 6) | (u[k] & 0x3fu); } len = l; return cp; } #define TSH_BLANK_GLYPH ((unsigned long)-1) /* Private Use...
-- `emoji_by_default` (function) `src/text_shape.c:956` `static int emoji_by_default(unsigned cp)` -- static int is_private_use(unsigned cp) { return (cp >= 0xe000 && cp <= 0xf8ff) || cp >= 0xf0000; } /* A character...
-- `tsh_segment` (function) `src/text_shape.c:971` `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
-                tsh_...`
-- `fb_clear` (function) `src/text_shape.c:1036` `static void fb_clear(void)`
-- `fb_match_covering` (function) `src/text_shape.c:1056` `static FcPattern *fb_match_covering(FcPattern *pat, unsigned cp)` -- FcFontMatch(pat) among the installed fonts that have cp.
-- `fb_entry` (function) `src/text_shape.c:1080` `static tsh_entry *fb_entry(unsigned cp, int bold)`
-- `cjk_family` (function) `src/text_shape.c:1099` `static const char *cjk_family(unsigned cp)` -- The family that covers the East Asian scripts in every weight, asked for first; fontconfig's * substitution answers...
-- `fb_load` (function) `src/text_shape.c:1109` `static size_t fb_load(FcPattern *match, int bold)` -- The family that covers the East Asian scripts in every weight, asked for first; fontconfig's * substitution answers...
-- `fb_entry_uncached` (function) `src/text_shape.c:1131` `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)`
-- `emoji_entry` (function) `src/text_shape.c:1171` `static tsh_entry *emoji_entry(void)` -- FcPatternDestroy(pat); FcCharSetDestroy(cs); FcCharSet *mcs = NULL; size_t at = 0; if (match != NULL &&...
-- `entry_has` (function) `src/text_shape.c:1199` `static int entry_has(tsh_entry *e, unsigned cp)`
-- `cover_cp` (function) `src/text_shape.c:1212` `static int cover_cp(unsigned cp, void *vctx)` -- cover callback: 0 when the requested face has the glyph (or nothing else * does), else the id of the fallback face...
-- `shape_entry` (function) `src/text_shape.c:1233` `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,
-            ...` -- } if (e == NULL) { if (cp == ' ' || entry_has(c->primary, cp)) return 0; if (is_private_use(cp)) return 0; e =...
-- `shape_runs` (function) `src/text_shape.c:1270` `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,
-               ...` -- Measures (cr == NULL) or draws [text,len) run by run, each with the face that * has its glyphs.
-- `tsh_measure` (function) `src/text_shape.c:1357` `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)`
-- `tsh_draw` (function) `src/text_shape.c:1397` `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,
-                    double x, doub...`
-- `tsh_face` (function) `src/text_shape.c:1404` `cairo_font_face_t *tsh_face(const tsh_font *f)`
-- `tsh_shutdown` (function) `src/text_shape.c:1410` `void tsh_shutdown(void)`
+## src/shims/top_layer.js
+- `mark` (function) `src/shims/top_layer.js:9`
+- `toggled` (function) `src/shims/top_layer.js:12`
+- `queueToggle` (function) `src/shims/top_layer.js:13`
+- `check` (function) `src/shims/top_layer.js:14`
+- `owner` (function) `src/shims/top_layer.js:22` -- const MARK = 'data-fzt', state = new WeakMap(), autos = [], modals = [], watchers = []; const mark = (e, v) => { if...
+- `show` (function) `src/shims/top_layer.js:27`
+- `hide` (function) `src/shims/top_layer.js:37`
+- `popover` (method) `src/shims/top_layer.js:48`
+- `popover` (method) `src/shims/top_layer.js:49`
+- `showPopover` (method) `src/shims/top_layer.js:50`
+- `hidePopover` (method) `src/shims/top_layer.js:51`
+- `togglePopover` (method) `src/shims/top_layer.js:52`
+- `closeDialog` (function) `src/shims/top_layer.js:57`
+- `openDialog` (function) `src/shims/top_layer.js:66`
+- `requestClose` (function) `src/shims/top_layer.js:75`
+- `returnValue` (method) `src/shims/top_layer.js:77`
+- `closedBy` (method) `src/shims/top_layer.js:78`
+- `closedBy` (method) `src/shims/top_layer.js:79`
+- `show` (method) `src/shims/top_layer.js:80`
+- `close` (method) `src/shims/top_layer.js:81`
+- `byId` (function) `src/shims/top_layer.js:85` -- before.set(e, d.activeElement); if (modal) { mark(e, 'm'); modals.push(e); } e.setAttribute('open', '')...
+- `target` (function) `src/shims/top_layer.js:87`
+- `setTarget` (function) `src/shims/top_layer.js:88`
+- `popoverTargetElement` (method) `src/shims/top_layer.js:90`
+- `popoverTargetAction` (method) `src/shims/top_layer.js:91`
+- `popoverTargetAction` (method) `src/shims/top_layer.js:92`
+- `commandForElement` (method) `src/shims/top_layer.js:96`
+- `command` (method) `src/shims/top_layer.js:97`
+- `command` (function) `src/shims/top_layer.js:99`
+- `CloseWatcher.constructor` (method) `src/shims/top_layer.js:133` -- on = true;
+- `CloseWatcher.requestClose` (method) `src/shims/top_layer.js:134`
+- `CloseWatcher.close` (method) `src/shims/top_layer.js:135`
+- `CloseWatcher.destroy` (method) `src/shims/top_layer.js:136`
 
-## src/textfield.c
-Depends on: `include/textfield.h`, `include/utf8_step.h`
-- `stack_drop_oldest` (function) `src/textfield.c:22` `static void stack_drop_oldest(stack *k)`
-- `stack_clear` (function) `src/textfield.c:29` `static void stack_clear(stack *k)`
-- `stack_push` (function) `src/textfield.c:31` `static void stack_push(stack *k, const tf_field *f)`
-- `history_free` (function) `src/textfield.c:40` `static void history_free(struct tf_history *h)`
-- `remember` (function) `src/textfield.c:48` `static void remember(tf_field *f, edit_kind kind)` -- memcpy(s.s, tf_text(f), f->len + 1); while (k->n > 0 && (k->n == TF_UNDO_MAX || k->bytes + s.len > TF_MAX))...
-- `changed` (function) `src/textfield.c:57` `static void changed(tf_field *f)`
-- `tf_init` (function) `src/textfield.c:62` `void tf_init(tf_field *f)`
-- `tf_free` (function) `src/textfield.c:64` `void tf_free(tf_field *f)`
-- `tf_take` (function) `src/textfield.c:71` `void tf_take(tf_field *dst, tf_field *src)`
-- `reserve` (function) `src/textfield.c:82` `static int reserve(tf_field *f, size_t len)`
-- `tf_set` (function) `src/textfield.c:94` `tf_status tf_set(tf_field *f, const char *s)`
-- `tf_clear` (function) `src/textfield.c:107` `void tf_clear(tf_field *f)`
-- `tf_selection` (function) `src/textfield.c:109` `int tf_selection(const tf_field *f, size_t *a, size_t *b)`
-- `splice` (function) `src/textfield.c:117` `static tf_status splice(tf_field *f, size_t from, size_t to, const char *s, size_t n, edit_kind k...` -- changed(f); return TF_OK; } void tf_clear(tf_field *f) { (void)tf_set(f, ""); } int tf_selection(const tf_field *f...
-- `tf_insert` (function) `src/textfield.c:131` `tf_status tf_insert(tf_field *f, char c)`
-- `tf_insert_text` (function) `src/textfield.c:138` `tf_status tf_insert_text(tf_field *f, const char *s, size_t n)`
-- `erase` (function) `src/textfield.c:161` `static void erase(tf_field *f, int dir)`
-- `tf_backspace` (function) `src/textfield.c:170` `void tf_backspace(tf_field *f)`
-- `tf_delete` (function) `src/textfield.c:171` `void tf_delete(tf_field *f)`
-- `place` (function) `src/textfield.c:173` `static void place(tf_field *f, size_t pos, int extend)`
-- `tf_step` (function) `src/textfield.c:178` `void tf_step(tf_field *f, long delta, int extend)`
-- `tf_move` (function) `src/textfield.c:190` `void tf_move(tf_field *f, long delta)`
-- `class_of` (function) `src/textfield.c:194` `static char_class class_of(char ch)`
-- `tf_word` (function) `src/textfield.c:201` `void tf_word(tf_field *f, int dir, int extend)`
-- `tf_edge` (function) `src/textfield.c:215` `void tf_edge(tf_field *f, int dir, int extend)`
-- `tf_to` (function) `src/textfield.c:224` `void tf_to(tf_field *f, size_t pos, int extend)`
-- `tf_home` (function) `src/textfield.c:231` `void tf_home(tf_field *f)`
-- `tf_end` (function) `src/textfield.c:232` `void tf_end(tf_field *f)`
-- `tf_select_all` (function) `src/textfield.c:234` `void tf_select_all(tf_field *f)`
-- `tf_pick_word` (function) `src/textfield.c:240` `void tf_pick_word(tf_field *f, size_t pos)`
-- `travel` (function) `src/textfield.c:253` `static int travel(tf_field *f, stack *from, stack *to)` -- void tf_pick_word(tf_field *f, size_t pos) { if (f == NULL || f->len == 0) return; const char *s = f->buf; if (pos...
-- `tf_undo` (function) `src/textfield.c:270` `int tf_undo(tf_field *f)`
-- `tf_redo` (function) `src/textfield.c:271` `int tf_redo(tf_field *f)`
-- `tf_text` (function) `src/textfield.c:273` `const char *tf_text(const tf_field *f)`
-- `tf_len` (function) `src/textfield.c:274` `size_t tf_len(const tf_field *f)`
-- `tf_cursor` (function) `src/textfield.c:275` `size_t tf_cursor(const tf_field *f)`
+## src/shims/tracks.js
+- `time` (function) `src/shims/tracks.js:9` -- Timed text (HTML 4.8.11.11, WebVTT), media metadata, and the collections and event interfaces that hold * the pieces...
+- `TextTrackCue.constructor` (method) `src/shims/tracks.js:11`
+- `TextTrackCue.track` (method) `src/shims/tracks.js:12`
+- `TextTrackCue.startTime` (method) `src/shims/tracks.js:13`
+- `TextTrackCue.endTime` (method) `src/shims/tracks.js:14`
+- `TextTrackCue.pauseOnExit` (method) `src/shims/tracks.js:15`
+- `VTTCue.constructor` (method) `src/shims/tracks.js:19`
+- `VTTCue.getCueAsHTML` (method) `src/shims/tracks.js:23`
+- `listClass` (function) `src/shims/tracks.js:33` -- constructor(start, end, text) { if (arguments.length < 3) throw new TypeError(`VTTCue constructor: At least 3...
+- `list` (function) `src/shims/tracks.js:37`
+- `TextTrack.constructor` (method) `src/shims/tracks.js:56`
+- `TextTrack.kind` (method) `src/shims/tracks.js:57`
+- `TextTrack.language` (method) `src/shims/tracks.js:58`
+- `TextTrack.mode` (method) `src/shims/tracks.js:59`
+- `TextTrack.mode` (method) `src/shims/tracks.js:60`
+- `TextTrack.cues` (method) `src/shims/tracks.js:61`
+- `TextTrack.activeCues` (method) `src/shims/tracks.js:62`
+- `TextTrack.addCue` (method) `src/shims/tracks.js:63`
+- `TextTrack.removeCue` (method) `src/shims/tracks.js:64`
+- `watch` (function) `src/shims/tracks.js:69` -- class TextTrack extends g.EventTarget { constructor(k, s) { K.guard(k); super(); V.set(this, Object.assign({ mode...
+- `TextTrack.textTracks` (method) `src/shims/tracks.js:82`
+- `TextTrack.addTextTrack` (method) `src/shims/tracks.js:83`
+- `parse` (function) `src/shims/tracks.js:93`
+- `load` (function) `src/shims/tracks.js:104`
+- `TextTrack.track` (method) `src/shims/tracks.js:111`
+- `TextTrack.kind` (method) `src/shims/tracks.js:112`
+- `TextTrack.src` (method) `src/shims/tracks.js:113`
+- `TextTrack.default` (method) `src/shims/tracks.js:114`
+- `MediaMetadata.constructor` (method) `src/shims/tracks.js:121`
+- `MediaMetadata.artwork` (method) `src/shims/tracks.js:122`
+- `MediaMetadata.artwork` (method) `src/shims/tracks.js:123`
+- `AnimationPlaybackEvent.constructor` (method) `src/shims/tracks.js:130`
+- `AnimationPlaybackEvent.currentTime` (method) `src/shims/tracks.js:131`
+- `AnimationPlaybackEvent.value` (method) `src/shims/tracks.js:148`
+- `AnimationPlaybackEvent.value` (method) `src/shims/tracks.js:149`
+- `named` (function) `src/shims/tracks.js:153`
 
-## src/tls_impersonate.c
-Depends on: `include/tls_impersonate.h`
-- `ti_should_impersonate` (function) `src/tls_impersonate.c:18` `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled,
-                          i...`
-- `bounded_len` (function) `src/tls_impersonate.c:25` `static size_t bounded_len(const char *s, size_t max)`
-- `put_u8` (function) `src/tls_impersonate.c:35` `static void put_u8(ti_wr *w, uint8_t v)`
-- `put_u32` (function) `src/tls_impersonate.c:40` `static void put_u32(ti_wr *w, uint32_t v)`
-- `put_u64` (function) `src/tls_impersonate.c:48` `static void put_u64(ti_wr *w, uint64_t v)`
-- `put_blob` (function) `src/tls_impersonate.c:53` `static void put_blob(ti_wr *w, const uint8_t *b, size_t n)`
-- `get_u8` (function) `src/tls_impersonate.c:65` `static uint8_t get_u8(ti_rd *r)`
-- `get_u32` (function) `src/tls_impersonate.c:70` `static uint32_t get_u32(ti_rd *r)`
-- `get_u64` (function) `src/tls_impersonate.c:80` `static uint64_t get_u64(ti_rd *r)`
-- `get_bytes` (function) `src/tls_impersonate.c:89` `static void get_bytes(ti_rd *r, size_t cap, uint8_t **out, size_t *out_len)` -- | ((uint32_t)r->p[r->off + 3] << 24); r->off += 4; return v; } static uint64_t get_u64(ti_rd *r) { if (r->err ||...
-- `get_str` (function) `src/tls_impersonate.c:103` `static char *get_str(ti_rd *r, size_t cap)` -- static void get_bytes(ti_rd *r, size_t cap, uint8_t **out, size_t *out_len) { out = NULL; *out_len = 0; uint32_t n =...
-- `valid_profile` (function) `src/tls_impersonate.c:116` `static int valid_profile(int p)`
-- `ti_encode_req` (function) `src/tls_impersonate.c:122` `size_t ti_encode_req(const ti_req *r, uint8_t *out, size_t out_cap)`
-- `ti_decode_req` (function) `src/tls_impersonate.c:140` `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out)`
-- `ti_req_free` (function) `src/tls_impersonate.c:166` `void ti_req_free(ti_req *r)`
-- `ti_encode_resp` (function) `src/tls_impersonate.c:177` `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap)`
-- `ti_decode_resp` (function) `src/tls_impersonate.c:196` `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out)`
-- `ti_resp_free` (function) `src/tls_impersonate.c:230` `void ti_resp_free(ti_resp *r)`
+## src/shims/url_pattern.js
+- `compile` (function) `src/shims/url_pattern.js:6`
+- `mod` (function) `src/shims/url_pattern.js:31`
+- `split` (function) `src/shims/url_pattern.js:36` -- else if (c === '*') { body = '.*'; i++; } if (name === null) name = String(n++); if (names.includes(name)) throw...
+- `URLPattern.constructor` (method) `src/shims/url_pattern.js:46`
+- `URLPattern.#match` (method) `src/shims/url_pattern.js:53`
+- `URLPattern.test` (method) `src/shims/url_pattern.js:58`
+- `URLPattern.hasRegExpGroups` (method) `src/shims/url_pattern.js:59`
 
-## src/ui_layout.c
-Depends on: `include/ui.h`
-- `layout_push` (function) `src/ui_layout.c:13` `static int layout_push(ui_layout *lay, size_t offset, size_t len)`
-- `ui_wrap_text` (function) `src/ui_layout.c:27` `ui_status ui_wrap_text(const char *text, size_t len, size_t max_cols, ui_layout *out)`
-- `ui_layout_free` (function) `src/ui_layout.c:91` `void ui_layout_free(ui_layout *lay)`
-- `ui_clamp_scroll` (function) `src/ui_layout.c:99` `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines)`
+## src/shims/waapi.js
+- `now` (function) `src/shims/waapi.js:8`
+- `bezier` (function) `src/shims/waapi.js:11` -- Web Animations 1 (spec/js_web.md 2): a running animation writes the interpolated value over the * inline style once...
+- `f` (function) `src/shims/waapi.js:12`
+- `steps` (function) `src/shims/waapi.js:21`
+- `linearFn` (function) `src/shims/waapi.js:26`
+- `easing` (function) `src/shims/waapi.js:36`
+- `rgba` (function) `src/shims/waapi.js:54`
+- `split` (function) `src/shims/waapi.js:73`
+- `blend` (function) `src/shims/waapi.js:86`
+- `add` (function) `src/shims/waapi.js:112`
+- `frames` (function) `src/shims/waapi.js:122`
+- `timing` (function) `src/shims/waapi.js:152`
+- `computed` (function) `src/shims/waapi.js:169`
+- `overall` (function) `src/shims/waapi.js:178`
+- `AnimationEffect.constructor` (method) `src/shims/waapi.js:188`
+- `AnimationEffect.getTiming` (method) `src/shims/waapi.js:189`
+- `AnimationEffect.getComputedTiming` (method) `src/shims/waapi.js:190`
+- `AnimationEffect.updateTiming` (method) `src/shims/waapi.js:195`
+- `KeyframeEffect.constructor` (method) `src/shims/waapi.js:198`
+- `KeyframeEffect.target` (method) `src/shims/waapi.js:204`
+- `KeyframeEffect.target` (method) `src/shims/waapi.js:205`
+- `KeyframeEffect.pseudoElement` (method) `src/shims/waapi.js:206`
+- `KeyframeEffect.pseudoElement` (method) `src/shims/waapi.js:207`
+- `KeyframeEffect.composite` (method) `src/shims/waapi.js:208`
+- `KeyframeEffect.composite` (method) `src/shims/waapi.js:209`
+- `KeyframeEffect.iterationComposite` (method) `src/shims/waapi.js:210`
+- `KeyframeEffect.iterationComposite` (method) `src/shims/waapi.js:211`
+- `KeyframeEffect.getKeyframes` (method) `src/shims/waapi.js:212`
+- `KeyframeEffect.setKeyframes` (method) `src/shims/waapi.js:213`
+- `own` (function) `src/shims/waapi.js:218` -- get target() { return P(this).target; } set target(v) { const s = P(this); if (s.animation) release(s.animation)...
+- `sample` (function) `src/shims/waapi.js:219`
+- `base` (function) `src/shims/waapi.js:225`
+- `paint` (function) `src/shims/waapi.js:236`
+- `release` (function) `src/shims/waapi.js:249`
+- `attach` (function) `src/shims/waapi.js:253`
+- `frame` (function) `src/shims/waapi.js:262`
+- `tick` (function) `src/shims/waapi.js:269`
+- `wake` (function) `src/shims/waapi.js:270`
+- `promise` (function) `src/shims/waapi.js:275`
+- `fire` (function) `src/shims/waapi.js:276`
+- `replaced` (function) `src/shims/waapi.js:277`
+- `settle` (function) `src/shims/waapi.js:285`
+- `Animation.constructor` (method) `src/shims/waapi.js:294`
+- `Animation.id` (method) `src/shims/waapi.js:301`
+- `Animation.effect` (method) `src/shims/waapi.js:302`
+- `Animation.effect` (method) `src/shims/waapi.js:303`
+- `Animation.timeline` (method) `src/shims/waapi.js:304`
+- `Animation.startTime` (method) `src/shims/waapi.js:305`
+- `Animation.startTime` (method) `src/shims/waapi.js:306`
+- `t` (function) `src/shims/waapi.js:307`
+- `Animation.currentTime` (method) `src/shims/waapi.js:307`
+- `Animation.currentTime` (method) `src/shims/waapi.js:308`
+- `Animation.playbackRate` (method) `src/shims/waapi.js:315`
+- `Animation.playbackRate` (method) `src/shims/waapi.js:316`
+- `Animation.playState` (method) `src/shims/waapi.js:317`
+- `Animation.replaceState` (method) `src/shims/waapi.js:318`
+- `Animation.pending` (method) `src/shims/waapi.js:319`
+- `Animation.ready` (method) `src/shims/waapi.js:320`
+- `Animation.finished` (method) `src/shims/waapi.js:321`
+- `Animation.#over` (method) `src/shims/waapi.js:322`
+- `Animation.play` (method) `src/shims/waapi.js:323` -- over() { const s = P(this), t = this.currentTime, end = s.effect ? endOf(P(s.effect).timing) : 0; return t !== null...
+- `Animation.pause` (method) `src/shims/waapi.js:330`
+- `Animation.finish` (method) `src/shims/waapi.js:331`
+- `Animation.cancel` (method) `src/shims/waapi.js:336`
+- `Animation.reverse` (method) `src/shims/waapi.js:340`
+- `Animation.updatePlaybackRate` (method) `src/shims/waapi.js:341`
+- `Animation.persist` (method) `src/shims/waapi.js:342`
+- `Animation.commitStyles` (method) `src/shims/waapi.js:343`
+- `relevant` (function) `src/shims/waapi.js:353`
+- `Home` (function) `src/shims/waapi.js:359`
+- `DocumentTimeline.animate` (method) `src/shims/waapi.js:361`
+- `DocumentTimeline.getAnimations` (method) `src/shims/waapi.js:362`
 
-## src/url.c
-Depends on: `include/url.h`
-- `ci_prefix` (function) `src/url.c:20` `static int ci_prefix(const char *haystack, const char *prefix)` -- produced; every assembly is bounded and reports overflow rather than truncate.  #define _POSIX_C_SOURCE 200809L...
-- `copy_checked` (function) `src/url.c:32` `static int copy_checked(char *out, size_t outsz, const char *src)` -- /* Case-insensitive: does haystack start with prefix? static int ci_prefix(const char *haystack, const char *prefix)...
-- `cat_checked` (function) `src/url.c:40` `static int cat_checked(char *out, size_t outsz, const char *src)` -- +haystack; ++prefix; } return 1; } /* Bounded copy: out gets src (NUL-terminated).
-- `ncat_checked` (function) `src/url.c:49` `static int ncat_checked(char *out, size_t outsz, const char *src, size_t n)` -- memcpy(out, src, n + 1); return 0; } /* Bounded append: out += src.
-- `url_has_scheme` (function) `src/url.c:59` `int url_has_scheme(const char *s)`
-- `url_is_https` (function) `src/url.c:73` `int url_is_https(const char *s)`
-- `url_validate_https` (function) `src/url.c:80` `url_status url_validate_https(const char *url)`
-- `url_authority_len` (function) `src/url.c:91` `size_t url_authority_len(const char *url)`
-- `out_pop_segment` (function) `src/url.c:102` `static void out_pop_segment(char *out, size_t *olen)` -- RFC 3986 3.2: the authority ends at the first '/', '?' or '#'.
-- `url_remove_dot_segments` (function) `src/url.c:109` `url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)`
-- `dir_len` (function) `src/url.c:159` `static size_t dir_len(const char *base)` -- Length of base up to and including the last path '/', ignoring query/fragment. * If the path carries no slash...
-- `url_resolve_https` (function) `src/url.c:170` `url_status url_resolve_https(const char *base, const char *ref,
-                             char...`
-- `is_space` (function) `src/url.c:218` `static int is_space(int c)`
-- `is_unreserved` (function) `src/url.c:222` `static int is_unreserved(int c)`
-- `append_query_encoded` (function) `src/url.c:229` `static int append_query_encoded(char *out, size_t outsz, const char *src)` -- Percent-encodes src into a query value appended to out (space -> '+', every * non-unreserved byte -> %XX).
-- `assumed` (function) `src/url.c:254` `* assumed (the caller already routed whitespace to search). */
-static int looks_like_host(const c...`
-- `se_of` (function) `src/url.c:312` `static const se_row *se_of(url_search_engine e)`
-- `url_search_endpoint` (function) `src/url.c:316` `const char *url_search_endpoint(url_search_engine e)`
-- `url_search_engine_name` (function) `src/url.c:317` `const char *url_search_engine_name(url_search_engine e)`
-- `url_search_engine_host` (function) `src/url.c:318` `const char *url_search_engine_host(url_search_engine e)`
-- `build_search` (function) `src/url.c:320` `static url_status build_search(url_search_engine e, const char *query, char *out, size_t outsz)`
-- `url_omnibox` (function) `src/url.c:326` `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)`
-- `url_search_url` (function) `src/url.c:330` `url_status url_search_url(const char *text, url_search_engine e, char *out, size_t outsz)`
-- `url_omnibox_engine` (function) `src/url.c:335` `url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
-      ...`
-- `host_equals` (function) `src/url.c:405` `static int host_equals(const url_parts *p, const char *want)` -- Any remaining explicit scheme is never executed nor downgraded: search for it * (so "javascript:...", "file:..."...
-- `query_find_q` (function) `src/url.c:420` `static const char *query_find_q(const char *search, size_t len, size_t *vlen)` -- Returns a pointer to the value of the "q" parameter within a "?a=b&q=v&..." search span, with its length in *vlen...
-- `url_search_rewrite` (function) `src/url.c:438` `url_status url_search_rewrite(const char *url, char *out, size_t outsz)`
-- `url_extract_userinfo` (function) `src/url.c:458` `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
+## src/shims/worker.js
+Depends on: `src/shims/clone.js`
+- `IFACES` (function) `src/shims/worker.js:11`
+- `def` (function) `src/shims/worker.js:20`
+- `mk` (function) `src/shims/worker.js:24`
+- `text` (function) `src/shims/worker.js:28`
+- `data` (function) `src/shims/worker.js:29`
+- `load` (function) `src/shims/worker.js:35`
+- `workerOf` (function) `src/shims/worker.js:47` -- const out = []; for (let k = 0; k < raw.length; k++) { const c = raw.charCodeAt(k); if (c < 256) out.push(c); else...
+- `Worker.constructor` (method) `src/shims/worker.js:49`
+- `Worker.postMessage` (method) `src/shims/worker.js:53`
+- `Worker.terminate` (method) `src/shims/worker.js:54`
+- `start` (function) `src/shims/worker.js:58`
+- `alive` (function) `src/shims/worker.js:63`
+- `toOwner` (function) `src/shims/worker.js:65`
+- `def` (function) `src/shims/worker.js:74` -- priv.set(w, s); const type = o.type === undefined ? 'classic' : String(o.type); if (type !== 'classic' && type !==...
+- `Worker.get` (method) `src/shims/worker.js:79`
+- `emit` (function) `src/shims/worker.js:83`
+- `failed` (function) `src/shims/worker.js:91`
+- `Worker.def` (method) `src/shims/worker.js:98`
+- `Worker.def` (method) `src/shims/worker.js:99`
+- `Worker.def` (method) `src/shims/worker.js:100`
+- `timed` (function) `src/shims/worker.js:101`
+- `Worker.def` (method) `src/shims/worker.js:102`
+- `Worker.def` (method) `src/shims/worker.js:104`
+- `open` (function) `src/shims/worker.js:115`
+
+## src/shims/xpath.js
+- `lex` (function) `src/shims/xpath.js:8`
+- `compile` (function) `src/shims/xpath.js:15`
+- `is` (function) `src/shims/xpath.js:17`
+- `bin` (function) `src/shims/xpath.js:18`
+- `primary` (function) `src/shims/xpath.js:19`
+- `preds` (function) `src/shims/xpath.js:26`
+- `step` (function) `src/shims/xpath.js:27`
+- `starts` (function) `src/shims/xpath.js:34`
+- `path` (function) `src/shims/xpath.js:36`
+- `expr` (function) `src/shims/xpath.js:46`
+- `attributes` (function) `src/shims/xpath.js:51`
+- `order` (function) `src/shims/xpath.js:69`
+- `run` (function) `src/shims/xpath.js:70`
+- `spend` (function) `src/shims/xpath.js:71`
+- `test` (function) `src/shims/xpath.js:84`
+- `filter` (function) `src/shims/xpath.js:89`
+- `cmp` (function) `src/shims/xpath.js:90`
+- `ev` (function) `src/shims/xpath.js:96`
+- `XPathResult.constructor` (method) `src/shims/xpath.js:109`
+- `XPathResult.#want` (method) `src/shims/xpath.js:114`
+- `XPathResult.resultType` (method) `src/shims/xpath.js:115` -- want(ok) { if (!ok) throw new TypeError('Result type mismatch'); }
+- `XPathResult.singleNodeValue` (method) `src/shims/xpath.js:116`
+- `XPathResult.iterateNext` (method) `src/shims/xpath.js:117`
+
+## src/smooth_scroll.c
+Depends on: `include/smooth_scroll.h`
+- `sms_init` (function) `src/smooth_scroll.c:7` `void sms_init(sms_state *s, double pos)`
+- `sms_jump` (function) `src/smooth_scroll.c:15` `void sms_jump(sms_state *s, double pos)`
+- `sms_retarget` (function) `src/smooth_scroll.c:21` `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms)`
+- `sms_sample` (function) `src/smooth_scroll.c:35` `double sms_sample(sms_state *s, double now_ms)`
+- `sms_goal` (function) `src/smooth_scroll.c:59` `double sms_goal(const sms_state *s)`
+- `sms_active` (function) `src/smooth_scroll.c:64` `int sms_active(const sms_state *s)`
+
+## src/style_set.c
+Depends on: `include/style_set.h`
+- `fnv1a` (function) `src/style_set.c:7` `static uint64_t fnv1a(const char *s, size_t n)`
+- `lower_ascii` (function) `src/style_set.c:13` `static int lower_ascii(int c)`
+- `has_layer` (function) `src/style_set.c:18` `static int has_layer(const char *s, size_t n)` -- #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t n) { uint64_t h =...
+- `sts_keep_mask` (function) `src/style_set.c:30` `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)`
+
+## src/subreq_batch.c
+Depends on: `include/subreq_batch.h`
+- `dup_n` (function) `src/subreq_batch.c:38` `static char *dup_n(const char *s, size_t n)`
+- `res_clear` (function) `src/subreq_batch.c:47` `static void res_clear(sqb_res *r)`
+- `job_free` (function) `src/subreq_batch.c:52` `static void job_free(sqb_job *j)`
+- `batch_destroy` (function) `src/subreq_batch.c:59` `static void batch_destroy(sqb *b)`
+- `job_main` (function) `src/subreq_batch.c:66` `static void *job_main(void *arg)`
+- `sqb_new` (function) `src/subreq_batch.c:99` `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)`
+- `sqb_new_owned` (function) `src/subreq_batch.c:103` `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *))`
+- `sqb_submit` (function) `src/subreq_batch.c:129` `int sqb_submit(sqb *b, int refused, const sqb_req *req)`
+- `sqb_count` (function) `src/subreq_batch.c:160` `size_t sqb_count(const sqb *b)`
+- `sqb_wait_all` (function) `src/subreq_batch.c:162` `void sqb_wait_all(sqb *b)`
+- `all_done_locked` (function) `src/subreq_batch.c:170` `static int all_done_locked(const sqb *b)`
+- `sqb_wait_ready` (function) `src/subreq_batch.c:175` `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)`
+- `sqb_remove` (function) `src/subreq_batch.c:197` `void sqb_remove(sqb *b, const size_t *idx, size_t k)`
+- `sqb_result` (function) `src/subreq_batch.c:219` `const sqb_res *sqb_result(const sqb *b, size_t i)`
+- `sqb_reset` (function) `src/subreq_batch.c:223` `void sqb_reset(sqb *b)`
+- `sqb_abandon` (function) `src/subreq_batch.c:230` `void sqb_abandon(sqb *b)`
+- `sqb_free` (function) `src/subreq_batch.c:253` `void sqb_free(sqb *b)`
+
+## src/svg_paint.c
+Depends on: `include/css_color.h`, `include/freedom_config.h`, `include/svg_paint.h`
+- `svp_alpha` (function) `src/svg_paint.c:31` `static double svp_alpha(int opacity, int paint_opacity)` -- Resolves a shape's packed paint into an RGB triple.
+- `svp_rect_path` (function) `src/svg_paint.c:38` `static void svp_rect_path(cairo_t *cr, const sv_shape *sh)` -- r = (double)((c >> 16) & 0xFF) / 255.0; g = (double)((c >> 8) & 0xFF) / 255.0; b = (double)(c & 0xFF) / 255.0...
+- `svp_shape_path` (function) `src/svg_paint.c:73` `static void svp_shape_path(cairo_t *cr, const sv_image *img, const sv_shape *sh)`
+- `svp_draw_text` (function) `src/svg_paint.c:126` `static void svp_draw_text(cairo_t *cr, const sv_shape *sh, int current_rgb)`
+- `svp_draw` (function) `src/svg_paint.c:139` `void svp_draw(cairo_t *cr, const sv_image *img,
+              double x, double y, double w, doubl...`
+- `svp_draw_ex` (function) `src/svg_paint.c:144` `void svp_draw_ex(cairo_t *cr, const sv_image *img,
+                 double x, double y, double w,...`
+- `svp_clip` (function) `src/svg_paint.c:151` `static void svp_clip(cairo_t *cr, const sv_image *img, int k)` -- Intersects the clip with clip k and its parents.
+- `svp_set_gradient` (function) `src/svg_paint.c:174` `static int svp_set_gradient(cairo_t *cr, const sv_grad *g, int current_rgb, double alpha)` -- Sets gradient g as the source for the current path.
+- `svp_set_paint` (function) `src/svg_paint.c:203` `static int svp_set_paint(cairo_t *cr, const sv_image *img, int grad, int packed, int current_rgb,...` -- double r = 0.0, gr = 0.0, b = 0.0; (void)svp_color(g->stop[i].color, current_rgb, &r, &gr, &b)...
+- `svp_draw_image` (function) `src/svg_paint.c:214` `static void svp_draw_image(cairo_t *cr, const sv_shape *sh, svp_image_fn image, void *ctx)` -- } /* The paint of a fill or a stroke as the source: its gradient when it has one, else its colour. static int...
+- `svp_draw_images` (function) `src/svg_paint.c:229` `void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, double w, double h,
+  ...`
+
+## src/svg_raster.c
+Depends on: `include/data_url.h`, `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
+- `sr_ws` (function) `src/svg_raster.c:15` `static int sr_ws(uint8_t c)`
+- `sr_skip_past` (function) `src/svg_raster.c:19` `static size_t sr_skip_past(const uint8_t *b, size_t i, size_t n, const char *end)` -- Skips past the first occurrence of the NUL-terminated `end` in b[i, n); returns * the index just after it, or n when...
+- `sr_sniff` (function) `src/svg_raster.c:26` `int sr_sniff(const uint8_t *bytes, size_t len)`
+- `sr_image_drop` (function) `src/svg_raster.c:61` `static void sr_image_drop(sr_images *c)`
+- `sr_image` (function) `src/svg_raster.c:67` `static cairo_surface_t *sr_image(void *vctx, const sv_shape *sh)`
+- `sr_rasterize` (function) `src/svg_raster.c:93` `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
+
+## src/svg_render.c
+Depends on: `include/css_color.h`, `include/css_length.h`, `include/svg_render.h`
+- `sv_is_space` (function) `src/svg_render.c:26` `static int sv_is_space(char c)`
+- `sv_is_digit` (function) `src/svg_render.c:30` `static int sv_is_digit(char c)`
+- `sv_lower` (function) `src/svg_render.c:32` `static char sv_lower(char c)`
+- `sv_span_eq` (function) `src/svg_render.c:37` `static int sv_span_eq(const char *s, size_t n, const char *lit)` -- /* --- small scanning helpers (no locale, no allocation) --- static int sv_is_space(char c) { return c == ' ' || c...
+- `sv_sep` (function) `src/svg_render.c:87` `static void sv_sep(const char *s, size_t n, size_t *i)` -- if (ev > 300) ev = 300; double m = pow(10.0, eneg ? -(double)ev : (double)ev); v *= m; p = q; } } if (neg) v = -v...
+- `sv_attr_get` (function) `src/svg_render.c:104` `static const char *sv_attr_get(const sv_attr *at, size_t nat, const char *name, size_t *len)` -- while (*i < n && sv_is_space(s[*i])) ++*i; } /* --- attribute lookup
+- `sv_attr_num` (function) `src/svg_render.c:113` `static double sv_attr_num(const sv_attr *at, size_t nat, const char *name, double dflt)` -- Numeric attribute, or `dflt` when absent/malformed.
+- `sv_root_len` (function) `src/svg_render.c:136` `static double sv_root_len(const sv_attr *at, size_t nat, const char *name)` -- The root's `width`/`height` in px: a bare number or any <length> (SVG 2 8.1), the last one written. * 0 when there...
+- `sv_paint` (function) `src/svg_render.c:155` `static int sv_paint(const char *v, size_t vlen, int dflt)` -- Parses a paint value ("none" | "currentColor" | any CSS colour) into the packed form the shapes carry: >= 0 RGB, -1...
+- `sv_url_ref` (function) `src/svg_render.c:179` `static sv_span sv_url_ref(const char *v, size_t n)` -- if (!sv_span_copy(v, vlen, buf, sizeof buf)) return dflt; if (buf[0] == '\0') return dflt; if (sv_span_eq(buf...
+- `sv_mat_identity` (function) `src/svg_render.c:215` `static void sv_mat_identity(double *m)`
+- `sv_mat_mul` (function) `src/svg_render.c:220` `static void sv_mat_mul(const double *a, const double *b, double *out)` -- int    fill_even_odd; int    linecap, linejoin; double font_size; double m[6]; sv_span fill_ref, stroke_ref;    /*...
+- `sv_parse_transform` (function) `src/svg_render.c:233` `static void sv_parse_transform(const char *s, size_t n, double *m)` -- Parses a `transform` list and composes it onto ctx->m.
+- `sv_style_next` (function) `src/svg_render.c:292` `static int sv_style_next(const char *s, size_t n, size_t *i,
+                         const char ...` -- Reads one `name:value` declaration out of a style="" attribute.
+- `sv_apply_prop` (function) `src/svg_render.c:318` `static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
+                          const...` -- } ++*i; size_t vs = *i; while (*i < n && s[*i] != ';') ++*i; size_t ve = *i; while (ne > ns && sv_is_space(s[ne...
+- `id` (function) `src/svg_render.c:370` `* one optional class and one optional id (comma lists split);`
+- `sv_ident_ch` (function) `src/svg_render.c:389` `static int sv_ident_ch(char c)`
+- `sv_rule_selector` (function) `src/svg_render.c:395` `static int sv_rule_selector(const char *s, size_t n, sv_rule *r)` -- int         spec;               /* id 100, class 10, type 1 } sv_rule; typedef struct sv_sheet { sv_rule...
+- `sv_sheet_parse` (function) `src/svg_render.c:419` `static void sv_sheet_parse(sv_sheet *sh, const char *s, size_t n)` -- } while (i < n) { char k = s[i++]; size_t st = i; while (i < n && sv_ident_ch(s[i])) ++i; if (i == st) return 0; if...
+- `sv_sheet_collect` (function) `src/svg_render.c:462` `static void sv_sheet_collect(sv_sheet *sh, const char *m, size_t n)` -- for (size_t k = ps; k <= pe && sh->n < SV_MAX_RULES; ++k) { if (k == pe || s[k] == ',') { sv_rule r; if...
+- `sv_has_token` (function) `src/svg_render.c:479` `static int sv_has_token(const char *l, size_t ln, const char *t, size_t tl)` -- if (m[i] != '<' || !sv_span_eq(m + i + 1, 5, "style")) continue; if (sv_ident_ch(m[i + 6])) continue;           /*...
+- `sv_rule_matches` (function) `src/svg_render.c:490` `static int sv_rule_matches(const sv_rule *r, const char *name, size_t nl,
                        ...`
-- `url_is_file` (function) `src/url.c:552` `int url_is_file(const char *s)`
-- `url_file_path` (function) `src/url.c:558` `const char *url_file_path(const char *s)`
-- `url_resolve_file` (function) `src/url.c:562` `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_split` (function) `src/url.c:611` `url_status url_split(const char *url, url_parts *out)`
-- `copy_bounded` (function) `src/url.c:672` `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,
-             ...`
-- `url_history_target` (function) `src/url.c:681` `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_is_extension` (function) `src/url.c:719` `int url_is_extension(const char *s)`
-- `split_tail` (function) `src/url.c:727` `static void split_tail(const char *rem, url_parts *out)` -- || strncasecmp(pb.origin, po.origin, pb.origin_len) != 0) return URL_ERR_NOT_HTTPS; return URL_OK; } static const...
-- `url_split_location` (function) `src/url.c:736` `url_status url_split_location(const char *url, url_parts *out)`
-- `url_resolve_extension` (function) `src/url.c:767` `url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_resolve_page` (function) `src/url.c:808` `url_status url_resolve_page(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_document` (function) `src/url.c:815` `int url_document(const char *requested, const char *final_url, char *out, size_t cap)`
-
-## src/url_whatwg.c
-Depends on: `include/url.h`, `include/url_whatwg.h`
-- `put` (function) `src/url_whatwg.c:16` `static void put(sink *k, const char *d, size_t n)`
-- `sink_cb` (function) `src/url_whatwg.c:31` `static lxb_status_t sink_cb(const lxb_char_t *data, size_t len, void *ctx)`
-- `is_hex` (function) `src/url_whatwg.c:46` `static int is_hex(char c)`
-- `lone_percent` (function) `src/url_whatwg.c:50` `static int lone_percent(const char *s, size_t n, size_t i)`
-- `has_lone` (function) `src/url_whatwg.c:54` `static int has_lone(const char *s, size_t n)`
-- `contains` (function) `src/url_whatwg.c:60` `static int contains(const char *s, size_t n, const char *pat, size_t pn)`
-- `mark_pick` (function) `src/url_whatwg.c:67` `static int mark_pick(mark *m, const char *a, size_t an, const char *b, size_t bn)` -- static int has_lone(const char *s, size_t n) { for (size_t i = 0; i < n; ++i) if (lone_percent(s, n, i)) return 1...
-- `marked` (function) `src/url_whatwg.c:86` `static char *marked(const mark *m, const char *s, size_t n, size_t *out_n)` -- const unsigned char u[3] = { 0xEE, 0x80, (unsigned char)(0x80u + k) }; for (int i = 0; i < 3; ++i) { m->raw[i] =...
-- `unmark` (function) `src/url_whatwg.c:100` `static void unmark(const mark *m, sink *k)`
-- `valid_utf8` (function) `src/url_whatwg.c:113` `static int valid_utf8(const char *s, size_t n)` -- static void unmark(const mark *m, sink *k) { if (m == NULL || m->raw[0] == 0 || k->s == NULL) return; size_t w = 0...
-- `emit` (function) `src/url_whatwg.c:128` `static int emit(sink *k, const mark *m, uw_span *out)`
-- `has_tuple_origin` (function) `src/url_whatwg.c:136` `static int has_tuple_origin(const uw_span *proto)`
-- `origin_of` (function) `src/url_whatwg.c:143` `static int origin_of(uw_url *u, int nested)`
-- `fill` (function) `src/url_whatwg.c:164` `static uw_status fill(const lxb_url_t *url, const mark *m, uw_url *out)` -- } else { uw_url in; const uw_span *path = &u->part[UW_PATHNAME]; if (!nested && strcmp(p->s, "blob:") == 0 &&...
-- `parser_open` (function) `src/url_whatwg.c:200` `static lxb_url_parser_t *parser_open(void)`
-- `parser_close` (function) `src/url_whatwg.c:206` `static void parser_close(lxb_url_parser_t *p)`
-- `uw_parse` (function) `src/url_whatwg.c:212` `uw_status uw_parse(const char *in, size_t in_len, const char *base, size_t base_len, uw_url *out)`
-- `uw_set` (function) `src/url_whatwg.c:241` `uw_status uw_set(uw_url *u, uw_part part, const char *v, size_t n)`
-- `uw_free` (function) `src/url_whatwg.c:292` `void uw_free(uw_url *u)`
-
-## src/video_controls.c
-Depends on: `include/video_controls.h`
-- `finite4` (function) `src/video_controls.c:7` `static int finite4(double a, double b, double c, double d)`
-- `in_rect` (function) `src/video_controls.c:11` `static int in_rect(const vcl_rect *r, double px, double py)`
-- `vcl_layout` (function) `src/video_controls.c:15` `int vcl_layout(double x, double y, double w, double h, vcl_geom *g)`
-- `vcl_clamp_frac` (function) `src/video_controls.c:34` `double vcl_clamp_frac(double f)`
-- `vcl_hit` (function) `src/video_controls.c:39` `vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double py,
+- `sv_apply_decls` (function) `src/svg_render.c:510` `static void sv_apply_decls(sv_ctx *ctx, const char *st, size_t sl)`
+- `sv_ctx_from_attrs` (function) `src/svg_render.c:522` `static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
+                       ...` -- Folds every presentation attribute of the current tag, then the matching rules of the SVG's own <style> (ascending...
+- `sv_ctx_from_inline_root` (function) `src/svg_render.c:551` `static void sv_ctx_from_inline_root(sv_ctx *ctx, const sv_attr *at, size_t nat, const sv_sheet *sh)` -- The outer <svg> of inline markup: opacity and transform declared in its `style` belong to its CSS * box, which the...
+- `sv_new_shape` (function) `src/svg_render.c:584` `static sv_shape *sv_new_shape(sv_parser *P, int kind, const sv_ctx *ctx)`
+- `sv_parse_points` (function) `src/svg_render.c:610` `static void sv_parse_points(sv_image *im, sv_shape *sh, const char *s, size_t n)` -- sh->stroke_opacity = ctx->stroke_opacity; sh->fill_even_odd = ctx->fill_even_odd; sh->linecap = ctx->linecap...
+- `sv_new_seg` (function) `src/svg_render.c:630` `static sv_seg *sv_new_seg(sv_image *im, sv_shape *sh)`
+- `sv_seg_move` (function) `src/svg_render.c:638` `static int sv_seg_move(sv_image *im, sv_shape *sh, double x, double y)`
+- `sv_seg_line` (function) `src/svg_render.c:645` `static int sv_seg_line(sv_image *im, sv_shape *sh, double x, double y)`
+- `sv_seg_cubic` (function) `src/svg_render.c:652` `static int sv_seg_cubic(sv_image *im, sv_shape *sh,
+                        double x1, double y1,...`
+- `sv_arc_to_cubics` (function) `src/svg_render.c:666` `static int sv_arc_to_cubics(sv_image *im, sv_shape *sh,
+                            double x0, do...` -- Endpoint-parameterised elliptical arc -> up to 4 cubic segments (F.6.5 of the SVG spec).
+- `sv_flag` (function) `src/svg_render.c:744` `static int sv_flag(const char *s, size_t n, size_t *i, double *out)` -- An arc flag (SVG 1.1 path grammar): exactly one '0' or '1' character, with no separator required after it -- `a5 5 0...
+- `sv_parse_path` (function) `src/svg_render.c:755` `static void sv_parse_path(sv_image *im, sv_shape *sh, const char *s, size_t n)` -- Parses path data.
+- `point` (function) `src/svg_render.c:834` `* current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');`
+- `sv_scan_attrs` (function) `src/svg_render.c:923` `static void sv_scan_attrs(const char *s, size_t n, size_t *i,
+                          sv_attr *...` -- Scans the attributes of a tag whose body starts at s[*i] (just past the name). * Stops at '>' and reports whether...
+- `sv_skip_subtree` (function) `src/svg_render.c:969` `static void sv_skip_subtree(const char *s, size_t n, size_t *i, const char *name, size_t nlen)` -- Skips to just past the matching close tag of `name`, honouring nesting.
+- `sv_collect_text` (function) `src/svg_render.c:1001` `static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_t cap)` -- Collects the literal text of the element that just opened, up to its close tag, * into a bounded buffer.
+- `sv_fit` (function) `src/svg_render.c:1019` `void sv_fit(const sv_image *img, double dw, double dh,
+            double *scale_x, double *scale...`
+- `sv_aspect` (function) `src/svg_render.c:1044` `static void sv_aspect(const sv_attr *at, size_t nat, sv_image *out)` -- int by_x = (img->fit == SV_FIT_SLICE) ? sx > sy : sx < sy; sx = sy = by_x ? sx : sy; ox = (dw - uw * sx) *...
+- `sv_parse` (function) `src/svg_render.c:1073` `sv_status sv_parse(const char *markup, size_t len, sv_image *out)`
+- `sv_parse_ex` (function) `src/svg_render.c:1077` `sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)`
+- `sv_parse_box` (function) `src/svg_render.c:1081` `sv_status sv_parse_box(const char *markup, size_t len, sv_image *out, int root_fill,
             ...`
-- `vcl_seg_duration` (function) `src/video_controls.c:54` `double vcl_seg_duration(double d)`
-- `vcl_total` (function) `src/video_controls.c:59` `double vcl_total(const hls_playlist *pl)`
-- `vcl_segment_at` (function) `src/video_controls.c:66` `size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)`
-- `vcl_segment_start` (function) `src/video_controls.c:82` `double vcl_segment_start(const hls_playlist *pl, size_t idx)`
-- `vcl_position` (function) `src/video_controls.c:90` `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total)`
-- `vcl_format_time` (function) `src/video_controls.c:99` `size_t vcl_format_time(double seconds, char *buf, size_t cap)`
+- `sv_viewbox` (function) `src/svg_render.c:1086` `static int sv_viewbox(const sv_attr *at, size_t nat, double v[4])`
+- `sv_index_ids` (function) `src/svg_render.c:1099` `static void sv_index_ids(sv_parser *P)`
+- `sv_read_tag` (function) `src/svg_render.c:1124` `static void sv_read_tag(const sv_parser *P, size_t at, sv_tag *t)`
+- `sv_find` (function) `src/svg_render.c:1135` `static int sv_find(sv_parser *P, sv_span ref, size_t *at, sv_tag *t)` -- sv_attr     at[SV_MAX_ATTRS]; } sv_tag; static void sv_read_tag(const sv_parser *P, size_t at, sv_tag *t) { size_t p...
+- `sv_href` (function) `src/svg_render.c:1147` `static sv_span sv_href(const sv_tag *t)`
+- `sv_attr_len` (function) `src/svg_render.c:1155` `static double sv_attr_len(const sv_attr *at, size_t nat, const char *name, double dflt, double ref)` -- sv_read_tag(P, *at, t); return 1; } return 0; } static sv_span sv_href(const sv_tag *t) { size_t n = 0; const char...
+- `sv_vw` (function) `src/svg_render.c:1163` `static double sv_vw(const sv_image *im)`
+- `sv_vh` (function) `src/svg_render.c:1164` `static double sv_vh(const sv_image *im)`
+- `sv_stop_prop` (function) `src/svg_render.c:1166` `static void sv_stop_prop(sv_stop *st, const char *n, size_t nl, const char *v, size_t vl)`
+- `sv_stop_decls` (function) `src/svg_render.c:1179` `static void sv_stop_decls(sv_stop *st, const char *d, size_t dl)`
+- `sv_grad_stops` (function) `src/svg_render.c:1186` `static void sv_grad_stops(const sv_parser *P, const sv_tag *t, sv_grad *g)` -- if (sv_span_eq(v, vl, "transparent")) st->opacity = 0.0; } else if (sv_span_eq(n, nl, "stop-opacity") &&...
+- `sv_grad_read` (function) `src/svg_render.c:1215` `static void sv_grad_read(sv_parser *P, const sv_tag *t, sv_grad *g, int depth)` -- for (size_t k = 0; k < c.nat; ++k) sv_stop_prop(&st, c.at[k].name, c.at[k].nlen, c.at[k].val, c.at[k].vlen); for...
+- `sv_grad_of` (function) `src/svg_render.c:1240` `static int sv_grad_of(sv_parser *P, sv_span ref)`
+- `sv_take_clip` (function) `src/svg_render.c:1273` `static void sv_take_clip(sv_parser *P, sv_ctx *ctx, int use_depth)` -- The clip of ctx's own clip-path and mask, on top of the inherited one.
+- `sv_use` (function) `src/svg_render.c:1304` `static void sv_use(sv_parser *P, const sv_tag *u, const sv_ctx *ctx, int use_depth)` -- if (!t.self_close) sv_walk(P, t.body, SV_WALK_CONTENT, (sv_span){ t.name, t.nlen }, &c, 0, use_depth + 1, &seen)...
+- `sv_walk` (function) `src/svg_render.c:1316` `sv_walk(P, at, SV_WALK_ONE, (sv_span)`
+- `sv_walk` (function) `src/svg_render.c:1332` `static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx *base,
+         ...`
+- `stack` (function) `src/svg_render.c:1339` `* be able to drive the C stack (spec 2, SV_MAX_DEPTH);`
+- `sv_parse_root` (function) `src/svg_render.c:1535` `static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
+    ...`
+- `sv_walk` (function) `src/svg_render.c:1575` `sv_walk(&P, 0, SV_WALK_ALL, (sv_span)`
 
-## src/video_pick.c
-Depends on: `include/video_pick.h`
-- `vpk_first_video` (function) `src/video_pick.c:15` `const char *vpk_first_video(const pv_view *v)`
-- `vpk_own_player` (function) `src/video_pick.c:26` `int vpk_own_player(const pv_view *v)`
-- `vpk_for_frame` (function) `src/video_pick.c:35` `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video)`
-
-## src/video_scan.c
-Depends on: `include/video_scan.h`
-- `vsc_document` (function) `src/video_scan.c:11` `int vsc_document(const char *body, size_t blen, char *out, size_t outsz)` -- Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs.
-
-## src/wamr_glue.c
-Depends on: `include/wamr_glue.h`
-- `configuration` (function) `src/wamr_glue.c:3` `* configuration (WAMR_CFLAGS);`
-- `rt_of` (function) `src/wamr_glue.c:16` `static wasm_module_inst_t rt_of(struct wasm_instance_t *inst)`
-- `wg_set_budget` (function) `src/wamr_glue.c:20` `int wg_set_budget(struct wasm_instance_t *inst, int instructions)`
-- `wg_memory` (function) `src/wamr_glue.c:29` `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size)`
-- `wg_memory_grow` (function) `src/wamr_glue.c:42` `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta)`
-- `wg_quiet` (function) `src/wamr_glue.c:53` `void wg_quiet(void)`
-- `wg_prime_stack` (function) `src/wamr_glue.c:57` `void wg_prime_stack(void)`
-- `wg_malloc` (function) `src/wamr_glue.c:67` `static void *wg_malloc(unsigned int size)`
-- `memcpy` (function) `src/wamr_glue.c:71` `memcpy(p, &(size_t)`
-- `wg_free` (function) `src/wamr_glue.c:76` `static void wg_free(void *ptr)`
-- `wg_realloc` (function) `src/wamr_glue.c:85` `static void *wg_realloc(void *ptr, unsigned int size)`
-- `memcpy` (function) `src/wamr_glue.c:94` `memcpy(q, &(size_t)`
-- `wg_engine_new` (function) `src/wamr_glue.c:99` `struct wasm_engine_t *wg_engine_new(size_t budget)`
-- `wg_heap_used` (function) `src/wamr_glue.c:109` `size_t wg_heap_used(void)`
-
-## src/web_request.c
-Depends on: `include/json_lite.h`, `include/req_meta.h`, `include/request_policy.h`, `include/web_request.h`, `include/webext.h`
-- `can_block` (function) `src/web_request.c:20` `static int can_block(wr_event ev)` -- #include <stdio.h> #include <stdlib.h> #include <string.h> #include "json_lite.h" #include "req_meta.h" #include...
-- `wr_type_name` (function) `src/web_request.c:48` `const char *wr_type_name(int dest)`
-- `list_free` (function) `src/web_request.c:64` `static void list_free(wr_list *l)`
-- `list_add` (function) `src/web_request.c:71` `static int list_add(wr_list *l, const char *s)`
-- `list_read` (function) `src/web_request.c:81` `static int list_read(const jsl_doc *d, int node, wr_list *l, size_t cap)` -- l->v = NULL; l->n = 0; } static int list_add(wr_list *l, const char *s) { char **g = (char **)realloc(l->v, (l->n +...
-- `listener_free` (function) `src/web_request.c:91` `static void listener_free(wr_listener *l)`
-- `listeners_clear` (function) `src/web_request.c:96` `static void listeners_clear(wr_ext *x)`
-- `wr_new` (function) `src/web_request.c:103` `wr_state *wr_new(void)`
-- `wr_ext_gone` (function) `src/web_request.c:105` `void wr_ext_gone(wr_state *s, uint16_t ext)`
-- `ext_clear` (function) `src/web_request.c:113` `static void ext_clear(wr_ext *x)`
-- `wr_free` (function) `src/web_request.c:119` `void wr_free(wr_state *s)`
-- `wr_set_ext` (function) `src/web_request.c:125` `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len)`
-- `wr_may_block` (function) `src/web_request.c:150` `int wr_may_block(const wr_state *s, uint16_t ext)`
-- `split` (function) `src/web_request.c:155` `static int split(const char *d, size_t len, char k, uint64_t *id, size_t *rest)` -- else if (k == 0 && strcmp(v, "webRequest") == 0) x->perm = 1; else if (k == 0 && strcmp(v, "webRequestBlocking") ==...
-- `unlisten` (function) `src/web_request.c:169` `static void unlisten(wr_ext *x, uint64_t id)`
-- `listen_to` (function) `src/web_request.c:179` `static void listen_to(wr_ext *x, uint64_t id, const char *json, size_t len)`
-- `filter_drop` (function) `src/web_request.c:208` `static int filter_drop(wr_state *s, uint16_t ext, uint64_t id)`
-- `filter_add` (function) `src/web_request.c:218` `static void filter_add(wr_state *s, uint16_t ext, uint64_t id)`
-- `wr_message` (function) `src/web_request.c:225` `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len)`
-- `matchable` (function) `src/web_request.c:238` `static const char *matchable(const char *url, char buf[WX_URL_MAX + 1])` -- The part of url the patterns are held against: they match its start, so the tail of an * over-long one (a tracker's...
-- `any_match` (function) `src/web_request.c:246` `static int any_match(const wr_list *l, const char *url)`
-- `has` (function) `src/web_request.c:251` `static int has(const wr_list *l, const char *s)`
-- `covered` (function) `src/web_request.c:257` `static int covered(const wr_ext *x, const wr_request *r)` -- return buf; } static int any_match(const wr_list *l, const char *url) { for (size_t i = 0; i < l->n; ++i) if...
-- `wr_filter_take` (function) `src/web_request.c:263` `int wr_filter_take(wr_state *s, uint16_t ext, const wr_request *r)`
-- `wr_filter_piece` (function) `src/web_request.c:268` `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, siz...`
-- `put` (function) `src/web_request.c:279` `static void put(out *o, const char *s, size_t l)`
-- `puts_` (function) `src/web_request.c:294` `static void puts_(out *o, const char *s)`
-- `put_field` (function) `src/web_request.c:297` `static void put_field(out *o, const char *key, const char *v, size_t max)` -- size_t nc = (o->n + l + 1) * 2; char *g = (char *)realloc(o->p, nc); if (g == NULL) { o->bad = 1; return; } o->p =...
-- `next_line` (function) `src/web_request.c:309` `static int next_line(const char **p, const char **name, size_t *nl, const char **value, size_t *vl)` -- /* ,"key":"value" static void put_field(out *o, const char *key, const char *v, size_t max) { size_t n = strlen(v)...
-- `put_headers` (function) `src/web_request.c:326` `static void put_headers(out *o, const char *key, const char *lines)` -- const char *c = (const char *)memchr(s, ':', (size_t)(e - s)); p = *e == '\n' ? e + 1 : e; if (c == NULL || c == s)...
-- `wr_question` (function) `src/web_request.c:351` `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask...`
-- `wr_answer_id` (function) `src/web_request.c:413` `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen)`
-- `wr_answer` (function) `src/web_request.c:423` `wr_verdict wr_answer(const char *json, size_t len, char *url, size_t cap)`
-- `ieq` (function) `src/web_request.c:442` `static int ieq(const char *a, size_t n, const char *b, size_t m)`
-- `nth_answer` (function) `src/web_request.c:456` `static int nth_answer(const jsl_doc *d, int list, const char *name, size_t nl, size_t k, hdr *h)` -- static int ieq(const char *a, size_t n, const char *b, size_t m) { if (n != m) return 0; for (size_t i = 0; i < n...
-- `nth_line` (function) `src/web_request.c:466` `static int nth_line(const char *lines, const char *name, size_t nl, size_t k, hdr *h)`
-- `add_op` (function) `src/web_request.c:473` `static int add_op(char *block, size_t cap, ho_side side, char op, const hdr *h)` -- if (h->n == NULL || !ieq(h->n, h->nl, name, nl) || k-- > 0) continue; h->v = jsl_str(d, jsl_get(d, c, "value")...
-- `diff_name` (function) `src/web_request.c:480` `static int diff_name(const jsl_doc *d, int list, ho_side side, const char *lines, const hdr *h, c...` -- static int nth_line(const char *lines, const char *name, size_t nl, size_t k, hdr *h) { while (next_line(&lines...
-- `wr_answer_headers` (function) `src/web_request.c:501` `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block,...`
-
-## src/web_storage.c
-Depends on: `include/web_storage.h`
-- `get_u32` (function) `src/web_storage.c:25` `static uint32_t get_u32(const unsigned char *p)`
-- `utf8_ok` (function) `src/web_storage.c:32` `static int utf8_ok(const unsigned char *s, size_t n)` -- Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone surrogate and rejecting it would...
-- `key_cmp` (function) `src/web_storage.c:56` `static int key_cmp(const void *a, const void *b)`
-- `check` (function) `src/web_storage.c:65` `static int check(const char *blob, size_t len, size_t *bytes_out)` -- return 1; } typedef struct key_ref { const unsigned char *p; uint32_t n; } key_ref; static int key_cmp(const void...
-- `wst_decode_check` (function) `src/web_storage.c:101` `int wst_decode_check(const char *blob, size_t len)`
-- `wst_new` (function) `src/web_storage.c:105` `wst_db *wst_new(void)`
-- `wst_free` (function) `src/web_storage.c:109` `void wst_free(wst_db *db)`
-- `find` (function) `src/web_storage.c:118` `static wst_origin *find(const wst_db *db, const char *origin)`
-- `wst_encode` (function) `src/web_storage.c:125` `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len)`
-- `wst_replace` (function) `src/web_storage.c:140` `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len)`
-- `wst_origin_bytes` (function) `src/web_storage.c:175` `size_t wst_origin_bytes(const wst_db *db, const char *origin)`
-- `wst_foreach` (function) `src/web_storage.c:181` `int wst_foreach(const char *blob, size_t len,
-                void (*fn)(void *ctx, const char *k...`
-- `put_u32` (function) `src/web_storage.c:201` `static void put_u32(char *b, uint32_t v)`
-- `wst_pack` (function) `src/web_storage.c:206` `int wst_pack(const char *const *keys, const size_t *klens,
-             const char *const *vals, ...`
-
-## src/web_store.c
-Depends on: `include/web_store.h`
-- `id_ok` (function) `src/web_store.c:33` `static int id_ok(const char *s, size_t n)`
-- `cws_item_id` (function) `src/web_store.c:40` `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1])`
-- `cws_crx_url` (function) `src/web_store.c:63` `int cws_crx_url(const char *id, char *out, size_t cap)`
-- `varint` (function) `src/web_store.c:73` `static int varint(span *s, uint64_t *v)`
-- `field` (function) `src/web_store.c:86` `static int field(span *s, uint64_t *no, span *body)` -- The next field of a protobuf message.
-- `parse` (function) `src/web_store.c:110` `static int parse(const uint8_t *d, size_t len, crx3 *c)`
-- `id_text` (function) `src/web_store.c:138` `static void id_text(const uint8_t *b, char out[CWS_ID_LEN + 1])`
-- `cws_crx_id` (function) `src/web_store.c:146` `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1])`
-- `signs` (function) `src/web_store.c:155` `static int signs(const crx3 *c, size_t i)`
-- `cws_crx_verify` (function) `src/web_store.c:179` `cws_status cws_crx_verify(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1])`
-
-## src/webcaps.c
-Depends on: `include/webcaps.h`
-- `wc_safe` (function) `src/webcaps.c:12` `wc_caps wc_safe(void)`
-- `wc_derive` (function) `src/webcaps.c:17` `wc_caps wc_derive(wc_input in)`
-- `wc_from_flags` (function) `src/webcaps.c:45` `wc_caps wc_from_flags(bool js, bool css, bool images)`
-- `wc_render_caps` (function) `src/webcaps.c:56` `rdp_caps wc_render_caps(wc_caps c)`
-- `wc_tick_quota` (function) `src/webcaps.c:63` `int wc_tick_quota(const wc_caps *c)`
-
-## src/webcrypto.c
-Depends on: `include/webcrypto.h`, `include/webcrypto_rsa.h`
-- `wcr_scalar_len` (function) `src/webcrypto.c:22` `size_t wcr_scalar_len(wcr_curve c)`
-- `wcr_point_len` (function) `src/webcrypto.c:23` `size_t wcr_point_len(wcr_curve c)`
-- `wcr_hash_len` (function) `src/webcrypto.c:24` `size_t wcr_hash_len(wcr_hash h)`
-- `wcr_random` (function) `src/webcrypto.c:26` `int wcr_random(uint8_t *out, size_t n)`
-- `ec_key` (function) `src/webcrypto.c:32` `static EVP_PKEY *ec_key(wcr_curve c, const uint8_t *d, const uint8_t *q)` -- static const size_t SCALAR[WCR_CURVE_COUNT] = { 32, 48, 66 }; static const char *const HASH_NAME[WCR_HASH_COUNT] = {...
-- `ec_parts` (function) `src/webcrypto.c:61` `static int ec_parts(EVP_PKEY *pkey, wcr_curve c, uint8_t *d, uint8_t *q)` -- OSSL_PARAM_free(params); OSSL_PARAM_BLD_free(b); BN_clear_free(bn); EVP_PKEY_CTX_free(ctx); if (pkey == NULL) return...
-- `curve_of` (function) `src/webcrypto.c:77` `static wcr_curve curve_of(EVP_PKEY *pkey)` -- if (q != NULL && (EVP_PKEY_get_octet_string_param(pkey, OSSL_PKEY_PARAM_PUB_KEY, q, 1 + 2 * SCALAR[c], &ql) != 1 ||...
-- `wcr_ec_generate` (function) `src/webcrypto.c:89` `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q)`
-- `wcr_ec_check` (function) `src/webcrypto.c:97` `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen)`
-- `wcr_ec_pair_check` (function) `src/webcrypto.c:104` `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q)`
-- `wcr_ecdh` (function) `src/webcrypto.c:111` `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z)`
-- `p1363_from_der` (function) `src/webcrypto.c:143` `static int p1363_from_der(const uint8_t *der, size_t n, size_t sl, uint8_t *sig)` -- EVP_PKEY_CTX_free(fc); int rc = -1; EVP_PKEY_CTX *ctx = (own != NULL) ?
-- `wcr_ecdsa_sign` (function) `src/webcrypto.c:154` `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q,
-                 ...`
-- `wcr_ecdsa_verify` (function) `src/webcrypto.c:171` `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n,
-   ...`
-- `wcr_hmac` (function) `src/webcrypto.c:201` `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *...`
-- `aes` (function) `src/webcrypto.c:210` `static const EVP_CIPHER *aes(size_t klen, const char *mode)`
-- `wcr_aes_gcm` (function) `src/webcrypto.c:219` `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen,
-      ...`
-- `wcr_aes_cbc` (function) `src/webcrypto.c:260` `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, s...`
-- `wcr_aes_ctr` (function) `src/webcrypto.c:278` `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits,
+## src/tab.c
+Depends on: `include/file_grant.h`, `include/gpu_proc.h`, `src/tab_internal.h`
+- `tab_wflush` (function) `src/tab.c:19` `int tab_wflush(void)`
+- `tab_write_full` (function) `src/tab.c:30` `int tab_write_full(int fd, const void *buf, size_t n)` -- The buffered pipe I/O of the tab protocol.
+- `tab_read_full` (function) `src/tab.c:42` `int tab_read_full(int fd, void *buf, size_t n)`
+- `clip_pm_ok` (function) `src/tab.c:70` `static int clip_pm_ok(int32_t v)` -- A clip-edge percentage off the wire: per-mille, bounded like CSS_PCT_MAX (a hostile * worker cannot hand the painter...
+- `rad_len_ok` (function) `src/tab.c:76` `static int rad_len_ok(int32_t v, int dflt)` -- A radial-gradient length off the wire (cg_radial encoding, css_gradient.h).
+- `parse_worker_fd` (function) `src/tab.c:87` `static int parse_worker_fd(const char *s, int *out)` -- A radial-gradient length off the wire (cg_radial encoding, css_gradient.h).
+- `tab_parse_worker_args` (function) `src/tab.c:99` `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd)`
+- `tab_worker_dispatch` (function) `src/tab.c:109` `void tab_worker_dispatch(int argc, char **argv)`
+- `ignore_sigpipe` (function) `src/tab.c:119` `void ignore_sigpipe(void)` -- A write to a dead child must not kill the parent with SIGPIPE.
+- `tab_refresh_alive` (function) `src/tab.c:126` `void tab_refresh_alive(tab *t)`
+- `read_motion` (function) `src/tab.c:145` `static int read_motion(int fd, cmo_table *t)` -- The motion table (spec/motion.md 3): counts, then the three arrays as they are; nothing in them is a * pointer, and...
+- `read_links` (function) `src/tab.c:162` `static int read_links(int fd, pv_links *l)` -- if (h[2] == 0) return h[0] == 0 && h[1] == 0 ?
+- `read_field` (function) `src/tab.c:189` `int read_field(int fd, char **out, size_t *out_len)` -- Read one length-prefixed owned field from the child, capped against * amplification. *out is NUL-terminated.
+- `read_field_max` (function) `src/tab.c:191` `static int read_field_max(int fd, char **out, size_t *out_len, size_t max)`
+- `read_view` (function) `src/tab.c:204` `int read_view(int fd, pv_view **out)`
+- `read_view_raw` (function) `src/tab.c:212` `static int read_view_raw(int fd, pv_view **out)`
+- `tests` (function) `src/tab.c:287` `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...`
+- `layout` (function) `src/tab.c:422` `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....`
+- `column` (function) `src/tab.c:433` `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...`
+- `read_console` (function) `src/tab.c:819` `int read_console(int fd, fb_buffer *out)` -- Reads the console section written by write_console into out (a zero-initialised fb_buffer).
+- `write_op` (function) `src/tab.c:857` `int write_op(tab *t, uint8_t op)` -- Writes the opcode of an operation answered with a view, after OP_LAZY while the last * view-carrying reply reached...
+- `send_request` (function) `src/tab.c:864` `tab_status send_request(tab *t, uint8_t op, const char *payload, size_t len)` -- Writes the opcode of an operation answered with a view, after OP_LAZY while the last * view-carrying reply reached...
+- `io_failure` (function) `src/tab.c:874` `tab_status io_failure(tab *t)`
+- `lifeline_forked` (function) `src/tab.c:884` `static void lifeline_forked(void)` -- The lifeline (spec/tab.md, tanda 117): a pipe whose only write end is this process's, so the * kernel closes it when...
+- `lifeline_open` (function) `src/tab.c:888` `static void lifeline_open(void)`
+- `lifeline_hold` (function) `src/tab.c:902` `static void lifeline_hold(void)` -- Child, before exec: SIGKILL me when the lifeline's writer is gone.
+- `exec_worker_child` (function) `src/tab.c:917` `static void exec_worker_child(int rfd, int wfd)` -- Child half of the fork: re-exec a fresh worker image so it inherits NONE of the parent's address space (no other...
+- `spawn_worker` (function) `src/tab.c:944` `static tab_status spawn_worker(tab_spawned *sp)` -- Forks and execs one confined worker WITHOUT waiting for its handshake.
+- `reap_spawned` (function) `src/tab.c:975` `static void reap_spawned(const tab_spawned *sp, int kill_it)`
+- `adopt_worker` (function) `src/tab.c:984` `static tab_status adopt_worker(const tab_spawned *sp, tab **out)` -- sp->resp_r = resp[0]; sp->pid = pid; return TAB_OK; } static void reap_spawned(const tab_spawned *sp, int kill_it) {...
+- `tab_prewarm` (function) `src/tab.c:1006` `void tab_prewarm(void)`
+- `tab_prewarmed` (function) `src/tab.c:1012` `int tab_prewarmed(void)`
+- `tab_prewarmed_pid` (function) `src/tab.c:1019` `int tab_prewarmed_pid(void)`
+- `tab_shutdown_spare` (function) `src/tab.c:1026` `void tab_shutdown_spare(void)`
+- `tab_open` (function) `src/tab.c:1035` `tab_status tab_open(tab **out)`
+- `tab_set_live_frames` (function) `src/tab.c:1058` `void tab_set_live_frames(tab *t, int on)`
+- `tab_set_webgl` (function) `src/tab.c:1060` `int tab_set_webgl(tab *t, int on, const char *exe)`
+- `tab_set_text` (function) `src/tab.c:1079` `void tab_set_text(tab *t, tab_text_fn fn)`
+- `tab_set_media_decoder` (function) `src/tab.c:1083` `void tab_set_media_decoder(tab *t, tab_media_fn fn)`
+- `tab_set_mse` (function) `src/tab.c:1087` `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *))`
+- `tab_set_fetcher` (function) `src/tab.c:1095` `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx)`
+- `tab_retire_batch` (function) `src/tab.c:1101` `void tab_retire_batch(tab *t)`
+- `tab_set_async_fetcher` (function) `src/tab.c:1112` `void tab_set_async_fetcher(tab *t, tab_fetch_fn fn, void *ctx, void (*free_ctx)(void *))`
+- `tab_set_css_sink` (function) `src/tab.c:1120` `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx)`
+- `tab_set_op_net_budget_ms` (function) `src/tab.c:1126` `void tab_set_op_net_budget_ms(tab *t, int ms)`
+- `tab_set_net_allowed` (function) `src/tab.c:1130` `void tab_set_net_allowed(tab *t, int allowed)`
+- `tab_set_lazy_ticks` (function) `src/tab.c:1135` `void tab_set_lazy_ticks(tab *t, int on)`
+- `tab_page_keep_view` (function) `src/tab.c:1140` `void tab_page_keep_view(tab_page *prev, tab_page *next)`
+- `tab_set_css_allowed` (function) `src/tab.c:1151` `void tab_set_css_allowed(tab *t, int allowed)`
+- `tab_last_subreq_stats` (function) `src/tab.c:1156` `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us)`
+- `tab_set_identity` (function) `src/tab.c:1161` `void tab_set_identity(tab *t, const char *serialized)`
+- `tab_set_has_opener` (function) `src/tab.c:1169` `void tab_set_has_opener(tab *t, int on)`
+- `tab_set_frame_id` (function) `src/tab.c:1173` `void tab_set_frame_id(tab *t, int id)`
+- `tab_set_frame_names` (function) `src/tab.c:1178` `void tab_set_frame_names(tab *t, const char *names)`
+- `tab_set_viewport_w` (function) `src/tab.c:1184` `void tab_set_viewport_w(tab *t, int px)`
+- `tab_set_viewport` (function) `src/tab.c:1189` `void tab_set_viewport(tab *t, int w, int h)`
+- `tab_set_extensions` (function) `src/tab.c:1193` `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len)`
+- `tab_set_cookie_jar` (function) `src/tab.c:1204` `void tab_set_cookie_jar(tab *t, tab_cookie_fn fn)`
+- `tab_subreq_permitted` (function) `src/tab.c:1206` `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)`
+- `tab_report_response_headers` (function) `src/tab.c:1220` `void tab_report_response_headers(const char *lines)`
+- `tab_report_final_url` (function) `src/tab.c:1234` `void tab_report_final_url(const char *url)`
+- `tab_take_final_url` (function) `src/tab.c:1239` `char *tab_take_final_url(void)`
+- `tab_inflight_request_headers` (function) `src/tab.c:1245` `const char *tab_inflight_request_headers(void)`
+- `tab_write_reply` (function) `src/tab.c:1251` `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
+                 ...` -- Writes one reply [status:int32][body_len][body][ctype_len][ctype][hdr_len][hdrs][ms:int32] on req_fd * (the worker...
+- `fn` (function) `src/tab.c:1288` `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);`
+- `tab_fetch_one` (function) `src/tab.c:1297` `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, siz...`
+- `tab_read_subreq_fields` (function) `src/tab.c:1305` `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,
+        ...` -- g_inflight_active = 0; *out_hdrs = g_inflight_resp;      /* ownership moves to the caller g_inflight_resp = NULL...
+- `tab_op_budget_us` (function) `src/tab.c:1316` `int64_t tab_op_budget_us(const tab *t)`
+- `tab_note_css_served` (function) `src/tab.c:1320` `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,
+ ...`
+- `tab_serve_subreq` (function) `src/tab.c:1336` `int tab_serve_subreq(tab *t, int net_granted, int css_granted)` -- Handles one TAG_SUBREQ frame on the response pipe: reads the worker's subresource request, gates it on the grants...
+- `tab_net_fn_free` (function) `src/tab.c:1367` `void tab_net_fn_free(void *p)`
+- `tab_batch_fill` (function) `src/tab.c:1374` `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs,
      ...`
-- `wcr_hkdf` (function) `src/webcrypto.c:304` `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn,
-          ...`
-- `wcr_pbkdf2` (function) `src/webcrypto.c:324` `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn,
-        ...`
-- `wcr_spki_encode` (function) `src/webcrypto.c:336` `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len)`
-- `wcr_spki_decode` (function) `src/webcrypto.c:349` `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q)`
-- `wcr_pkcs8_encode` (function) `src/webcrypto.c:364` `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, s...`
-- `wcr_pkcs8_decode` (function) `src/webcrypto.c:378` `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q)`
-- `wcr_prime` (function) `src/webcrypto.c:396` `void wcr_prime(void)`
 
-## src/webcrypto_rsa.c
-Depends on: `include/webcrypto_rsa.h`
-- `encode` (function) `src/webcrypto_rsa.c:20` `static int encode(EVP_PKEY *k, int priv, wrs_key *out)`
-- `decode` (function) `src/webcrypto_rsa.c:41` `static EVP_PKEY *decode(const uint8_t *der, size_t n, int priv)`
-- `key_of` (function) `src/webcrypto_rsa.c:59` `static EVP_PKEY *key_of(const wrs_key *k, int priv)`
-- `sound` (function) `src/webcrypto_rsa.c:64` `static int sound(EVP_PKEY *k, int priv)` -- k = d2i_PUBKEY(NULL, &p, (long)n); } if (k != NULL && (p != der + n || !EVP_PKEY_is_a(k, "RSA"))) {...
-- `generate` (function) `src/webcrypto_rsa.c:81` `static EVP_PKEY *generate(unsigned bits, unsigned e)`
-- `wrs_generate` (function) `src/webcrypto_rsa.c:94` `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub)`
-- `wrs_import` (function) `src/webcrypto_rsa.c:103` `int wrs_import(const uint8_t *der, size_t n, int priv, wrs_key *out)`
-- `wrs_parts` (function) `src/webcrypto_rsa.c:112` `int wrs_parts(const wrs_key *k, wrs_part out[WRS_PARTS], size_t *count)`
-- `wrs_from_parts` (function) `src/webcrypto_rsa.c:128` `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out)`
-- `oaep` (function) `src/webcrypto_rsa.c:152` `static int oaep(int enc, const wrs_key *key, wcr_hash h, const uint8_t *label, size_t ln, const u...`
-- `wrs_encrypt` (function) `src/webcrypto_rsa.c:176` `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *i...`
-- `wrs_decrypt` (function) `src/webcrypto_rsa.c:181` `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *...`
-- `signature` (function) `src/webcrypto_rsa.c:187` `static int signature(int make, const wrs_key *key, wrs_scheme s, wcr_hash h, int salt, const uint...` -- return ok ?
-- `wrs_sign` (function) `src/webcrypto_rsa.c:215` `int wrs_sign(const wrs_key *priv, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t ...`
-- `wrs_verify` (function) `src/webcrypto_rsa.c:224` `int wrs_verify(const wrs_key *pub, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t...`
-- `wrs_prime` (function) `src/webcrypto_rsa.c:229` `void wrs_prime(void)`
+## src/tab_child.c
+Depends on: `include/gl_wire.h`, `include/js_webauthn.h`, `src/tab_internal.h`
+- `child_cq_width` (function) `src/tab_child.c:17` `static int child_cq_width(void *ctx, dom_node_id node)` -- pv_cq_src.width: the element's laid-out border-box width from the last geometry * table the parent sent, or -1 (no...
+- `child_cq` (function) `src/tab_child.c:31` `pv_cq_src *child_cq(child_state *cs)`
+- `child_sheets` (function) `src/tab_child.c:57` `shc_cache *child_sheets(child_state *cs)`
+- `child_state_now` (function) `src/tab_child.c:63` `static cch_state *child_state_now(child_state *cs)` -- if (w != cs->cq.used[i]) { cs->view_gen_ok = 0; ++cs->cq_rederives; return; } } } shc_cache...
+- `child_state_serial` (function) `src/tab_child.c:67` `static unsigned child_state_serial(child_state *cs)`
+- `child_state_drawn` (function) `src/tab_child.c:72` `void child_state_drawn(child_state *cs, double ms)`
+- `child_state_stale` (function) `src/tab_child.c:78` `int child_state_stale(child_state *cs)`
+- `child_pointer_state` (function) `src/tab_child.c:86` `void child_pointer_state(child_state *cs, const char *events, dom_node_id node, int last)`
+- `child_reset_page` (function) `src/tab_child.c:103` `void child_reset_page(child_state *cs)`
+- `sig_mix` (function) `src/tab_child.c:142` `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)`
+- `computed_signature` (function) `src/tab_child.c:150` `static uint64_t computed_signature(dom_index *idx)` -- What the retained cascade depends on: every <style> text plus the attributes of <html>/<body> (class/data-* theme...
+- `child_computed_style` (function) `src/tab_child.c:193` `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
+                         ...` -- Element h's style from the page's CURRENT cascade (spec/js_computed_style.md).
+- `net_reply_free` (function) `src/tab_child.c:297` `static void net_reply_free(net_reply *r)`
+- `child_write_subreq` (function) `src/tab_child.c:300` `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url,
+...` -- for (char *c = tagbuf; *c != '\0'; ++c) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c + 32); ccm_input in = { &st...
+- `child_cookie_forget` (function) `src/tab_child.c:324` `void child_cookie_forget(child_state *cs)`
+- `child_cookie` (function) `src/tab_child.c:328` `const char *child_cookie(void *vctx, const char *set)` -- jck_fn: one answer serves until something may change the jar (a write, a response, the next * operation); outside...
+- `child_read_reply` (function) `src/tab_child.c:346` `static int child_read_reply(child_state *cs, net_reply *out)` -- size_t n = set != NULL ? strlen(set) : 0, rl = 0; if (n > CK_MAX_LINE) return cs->cookie; child_cookie_forget(cs)...
+- `child_fetch` (function) `src/tab_child.c:375` `int child_fetch(void *vctx, const char *method, const char *url,
+                       const cha...`
+- `fd_read_io` (function) `src/tab_child.c:390` `static int fd_read_io(void *c, void *buf, size_t n)`
+- `fd_write_io` (function) `src/tab_child.c:391` `int fd_write_io(void *c, void *buf, size_t n)`
+- `child_text` (function) `src/tab_child.c:394` `int child_text(void *vctx, const cvt_req *q, const char *family, const char *text, cvt_metrics *m...` -- out_status = 0; *out_body = NULL; *out_body_len = 0; *out_ctype = NULL; if (out_headers != NULL) *out_headers =...
+- `child_media_frames` (function) `src/tab_child.c:415` `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)` -- jm_frames_fn: the media bytes go to the trusted parent, which decodes them in the isolated decoder process; the...
+- `child_mse` (function) `src/tab_child.c:429` `int child_mse(void *vctx, const mw_req *q, mw_rep *rep)` -- int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out) { child_state *cs = (child_state...
+- `child_fetch_async` (function) `src/tab_child.c:463` `static int child_fetch_async(void *vctx, const char *method, const char *url,
+                   ...` -- uint32_t st = 0; size_t rl = 0; if (tab_read_full(cs->rfd, &st, sizeof st) != 0 || tab_read_full(cs->rfd, &rl...
+- `child_net_drain` (function) `src/tab_child.c:479` `void child_net_drain(child_state *cs, int settle_ms)` -- Delivers the deferred replies that arrive within settle_ms (all rounds share it; 0 = only * what is already finished).
+- `child_start_parser_async` (function) `src/tab_child.c:525` `int child_start_parser_async(child_state *cs, const char *src)` -- Hands a parser-inserted <script async src> to the page's dynamic-script loader (js_dom_ext __startParserAsync).
+- `prof_now_ms` (function) `src/tab_child.c:560` `double prof_now_ms(void)` -- } } memcpy(code + w, post, sizeof post - 1); w += sizeof post - 1; js_result r; memset(&r, 0, sizeof r); int ok =...
+- `prof_on` (function) `src/tab_child.c:565` `int prof_on(void)`
+- `prof_lap` (function) `src/tab_child.c:570` `void prof_lap(const char *what, double *t0)`
+- `run_js` (function) `src/tab_child.c:581` `* regardless of run_js (a no-JS load simply never records a request). */
+/* Installs the page-ind...`
+- `child_load` (function) `src/tab_child.c:608` `int child_load(child_state *cs, const char *html, size_t len, int run_js,
+                      i...`
+- `buffer` (function) `src/tab_child.c:679` `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...`
+- `write_field` (function) `src/tab_child.c:718` `static int write_field(int fd, const char *s)` -- Writes one length-prefixed string field (the write mirror of read_field): a size_t * length then the bytes, with...
+- `write_links` (function) `src/tab_child.c:725` `static int write_links(int wfd, const pv_links *l)`
+- `write_motion` (function) `src/tab_child.c:739` `static int write_motion(int wfd, const cmo_table *t)`
+- `write_view` (function) `src/tab_child.c:748` `int write_view(int wfd, const pv_view *v)`
+- `write_view_raw` (function) `src/tab_child.c:760` `static int write_view_raw(int wfd, const pv_view *v)`
+- `FB_MAX_FILE_BYTES` (function) `src/tab_child.c:1190` `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
+ * the stream. ...`
+- `budget_remaining_ms` (function) `src/tab_child.c:1220` `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` -- Milliseconds of `budget_ms` still left since `start` (CLOCK_MONOTONIC), 0 if spent. * Used to share one page-wide JS...
+- `ctype_is_javascript` (function) `src/tab_child.c:1234` `int ctype_is_javascript(const char *ctype)` -- Content-Type gate for an external script's response (anti type-confusion, fail closed for real content types)...
+- `ctype_is_css` (function) `src/tab_child.c:1243` `int ctype_is_css(const char *ctype)` -- Content-Type gate for an external stylesheet (Hito 27), same shape as the script gate: a missing/empty type is...
+- `log_external_skip` (function) `src/tab_child.c:1251` `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
+                       ...` -- Freebug note about an external subresource (script/stylesheet) that was not used (skipped or refused).
+- `run` (function) `src/tab_child.c:1264` `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
+ * Call after every ...`
 
-## src/webext.c
-Depends on: `include/json_lite.h`, `include/webext.h`
-- `dup_n` (function) `src/webext.c:17` `static char *dup_n(const char *s, size_t n)`
-- `lower` (function) `src/webext.c:26` `static char lower(char c)`
-- `eq_ci` (function) `src/webext.c:28` `static int eq_ci(const char *a, size_t al, const char *b, size_t bl)`
-- `list_free` (function) `src/webext.c:34` `static void list_free(wx_list *l)`
-- `star_match` (function) `src/webext.c:42` `static int star_match(const char *p, size_t pl, const char *s, size_t sl, int qmark)` -- static int eq_ci(const char *a, size_t al, const char *b, size_t bl) { if (al != bl) return 0; for (size_t i = 0; i...
-- `wx_path_ok` (function) `src/webext.c:56` `int wx_path_ok(const char *rel)`
-- `split_url` (function) `src/webext.c:81` `static int split_url(const char *url, url_parts *u)`
-- `scheme_is` (function) `src/webext.c:109` `static int scheme_is(const url_parts *u, const char *s)`
-- `web_scheme` (function) `src/webext.c:111` `static int web_scheme(const url_parts *u)`
-- `wx_match_pattern` (function) `src/webext.c:115` `int wx_match_pattern(const char *pattern, const char *url)`
-- `wx_glob` (function) `src/webext.c:162` `int wx_glob(const char *glob, const char *url)`
-- `url_no_fragment` (function) `src/webext.c:167` `static size_t url_no_fragment(const char *url)`
-- `any_pattern` (function) `src/webext.c:169` `static int any_pattern(const wx_list *l, const char *url)`
-- `any_glob` (function) `src/webext.c:174` `static int any_glob(const wx_list *l, const char *url)`
-- `wx_cscript_applies` (function) `src/webext.c:183` `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)`
-- `ok` (function) `src/webext.c:197` `* 0 ok (absent key = empty list), -1 the entry must be dropped. */ _Static_assert(WX_MAX_FILES <= 32u, "one bit per...`
-- `read_list` (function) `src/webext.c:199` `static int read_list(const jsl_doc *d, int obj, const char *key, int path_mode, wx_list *l, uint3...`
-- `cscript_free` (function) `src/webext.c:230` `static void cscript_free(wx_cscript *c)`
-- `read_cscript` (function) `src/webext.c:238` `static int read_cscript(const jsl_doc *d, int o, int registered, wx_cscript *c)`
-- `read_cscripts` (function) `src/webext.c:266` `static int read_cscripts(const jsl_doc *d, int cs, size_t cap, int registered, wx_manifest *out)` -- else if (strcmp(ra, "document_end") == 0) c->run_at = WX_RUN_END; else if (strcmp(ra, "document_idle") == 0)...
-- `wx_cscripts_parse` (function) `src/webext.c:277` `wx_status wx_cscripts_parse(const char *arr, size_t len, wx_manifest *out)`
-- `sanitized_id` (function) `src/webext.c:290` `static char *sanitized_id(const char *s, int braces)`
-- `text_field` (function) `src/webext.c:304` `static char *text_field(const jsl_doc *d, int root, const char *key)`
-- `gecko_id` (function) `src/webext.c:311` `static const char *gecko_id(const jsl_doc *d, int root)`
-- `wx_manifest_free` (function) `src/webext.c:321` `void wx_manifest_free(wx_manifest *m)`
-- `has_permission` (function) `src/webext.c:338` `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
-- `read_dnr` (function) `src/webext.c:350` `static int read_dnr(const jsl_doc *d, int root, wx_manifest *m)` -- The declared static rulesets of declarative_net_request, with their ids and which are enabled * (the first...
-- `read_bg` (function) `src/webext.c:399` `static int read_bg(const jsl_doc *d, int root, wx_manifest *m)`
-- `read_pages` (function) `src/webext.c:429` `static int read_pages(const jsl_doc *d, int root, wx_manifest *m)`
-- `wx_ext_url` (function) `src/webext.c:444` `int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap)`
-- `wx_ext_canonical` (function) `src/webext.c:471` `int wx_ext_canonical(const char *url, char *out, size_t cap)`
-- `wx_manifest_parse` (function) `src/webext.c:485` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
-- `name_char` (function) `src/webext.c:524` `static int name_char(char c)`
-- `message_of` (function) `src/webext.c:528` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
-- `wx_i18n_expand` (function) `src/webext.c:538` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
-- `le32` (function) `src/webext.c:569` `static void le32(uint8_t *p, uint32_t v)`
-- `rd32` (function) `src/webext.c:570` `static uint32_t rd32(const uint8_t *p)`
-- `wx_buf_init` (function) `src/webext.c:572` `void wx_buf_init(wx_buf *b)`
-- `wx_buf_free` (function) `src/webext.c:574` `void wx_buf_free(wx_buf *b)`
-- `wx_buf_add` (function) `src/webext.c:576` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
-- `wx_buf_mark` (function) `src/webext.c:604` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
-- `wx_buf_rollback` (function) `src/webext.c:609` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
-- `wx_buf_take` (function) `src/webext.c:615` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
-- `wx_empty_bundle` (function) `src/webext.c:626` `uint8_t *wx_empty_bundle(size_t *len)`
-- `wx_bundle_ext_mask` (function) `src/webext.c:635` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
-- `wx_bundle_decode` (function) `src/webext.c:652` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-- `sput` (function) `src/webext.c:1001` `static void sput(sbuf *s, const char *t, size_t l)`
-- `ident_ok` (function) `src/webext.c:1019` `static int ident_ok(const char *c)`
-- `leads` (function) `src/webext.c:1031` `* page code leads (through .constructor) to the PAGE's Function, never to this global. */
-static ...`
-- `wx_js_world` (function) `src/webext.c:1070` `char *wx_js_world(const wx_item *meta, const char *chan, size_t *len)`
-- `SLIT` (function) `src/webext.c:1074` `SLIT(&s, "(function()`
-- `wx_js_user_world` (function) `src/webext.c:1095` `char *wx_js_user_world(size_t *len)`
-- `SLIT` (function) `src/webext.c:1098` `SLIT(&s, "(function()`
-- `wx_js_user_begin` (function) `src/webext.c:1106` `char *wx_js_user_begin(const char *metadata, size_t mlen, size_t *len)`
-- `SLIT` (function) `src/webext.c:1110` `SLIT(&s, "(function()`
-- `wx_js_inject_main` (function) `src/webext.c:1119` `char *wx_js_inject_main(const char *chan, uint64_t id, const char *json, size_t jlen, size_t *len)`
-- `SLIT` (function) `src/webext.c:1126` `SLIT(&s, "(function()`
-- `wx_js_program_ch` (function) `src/webext.c:1139` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
-          ...`
-- `SLIT` (function) `src/webext.c:1153` `SLIT(&s, "(function()`
+## src/tab_child_box.c
+Depends on: `src/tab_internal.h`
+- `px_of` (function) `src/tab_child_box.c:18` `static int px_of(int v, int pm, int base)`
+- `tag_is` (function) `src/tab_child_box.c:23` `static int tag_is(child_state *cs, dom_node_id h, const char *const *names, size_t n)`
+- `edges_of` (function) `src/tab_child_box.c:32` `static cb_edges edges_of(child_state *cs, dom_node_id h, const css_style *st, int base)` -- static int px_of(int v, int pm, int base) { if (v == CSS_LEN_UNSET || v == CSS_LEN_AUTO) v = 0; return v +...
+- `style_of` (function) `src/tab_child_box.c:53` `static int style_of(child_state *cs, dom_node_id h, css_style *st, char disp[32])`
+- `block_level` (function) `src/tab_child_box.c:60` `static int block_level(const char *d)`
+- `content_of` (function) `src/tab_child_box.c:65` `static void content_of(child_state *cs, dom_node_id h, const css_style *st, const jg_rect *r, int...` -- } static int style_of(child_state *cs, dom_node_id h, css_style *st, char disp[32]) { double fp; int inh, item; if...
+- `below_siblings` (function) `src/tab_child_box.c:74` `static int below_siblings(child_state *cs, dom_node_id parent, dom_node_id h, int top)` -- static int block_level(const char *d) { return strcmp(d, "block") == 0 || strcmp(d, "list-item") == 0 || strcmp(d...
+- `resolve` (function) `src/tab_child_box.c:84` `static int resolve(child_state *cs, dom_node_id h, jg_rect *out, int depth)`
+- `child_rect` (function) `src/tab_child_box.c:137` `int child_rect(void *ctx, dom_node_id h, jg_rect *out, int client[2])` -- out->node = h; out->y = below_siblings(cs, p, h, y); } /* text that overflows its block stays its extent, never its...
 
 
 Next: [API_p26.md](API_p26.md)

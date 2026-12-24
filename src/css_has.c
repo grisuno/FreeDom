@@ -82,6 +82,7 @@ static int node_pseudo(int kind, node_ref n) {
     static const char *const LINKS[] = { "a", "area", NULL };
     static const char *const CONTROLS[] = { "input", "button", "select", "textarea", "option", "optgroup",
                                             "fieldset", NULL };
+    static const char *const OPENERS[] = { "dialog", "details", NULL };
     size_t l = 0;
     switch (kind) {
         case PSEUDO_LINK:          return name_is(n, LINKS) && attr(n, "href", &l) != NULL;
@@ -94,6 +95,12 @@ static int node_pseudo(int kind, node_ref n) {
         case PSEUDO_FOCUS_WITHIN:  return (csel_node_state(n) & CSEL_STATE_FOCUS_WITHIN) != 0;
         case PSEUDO_FOCUS_VISIBLE: return (csel_node_state(n) & CSEL_STATE_FOCUS_VISIBLE) != 0;
         case PSEUDO_TARGET:        return (csel_node_state(n) & CSEL_STATE_TARGET) != 0;
+        case PSEUDO_POPOVER_OPEN:
+        case PSEUDO_MODAL: {
+            const char *top = attr(n, CSEL_TOP_ATTR, &l);
+            return top != NULL && l == 1 && top[0] == (kind == PSEUDO_MODAL ? 'm' : 'p');
+        }
+        case PSEUDO_OPEN:          return name_is(n, OPENERS) && attr(n, "open", &l) != NULL;
         case PSEUDO_FIRST_CHILD:   return is_edge(n, 0, 0);
         case PSEUDO_LAST_CHILD:    return is_edge(n, 1, 0);
         case PSEUDO_ONLY_CHILD:    return is_edge(n, 0, 0) && is_edge(n, 1, 0);

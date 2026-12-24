@@ -331,13 +331,19 @@ void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
  * walk of the parent links: a child box can hold a lower id than its parent).
  * order_of (nbox entries, may be NULL) receives that tree order so the painter can
  * merge roots with the positioned list. root_of[i] (nbox entries, always written) gets
- * the OUTERMOST deferred root that contains box i (self included) or -1. Returns
+ * the nearest deferred root that contains box i (self included) or -1: a root nested in another
+ * one stays its own when an out-of-flow box INSIDE the outer root has to paint between them (it is
+ * painted right after that root), and rides with the outer root otherwise. Returns
  * the number of distinct roots. A box that bt_fades with boxes inside is a root too: its
  * opacity groups the whole subtree (Color 4 section 3.2), and none of it leaves. Pure; bounded by nbox links per box; NULL or
  * malformed input fails OPEN: every entry -1, nothing deferred (normal paint). */
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positioned *pos, size_t npos,
                       const char *in_flow, int *root_of, size_t *order_of);
+
+/* The z-index at which deferred root `root` takes its turn: its own, or the one of the roots it is
+ * nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */
+int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root);
 
 /* 1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which
  * places it like a positioned box of z-index 0. */

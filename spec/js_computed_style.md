@@ -37,8 +37,27 @@ Para cualquier otro host el objeto sigue devolviendo solo el `style` en línea
 
 ## Fuera de alcance
 
-Valores *usados* de layout (`width:auto` -> px medidos; eso sigue siendo `getBoundingClientRect`),
-pseudo-elementos (`getComputedStyle(el, '::before')`), transiciones en curso.
+`clip-path: inset()` en curso, tamaño usado de `grid-template-rows`, desenfoque de `text-shadow`, `will-change`, y el valor del instante
+en una animación (se devuelve el de la cascada).
+
+## Propiedades cubiertas
+
+`css_computed.c` responde por las propiedades del modelo de caja y texto; `css_computed_more.c` (`ccm_more`) por el resto de las 383 que enumera
+Firefox: palabras clave con su valor inicial, colores, la matriz de `transform`, listas de `box-shadow`/`filter`/fondos, nombres relativos al flujo
+(`margin-inline-start`…), pistas de rejilla y listas de animación (`cmo_text`). `width`/`height` devuelven el valor **usado** (`offset*` menos relleno y
+borde). `transform` y `transform-origin` con porcentajes necesitan la caja: `ccm_input.box_w/box_h` (< 0 = desconocida ⇒ se escribe sin resolver).
+
+Una propiedad que el motor no conoce sigue dando `''`: nunca se inventa un valor.
+
+## Pseudo-elementos
+
+`getComputedStyle(el, '::before' | '::after')` (`pv_computed_pseudo`): el estilo del pseudo-elemento con lo que hereda del elemento; `content` es `none`
+si no se genera. Cualquier otro nombre devuelve el estilo del elemento, como si no se hubiera pasado.
+
+## Coste
+
+La cascada resuelta de hasta `PV_COMPUTED_KEEP` elementos se conserva mientras no cambien el árbol ni el estado (`pv_computed_stamp`): leer 40
+propiedades de un elemento resuelve su estilo una vez.
 
 ## Propiedades personalizadas
 

@@ -1,13 +1,13 @@
 # `include/js_dom.h`
 
-> Source: [include/js_dom.h:1](../../include/js_dom.h#L1) | language `h` | coverage 33.3% | [API index](../index.md)
+> Source: [include/js_dom.h:1](../../include/js_dom.h#L1) | language `h` | coverage 38.5% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jd_iframe_track`](#jd_iframe_track), [`jd_opaque`](#jd_opaque)
 - **Enums:** [`jd_status`](#jd_status)
 - **Type Aliases:** [`jd_click_state`](#jd_click_state)
-- **Functions:** [`opaque`](#opaque), [`global`](#global), [`jd_install_repl_api`](#jd_install_repl_api), [`place`](#place), [`getComputedStyle`](#getcomputedstyle), [`jd_click_state_free`](#jd_click_state_free), [`run`](#run), [`is`](#is), [`preventDefault`](#preventdefault), [`jd_fire_submit_from`](#jd_fire_submit_from), [`jd_fire_mouse_event`](#jd_fire_mouse_event), [`out_status`](#out_status), [`jd_process_iframes`](#jd_process_iframes), [`URLs`](#urls), [`jd_video_from_scripts`](#jd_video_from_scripts), [`jd_flush_custom_elements`](#jd_flush_custom_elements)
+- **Functions:** [`opaque`](#opaque), [`global`](#global), [`jd_install_repl_api`](#jd_install_repl_api), [`place`](#place), [`getComputedStyle`](#getcomputedstyle), [`jd_click_state_free`](#jd_click_state_free), [`run`](#run), [`is`](#is), [`preventDefault`](#preventdefault), [`jd_fire_submit_from`](#jd_fire_submit_from), [`jd_fire_motion`](#jd_fire_motion), [`jd_wants_motion`](#jd_wants_motion), [`jd_fire_mouse_event`](#jd_fire_mouse_event), [`out_status`](#out_status), [`jd_process_iframes`](#jd_process_iframes), [`URLs`](#urls), [`jd_video_from_scripts`](#jd_video_from_scripts), [`jd_flush_custom_elements`](#jd_flush_custom_elements)
 - **Macros:** [`JD_IFRAME_TRACK_MAX`](#jd_iframe_track_max), [`JD_REPL_CSS_MAX`](#jd_repl_css_max)
 
 ## Type Diagram
@@ -69,7 +69,7 @@ Lives in jd_opaque (caller's stack), not * in a static — eliminates cross-page
 
 ### `jd_opaque`
 
-`struct` | [include/js_dom.h:46](../../include/js_dom.h#L46)
+`struct` | [include/js_dom.h:48](../../include/js_dom.h#L48)
 
 ```c
 typedef struct jd_opaque
@@ -115,7 +115,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `opaque`
 
-`function` | [include/js_dom.h:79](../../include/js_dom.h#L79)
+`function` | [include/js_dom.h:83](../../include/js_dom.h#L83)
 
 ```c
 * the engine runtime opaque (unreachable from script);
@@ -135,7 +135,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `global`
 
-`function` | [include/js_dom.h:86](../../include/js_dom.h#L86)
+`function` | [include/js_dom.h:90](../../include/js_dom.h#L90)
 
 ```c
 * globals: page scripts never see them and an existing page global (jQuery's `$`) is * never replaced. Read-only helpers over the sealed document facade -- no new capability. * spec/freebug_repl.md. *
@@ -155,7 +155,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `jd_install_repl_api`
 
-`function` | [include/js_dom.h:95](../../include/js_dom.h#L95)
+`function` | [include/js_dom.h:99](../../include/js_dom.h#L99)
 
 ```c
 * jd_install_repl_api (the shim reads and deletes the carrier global, so a page script never * sees it). css == NULL clears. ctx == NULL => JD_ERR_NULL_ARG. */ jd_status jd_set_repl_css(js_context *ct
@@ -176,7 +176,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `place`
 
-`function` | [include/js_dom.h:100](../../include/js_dom.h#L100)
+`function` | [include/js_dom.h:104](../../include/js_dom.h#L104)
 
 ```c
 * configured place (spec/identity.md), no sensor, no network. Call it ONLY for a trusted host * with geolocation set to fixed. Out-of-range or non-finite values are refused with * JD_ERR_INTERNAL and
@@ -196,7 +196,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `getComputedStyle`
 
-`function` | [include/js_dom.h:121](../../include/js_dom.h#L121)
+`function` | [include/js_dom.h:125](../../include/js_dom.h#L125)
 
 ```c
 * getComputedStyle (spec/js_computed_style.md). fn writes the computed value of the * kebab-case `prop` of element h into out (cap bytes) and returns its length, 0 for * an unknown property (out "");
@@ -218,7 +218,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `jd_click_state_free`
 
-`function` | [include/js_dom.h:144](../../include/js_dom.h#L144)
+`function` | [include/js_dom.h:152](../../include/js_dom.h#L152)
 
 ```c
 * jd_click_state_free(). Bound to one context via jd_install_events(). */ jd_click_state *jd_click_state_new(void);
@@ -232,7 +232,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `run`
 
-`function` | [include/js_dom.h:153](../../include/js_dom.h#L153)
+`function` | [include/js_dom.h:161](../../include/js_dom.h#L161)
 
 ```c
 * run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called preventDefault(). ctx == NULL => 1 (fail-open for the * default action, since no script can
@@ -253,7 +253,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `is`
 
-`function` | [include/js_dom.h:158](../../include/js_dom.h#L158)
+`function` | [include/js_dom.h:166](../../include/js_dom.h#L166)
 
 ```c
 * point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */ int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int client_y);
@@ -267,7 +267,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `preventDefault`
 
-`function` | [include/js_dom.h:163](../../include/js_dom.h#L163)
+`function` | [include/js_dom.h:171](../../include/js_dom.h#L171)
 
 ```c
 * preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found => 1 (fail-open: submission proceeds). */ int jd_fire_submit(js_context *ctx, dom_node_
@@ -281,7 +281,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `jd_fire_submit_from`
 
-`function` | [include/js_dom.h:170](../../include/js_dom.h#L170)
+`function` | [include/js_dom.h:178](../../include/js_dom.h#L178)
 
 ```c
 int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);
@@ -303,11 +303,62 @@ On a trusted page an uncancelled one is sent by the page itself (spec/form.md) a
 
 ---
 
+<a id="jd_fire_motion"></a>
+
+### `jd_fire_motion`
+
+`function` | [include/js_dom.h:182](../../include/js_dom.h#L182)
+
+```c
+void jd_fire_motion(js_context *ctx, dom_node_id node, int after, int ev, int anim, uint32_t what, double after_ms, double elapsed_ms);
+```
+
+An event of a CSS animation or transition of node will happen after_ms from now (spec/motion.md 5): ev and what as in motion.h; after: 0 its ::before, 1 its ::after, -1 the element.
+
+The page's timers deliver it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `node` | `dom_node_id` |  |  |
+| `after` | `int` |  |  |
+| `ev` | `int` |  |  |
+| `anim` | `int` |  |  |
+| `what` | `uint32_t` |  |  |
+| `after_ms` | `double` |  |  |
+| `elapsed_ms` | `double` |  |  |
+
+---
+
+<a id="jd_wants_motion"></a>
+
+### `jd_wants_motion`
+
+`function` | [include/js_dom.h:184](../../include/js_dom.h#L184)
+
+```c
+int jd_wants_motion(js_context *ctx);
+```
+
+1 once a script has listened to one of those events.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="jd_fire_mouse_event"></a>
 
 ### `jd_fire_mouse_event`
 
-`function` | [include/js_dom.h:193](../../include/js_dom.h#L193)
+`function` | [include/js_dom.h:207](../../include/js_dom.h#L207)
 
 ```c
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button);
@@ -334,7 +385,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 ### `out_status`
 
-`function` | [include/js_dom.h:204](../../include/js_dom.h#L204)
+`function` | [include/js_dom.h:218](../../include/js_dom.h#L218)
 
 ```c
 * On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response bytes, malloc'd -- the bridge frees with free()), and * *out_ctype (Content-Type, malloc'
@@ -355,7 +406,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 ### `jd_process_iframes`
 
-`function` | [include/js_dom.h:246](../../include/js_dom.h#L246)
+`function` | [include/js_dom.h:260](../../include/js_dom.h#L260)
 
 ```c
 * BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */ jd_status jd_inject_video_shim(js_context *ctx);
@@ -369,7 +420,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 ### `URLs`
 
-`function` | [include/js_dom.h:253](../../include/js_dom.h#L253)
+`function` | [include/js_dom.h:267](../../include/js_dom.h#L267)
 
 ```c
 * video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT re-process iframes already processed (tracks them by node_id in * jd_opaque.iframe_track
@@ -389,7 +440,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 ### `jd_video_from_scripts`
 
-`function` | [include/js_dom.h:267](../../include/js_dom.h#L267)
+`function` | [include/js_dom.h:281](../../include/js_dom.h#L281)
 
 ```c
 size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t nscripts, const char *page_url);
@@ -417,7 +468,7 @@ Runs before the pre-script preserve_view snapshot so video elements survive jQue
 
 ### `jd_flush_custom_elements`
 
-`function` | [include/js_dom.h:278](../../include/js_dom.h#L278)
+`function` | [include/js_dom.h:292](../../include/js_dom.h#L292)
 
 ```c
 void jd_flush_custom_elements(js_context *ctx);
@@ -457,7 +508,7 @@ Lives in jd_opaque (caller's stack), not in a static — eliminates cross-page s
 
 ### `JD_REPL_CSS_MAX`
 
-`macro` | [include/js_dom.h:92](../../include/js_dom.h#L92)
+`macro` | [include/js_dom.h:96](../../include/js_dom.h#L96)
 
 ```c
 #define JD_REPL_CSS_MAX

@@ -1,13 +1,13 @@
 # `include/render_doc.h`
 
-> Source: [include/render_doc.h:1](../../include/render_doc.h#L1) | language `h` | coverage 45.5% | [API index](../index.md)
+> Source: [include/render_doc.h:1](../../include/render_doc.h#L1) | language `h` | coverage 48.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`rd_block`](#rd_block), [`rd_doc`](#rd_doc)
 - **Enums:** [`img_fail_reason`](#img_fail_reason), [`rd_kind`](#rd_kind), [`rd_status`](#rd_status)
 - **Type Aliases:** [`kind`](#kind)
-- **Functions:** [`list`](#list), [`RD_IMAGE`](#rd_image), [`form`](#form), [`rdp_images_warning`](#rdp_images_warning), [`rd_free`](#rd_free), [`rd_count`](#rd_count), [`rd_at`](#rd_at), [`rd_link_of`](#rd_link_of), [`rd_link_blank`](#rd_link_blank), [`rd_image_url`](#rd_image_url), [`rd_canvas_find`](#rd_canvas_find), [`rd_box_count`](#rd_box_count), [`rd_box_at`](#rd_box_at), [`rd_cont_count`](#rd_cont_count), [`rd_cont_at`](#rd_cont_at), [`rd_kind_name`](#rd_kind_name), [`rd_block_tag`](#rd_block_tag), [`rd_block_heading_level`](#rd_block_heading_level), [`decision`](#decision), [`IMG_FAIL_OK`](#img_fail_ok), [`rd_input_label`](#rd_input_label), [`rd_input_invisible`](#rd_input_invisible)
+- **Functions:** [`list`](#list), [`RD_IMAGE`](#rd_image), [`form`](#form), [`rdp_images_warning`](#rdp_images_warning), [`rd_free`](#rd_free), [`rd_count`](#rd_count), [`rd_at`](#rd_at), [`rd_link_of`](#rd_link_of), [`rd_link_blank`](#rd_link_blank), [`rd_image_url`](#rd_image_url), [`rd_canvas_find`](#rd_canvas_find), [`rd_box_count`](#rd_box_count), [`rd_box_at`](#rd_box_at), [`rd_motion`](#rd_motion), [`rd_motion_show`](#rd_motion_show), [`rd_cont_count`](#rd_cont_count), [`rd_cont_at`](#rd_cont_at), [`rd_kind_name`](#rd_kind_name), [`rd_block_tag`](#rd_block_tag), [`rd_block_heading_level`](#rd_block_heading_level), [`decision`](#decision), [`IMG_FAIL_OK`](#img_fail_ok), [`rd_input_label`](#rd_input_label), [`rd_input_invisible`](#rd_input_invisible)
 - **Macros:** [`RD_UA_CONTROL_FONT`](#rd_ua_control_font), [`RD_UA_CONTROL_INK`](#rd_ua_control_ink)
 
 ## Type Diagram
@@ -54,7 +54,7 @@ flowchart LR
 
 ### `rd_block`
 
-`struct` | [include/render_doc.h:68](../../include/render_doc.h#L68)
+`struct` | [include/render_doc.h:69](../../include/render_doc.h#L69)
 
 ```c
 typedef struct rd_block
@@ -71,7 +71,7 @@ typedef struct rd_block
 
 #### `rd_block.default`
 
-`method` | [include/render_doc.h:164](../../include/render_doc.h#L164)
+`method` | [include/render_doc.h:165](../../include/render_doc.h#L165)
 
 ```c
 * default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer can lay it out with box_tree/flex_layout. * cont_id groups blocks of one container (-1
@@ -91,7 +91,7 @@ typedef struct rd_block
 
 #### `rd_block.to`
 
-`method` | [include/render_doc.h:268](../../include/render_doc.h#L268)
+`method` | [include/render_doc.h:269](../../include/render_doc.h#L269)
 
 ```c
 * belongs to (-1 = none);
@@ -111,7 +111,7 @@ typedef struct rd_block
 
 ### `rd_doc`
 
-`struct` | [include/render_doc.h:282](../../include/render_doc.h#L282)
+`struct` | [include/render_doc.h:283](../../include/render_doc.h#L283)
 
 ```c
 typedef struct rd_doc
@@ -125,7 +125,7 @@ typedef struct rd_doc
 
 ### `img_fail_reason`
 
-`enum` | [include/render_doc.h:34](../../include/render_doc.h#L34)
+`enum` | [include/render_doc.h:35](../../include/render_doc.h#L35)
 
 ```c
 typedef enum img_fail_reason
@@ -141,7 +141,7 @@ Zero means no failure (loaded OK or not yet attempted). Fetched images that fail
 
 ### `rd_kind`
 
-`enum` | [include/render_doc.h:42](../../include/render_doc.h#L42)
+`enum` | [include/render_doc.h:43](../../include/render_doc.h#L43)
 
 ```c
 typedef enum rd_kind
@@ -153,7 +153,7 @@ typedef enum rd_kind
 
 ### `rd_status`
 
-`enum` | [include/render_doc.h:322](../../include/render_doc.h#L322)
+`enum` | [include/render_doc.h:323](../../include/render_doc.h#L323)
 
 ```c
 typedef enum rd_status
@@ -167,7 +167,7 @@ typedef enum rd_status
 
 ### `kind`
 
-`type_alias` | [include/render_doc.h:67](../../include/render_doc.h#L67)
+`type_alias` | [include/render_doc.h:68](../../include/render_doc.h#L68)
 
 ```c
 typedef struct rd_block { rd_kind kind;
@@ -185,7 +185,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 ### `list`
 
-`function` | [include/render_doc.h:18](../../include/render_doc.h#L18)
+`function` | [include/render_doc.h:19](../../include/render_doc.h#L19)
 
 ```c
 * inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides WHAT to show and HOW to label it (a semantic * style plus, for images, the render_p
@@ -199,7 +199,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 ### `RD_IMAGE`
 
-`function` | [include/render_doc.h:59](../../include/render_doc.h#L59)
+`function` | [include/render_doc.h:60](../../include/render_doc.h#L60)
 
 ```c
 * RD_IMAGE (image src) and RD_INPUT (the owning form's action);
@@ -219,7 +219,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 ### `form`
 
-`function` | [include/render_doc.h:63](../../include/render_doc.h#L63)
+`function` | [include/render_doc.h:64](../../include/render_doc.h#L64)
 
 ```c
 * form (-1 = none);
@@ -239,7 +239,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 ### `rdp_images_warning`
 
-`function` | [include/render_doc.h:331](../../include/render_doc.h#L331)
+`function` | [include/render_doc.h:332](../../include/render_doc.h#L332)
 
 ```c
 * rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose img_decision is computed with * rdp_image_decision(caps, top_level_url, src, img_w, img_h)
@@ -261,7 +261,7 @@ Never NULL or empty.
 
 ### `rd_free`
 
-`function` | [include/render_doc.h:341](../../include/render_doc.h#L341)
+`function` | [include/render_doc.h:342](../../include/render_doc.h#L342)
 
 ```c
 void rd_free(rd_doc *d);
@@ -281,7 +281,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `rd_count`
 
-`function` | [include/render_doc.h:344](../../include/render_doc.h#L344)
+`function` | [include/render_doc.h:345](../../include/render_doc.h#L345)
 
 ```c
 size_t rd_count(const rd_doc *d);
@@ -305,7 +305,7 @@ NULL-safe.
 
 ### `rd_at`
 
-`function` `const` | [include/render_doc.h:345](../../include/render_doc.h#L345)
+`function` `const` | [include/render_doc.h:346](../../include/render_doc.h#L346)
 
 ```c
 const rd_block *rd_at(const rd_doc *d, size_t i);
@@ -326,7 +326,7 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
 
 ### `rd_link_of`
 
-`function` `const` | [include/render_doc.h:350](../../include/render_doc.h#L350)
+`function` `const` | [include/render_doc.h:351](../../include/render_doc.h#L351)
 
 ```c
 const char *rd_link_of(const rd_doc *d, dom_node_id node);
@@ -349,7 +349,7 @@ The href of the hyperlink the picture or box of `node` is in, as written, or NUL
 
 ### `rd_link_blank`
 
-`function` | [include/render_doc.h:352](../../include/render_doc.h#L352)
+`function` | [include/render_doc.h:353](../../include/render_doc.h#L353)
 
 ```c
 int rd_link_blank(const rd_doc *d, const char *href);
@@ -372,7 +372,7 @@ int rd_link_blank(const rd_doc *d, const char *href);
 
 ### `rd_image_url`
 
-`function` `const` | [include/render_doc.h:356](../../include/render_doc.h#L356)
+`function` `const` | [include/render_doc.h:357](../../include/render_doc.h#L357)
 
 ```c
 const char *rd_image_url(const rd_doc *d, const char *url);
@@ -395,7 +395,7 @@ What a box image field asks for: itself, or the long data: URL it is a reference
 
 ### `rd_canvas_find`
 
-`function` `const` | [include/render_doc.h:357](../../include/render_doc.h#L357)
+`function` `const` | [include/render_doc.h:358](../../include/render_doc.h#L358)
 
 ```c
 const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);
@@ -416,7 +416,7 @@ const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);
 
 ### `rd_box_count`
 
-`function` | [include/render_doc.h:358](../../include/render_doc.h#L358)
+`function` | [include/render_doc.h:359](../../include/render_doc.h#L359)
 
 ```c
 size_t rd_box_count(const rd_doc *d);
@@ -436,7 +436,7 @@ size_t rd_box_count(const rd_doc *d);
 
 ### `rd_box_at`
 
-`function` `const` | [include/render_doc.h:359](../../include/render_doc.h#L359)
+`function` `const` | [include/render_doc.h:360](../../include/render_doc.h#L360)
 
 ```c
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
@@ -453,11 +453,56 @@ const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
 
 ---
 
+<a id="rd_motion"></a>
+
+### `rd_motion`
+
+`function` `const` | [include/render_doc.h:362](../../include/render_doc.h#L362)
+
+```c
+const cmo_table *rd_motion(const rd_doc *d);
+```
+
+What moves in d, or NULL; borrowed.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `rd_doc *` |  |  |
+
+**Returns:** `cmo_table *`
+
+---
+
+<a id="rd_motion_show"></a>
+
+### `rd_motion_show`
+
+`function` | [include/render_doc.h:365](../../include/render_doc.h#L365)
+
+```c
+void rd_motion_show(rd_doc *d, const mo_state *s);
+```
+
+Points each box of d at what s shows of it now (mo_get).
+
+Again after every mo_frame or mo_update: the boxes borrow from s. s NULL = nothing moves.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `rd_doc *` |  |  |
+| `s` | `mo_state *` |  |  |
+
+---
+
 <a id="rd_cont_count"></a>
 
 ### `rd_cont_count`
 
-`function` | [include/render_doc.h:363](../../include/render_doc.h#L363)
+`function` | [include/render_doc.h:369](../../include/render_doc.h#L369)
 
 ```c
 size_t rd_cont_count(const rd_doc *d);
@@ -479,7 +524,7 @@ Container table accessors. rd_cont_count is the number of containers; rd_cont_at
 
 ### `rd_cont_at`
 
-`function` `const` | [include/render_doc.h:364](../../include/render_doc.h#L364)
+`function` `const` | [include/render_doc.h:370](../../include/render_doc.h#L370)
 
 ```c
 const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);
@@ -500,7 +545,7 @@ const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);
 
 ### `rd_kind_name`
 
-`function` `const` | [include/render_doc.h:368](../../include/render_doc.h#L368)
+`function` `const` | [include/render_doc.h:374](../../include/render_doc.h#L374)
 
 ```c
 const char *rd_kind_name(rd_kind k);
@@ -524,7 +569,7 @@ Never NULL; an unknown enum value yields "block".
 
 ### `rd_block_tag`
 
-`function` `const` | [include/render_doc.h:376](../../include/render_doc.h#L376)
+`function` `const` | [include/render_doc.h:382](../../include/render_doc.h#L382)
 
 ```c
 const char *rd_block_tag(const rd_block *b);
@@ -548,7 +593,7 @@ RD_HEADING -> "h1".."h6" (heading_level clamped to 1..6), RD_PARAGRAPH -> "p", R
 
 ### `rd_block_heading_level`
 
-`function` | [include/render_doc.h:383](../../include/render_doc.h#L383)
+`function` | [include/render_doc.h:389](../../include/render_doc.h#L389)
 
 ```c
 int rd_block_heading_level(const rd_block *b);
@@ -572,7 +617,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `decision`
 
-`function` | [include/render_doc.h:386](../../include/render_doc.h#L386)
+`function` | [include/render_doc.h:392](../../include/render_doc.h#L392)
 
 ```c
 * decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char *rd_image_label(rdp_img_decision d);
@@ -592,7 +637,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `IMG_FAIL_OK`
 
-`function` | [include/render_doc.h:392](../../include/render_doc.h#L392)
+`function` | [include/render_doc.h:398](../../include/render_doc.h#L398)
 
 ```c
 * IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);
@@ -612,7 +657,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `rd_input_label`
 
-`function` `const` | [include/render_doc.h:397](../../include/render_doc.h#L397)
+`function` `const` | [include/render_doc.h:403](../../include/render_doc.h#L403)
 
 ```c
 const char *rd_input_label(int input_type);
@@ -636,7 +681,7 @@ Stable, short English name of a form control type (a pv_input_type value), e.g.
 
 ### `rd_input_invisible`
 
-`function` | [include/render_doc.h:402](../../include/render_doc.h#L402)
+`function` | [include/render_doc.h:408](../../include/render_doc.h#L408)
 
 ```c
 int rd_input_invisible(int input_type);
@@ -662,7 +707,7 @@ Its data still takes part in form submission.
 
 ### `RD_UA_CONTROL_FONT`
 
-`macro` | [include/render_doc.h:65](../../include/render_doc.h#L65)
+`macro` | [include/render_doc.h:66](../../include/render_doc.h#L66)
 
 ```c
 #define RD_UA_CONTROL_FONT
@@ -676,7 +721,7 @@ A control's own font without author CSS: 13.3333px, in CSS_FONT_ONE units of 16p
 
 ### `RD_UA_CONTROL_INK`
 
-`macro` | [include/render_doc.h:66](../../include/render_doc.h#L66)
+`macro` | [include/render_doc.h:67](../../include/render_doc.h#L67)
 
 ```c
 #define RD_UA_CONTROL_INK

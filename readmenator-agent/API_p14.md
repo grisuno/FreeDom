@@ -1,5 +1,149 @@
-# API (page 14 of 26)
+# API (page 14 of 28)
 Previous: [API_p13.md](API_p13.md)
+
+## src/css.c
+Depends on: `src/css_internal.h`
+- `parse_num` (function) `src/css.c:18` `int parse_num(const char *s, double *out, const char **endp)` -- Parses a leading non-negative number (digits + optional fraction).
+- `parse_color` (function) `src/css.c:29` `static int parse_color(const char *v)` -- Delegates to the canonical CSS <number> grammar so a number means the same thing here as in a length, a colour...
+- `interp_color` (function) `src/css.c:33` `int interp_color(const char *v)`
+- `css_wide_keyword` (function) `src/css.c:46` `int css_wide_keyword(const char *v)`
+- `bg_alpha_of` (function) `src/css.c:58` `int bg_alpha_of(const char *v)` -- Alpha (4th) component of the first rgba()/hsla() call inside v, as a percent 0..100; CSS_LEN_UNSET when there is none.
+- `interp_bg` (function) `src/css.c:62` `int interp_bg(const char *v)`
+- `expand_bg_image` (function) `src/css.c:70` `int expand_bg_image(const char *val, css_decl *dst, int cap,
+                           char (*ur...`
+- `expand_background` (function) `src/css.c:75` `int expand_background(const char *val, css_decl *dst, int cap,
+                             char ...`
+- `emit_len` (function) `src/css.c:80` `int emit_len(css_decl *dst, int cap, int slot, const char *val,
+                    int allow_aut...`
+- `expand_box4` (function) `src/css.c:85` `int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
+                   ...`
+- `expand_box2` (function) `src/css.c:90` `int expand_box2(const char *val, int slot_start, int slot_end,
+                       int allow_a...`
+- `interp_len` (function) `src/css.c:95` `int interp_len(const char *v, int allow_auto, int *out)`
+- `interp_lp` (function) `src/css.c:99` `int interp_lp(const char *v, int allow_auto, int allow_pct,
+                     int *out_px, int...`
+- `lp_can_be_nonneg` (function) `src/css.c:104` `int lp_can_be_nonneg(int px_val, int pct_pm)`
+- `next_ws_token` (function) `src/css.c:108` `int next_ws_token(const char **p, char *tok, size_t cap)`
+- `interp_align` (function) `src/css.c:112` `int interp_align(const char *v)`
+- `interp_fontsize_ex` (function) `src/css.c:116` `int interp_fontsize_ex(const char *v, int *abs_out)`
+- `interp_lineheight` (function) `src/css.c:119` `int interp_lineheight(const char *v)`
+- `interp_weight` (function) `src/css.c:123` `int interp_weight(const char *v)`
+- `interp_style` (function) `src/css.c:127` `int interp_style(const char *v)`
+- `interp_textdeco` (function) `src/css.c:131` `int interp_textdeco(const char *v)`
+- `interp_display` (function) `src/css.c:135` `int interp_display(const char *v)`
+- `interp_gap` (function) `src/css.c:139` `int interp_gap(const char *v)`
+- `interp_justify` (function) `src/css.c:143` `int interp_justify(const char *v)`
+- `expand_grid_template_cols` (function) `src/css.c:147` `int expand_grid_template_cols(const char *val, css_decl *dst, int cap)`
+- `interp_fontfamily` (function) `src/css.c:153` `int interp_fontfamily(const char *v)` -- Text-presentation family lives in css_text.c (single owner).
+- `interp_texttransform` (function) `src/css.c:154` `int interp_texttransform(const char *v)`
+- `interp_opacity` (function) `src/css.c:155` `int interp_opacity(const char *v)`
+- `expand_valign` (function) `src/css.c:156` `int expand_valign(const char *val, css_decl *dst, int cap)`
+- `interp_whitespace` (function) `src/css.c:157` `int interp_whitespace(const char *v)`
+- `interp_tabsize` (function) `src/css.c:158` `int interp_tabsize(const char *v)`
+- `interp_textdeco_style` (function) `src/css.c:159` `int interp_textdeco_style(const char *v)`
+- `interp_textdeco_thickness` (function) `src/css.c:160` `int interp_textdeco_thickness(const char *v)`
+- `interp_aspect_ratio` (function) `src/css.c:161` `int interp_aspect_ratio(const char *v, int *num, int *den)`
+- `interp_direction` (function) `src/css.c:162` `int interp_direction(const char *v)`
+- `interp_liststyle` (function) `src/css.c:163` `int interp_liststyle(const char *v)`
+- `emit_spacing` (function) `src/css.c:164` `int emit_spacing(css_decl *dst, int cap, int slot, const char *val)`
+- `expand_shadow` (function) `src/css.c:165` `int expand_shadow(const char *val, css_decl *dst, int cap)`
+- `interp_position` (function) `src/css.c:169` `int interp_position(const char *v)`
+- `interp_boxsizing` (function) `src/css.c:178` `int interp_boxsizing(const char *v)`
+- `interp_float` (function) `src/css.c:184` `int interp_float(const char *v)`
+- `interp_clear` (function) `src/css.c:191` `int interp_clear(const char *v)`
+- `interp_visibility` (function) `src/css.c:201` `int interp_visibility(const char *v)`
+- `interp_overflow` (function) `src/css.c:208` `int interp_overflow(const char *v)`
+- `interp_cursor` (function) `src/css.c:240` `int interp_cursor(const char *v)`
+- `interp_text_overflow` (function) `src/css.c:272` `int interp_text_overflow(const char *v)`
+- `interp_word_break` (function) `src/css.c:278` `int interp_word_break(const char *v)`
+- `interp_overflow_wrap` (function) `src/css.c:286` `int interp_overflow_wrap(const char *v)`
+- `interp_border_collapse` (function) `src/css.c:294` `int interp_border_collapse(const char *v)` -- if (csel_ci_eq(v, "break-all"))  return CSS_WB_BREAK;       /* greedy mid-line break if (csel_ci_eq(v...
+- `number` (function) `src/css.c:303` `* number (no unit) as px (common in shorthand context like "10 5"). */
+int interp_border_spacing(...`
+- `interp_empty_cells` (function) `src/css.c:328` `int interp_empty_cells(const char *v)` -- if (interp_len(tok, 0, &px) && px >= 0) { if (px > CSS_BORDER_SPACING_MAX) px = CSS_BORDER_SPACING_MAX; return px; }...
+- `interp_caption_side` (function) `src/css.c:335` `int interp_caption_side(const char *v)` -- px = css_round_clamp(num, 0, CSS_BORDER_SPACING_MAX); return px; } return -1; } /* empty-cells: show/hide. -1...
+- `interp_table_layout` (function) `src/css.c:342` `int interp_table_layout(const char *v)` -- int interp_empty_cells(const char *v) { if (csel_ci_eq(v, "show")) return CSS_EC_SHOW; if (csel_ci_eq(v, "hide"))...
+- `interp_font_variant` (function) `src/css.c:349` `int interp_font_variant(const char *v)` -- int interp_caption_side(const char *v) { if (csel_ci_eq(v, "top"))    return CSS_CS_TOP; if (csel_ci_eq(v...
+- `interp_hyphens` (function) `src/css.c:357` `int interp_hyphens(const char *v)` -- if (csel_ci_eq(v, "auto"))  return CSS_TL_AUTO; if (csel_ci_eq(v, "fixed")) return CSS_TL_FIXED; return -1; } /*...
+- `interp_user_select` (function) `src/css.c:365` `int interp_user_select(const char *v)` -- if (csel_ci_eq(v, "small-caps")) return CSS_FV_SMALL_CAPS; /* all-small-caps, petite-caps, etc: out of scope, fail...
+- `interp_caret_color` (function) `src/css.c:374` `int interp_caret_color(const char *v)` -- if (csel_ci_eq(v, "auto"))   return CSS_HY_AUTO; return -1; } /* user-select: none/text/all/auto. -1 unknown. int...
+- `interp_appearance` (function) `src/css.c:386` `int interp_appearance(const char *v)` -- appearance (CSS Basic UI 4 section 6.1).
+- `interp_pointer_events` (function) `src/css.c:404` `int interp_pointer_events(const char *v)` -- pointer-events.
+- `interp_bg_repeat` (function) `src/css.c:416` `static int interp_bg_repeat(const char *v)` -- of them means "this element is a target" -- the same answer as `auto`.
+- `interp_bg_repeat2` (function) `src/css.c:427` `int interp_bg_repeat2(const char *v)` -- Two-value background-repeat (CSS Backgrounds 3 3.4): `repeat no-repeat` is * repeat-x, `no-repeat repeat` is...
+- `layer` (function) `src/css.c:448` `* first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling
+ * and a later ...`
+- `expand_background_layer` (function) `src/css.c:457` `int expand_background_layer(const char *val, css_decl *dst, int cap)`
+- `bg_to_mask_slot` (function) `src/css.c:527` `static int bg_to_mask_slot(int prop)`
+- `remap_to_mask` (function) `src/css.c:541` `static int remap_to_mask(css_decl *dst, int n)`
+- `expand_mask_geometry` (function) `src/css.c:550` `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap)`
+- `emit_mask_image` (function) `src/css.c:569` `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap,
+                  ...` -- mask / mask-image with a url(): the URL into the image pool (gated downstream like a background-image; a data: SVG...
+- `interp_bg_size` (function) `src/css.c:588` `int interp_bg_size(const char *v)` -- dst[n].prop = P_MASK_URL; dst[n].ival = -1; if (has && urltab != NULL && *nurl < urlcap) { memcpy(urltab[*nurl], u...
+- `interp_bg_clip` (function) `src/css.c:595` `int interp_bg_clip(const char *v)` -- +n; if (strcmp(prop, "mask") == 0 && !css_wide_keyword(val)) n += remap_to_mask(dst + n...
+- `interp_bg_origin` (function) `src/css.c:603` `int interp_bg_origin(const char *v)` -- if (csel_ci_eq(v, "auto"))    return CSS_BGS_AUTO; if (csel_ci_eq(v, "cover"))   return CSS_BGS_COVER; if...
+- `interp_bg_attachment` (function) `src/css.c:610` `int interp_bg_attachment(const char *v)` -- if (csel_ci_eq(v, "border-box"))   return CSS_BGC_BORDER_BOX; if (csel_ci_eq(v, "padding-box"))  return...
+- `interp_isolation` (function) `src/css.c:617` `int interp_isolation(const char *v)` -- int interp_bg_origin(const char *v) { if (csel_ci_eq(v, "padding-box"))  return CSS_BGO_PADDING_BOX; if...
+- `interp_contain` (function) `src/css.c:623` `int interp_contain(const char *v)` -- /* background-attachment: scroll/fixed/local. -1 unknown. int interp_bg_attachment(const char *v) { if...
+- `interp_content_visibility` (function) `src/css.c:644` `int interp_content_visibility(const char *v)` -- while (*p == ' ' || *p == '\t') ++p; if (*p == '\0') break; char tok[CSS_VAL_TOK_MAX]; size_t k = 0; while (*p !=...
+- `interp_image_rendering` (function) `src/css.c:651` `int interp_image_rendering(const char *v)` -- else if (csel_ci_eq(tok, "layout")) mask |= CSS_CONTAIN_LAYOUT; else if (csel_ci_eq(tok, "style"))  mask |=...
+- `interp_color_scheme` (function) `src/css.c:659` `int interp_color_scheme(const char *v)` -- color-scheme: normal, or a list naming light, dark or both (Color Adjust 1 2.2); `only` and * unknown schemes add...
+- `interp_accent_color` (function) `src/css.c:672` `int interp_accent_color(const char *v)` -- unknown schemes add nothing. -1 when the list names neither. int interp_color_scheme(const char *v) { if...
+- `interp_print_color_adjust` (function) `src/css.c:677` `int interp_print_color_adjust(const char *v)` -- while (*p == ' ' || *p == '\t') ++p; size_t n = strcspn(p, " \t"); if (n == 5 && csel_span_eq(p, "light", 5, 1))...
+- `interp_forced_color_adjust` (function) `src/css.c:683` `int interp_forced_color_adjust(const char *v)` -- return light && dark ?
+- `interp_mix_blend_mode` (function) `src/css.c:690` `int interp_mix_blend_mode(const char *v)` -- /* print-color-adjust: economy/exact. -1 unknown. int interp_print_color_adjust(const char *v) { if (csel_ci_eq(v...
+- `interp_object_pos` (function) `src/css.c:713` `int interp_object_pos(const char *v)` -- object-position: <position> restricted to keywords and percentages (a length would need the free space at paint...
+- `interp_object_fit` (function) `src/css.c:755` `int interp_object_fit(const char *v)`
+- `interp_list_style_pos` (function) `src/css.c:764` `int interp_list_style_pos(const char *v)` -- y = swap ? pm[0] : pm[1]; } return CSS_OBJPOS_PACK(x, y); } int interp_object_fit(const char *v) { if (csel_ci_eq(v...
+- `interp_font_kerning` (function) `src/css.c:770` `int interp_font_kerning(const char *v)` -- if (csel_ci_eq(v, "fill"))        return CSS_OFI_FILL; if (csel_ci_eq(v, "contain"))     return CSS_OFI_CONTAIN; if...
+- `interp_text_rendering` (function) `src/css.c:777` `int interp_text_rendering(const char *v)` -- /* list-style-position: inside/outside. -1 unknown. int interp_list_style_pos(const char *v) { if (csel_ci_eq(v...
+- `interp_font_stretch` (function) `src/css.c:785` `int interp_font_stretch(const char *v)` -- if (csel_ci_eq(v, "auto"))   return CSS_FK_AUTO; if (csel_ci_eq(v, "normal")) return CSS_FK_NORMAL; if...
+- `interp_resize` (function) `src/css.c:798` `int interp_resize(const char *v)` -- /* font-stretch: normal/condensed/expanded/etc. -1 unknown. int interp_font_stretch(const char *v) { if...
+- `interp_scroll_behavior` (function) `src/css.c:806` `int interp_scroll_behavior(const char *v)` -- if (csel_ci_eq(v, "semi-expanded"))      return CSS_FS_SEMI_EXPANDED; if (csel_ci_eq(v, "extra-expanded"))...
+- `interp_overscroll_behavior` (function) `src/css.c:828` `int interp_overscroll_behavior(const char *v)` -- all, so every one of them behaves exactly like the default -- the same answer as `auto`.
+- `interp_backface_visibility` (function) `src/css.c:835` `int interp_backface_visibility(const char *v)` -- if (csel_ci_eq(v, "pan-x") || csel_ci_eq(v, "pan-y") || csel_ci_eq(v, "pan-left") || csel_ci_eq(v, "pan-right") ||...
+- `interp_border_style` (function) `src/css.c:858` `int interp_border_style(const char *v)`
+- `sheet_viewport` (function) `src/css.c:1007` `void sheet_viewport(const css_sheet *sheet, double *w, double *h)`
+- `interpret_decls` (function) `src/css.c:1018` `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap,
+                      ...` -- Splits a ';'-separated declaration block into dst (up to cap).
+- `sheet_pools_reserve` (function) `src/css.c:1076` `static void sheet_pools_reserve(css_sheet *sh)`
+- `push_sel` (function) `src/css.c:1082` `static int push_sel(css_sheet *sh, css_sel *sel)` -- while (nc - n < CSS_POOL_HEADROOM && nc < hard_cap) nc *= 2; if (nc > hard_cap) nc = hard_cap; char...
+- `push_selectors` (function) `src/css.c:1105` `static void push_selectors(css_sheet *sh, const char *s, size_t ss, size_t se)` -- Appends every supported selector of the list s[ss,se), however long: a reset names some seventy * types and the last...
+- `add_rule` (function) `src/css.c:1128` `static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
+                     siz...` -- if (!csel_parse(alts[k].text, 0, strlen(alts[k].text), &sel)) continue; sel.spec = alts[k].spec; if (!push_sel(sh...
+- `add_rule_block` (function) `src/css.c:1138` `static int add_rule_block(css_sheet *sh, const char *s, size_t ds, size_t de, css_drop_log *log)` -- static int add_rule_block(css_sheet *sh, const char *s, size_t ds, size_t de, css_drop_log *log); /* Adds a rule...
+- `skip_at_rule` (function) `src/css.c:1224` `static size_t skip_at_rule(const char *s, size_t i, size_t n)` -- Skips an @-rule starting at s[i] ('@'): to the terminating ';' or past a * brace-balanced block.
+- `block_end` (function) `src/css.c:1240` `static size_t block_end(const char *s, size_t open, size_t n)` -- Index just past the '}' that closes the block whose '{' is at s[open]. n if * unbalanced.
+- `at_is_media` (function) `src/css.c:1262` `static int at_is_media(const char *s, size_t i, size_t n)` -- A media query list s[a,b), evaluated by the Media Queries 4 module against the render width (the only real datum...
+- `at_keyword` (function) `src/css.c:1273` `static int at_keyword(const char *s, size_t i, size_t n, const char *kw)` -- True when s[i] ('@') begins the at-keyword kw (lowercase, without '@') followed * by a delimiter.
+- `supports_decl_ok` (function) `src/css.c:1303` `static int supports_decl_ok(void *ctx, const char *prop, const char *val)`
+- `csel_substr` (function) `src/css.c:1313` `return known && csel_substr(val, "var(", 1);`
+- `supports_selector_ok` (function) `src/css.c:1316` `static int supports_selector_ok(void *ctx, const char *sel)`
+- `supports_matches` (function) `src/css.c:1325` `static int supports_matches(const char *s, size_t a, size_t b)`
+- `cq_register` (function) `src/css.c:1378` `static int cq_register(css_sheet *sh, const char *text, size_t len, int max_w)` -- Records an @container prelude under the condition the parser is inside and returns * its 1-based id, or 0 when it...
+- `cq_holds` (function) `src/css.c:1400` `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)` -- Every @container condition from id outward holds for an element whose ancestor containers are `scope`.
+- `layer_register` (function) `src/css.c:1414` `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,
+                     ...` -- Registers the layer name s[a,b) (trimmed; empty = anonymous) nested under the sheet's current layer, and returns its...
+- `collect_custom_props_scoped` (function) `src/css.c:1453` `void collect_custom_props_scoped(const char *s, size_t start, size_t end,
+                       ...` -- Structure-aware custom-property collection (see the block comment above cvr_collect_decls): walks s[start,end) with...
+- `parse_block` (function) `src/css.c:1535` `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
+                        ...` -- Parses rules in s[start,end).
+
+## src/css_atrule.c
+Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_select.h`
+- `skip_ws` (function) `src/css_atrule.c:18` `static size_t skip_ws(const char *s, size_t i, size_t b)`
+- `keyword_at` (function) `src/css_atrule.c:24` `static int keyword_at(const char *s, size_t i, size_t b, const char *kw)` -- Scratch size for one declaration or selector handed to the caller.
+- `close_paren` (function) `src/css_atrule.c:34` `static size_t close_paren(const char *s, size_t open, size_t b)` -- Index of the ')' matching the '(' at s[open], or b when unbalanced.
+- `copy_trimmed` (function) `src/css_atrule.c:55` `static int copy_trimmed(const char *s, size_t a, size_t b, char *dst, size_t cap, int lower)` -- Copies s[a,b) trimmed into dst (cap bytes, NUL-terminated); 0 if it does not fit * or is empty. lower != 0...
+- `eval_declaration` (function) `src/css_atrule.c:69` `static int eval_declaration(const char *s, size_t a, size_t b, const car_ops *ops, int *ok)` -- True when s[a,b) (inside a pair of parens) is a declaration `prop: value` * rather than a nested condition.
+- `eval_in_parens` (function) `src/css_atrule.c:86` `static int eval_in_parens(const char *s, size_t *i, size_t b, const car_ops *ops,
+               ...` -- while (i < b && (csel_ident_ch(s[i]) || s[i] == '-')) ++i; if (i == n0) { *ok = 0; return 0; } size_t n1 = i; i =...
+- `eval_condition` (function) `src/css_atrule.c:115` `static int eval_condition(const char *s, size_t a, size_t b, const car_ops *ops,
+                ...`
+- `car_supports` (function) `src/css_atrule.c:142` `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops)`
+- `car_layer_rank` (function) `src/css_atrule.c:149` `int car_layer_rank(car_layers *L, const char *name, size_t len)`
+- `css_defang_origin` (function) `src/css_atrule.c:172` `size_t css_defang_origin(char *s, size_t n)`
+- `car_effective_spec` (function) `src/css_atrule.c:183` `int car_effective_spec(int spec, int layer, int important)`
 
 ## src/css_box.c
 Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
@@ -69,40 +213,38 @@ Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `includ
 
 ## src/css_cascade.c
 Depends on: `src/css_internal.h`
-- `css_resolve_anim_keyframes` (function) `src/css_cascade.c:14` `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
-- `cand_cmp` (function) `src/css_cascade.c:17` `static int cand_cmp(const void *pa, const void *pb)`
-- `cq_container_box` (function) `src/css_cascade.c:81` `static void cq_container_box(const css_element *el, double *w, double *h)` -- The element's nearest query container's content box for container query units: cqw/cqi from the nearest inline-size...
-- `cq_resolve_text` (function) `src/css_cascade.c:94` `static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css_sheet *sheet)` -- Rewrites container query units of v in place against el's container (spec/css_length.md * section 12).
-- `apply_var_source` (function) `src/css_cascade.c:107` `static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+- `cand_cmp` (function) `src/css_cascade.c:16` `static int cand_cmp(const void *pa, const void *pb)`
+- `cq_container_box` (function) `src/css_cascade.c:80` `static void cq_container_box(const css_element *el, double *w, double *h)` -- The element's nearest query container's content box for container query units: cqw/cqi from the nearest inline-size...
+- `cq_resolve_text` (function) `src/css_cascade.c:93` `static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css_sheet *sheet)` -- Rewrites container query units of v in place against el's container (spec/css_length.md * section 12).
+- `apply_var_source` (function) `src/css_cascade.c:106` `static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
         ...`
-- `apply_rule` (function) `src/css_cascade.c:146` `static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+- `apply_rule` (function) `src/css_cascade.c:145` `static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
               ...` -- Applies one matched rule. es == NULL: the page-global meaning of every var() (markers skipped, their spans applied).
-- `fold_font_relative` (function) `src/css_cascade.c:194` `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
+- `fold_font_relative` (function) `src/css_cascade.c:193` `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
                          ...` -- computed font-size.
-- `lp_at` (function) `src/css_cascade.c:241` `static double lp_at(int px, int pm, double basis)` -- css_decl folded = { .prop = slot, .ival = css_round_clamp(px, -CSS_LEN_MAX, CSS_LEN_MAX), .important = wi[slot]...
-- `meet_bound` (function) `src/css_cascade.c:248` `static void meet_bound(int *px, int *pm, const int bound[2], int is_max, double basis)` -- min-/max- (px, pm) meets one bound of the size itself: the tighter one stays, compared at a * containing block as...
-- `fold_size_bounds` (function) `src/css_cascade.c:257` `static void fold_size_bounds(css_style *o, const int *wi, const int *ws, const int *wo,
+- `lp_at` (function) `src/css_cascade.c:240` `static double lp_at(int px, int pm, double basis)` -- css_decl folded = { .prop = slot, .ival = css_round_clamp(px, -CSS_LEN_MAX, CSS_LEN_MAX), .important = wi[slot]...
+- `meet_bound` (function) `src/css_cascade.c:247` `static void meet_bound(int *px, int *pm, const int bound[2], int is_max, double basis)` -- min-/max- (px, pm) meets one bound of the size itself: the tighter one stays, compared at a * containing block as...
+- `fold_size_bounds` (function) `src/css_cascade.c:256` `static void fold_size_bounds(css_style *o, const int *wi, const int *ws, const int *wo,
          ...`
-- `css_resolve_el` (function) `src/css_cascade.c:277` `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,
+- `css_resolve_el` (function) `src/css_cascade.c:276` `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,
                          ...`
-- `css_resolve_el_ex` (function) `src/css_cascade.c:282` `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
+- `css_resolve_el_ex` (function) `src/css_cascade.c:281` `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
                       ...`
-- `pseudo_of` (function) `src/css_cascade.c:289` `static int pseudo_of(int which)` -- } css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t...
+- `pseudo_of` (function) `src/css_cascade.c:288` `static int pseudo_of(int which)` -- } css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t...
 - `css_resolve_pseudo` (function) `src/css_cascade.c:298` `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)`
 - `resolve_core` (function) `src/css_cascade.c:309` `static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                     ...` -- The cascade. want_pseudo 0 resolves the ELEMENT (a ::before/::after rule only hands it `content`)...
-- `css_resolve` (function) `src/css_cascade.c:620` `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
+- `css_resolve` (function) `src/css_cascade.c:613` `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
                   ...`
-- `NULL` (function) `src/css_cascade.c:644` `* Sheet can be NULL (inline style, no @keyframes). */
-void css_resolve_anim_keyframes(css_style *...`
-- `css_font_face_count` (function) `src/css_cascade.c:676` `size_t css_font_face_count(const css_sheet *sheet)`
-- `css_font_face_at` (function) `src/css_cascade.c:680` `int css_font_face_at(const css_sheet *sheet, size_t i,
+- `css_style_of_decls` (function) `src/css_cascade.c:634` `css_style css_style_of_decls(const css_decl *d, int n, const char (*urls)[CSS_URL_MAX], const cha...`
+- `css_font_face_count` (function) `src/css_cascade.c:645` `size_t css_font_face_count(const css_sheet *sheet)`
+- `css_font_face_at` (function) `src/css_cascade.c:649` `int css_font_face_at(const css_sheet *sheet, size_t i,
                      char *family, size_t ...`
-- `css_parse_inline` (function) `src/css_cascade.c:690` `css_style css_parse_inline(const char *style, size_t len)`
-- `css_sheet_uses_containers` (function) `src/css_cascade.c:694` `int css_sheet_uses_containers(const css_sheet *sheet)`
-- `css_sheet_uses_counters` (function) `src/css_cascade.c:702` `int css_sheet_uses_counters(const css_sheet *sheet)`
-- `css_sheet_state_hit` (function) `src/css_cascade.c:712` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)`
-- `css_custom_value` (function) `src/css_cascade.c:718` `int css_custom_value(const css_sheet *sheet, const cvr_chain *vars, const char *name, char *out, ...`
+- `css_parse_inline` (function) `src/css_cascade.c:659` `css_style css_parse_inline(const char *style, size_t len)`
+- `css_sheet_uses_containers` (function) `src/css_cascade.c:663` `int css_sheet_uses_containers(const css_sheet *sheet)`
+- `css_sheet_uses_counters` (function) `src/css_cascade.c:671` `int css_sheet_uses_counters(const css_sheet *sheet)`
+- `css_sheet_state_hit` (function) `src/css_cascade.c:681` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)`
+- `css_custom_value` (function) `src/css_cascade.c:687` `int css_custom_value(const css_sheet *sheet, const cvr_chain *vars, const char *name, char *out, ...`
 
 ## src/css_chain.c
 Depends on: `include/css_chain.h`, `include/css_select.h`, `include/flat_tree.h`
@@ -221,8 +363,26 @@ Depends on: `include/css_computed.h`
 - `f_flex_shrink` (function) `src/css_computed.c:339` `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
 - `f_flex_basis` (function) `src/css_computed.c:342` `static size_t f_flex_basis(const ccm_input *in, char *out, size_t cap)`
 - `ccm_get` (function) `src/css_computed.c:383` `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
-- `ccm_property_count` (function) `src/css_computed.c:396` `size_t ccm_property_count(void)`
-- `ccm_property_name` (function) `src/css_computed.c:398` `const char *ccm_property_name(size_t i)`
+- `ccm_property_count` (function) `src/css_computed.c:398` `size_t ccm_property_count(void)`
+- `ccm_property_name` (function) `src/css_computed.c:400` `const char *ccm_property_name(size_t i)`
+
+## src/css_computed_more.c
+Depends on: `include/css_computed.h`
+- `neg` (function) `src/css_computed_more.c:30` `static int neg(int v)`
+- `colour` (function) `src/css_computed_more.c:33` `static void colour(wr *w, int c)` -- __attribute__((format(printf, 2, 3))) static void add(wr *w, const char *fmt, ...) { if (w->bad) return; va_list ap...
+- `text_colour` (function) `src/css_computed_more.c:39` `static int text_colour(const ccm_input *in)`
+- `at` (function) `src/css_computed_more.c:110` `static int at(const css_style *s, size_t off)`
+- `lp` (function) `src/css_computed_more.c:113` `static void lp(wr *w, int px, int pm)` -- { "scroll-margin-top", AT(scroll_margin_top) }, { "scroll-margin-bottom", AT(scroll_margin_bottom) }, {...
+- `transform` (function) `src/css_computed_more.c:121` `static void transform(const ccm_input *in, wr *w)`
+- `ccm_matrix` (function) `src/css_computed_more.c:132` `size_t ccm_matrix(char *out, size_t cap, const cmo_vals *v, double bw, double bh)`
+- `shadow_layer` (function) `src/css_computed_more.c:146` `static void shadow_layer(wr *w, int c, const int v[4], int inset)`
+- `box_shadow` (function) `src/css_computed_more.c:152` `static void box_shadow(const css_style *s, wr *w)`
+- `filter` (function) `src/css_computed_more.c:160` `static void filter(const css_style *s, wr *w)`
+- `background_image` (function) `src/css_computed_more.c:175` `static void background_image(const css_style *s, wr *w)`
+- `tracks` (function) `src/css_computed_more.c:196` `static void tracks(wr *w, int n, const int *t)`
+- `flow_relative` (function) `src/css_computed_more.c:204` `static int flow_relative(const ccm_input *in, const char *prop, char *out, size_t cap, size_t *n)`
+- `special` (function) `src/css_computed_more.c:232` `static int special(const ccm_input *in, const char *p, wr *w)` -- p += inl ?
+- `ccm_more` (function) `src/css_computed_more.c:290` `size_t ccm_more(const ccm_input *in, const char *prop, char *out, size_t cap)`
 
 ## src/css_counter.c
 Depends on: `include/css_counter.h`
@@ -273,225 +433,62 @@ static int expand_scroll_box...`
 - `slots` (function) `src/css_dispatch.c:304` `* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return...`
 - `sentinel` (function) `src/css_dispatch.c:446` `* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);`
 - `here` (function) `src/css_dispatch.c:666` `* servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);`
-- `wide_claim` (function) `src/css_dispatch.c:941` `static int wide_claim(const char *prop, css_decl *dst, int cap,
+- `wide_claim` (function) `src/css_dispatch.c:852` `static int wide_claim(const char *prop, css_decl *dst, int cap,
                       char (*urlt...` -- SHORTHAND it applies to every longhand the shorthand expands to.
-- `settle_wide` (function) `src/css_dispatch.c:982` `static void settle_wide(const char *val, css_decl *d, int n)` -- `background-color: initial|unset` is transparent and `border: initial|unset` is no border, not the face a control...
-- `interpret_prop_value` (function) `src/css_dispatch.c:1007` `static int interpret_prop_value(const char *prop, const char *val, css_decl *dst, int cap,
+- `settle_wide` (function) `src/css_dispatch.c:893` `static void settle_wide(const char *val, css_decl *d, int n)` -- `background-color: initial|unset` is transparent and `border: initial|unset` is no border, not the face a control...
+- `interpret_prop_value` (function) `src/css_dispatch.c:918` `static int interpret_prop_value(const char *prop, const char *val, css_decl *dst, int cap,
       ...` -- The two value-level rules that hold for EVERY property, applied once around the dispatch so no per-property branch...
-- `drop_copy_text` (function) `src/css_dispatch.c:1042` `static void drop_copy_text(char *dst, size_t cap, const char *src)` -- Copies hostile CSS text into a fixed report buffer: bounded, NUL-terminated, truncated with a visible "..." marker...
-- `drop_record` (function) `src/css_dispatch.c:1061` `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)` -- Records one dropped declaration, coalescing by (property, cause).
-- `raw_add` (function) `src/css_dispatch.c:1087` `int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)` -- Interprets one declaration span s[0,n) into dst (up to cap).
-- `interpret_prop` (function) `src/css_dispatch.c:1107` `int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
+- `drop_copy_text` (function) `src/css_dispatch.c:953` `static void drop_copy_text(char *dst, size_t cap, const char *src)` -- Copies hostile CSS text into a fixed report buffer: bounded, NUL-terminated, truncated with a visible "..." marker...
+- `drop_record` (function) `src/css_dispatch.c:972` `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)` -- Records one dropped declaration, coalescing by (property, cause).
+- `raw_add` (function) `src/css_dispatch.c:998` `int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)` -- Interprets one declaration span s[0,n) into dst (up to cap).
+- `interpret_prop` (function) `src/css_dispatch.c:1018` `int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
                    ...`
 
 ## src/css_expand.c
 Depends on: `src/css_internal.h`
 - `interp_bwidth1` (function) `src/css_expand.c:21` `int interp_bwidth1(const char *v)`
-- `interp_time_ms` (function) `src/css_expand.c:30` `int interp_time_ms(const char *v)` -- Parses a CSS time: "2s" → 2000, "500ms" → 500, "0s" → 0. * Returns -1 on invalid/missing unit.
-- `emit_radius_corner` (function) `src/css_expand.c:63` `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val)` -- One corner longhand (border-top-left-radius and friends).
-- `interp_bw_tok` (function) `src/css_expand.c:71` `int interp_bw_tok(const char *t, int *o)` -- One corner longhand (border-top-left-radius and friends).
-- `interp_bs_tok` (function) `src/css_expand.c:72` `int interp_bs_tok(const char *t, int *o)`
-- `interp_border_color` (function) `src/css_expand.c:75` `int interp_border_color(const char *v)` -- A border color keeps its alpha as transparency in bits 24..30 (cv_parse_color_t7), the * encoding box-shadow already...
-- `interp_bc_tok` (function) `src/css_expand.c:76` `int interp_bc_tok(const char *t, int *o)`
-- `interp_outline_style` (function) `src/css_expand.c:143` `int interp_outline_style(const char *v)` -- `outline-style: auto` (CSS UI 4 section 3.3) is the UA focus ring.
-- `expand_outline` (function) `src/css_expand.c:148` `int expand_outline(const char *val, css_decl *dst, int cap)`
-- `interp_column_count` (function) `src/css_expand.c:174` `int interp_column_count(const char *v)` -- `column-count`: a positive <integer>, or `auto`.
-- `interp_column_width` (function) `src/css_expand.c:186` `int interp_column_width(const char *v)` -- layout, for the same reason CSS_LEN_MAX lives on the emitter: it is an * anti-DoS policy of the box model, not a...
-- `expand_columns` (function) `src/css_expand.c:197` `int expand_columns(const char *val, css_decl *dst, int cap)` -- `columns` shorthand: <'column-width'> || <'column-count'> in either order, one or two tokens.
-- `expand_flex_flow` (function) `src/css_expand.c:228` `int expand_flex_flow(const char *val, css_decl *dst, int cap)` -- `flex-flow` shorthand: the direction and the wrap keyword in either order, one or two tokens.
-- `expand_column_rule` (function) `src/css_expand.c:250` `int expand_column_rule(const char *val, css_decl *dst, int cap)` -- `column-rule` shorthand: same <line-width> || <line-style> || <color> grammar * as `border`/`outline`, so it reuses...
-- `interp_filter_pct` (function) `src/css_expand.c:262` `static int interp_filter_pct(const char *s)` -- Parse a percentage (or 0..1 float) from inside a filter function's parens. * Returns 0..100 (clamped), -1 on error.
-- `interp_filter_deg` (function) `src/css_expand.c:276` `static int interp_filter_deg(const char *s)` -- Parse a degrees value (e.g. "45deg") from inside a filter function's parens.
-- `filter_paren_body` (function) `src/css_expand.c:291` `static const char *filter_paren_body(char *tok, const char *fn, size_t fnlen)` -- Helper: extract content inside filter(...) parens.
-- `item` (function) `src/css_expand.c:304` `* timing list takes its first item (CSS Animations/Transitions 1: with one
+- `emit_radius_corner` (function) `src/css_expand.c:49` `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val)` -- One corner longhand (border-top-left-radius and friends).
+- `interp_bw_tok` (function) `src/css_expand.c:57` `int interp_bw_tok(const char *t, int *o)` -- One corner longhand (border-top-left-radius and friends).
+- `interp_bs_tok` (function) `src/css_expand.c:58` `int interp_bs_tok(const char *t, int *o)`
+- `interp_border_color` (function) `src/css_expand.c:61` `int interp_border_color(const char *v)` -- A border color keeps its alpha as transparency in bits 24..30 (cv_parse_color_t7), the * encoding box-shadow already...
+- `interp_bc_tok` (function) `src/css_expand.c:62` `int interp_bc_tok(const char *t, int *o)`
+- `interp_outline_style` (function) `src/css_expand.c:129` `int interp_outline_style(const char *v)` -- `outline-style: auto` (CSS UI 4 section 3.3) is the UA focus ring.
+- `expand_outline` (function) `src/css_expand.c:134` `int expand_outline(const char *val, css_decl *dst, int cap)`
+- `interp_column_count` (function) `src/css_expand.c:160` `int interp_column_count(const char *v)` -- `column-count`: a positive <integer>, or `auto`.
+- `interp_column_width` (function) `src/css_expand.c:172` `int interp_column_width(const char *v)` -- layout, for the same reason CSS_LEN_MAX lives on the emitter: it is an * anti-DoS policy of the box model, not a...
+- `expand_columns` (function) `src/css_expand.c:183` `int expand_columns(const char *val, css_decl *dst, int cap)` -- `columns` shorthand: <'column-width'> || <'column-count'> in either order, one or two tokens.
+- `expand_flex_flow` (function) `src/css_expand.c:214` `int expand_flex_flow(const char *val, css_decl *dst, int cap)` -- `flex-flow` shorthand: the direction and the wrap keyword in either order, one or two tokens.
+- `expand_column_rule` (function) `src/css_expand.c:236` `int expand_column_rule(const char *val, css_decl *dst, int cap)` -- `column-rule` shorthand: same <line-width> || <line-style> || <color> grammar * as `border`/`outline`, so it reuses...
+- `interp_filter_pct` (function) `src/css_expand.c:248` `static int interp_filter_pct(const char *s)` -- Parse a percentage (or 0..1 float) from inside a filter function's parens. * Returns 0..100 (clamped), -1 on error.
+- `interp_filter_deg` (function) `src/css_expand.c:262` `static int interp_filter_deg(const char *s)` -- Parse a degrees value (e.g. "45deg") from inside a filter function's parens.
+- `filter_paren_body` (function) `src/css_expand.c:277` `static const char *filter_paren_body(char *tok, const char *fn, size_t fnlen)` -- Helper: extract content inside filter(...) parens.
+- `item` (function) `src/css_expand.c:290` `* timing list takes its first item (CSS Animations/Transitions 1: with one
  * transition/animatio...`
-- `easing_steps` (function) `src/css_expand.c:375` `static int easing_steps(const char *tok)`
-- `anim_easing_iv` (function) `src/css_expand.c:397` `int anim_easing_iv(const char *tok)`
-- `is_anim_ident` (function) `src/css_expand.c:414` `static int is_anim_ident(const char *tok)` -- True when tok is a CSS <custom-ident> (the shape an animation-name takes): starts with a letter, underscore, hyphen...
-- `declaration` (function) `src/css_expand.c:429` `* declaration (precedent: expand_filter);`
-- `expand_animation` (function) `src/css_expand.c:430` `int expand_animation(const char *val, css_decl *dst, int cap)` -- animation shorthand (CSS Animations 1 6.2): every longhand in any order in the first top-level comma item.
-- `order` (function) `src/css_expand.c:656` `* declaration order (dx, dy, optional blur >= 0);`
-- `blur` (function) `src/css_expand.c:691` `* The painter consumes only blur(Npx), but ONE value owns the slot, as with `filter`: * `none` or a valid list...`
-- `expand_backdrop_filter` (function) `src/css_expand.c:696` `int expand_backdrop_filter(const char *val, css_decl *dst, int cap)` -- backdrop-filter / -webkit-backdrop-filter (glassmorphism v1; spec/compositor.md).
-- `axis` (function) `src/css_expand.c:742` `* bare center displaces it to the free axis (`center right` = x:right, y:center).
+- `order` (function) `src/css_expand.c:378` `* declaration order (dx, dy, optional blur >= 0);`
+- `blur` (function) `src/css_expand.c:413` `* The painter consumes only blur(Npx), but ONE value owns the slot, as with `filter`: * `none` or a valid list...`
+- `expand_backdrop_filter` (function) `src/css_expand.c:418` `int expand_backdrop_filter(const char *val, css_decl *dst, int cap)` -- backdrop-filter / -webkit-backdrop-filter (glassmorphism v1; spec/compositor.md).
+- `axis` (function) `src/css_expand.c:464` `* bare center displaces it to the free axis (`center right` = x:right, y:center).
  * Any other co...`
-- `expand_bg_size` (function) `src/css_expand.c:858` `int expand_bg_size(const char *val, css_decl *dst, int cap)` -- background-size (CSS Backgrounds 3 section 3.9): either a keyword (cover/contain) or one-to-two...
-- `emit_content` (function) `src/css_expand.c:898` `static int emit_content(css_decl *dst, int cap, const char *str,
+- `expand_bg_size` (function) `src/css_expand.c:580` `int expand_bg_size(const char *val, css_decl *dst, int cap)` -- background-size (CSS Backgrounds 3 section 3.9): either a keyword (cover/contain) or one-to-two...
+- `emit_content` (function) `src/css_expand.c:620` `static int emit_content(css_decl *dst, int cap, const char *str,
                         char (*c...` -- h = (n == 2) ? comp_px[1] : CSS_LEN_AUTO; hp = (n == 2) ? comp_pm[1] : 0; /* The bare keyword keeps its own code; an...
-- `expand_content_attr` (function) `src/css_expand.c:910` `static int expand_content_attr(const char *val, css_decl *dst, int cap,
+- `expand_content_attr` (function) `src/css_expand.c:632` `static int expand_content_attr(const char *val, css_decl *dst, int cap,
                          ...` -- /* R8: emit a content string into the pool, storing its index in ival (-1 = none). static int emit_content(css_decl...
-- `cap` (function) `src/css_expand.c:965` `* string past the cap (emit_content): a conforming declaration must not * count as a discard just because an icon...`
-- `expand_counter_decls` (function) `src/css_expand.c:996` `int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap,
+- `cap` (function) `src/css_expand.c:687` `* string past the cap (emit_content): a conforming declaration must not * count as a discard just because an icon...`
+- `expand_counter_decls` (function) `src/css_expand.c:718` `int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap,
              ...` -- counter-reset / counter-increment / counter-set: validated here (hostile text), stored VERBATIM in the content pool...
-- `content_string_end` (function) `src/css_expand.c:1014` `static const char *content_string_end(const char *p)` -- int inc = (prop[8] == 'i');   /* counter-increment int set = (prop[8] == 's');   /* counter-set cnt_decl...
-- `content_drop_alt` (function) `src/css_expand.c:1024` `static void content_drop_alt(char *v)` -- Cuts the alternative text off a `content` value (CSS Content 3 section 1.2, `" >>" / "next"`): * it is for assistive...
-- `expand_content` (function) `src/css_expand.c:1043` `int expand_content(const char *decl, css_decl *dst, int cap,
+- `content_string_end` (function) `src/css_expand.c:736` `static const char *content_string_end(const char *p)` -- int inc = (prop[8] == 'i');   /* counter-increment int set = (prop[8] == 's');   /* counter-set cnt_decl...
+- `content_drop_alt` (function) `src/css_expand.c:746` `static void content_drop_alt(char *v)` -- Cuts the alternative text off a `content` value (CSS Content 3 section 1.2, `" >>" / "next"`): * it is for assistive...
+- `expand_content` (function) `src/css_expand.c:765` `int expand_content(const char *decl, css_decl *dst, int cap,
                           char (*con...` -- R8: content property.
-- `empty` (function) `src/css_expand.c:1052` `* the slot with an explicit empty (ival -1) instead of dropping, or a * lower-priority string would leak through and...`
-- `expand_grid_areas` (function) `src/css_expand.c:1105` `int expand_grid_areas(const char *val, css_decl *dst, int cap,
+- `empty` (function) `src/css_expand.c:774` `* the slot with an explicit empty (ival -1) instead of dropping, or a * lower-priority string would leak through and...`
+- `expand_grid_areas` (function) `src/css_expand.c:827` `int expand_grid_areas(const char *val, css_decl *dst, int cap,
                              char ...` -- grid-template-areas (CSS Grid 1 7.3): the value is a list of quoted strings, one per grid row.
-- `expand_grid_area_lines` (function) `src/css_expand.c:1133` `static int expand_grid_area_lines(const char *val, css_decl *dst, int cap)` -- grid-area on an ITEM.
-- `expand_grid_line` (function) `src/css_expand.c:1158` `int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end)` -- if (!fx_grid_line_side(part, &side[k])) return 0; if (slash == NULL) break; p = slash + 1; if (k == 3) return 0...
-- `expand_grid_area` (function) `src/css_expand.c:1167` `int expand_grid_area(const char *val, css_decl *dst, int cap)`
-- `expand_grid_template` (function) `src/css_expand.c:1206` `int expand_grid_template(const char *val, css_decl *dst, int cap,
+- `expand_grid_area_lines` (function) `src/css_expand.c:855` `static int expand_grid_area_lines(const char *val, css_decl *dst, int cap)` -- grid-area on an ITEM.
+- `expand_grid_line` (function) `src/css_expand.c:880` `int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end)` -- if (!fx_grid_line_side(part, &side[k])) return 0; if (slash == NULL) break; p = slash + 1; if (k == 3) return 0...
+- `expand_grid_area` (function) `src/css_expand.c:889` `int expand_grid_area(const char *val, css_decl *dst, int cap)`
+- `expand_grid_template` (function) `src/css_expand.c:928` `int expand_grid_template(const char *val, css_decl *dst, int cap,
                                ...` -- grid-template: <rows> / <columns>            e.g.
-
-## src/css_expand_fx.c
-Depends on: `src/css_internal.h`
-- `box_shadow_layer` (function) `src/css_expand_fx.c:14` `static int box_shadow_layer(const char *val, size_t len, int out[6])` -- One box-shadow layer: up to four lengths in order dx, dy, blur, spread, an optional color, and an optional `inset`...
-- `declaration` (function) `src/css_expand_fx.c:50` `* invalid layer drops the whole declaration (fail closed). `none` is an explicit
- * no-shadow. ur...`
-- `interp_flex_factor` (function) `src/css_expand_fx.c:92` `int interp_flex_factor(const char *v)` -- flex-grow / flex-shrink: a non-negative number stored x100 (0.5 -> 50), clamped to * [0, CSS_FLEX_FACTOR_MAX].
-- `interp_flex_basis` (function) `src/css_expand_fx.c:102` `int interp_flex_basis(const char *v, int *out)` -- flex-basis: `auto`/`content` -> CSS_LEN_AUTO; a non-negative length -> px; a percentage as per-mille encoded...
-- `column` (function) `src/css_expand_fx.c:115` `* column (`flex: 1 1 0%`);`
-- `expand_flex` (function) `src/css_expand_fx.c:136` `int expand_flex(const char *val, css_decl *dst, int cap)` -- flex shorthand -> the three contiguous P_FLEX_GROW/SHRINK/BASIS slots.
-- `interp_align_kw` (function) `src/css_expand_fx.c:181` `int interp_align_kw(const char *v, int allow_auto, int allow_dist)` -- align-items / align-self / align-content / justify-items keyword. allow_auto is for * align-self; allow_dist...
-- `interp_flex_direction` (function) `src/css_expand_fx.c:205` `int interp_flex_direction(const char *v)`
-- `interp_box_orient` (function) `src/css_expand_fx.c:223` `int interp_box_orient(const char *v)` -- 2009 flexbox `box-orient` axis names onto `css_flex_direction`.
-- `interp_flex_line_pack` (function) `src/css_expand_fx.c:250` `int interp_flex_line_pack(const char *v)` -- `flex-line-pack` (2012 align-content): the `flex-pack` vocabulary plus `stretch`, mapped onto the css_align_kw slots...
-- `interp_flex_wrap` (function) `src/css_expand_fx.c:260` `int interp_flex_wrap(const char *v)`
-- `interp_grid_flow` (function) `src/css_expand_fx.c:268` `int interp_grid_flow(const char *v)` -- if (csel_ci_eq(v, "justify")) return CSS_AK_SPACE_BETWEEN; if (csel_ci_eq(v, "distribute")) return...
-- `copy_trim` (function) `src/css_expand_fx.c:286` `size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)` -- Copies s[a,b) into dst (bounded, NUL-terminated), trimming ASCII whitespace from * both ends.
-- `strip_important` (function) `src/css_expand_fx.c:305` `int strip_important(char *val)` -- Strips a trailing "!important" (case-insensitive, with optional whitespace before '!' and between '!' and the...
-- `var` (function) `src/css_expand_fx.c:330` `* cvr_resolve then substitutes var() references when a declaration's value is
- * interpreted (par...`
-- `has_double_dash` (function) `src/css_expand_fx.c:352` `int has_double_dash(const char *p, size_t n)` -- True when the caller's root matcher (css_media.scope_match) says the selector s[a,b) matches the document's <html>...
-- `subject_may_be_root` (function) `src/css_expand_fx.c:361` `static int subject_may_be_root(const char *s, size_t a, size_t b, const char *root_scope)`
-- `selector_matches_root` (function) `src/css_expand_fx.c:409` `int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
-                ...`
-- `tr_mul` (function) `src/css_expand_fx.c:530` `void tr_mul(double out[6], const double l[6], const double r[6])` -- Right-multiply 2D affine matrices: out = l * r (r applies first).
-- `matrix` (function) `src/css_expand_fx.c:543` `* * Contract: the matrix() branch's math, shared so the single-function and * list paths cannot disagree. Skew lands...`
-- `tr_decompose` (function) `src/css_expand_fx.c:550` `int tr_decompose(const double m[6], int *tx, int *ty, int *rot,
-                        int *sx, ...` -- QR-decompose an affine matrix into whole px/percent/degree slots.
-- `parse_numlist` (function) `src/css_expand_fx.c:573` `static int parse_numlist(const char *p, size_t argn, double *m6, int count)` -- Parse matrix(a,b,c,d,e,f): six comma-separated unitless numbers.
-- `parse_matrix6` (function) `src/css_expand_fx.c:596` `static int parse_matrix6(const char *p, size_t argn, double m6[6])`
-- `split_top_args` (function) `src/css_expand_fx.c:609` `static int split_top_args(const char *s, size_t n, size_t *starts, size_t *stops,
-               ...` -- Split a top-level comma list honouring paren depth.
-- `LIST` (function) `src/css_expand_fx.c:632` `* transform FUNCTION LIST (CSS Transforms 1 3). * * Contract: space-separated functions apply in order and compose...`
-- `translate3d` (function) `src/css_expand_fx.c:639` `* translate3d()/translateZ() flatten to their 2D projection (a 2D engine
- * renders z as nothing,...`
-- `translateX` (function) `src/css_expand_fx.c:959` `* translateX()/translateY() offsets in px via interp_len (allow_auto=0 -- %, * viewport units and bare non-calc...`
-- `parse_angle_deg` (function) `src/css_expand_fx.c:963` `* parse_angle_deg (any of deg/grad/rad/turn, fractional allowed, rounded to * whole degrees);`
-- `expand_transform_list` (function) `src/css_expand_fx.c:966` `* LISTS compose in order through expand_transform_list (CSS Transforms 1 3);`
-- `translateZ` (function) `src/css_expand_fx.c:968` `* translateZ(), rotateX(0) and rotateY(0) emit the identity (with the stacking * context Firefox builds);`
-- `function` (function) `src/css_expand_fx.c:970` `* transform function (perspective/rotate3d/...), or unparseable syntax,
- * rejects the WHOLE decl...`
-- `origin_component` (function) `src/css_expand_fx.c:1154` `static int origin_component(const char *tok, int axis, int *out)` -- One transform-origin component: keyword (axis-checked), a percent, or a bare zero. axis: 0 = x (left/right valid), 1...
-- `expand_transform_origin` (function) `src/css_expand_fx.c:1180` `int expand_transform_origin(const char *val, css_decl *dst, int cap)` -- transform-origin (M1.2c): 1-2 values; keywords and percents only (px lengths fail closed -- the parser has no box...
-- `expand_gap` (function) `src/css_expand_fx.c:1212` `int expand_gap(const char *val, css_decl *dst, int cap)` -- gap / grid-gap (2026-07-10): one value keeps the pre-existing semantics (both axes; row-gap stays unset and falls...
-- `shorthand` (function) `src/css_expand_fx.c:1236` `* An uninterpretable token drops the whole shorthand (fail closed). */
-int expand_place(const cha...`
-- `property` (function) `src/css_expand_fx.c:1271` `* error drops the whole property (fail closed). */
-int expand_clip(const char *val, css_decl *dst...`
-- `expand_clip_path` (function) `src/css_expand_fx.c:1315` `int expand_clip_path(const char *val, css_decl *dst, int cap)` -- clip-path (CSS Masking 1 3).
-- `font_list_alias` (function) `src/css_expand_fx.c:1362` `void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap)` -- Copies the normalized family list `ls` into out, replacing every name that matches a local()-only @font-face of the...
-- `font_list_norm` (function) `src/css_expand_fx.c:1396` `static int font_list_norm(const char *val, char *out, size_t cap)`
-- `writing` (function) `src/css_expand_fx.c:1440` `* Wide keywords claim BOTH slots without writing (inheritance then flows, as
- * the tail does for...`
-- `shorthand` (function) `src/css_expand_fx.c:1483` `* generic bucket keeps the rest of the shorthand (same net effect as the
- * font-family longhand ...`
-
-## src/css_gradient.c
-Depends on: `include/css_color.h`, `include/css_decl.h`, `include/css_gradient.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
-- `cg_parse_num` (function) `src/css_gradient.c:13` `static int cg_parse_num(const char *s, double *out, const char **endp)`
-- `cg_wide_keyword` (function) `src/css_gradient.c:18` `static int cg_wide_keyword(const char *v)`
-- `gradient` (function) `src/css_gradient.c:28` `* or fewer than 2 stops drop the gradient (and, for the `background` shorthand,
- * the whole decl...`
-- `find_gradient_call` (function) `src/css_gradient.c:77` `static int find_gradient_call(const char *v, const char *fn, size_t *start,
-                     ...` -- Locates a gradient function call `fn` (e.g. "linear-gradient(") in v (case-insensitive; an occurrence that is the...
-- `conic_prelude` (function) `src/css_gradient.c:111` `static int conic_prelude(const char *seg, int *angle)` -- conic-gradient prelude: `from <int>deg`, optionally followed by `at <pos>` (position accepted and ignored -- always...
-- `sRGB` (function) `src/css_gradient.c:154` `* sRGB (spec/css_gradient.md §3b). */
-static int strip_interp(char *seg)`
-- `grad_stop_pos` (function) `src/css_gradient.c:210` `static int grad_stop_pos(const char *pp, int conic, const char **endp)` -- One stop position after a color: `N%` -> 0-1000 (x10); conic also accepts `Ndeg` -> the same 0-1000 turn fraction...
-- `CSS_GRAD_STOPS_MAX` (function) `src/css_gradient.c:241` `* CSS_GRAD_STOPS_MAX (stops past the cap are kept out unvalidated), or 0 when
- * the gradient fai...`
-- `emit_gradient` (function) `src/css_gradient.c:352` `static int emit_gradient(css_decl *dst, int cap, int angle, int nstops,
-                         ...` -- Emits the gradient decl group. nstops == 0 emits only the explicit reset * (P_BG_GRAD_N = 0), which is how a...
-- `find_radial_gradient` (function) `src/css_gradient.c:421` `static int find_radial_gradient(const char *v, size_t *start, size_t *end,
-                      ...` -- R5c: detects radial-gradient(circle at center, color1, color2).
-- `cg_first_url` (function) `src/css_gradient.c:459` `int cg_first_url(const char *val, char *out, size_t outcap)`
-- `emit_radial_geom` (function) `src/css_gradient.c:466` `static int emit_radial_geom(css_decl *dst, int cap, const cg_radial *r)` -- } memcpy(urltab[*nurl], url, strlen(url) + 1); dst[0].ival = (int)*nurl; ++*nurl; return 1; } int cg_first_url(const...
-- `pool` (function) `src/css_gradient.c:479` `* pool (gradient explicitly reset);`
-- `downstream` (function) `src/css_gradient.c:483` `* happens downstream (render_doc.c), gated by caps.images like an <img>. */
-int cg_expand_bg_imag...`
-- `declaration` (function) `src/css_gradient.c:544` `* declaration (fail closed);`
-- `bg_layer_tokens_ok` (function) `src/css_gradient.c:551` `static int bg_layer_tokens_ok(const char *s)` -- True iff every token of s (split on whitespace, '/' and ',') is a valid non-colour component of a background layer...
-- `cg_expand_background` (function) `src/css_gradient.c:591` `int cg_expand_background(const char *val, css_decl *dst, int cap,
-                             ch...`
-- `rad_ieq` (function) `src/css_gradient.c:679` `static int rad_ieq(const char *a, const char *b)`
-- `rad_len` (function) `src/css_gradient.c:687` `static int rad_len(const char *tok, int *enc)` -- One <length-percentage> token (`12px`, `40%`, `0`) -> the cg_radial encoding; 1 = ok.
-- `rad_pos_len` (function) `src/css_gradient.c:709` `static int rad_pos_len(const char *tok, int *enc)` -- if (pm > (double)CG_RAD_PM_MAX) return 0; enc = (int)pm; return 1; } if (*e == '\0' && v == 0.0) { *enc = 0; return...
-- `rad_is_len_start` (function) `src/css_gradient.c:717` `static int rad_is_len_start(const char *t)`
-- `rad_pos_kw` (function) `src/css_gradient.c:722` `static int rad_pos_kw(const char *t, int *axis)` -- /* As rad_len, for a position: it may be negative, before the box. static int rad_pos_len(const char *tok, int *enc)...
-- `rad_parse_position` (function) `src/css_gradient.c:731` `static int rad_parse_position(char (*tok)[CSS_VAL_TOK_MAX], int n, int *cx, int *cy)`
-- `cg_parse_radial_prelude` (function) `src/css_gradient.c:760` `int cg_parse_radial_prelude(const char *seg, cg_radial *out)`
-- `cg_radial_len_px` (function) `src/css_gradient.c:836` `double cg_radial_len_px(int enc, double dim)`
-- `cg_dmin` (function) `src/css_gradient.c:847` `static double cg_dmin(double a, double b)`
-- `cg_dmax` (function) `src/css_gradient.c:848` `static double cg_dmax(double a, double b)`
-- `cg_radial_geometry` (function) `src/css_gradient.c:850` `void cg_radial_geometry(const cg_radial *r, double w, double h,
-                        double *c...`
-- `cg_parse_linear` (function) `src/css_gradient.c:887` `int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions)`
-
-## src/css_has.c
-Depends on: `include/css_chain.h`, `include/css_select.h`
-- `covers` (function) `src/css_has.c:18` `static int covers(node_ref e, const void *el)` -- reads Lexbor nodes.
-- `cch_state_bits` (function) `src/css_has.c:24` `unsigned cch_state_bits(const cch_state *s, const void *dom_node)`
-- `csel_node_state` (function) `src/css_has.c:35` `unsigned csel_node_state(const void *dom_node)`
-- `is_element` (function) `src/css_has.c:41` `static int is_element(node_ref n)`
-- `sibling` (function) `src/css_has.c:43` `static node_ref sibling(node_ref n, int forward)`
-- `kept_attr` (function) `src/css_has.c:49` `static const char *kept_attr(lxb_dom_attr_t *a, size_t *len)` -- unsigned csel_node_state(const void *dom_node) { node_ref e = (node_ref)dom_node; if (e == NULL || e->owner_document...
-- `attr` (function) `src/css_has.c:56` `static const char *attr(node_ref n, const char *name, size_t *len)`
-- `local_name` (function) `src/css_has.c:62` `static const char *local_name(node_ref n, size_t *len)`
-- `is_edge` (function) `src/css_has.c:67` `static int is_edge(node_ref n, int forward, int of_type)` -- return v != NULL ?
-- `name_is` (function) `src/css_has.c:73` `static int name_is(node_ref n, const char *const *names)`
-- `node_pseudo` (function) `src/css_has.c:81` `static int node_pseudo(int kind, node_ref n)`
-- `has_class` (function) `src/css_has.c:116` `static int has_class(const char *list, size_t len, const char *cls)`
-- `compound_ok` (function) `src/css_has.c:130` `static int compound_ok(const css_sel *sel, const css_sub_sel *sub, node_ref n, int *budget)` -- static int has_class(const char *list, size_t len, const char *cls) { size_t i = 0; while (i < len) { while (i < len...
-- `nested_ok` (function) `src/css_has.c:158` `static int nested_ok(const css_sel *sel, int idx, node_ref n, int *budget)` -- if (v == NULL || !has_class(v, l, cls)) return 0; } for (int i = 0; i < sub->nattrs; ++i) if...
-- `chain_ok` (function) `src/css_has.c:171` `static int chain_ok(const css_sel *sel, int idx, node_ref n, node_ref anchor, int *budget)` -- n matches compound idx of an argument and, leftwards, the rest of it, down to the anchor: the * element :has() is on.
-- `next_in` (function) `src/css_has.c:191` `static node_ref next_in(node_ref n, node_ref top, int descend)` -- if (sub->has_left && idx + 1 >= sel->nsubs) return 0; for (node_ref m = up ? n->parent : sibling(n, 0); m != NULL; m...
-- `subtree_has` (function) `src/css_has.c:197` `static int subtree_has(const css_sel *sel, int idx, node_ref top, node_ref anchor, int deep, int ...`
-- `csel_has_matches` (function) `src/css_has.c:205` `int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node)`
-
-## src/css_import.c
-Depends on: `include/css_import.h`
-- `is_ws` (function) `src/css_import.c:8` `static int is_ws(char c)`
-- `lower` (function) `src/css_import.c:10` `static char lower(char c)`
-- `kw_at` (function) `src/css_import.c:13` `static int kw_at(const char *s, size_t i, size_t e, const char *kw)` -- css_import -- @import prelude reader (spec/css_import.md).
-- `is_ident_char` (function) `src/css_import.c:21` `static int is_ident_char(char c)`
-- `skip_ws` (function) `src/css_import.c:27` `static size_t skip_ws(const char *s, size_t i, size_t e)` -- static int kw_at(const char *s, size_t i, size_t e, const char *kw) { size_t n = strlen(kw); if (e - i < n) return...
-- `copy_trim` (function) `src/css_import.c:53` `static int copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)` -- Past the string that opens at s[i] (a quote), or (size_t)-1 when it does not * terminate before e or a newline (a...
-- `read_string` (function) `src/css_import.c:64` `static size_t read_string(const char *s, size_t a, size_t e, char *dst, size_t cap)` -- Copies the body of the string opening at s[a] (quotes stripped, escapes kept * verbatim except an escaped quote).
-- `match_paren` (function) `src/css_import.c:79` `static size_t match_paren(const char *s, size_t i, size_t e)` -- size_t end = skip_string(s, a, e); if (end == (size_t)-1) return end; size_t n = 0; for (size_t j = a + 1; j + 1 <...
-- `parse_prelude` (function) `src/css_import.c:97` `static int parse_prelude(const char *s, size_t a, size_t b, ci_import *im)` -- Parses one import prelude s[a, b) (after "@import", before ';') into im. * Returns 0, or -1 when the import is...
-- `ci_scan` (function) `src/css_import.c:156` `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap)`
-- `ci_wrap` (function) `src/css_import.c:194` `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap)`
-- `ci_link_media` (function) `src/css_import.c:220` `int ci_link_media(const char *m, size_t len, char *out, size_t cap)`
-- `ci_balanced` (function) `src/css_import.c:251` `int ci_balanced(const char *css, size_t len)`
-- `ci_repair_braces` (function) `src/css_import.c:274` `int ci_repair_braces(char *css, size_t len, size_t *missing)`
-- `is_ident_ch` (function) `src/css_import.c:299` `static int is_ident_ch(char c)`
-- `has_scheme` (function) `src/css_import.c:306` `static int has_scheme(const char *r)` -- else --depth; } } missing = depth; return 0; } static int is_ident_ch(char c) { unsigned char u = (unsigned char)c...
-- `url_arg` (function) `src/css_import.c:322` `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` -- Reads the argument of the url( whose '(' ends at s[a-1]: the raw reference into ref and the index past ')' into...
-- `abs_ok` (function) `src/css_import.c:353` `static int abs_ok(const char *u)`
-- `ci_rebase_urls` (function) `src/css_import.c:359` `int ci_rebase_urls(const char *css, size_t len, const char *base,
-                   ci_resolve_f...`
-
-## src/css_index.c
-Depends on: `include/css_index.h`
-- `key_of` (function) `src/css_index.c:11` `static uint64_t key_of(int kind, const char *s, size_t n, int lower)` -- FNV-1a over the kind byte then the name; the tag is hashed lowercased because * compound_matches compares it with...
-- `key_of_token` (function) `src/css_index.c:26` `static uint64_t key_of_token(int kind, const char *tok)` -- An element token in the canonical form csel_ident_eq compares against: as-is * when it fits CSS_TOK_MAX, folded...
-- `entry_cmp` (function) `src/css_index.c:34` `static int entry_cmp(const void *a, const void *b)`
-- `cix_free` (function) `src/css_index.c:40` `void cix_free(cix_index *idx)`
-- `build` (function) `src/css_index.c:47` `static void build(const css_sel *arr, css_sel *const *ptrs, size_t n, cix_index *idx)`
-- `lower_bound` (function) `src/css_index.c:84` `static size_t lower_bound(const cix_index *idx, uint64_t k)` -- e.key = key_of(KEY_TAG, c->tag, strlen(c->tag), 1); else { uni[nu++] = e; continue; } keyed[nk++] = e; }...
-- `rejected` (function) `src/css_index.c:102` `static int rejected(const cix_entry *e, const css_element *el)` -- One sorted run of entries: the universal list, or the bucket of one key (entries with equal * keys are stored in...
-- `skip_rejected` (function) `src/css_index.c:108` `static void skip_rejected(cix_run *r, const css_element *el)`
-- `add_bucket` (function) `src/css_index.c:112` `static void add_bucket(const cix_index *idx, uint64_t k, cix_run *runs, size_t *nr)`
-- `push` (function) `src/css_index.c:120` `static int push(uint32_t **buf, size_t *cap, size_t *n, uint32_t v)`
-- `cix_candidates` (function) `src/css_index.c:135` `size_t cix_candidates(const cix_index *idx, const css_element *el,
-                      uint32_t...` -- Candidates in ascending selector order without duplicates: a k-way merge of the (already * sorted) universal list...
-- `cix_build` (function) `src/css_index.c:174` `void cix_build(const css_sel *sels, size_t n, cix_index *idx)`
-- `cix_build_ptrs` (function) `src/css_index.c:176` `void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx)`
 
 
 Next: [API_p15.md](API_p15.md)

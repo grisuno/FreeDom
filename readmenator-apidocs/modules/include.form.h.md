@@ -1,13 +1,13 @@
 # `include/form.h`
 
-> Source: [include/form.h:1](../../include/form.h#L1) | language `h` | coverage 27.3% | [API index](../index.md)
+> Source: [include/form.h:1](../../include/form.h#L1) | language `h` | coverage 35.7% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`fm_field`](#fm_field), [`fm_plan`](#fm_plan)
+- **Structs:** [`fm_field`](#fm_field), [`fm_plan`](#fm_plan), [`fm_part`](#fm_part)
 - **Enums:** [`fm_method`](#fm_method), [`fm_kind`](#fm_kind), [`fm_block_reason`](#fm_block_reason), [`fm_status`](#fm_status)
 - **Type Aliases:** [`kind`](#kind)
-- **Macros:** [`FM_URL_MAX`](#fm_url_max), [`FM_BODY_MAX`](#fm_body_max), [`FM_MAX_FIELDS`](#fm_max_fields)
+- **Macros:** [`FM_URL_MAX`](#fm_url_max), [`FM_BODY_MAX`](#fm_body_max), [`FM_MAX_FIELDS`](#fm_max_fields), [`FM_MULTIPART_MAX`](#fm_multipart_max), [`FM_BOUNDARY_MAX`](#fm_boundary_max)
 - **Variables:** [`FM_CONTENT_TYPE_URLENCODED`](#fm_content_type_urlencoded)
 
 ## Type Diagram
@@ -29,6 +29,8 @@ classDiagram
     <<struct>> fm_plan
     class fm_status
     <<enum>> fm_status
+    class fm_part
+    <<struct>> fm_part
 ```
 
 ## Structs
@@ -56,6 +58,22 @@ One named control. value == NULL is treated as the empty value; name == NULL is 
 ```c
 typedef struct fm_plan
 ```
+
+---
+
+<a id="fm_part"></a>
+
+### `fm_part`
+
+`struct` | [include/form.h:69](../../include/form.h#L69)
+
+```c
+typedef struct fm_part
+```
+
+One part of a multipart/form-data body: a value, or a file when filename is not NULL ("" = the control has no file).
+
+Borrowed.
 
 ---
 
@@ -165,13 +183,39 @@ bound on the POST body / encoded GET query
 
 ---
 
+<a id="fm_multipart_max"></a>
+
+### `FM_MULTIPART_MAX`
+
+`macro` | [include/form.h:76](../../include/form.h#L76)
+
+```c
+#define FM_MULTIPART_MAX
+```
+
+---
+
+<a id="fm_boundary_max"></a>
+
+### `FM_BOUNDARY_MAX`
+
+`macro` | [include/form.h:77](../../include/form.h#L77)
+
+```c
+#define FM_BOUNDARY_MAX
+```
+
+bound on a multipart body
+
+---
+
 ## Variables
 
 <a id="fm_content_type_urlencoded"></a>
 
 ### `FM_CONTENT_TYPE_URLENCODED`
 
-`variable` `const` `extern` | [include/form.h:68](../../include/form.h#L68)
+`variable` `const` `extern` | [include/form.h:88](../../include/form.h#L88)
 
 ```c
 extern const char FM_CONTENT_TYPE_URLENCODED[];

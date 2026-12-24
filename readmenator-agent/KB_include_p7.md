@@ -1,6 +1,122 @@
 # Subsystem: include (page 7 of 11)
 Previous: [KB_include_p6.md](KB_include_p6.md)
 
+## include/js_range.h
+- Doc: js_range -- Range, StaticRange and Selection (DOM Standard 5, spec/js_range.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jrg_install` (function, line 13) `int jrg_install(js_context *ctx);`
+  - `FREEDOM_JS_RANGE_H` (macro, line 3) `#define FREEDOM_JS_RANGE_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_range.c`
+
+## include/js_reflect.h
+- Doc: jrf_install: js_reflect -- the DOM surface every browser has and pages call unguarded...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jrf_install` (function, line 13) `int jrf_install(js_context *ctx);`
+  - `jrf_install_navigator` (function, line 17) `int jrf_install_navigator(js_context *ctx);`
+  - `FREEDOM_JS_REFLECT_H` (macro, line 2) `#define FREEDOM_JS_REFLECT_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_reflect.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`
+
+## include/js_sandbox.h
+- Doc: js_limits: Per-evaluation resource limits.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `js_limits` (struct, line 39)
+  - `js_result` (struct, line 49)
+  - `js_status` (enum, line 24)
+  - `max_source_bytes` (type_alias, line 39) `typedef struct js_limits { size_t max_source_bytes;`
+  - `js_context` (type_alias, line 47) `typedef struct js_context js_context;`
+  - `status` (type_alias, line 48) `typedef struct js_result { js_status status;`
+  - `js_stack_limit_for` (function, line 75) `size_t js_stack_limit_for(size_t soft_stack);`
+  - `js_prime_stack_limit` (function, line 79) `void js_prime_stack_limit(void);`
+  - `js_context_free` (function, line 96) `void js_context_free(js_context *ctx);`
+  - `loaded` (function, line 134) `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
+  - `js_set_module_host` (function, line 139) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);`
+  - `js_loc_from_stack` (function, line 161) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);`
+  - `js_task_begin` (function, line 167) `void js_task_begin(js_context *ctx);`
+  - `js_set_time_budget` (function, line 174) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);`
+  - `out` (function, line 179) `* into out (NUL-terminated, truncated at cap);`
+  - `js_profile_enable` (function, line 182) `void js_profile_enable(js_context *ctx);`
+  - `js_profile_report` (function, line 183) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `silently` (function, line 187) `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
+  - `js_throws_report` (function, line 192) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `global` (function, line 197) `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
+  - `js_result_free` (function, line 203) `void js_result_free(js_result *res);`
+  - `js_pump_jobs` (function, line 211) `int js_pump_jobs(js_context *ctx, int max_jobs);`
+  - `handle` (function, line 214) `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
+  - `js_set_current_script` (function, line 223) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
+  - `js_world_prepare` (function, line 244) `int js_world_prepare(js_context *ctx);`
+  - `js_world_open` (function, line 245) `int js_world_open(js_context *ctx, uint32_t key);`
+  - `js_world_share` (function, line 248) `int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name);`
+  - `FREEDOM_JS_SANDBOX_H` (macro, line 2) `#define FREEDOM_JS_SANDBOX_H`
+  - `JS_LOC_FILE_MAX` (macro, line 64) `#define JS_LOC_FILE_MAX`
+  - `JS_DEFAULT_MAX_SOURCE` (macro, line 66) `#define JS_DEFAULT_MAX_SOURCE`
+  - `JS_DEFAULT_MEM_LIMIT` (macro, line 67) `#define JS_DEFAULT_MEM_LIMIT`
+  - `JS_MIN_STACK_LIMIT` (macro, line 68) `#define JS_MIN_STACK_LIMIT`
+  - `JS_MAX_STACK_LIMIT` (macro, line 69) `#define JS_MAX_STACK_LIMIT`
+  - `JS_DEFAULT_STACK_LIMIT` (macro, line 70) `#define JS_DEFAULT_STACK_LIMIT`
+  - `JS_DEFAULT_TIME_BUDGET` (macro, line 71) `#define JS_DEFAULT_TIME_BUDGET`
+  - `JS_MODULE_MAX` (macro, line 125) `#define JS_MODULE_MAX`
+  - `JS_MODULE_BYTES_MAX` (macro, line 126) `#define JS_MODULE_BYTES_MAX`
+  - `JS_PROFILE_PERIOD_MS` (macro, line 181) `#define JS_PROFILE_PERIOD_MS`
+  - `JS_THROW_SLOTS` (macro, line 190) `#define JS_THROW_SLOTS`
+  - `JS_REALM_MAX` (macro, line 231) `#define JS_REALM_MAX`
+  - `JS_WORLD_MAX` (macro, line 243) `#define JS_WORLD_MAX`
+  - `JS_REJECT_MAX` (macro, line 253) `#define JS_REJECT_MAX`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_addons.h`, `include/js_adopt.h`, `include/js_blob.h`, `include/js_clipboard.h`, `include/js_collection.h`, `include/js_cssom.h`, `include/js_cssrule.h`, `include/js_doc_all.h`, `include/js_doc_write.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_ext.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_named.h`, `include/js_native.h`, `include/js_range.h`, `include/js_reflect.h`, `include/js_text.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_web.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_console.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
+
+## include/js_text.h
+- Doc: js_text -- the page-visible TextDecoder and TextEncoder classes (spec/text_codec.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jtx_install` (function, line 8) `int jtx_install(js_context *ctx);`
+  - `FREEDOM_JS_TEXT_H` (macro, line 3) `#define FREEDOM_JS_TEXT_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_text.c`
+
+## include/js_trusted.h
+- Doc: jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jt_ws_op` (struct, line 80)
+  - `jt_ws_kind` (enum, line 56)
+  - `jt_ws_event_kind` (enum, line 87)
+  - `kind` (type_alias, line 79) `typedef struct jt_ws_op { int kind;`
+  - `null` (function, line 24) `* noopener semantics: it returns null (no cross-window reference, so no same-origin * channel) and only records up...`
+  - `scripts` (function, line 42) `* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status...`
+  - `jt_take_opens` (function, line 47) `char *jt_take_opens(js_context *ctx);`
+  - `parent` (function, line 111) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
+  - `jt_take_ws` (function, line 117) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
+  - `jt_ws_ops_free` (function, line 118) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
+  - `jt_ws_event` (function, line 123) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
+  - `jt_take_storage` (function, line 135) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
+  - `realm` (function, line 138) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
+  - `FREEDOM_JS_TRUSTED_H` (macro, line 2) `#define FREEDOM_JS_TRUSTED_H`
+  - `JT_WS_MAX` (macro, line 51) `#define JT_WS_MAX`
+  - `JT_WS_MAX_OPS` (macro, line 52) `#define JT_WS_MAX_OPS`
+  - `JT_WS_MAX_UPLOAD` (macro, line 53) `#define JT_WS_MAX_UPLOAD`
+  - `JT_WS_MAX_BYTES` (macro, line 54) `#define JT_WS_MAX_BYTES`
+- Depends on: `include/js_dom.h`, `include/js_sandbox.h`
+- Imported by: `fuzz/fuzz_js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
+
+## include/js_url.h
+- Doc: js_url -- the page-visible URL and URLSearchParams classes (spec/url_whatwg.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ju_install` (function, line 8) `int ju_install(js_context *ctx);`
+  - `FREEDOM_JS_URL_H` (macro, line 3) `#define FREEDOM_JS_URL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_url.c`
+
 ## include/js_wasm.h
 - Layer: utility
 - Language: h
@@ -9,6 +125,31 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
 - Depends on: `include/js_dom.h`
 - Imported by: `src/js_wasm.c`, `src/tab_internal.h`
+
+## include/js_web.h
+- Doc: jwb_install: #ifndef FREEDOM_JS_WEB_H #define FREEDOM_JS_WEB_H #ifdef __cplusplus #error "C...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jwb_install` (function, line 22) `int jwb_install(js_context *ctx);`
+  - `jwb_install_page` (function, line 24) `int jwb_install_page(js_context *ctx);`
+  - `jwb_install_workers` (function, line 26) `int jwb_install_workers(js_context *ctx);`
+  - `jwb_no_network` (function, line 28) `int jwb_no_network(js_context *ctx);`
+  - `FREEDOM_JS_WEB_H` (macro, line 10) `#define FREEDOM_JS_WEB_H`
+  - `JWB_MAX_INFLATE` (macro, line 19) `#define JWB_MAX_INFLATE`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_trusted.c`, `src/js_web.c`, `src/tab_internal.h`
+
+## include/js_web_data.h
+- Doc: The host scripts of src/shims, embedded by tools/gen_shims.c in the order the Makefile lists them.
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `jwb_source` (struct, line 7)
+  - `JWB_SOURCES` (variable, line 13) `extern const jwb_source JWB_SOURCES[];`
+  - `JWB_NSOURCES` (variable, line 14) `extern const size_t JWB_NSOURCES;`
+  - `FREEDOM_JS_WEB_DATA_H` (macro, line 3) `#define FREEDOM_JS_WEB_DATA_H`
+- Imported by: `src/js_web.c`
 
 ## include/js_webauthn.h
 - Doc: js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md).
@@ -262,6 +403,22 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `MPR_MAX_DURATION_S` (macro, line 19) `#define MPR_MAX_DURATION_S`
 - Imported by: `fuzz/fuzz_media_probe.c`, `src/js_media.c`, `src/media_probe.c`, `tests/test_media_probe.c`
 
+## include/motion.h
+- Doc: mo_reset: #endif #include "css_motion.h" typedef struct mo_state mo_state; /* Events to fire...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `mo_state` (type_alias, line 14) `typedef struct mo_state mo_state;`
+  - `mo_new` (function, line 22) `mo_state *mo_new(void);`
+  - `mo_free` (function, line 23) `void mo_free(mo_state *s);`
+  - `mo_reset` (function, line 25) `void mo_reset(mo_state *s);`
+  - `mo_update` (function, line 29) `int mo_update(mo_state *s, const cmo_table *t, double now, mo_event_fn fn, void *user);`
+  - `mo_frame` (function, line 31) `int mo_frame(mo_state *s, double now);`
+  - `mo_get` (function, line 33) `const cmo_vals *mo_get(const mo_state *s, int32_t node);`
+  - `FREEDOM_MOTION_H` (macro, line 7) `#define FREEDOM_MOTION_H`
+- Depends on: `include/css_motion.h`
+- Imported by: `fuzz/fuzz_motion.c`, `include/render_doc.h`, `src/motion.c`, `src/tab_internal.h`, `tests/test_motion.c`
+
 ## include/mse_player.h
 - Doc: msp_new: page.
 - Layer: utility
@@ -309,183 +466,6 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `MST_MAX_BYTES_AUDIO` (macro, line 21) `#define MST_MAX_BYTES_AUDIO`
   - `MST_GAP_US` (macro, line 23) `#define MST_GAP_US`
 - Imported by: `fuzz/fuzz_fmp4.c`, `include/mse_wire.h`, `src/mse_store.c`, `tests/test_mse.c`
-
-## include/mse_wire.h
-- Doc: mw_req_ok: #define MW_F_SEEKING 8u typedef struct mw_rep { int32_t   status;             /* 0...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `mw_req` (struct, line 42)
-  - `mw_rep` (struct, line 55)
-  - `mw_op` (enum, line 26)
-  - `sb` (type_alias, line 41) `typedef struct mw_req { uint32_t op, player, sb;`
-  - `status` (type_alias, line 54) `typedef struct mw_rep { int32_t status;`
-  - `mw_req_ok` (function, line 67) `int mw_req_ok(const mw_req *q);`
-  - `mw_write_req` (function, line 69) `int mw_write_req(mw_io w, void *ctx, const mw_req *q);`
-  - `mw_read_req` (function, line 70) `int mw_read_req(mw_io r, void *ctx, mw_req *q);`
-  - `mw_write_rep` (function, line 71) `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p);`
-  - `mw_read_rep` (function, line 72) `int mw_read_rep(mw_io r, void *ctx, mw_rep *p);`
-  - `FREEDOM_MSE_WIRE_H` (macro, line 2) `#define FREEDOM_MSE_WIRE_H`
-  - `MW_MAX_PLAYERS` (macro, line 18) `#define MW_MAX_PLAYERS`
-  - `MW_MAX_SB` (macro, line 19) `#define MW_MAX_SB`
-  - `MW_MAX_RANGES` (macro, line 20) `#define MW_MAX_RANGES`
-  - `MW_MAX_PAYLOAD` (macro, line 21) `#define MW_MAX_PAYLOAD`
-  - `MW_MAX_TIME_US` (macro, line 22) `#define MW_MAX_TIME_US`
-  - `MW_RATE_ONE` (macro, line 23) `#define MW_RATE_ONE`
-  - `MW_MAX_RATE` (macro, line 24) `#define MW_MAX_RATE`
-  - `MW_F_PLAYING` (macro, line 50) `#define MW_F_PLAYING`
-  - `MW_F_WAITING` (macro, line 51) `#define MW_F_WAITING`
-  - `MW_F_ENDED` (macro, line 52) `#define MW_F_ENDED`
-  - `MW_F_SEEKING` (macro, line 53) `#define MW_F_SEEKING`
-- Depends on: `include/mse_store.h`
-- Imported by: `fuzz/fuzz_mse_wire.c`, `include/js_mse.h`, `include/mse_player.h`, `include/tab.h`, `src/mse_wire.c`, `tests/test_mse.c`
-
-## include/msg_port.h
-- Doc: mp_transfer: End `side` of channel gid moves from window `from` to window `to` (registers a new...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `mp_chan` (struct, line 21)
-  - `mp_table` (struct, line 26)
-  - `mp_ref` (struct, line 28)
-  - `gid` (type_alias, line 20) `typedef struct mp_chan { uint64_t gid;`
-  - `c` (type_alias, line 25) `typedef struct mp_table { mp_chan c[MP_MAX_CHANNELS];`
-  - `gid` (type_alias, line 27) `typedef struct mp_ref { uint64_t gid;`
-  - `mp_init` (function, line 30) `void mp_init(mp_table *t);`
-  - `mp_transfer` (function, line 34) `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side);`
-  - `mp_route` (function, line 37) `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest);`
-  - `mp_close` (function, line 40) `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side);`
-  - `mp_gone` (function, line 43) `void mp_gone(mp_table *t, uint32_t uid);`
-  - `mp_parse` (function, line 48) `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap);`
-  - `FREEDOM_MSG_PORT_H` (macro, line 2) `#define FREEDOM_MSG_PORT_H`
-  - `MP_MAX_CHANNELS` (macro, line 17) `#define MP_MAX_CHANNELS`
-  - `MP_MAX_PER_MSG` (macro, line 18) `#define MP_MAX_PER_MSG`
-  - `MP_GID_MAX` (macro, line 19) `#define MP_GID_MAX`
-- Imported by: `fuzz/fuzz_msg_port.c`, `gui/bui_window.h`, `src/msg_port.c`, `tests/test_frame_host.c`, `tests/test_msg_port.c`
-
-## include/nav_token.h
-- Doc: nt_set_progress: How far the navigation is (spec/load_status.md): written by its threads, read...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `nt_route_kind` (enum, line 18)
-  - `nt_token` (type_alias, line 15) `typedef struct nt_token nt_token;`
-  - `nt_new` (function, line 20) `nt_token *nt_new(void);`
-  - `nt_ref` (function, line 21) `nt_token *nt_ref(nt_token *t);`
-  - `nt_unref` (function, line 22) `void nt_unref(nt_token **t);`
-  - `nt_cancel` (function, line 23) `void nt_cancel(nt_token *t);`
-  - `nt_cancelled` (function, line 24) `int nt_cancelled(const nt_token *t);`
-  - `nt_set_foreground` (function, line 25) `void nt_set_foreground(nt_token *t, int on);`
-  - `nt_foreground` (function, line 26) `int nt_foreground(const nt_token *t);`
-  - `nt_id` (function, line 27) `uint64_t nt_id(const nt_token *t);`
-  - `nt_set_progress` (function, line 31) `void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total);`
-  - `nt_progress` (function, line 32) `int nt_progress(const nt_token *t, int64_t *now, int64_t *total);`
-  - `FREEDOM_NAV_TOKEN_H` (macro, line 2) `#define FREEDOM_NAV_TOKEN_H`
-- Imported by: `fuzz/fuzz_nav_token.c`, `gui/bui_window.h`, `src/nav_token.c`, `tests/test_nav_token.c`
-
-## include/net_guard.h
-- Doc: ng_request: #ifndef __STDC_VERSION__ #error "net_guard requires C11" #endif #ifdef __cplusplus...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ng_request` (struct, line 26)
-  - `ng_verdict` (enum, line 20)
-  - `ng_addr_is_private` (function, line 38) `int ng_addr_is_private(int family, const unsigned char *addr, size_t len);`
-  - `ng_text_is_private` (function, line 42) `int ng_text_is_private(const char *ip_text);`
-  - `ng_host_is_ip` (function, line 46) `int ng_host_is_ip(const char *host);`
-  - `ng_host_is_local` (function, line 50) `int ng_host_is_local(const char *host);`
-  - `FREEDOM_NET_GUARD_H` (macro, line 9) `#define FREEDOM_NET_GUARD_H`
-  - `NG_FAMILY_V4` (macro, line 22) `#define NG_FAMILY_V4`
-  - `NG_FAMILY_V6` (macro, line 23) `#define NG_FAMILY_V6`
-- Imported by: `fuzz/fuzz_net_guard.c`, `src/net_guard.c`, `src/secure_fetch.c`, `tests/test_net_guard.c`
-
-## include/net_realm.h
-- Doc: nr_realm_allows_http: 1 iff plain http:// is acceptable for this realm.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `nr_config` (struct, line 42)
-  - `nr_realm` (enum, line 29)
-  - `nr_route` (enum, line 35)
-  - `tor_enabled` (type_alias, line 41) `typedef struct nr_config { int tor_enabled;`
-  - `NR_ROUTE_BLOCKED` (function, line 57) `* NR_ROUTE_BLOCKED (fail closed: never route what cannot be classified). A realm * whose proxy is not enabled =>...`
-  - `address` (function, line 62) `* and encrypts by its address (the I2P destination / onion key), so http over it is * not a downgrade. Currently...`
-  - `nr_realm_allows_http` (function, line 66) `int nr_realm_allows_http(nr_realm r);`
-  - `nr_realm_name` (function, line 69) `const char *nr_realm_name(nr_realm r);`
-  - `nr_route_name` (function, line 70) `const char *nr_route_name(nr_route r);`
-  - `FREEDOM_NET_REALM_H` (macro, line 2) `#define FREEDOM_NET_REALM_H`
-- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/net_realm.c`, `tests/test_net_realm.c`
-
-## include/os_sandbox.h
-- Doc: os_violation: See spec/os_sandbox.md for the full contract.  typedef enum os_status { OS_OK = 0...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `os_fs_rule` (struct, line 131)
-  - `os_status` (enum, line 21)
-  - `os_violation` (enum, line 31)
-  - `os_fs_access` (enum, line 125)
-  - `flags` (function, line 40) `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
-  - `os_policy_size` (function, line 44) `size_t os_policy_size(void);`
-  - `os_prot_allowed` (function, line 53) `int os_prot_allowed(long syscall_nr, unsigned long prot);`
-  - `denied` (function, line 60) `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
-  - `os_decoder_soft_denies` (function, line 69) `int os_decoder_soft_denies(long syscall_nr);`
-  - `os_helper_denies` (function, line 92) `int os_helper_denies(long syscall_nr);`
-  - `namespace` (function, line 98) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
-  - `os_namespace_flags` (function, line 104) `int os_namespace_flags(void);`
-  - `os_landlock_abi` (function, line 137) `int os_landlock_abi(void);`
-  - `rights` (function, line 142) `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
-  - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
-- Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
-
-## include/page_load.h
-- Doc: pgl_css: Contract: spec/page_load.md.
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `pgl_css` (struct, line 17)
-  - `pgl_load` (struct, line 26)
-  - `caller` (type_alias, line 25) `typedef struct pgl_load { /* In. t is configured (grants, identity, cookies, viewport) by the caller;`
-  - `pgl_fonts` (type_alias, line 51) `typedef struct pgl_fonts pgl_fonts;`
-  - `pgl_css_free` (function, line 24) `void pgl_css_free(pgl_css *c);`
-  - `pgl_run` (function, line 48) `void pgl_run(pgl_load *l);`
-  - `scan` (function, line 54) `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...`
-  - `pgl_fonts_run` (function, line 57) `void pgl_fonts_run(pgl_fonts *f);`
-  - `pgl_fonts_apply` (function, line 58) `int pgl_fonts_apply(pgl_fonts *f);`
-  - `pgl_fonts_url` (function, line 59) `const char *pgl_fonts_url(const pgl_fonts *f);`
-  - `pgl_fonts_free` (function, line 60) `void pgl_fonts_free(pgl_fonts *f);`
-  - `FREEDOM_PAGE_LOAD_H` (macro, line 6) `#define FREEDOM_PAGE_LOAD_H`
-- Depends on: `include/tab.h`
-- Imported by: `gui/bui_window.h`, `src/page_load.c`, `tests/test_page_load.c`
-
-## include/page_menu.h
-- Doc: pm_ctx: #define PM_ROW_MIN_H  18.0 #define PM_SEP_H      9.0 #define PM_PAD        5.0   /*...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `pm_ctx` (struct, line 28)
-  - `pm_ext` (struct, line 37)
-  - `pm_row` (struct, line 39)
-  - `pm_box` (struct, line 48)
-  - `pm_action` (enum, line 18)
-  - `image_fetchable` (type_alias, line 28) `typedef struct pm_ctx { int link, link_fetchable, image, image_fetchable;`
-  - `ext` (type_alias, line 37) `typedef struct pm_ext { int ext;`
-  - `action` (type_alias, line 38) `typedef struct pm_row { pm_action action;`
-  - `row_h` (type_alias, line 47) `typedef struct pm_box { double x, y, w, h, row_h;`
-  - `pm_build` (function, line 51) `size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap);`
-  - `pm_place` (function, line 54) `void pm_place(double px, double py, double w, const pm_row *rows, size_t n, double bx, double by, double bw, double...`
-  - `pm_row_y` (function, line 58) `double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i);`
-  - `pm_row_at` (function, line 59) `int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y);`
-  - `pm_takes` (function, line 60) `int pm_takes(const pm_row *r);`
-  - `pm_step` (function, line 61) `int pm_step(const pm_row *rows, size_t n, int from, int dir);`
-  - `FREEDOM_PAGE_MENU_H` (macro, line 6) `#define FREEDOM_PAGE_MENU_H`
-  - `PM_MAX_ROWS` (macro, line 12) `#define PM_MAX_ROWS`
-  - `PM_ROW_H` (macro, line 13) `#define PM_ROW_H`
-  - `PM_ROW_MIN_H` (macro, line 14) `#define PM_ROW_MIN_H`
-  - `PM_SEP_H` (macro, line 15) `#define PM_SEP_H`
-  - `PM_PAD` (macro, line 16) `#define PM_PAD`
-- Depends on: `include/ext_menu.h`
-- Imported by: `gui/bui_pagemenu.c`, `src/page_menu.c`, `tests/test_page_menu.c`
 
 
 Next: [KB_include_p8.md](KB_include_p8.md)

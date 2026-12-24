@@ -6,6 +6,19 @@
 
 - **Functions:** [`mst_open`](#mst_open), [`mst_close`](#mst_close), [`mst_set_init`](#mst_set_init), [`mst_add`](#mst_add), [`mst_remove`](#mst_remove), [`mst_find`](#mst_find), [`mst_ranges`](#mst_ranges)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_mse_store_c__mst_set_init(["mst_set_init"])
+    n_src_shims_clone_js__copy["clone.copy"]
+    n_src_mse_store_c__mst_add(["mst_add"])
+    n_src_mse_store_c__mst_set_init -.-> n_src_shims_clone_js__copy
+    n_src_mse_store_c__mst_add -.-> n_src_shims_clone_js__copy
+```
+
 ## Functions
 
 <a id="mst_open"></a>
@@ -65,6 +78,8 @@ mst_status mst_set_init(mst_store *s, const uint8_t *d, size_t len)
 
 **Returns:** `mst_status`
 
+*Calls:* [`copy`](src.shims.clone.js.md#copy)
+
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_fmp4.c.md#llvmfuzzertestoneinput)
 
 ---
@@ -91,6 +106,8 @@ mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offse
 | `len` | `size_t` |  |  |
 
 **Returns:** `mst_status`
+
+*Calls:* [`copy`](src.shims.clone.js.md#copy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_fmp4.c.md#llvmfuzzertestoneinput)
 

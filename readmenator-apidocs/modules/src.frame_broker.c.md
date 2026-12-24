@@ -18,6 +18,7 @@ flowchart LR
     n_src_frame_broker_c__fbk_set_url(["fbk_set_url"])
     n_src_frame_broker_c__fbk_target_admits(["fbk_target_admits"])
     n_src_frame_broker_c__fbk_route(["fbk_route"])
+    n_src_shims_kit_js__lc["kit.lc"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_gpu_exec_c__live["gpu_exec.live"]
     n_src_frame_broker_c__fbk_remove(["fbk_remove"])
@@ -28,6 +29,7 @@ flowchart LR
     n_src_frame_broker_c__fbk_set_url --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_target_admits --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_route --> n_src_frame_broker_c__fbk_target_admits
+    n_src_frame_broker_c__fbk_origin_of -.-> n_src_shims_kit_js__lc
     n_src_frame_broker_c__fbk_origin_of -.-> n_src_wamr_glue_c__memcpy
     n_src_frame_broker_c__fbk_add -.-> n_src_gpu_exec_c__live
     n_src_frame_broker_c__fbk_set_url -.-> n_src_gpu_exec_c__live
@@ -65,7 +67,7 @@ Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-ht
 
 > **Inherited:** Documentation from [`fbk_origin_of`](#fbk_origin_of) (include/frame_broker.h:45).
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`lc`](src.shims.kit.js.md#lc), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`fbk_add`](#fbk_add), [`fbk_init`](#fbk_init), [`fbk_set_url`](#fbk_set_url), [`fbk_target_admits`](#fbk_target_admits)
 

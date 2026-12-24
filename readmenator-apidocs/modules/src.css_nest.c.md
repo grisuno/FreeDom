@@ -111,7 +111,7 @@ put(o, s + it.open + 1, e - (it.open + 1)) != 0 || put(o, "}", 1) != 0)
 | `open` | `s + it. + 1` |  |  |
 | `open` | `e - (it. + 1)` |  |  |
 
-*Called by:* [`cnt_format`](src.css_counter.c.md#cnt_format), [`cn_flatten`](#cn_flatten), [`MAX_ADDS`](src.dnr_redirect.c.md#max_adds), [`drd_apply`](src.dnr_redirect.c.md#drd_apply), [`drd_parse`](src.dnr_redirect.c.md#drd_parse), [`xpr_permission_text`](src.ext_prompt.c.md#xpr_permission_text), [`wr_question`](src.web_request.c.md#wr_question)
+*Called by:* [`cn_flatten`](#cn_flatten)
 
 ---
 

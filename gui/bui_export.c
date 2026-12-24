@@ -208,16 +208,6 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
         paint_box_and_direct_rows(cr, w, L, &L->boxes[bi], c->left, c->margin,
                                   c->content_w, c->page_w, c->no_cull_top, c->no_cull_h,
                                   -1, row_done);
-        {
-            const pv_box_def *sd = (L->boxes[bi].block_id >= 0)
-                ? rd_box_at(w->doc, (size_t)L->boxes[bi].block_id) : NULL;
-            flow_fade own;
-            if (sd != NULL && box_forms_stacking_context(sd) && flow_group_open_self(cr, w, L->boxes[bi].block_id, &own)) {
-                paint_owned_negz(cr, w, L, c->left, c->margin, c->no_cull_top, c->no_cull_h,
-                                 c->page_w, L->boxes[bi].block_id);
-                flow_group_close(cr, w, &own);
-            }
-        }
         flow_group_close(cr, w, &fade);
     }
     for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass) {

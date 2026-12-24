@@ -1046,6 +1046,7 @@ static char *mod_normalize(JSContext *jc, const char *base, const char *name, vo
         JS_ThrowTypeError(jc, "Failed to resolve module specifier \"%s\"", name);
         return NULL;
     }
+    if (strncmp(name, "blob:", 5) == 0) return js_strdup(jc, name);   /* an object URL is its own address */
     size_t cap = nlen + JS_MODULE_URL_MAX;
     char *out = (char *)calloc(cap, 1);
     if (out == NULL) { JS_ThrowOutOfMemory(jc); return NULL; }
@@ -1068,6 +1069,22 @@ static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url) 
     JS_FreeValue(jc, meta);
 }
 
+/* The bytes behind a blob: URL this page made (__blobText, js_dom_ext): malloc'd, or NULL. */
+static char *blob_source(js_context *c, const char *url, size_t *len) {
+    JSContext *jc = c->ctx;
+    JSValue g = JS_GetGlobalObject(jc), f = JS_GetPropertyStr(jc, g, "__blobText"), a = JS_NewString(jc, url);
+    JSValue r = JS_IsFunction(jc, f) ? JS_Call(jc, f, g, 1, (JSValueConst *)&a) : JS_UNDEFINED;
+    const char *s = JS_IsString(r) ? JS_ToCStringLen(jc, len, r) : NULL;
+    char *out = s != NULL ? host_dup(s, *len) : NULL;
+    if (s != NULL) JS_FreeCString(jc, s);
+    if (JS_IsException(r)) JS_FreeValue(jc, JS_GetException(jc));
+    JS_FreeValue(jc, r);
+    JS_FreeValue(jc, a);
+    JS_FreeValue(jc, f);
+    JS_FreeValue(jc, g);
+    return out;
+}
+
 /* QuickJS loader: fetch through the host, count against the caps, compile. */
 static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque) {
     js_context *c = (js_context *)opaque;
@@ -1080,7 +1097,7 @@ static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque) {
         return NULL;
     }
     size_t len = 0;
-    char *src = c->mod_fetch(c->mod_host, name, &len);
+    char *src = strncmp(name, "blob:", 5) == 0 ? blob_source(c, name, &len) : c->mod_fetch(c->mod_host, name, &len);
     if (src == NULL) {
         JS_ThrowTypeError(jc, "Failed to load module \"%s\"", name);
         return NULL;
@@ -1218,14 +1235,14 @@ static JSContext *realm_of(js_context *c, JSValueConst g) {
     return NULL;
 }
 
-static JSValue throw_named(JSContext *ctx, const char *name, const char *msg) {
+static JSValue make_named(JSContext *ctx, const char *name, const char *msg) {
     JSValue e = JS_NewError(ctx);
     if (JS_IsException(e)) return e;
     JS_DefinePropertyValueStr(ctx, e, "message", JS_NewString(ctx, msg),
                               JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
     JS_DefinePropertyValueStr(ctx, e, "name", JS_NewString(ctx, name),
                               JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
-    return JS_Throw(ctx, e);
+    return e;
 }
 
 static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
@@ -1255,13 +1272,17 @@ static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
     if (code == NULL) return JS_EXCEPTION;
     const char *name = JS_ToCString(ctx, argv[2]);
     if (name == NULL) { JS_FreeCString(ctx, code); return JS_EXCEPTION; }
+    int host = name[0] == '<';                      /* the scope's own setup: compiled without source */
+    bool hid = host ? JS_SetHideSource(JS_GetRuntime(ctx), true) : false;
     JSValue v = JS_Eval(r, code, len, name, JS_EVAL_TYPE_GLOBAL);
+    if (host) (void)JS_SetHideSource(JS_GetRuntime(ctx), hid);
     JS_FreeCString(ctx, code);
     JS_FreeCString(ctx, name);
     if (!JS_IsException(v)) { JS_FreeValue(r, v); return JS_UNDEFINED; }
     JSValue exc = JS_GetException(r);
     if (JS_IsUncatchableError(exc) || c->interrupted) return JS_Throw(ctx, exc);
     char nbuf[64] = "Error", mbuf[512] = "";
+    JSValue stack = JS_UNDEFINED;
     if (JS_IsObject(exc)) {
         JSValue nv = JS_GetPropertyStr(r, exc, "name"), mv = JS_GetPropertyStr(r, exc, "message");
         const char *ns = JS_ToCString(r, nv), *ms = JS_ToCString(r, mv);
@@ -1269,37 +1290,43 @@ static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
         if (ms != NULL) { snprintf(mbuf, sizeof mbuf, "%s", ms); JS_FreeCString(r, ms); }
         JS_FreeValue(r, nv);
         JS_FreeValue(r, mv);
+        stack = JS_GetPropertyStr(r, exc, "stack");
     } else {
         const char *ms = JS_ToCString(r, exc);
         if (ms != NULL) { snprintf(mbuf, sizeof mbuf, "%s", ms); JS_FreeCString(r, ms); }
     }
     JS_FreeValue(r, JS_GetException(r));          /* a throwing getter above */
     JS_FreeValue(r, exc);
-    return throw_named(ctx, nbuf, mbuf);
+    JSValue err = make_named(ctx, nbuf, mbuf);
+    if (!JS_IsException(err) && JS_IsString(stack))   /* where it was thrown, for the report */
+        JS_DefinePropertyValueStr(ctx, err, "stack", JS_DupValue(ctx, stack), JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+    JS_FreeValue(ctx, stack);
+    return JS_IsException(err) ? err : JS_Throw(ctx, err);
 }
 
-/* __realmClone(value, global): structured copy into global's realm through the
- * serializer WITHOUT bytecode -- a function cannot cross (DataCloneError). */
-static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
-                             JSValueConst *argv, int magic, JSValueConst *data) {
+/* __realmModule(global, code, name) -> the promise of a module evaluated in that realm. */
+static JSValue m_realm_module(JSContext *ctx, JSValueConst this_val, int argc,
+                              JSValueConst *argv, int magic, JSValueConst *data) {
     (void)this_val; (void)argc; (void)magic;
     js_context *c = realm_owner(ctx, data);
-    JSContext *r = (c != NULL) ? realm_of(c, argv[1]) : NULL;
-    if (r == NULL) return JS_ThrowTypeError(ctx, "not a realm global");
+    JSContext *r = (c != NULL) ? realm_of(c, argv[0]) : NULL;
+    if (r == NULL || r == c->ctx) return JS_ThrowTypeError(ctx, "not a realm global");
     size_t len = 0;
-    uint8_t *buf = JS_WriteObject(ctx, &len, argv[0], JS_WRITE_OBJ_REFERENCE);
-    if (buf == NULL) {
-        if (c->interrupted) return JS_EXCEPTION;
-        JS_FreeValue(ctx, JS_GetException(ctx));
-        return throw_named(ctx, "DataCloneError", "The object could not be cloned.");
+    const char *code = JS_ToCStringLen(ctx, &len, argv[1]), *name = JS_ToCString(ctx, argv[2]);
+    JSValue v = JS_UNDEFINED;
+    if (code != NULL && name != NULL) {
+        v = JS_Eval(r, code, len, name, JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+        if (!JS_IsException(v)) {
+            mod_set_meta(r, v, name);
+            v = JS_EvalFunction(r, v);
+        }
     }
-    JSValue out = JS_ReadObject(r, buf, len, JS_READ_OBJ_REFERENCE);
-    js_free(ctx, buf);
-    if (JS_IsException(out)) {
-        JS_FreeValue(r, JS_GetException(r));
-        return throw_named(ctx, "DataCloneError", "The object could not be cloned.");
-    }
-    return out;
+    int bad = code == NULL || name == NULL || JS_IsException(v);
+    if (code != NULL) JS_FreeCString(ctx, code);
+    if (name != NULL) JS_FreeCString(ctx, name);
+    if (!bad) return v;
+    JSValue exc = JS_GetException(code != NULL && name != NULL ? r : ctx);
+    return JS_Throw(ctx, exc);
 }
 
 /* __realmAdopt(global, sample): what that realm creates of sample's class takes sample's prototype, so
@@ -1323,7 +1350,7 @@ js_status js_install_realms(js_context *ctx) {
     static const struct { const char *name; JSCFunctionData *fn; int len; } N[] = {
         { "__realmNew",   m_realm_new,   0 },
         { "__realmEval",  m_realm_eval,  3 },
-        { "__realmClone", m_realm_clone, 2 },
+        { "__realmModule", m_realm_module, 3 },
         { "__realmAdopt", m_realm_adopt, 2 },
     };
     JSValue g = JS_GetGlobalObject(jc);

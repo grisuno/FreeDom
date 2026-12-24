@@ -41,7 +41,7 @@ int box_path_of(const rd_doc *doc, int block_id, int *out) {
  * `position:static` box would have started. Met on an OPEN line it sits on that line at the
  * pen (an inline-level `display:inline;position:absolute` byline beside its icon); met
  * between lines it sits below the content so far, at the context's left edge. */
-void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
+void oof_static_xy(const rd_doc *doc, const rc_state *s, const ui_theme *th, double content_w,
                           const pv_box_def *root, double *x, double *y) {
     double in_l, in_w;
     rc_box_context(s, content_w, &in_l, &in_w);
@@ -56,6 +56,9 @@ void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
         /* A block starts at its PARENT's content edge: a box still open on the stack
          * (the padded heading the text before it belongs to) is a sibling, not its
          * container. */
+        if (root != NULL && s->box_depth > 0 && s->box_stack[0].block_id != root->parent_id &&
+            box_under(doc, s->box_stack[0].block_id, root->parent_id))
+            in_l = 0.0;             /* its parent is the flex/grid item laid out here: never on the stack */
         for (int k = s->box_depth - 1; root != NULL && k >= 0; --k) {
             if (s->box_stack[k].block_id == root->parent_id) {
                 in_l = s->box_stack[k].inner_left;
@@ -178,6 +181,14 @@ static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int s
 
 int band_common_box(const rd_doc *doc, size_t start, size_t end) {
     return band_common_box_ex(doc, start, end, 0);
+}
+
+/* The box around table cd, which has none of its own and spans runs [start, end). Asked of the runs, a
+ * table of ONE cell answers with that cell's box. */
+int table_outer_box(const rd_doc *doc, const pv_cont_def *cd, size_t start, size_t end) {
+    if (cd->outer_box == 1) return -1;
+    if (cd->outer_box > 1 && (size_t)cd->outer_box - 2 < rd_box_count(doc)) return cd->outer_box - 2;
+    return band_common_box(doc, start, end);
 }
 
 /* The box a float band nests inside — the band's SHARED context, opened on the parent
@@ -364,6 +375,9 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
         }
         /* What the float itself declares is its width, however wide its content asks to be. */
         if (founder_cap > 0.0) {
+            int fb = rd_at(doc, gstart[j])->float_box;
+            double grown = table_grown_w(cr, w, th, NULL, doc, fb, ctx_w);
+            if (grown > 0.0) founder_cap = grown + float_founder_edges(doc, fb, ctx_w);
             capw = founder_cap;
             quant[j] = founder_quant;
         }
@@ -607,7 +621,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
                     double ox, oy;
-                    oof_static_xy(&si, th, cw, rd_box_at(doc, sbid), &ox, &oy);
+                    oof_static_xy(doc, &si, th, cw, rd_box_at(doc, sbid), &ox, &oy);
                     oof_static_note(L, sbid, ox, oy);
                     if (getenv("FREEDOM_DEFER_DEBUG") != NULL)
                         fprintf(stderr, "[oof] band item: box=%d si_top=%.1f k=%zu fid=%d txt='%.30s'\n",
@@ -796,6 +810,21 @@ int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid) {
     return text;
 }
 
+/* The container cid of runs [i, j) lies inside ONE outer float, which also holds floats of its own (an
+ * infobox table with a floated edit icon in a cell). */
+static int cont_in_outer_float(const rd_doc *doc, size_t i, size_t j, int cid) {
+    int key = defer_key_block(rd_at(doc, i)), fbox = -1, cbox = container_box_of(doc, i, j, cid);
+    const pv_cont_def *cd = rd_cont_at(doc, (size_t)cid);
+    if (cbox < 0 && cd != NULL && cd->is_table) cbox = table_outer_box(doc, cd, i, j);
+    for (size_t k = i; k < j; ++k) {
+        const rd_block *bk = rd_at(doc, k);
+        if (block_leaves_flow(doc, bk)) continue;
+        if (bk->float_id < 0 || defer_key_block(bk) != key) return 0;
+        if (fbox < 0) fbox = bk->float_oid == key ? bk->float_obox : bk->float_box;
+    }
+    return fbox >= 0 && cbox >= 0 && box_path_has(doc, cbox, fbox);
+}
+
 /* One floated element makes up the whole band [i, j). */
 static int band_is_one_float(const rd_doc *doc, size_t i, size_t j) {
     int fid = rd_at(doc, i)->float_id;
@@ -944,7 +973,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                     } else {
                         double ox, oy;
                         close_ended_siblings(L, &s, th, doc, od);
-                        oof_static_xy(&s, th, content_w, od, &ox, &oy);
+                        oof_static_xy(doc, &s, th, content_w, od, &ox, &oy);
                         oof_static_note(L, sbid, ox, oy);
                     }
                 }
@@ -984,7 +1013,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             /* A container whose every run lives in ONE float sits inside that float
              * (a float that is itself a flex item has siblings outside it): the float
              * band below owns it and recurses into it within the float's column. */
-            if (b->float_id >= 0 && runs_share_float(doc, i, j, b->float_id))
+            if (b->float_id >= 0 && (runs_share_float(doc, i, j, b->float_id) || cont_in_outer_float(doc, i, j, rootc)))
                 goto float_band;
             double mt, mb;
             block_margins(th, b, content_w, &mt, &mb);
@@ -1029,7 +1058,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
              * it for the cells' item boxes. */
             if (cbox < 0) {
                 const pv_cont_def *tcd = rd_cont_at(doc, (size_t)rootc);
-                if (tcd != NULL && tcd->is_table) cbox = band_common_box(doc, i, j);
+                if (tcd != NULL && tcd->is_table) cbox = table_outer_box(doc, tcd, i, j);
             }
             /* A box ALREADY open here is an ancestor wrapper the container sits in (it
              * carries no box of its own): nothing will collapse the previous block's
@@ -1143,6 +1172,13 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             if (!b->block_break && float_beside_line(cr, w, L, &s, th, content_w, doc, i, j)) {
                 i = j - 1;
                 continue;
+            }
+            if (df.n == 0) {
+                size_t past = float_place_whole(cr, w, L, &s, th, content_w, doc, i, j);
+                if (past > i) {
+                    i = past - 1;
+                    continue;
+                }
             }
             /* Pull-up deferral (spec/float.md §7d.2): bands living inside
              * outer founders collect into per-founder columns instead of
@@ -1341,7 +1377,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             const pv_box_def *od = rd_box_at(doc, pb);
             if (od != NULL && rc_box_is_open(&s, od->parent_id)) {
                 double ox, oy;
-                oof_static_xy(&s, th, content_w, od, &ox, &oy);
+                oof_static_xy(doc, &s, th, content_w, od, &ox, &oy);
                 oof_static_note(L, pb, ox, oy);
             }
         }

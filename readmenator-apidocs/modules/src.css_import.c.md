@@ -18,9 +18,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_css_import_c__ci_rebase_urls(["ci_rebase_urls"])
     n_include_css_import_h__url["css_import.url"]
-    n_src_css_internal_h__emit["css_internal.emit"]
     n_src_css_import_c__ci_rebase_urls -.-> n_include_css_import_h__url
-    n_src_css_import_c__ci_rebase_urls -.-> n_src_css_internal_h__emit
 ```
 
 ## Functions
@@ -188,6 +186,6 @@ int ci_rebase_urls(const char *css, size_t len, const char *base, ci_resolve_fn 
 
 **Returns:** `int`
 
-*Calls:* [`url`](include.css_import.h.md#url), [`emit`](src.css_internal.h.md#emit)
+*Calls:* [`url`](include.css_import.h.md#url)
 
 ---

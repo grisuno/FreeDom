@@ -232,7 +232,7 @@ static void test_reflection(void **state) {
         { "(function(){'use strict';var a=document.createElement('a');a.href='/x?y';a.hash='z';a.search='?q=1';a.pathname='/w';return a.href})()",
           "https://h.example/w?q=1#z" },
         { "'required' in $('d')", "false" },
-        { "'popover' in $('d')", "false" },
+        { "'popover' in $('d')", "true" },
     };
     CHECK(r);
 }
@@ -252,7 +252,7 @@ static void test_tables(void **state) {
 static void test_dialog(void **state) {
     static const row r[] = {
         { "(function(){var g=$('dg'),n=0;g.addEventListener('close',function(){n++});g.showModal();var o=g.open,t=T(function(){g.showModal()});"
-          "g.close('v');return [o,t,g.open,g.returnValue]})()", "true,InvalidStateError,false,v" },
+          "g.close('v');return [o,t,g.open,g.returnValue]})()", "true,ok,false,v" },
     };
     CHECK(r);
 }

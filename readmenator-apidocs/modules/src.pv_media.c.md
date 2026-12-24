@@ -234,8 +234,6 @@ Heap (caller frees), or NULL when there is none, which only costs the `rem` base
 
 *Calls:* [`root_els_match`](src.page_view_internal.h.md#root_els_match)
 
-*Called by:* [`size`](src.pv_style.c.md#size)
-
 ---
 
 <a id="string"></a>
@@ -371,7 +369,7 @@ Returns 0, or -1 on OOM.
 
 ### `form_for`
 
-`function` | [src/pv_media.c:359](../../src/pv_media.c#L359)
+`function` | [src/pv_media.c:362](../../src/pv_media.c#L362)
 
 ```c
 int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t *base)
@@ -397,7 +395,7 @@ Index of the nearest enclosing recorded form, or -1 when the control has none.
 
 ### `collect_text`
 
-`function` | [src/pv_media.c:388](../../src/pv_media.c#L388)
+`function` | [src/pv_media.c:391](../../src/pv_media.c#L391)
 
 ```c
 char *collect_text(const lxb_dom_node_t *el)
@@ -423,7 +421,7 @@ Never NULL on success.
 
 ### `classify_input`
 
-`function` | [src/pv_media.c:412](../../src/pv_media.c#L412)
+`function` | [src/pv_media.c:415](../../src/pv_media.c#L415)
 
 ```c
 pv_input_type classify_input(const char *type)
@@ -443,7 +441,7 @@ pv_input_type classify_input(const char *type)
 
 ### `control_lock`
 
-`function` | [src/pv_media.c:446](../../src/pv_media.c#L446)
+`function` | [src/pv_media.c:450](../../src/pv_media.c#L450)
 
 ```c
 int control_lock(lxb_dom_element_t *el)

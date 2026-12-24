@@ -41,6 +41,8 @@ flowchart LR
 " class EventTarget{}\n"
 ```
 
+Subclasses: [`EventSource`](src.shims.event_source.js.md#eventsource), [`MediaRecorder`](src.shims.platform.js.md#mediarecorder), [`MediaStream`](src.shims.platform.js.md#mediastream), [`MediaStreamTrack`](src.shims.platform.js.md#mediastreamtrack), [`Notification`](src.shims.platform.js.md#notification), [`ServiceWorkerContainer`](src.shims.platform.js.md#serviceworkercontainer), [`SpeechSynthesis`](src.shims.platform.js.md#speechsynthesis), [`SpeechSynthesisUtterance`](src.shims.platform.js.md#speechsynthesisutterance), [`CloseWatcher`](src.shims.top_layer.js.md#closewatcher), [`TextTrack`](src.shims.tracks.js.md#texttrack), [`TextTrackCue`](src.shims.tracks.js.md#texttrackcue), [`Animation`](src.shims.waapi.js.md#animation), [`Worker`](src.shims.worker.js.md#worker)
+
 Its three methods are the DOM shims': one function for every kind of receiver.
 
 ---

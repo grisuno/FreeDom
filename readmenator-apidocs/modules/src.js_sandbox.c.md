@@ -44,6 +44,8 @@ flowchart LR
     n_src_js_sandbox_c__js_validate_source(["js_validate_source"])
     n_src_js_sandbox_c__js_loc_from_stack(["js_loc_from_stack"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_js_sandbox_c__JS_MODULE_URL_MAX(["JS_MODULE_URL_MAX"])
+    n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_js_sandbox_c__js_devtools_enable --> n_src_js_sandbox_c__js_profile_enable
     n_src_js_sandbox_c__js_devtools_enable --> n_src_js_sandbox_c__js_throws_enable
     n_src_js_sandbox_c__js_limits_default --> n_src_js_sandbox_c__js_stack_limit_for
@@ -55,6 +57,7 @@ flowchart LR
     n_src_js_sandbox_c__js_eval_once --> n_src_js_sandbox_c__js_eval
     n_src_js_sandbox_c__js_eval_module --> n_src_js_sandbox_c__js_validate_source
     n_src_js_sandbox_c__js_loc_from_stack -.-> n_src_wamr_glue_c__memcpy
+    n_src_js_sandbox_c__JS_MODULE_URL_MAX -.-> n_src_css_color_c__strncmp
 ```
 
 ## Structs
@@ -665,7 +668,7 @@ int js_world_open(js_context *ctx, uint32_t key)
 int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name)
 ```
 
-js_world_share: defines, on the global of world [`to`](src.js_mse.c.md#to), a configurable property `name` holding the global of world [`from`](include.smooth_scroll.h.md#from).
+js_world_share: defines, on the global of world `to`, a configurable property `name` holding the global of world [`from`](include.smooth_scroll.h.md#from).
 
 0, or -1 (an unknown key, NULL, OOM).
 
@@ -829,7 +832,7 @@ void *js_context_raw(js_context *ctx)
 
 **Returns:** `void *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`jam_install`](src.js_addons.c.md#jam_install), [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcb_install`](src.js_clipboard.c.md#jcb_install), [`jcl_install`](src.js_collection.c.md#jcl_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jcu_install`](src.js_cssrule.c.md#jcu_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jdw_install`](src.js_doc_write.c.md#jdw_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim) and 52 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`jam_install`](src.js_addons.c.md#jam_install), [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcb_install`](src.js_clipboard.c.md#jcb_install), [`jcl_install`](src.js_collection.c.md#jcl_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jcu_install`](src.js_cssrule.c.md#jcu_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jdw_install`](src.js_doc_write.c.md#jdw_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim) and 58 more
 
 ---
 
@@ -837,7 +840,7 @@ void *js_context_raw(js_context *ctx)
 
 ### `js_set_module_host`
 
-`function` | [src/js_sandbox.c:1111](../../src/js_sandbox.c#L1111)
+`function` | [src/js_sandbox.c:1128](../../src/js_sandbox.c#L1128)
 
 ```c
 void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host)
@@ -864,7 +867,7 @@ NULL functions uninstall it (every import then fails).
 
 ### `js_eval_module`
 
-`function` | [src/js_sandbox.c:1141](../../src/js_sandbox.c#L1141)
+`function` | [src/js_sandbox.c:1158](../../src/js_sandbox.c#L1158)
 
 ```c
 js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name, js_result *res)
@@ -892,7 +895,7 @@ js_status js_eval_module(js_context *ctx, const char *src, size_t len, const cha
 
 ### `js_install_realms`
 
-`function` | [src/js_sandbox.c:1319](../../src/js_sandbox.c#L1319)
+`function` | [src/js_sandbox.c:1346](../../src/js_sandbox.c#L1346)
 
 ```c
 js_status js_install_realms(js_context *ctx)
@@ -959,5 +962,7 @@ js_status js_install_realms(js_context *ctx)
 ```
 
 Longest module URL the resolver may produce (matches url.h's URL_MAX_LEN).
+
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp)
 
 ---

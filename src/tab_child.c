@@ -102,6 +102,7 @@ void child_pointer_state(child_state *cs, const char *events, dom_node_id node, 
 
 void child_reset_page(child_state *cs) {
     child_cookie_forget(cs);
+    child_motion_free(cs);
     memset(&cs->state_drawn, 0, sizeof cs->state_drawn);
     cs->hover_left = 0;
     pv_computed_free(cs->computed);
@@ -212,6 +213,7 @@ int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
                                               child_sheets(cs));
         cs->computed_sig = sig;
     }
+    pv_computed_stamp(cs->computed, gen * 1099511628211ULL + child_state_serial(cs) + 1);
     const void *native = dom_native_node(cs->idx, h);
     if (cs->computed == NULL || native == NULL
         || pv_computed_get(cs->computed, native, st, font_px, inherited, item) != 0) return -1;
@@ -253,6 +255,21 @@ int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t
     int inherited = -1;
     int item = 0;
     if (child_computed_style(cs, h, &st, &font_px, &inherited, &item) != 0) return 0;
+    int which = strncmp(prop, "::before ", 9) == 0 ? CSS_PSEUDO_BEFORE : strncmp(prop, "::after ", 8) == 0 ? CSS_PSEUDO_AFTER : 0;
+    if (which != 0) {
+        prop = strchr(prop, ' ') + 1;
+        if (pv_computed_pseudo(cs->computed, dom_native_node(cs->idx, h), which, &st, &font_px, &inherited) != 0) return 0;
+        const char *text = which == CSS_PSEUDO_BEFORE ? st.content_before_str : st.content_after_str;
+        if (text[0] == '\0') text = st.content_str;
+        if (strcmp(prop, "content") == 0) {                   /* "none" when the pseudo-element is not made */
+            int on = st.content_on == 1 || (which == CSS_PSEUDO_BEFORE ? st.content_before_on : st.content_after_on) == 1 || text[0] != '\0';
+            int n = on ? snprintf(out, cap, "\"%s\"", text) : snprintf(out, cap, "none");
+            if (n < 0 || (size_t)n >= cap) { out[0] = '\0'; return 0; }
+            return n;
+        }
+        ccm_input pin = { &st, font_px, inherited, "span", 0, -1.0, -1.0 };
+        return (int)ccm_get(&pin, prop, out, cap);
+    }
     if (strncmp(prop, "--", 2) == 0) {
         int vn = pv_computed_var(cs->computed, dom_native_node(cs->idx, h), prop, out, cap);
         return vn > 0 ? vn : 0;
@@ -267,7 +284,13 @@ int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t
     if (tag != NULL && tl < sizeof tagbuf) { memcpy(tagbuf, tag, tl); tagbuf[tl] = '\0'; }
     else tagbuf[0] = '\0';
     for (char *c = tagbuf; *c != '\0'; ++c) if (*c >= 'A' && *c <= 'Z') *c = (char)(*c + 32);
-    ccm_input in = { &st, font_px, inherited, tagbuf[0] != '\0' ? tagbuf : NULL, item };
+    ccm_input in = { &st, font_px, inherited, tagbuf[0] != '\0' ? tagbuf : NULL, item, -1.0, -1.0 };
+    jg_rect box;
+    int client[2];
+    if ((strncmp(prop, "transform", 9) == 0 || strcmp(prop, "perspective-origin") == 0) && child_rect(cs, h, &box, client)) {
+        in.box_w = box.lw;
+        in.box_h = box.lh;
+    }
     return (int)ccm_get(&in, prop, out, cap);
 }
 
@@ -280,7 +303,7 @@ static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, 
     if (cs->subreq_used >= TAB_MAX_SUBREQ) return -1;
     size_t mlen = (method != NULL) ? strlen(method) : 0;
     size_t ulen = (url != NULL) ? strlen(url) : 0;
-    if (ulen == 0 || ulen > TAB_MAX_URL || mlen > 16 || body_len > TAB_MAX_SUBRESOURCE)
+    if (ulen == 0 || ulen > TAB_MAX_URL || mlen > 16 || body_len > TAB_MAX_UPLOAD)
         return -1;
     size_t hlen = (req_headers != NULL) ? strlen(req_headers) : 0;
     if (hlen > RP_HDR_MAX_BYTES) hlen = 0;      /* over the cap: the page's headers are dropped */
@@ -366,6 +389,25 @@ int child_fetch(void *vctx, const char *method, const char *url,
 
 static int fd_read_io(void *c, void *buf, size_t n) { return tab_read_full(*(int *)c, buf, n); }
 int fd_write_io(void *c, void *buf, size_t n) { return tab_write_full(*(int *)c, buf, n); }
+
+/* jc_text_fn: the trusted parent shapes; what comes back is checked before it is drawn. */
+int child_text(void *vctx, const cvt_req *q, const char *family, const char *text, cvt_metrics *m, float **path) {
+    child_state *cs = (child_state *)vctx;
+    *path = NULL;
+    if (cs == NULL || !cs->net_active || !cvt_req_ok(q)) return -1;
+    uint8_t tag = TAG_TEXT;
+    uint32_t ok = 0;
+    if (tab_write_full(cs->wfd, &tag, 1) != 0 || tab_write_full(cs->wfd, q, sizeof *q) != 0 ||
+        tab_write_full(cs->wfd, family, q->family_len) != 0 || tab_write_full(cs->wfd, text, q->text_len) != 0 ||
+        tab_read_full(cs->rfd, &ok, sizeof ok) != 0) return -1;
+    if (ok == 0) return -1;
+    if (tab_read_full(cs->rfd, m, sizeof *m) != 0 || m->npath > CVT_MAX_PATH) return -1;
+    if (m->npath == 0) return 0;
+    float *p = (float *)calloc(m->npath, sizeof *p);
+    if (p == NULL || tab_read_full(cs->rfd, p, m->npath * sizeof *p) != 0 || !cvt_check(p, m->npath)) { free(p); return -1; }
+    *path = p;
+    return 0;
+}
 
 /* jm_frames_fn: the media bytes go to the trusted parent, which decodes them in the isolated
  * decoder process; the reply is validated frame by frame (mf_read). Same window and quota as a
@@ -630,6 +672,8 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js,
         js_context_free(js); jd_click_state_free(cs->click); cs->click = NULL;
         dom_free(idx); hp_document_free(doc); return -1;
     }
+    if (run_js) (void)jwb_install_page(js);
+    if (!(run_js && net_allowed)) (void)jwb_no_network(js);
     prof_lap("js-install", &pt);   /* ~13 ms: the document/modern/url/ext shims are compiled per page */
     /* Capturing console for Freebug: a fresh page starts with an empty transcript;
      * the buffer (stable child_state member) is wired into the new context's runtime
@@ -656,7 +700,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js,
     if (run_js && net_allowed) (void)jrf_install_navigator(js);
     if (run_js && net_allowed) (void)jwa_install(js);   /* after navigator.credentials */
     if (run_js && net_allowed) (void)js_set_memory_limit(js, FC_TRUSTED_JS_HEAP_BYTES);
-    /* navigator.geolocation: only a trusted host, only when the user fixed a place. */
+    /* The place navigator.geolocation answers with: only a trusted host, only when the user fixed one. */
     if (run_js && net_allowed && idn_cfg.geo_mode == IDN_GEO_FIXED)
         (void)jd_install_geolocation(js, idn_cfg.geo_lat, idn_cfg.geo_lon, idn_cfg.geo_accuracy_m);
 
@@ -690,6 +734,15 @@ static int write_links(int wfd, const pv_links *l) {
     for (size_t i = 0; i < l->nblank; ++i)
         if (tab_write_full(wfd, &l->blank[i], sizeof l->blank[i]) != 0) return -1;
     return 0;
+}
+
+static int write_motion(int wfd, const cmo_table *t) {
+    uint32_t h[3] = { t->nnode ? (uint32_t)t->nspec : 0, t->nnode ? (uint32_t)t->nkf : 0, (uint32_t)t->nnode };
+    if (tab_write_full(wfd, h, sizeof h) != 0) return -1;
+    if (h[2] == 0) return 0;
+    if (h[0] && tab_write_full(wfd, t->spec, h[0] * sizeof *t->spec) != 0) return -1;
+    if (h[1] && tab_write_full(wfd, t->kf, h[1] * sizeof *t->kf) != 0) return -1;
+    return tab_write_full(wfd, t->node, h[2] * sizeof *t->node);
 }
 
 int write_view(int wfd, const pv_view *v) {
@@ -909,8 +962,8 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)bd->transform_rotate,
             /* background-image size/repeat, 2026-07-16 (appended; read_view mirrors) */
             (int32_t)bd->bg_size, (int32_t)bd->bg_repeat,
-            /* animation-duration, Phase R1 (appended; read_view mirrors this) */
-            (int32_t)bd->anim_duration_ms,
+            /* spec/motion.md 3 */
+            (int32_t)bd->animated, (int32_t)bd->motion_key,
             /* filter, Phase R3 */
             (int32_t)bd->filter_blur, (int32_t)bd->filter_grayscale,
             /* background-position, R5a */
@@ -920,51 +973,6 @@ static int write_view_raw(int wfd, const pv_view *v) {
             /* gradient stop positions, R5d */
             (int32_t)bd->bg_grad_pos[0], (int32_t)bd->bg_grad_pos[1],
             (int32_t)bd->bg_grad_pos[2], (int32_t)bd->bg_grad_pos[3],
-            /* animation iterations/timing, Phase R1b */
-            (int32_t)bd->anim_iterations, (int32_t)bd->anim_timing,
-            /* Phase R4: animation direction, fill-mode, delay */
-            (int32_t)bd->anim_direction, (int32_t)bd->anim_fill_mode,
-            (int32_t)bd->anim_delay_ms,
-            /* Phase R1c: resolved @keyframes data */
-            (int32_t)bd->anim_nkf,
-            (int32_t)bd->anim_kf_pct[0], (int32_t)bd->anim_kf_pct[1],
-            (int32_t)bd->anim_kf_pct[2], (int32_t)bd->anim_kf_pct[3],
-            (int32_t)bd->anim_kf_pct[4], (int32_t)bd->anim_kf_pct[5],
-            (int32_t)bd->anim_kf_pct[6], (int32_t)bd->anim_kf_pct[7],
-            (int32_t)bd->anim_kf_val[0], (int32_t)bd->anim_kf_val[1],
-            (int32_t)bd->anim_kf_val[2], (int32_t)bd->anim_kf_val[3],
-            (int32_t)bd->anim_kf_val[4], (int32_t)bd->anim_kf_val[5],
-            (int32_t)bd->anim_kf_val[6], (int32_t)bd->anim_kf_val[7],
-            /* Phase R1d: transform keyframe values */
-            (int32_t)bd->anim_kf_tx[0],  (int32_t)bd->anim_kf_tx[1],
-            (int32_t)bd->anim_kf_tx[2],  (int32_t)bd->anim_kf_tx[3],
-            (int32_t)bd->anim_kf_tx[4],  (int32_t)bd->anim_kf_tx[5],
-            (int32_t)bd->anim_kf_tx[6],  (int32_t)bd->anim_kf_tx[7],
-            (int32_t)bd->anim_kf_ty[0],  (int32_t)bd->anim_kf_ty[1],
-            (int32_t)bd->anim_kf_ty[2],  (int32_t)bd->anim_kf_ty[3],
-            (int32_t)bd->anim_kf_ty[4],  (int32_t)bd->anim_kf_ty[5],
-            (int32_t)bd->anim_kf_ty[6],  (int32_t)bd->anim_kf_ty[7],
-            (int32_t)bd->anim_kf_sx[0],  (int32_t)bd->anim_kf_sx[1],
-            (int32_t)bd->anim_kf_sx[2],  (int32_t)bd->anim_kf_sx[3],
-            (int32_t)bd->anim_kf_sx[4],  (int32_t)bd->anim_kf_sx[5],
-            (int32_t)bd->anim_kf_sx[6],  (int32_t)bd->anim_kf_sx[7],
-            (int32_t)bd->anim_kf_sy[0],  (int32_t)bd->anim_kf_sy[1],
-            (int32_t)bd->anim_kf_sy[2],  (int32_t)bd->anim_kf_sy[3],
-            (int32_t)bd->anim_kf_sy[4],  (int32_t)bd->anim_kf_sy[5],
-            (int32_t)bd->anim_kf_sy[6],  (int32_t)bd->anim_kf_sy[7],
-            (int32_t)bd->anim_kf_rot[0], (int32_t)bd->anim_kf_rot[1],
-            (int32_t)bd->anim_kf_rot[2], (int32_t)bd->anim_kf_rot[3],
-            (int32_t)bd->anim_kf_rot[4], (int32_t)bd->anim_kf_rot[5],
-            (int32_t)bd->anim_kf_rot[6], (int32_t)bd->anim_kf_rot[7],
-            /* Phase R1e: background/foreground color keyframes */
-            (int32_t)bd->anim_kf_bg[0],  (int32_t)bd->anim_kf_bg[1],
-            (int32_t)bd->anim_kf_bg[2],  (int32_t)bd->anim_kf_bg[3],
-            (int32_t)bd->anim_kf_bg[4],  (int32_t)bd->anim_kf_bg[5],
-            (int32_t)bd->anim_kf_bg[6],  (int32_t)bd->anim_kf_bg[7],
-            (int32_t)bd->anim_kf_fg[0],  (int32_t)bd->anim_kf_fg[1],
-            (int32_t)bd->anim_kf_fg[2],  (int32_t)bd->anim_kf_fg[3],
-            (int32_t)bd->anim_kf_fg[4],  (int32_t)bd->anim_kf_fg[5],
-            (int32_t)bd->anim_kf_fg[6],  (int32_t)bd->anim_kf_fg[7],
             /* Phase R3b: expanded filter functions */
             (int32_t)bd->filter_brightness, (int32_t)bd->filter_contrast,
             (int32_t)bd->filter_sepia, (int32_t)bd->filter_invert,
@@ -1073,6 +1081,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)bd->holds_floats,
             (int32_t)bd->clear, (int32_t)bd->box_min_h_set,
             (int32_t)bd->box_max_h_zero, (int32_t)bd->legend, (int32_t)bd->valign,
+            (int32_t)bd->ua_flow,
         };
         if (tab_write_full(wfd, f, sizeof f) != 0) return -1;
         /* background-image url() text, 2026-07-16: length-prefixed like the run
@@ -1086,9 +1095,6 @@ static int write_view_raw(int wfd, const pv_view *v) {
         if (write_field(wfd, bd->content_str) != 0) return -1;
         if (write_field(wfd, bd->content_before_str) != 0) return -1;
         if (write_field(wfd, bd->content_after_str) != 0) return -1;
-        /* Phase R4: @keyframes animation name (forward compat, requires the
-         * @keyframes engine to be useful). */
-        if (write_field(wfd, bd->anim_name) != 0) return -1;
     }
 
     /* Container table (2026-07-31), after the box tree: [ncont] then per container
@@ -1101,7 +1107,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
     if (tab_write_full(wfd, &nc, sizeof nc) != 0) return -1;
     for (size_t ci = 0; ci < nc; ++ci) {
         const pv_cont_def *cd = pv_cont_at(v, ci);
-        int32_t cf[33 + 3 * PV_GRID_TRACKS];
+        int32_t cf[34 + 3 * PV_GRID_TRACKS];
         size_t k = 0;
         cf[k++] = (int32_t)cd->parent_id;
         cf[k++] = (int32_t)cd->parent_item;
@@ -1140,6 +1146,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
         for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cf[k++] = (int32_t)cd->col_min[gk];
         cf[k++] = (int32_t)cd->auto_col;
         cf[k++] = (int32_t)cd->auto_col_min;
+        cf[k++] = (int32_t)cd->outer_box;
         if (tab_write_full(wfd, cf, sizeof cf) != 0) return -1;
     }
     /* CSS 2.1 §14.2: canvas background + root <html> layout properties. These
@@ -1174,7 +1181,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
                 || tab_write_full(wfd, c->data, (size_t)c->stride * c->h) != 0) return -1;
         }
     }
-    return write_links(wfd, &v->links);
+    return write_links(wfd, &v->links) == 0 ? write_motion(wfd, &v->motion) : -1;
 }
 
 /* Console section (Freebug): [n:int32] then per entry

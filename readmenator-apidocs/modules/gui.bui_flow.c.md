@@ -113,7 +113,7 @@ flowchart LR
 
 ### `nothing`
 
-`function` | [gui/bui_flow.c:509](../../gui/bui_flow.c#L509)
+`function` | [gui/bui_flow.c:510](../../gui/bui_flow.c#L510)
 
 ```c
 * that emitted nothing (all whitespace) still passes its whitespace along, which * is what makes `<b>a</b> <i>b</i>` separate through the blank text node. */ s->prev_ws_wraps = ends_ws && (!s->nowrap
@@ -133,7 +133,7 @@ flowchart LR
 
 ### `svg_pct_height`
 
-`function` | [gui/bui_flow.c:565](../../gui/bui_flow.c#L565)
+`function` | [gui/bui_flow.c:566](../../gui/bui_flow.c#L566)
 
 ```c
 int svg_pct_height(const rd_doc *doc, const rd_block *b)
@@ -160,7 +160,7 @@ An auto-height box first makes it auto (CSS 2.1 10.5; svg_auto_height). The box 
 
 ### `replaced_is_inline_level`
 
-`function` | [gui/bui_flow.c:682](../../gui/bui_flow.c#L682)
+`function` | [gui/bui_flow.c:683](../../gui/bui_flow.c#L683)
 
 ```c
 int replaced_is_inline_level(const rc_state *s, const rd_block *b)
@@ -190,7 +190,7 @@ own row, because there the image opens the block.
 
 ### `line_mate_box`
 
-`function` | [gui/bui_flow.c:691](../../gui/bui_flow.c#L691)
+`function` | [gui/bui_flow.c:692](../../gui/bui_flow.c#L692)
 
 ```c
 int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)
@@ -215,7 +215,7 @@ The box a line-opening replaced element shares with the run that follows it on t
 
 ### `inlines`
 
-`function` | [gui/bui_flow.c:732](../../gui/bui_flow.c#L732)
+`function` | [gui/bui_flow.c:733](../../gui/bui_flow.c#L733)
 
 ```c
 * atomic inlines (`<img><img><img>`, collapsing blanks skipped) share one line * and wrap like words (CSS 2.1 9.2.2) instead of stacking one row each. Returns * that next run's index, or 0 when the element is not followed by inline flow. */ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end)
@@ -238,7 +238,7 @@ The box a line-opening replaced element shares with the run that follows it on t
 
 ### `place_inline_replaced`
 
-`function` | [gui/bui_flow.c:787](../../gui/bui_flow.c#L787)
+`function` | [gui/bui_flow.c:788](../../gui/bui_flow.c#L788)
 
 ```c
 int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const browser_window *w, const rd_block *b, double content_w)
@@ -272,7 +272,7 @@ Returns 1 when it took the block.
 
 ### `time`
 
-`function` | [gui/bui_flow.c:978](../../gui/bui_flow.c#L978)
+`function` | [gui/bui_flow.c:979](../../gui/bui_flow.c#L979)
 
 ```c
 * paint time (an icon button that is a flex item). */ r->x_off = repl_row_shift(doc, b, avail - sw);
@@ -286,15 +286,13 @@ Returns 1 when it took the block.
 
 **Returns:** `* paint`
 
-*Called by:* [`F4_MAX_SEGMENT`](include.fmp4.h.md#f4_max_segment), [`cf_get`](src.cached_fetch.c.md#cf_get), [`thread`](src.frame_host.c.md#thread), [`sf_document_cookie`](src.secure_fetch.c.md#sf_document_cookie)
-
 ---
 
 <a id="box"></a>
 
 ### `box`
 
-`function` | [gui/bui_flow.c:995](../../gui/bui_flow.c#L995)
+`function` | [gui/bui_flow.c:996](../../gui/bui_flow.c#L996)
 
 ```c
 * declared intrinsic size reserves that box (broken-image parity);
@@ -314,7 +312,7 @@ Returns 1 when it took the block.
 
 ### `emit_replaced_row`
 
-`function` | [gui/bui_flow.c:1065](../../gui/bui_flow.c#L1065)
+`function` | [gui/bui_flow.c:1066](../../gui/bui_flow.c#L1066)
 
 ```c
 int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double content_w, const rd_doc *doc)
@@ -347,7 +345,7 @@ Inside an open box it is sized against that box's content width (an img{width:10
 
 ### `block_text_style`
 
-`function` | [gui/bui_flow.c:1091](../../gui/bui_flow.c#L1091)
+`function` | [gui/bui_flow.c:1092](../../gui/bui_flow.c#L1092)
 
 ```c
 void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb *color)
@@ -380,7 +378,7 @@ An ABSOLUTE size (px/pt/rem/viewport/keyword) REPLACES the block's base size -- 
 
 ### `flow_text_block`
 
-`function` | [gui/bui_flow.c:1137](../../gui/bui_flow.c#L1137)
+`function` | [gui/bui_flow.c:1138](../../gui/bui_flow.c#L1138)
 
 ```c
 void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double content_w)

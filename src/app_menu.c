@@ -12,6 +12,7 @@ static const am_item AM_ITEMS[] = {
     { AM_NEW_TAB,       "New tab",               "Ctrl+T",       0 },
     { AM_REOPEN_TAB,    "Reopen closed tab",     "Ctrl+Shift+T", 0 },
     { AM_SEPARATOR,     "",                      "",             0 },
+    { AM_OPEN_FILE,     "Open file\xe2\x80\xa6",             "Ctrl+O",       0 },
     { AM_BOOKMARK_PAGE, "Bookmark this page",    "Ctrl+B",       1 },
     { AM_BOOKMARKS,     "Bookmarks and history", "Ctrl+Shift+O", 0 },
     { AM_SEPARATOR,     "",                      "",             0 },

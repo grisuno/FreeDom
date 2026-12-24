@@ -41,6 +41,8 @@ void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);
 
 /* Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none. Set before the
  * first fh_apply_top. */
+/* Who shapes each frame's canvas text (tab_set_text); NULL = nobody. */
+void fh_set_text(fh_host *h, tab_text_fn fn);
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn);
 
 /* The user's WebExtensions (spec/webext.md): each frame document gets the content scripts whose
@@ -109,6 +111,9 @@ uint32_t fh_frame_uid(const fh_host *h, const char *url);
 
 /* The URL of live frame uid, or NULL. */
 const char *fh_window_url(const fh_host *h, uint32_t uid);
+
+/* The tab of live frame uid (borrowed), or NULL. */
+tab *fh_window_tab(const fh_host *h, uint32_t uid);
 
 /* A user click on node inside frame uid (a gesture). 0, or -1 for an unknown frame / dead worker. */
 int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);

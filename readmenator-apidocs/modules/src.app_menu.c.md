@@ -24,7 +24,7 @@ flowchart LR
 
 ### `am_count`
 
-`function` | [src/app_menu.c:35](../../src/app_menu.c#L35)
+`function` | [src/app_menu.c:36](../../src/app_menu.c#L36)
 
 ```c
 int am_count(void)
@@ -34,7 +34,7 @@ Number of rows (separators included).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`am_count`](#am_count) (include/app_menu.h:68).
+> **Inherited:** Documentation from [`am_count`](#am_count) (include/app_menu.h:69).
 
 ---
 
@@ -42,7 +42,7 @@ Number of rows (separators included).
 
 ### `am_item_at`
 
-`function` `const` | [src/app_menu.c:37](../../src/app_menu.c#L37)
+`function` `const` | [src/app_menu.c:38](../../src/app_menu.c#L38)
 
 ```c
 const am_item *am_item_at(int row)
@@ -58,7 +58,7 @@ Row i, or NULL when out of range.
 
 **Returns:** `am_item *`
 
-> **Inherited:** Documentation from [`am_item_at`](#am_item_at) (include/app_menu.h:71).
+> **Inherited:** Documentation from [`am_item_at`](#am_item_at) (include/app_menu.h:72).
 
 ---
 
@@ -66,7 +66,7 @@ Row i, or NULL when out of range.
 
 ### `am_row_of`
 
-`function` | [src/app_menu.c:41](../../src/app_menu.c#L41)
+`function` | [src/app_menu.c:42](../../src/app_menu.c#L42)
 
 ```c
 int am_row_of(am_action a)
@@ -82,7 +82,7 @@ The row of an action (its first occurrence), or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`am_row_of`](#am_row_of) (include/app_menu.h:74).
+> **Inherited:** Documentation from [`am_row_of`](#am_row_of) (include/app_menu.h:75).
 
 *Called by:* [`am_compute`](#am_compute)
 
@@ -92,7 +92,7 @@ The row of an action (its first occurrence), or -1.
 
 ### `am_compute`
 
-`function` | [src/app_menu.c:55](../../src/app_menu.c#L55)
+`function` | [src/app_menu.c:56](../../src/app_menu.c#L56)
 
 ```c
 void am_compute(double right, double top, double max_h, am_layout *out)
@@ -117,7 +117,7 @@ void am_compute(double right, double top, double max_h, am_layout *out)
 
 ### `am_hit`
 
-`function` | [src/app_menu.c:110](../../src/app_menu.c#L110)
+`function` | [src/app_menu.c:111](../../src/app_menu.c#L111)
 
 ```c
 int am_hit(const am_layout *l, double x, double y, am_part *part)
@@ -136,7 +136,7 @@ The row under (x, y), or -1 outside the panel. *part (may be NULL) receives whic
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`am_hit`](#am_hit) (include/app_menu.h:84).
+> **Inherited:** Documentation from [`am_hit`](#am_hit) (include/app_menu.h:85).
 
 ---
 
@@ -144,7 +144,7 @@ The row under (x, y), or -1 outside the panel. *part (may be NULL) receives whic
 
 ### `am_step`
 
-`function` | [src/app_menu.c:131](../../src/app_menu.c#L131)
+`function` | [src/app_menu.c:132](../../src/app_menu.c#L132)
 
 ```c
 int am_step(int row, int dir)
@@ -161,7 +161,7 @@ Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`am_step`](#am_step) (include/app_menu.h:88).
+> **Inherited:** Documentation from [`am_step`](#am_step) (include/app_menu.h:89).
 
 ---
 
@@ -171,7 +171,7 @@ Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not 
 
 ### `AM_N`
 
-`macro` | [src/app_menu.c:32](../../src/app_menu.c#L32)
+`macro` | [src/app_menu.c:33](../../src/app_menu.c#L33)
 
 ```c
 #define AM_N

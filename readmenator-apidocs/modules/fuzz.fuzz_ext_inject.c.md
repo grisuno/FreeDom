@@ -23,6 +23,7 @@ flowchart LR
     n_include_ext_inject_h__xj_new["ext_inject.xj_new"]
     n_include_ext_inject_h__xj_parse["ext_inject.xj_parse"]
     n_src_ext_inject_c__xj_open["ext_inject.xj_open"]
+    n_src_shims_top_layer_js__check["top_layer.check"]
     n_fuzz_fuzz_ext_inject_c__LLVMFuzzerTestOneInput -.-> n_include_ext_inject_h__xj_answer
     n_fuzz_fuzz_ext_inject_c__LLVMFuzzerTestOneInput -.-> n_include_ext_inject_h__xj_bg_gone
     n_fuzz_fuzz_ext_inject_c__LLVMFuzzerTestOneInput -.-> n_include_ext_inject_h__xj_free
@@ -31,6 +32,7 @@ flowchart LR
     n_fuzz_fuzz_ext_inject_c__LLVMFuzzerTestOneInput -.-> n_include_ext_inject_h__xj_new
     n_fuzz_fuzz_ext_inject_c__LLVMFuzzerTestOneInput -.-> n_include_ext_inject_h__xj_parse
     n_fuzz_fuzz_ext_inject_c__LLVMFuzzerTestOneInput -.-> n_src_ext_inject_c__xj_open
+    n_fuzz_fuzz_ext_inject_c__LLVMFuzzerTestOneInput -.-> n_src_shims_top_layer_js__check
 ```
 
 ## Functions
@@ -54,6 +56,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 
 **Returns:** `int`
 
-*Calls:* [`xj_answer`](include.ext_inject.h.md#xj_answer), [`xj_bg_gone`](include.ext_inject.h.md#xj_bg_gone), [`xj_free`](include.ext_inject.h.md#xj_free), [`xj_gone`](include.ext_inject.h.md#xj_gone), [`xj_live`](include.ext_inject.h.md#xj_live), [`xj_new`](include.ext_inject.h.md#xj_new), [`xj_parse`](include.ext_inject.h.md#xj_parse), [`xj_open`](src.ext_inject.c.md#xj_open)
+*Calls:* [`xj_answer`](include.ext_inject.h.md#xj_answer), [`xj_bg_gone`](include.ext_inject.h.md#xj_bg_gone), [`xj_free`](include.ext_inject.h.md#xj_free), [`xj_gone`](include.ext_inject.h.md#xj_gone), [`xj_live`](include.ext_inject.h.md#xj_live), [`xj_new`](include.ext_inject.h.md#xj_new), [`xj_parse`](include.ext_inject.h.md#xj_parse), [`xj_open`](src.ext_inject.c.md#xj_open), [`check`](src.shims.top_layer.js.md#check)
 
 ---

@@ -27,6 +27,7 @@ typedef enum am_action {
     AM_SEPARATOR = 0,
     AM_NEW_TAB,
     AM_REOPEN_TAB,
+    AM_OPEN_FILE,
     AM_BOOKMARK_PAGE,
     AM_BOOKMARKS,
     AM_ZOOM,

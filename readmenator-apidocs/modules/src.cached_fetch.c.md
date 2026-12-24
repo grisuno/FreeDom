@@ -18,12 +18,10 @@ flowchart LR
     n_src_http_cache_c__hc_classify["http_cache.hc_classify"]
     n_src_http_cache_c__hc_get["http_cache.hc_get"]
     n_src_http_cache_c__hc_put["http_cache.hc_put"]
-    n_gui_bui_flow_c__time["bui_flow.time"]
     n_src_cached_fetch_c__cf_get --> n_src_cached_fetch_c__cf_get_with
     n_src_cached_fetch_c__cf_get_with -.-> n_src_http_cache_c__hc_classify
     n_src_cached_fetch_c__cf_get_with -.-> n_src_http_cache_c__hc_get
     n_src_cached_fetch_c__cf_get_with -.-> n_src_http_cache_c__hc_put
-    n_src_cached_fetch_c__cf_get -.-> n_gui_bui_flow_c__time
 ```
 
 ## Functions
@@ -119,7 +117,7 @@ sf_status cf_get(const char *partition, const char *url, sf_config *cfg, sf_resp
 
 **Returns:** `sf_status`
 
-*Calls:* [`time`](gui.bui_flow.c.md#time), [`cf_get_with`](#cf_get_with)
+*Calls:* [`cf_get_with`](#cf_get_with)
 
 ---
 

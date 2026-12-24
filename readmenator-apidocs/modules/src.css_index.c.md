@@ -9,6 +9,17 @@ css_index -- see include/css_index.h and spec/css_index.md.
 - **Structs:** [`cix_run`](#cix_run)
 - **Functions:** [`cix_free`](#cix_free), [`cix_candidates`](#cix_candidates), [`cix_build`](#cix_build), [`cix_build_ptrs`](#cix_build_ptrs)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_css_index_c__cix_candidates(["cix_candidates"])
+    n_src_shims_perf_js__push["perf.push"]
+    n_src_css_index_c__cix_candidates -.-> n_src_shims_perf_js__push
+```
+
 ## Structs
 
 <a id="cix_run"></a>
@@ -73,6 +84,8 @@ Candidates in ascending selector order without duplicates: a k-way merge of the 
 | `cap` | `size_t *` |  |  |
 
 **Returns:** `size_t`
+
+*Calls:* [`push`](src.shims.perf.js.md#push)
 
 ---
 

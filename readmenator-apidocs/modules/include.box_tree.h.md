@@ -1,13 +1,13 @@
 # `include/box_tree.h`
 
-> Source: [include/box_tree.h:1](../../include/box_tree.h#L1) | language `h` | coverage 45.0% | [API index](../index.md)
+> Source: [include/box_tree.h:1](../../include/box_tree.h#L1) | language `h` | coverage 43.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`bt_size`](#bt_size), [`bt_node`](#bt_node), [`bt_positioned`](#bt_positioned)
 - **Enums:** [`bt_status`](#bt_status)
 - **Type Aliases:** [`display`](#display), [`box_index`](#box_index)
-- **Functions:** [`closed`](#closed), [`node`](#node), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`flow`](#flow), [`bottom`](#bottom), [`placed`](#placed), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`insets`](#insets), [`bt_containing_block`](#bt_containing_block), [`bt_defer_roots`](#bt_defer_roots), [`bt_fades`](#bt_fades)
+- **Functions:** [`closed`](#closed), [`node`](#node), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`flow`](#flow), [`bottom`](#bottom), [`placed`](#placed), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`insets`](#insets), [`bt_containing_block`](#bt_containing_block), [`bt_defer_roots`](#bt_defer_roots), [`higher`](#higher), [`bt_fades`](#bt_fades)
 - **Macros:** [`BT_MAX_DEPTH`](#bt_max_depth), [`BT_MAX_CHILDREN`](#bt_max_children), [`BT_MAX_POSITIONED`](#bt_max_positioned), [`BT_POS_STATIC`](#bt_pos_static), [`BT_POS_RELATIVE`](#bt_pos_relative), [`BT_POS_ABSOLUTE`](#bt_pos_absolute), [`BT_POS_FIXED`](#bt_pos_fixed), [`BT_POS_STICKY`](#bt_pos_sticky), [`BT_ALIGN_START`](#bt_align_start), [`BT_ALIGN_CENTER`](#bt_align_center), [`BT_ALIGN_END`](#bt_align_end), [`BT_ALIGN_STRETCH`](#bt_align_stretch), [`BT_MAUTO_LEFT`](#bt_mauto_left), [`BT_MAUTO_RIGHT`](#bt_mauto_right)
 
 ## Type Diagram
@@ -526,7 +526,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
 ### `bt_defer_roots`
 
-`function` | [include/box_tree.h:338](../../include/box_tree.h#L338)
+`function` | [include/box_tree.h:340](../../include/box_tree.h#L340)
 
 ```c
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char *in_flow, int *root_of, size_t *order_of);
@@ -543,7 +543,9 @@ z(P) <= z(S) (an unset z counts 0), "earlier" meaning TREE order (a depth-first
 walk of the parent links: a child box can hold a lower id than its parent).
 order_of (nbox entries, may be NULL) receives that tree order so the painter can
 merge roots with the positioned list. root_of[i] (nbox entries, always written) gets
-the OUTERMOST deferred root that contains box i (self included) or -1. Returns
+the nearest deferred root that contains box i (self included) or -1: a root nested in another
+one stays its own when an out-of-flow box INSIDE the outer root has to paint between them (it is
+painted right after that root), and rides with the outer root otherwise. Returns
 the number of distinct roots. A box that bt_fades with boxes inside is a root too: its
 opacity groups the whole subtree (Color 4 section 3.2), and none of it leaves. Pure; bounded by nbox links per box; NULL or
 malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
@@ -564,11 +566,31 @@ malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
 
 ---
 
+<a id="higher"></a>
+
+### `higher`
+
+`function` | [include/box_tree.h:345](../../include/box_tree.h#L345)
+
+```c
+* nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */ int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `context` | `its own z is local to their` |  |  |
+
+**Returns:** `* nested in when`
+
+---
+
 <a id="bt_fades"></a>
 
 ### `bt_fades`
 
-`function` | [include/box_tree.h:344](../../include/box_tree.h#L344)
+`function` | [include/box_tree.h:350](../../include/box_tree.h#L350)
 
 ```c
 int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);

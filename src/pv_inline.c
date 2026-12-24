@@ -136,8 +136,26 @@ static int row_lone_float_side(const lxb_dom_node_t *p, const css_sheet *sheet,
     return side;
 }
 
+static int atoms_under(const lxb_dom_node_t *p, const css_sheet *sheet, pv_style_cache *cache, int depth);
+
+/* An undecorated inline element that only wraps atoms: it adds nothing to the line, whose atoms
+ * are the ones inside it (CSS 2.1 9.2.2). `depth` bounds nested wrappers. */
+static int wraps_atoms(const lxb_dom_node_t *c, const css_style *cs, const css_sheet *sheet,
+                       pv_style_cache *cache, int depth) {
+    return depth < PV_ROW_WRAPPERS && is_inline_level_style(node_tag(c), cs)
+        && cs->display != CSS_DISP_INLINE_BLOCK && !is_inline_container_style(cs)
+        && cs->float_side != CSS_FLOAT_LEFT && cs->float_side != CSS_FLOAT_RIGHT
+        && cs->position != CSS_POS_RELATIVE && cs->position != CSS_POS_STICKY
+        && !css_inline_boxdeco(cs) && atoms_under(c, sheet, cache, depth + 1) > 0;
+}
+
 static int children_all_inline_block(const lxb_dom_node_t *p, const css_sheet *sheet,
                                      pv_style_cache *cache) {
+    return atoms_under(p, sheet, cache, 0) > 0;
+}
+
+/* The atoms of the line of `p` when it holds nothing else, 0 otherwise. */
+static int atoms_under(const lxb_dom_node_t *p, const css_sheet *sheet, pv_style_cache *cache, int depth) {
     int nel = 0;
     for (const lxb_dom_node_t *c = p->first_child; c != NULL; c = c->next) {
         if (c->type == LXB_DOM_NODE_TYPE_TEXT) {
@@ -153,24 +171,25 @@ static int children_all_inline_block(const lxb_dom_node_t *p, const css_sheet *s
                 continue;
             if (is_float_container_style(ccs))
                 return row_lone_float_side(p, sheet, cache) != 0;
-            if (ccs->display != CSS_DISP_INLINE_BLOCK && !is_inline_container_style(ccs))
-                return 0;
+            if (ccs->display != CSS_DISP_INLINE_BLOCK && !is_inline_container_style(ccs)) {
+                if (!wraps_atoms(c, ccs, sheet, cache, depth)) return 0;
+                nel += atoms_under(c, sheet, cache, depth + 1) - 1;
+            }
             if (++nel > PV_MAX_INLINE_ROW_ITEMS) return 0;
         }
     }
-    return nel > 0;
+    return nel;
 }
 
 /* True iff EVERY pair of adjacent in-flow element children of an anonymous inline-block
  * row is separated by white-space text: that space collapses to one word space of the line
  * (CSS Text 3 4.1.1) and is what PV_GAP_WORD_SPACE stands for. A single pair written
  * without it (minified markup) keeps the row gapless -- the mixed case is a known limit. */
-static int row_atoms_space_separated(const lxb_dom_node_t *p, const css_sheet *sheet,
-                                     pv_style_cache *cache) {
-    int nel = 0, blank_since = 0;
+static int atoms_spaced(const lxb_dom_node_t *p, const css_sheet *sheet, pv_style_cache *cache,
+                        int depth, int *nel, int *blank_since) {
     for (const lxb_dom_node_t *c = p->first_child; c != NULL; c = c->next) {
         if (c->type == LXB_DOM_NODE_TYPE_TEXT) {
-            if (text_node_is_blank(c)) blank_since = 1;
+            if (text_node_is_blank(c)) *blank_since = 1;
             continue;
         }
         if (c->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
@@ -179,11 +198,21 @@ static int row_atoms_space_separated(const lxb_dom_node_t *p, const css_sheet *s
         if (ccs->display == CSS_DISP_NONE || ccs->position == CSS_POS_ABSOLUTE
             || ccs->position == CSS_POS_FIXED)
             continue;
-        if (nel > 0 && !blank_since) return 0;
-        ++nel;
-        blank_since = 0;
+        if (wraps_atoms(c, ccs, sheet, cache, depth)) {
+            if (!atoms_spaced(c, sheet, cache, depth + 1, nel, blank_since)) return 0;
+            continue;
+        }
+        if (*nel > 0 && !*blank_since) return 0;
+        ++*nel;
+        *blank_since = 0;
     }
-    return nel > 1;
+    return 1;
+}
+
+static int row_atoms_space_separated(const lxb_dom_node_t *p, const css_sheet *sheet,
+                                     pv_style_cache *cache) {
+    int nel = 0, blank_since = 0;
+    return atoms_spaced(p, sheet, cache, 0, &nel, &blank_since) && nel > 1;
 }
 
 /* True iff a column can have FREE space on its main axis: a px height or a px
@@ -495,7 +524,28 @@ static int is_inline_block_row(const lxb_dom_node_t *p, const css_sheet *sheet,
     if (!is_inline_level_style(node_tag(p), pcs)) return 1;
     const lxb_dom_node_t *gp = p->parent;
     if (gp == NULL || gp->type != LXB_DOM_NODE_TYPE_ELEMENT) return 1;
-    return children_all_inline_block(gp, sheet, cache);
+    if (is_layout_item(p, sheet, cache)) return 1;                 /* blockified (Display 3 2.7) */
+    return children_all_inline_block(gp, sheet, cache) && !wraps_atoms(p, pcs, sheet, cache, 0);
+}
+
+/* The element whose anonymous row the child `p` of `par` would be an item of: the nearest one that
+ * does not merely wrap atoms. */
+static const lxb_dom_node_t *row_element(const lxb_dom_node_t *par, const css_sheet *sheet,
+                                         pv_style_cache *cache) {
+    for (int k = 0; k < PV_ROW_WRAPPERS && par != NULL && par->type == LXB_DOM_NODE_TYPE_ELEMENT; ++k) {
+        const css_style *cs = cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
+        if (is_layout_item(par, sheet, cache) || !wraps_atoms(par, cs, sheet, cache, 0)) break;
+        par = par->parent;
+    }
+    return par;
+}
+
+/* `p` wraps atoms of a row further out: like display:contents, it is no item of that row. */
+static int is_row_wrapper(const lxb_dom_node_t *p, const css_style *cs, const css_sheet *sheet,
+                          pv_style_cache *cache) {
+    if (p->parent == NULL || is_layout_item(p, sheet, cache) || !wraps_atoms(p, cs, sheet, cache, 0)) return 0;
+    const lxb_dom_node_t *row = row_element(p->parent, sheet, cache);
+    return row != NULL && is_inline_block_row(row, sheet, cache);
 }
 
 /* True iff an element has NO IN-FLOW content of its own: no in-flow child elements
@@ -837,7 +887,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             if (inl || (!item && cs->display == CSS_DISP_INLINE_BLOCK)) {
                 /* An atom of an anonymous row is laid out as an item, which moves whole. */
                 if (!ext->rel_done && cs->position == CSS_POS_RELATIVE
-                    && (inl || !is_inline_block_row(p->parent, sheet, style_cache)))
+                    && (inl || !is_inline_block_row(row_element(p->parent, sheet, style_cache), sheet, style_cache)))
                     inline_rel_shift(cs, ext);
             } else {
                 ext->rel_done = 1;
@@ -1539,7 +1589,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             /* A display:contents element is transparent to box generation: the
              * item of the container above it is ITS child, with that child's own
              * flex/grid properties (Display 3 2.5). */
-            if (cs->display != CSS_DISP_CONTENTS) {
+            if (cs->display != CSS_DISP_CONTENTS && !(reg != NULL && is_row_wrapper(p, cs, sheet, style_cache))) {
                 prev_grow = cs->flex_grow; prev_shrink = cs->flex_shrink;
                 prev_basis = cs->flex_basis; prev_order = cs->order;
                 prev_align_self = cs->align_self;
@@ -1647,7 +1697,9 @@ int pv_frame_marked(const lxb_dom_node_t *n) {
     size_t fl = 0, sl = 0;
     const lxb_char_t *f = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"data-fzf", 8, &fl);
     const lxb_char_t *src = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"src", 3, &sl);
-    return f != NULL && fl > 0 && src != NULL && sl > 0;
+    /* A blank frame is an empty box of its size, not a link to follow. */
+    if (src == NULL || sl == 0 || (sl >= 11 && strncasecmp((const char *)src, "about:blank", 11) == 0)) return 1;
+    return f != NULL && fl > 0;
 }
 
 int parse_dim(const lxb_char_t *s, size_t len) {

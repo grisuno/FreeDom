@@ -25,7 +25,7 @@
 #define JG_MAX_DEPTH  4096u       /* ancestors walked per rect by jg_aggregate */
 #define JG_COORD_MAX  (1 << 24)   /* |coordinate| and size bound, px */
 #define JG_HEADER_N   6u          /* scroll_x, scroll_y, view_w, view_h, doc_w, doc_h */
-#define JG_RECT_N     8u          /* node, x, y, w, h, flags, scroll_top, scroll_max */
+#define JG_RECT_N     10u         /* node, x, y, w, h, flags, scroll_top, scroll_max, lw, lh */
 
 #define JG_BOX 1                  /* the element's own laid-out box: its descendants never grow it */
 #define JG_OOF 2                  /* absolute/fixed: never grows a boxless ancestor */
@@ -37,6 +37,7 @@ typedef struct jg_rect {
     int32_t     flags;            /* JG_BOX | JG_OOF */
     int32_t     ex, ey, ew, eh;   /* the rect and everything below it (scrollWidth/Height) */
     int32_t     scroll_top, scroll_max;   /* JG_SCROLL: its offset and the largest it takes */
+    int32_t     lw, lh;           /* w, h before any transform: offsetWidth (CSSOM View 7) */
 } jg_rect;
 
 typedef struct jg_table {

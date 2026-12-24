@@ -88,20 +88,20 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Layer: utility
 - Language: h
 - Symbols:
-  - `am_item` (struct, line 51)
-  - `am_rect` (struct, line 58)
-  - `am_layout` (struct, line 60)
+  - `am_item` (struct, line 52)
+  - `am_rect` (struct, line 59)
+  - `am_layout` (struct, line 61)
   - `am_action` (enum, line 26)
-  - `am_part` (enum, line 43)
-  - `action` (type_alias, line 50) `typedef struct am_item { am_action action;`
-  - `h` (type_alias, line 57) `typedef struct am_rect { double x, y, w, h;`
-  - `panel` (type_alias, line 59) `typedef struct am_layout { am_rect panel;`
-  - `am_count` (function, line 68) `int am_count(void);`
-  - `am_item_at` (function, line 71) `const am_item *am_item_at(int row);`
-  - `am_row_of` (function, line 74) `int am_row_of(am_action a);`
-  - `height` (function, line 77) `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
-  - `am_hit` (function, line 84) `int am_hit(const am_layout *l, double x, double y, am_part *part);`
-  - `am_step` (function, line 88) `int am_step(int row, int dir);`
+  - `am_part` (enum, line 44)
+  - `action` (type_alias, line 51) `typedef struct am_item { am_action action;`
+  - `h` (type_alias, line 58) `typedef struct am_rect { double x, y, w, h;`
+  - `panel` (type_alias, line 60) `typedef struct am_layout { am_rect panel;`
+  - `am_count` (function, line 69) `int am_count(void);`
+  - `am_item_at` (function, line 72) `const am_item *am_item_at(int row);`
+  - `am_row_of` (function, line 75) `int am_row_of(am_action a);`
+  - `height` (function, line 78) `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
+  - `am_hit` (function, line 85) `int am_hit(const am_layout *l, double x, double y, am_part *part);`
+  - `am_step` (function, line 89) `int am_step(int row, int dir);`
   - `FREEDOM_APP_MENU_H` (macro, line 2) `#define FREEDOM_APP_MENU_H`
   - `AM_PANEL_W` (macro, line 15) `#define AM_PANEL_W`
   - `AM_ROW_H` (macro, line 16) `#define AM_ROW_H`
@@ -259,8 +259,9 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `bt_fixed_pinned` (function, line 300) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
   - `insets` (function, line 304) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
   - `bt_containing_block` (function, line 314) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
-  - `bt_defer_roots` (function, line 338) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
-  - `bt_fades` (function, line 344) `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);`
+  - `bt_defer_roots` (function, line 340) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
+  - `higher` (function, line 345) `* nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */ int...`
+  - `bt_fades` (function, line 350) `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);`
   - `FREEDOM_BOX_TREE_H` (macro, line 2) `#define FREEDOM_BOX_TREE_H`
   - `BT_MAX_DEPTH` (macro, line 35) `#define BT_MAX_DEPTH`
   - `BT_MAX_CHILDREN` (macro, line 36) `#define BT_MAX_CHILDREN`
@@ -386,6 +387,26 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Depends on: `include/freedom_config.h`
 - Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests/test_canvas2d.c`
 
+## include/canvas_text.h
+- Doc: cvt_req_ok: uint32_t bold, italic, outline;          /* outline 0: metrics only uint32_t rtl...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cvt_req` (struct, line 29)
+  - `cvt_metrics` (struct, line 36)
+  - `letter_spacing` (type_alias, line 28) `typedef struct cvt_req { double px, letter_spacing;`
+  - `advance` (type_alias, line 35) `typedef struct cvt_metrics { double advance;`
+  - `cvt_req_ok` (function, line 45) `int cvt_req_ok(const cvt_req *q);`
+  - `cvt_layout` (function, line 47) `int cvt_layout(const cvt_req *q, const char *family, const char *text, cvt_metrics *m, float **path);`
+  - `cvt_check` (function, line 49) `int cvt_check(const float *path, size_t n);`
+  - `FREEDOM_CANVAS_TEXT_H` (macro, line 10) `#define FREEDOM_CANVAS_TEXT_H`
+  - `CVT_MAX_FAMILY` (macro, line 19) `#define CVT_MAX_FAMILY`
+  - `CVT_MAX_TEXT` (macro, line 20) `#define CVT_MAX_TEXT`
+  - `CVT_MIN_PX` (macro, line 21) `#define CVT_MIN_PX`
+  - `CVT_MAX_PX` (macro, line 22) `#define CVT_MAX_PX`
+  - `CVT_MAX_PATH` (macro, line 24) `#define CVT_MAX_PATH`
+- Imported by: `fuzz/fuzz_canvas_text.c`, `gui/bui_window.h`, `include/js_canvas.h`, `src/canvas_text.c`, `src/canvas_text_wire.c`, `tests/test_canvas_text.c`
+
 ## include/chrome_layout.h
 - Doc: chl_set_actions: Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu...
 - Layer: presentation
@@ -441,7 +462,7 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `CHL_FIND_FIELD_H` (macro, line 134) `#define CHL_FIND_FIELD_H`
   - `CHL_FIND_BTN` (macro, line 135) `#define CHL_FIND_BTN`
   - `CHL_FIND_COUNT_W` (macro, line 136) `#define CHL_FIND_COUNT_W`
-- Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
+- Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `include/file_picker.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
 
 ## include/compositor.h
 - Doc: cx_style: A box's resolved style, in the SAME value-spaces as css.h: position uses css_position...
@@ -460,31 +481,6 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `cx_span_visible` (function, line 95) `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);`
   - `FREEDOM_COMPOSITOR_H` (macro, line 2) `#define FREEDOM_COMPOSITOR_H`
 - Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
-
-## include/cookie.h
-- Doc: ck_from_script: One document.cookie assignment on the document at host (lowercase) and path.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ck_str` (struct, line 20)
-  - `ck_cookie` (struct, line 22)
-  - `value` (type_alias, line 21) `typedef struct ck_cookie { ck_str name, value;`
-  - `ck_from_script` (function, line 34) `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out);`
-  - `ck_make` (function, line 38) `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...`
-  - `ck_parse_line` (function, line 42) `int ck_parse_line(const char *line, ck_cookie *out);`
-  - `ck_line` (function, line 45) `size_t ck_line(const ck_cookie *c, char *out, size_t cap);`
-  - `ck_applies` (function, line 48) `int ck_applies(const ck_cookie *c, const char *host, const char *path);`
-  - `ck_expired` (function, line 49) `int ck_expired(const ck_cookie *c, long long now);`
-  - `ck_shadowed` (function, line 52) `int ck_shadowed(const ck_cookie *c, const ck_cookie *old);`
-  - `ck_same` (function, line 53) `int ck_same(const ck_cookie *a, const ck_cookie *b);`
-  - `ck_date` (function, line 56) `long long ck_date(const char *s, size_t n);`
-  - `ck_document` (function, line 60) `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long long now, int http_only);`
-  - `FREEDOM_COOKIE_H` (macro, line 7) `#define FREEDOM_COOKIE_H`
-  - `CK_MAX_PAIR` (macro, line 15) `#define CK_MAX_PAIR`
-  - `CK_MAX_LINE` (macro, line 16) `#define CK_MAX_LINE`
-  - `CK_MAX_ATTR` (macro, line 17) `#define CK_MAX_ATTR`
-  - `CK_EXPIRED` (macro, line 18) `#define CK_EXPIRED`
-- Imported by: `src/cookie.c`, `src/js_cookie.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_cookie.c`
 
 
 Next: [KB_include_p2.md](KB_include_p2.md)

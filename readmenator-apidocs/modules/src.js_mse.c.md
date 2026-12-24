@@ -35,8 +35,10 @@ flowchart LR
     n_src_js_mse_c__jme_install(["jme_install"])
     n_src_js_native_c__jn_host_eval["js_native.jn_host_eval"]
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
+    n_src_shims_worker_js__def["worker.def"]
     n_src_js_mse_c__jme_install -.-> n_src_js_native_c__jn_host_eval
     n_src_js_mse_c__jme_install -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_mse_c__jme_install -.-> n_src_shims_worker_js__def
 ```
 
 ## Structs
@@ -165,7 +167,7 @@ jd_status jme_install(js_context *jc, jme_state *s)
 
 **Returns:** `jd_status`
 
-*Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`def`](src.shims.worker.js.md#def)
 
 *Called by:* [`does`](src.tab_child_js.c.md#does)
 

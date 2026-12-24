@@ -42,7 +42,6 @@ flowchart LR
     n_src_os_sandbox_c__os_landlock_abi(["os_landlock_abi"])
     n_src_os_sandbox_c__os_landlock_abi_460(["os_landlock_abi"])
     n_src_os_sandbox_c__os_landlock_restrict_461(["os_landlock_restrict"])
-    n_include_chrome_layout_h__close["chrome_layout.close"]
     n_src_text_shape_c__file["text_shape.file"]
     n_src_os_sandbox_c__os_prot_allowed --> n_src_os_sandbox_c__os_policy_allows
     n_src_os_sandbox_c__excluded --> n_src_os_sandbox_c__os_namespace_flags
@@ -63,7 +62,6 @@ flowchart LR
     n_src_os_sandbox_c__os_landlock_restrict --> n_src_os_sandbox_c__os_landlock_abi
     n_src_os_sandbox_c__os_landlock_abi_460 --> n_src_os_sandbox_c__os_landlock_abi
     n_src_os_sandbox_c__os_landlock_restrict_461 --> n_src_os_sandbox_c__os_landlock_restrict
-    n_src_os_sandbox_c__os_landlock_restrict -.-> n_include_chrome_layout_h__close
     n_src_os_sandbox_c__os_landlock_restrict -.-> n_src_text_shape_c__file
 ```
 
@@ -704,7 +702,7 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 **Returns:** `os_status`
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`os_landlock_abi`](#os_landlock_abi), [`file`](src.text_shape.c.md#file)
+*Calls:* [`os_landlock_abi`](#os_landlock_abi), [`file`](src.text_shape.c.md#file)
 
 *Called by:* [`os_landlock_restrict`](#os_landlock_restrict), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
 

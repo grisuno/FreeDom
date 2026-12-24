@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 
+#include "motion.h"
 #include "page_view.h"
 #include "render_policy.h"
 
@@ -357,6 +358,11 @@ const char       *rd_image_url(const rd_doc *d, const char *url);
 const pv_canvas  *rd_canvas_find(const rd_doc *d, const char *href);
 size_t            rd_box_count(const rd_doc *d);
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
+/* What moves in d, or NULL; borrowed. */
+const cmo_table *rd_motion(const rd_doc *d);
+/* Points each box of d at what s shows of it now (mo_get). Again after every mo_frame or mo_update: the
+ * boxes borrow from s. s NULL = nothing moves. */
+void rd_motion_show(rd_doc *d, const mo_state *s);
 
 /* Container table accessors. rd_cont_count is the number of containers; rd_cont_at
  * returns conts[i] (i == a run's cont_id) or NULL when out of range. */

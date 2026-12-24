@@ -119,7 +119,7 @@ static const char JN_SEAL[] =
 "   +' querySelectorAll getElementsByTagName getElementsByClassName matches webkitMatchesSelector closest append prepend before'"
 "   +' after replaceWith replaceChildren remove getBoundingClientRect getClientRects scrollIntoView scroll scrollTo scrollBy'"
 "   +' animate getAnimations insertAdjacentElement insertAdjacentHTML insertAdjacentText attachShadow shadowRoot innerHTML'"
-"   +' outerHTML className id children firstElementChild lastElementChild nextElementSibling previousElementSibling classList'"
+"   +' outerHTML className id children firstElementChild lastElementChild nextElementSibling previousElementSibling classList part'"
 "   +' tagName attributes childElementCount localName namespaceURI prefix scrollTop scrollLeft scrollWidth scrollHeight'"
 "   +' clientWidth clientHeight moveBefore checkVisibility'};"
 " function isEl(o){ return o!==null&&typeof o==='object'&&o._h!==undefined&&o.nodeType===1; }"
@@ -249,7 +249,8 @@ static const char JN_SEAL[] =
 " if(g.CSS&&!tagged.has(g.CSS)){ tagged.add(g.CSS); var sup=function(a,b){"
 "   if(arguments.length>=2){ a=String(a).trim(); b=String(b).trim(); if(!a||!b) return false;"
 "    if(a.slice(0,2)==='--') return true; return cssOk(a+':'+b); }"
-"   var s=String(a).trim(); if(s.charAt(0)==='('&&s.charAt(s.length-1)===')') s=s.slice(1,-1);"
+"   var s=String(a).trim(), q=/^selector\\(([\\s\\S]*)\\)$/i.exec(s); if(q){ try{ g.document.createDocumentFragment().querySelector(q[1]); return q[1].trim()!==''; }catch(e){ return false; } }"
+"   if(s.charAt(0)==='('&&s.charAt(s.length-1)===')') s=s.slice(1,-1);"
 "   var i=s.indexOf(':'); if(i<=0) return false; return sup(s.slice(0,i),s.slice(i+1)); };"
 "  setName(sup,'supports'); try{ def(g.CSS,'supports',{value:sup,writable:true,configurable:true,enumerable:true}); }catch(e){} }"
 /* Desktop Firefox without a touchscreen has no TouchEvent; without COOP+COEP no

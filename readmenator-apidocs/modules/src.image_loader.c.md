@@ -27,7 +27,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_image_loader_c__il_new(["il_new"])
     n_include_tab_h__free_ctx["tab.free_ctx"]
+    n_src_image_loader_c__il_close(["il_close"])
+    n_src_shims_top_layer_js__CloseWatcher_destroy["top_layer.CloseWatcher.destroy"]
     n_src_image_loader_c__il_new -.-> n_include_tab_h__free_ctx
+    n_src_image_loader_c__il_close -.-> n_src_shims_top_layer_js__CloseWatcher_destroy
 ```
 
 ## Structs
@@ -174,6 +177,8 @@ Drops what is queued and lets go: never waits for a transfer or a decode.
 | `l` | `il_loader *` |  |  |
 
 > **Inherited:** Documentation from [`il_close`](#il_close) (include/image_loader.h:37).
+
+*Calls:* [`CloseWatcher.destroy`](src.shims.top_layer.js.md#closewatcher-destroy)
 
 ---
 

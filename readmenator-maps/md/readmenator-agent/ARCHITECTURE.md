@@ -1,5 +1,5 @@
-# Architecture (page 1 of 5)
-Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md), [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md), [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md), [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
+# Architecture (page 1 of 6)
+Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md), [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md), [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md), [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md), [ARCHITECTURE_p6.md](ARCHITECTURE_p6.md)
 
 ## Internal Dependencies
 
@@ -17,6 +17,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_box_tree.c` -> `include/page_view.h`
 - `fuzz/fuzz_browser.c` -> `include/browser.h`
 - `fuzz/fuzz_canvas2d.c` -> `include/canvas2d.h`
+- `fuzz/fuzz_canvas_text.c` -> `include/canvas_text.h`
 - `fuzz/fuzz_chrome_layout.c` -> `include/chrome_layout.h`
 - `fuzz/fuzz_css.c` -> `include/css.h`
 - `fuzz/fuzz_css.c` -> `include/css_mq.h`
@@ -54,6 +55,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_ext_prompt.c` -> `include/ext_prompt.h`
 - `fuzz/fuzz_ext_prompt.c` -> `include/load_status.h`
 - `fuzz/fuzz_fb_cmdline.c` -> `include/fb_cmdline.h`
+- `fuzz/fuzz_file_picker.c` -> `include/file_picker.h`
 - `fuzz/fuzz_find_text.c` -> `include/find_text.h`
 - `fuzz/fuzz_fmp4.c` -> `include/fmp4.h`
 - `fuzz/fuzz_fmp4.c` -> `include/mse_store.h`
@@ -98,6 +100,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_media_convert.c` -> `include/media_convert.h`
 - `fuzz/fuzz_media_frames.c` -> `include/media_frames.h`
 - `fuzz/fuzz_media_probe.c` -> `include/media_probe.h`
+- `fuzz/fuzz_motion.c` -> `include/motion.h`
 - `fuzz/fuzz_mse_wire.c` -> `include/mse_wire.h`
 - `fuzz/fuzz_msg_port.c` -> `include/msg_port.h`
 - `fuzz/fuzz_nav_token.c` -> `include/nav_token.h`
@@ -182,6 +185,9 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_field.c` -> `gui/bui_shared.h`
 - `gui/bui_field.c` -> `include/inner_scroll.h`
 - `gui/bui_field.c` -> `include/utf8_step.h`
+- `gui/bui_files.c` -> `gui/bui_shared.h`
+- `gui/bui_files.c` -> `include/form.h`
+- `gui/bui_files.c` -> `include/page_view.h`
 - `gui/bui_flow.c` -> `gui/bui_shared.h`
 - `gui/bui_frame.c` -> `gui/bui_shared.h`
 - `gui/bui_freebug.c` -> `gui/bui_shared.h`
@@ -201,6 +207,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_menu.c` -> `gui/browser_ui_internal.h`
 - `gui/bui_minsize.c` -> `gui/bui_shared.h`
 - `gui/bui_minsize.c` -> `include/grid_tracks.h`
+- `gui/bui_motion.c` -> `gui/bui_shared.h`
 - `gui/bui_mse.c` -> `gui/bui_shared.h`
 - `gui/bui_nav.c` -> `gui/bui_shared.h`
 - `gui/bui_oof.c` -> `gui/bui_shared.h`
@@ -209,12 +216,14 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_pagemenu.c` -> `include/page_menu.h`
 - `gui/bui_paint.c` -> `gui/bui_shared.h`
 - `gui/bui_pane.c` -> `gui/bui_shared.h`
+- `gui/bui_picker.c` -> `gui/bui_shared.h`
 - `gui/bui_popup.c` -> `gui/bui_shared.h`
 - `gui/bui_replaced.c` -> `gui/bui_shared.h`
 - `gui/bui_select.c` -> `gui/bui_shared.h`
 - `gui/bui_settings.c` -> `gui/bui_shared.h`
 - `gui/bui_settings.c` -> `include/utf8_step.h`
 - `gui/bui_shared.h` -> `gui/bui_layout.h`
+- `gui/bui_shared.h` -> `include/file_picker.h`
 - `gui/bui_stack.c` -> `gui/bui_shared.h`
 - `gui/bui_sticky.c` -> `gui/bui_shared.h`
 - `gui/bui_tabs.c` -> `gui/bui_shared.h`
@@ -241,6 +250,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/box_tree.h`
 - `gui/bui_window.h` -> `include/browser.h`
 - `gui/bui_window.h` -> `include/cached_fetch.h`
+- `gui/bui_window.h` -> `include/canvas_text.h`
 - `gui/bui_window.h` -> `include/compositor.h`
 - `gui/bui_window.h` -> `include/css.h`
 - `gui/bui_window.h` -> `include/css_color.h`
@@ -274,7 +284,6 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/image_loader.h`
 - `gui/bui_window.h` -> `include/img_memo.h`
 - `gui/bui_window.h` -> `include/inner_scroll.h`
-- `gui/bui_window.h` -> `include/interp.h`
 - `gui/bui_window.h` -> `include/js_policy.h`
 - `gui/bui_window.h` -> `include/lazy_load.h`
 - `gui/bui_window.h` -> `include/line_break.h`
@@ -340,6 +349,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/canvas2d.h` -> `include/freedom_config.h`
 - `include/css.h` -> `include/css_color.h`
 - `include/css.h` -> `include/css_counter.h`
+- `include/css.h` -> `include/css_motion.h`
 - `include/css.h` -> `include/css_mq.h`
 - `include/css_box.h` -> `include/css_decl.h`
 - `include/css_chain.h` -> `include/css.h`
@@ -366,6 +376,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/ext_menu.h` -> `include/json_lite.h`
 - `include/ext_persist.h` -> `include/local_store.h`
 - `include/ext_prompt.h` -> `include/chrome_layout.h`
+- `include/file_picker.h` -> `include/chrome_layout.h`
 - `include/form.h` -> `include/url.h`
 - `include/frame_host.h` -> `include/js_geom.h`
 - `include/frame_host.h` -> `include/page_view.h`
@@ -377,6 +388,8 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/image_loader.h` -> `include/tab.h`
 - `include/js_addons.h` -> `include/js_sandbox.h`
 - `include/js_adopt.h` -> `include/js_sandbox.h`
+- `include/js_blob.h` -> `include/js_sandbox.h`
+- `include/js_canvas.h` -> `include/canvas_text.h`
 - `include/js_canvas.h` -> `include/js_dom.h`
 - `include/js_clipboard.h` -> `include/js_sandbox.h`
 - `include/js_collection.h` -> `include/js_sandbox.h`
@@ -416,13 +429,16 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_trusted.h` -> `include/js_sandbox.h`
 - `include/js_url.h` -> `include/js_sandbox.h`
 - `include/js_wasm.h` -> `include/js_dom.h`
+- `include/js_web.h` -> `include/js_sandbox.h`
 - `include/js_webauthn.h` -> `include/js_sandbox.h`
 - `include/js_webgl.h` -> `include/js_dom.h`
+- `include/motion.h` -> `include/css_motion.h`
 - `include/mse_player.h` -> `include/mse_wire.h`
 - `include/mse_wire.h` -> `include/mse_store.h`
 - `include/page_load.h` -> `include/tab.h`
 - `include/page_menu.h` -> `include/ext_menu.h`
 - `include/page_view.h` -> `include/css.h`
+- `include/page_view.h` -> `include/css_motion.h`
 - `include/page_view.h` -> `include/data_refs.h`
 - `include/page_view.h` -> `include/dom.h`
 - `include/page_view.h` -> `include/html_parse.h`
@@ -430,6 +446,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/pres_hints.h` -> `include/css.h`
 - `include/profile.h` -> `include/local_store.h`
 - `include/profile.h` -> `include/prefs.h`
+- `include/render_doc.h` -> `include/motion.h`
 - `include/render_doc.h` -> `include/page_view.h`
 - `include/render_doc.h` -> `include/render_policy.h`
 - `include/secure_fetch.h` -> `include/anti_fp.h`
@@ -479,22 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/cached_fetch.c` -> `include/cached_fetch.h`
 - `src/canvas2d.c` -> `include/canvas2d.h`
 - `src/canvas2d.c` -> `include/css_color.h`
-- `src/canvas2d.c` -> `include/css_values.h`
-- `src/chrome_layout.c` -> `include/chrome_layout.h`
-- `src/compositor.c` -> `include/compositor.h`
-- `src/compositor.c` -> `include/css.h`
-- `src/cookie.c` -> `include/cookie.h`
-- `src/cookie.c` -> `include/request_policy.h`
-- `src/css.c` -> `src/css_internal.h`
-- `src/css_atrule.c` -> `include/css.h`
-- `src/css_atrule.c` -> `include/css_atrule.h`
-- `src/css_atrule.c` -> `include/css_select.h`
-- `src/css_box.c` -> `include/css.h`
-- `src/css_box.c` -> `include/css_box.h`
-- `src/css_box.c` -> `include/css_color.h`
-- `src/css_box.c` -> `include/css_decl.h`
-- `src/css_box.c` -> `include/css_length.h`
-- `src/css_box.c` -> `include/css_select.h`
-- `src/css_box.c` -> `include/css_values.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

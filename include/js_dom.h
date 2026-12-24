@@ -43,6 +43,8 @@ typedef struct jd_iframe_track {
     size_t      nprocessed;
 } jd_iframe_track;
 
+/* See jd_set_rect. */
+typedef int (*jd_rect_fn)(void *ctx, dom_node_id h, jg_rect *out, int client[2]);
 typedef struct jd_opaque {
     dom_index       *idx;
     const jg_table  *geom;  /* laid-out geometry (trusted host only), NULL = none */
@@ -54,6 +56,8 @@ typedef struct jd_opaque {
     void            *link_sheet_ctx;
     int            (*point)(void *ctx, double x, double y, dom_node_id *out, size_t cap);
     void            *point_ctx;    /* elementsFromPoint provider (trusted host only), NULL = none */
+    jd_rect_fn rect;             /* jd_set_rect */
+    void *rect_ctx;
     jd_click_state  *click;
     jd_iframe_track  iframe_track;
 } jd_opaque;
@@ -127,6 +131,10 @@ jd_status jd_set_geometry(js_context *ctx, const jg_table *geom);
 typedef int (*jd_computed_fn)(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
 jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx);
 
+/* The rect of h as a script reads it, with its padding box in client[2]; 0 when h has none. Without
+ * a provider the installed table answers alone. */
+jd_status jd_set_rect(js_context *ctx, jd_rect_fn fn, void *fn_ctx);
+
 /* The sheet of <link> h behind dom.linkSheet (spec/js_cssrule.md): JD_LS_NONE = not loaded,
  * JD_LS_OPAQUE = another origin's, JD_LS_TEXT = *text[0,*len) is the author's text (borrowed until
  * the next call). set non-NULL replaces that text first, only where it could be read. */
@@ -168,6 +176,12 @@ int jd_fire_submit(js_context *ctx, dom_node_id form_node_id);
  * form's button gets its click, then submit fires with its submitter. On a trusted page an uncancelled
  * one is sent by the page itself (spec/form.md) and this returns 0; 1 = the host submits natively. */
 int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);
+
+/* An event of a CSS animation or transition of node will happen after_ms from now (spec/motion.md 5): ev and
+ * what as in motion.h; after: 0 its ::before, 1 its ::after, -1 the element. The page's timers deliver it. */
+void jd_fire_motion(js_context *ctx, dom_node_id node, int after, int ev, int anim, uint32_t what, double after_ms, double elapsed_ms);
+/* 1 once a script has listened to one of those events. */
+int  jd_wants_motion(js_context *ctx);
 
 /* Fires a generic DOM event on node_id. event_type is the event name string
  * (e.g. "keydown", "input", "change", "focus", "blur", "mouseover", "mouseout").

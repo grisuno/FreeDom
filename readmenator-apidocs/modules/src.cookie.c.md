@@ -23,6 +23,8 @@ flowchart LR
     n_src_cookie_c__ck_document(["ck_document"])
     n_src_cookie_c__ck_applies(["ck_applies"])
     n_src_cookie_c__ck_expired(["ck_expired"])
+    n_src_shims_xpath_js__starts["xpath.starts"]
+    n_src_shims_platform_js__clean["platform.clean"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_include_gl_wire_h__glw_reply_seq["gl_wire.glw_reply.seq"]
@@ -34,6 +36,11 @@ flowchart LR
     n_src_cookie_c__ck_document --> n_src_cookie_c__ck_applies
     n_src_cookie_c__ck_document --> n_src_cookie_c__ck_expired
     n_src_cookie_c__ck_document --> n_src_cookie_c__ck_parse_line
+    n_src_cookie_c__IS -.-> n_src_shims_xpath_js__starts
+    n_src_cookie_c__ck_make -.-> n_src_shims_platform_js__clean
+    n_src_cookie_c__ck_make -.-> n_src_shims_xpath_js__starts
+    n_src_cookie_c__ck_from_script -.-> n_src_shims_platform_js__clean
+    n_src_cookie_c__ck_from_script -.-> n_src_shims_xpath_js__starts
     n_src_cookie_c__ck_from_script -.-> n_src_wamr_glue_c__memcpy
     n_src_cookie_c__ck_parse_line -.-> n_src_css_color_c__strncmp
     n_src_cookie_c__ck_same -.-> n_include_gl_wire_h__glw_reply_seq
@@ -73,6 +80,8 @@ A cookie from its parts (the extensions' cookies.set), under the same rules but 
 
 > **Inherited:** Documentation from [`ck_make`](#ck_make) (include/cookie.h:38).
 
+*Calls:* [`clean`](src.shims.platform.js.md#clean), [`starts`](src.shims.xpath.js.md#starts)
+
 *Called by:* [`ck_from_script`](#ck_from_script)
 
 ---
@@ -105,7 +114,7 @@ One document.cookie assignment on the document at host (lowercase) and path.
 
 > **Inherited:** Documentation from [`ck_from_script`](#ck_from_script) (include/cookie.h:34).
 
-*Calls:* [`IS`](#is), [`ck_date`](#ck_date), [`ck_make`](#ck_make), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`IS`](#is), [`ck_date`](#ck_date), [`ck_make`](#ck_make), [`clean`](src.shims.platform.js.md#clean), [`starts`](src.shims.xpath.js.md#starts), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -344,6 +353,8 @@ char *ck_document(const char *const *lines, size_t n, const char *host, const ch
 ```c
 #define IS(a, lit)
 ```
+
+*Calls:* [`starts`](src.shims.xpath.js.md#starts)
 
 *Called by:* [`ck_from_script`](#ck_from_script), [`ck_parse_line`](#ck_parse_line)
 

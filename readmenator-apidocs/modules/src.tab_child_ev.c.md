@@ -189,7 +189,7 @@ Does NOT touch the console transcript.
 
 ### `tab_write_full`
 
-`function` | [src/tab_child_ev.c:202](../../src/tab_child_ev.c#L202)
+`function` | [src/tab_child_ev.c:203](../../src/tab_child_ev.c#L203)
 
 ```c
 && tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd, write_which) == 0)) && tab_write_full(wfd, &navlen, sizeof navlen) == 0 && (navlen ==
@@ -212,7 +212,7 @@ Does NOT touch the console transcript.
 
 ### `navigation`
 
-`function` | [src/tab_child_ev.c:228](../../src/tab_child_ev.c#L228)
+`function` | [src/tab_child_ev.c:229](../../src/tab_child_ev.c#L229)
 
 ```c
 * the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written * befo...
@@ -235,7 +235,7 @@ Does NOT touch the console transcript.
 
 ### `child_attach_canvases`
 
-`function` | [src/tab_child_ev.c:471](../../src/tab_child_ev.c#L471)
+`function` | [src/tab_child_ev.c:473](../../src/tab_child_ev.c#L473)
 
 ```c
 void child_attach_canvases(js_context *js, pv_view *v)
@@ -258,7 +258,7 @@ Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md
 
 ### `tab_worker_run`
 
-`function` | [src/tab_child_ev.c:551](../../src/tab_child_ev.c#L551)
+`function` | [src/tab_child_ev.c:553](../../src/tab_child_ev.c#L553)
 
 ```c
 void tab_worker_run(int rfd, int wfd)
@@ -283,7 +283,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `EPIPE`
 
-`function` | [src/tab_child_ev.c:553](../../src/tab_child_ev.c#L553)
+`function` | [src/tab_child_ev.c:555](../../src/tab_child_ev.c#L555)
 
 ```c
 * surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();
@@ -303,7 +303,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `tzset`
 
-`function` | [src/tab_child_ev.c:569](../../src/tab_child_ev.c#L569)
+`function` | [src/tab_child_ev.c:571](../../src/tab_child_ev.c#L571)
 
 ```c
 * tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);
@@ -319,7 +319,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `depth`
 
-`function` | [src/tab_child_ev.c:585](../../src/tab_child_ev.c#L585)
+`function` | [src/tab_child_ev.c:587](../../src/tab_child_ev.c#L587)
 
 ```c
 * defense in depth (seccomp already excludes open/socket/exec);
@@ -341,7 +341,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `jx_port_deliver`
 
-`function` | [src/tab_child_ev.c:654](../../src/tab_child_ev.c#L654)
+`function` | [src/tab_child_ev.c:657](../../src/tab_child_ev.c#L657)
 
 ```c
 && jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0 && wlen > 2 && ...

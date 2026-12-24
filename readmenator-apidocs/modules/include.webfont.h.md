@@ -1,6 +1,6 @@
 # `include/webfont.h`
 
-> Source: [include/webfont.h:1](../../include/webfont.h#L1) | language `h` | coverage 26.3% | [API index](../index.md)
+> Source: [include/webfont.h:1](../../include/webfont.h#L1) | language `h` | coverage 31.6% | [API index](../index.md)
 
 ## Contents
 
@@ -316,6 +316,8 @@ The face of family `h` (a wf_name_hash) at a weight that is neither of the regis
 ```c
 #define WF_MAX_FACE_BYTES
 ```
+
+a font service declares one face per script: 120 for one CJK weight
 
 ---
 

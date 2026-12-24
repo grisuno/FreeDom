@@ -23,6 +23,7 @@
 void field_state_free(ui_input_state *st) {
     tf_free(&st->field);
     free(st->rows);
+    files_forget(st);
     st->rows = NULL;
     st->nrows = 0;
 }

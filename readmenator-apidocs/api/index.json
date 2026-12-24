@@ -2,78 +2,78 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 654,
-  "entities": 9598,
+  "modules": 700,
+  "entities": 10415,
   "languages": {
-   "c": 396,
-   "h": 227,
+   "c": 416,
+   "h": 236,
    "inc": 4,
-   "js": 2,
-   "py": 20,
+   "js": 16,
+   "py": 23,
    "sh": 5
   },
   "kinds": {
-   "class": 6,
-   "constant": 43,
+   "class": 68,
+   "constant": 45,
    "enum": 226,
-   "function": 5991,
-   "macro": 1618,
-   "method": 29,
-   "module": 654,
-   "struct": 649,
-   "type_alias": 361,
-   "variable": 21
+   "function": 6339,
+   "macro": 1699,
+   "method": 261,
+   "module": 700,
+   "struct": 677,
+   "type_alias": 377,
+   "variable": 23
   },
   "truncated": false,
-  "skipped_files": 173,
+  "skipped_files": 179,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 4177,
-   "total": 9534,
-   "percent": 43.8
+   "documented": 4426,
+   "total": 10347,
+   "percent": 42.8
   },
   "by_kind": {
    "class": {
-    "documented": 1,
-    "total": 6,
-    "percent": 16.7
+    "documented": 7,
+    "total": 68,
+    "percent": 10.3
    },
    "enum": {
-    "documented": 89,
+    "documented": 92,
     "total": 226,
-    "percent": 39.4
+    "percent": 40.7
    },
    "function": {
-    "documented": 2776,
-    "total": 5991,
-    "percent": 46.3
+    "documented": 2924,
+    "total": 6339,
+    "percent": 46.1
    },
    "macro": {
-    "documented": 689,
-    "total": 1618,
-    "percent": 42.6
+    "documented": 727,
+    "total": 1699,
+    "percent": 42.8
    },
    "method": {
-    "documented": 0,
-    "total": 29,
-    "percent": 0.0
+    "documented": 16,
+    "total": 261,
+    "percent": 6.1
    },
    "module": {
-    "documented": 175,
-    "total": 654,
-    "percent": 26.8
+    "documented": 197,
+    "total": 700,
+    "percent": 28.1
    },
    "struct": {
-    "documented": 228,
-    "total": 649,
-    "percent": 35.1
+    "documented": 237,
+    "total": 677,
+    "percent": 35.0
    },
    "type_alias": {
-    "documented": 219,
-    "total": 361,
-    "percent": 60.7
+    "documented": 226,
+    "total": 377,
+    "percent": 59.9
    }
   },
   "by_module": {
@@ -140,6 +140,11 @@
    "fuzz/fuzz_canvas2d.c": {
     "documented": 0,
     "total": 2,
+    "percent": 0.0
+   },
+   "fuzz/fuzz_canvas_text.c": {
+    "documented": 0,
+    "total": 3,
     "percent": 0.0
    },
    "fuzz/fuzz_chrome_layout.c": {
@@ -248,6 +253,11 @@
     "percent": 50.0
    },
    "fuzz/fuzz_fb_cmdline.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "fuzz/fuzz_file_picker.c": {
     "documented": 1,
     "total": 2,
     "percent": 50.0
@@ -390,6 +400,11 @@
    "fuzz/fuzz_media_probe.c": {
     "documented": 0,
     "total": 2,
+    "percent": 0.0
+   },
+   "fuzz/fuzz_motion.c": {
+    "documented": 0,
+    "total": 3,
     "percent": 0.0
    },
    "fuzz/fuzz_mse_wire.c": {
@@ -603,14 +618,14 @@
     "percent": 45.5
    },
    "gui/bui_addons.c": {
-    "documented": 9,
-    "total": 21,
-    "percent": 42.9
+    "documented": 10,
+    "total": 22,
+    "percent": 45.5
    },
    "gui/bui_bfc.c": {
-    "documented": 5,
-    "total": 9,
-    "percent": 55.6
+    "documented": 6,
+    "total": 10,
+    "percent": 60.0
    },
    "gui/bui_border.c": {
     "documented": 3,
@@ -638,19 +653,19 @@
     "percent": 50.0
    },
    "gui/bui_container.c": {
-    "documented": 2,
-    "total": 17,
-    "percent": 11.8
+    "documented": 3,
+    "total": 18,
+    "percent": 16.7
    },
    "gui/bui_control.c": {
-    "documented": 15,
-    "total": 16,
-    "percent": 93.8
+    "documented": 16,
+    "total": 17,
+    "percent": 94.1
    },
    "gui/bui_defer.c": {
-    "documented": 5,
-    "total": 11,
-    "percent": 45.5
+    "documented": 6,
+    "total": 12,
+    "percent": 50.0
    },
    "gui/bui_docflow.c": {
     "documented": 3,
@@ -658,9 +673,9 @@
     "percent": 23.1
    },
    "gui/bui_events.c": {
-    "documented": 10,
-    "total": 24,
-    "percent": 41.7
+    "documented": 11,
+    "total": 25,
+    "percent": 44.0
    },
    "gui/bui_export.c": {
     "documented": 10,
@@ -687,6 +702,11 @@
     "total": 21,
     "percent": 38.1
    },
+   "gui/bui_files.c": {
+    "documented": 7,
+    "total": 15,
+    "percent": 46.7
+   },
    "gui/bui_flow.c": {
     "documented": 7,
     "total": 16,
@@ -694,8 +714,8 @@
    },
    "gui/bui_frame.c": {
     "documented": 6,
-    "total": 14,
-    "percent": 42.9
+    "total": 15,
+    "percent": 40.0
    },
    "gui/bui_freebug.c": {
     "documented": 2,
@@ -757,6 +777,11 @@
     "total": 9,
     "percent": 88.9
    },
+   "gui/bui_motion.c": {
+    "documented": 4,
+    "total": 6,
+    "percent": 66.7
+   },
    "gui/bui_mse.c": {
     "documented": 7,
     "total": 12,
@@ -768,9 +793,9 @@
     "percent": 54.8
    },
    "gui/bui_oof.c": {
-    "documented": 6,
-    "total": 26,
-    "percent": 23.1
+    "documented": 7,
+    "total": 27,
+    "percent": 25.9
    },
    "gui/bui_pagemenu.c": {
     "documented": 8,
@@ -786,6 +811,11 @@
     "documented": 5,
     "total": 17,
     "percent": 29.4
+   },
+   "gui/bui_picker.c": {
+    "documented": 6,
+    "total": 27,
+    "percent": 22.2
    },
    "gui/bui_popup.c": {
     "documented": 11,
@@ -803,19 +833,19 @@
     "percent": 31.6
    },
    "gui/bui_settings.c": {
-    "documented": 7,
-    "total": 27,
-    "percent": 25.9
+    "documented": 8,
+    "total": 28,
+    "percent": 28.6
    },
    "gui/bui_shared.h": {
-    "documented": 122,
-    "total": 664,
-    "percent": 18.4
+    "documented": 141,
+    "total": 697,
+    "percent": 20.2
    },
    "gui/bui_stack.c": {
     "documented": 9,
-    "total": 28,
-    "percent": 32.1
+    "total": 27,
+    "percent": 33.3
    },
    "gui/bui_sticky.c": {
     "documented": 1,
@@ -823,9 +853,9 @@
     "percent": 33.3
    },
    "gui/bui_tabs.c": {
-    "documented": 16,
-    "total": 27,
-    "percent": 59.3
+    "documented": 17,
+    "total": 28,
+    "percent": 60.7
    },
    "gui/bui_text.c": {
     "documented": 17,
@@ -853,9 +883,9 @@
     "percent": 66.7
    },
    "gui/bui_window.h": {
-    "documented": 49,
+    "documented": 50,
     "total": 84,
-    "percent": 58.3
+    "percent": 59.5
    },
    "gui/bui_xform.c": {
     "documented": 7,
@@ -934,8 +964,8 @@
    },
    "include/box_tree.h": {
     "documented": 18,
-    "total": 40,
-    "percent": 45.0
+    "total": 41,
+    "percent": 43.9
    },
    "include/browser.h": {
     "documented": 14,
@@ -951,6 +981,11 @@
     "documented": 13,
     "total": 52,
     "percent": 25.0
+   },
+   "include/canvas_text.h": {
+    "documented": 4,
+    "total": 13,
+    "percent": 30.8
    },
    "include/chrome_layout.h": {
     "documented": 27,
@@ -968,9 +1003,9 @@
     "percent": 61.1
    },
    "include/css.h": {
-    "documented": 122,
-    "total": 175,
-    "percent": 69.7
+    "documented": 124,
+    "total": 177,
+    "percent": 70.1
    },
    "include/css_atrule.h": {
     "documented": 7,
@@ -993,9 +1028,9 @@
     "percent": 42.9
    },
    "include/css_computed.h": {
-    "documented": 3,
-    "total": 7,
-    "percent": 42.9
+    "documented": 5,
+    "total": 9,
+    "percent": 55.6
    },
    "include/css_counter.h": {
     "documented": 9,
@@ -1004,8 +1039,8 @@
    },
    "include/css_decl.h": {
     "documented": 2,
-    "total": 15,
-    "percent": 13.3
+    "total": 13,
+    "percent": 15.4
    },
    "include/css_gradient.h": {
     "documented": 5,
@@ -1032,6 +1067,11 @@
     "total": 10,
     "percent": 50.0
    },
+   "include/css_motion.h": {
+    "documented": 24,
+    "total": 42,
+    "percent": 57.1
+   },
    "include/css_mq.h": {
     "documented": 9,
     "total": 12,
@@ -1043,13 +1083,13 @@
     "percent": 57.1
    },
    "include/css_select.h": {
-    "documented": 38,
-    "total": 56,
-    "percent": 67.9
+    "documented": 39,
+    "total": 57,
+    "percent": 68.4
    },
    "include/css_text.h": {
     "documented": 0,
-    "total": 17,
+    "total": 16,
     "percent": 0.0
    },
    "include/css_values.h": {
@@ -1098,9 +1138,9 @@
     "percent": 100.0
    },
    "include/dom.h": {
-    "documented": 23,
-    "total": 44,
-    "percent": 52.3
+    "documented": 24,
+    "total": 46,
+    "percent": 52.2
    },
    "include/dom_debug.h": {
     "documented": 3,
@@ -1177,6 +1217,16 @@
     "total": 12,
     "percent": 75.0
    },
+   "include/file_grant.h": {
+    "documented": 5,
+    "total": 11,
+    "percent": 45.5
+   },
+   "include/file_picker.h": {
+    "documented": 10,
+    "total": 16,
+    "percent": 62.5
+   },
    "include/find_text.h": {
     "documented": 8,
     "total": 18,
@@ -1198,9 +1248,9 @@
     "percent": 14.3
    },
    "include/form.h": {
-    "documented": 3,
-    "total": 11,
-    "percent": 27.3
+    "documented": 5,
+    "total": 14,
+    "percent": 35.7
    },
    "include/frame_broker.h": {
     "documented": 7,
@@ -1213,9 +1263,9 @@
     "percent": 14.3
    },
    "include/frame_host.h": {
-    "documented": 27,
-    "total": 36,
-    "percent": 75.0
+    "documented": 28,
+    "total": 38,
+    "percent": 73.7
    },
    "include/freebug.h": {
     "documented": 13,
@@ -1223,9 +1273,9 @@
     "percent": 72.2
    },
    "include/freedom_config.h": {
-    "documented": 50,
-    "total": 60,
-    "percent": 83.3
+    "documented": 51,
+    "total": 61,
+    "percent": 83.6
    },
    "include/gl_wire.h": {
     "documented": 16,
@@ -1322,11 +1372,6 @@
     "total": 22,
     "percent": 31.8
    },
-   "include/interp.h": {
-    "documented": 7,
-    "total": 22,
-    "percent": 31.8
-   },
    "include/js_addons.h": {
     "documented": 2,
     "total": 2,
@@ -1336,6 +1381,11 @@
     "documented": 2,
     "total": 5,
     "percent": 40.0
+   },
+   "include/js_blob.h": {
+    "documented": 5,
+    "total": 6,
+    "percent": 83.3
    },
    "include/js_canvas.h": {
     "documented": 2,
@@ -1351,6 +1401,11 @@
     "documented": 2,
     "total": 2,
     "percent": 100.0
+   },
+   "include/js_console.h": {
+    "documented": 1,
+    "total": 3,
+    "percent": 33.3
    },
    "include/js_cookie.h": {
     "documented": 0,
@@ -1383,9 +1438,14 @@
     "percent": 50.0
    },
    "include/js_dom.h": {
-    "documented": 8,
-    "total": 24,
-    "percent": 33.3
+    "documented": 10,
+    "total": 26,
+    "percent": 38.5
+   },
+   "include/js_dynscript.h": {
+    "documented": 0,
+    "total": 2,
+    "percent": 0.0
    },
    "include/js_env.h": {
     "documented": 1,
@@ -1483,9 +1543,9 @@
     "percent": 100.0
    },
    "include/js_trusted.h": {
-    "documented": 6,
-    "total": 17,
-    "percent": 35.3
+    "documented": 7,
+    "total": 18,
+    "percent": 38.9
    },
    "include/js_url.h": {
     "documented": 2,
@@ -1496,6 +1556,16 @@
     "documented": 0,
     "total": 2,
     "percent": 0.0
+   },
+   "include/js_web.h": {
+    "documented": 5,
+    "total": 6,
+    "percent": 83.3
+   },
+   "include/js_web_data.h": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
    },
    "include/js_webauthn.h": {
     "documented": 2,
@@ -1572,6 +1642,11 @@
     "total": 9,
     "percent": 0.0
    },
+   "include/motion.h": {
+    "documented": 5,
+    "total": 8,
+    "percent": 62.5
+   },
    "include/mse_player.h": {
     "documented": 10,
     "total": 13,
@@ -1623,8 +1698,8 @@
     "percent": 38.9
    },
    "include/page_view.h": {
-    "documented": 86,
-    "total": 157,
+    "documented": 91,
+    "total": 166,
     "percent": 54.8
    },
    "include/pdf_export.h": {
@@ -1658,9 +1733,9 @@
     "percent": 38.9
    },
    "include/pres_hints.h": {
-    "documented": 13,
-    "total": 15,
-    "percent": 86.7
+    "documented": 14,
+    "total": 17,
+    "percent": 82.4
    },
    "include/profile.h": {
     "documented": 2,
@@ -1673,9 +1748,9 @@
     "percent": 0.0
    },
    "include/render_doc.h": {
-    "documented": 15,
-    "total": 33,
-    "percent": 45.5
+    "documented": 17,
+    "total": 35,
+    "percent": 48.6
    },
    "include/render_policy.h": {
     "documented": 7,
@@ -1718,9 +1793,9 @@
     "percent": 52.4
    },
    "include/settings_page.h": {
-    "documented": 23,
-    "total": 35,
-    "percent": 65.7
+    "documented": 24,
+    "total": 37,
+    "percent": 64.9
    },
    "include/sha2.h": {
     "documented": 3,
@@ -1768,9 +1843,9 @@
     "percent": 39.4
    },
    "include/tab.h": {
-    "documented": 44,
-    "total": 82,
-    "percent": 53.7
+    "documented": 45,
+    "total": 86,
+    "percent": 52.3
    },
    "include/table_layout.h": {
     "documented": 8,
@@ -1893,9 +1968,9 @@
     "percent": 71.8
    },
    "include/webfont.h": {
-    "documented": 5,
+    "documented": 6,
     "total": 19,
-    "percent": 26.3
+    "percent": 31.6
    },
    "include/webfont_load.h": {
     "documented": 2,
@@ -2014,8 +2089,8 @@
    },
    "src/box_tree.c": {
     "documented": 12,
-    "total": 23,
-    "percent": 52.2
+    "total": 24,
+    "percent": 50.0
    },
    "src/browser.c": {
     "documented": 11,
@@ -2031,6 +2106,16 @@
     "documented": 12,
     "total": 59,
     "percent": 20.3
+   },
+   "src/canvas_text.c": {
+    "documented": 5,
+    "total": 10,
+    "percent": 50.0
+   },
+   "src/canvas_text_wire.c": {
+    "documented": 3,
+    "total": 3,
+    "percent": 100.0
    },
    "src/chrome_layout.c": {
     "documented": 15,
@@ -2049,8 +2134,8 @@
    },
    "src/css.c": {
     "documented": 43,
-    "total": 96,
-    "percent": 44.8
+    "total": 94,
+    "percent": 45.7
    },
    "src/css_atrule.c": {
     "documented": 4,
@@ -2063,9 +2148,9 @@
     "percent": 50.0
    },
    "src/css_cascade.c": {
-    "documented": 6,
-    "total": 14,
-    "percent": 42.9
+    "documented": 5,
+    "total": 13,
+    "percent": 38.5
    },
    "src/css_chain.c": {
     "documented": 12,
@@ -2082,6 +2167,11 @@
     "total": 9,
     "percent": 33.3
    },
+   "src/css_computed_more.c": {
+    "documented": 4,
+    "total": 8,
+    "percent": 50.0
+   },
    "src/css_counter.c": {
     "documented": 12,
     "total": 33,
@@ -2093,9 +2183,9 @@
     "percent": 25.0
    },
    "src/css_expand.c": {
-    "documented": 18,
-    "total": 32,
-    "percent": 56.2
+    "documented": 16,
+    "total": 28,
+    "percent": 57.1
    },
    "src/css_expand_fx.c": {
     "documented": 16,
@@ -2123,9 +2213,14 @@
     "percent": 100.0
    },
    "src/css_internal.h": {
-    "documented": 24,
-    "total": 203,
-    "percent": 11.8
+    "documented": 27,
+    "total": 199,
+    "percent": 13.6
+   },
+   "src/css_keyframes.c": {
+    "documented": 6,
+    "total": 9,
+    "percent": 66.7
    },
    "src/css_length.c": {
     "documented": 5,
@@ -2136,6 +2231,11 @@
     "documented": 3,
     "total": 7,
     "percent": 42.9
+   },
+   "src/css_motion.c": {
+    "documented": 14,
+    "total": 22,
+    "percent": 63.6
    },
    "src/css_mq.c": {
     "documented": 5,
@@ -2219,8 +2319,8 @@
    },
    "src/dom.c": {
     "documented": 19,
-    "total": 73,
-    "percent": 26.0
+    "total": 76,
+    "percent": 25.0
    },
    "src/dom_debug.c": {
     "documented": 3,
@@ -2297,6 +2397,16 @@
     "total": 9,
     "percent": 88.9
    },
+   "src/file_grant.c": {
+    "documented": 4,
+    "total": 10,
+    "percent": 40.0
+   },
+   "src/file_picker.c": {
+    "documented": 11,
+    "total": 20,
+    "percent": 55.0
+   },
    "src/find_text.c": {
     "documented": 5,
     "total": 7,
@@ -2319,7 +2429,7 @@
    },
    "src/form.c": {
     "documented": 0,
-    "total": 3,
+    "total": 6,
     "percent": 0.0
    },
    "src/frame_broker.c": {
@@ -2333,9 +2443,9 @@
     "percent": 0.0
    },
    "src/frame_host.c": {
-    "documented": 25,
-    "total": 37,
-    "percent": 67.6
+    "documented": 26,
+    "total": 39,
+    "percent": 66.7
    },
    "src/freebug.c": {
     "documented": 7,
@@ -2447,11 +2557,6 @@
     "total": 10,
     "percent": 60.0
    },
-   "src/interp.c": {
-    "documented": 10,
-    "total": 14,
-    "percent": 71.4
-   },
    "src/js_addons.c": {
     "documented": 1,
     "total": 2,
@@ -2462,10 +2567,15 @@
     "total": 3,
     "percent": 33.3
    },
+   "src/js_blob.c": {
+    "documented": 2,
+    "total": 8,
+    "percent": 25.0
+   },
    "src/js_canvas.c": {
     "documented": 4,
-    "total": 10,
-    "percent": 40.0
+    "total": 12,
+    "percent": 33.3
    },
    "src/js_clipboard.c": {
     "documented": 1,
@@ -2476,6 +2586,11 @@
     "documented": 1,
     "total": 2,
     "percent": 50.0
+   },
+   "src/js_console.c": {
+    "documented": 1,
+    "total": 3,
+    "percent": 33.3
    },
    "src/js_cookie.c": {
     "documented": 1,
@@ -2529,7 +2644,7 @@
    },
    "src/js_dom_ext.c": {
     "documented": 0,
-    "total": 14,
+    "total": 12,
     "percent": 0.0
    },
    "src/js_dom_ext.h": {
@@ -2541,6 +2656,11 @@
     "documented": 2,
     "total": 4,
     "percent": 50.0
+   },
+   "src/js_dynscript.c": {
+    "documented": 1,
+    "total": 5,
+    "percent": 20.0
    },
    "src/js_embed.c": {
     "documented": 2,
@@ -2563,9 +2683,9 @@
     "percent": 25.0
    },
    "src/js_events.c": {
-    "documented": 2,
-    "total": 13,
-    "percent": 15.4
+    "documented": 4,
+    "total": 15,
+    "percent": 26.7
    },
    "src/js_ext.c": {
     "documented": 6,
@@ -2674,8 +2794,8 @@
    },
    "src/js_trusted.c": {
     "documented": 5,
-    "total": 18,
-    "percent": 27.8
+    "total": 17,
+    "percent": 29.4
    },
    "src/js_url.c": {
     "documented": 1,
@@ -2686,6 +2806,11 @@
     "documented": 0,
     "total": 7,
     "percent": 0.0
+   },
+   "src/js_web.c": {
+    "documented": 4,
+    "total": 7,
+    "percent": 57.1
    },
    "src/js_webauthn.c": {
     "documented": 1,
@@ -2767,6 +2892,11 @@
     "total": 6,
     "percent": 0.0
    },
+   "src/motion.c": {
+    "documented": 5,
+    "total": 12,
+    "percent": 41.7
+   },
    "src/mse_player.c": {
     "documented": 14,
     "total": 27,
@@ -2818,14 +2948,14 @@
     "percent": 44.4
    },
    "src/page_view.c": {
-    "documented": 56,
-    "total": 94,
-    "percent": 59.6
+    "documented": 58,
+    "total": 96,
+    "percent": 60.4
    },
    "src/page_view_internal.h": {
-    "documented": 90,
-    "total": 244,
-    "percent": 36.9
+    "documented": 91,
+    "total": 248,
+    "percent": 36.7
    },
    "src/pdf_export.c": {
     "documented": 1,
@@ -2859,8 +2989,8 @@
    },
    "src/pres_hints.c": {
     "documented": 10,
-    "total": 11,
-    "percent": 90.9
+    "total": 12,
+    "percent": 83.3
    },
    "src/profile.c": {
     "documented": 1,
@@ -2888,9 +3018,9 @@
     "percent": 66.7
    },
    "src/pv_container.c": {
-    "documented": 27,
-    "total": 46,
-    "percent": 58.7
+    "documented": 28,
+    "total": 48,
+    "percent": 58.3
    },
    "src/pv_counters.c": {
     "documented": 0,
@@ -2928,9 +3058,9 @@
     "percent": 100.0
    },
    "src/pv_style.c": {
-    "documented": 22,
-    "total": 36,
-    "percent": 61.1
+    "documented": 23,
+    "total": 37,
+    "percent": 62.2
    },
    "src/pv_svg_markup.c": {
     "documented": 0,
@@ -2938,9 +3068,9 @@
     "percent": 0.0
    },
    "src/render_doc.c": {
-    "documented": 11,
-    "total": 24,
-    "percent": 45.8
+    "documented": 13,
+    "total": 26,
+    "percent": 50.0
    },
    "src/render_policy.c": {
     "documented": 3,
@@ -2984,8 +3114,8 @@
    },
    "src/settings_page.c": {
     "documented": 14,
-    "total": 27,
-    "percent": 51.9
+    "total": 28,
+    "percent": 50.0
    },
    "src/sha2.c": {
     "documented": 3,
@@ -2996,6 +3126,76 @@
     "documented": 10,
     "total": 12,
     "percent": 83.3
+   },
+   "src/shims/clone.js": {
+    "documented": 6,
+    "total": 13,
+    "percent": 46.2
+   },
+   "src/shims/event_source.js": {
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
+   },
+   "src/shims/kit.js": {
+    "documented": 4,
+    "total": 12,
+    "percent": 33.3
+   },
+   "src/shims/motion.js": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "src/shims/perf.js": {
+    "documented": 2,
+    "total": 41,
+    "percent": 4.9
+   },
+   "src/shims/platform.js": {
+    "documented": 8,
+    "total": 68,
+    "percent": 11.8
+   },
+   "src/shims/streams.js": {
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
+   },
+   "src/shims/svg_dom.js": {
+    "documented": 7,
+    "total": 90,
+    "percent": 7.8
+   },
+   "src/shims/top_layer.js": {
+    "documented": 4,
+    "total": 35,
+    "percent": 11.4
+   },
+   "src/shims/tracks.js": {
+    "documented": 6,
+    "total": 45,
+    "percent": 13.3
+   },
+   "src/shims/url_pattern.js": {
+    "documented": 2,
+    "total": 8,
+    "percent": 25.0
+   },
+   "src/shims/waapi.js": {
+    "documented": 4,
+    "total": 77,
+    "percent": 5.2
+   },
+   "src/shims/worker.js": {
+    "documented": 3,
+    "total": 26,
+    "percent": 11.5
+   },
+   "src/shims/xpath.js": {
+    "documented": 3,
+    "total": 26,
+    "percent": 11.5
    },
    "src/smooth_scroll.c": {
     "documented": 1,
@@ -3028,14 +3228,19 @@
     "percent": 31.8
    },
    "src/tab.c": {
-    "documented": 30,
-    "total": 58,
-    "percent": 51.7
+    "documented": 29,
+    "total": 59,
+    "percent": 49.2
    },
    "src/tab_child.c": {
-    "documented": 15,
-    "total": 30,
-    "percent": 50.0
+    "documented": 16,
+    "total": 31,
+    "percent": 51.6
+   },
+   "src/tab_child_box.c": {
+    "documented": 4,
+    "total": 7,
+    "percent": 57.1
    },
    "src/tab_child_css.c": {
     "documented": 4,
@@ -3052,20 +3257,25 @@
     "total": 21,
     "percent": 33.3
    },
+   "src/tab_child_motion.c": {
+    "documented": 2,
+    "total": 4,
+    "percent": 50.0
+   },
    "src/tab_child_point.c": {
     "documented": 0,
     "total": 2,
     "percent": 0.0
    },
    "src/tab_internal.h": {
-    "documented": 42,
-    "total": 115,
-    "percent": 36.5
+    "documented": 44,
+    "total": 120,
+    "percent": 36.7
    },
    "src/tab_parent.c": {
-    "documented": 9,
-    "total": 39,
-    "percent": 23.1
+    "documented": 10,
+    "total": 40,
+    "percent": 25.0
    },
    "src/table_layout.c": {
     "documented": 5,
@@ -3184,8 +3394,8 @@
    },
    "src/webfont_load.c": {
     "documented": 6,
-    "total": 10,
-    "percent": 60.0
+    "total": 9,
+    "percent": 66.7
    },
    "src/wire_h2.c": {
     "documented": 1,
@@ -3262,6 +3472,11 @@
     "total": 8,
     "percent": 25.0
    },
+   "tools/fflive.py": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "tools/ffq.py": {
     "documented": 1,
     "total": 2,
@@ -3277,9 +3492,19 @@
     "total": 2,
     "percent": 50.0
    },
+   "tools/gconsole.py": {
+    "documented": 2,
+    "total": 5,
+    "percent": 40.0
+   },
    "tools/gen_psl.c": {
     "documented": 0,
     "total": 4,
+    "percent": 0.0
+   },
+   "tools/gen_shims.c": {
+    "documented": 0,
+    "total": 2,
     "percent": 0.0
    },
    "tools/guiscroll.py": {
@@ -3343,6 +3568,11 @@
     "percent": 40.0
    },
    "tools/snapshot_age.py": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "tools/wirecheck.py": {
     "documented": 1,
     "total": 2,
     "percent": 50.0
@@ -3414,6 +3644,11 @@
    "uid": "fuzz/fuzz_canvas2d.c",
    "path": "modules/fuzz.fuzz_canvas2d.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_canvas_text.c",
+   "path": "modules/fuzz.fuzz_canvas_text.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "fuzz/fuzz_chrome_layout.c",
@@ -3523,6 +3758,11 @@
   {
    "uid": "fuzz/fuzz_fb_cmdline.c",
    "path": "modules/fuzz.fuzz_fb_cmdline.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_file_picker.c",
+   "path": "modules/fuzz.fuzz_file_picker.c.jsonl",
    "entities": 2
   },
   {
@@ -3664,6 +3904,11 @@
    "uid": "fuzz/fuzz_media_probe.c",
    "path": "modules/fuzz.fuzz_media_probe.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_motion.c",
+   "path": "modules/fuzz.fuzz_motion.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "fuzz/fuzz_mse_wire.c",
@@ -3878,12 +4123,12 @@
   {
    "uid": "gui/bui_addons.c",
    "path": "modules/gui.bui_addons.c.jsonl",
-   "entities": 21
+   "entities": 22
   },
   {
    "uid": "gui/bui_bfc.c",
    "path": "modules/gui.bui_bfc.c.jsonl",
-   "entities": 9
+   "entities": 10
   },
   {
    "uid": "gui/bui_border.c",
@@ -3913,17 +4158,17 @@
   {
    "uid": "gui/bui_container.c",
    "path": "modules/gui.bui_container.c.jsonl",
-   "entities": 17
+   "entities": 18
   },
   {
    "uid": "gui/bui_control.c",
    "path": "modules/gui.bui_control.c.jsonl",
-   "entities": 16
+   "entities": 17
   },
   {
    "uid": "gui/bui_defer.c",
    "path": "modules/gui.bui_defer.c.jsonl",
-   "entities": 11
+   "entities": 12
   },
   {
    "uid": "gui/bui_docflow.c",
@@ -3933,7 +4178,7 @@
   {
    "uid": "gui/bui_events.c",
    "path": "modules/gui.bui_events.c.jsonl",
-   "entities": 24
+   "entities": 25
   },
   {
    "uid": "gui/bui_export.c",
@@ -3961,6 +4206,11 @@
    "entities": 21
   },
   {
+   "uid": "gui/bui_files.c",
+   "path": "modules/gui.bui_files.c.jsonl",
+   "entities": 15
+  },
+  {
    "uid": "gui/bui_flow.c",
    "path": "modules/gui.bui_flow.c.jsonl",
    "entities": 16
@@ -3968,7 +4218,7 @@
   {
    "uid": "gui/bui_frame.c",
    "path": "modules/gui.bui_frame.c.jsonl",
-   "entities": 14
+   "entities": 15
   },
   {
    "uid": "gui/bui_freebug.c",
@@ -4031,6 +4281,11 @@
    "entities": 9
   },
   {
+   "uid": "gui/bui_motion.c",
+   "path": "modules/gui.bui_motion.c.jsonl",
+   "entities": 6
+  },
+  {
    "uid": "gui/bui_mse.c",
    "path": "modules/gui.bui_mse.c.jsonl",
    "entities": 12
@@ -4043,7 +4298,7 @@
   {
    "uid": "gui/bui_oof.c",
    "path": "modules/gui.bui_oof.c.jsonl",
-   "entities": 26
+   "entities": 27
   },
   {
    "uid": "gui/bui_pagemenu.c",
@@ -4059,6 +4314,11 @@
    "uid": "gui/bui_pane.c",
    "path": "modules/gui.bui_pane.c.jsonl",
    "entities": 17
+  },
+  {
+   "uid": "gui/bui_picker.c",
+   "path": "modules/gui.bui_picker.c.jsonl",
+   "entities": 27
   },
   {
    "uid": "gui/bui_popup.c",
@@ -4078,17 +4338,17 @@
   {
    "uid": "gui/bui_settings.c",
    "path": "modules/gui.bui_settings.c.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 675
+   "entities": 708
   },
   {
    "uid": "gui/bui_stack.c",
    "path": "modules/gui.bui_stack.c.jsonl",
-   "entities": 28
+   "entities": 27
   },
   {
    "uid": "gui/bui_sticky.c",
@@ -4098,7 +4358,7 @@
   {
    "uid": "gui/bui_tabs.c",
    "path": "modules/gui.bui_tabs.c.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "gui/bui_text.c",
@@ -4208,7 +4468,7 @@
   {
    "uid": "include/box_tree.h",
    "path": "modules/include.box_tree.h.jsonl",
-   "entities": 40
+   "entities": 41
   },
   {
    "uid": "include/browser.h",
@@ -4224,6 +4484,11 @@
    "uid": "include/canvas2d.h",
    "path": "modules/include.canvas2d.h.jsonl",
    "entities": 52
+  },
+  {
+   "uid": "include/canvas_text.h",
+   "path": "modules/include.canvas_text.h.jsonl",
+   "entities": 13
   },
   {
    "uid": "include/chrome_layout.h",
@@ -4243,7 +4508,7 @@
   {
    "uid": "include/css.h",
    "path": "modules/include.css.h.jsonl",
-   "entities": 175
+   "entities": 177
   },
   {
    "uid": "include/css_atrule.h",
@@ -4268,7 +4533,7 @@
   {
    "uid": "include/css_computed.h",
    "path": "modules/include.css_computed.h.jsonl",
-   "entities": 7
+   "entities": 9
   },
   {
    "uid": "include/css_counter.h",
@@ -4278,7 +4543,7 @@
   {
    "uid": "include/css_decl.h",
    "path": "modules/include.css_decl.h.jsonl",
-   "entities": 15
+   "entities": 13
   },
   {
    "uid": "include/css_gradient.h",
@@ -4306,6 +4571,11 @@
    "entities": 10
   },
   {
+   "uid": "include/css_motion.h",
+   "path": "modules/include.css_motion.h.jsonl",
+   "entities": 42
+  },
+  {
    "uid": "include/css_mq.h",
    "path": "modules/include.css_mq.h.jsonl",
    "entities": 12
@@ -4318,12 +4588,12 @@
   {
    "uid": "include/css_select.h",
    "path": "modules/include.css_select.h.jsonl",
-   "entities": 56
+   "entities": 57
   },
   {
    "uid": "include/css_text.h",
    "path": "modules/include.css_text.h.jsonl",
-   "entities": 17
+   "entities": 16
   },
   {
    "uid": "include/css_values.h",
@@ -4373,7 +4643,7 @@
   {
    "uid": "include/dom.h",
    "path": "modules/include.dom.h.jsonl",
-   "entities": 44
+   "entities": 46
   },
   {
    "uid": "include/dom_debug.h",
@@ -4451,6 +4721,16 @@
    "entities": 12
   },
   {
+   "uid": "include/file_grant.h",
+   "path": "modules/include.file_grant.h.jsonl",
+   "entities": 11
+  },
+  {
+   "uid": "include/file_picker.h",
+   "path": "modules/include.file_picker.h.jsonl",
+   "entities": 16
+  },
+  {
    "uid": "include/find_text.h",
    "path": "modules/include.find_text.h.jsonl",
    "entities": 18
@@ -4473,7 +4753,7 @@
   {
    "uid": "include/form.h",
    "path": "modules/include.form.h.jsonl",
-   "entities": 12
+   "entities": 15
   },
   {
    "uid": "include/frame_broker.h",
@@ -4488,7 +4768,7 @@
   {
    "uid": "include/frame_host.h",
    "path": "modules/include.frame_host.h.jsonl",
-   "entities": 36
+   "entities": 38
   },
   {
    "uid": "include/freebug.h",
@@ -4498,7 +4778,7 @@
   {
    "uid": "include/freedom_config.h",
    "path": "modules/include.freedom_config.h.jsonl",
-   "entities": 60
+   "entities": 61
   },
   {
    "uid": "include/gl_wire.h",
@@ -4596,11 +4876,6 @@
    "entities": 22
   },
   {
-   "uid": "include/interp.h",
-   "path": "modules/include.interp.h.jsonl",
-   "entities": 22
-  },
-  {
    "uid": "include/js_addons.h",
    "path": "modules/include.js_addons.h.jsonl",
    "entities": 2
@@ -4609,6 +4884,11 @@
    "uid": "include/js_adopt.h",
    "path": "modules/include.js_adopt.h.jsonl",
    "entities": 5
+  },
+  {
+   "uid": "include/js_blob.h",
+   "path": "modules/include.js_blob.h.jsonl",
+   "entities": 6
   },
   {
    "uid": "include/js_canvas.h",
@@ -4624,6 +4904,11 @@
    "uid": "include/js_collection.h",
    "path": "modules/include.js_collection.h.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "include/js_console.h",
+   "path": "modules/include.js_console.h.jsonl",
+   "entities": 3
   },
   {
    "uid": "include/js_cookie.h",
@@ -4658,7 +4943,12 @@
   {
    "uid": "include/js_dom.h",
    "path": "modules/include.js_dom.h.jsonl",
-   "entities": 24
+   "entities": 26
+  },
+  {
+   "uid": "include/js_dynscript.h",
+   "path": "modules/include.js_dynscript.h.jsonl",
+   "entities": 2
   },
   {
    "uid": "include/js_env.h",
@@ -4758,7 +5048,7 @@
   {
    "uid": "include/js_trusted.h",
    "path": "modules/include.js_trusted.h.jsonl",
-   "entities": 17
+   "entities": 18
   },
   {
    "uid": "include/js_url.h",
@@ -4769,6 +5059,16 @@
    "uid": "include/js_wasm.h",
    "path": "modules/include.js_wasm.h.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "include/js_web.h",
+   "path": "modules/include.js_web.h.jsonl",
+   "entities": 6
+  },
+  {
+   "uid": "include/js_web_data.h",
+   "path": "modules/include.js_web_data.h.jsonl",
+   "entities": 4
   },
   {
    "uid": "include/js_webauthn.h",
@@ -4846,6 +5146,11 @@
    "entities": 9
   },
   {
+   "uid": "include/motion.h",
+   "path": "modules/include.motion.h.jsonl",
+   "entities": 8
+  },
+  {
    "uid": "include/mse_player.h",
    "path": "modules/include.mse_player.h.jsonl",
    "entities": 13
@@ -4898,7 +5203,7 @@
   {
    "uid": "include/page_view.h",
    "path": "modules/include.page_view.h.jsonl",
-   "entities": 157
+   "entities": 166
   },
   {
    "uid": "include/pdf_export.h",
@@ -4933,7 +5238,7 @@
   {
    "uid": "include/pres_hints.h",
    "path": "modules/include.pres_hints.h.jsonl",
-   "entities": 15
+   "entities": 17
   },
   {
    "uid": "include/profile.h",
@@ -4948,7 +5253,7 @@
   {
    "uid": "include/render_doc.h",
    "path": "modules/include.render_doc.h.jsonl",
-   "entities": 33
+   "entities": 35
   },
   {
    "uid": "include/render_policy.h",
@@ -4993,7 +5298,7 @@
   {
    "uid": "include/settings_page.h",
    "path": "modules/include.settings_page.h.jsonl",
-   "entities": 35
+   "entities": 37
   },
   {
    "uid": "include/sha2.h",
@@ -5043,7 +5348,7 @@
   {
    "uid": "include/tab.h",
    "path": "modules/include.tab.h.jsonl",
-   "entities": 82
+   "entities": 86
   },
   {
    "uid": "include/table_layout.h",
@@ -5288,7 +5593,7 @@
   {
    "uid": "src/box_tree.c",
    "path": "modules/src.box_tree.c.jsonl",
-   "entities": 23
+   "entities": 24
   },
   {
    "uid": "src/browser.c",
@@ -5304,6 +5609,16 @@
    "uid": "src/canvas2d.c",
    "path": "modules/src.canvas2d.c.jsonl",
    "entities": 59
+  },
+  {
+   "uid": "src/canvas_text.c",
+   "path": "modules/src.canvas_text.c.jsonl",
+   "entities": 10
+  },
+  {
+   "uid": "src/canvas_text_wire.c",
+   "path": "modules/src.canvas_text_wire.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "src/chrome_layout.c",
@@ -5323,7 +5638,7 @@
   {
    "uid": "src/css.c",
    "path": "modules/src.css.c.jsonl",
-   "entities": 96
+   "entities": 94
   },
   {
    "uid": "src/css_atrule.c",
@@ -5338,7 +5653,7 @@
   {
    "uid": "src/css_cascade.c",
    "path": "modules/src.css_cascade.c.jsonl",
-   "entities": 14
+   "entities": 13
   },
   {
    "uid": "src/css_chain.c",
@@ -5356,6 +5671,11 @@
    "entities": 9
   },
   {
+   "uid": "src/css_computed_more.c",
+   "path": "modules/src.css_computed_more.c.jsonl",
+   "entities": 8
+  },
+  {
    "uid": "src/css_counter.c",
    "path": "modules/src.css_counter.c.jsonl",
    "entities": 33
@@ -5368,7 +5688,7 @@
   {
    "uid": "src/css_expand.c",
    "path": "modules/src.css_expand.c.jsonl",
-   "entities": 32
+   "entities": 28
   },
   {
    "uid": "src/css_expand_fx.c",
@@ -5398,7 +5718,12 @@
   {
    "uid": "src/css_internal.h",
    "path": "modules/src.css_internal.h.jsonl",
-   "entities": 203
+   "entities": 199
+  },
+  {
+   "uid": "src/css_keyframes.c",
+   "path": "modules/src.css_keyframes.c.jsonl",
+   "entities": 9
   },
   {
    "uid": "src/css_length.c",
@@ -5409,6 +5734,11 @@
    "uid": "src/css_mask.c",
    "path": "modules/src.css_mask.c.jsonl",
    "entities": 7
+  },
+  {
+   "uid": "src/css_motion.c",
+   "path": "modules/src.css_motion.c.jsonl",
+   "entities": 22
   },
   {
    "uid": "src/css_mq.c",
@@ -5493,7 +5823,7 @@
   {
    "uid": "src/dom.c",
    "path": "modules/src.dom.c.jsonl",
-   "entities": 73
+   "entities": 76
   },
   {
    "uid": "src/dom_debug.c",
@@ -5571,6 +5901,16 @@
    "entities": 9
   },
   {
+   "uid": "src/file_grant.c",
+   "path": "modules/src.file_grant.c.jsonl",
+   "entities": 10
+  },
+  {
+   "uid": "src/file_picker.c",
+   "path": "modules/src.file_picker.c.jsonl",
+   "entities": 20
+  },
+  {
    "uid": "src/find_text.c",
    "path": "modules/src.find_text.c.jsonl",
    "entities": 7
@@ -5593,7 +5933,7 @@
   {
    "uid": "src/form.c",
    "path": "modules/src.form.c.jsonl",
-   "entities": 3
+   "entities": 6
   },
   {
    "uid": "src/frame_broker.c",
@@ -5608,7 +5948,7 @@
   {
    "uid": "src/frame_host.c",
    "path": "modules/src.frame_host.c.jsonl",
-   "entities": 37
+   "entities": 39
   },
   {
    "uid": "src/freebug.c",
@@ -5721,11 +6061,6 @@
    "entities": 10
   },
   {
-   "uid": "src/interp.c",
-   "path": "modules/src.interp.c.jsonl",
-   "entities": 14
-  },
-  {
    "uid": "src/js_addons.c",
    "path": "modules/src.js_addons.c.jsonl",
    "entities": 2
@@ -5736,9 +6071,14 @@
    "entities": 3
   },
   {
+   "uid": "src/js_blob.c",
+   "path": "modules/src.js_blob.c.jsonl",
+   "entities": 8
+  },
+  {
    "uid": "src/js_canvas.c",
    "path": "modules/src.js_canvas.c.jsonl",
-   "entities": 10
+   "entities": 12
   },
   {
    "uid": "src/js_clipboard.c",
@@ -5749,6 +6089,11 @@
    "uid": "src/js_collection.c",
    "path": "modules/src.js_collection.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "src/js_console.c",
+   "path": "modules/src.js_console.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "src/js_cookie.c",
@@ -5803,7 +6148,7 @@
   {
    "uid": "src/js_dom_ext.c",
    "path": "modules/src.js_dom_ext.c.jsonl",
-   "entities": 14
+   "entities": 12
   },
   {
    "uid": "src/js_dom_ext.h",
@@ -5814,6 +6159,11 @@
    "uid": "src/js_dom_internal.h",
    "path": "modules/src.js_dom_internal.h.jsonl",
    "entities": 4
+  },
+  {
+   "uid": "src/js_dynscript.c",
+   "path": "modules/src.js_dynscript.c.jsonl",
+   "entities": 5
   },
   {
    "uid": "src/js_embed.c",
@@ -5838,7 +6188,7 @@
   {
    "uid": "src/js_events.c",
    "path": "modules/src.js_events.c.jsonl",
-   "entities": 13
+   "entities": 15
   },
   {
    "uid": "src/js_ext.c",
@@ -5948,7 +6298,7 @@
   {
    "uid": "src/js_trusted.c",
    "path": "modules/src.js_trusted.c.jsonl",
-   "entities": 18
+   "entities": 17
   },
   {
    "uid": "src/js_url.c",
@@ -5958,6 +6308,11 @@
   {
    "uid": "src/js_wasm.c",
    "path": "modules/src.js_wasm.c.jsonl",
+   "entities": 7
+  },
+  {
+   "uid": "src/js_web.c",
+   "path": "modules/src.js_web.c.jsonl",
    "entities": 7
   },
   {
@@ -6041,6 +6396,11 @@
    "entities": 6
   },
   {
+   "uid": "src/motion.c",
+   "path": "modules/src.motion.c.jsonl",
+   "entities": 12
+  },
+  {
    "uid": "src/mse_player.c",
    "path": "modules/src.mse_player.c.jsonl",
    "entities": 27
@@ -6093,12 +6453,12 @@
   {
    "uid": "src/page_view.c",
    "path": "modules/src.page_view.c.jsonl",
-   "entities": 94
+   "entities": 96
   },
   {
    "uid": "src/page_view_internal.h",
    "path": "modules/src.page_view_internal.h.jsonl",
-   "entities": 244
+   "entities": 248
   },
   {
    "uid": "src/pdf_export.c",
@@ -6133,7 +6493,7 @@
   {
    "uid": "src/pres_hints.c",
    "path": "modules/src.pres_hints.c.jsonl",
-   "entities": 11
+   "entities": 12
   },
   {
    "uid": "src/profile.c",
@@ -6163,7 +6523,7 @@
   {
    "uid": "src/pv_container.c",
    "path": "modules/src.pv_container.c.jsonl",
-   "entities": 46
+   "entities": 48
   },
   {
    "uid": "src/pv_counters.c",
@@ -6203,7 +6563,7 @@
   {
    "uid": "src/pv_style.c",
    "path": "modules/src.pv_style.c.jsonl",
-   "entities": 36
+   "entities": 37
   },
   {
    "uid": "src/pv_svg_markup.c",
@@ -6213,7 +6573,7 @@
   {
    "uid": "src/render_doc.c",
    "path": "modules/src.render_doc.c.jsonl",
-   "entities": 24
+   "entities": 26
   },
   {
    "uid": "src/render_policy.c",
@@ -6258,7 +6618,7 @@
   {
    "uid": "src/settings_page.c",
    "path": "modules/src.settings_page.c.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "src/sha2.c",
@@ -6269,6 +6629,76 @@
    "uid": "src/sheet_cache.c",
    "path": "modules/src.sheet_cache.c.jsonl",
    "entities": 12
+  },
+  {
+   "uid": "src/shims/clone.js",
+   "path": "modules/src.shims.clone.js.jsonl",
+   "entities": 13
+  },
+  {
+   "uid": "src/shims/event_source.js",
+   "path": "modules/src.shims.event_source.js.jsonl",
+   "entities": 4
+  },
+  {
+   "uid": "src/shims/kit.js",
+   "path": "modules/src.shims.kit.js.jsonl",
+   "entities": 12
+  },
+  {
+   "uid": "src/shims/motion.js",
+   "path": "modules/src.shims.motion.js.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "src/shims/perf.js",
+   "path": "modules/src.shims.perf.js.jsonl",
+   "entities": 41
+  },
+  {
+   "uid": "src/shims/platform.js",
+   "path": "modules/src.shims.platform.js.jsonl",
+   "entities": 68
+  },
+  {
+   "uid": "src/shims/streams.js",
+   "path": "modules/src.shims.streams.js.jsonl",
+   "entities": 4
+  },
+  {
+   "uid": "src/shims/svg_dom.js",
+   "path": "modules/src.shims.svg_dom.js.jsonl",
+   "entities": 90
+  },
+  {
+   "uid": "src/shims/top_layer.js",
+   "path": "modules/src.shims.top_layer.js.jsonl",
+   "entities": 35
+  },
+  {
+   "uid": "src/shims/tracks.js",
+   "path": "modules/src.shims.tracks.js.jsonl",
+   "entities": 45
+  },
+  {
+   "uid": "src/shims/url_pattern.js",
+   "path": "modules/src.shims.url_pattern.js.jsonl",
+   "entities": 8
+  },
+  {
+   "uid": "src/shims/waapi.js",
+   "path": "modules/src.shims.waapi.js.jsonl",
+   "entities": 77
+  },
+  {
+   "uid": "src/shims/worker.js",
+   "path": "modules/src.shims.worker.js.jsonl",
+   "entities": 26
+  },
+  {
+   "uid": "src/shims/xpath.js",
+   "path": "modules/src.shims.xpath.js.jsonl",
+   "entities": 26
   },
   {
    "uid": "src/smooth_scroll.c",
@@ -6303,12 +6733,17 @@
   {
    "uid": "src/tab.c",
    "path": "modules/src.tab.c.jsonl",
-   "entities": 58
+   "entities": 59
   },
   {
    "uid": "src/tab_child.c",
    "path": "modules/src.tab_child.c.jsonl",
-   "entities": 30
+   "entities": 31
+  },
+  {
+   "uid": "src/tab_child_box.c",
+   "path": "modules/src.tab_child_box.c.jsonl",
+   "entities": 7
   },
   {
    "uid": "src/tab_child_css.c",
@@ -6326,6 +6761,11 @@
    "entities": 21
   },
   {
+   "uid": "src/tab_child_motion.c",
+   "path": "modules/src.tab_child_motion.c.jsonl",
+   "entities": 4
+  },
+  {
    "uid": "src/tab_child_point.c",
    "path": "modules/src.tab_child_point.c.jsonl",
    "entities": 2
@@ -6333,12 +6773,12 @@
   {
    "uid": "src/tab_internal.h",
    "path": "modules/src.tab_internal.h.jsonl",
-   "entities": 117
+   "entities": 122
   },
   {
    "uid": "src/tab_parent.c",
    "path": "modules/src.tab_parent.c.jsonl",
-   "entities": 39
+   "entities": 40
   },
   {
    "uid": "src/table_layout.c",
@@ -6458,7 +6898,7 @@
   {
    "uid": "src/webfont_load.c",
    "path": "modules/src.webfont_load.c.jsonl",
-   "entities": 10
+   "entities": 9
   },
   {
    "uid": "src/wire_h2.c",
@@ -6536,6 +6976,11 @@
    "entities": 10
   },
   {
+   "uid": "tools/fflive.py",
+   "path": "modules/tools.fflive.py.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "tools/ffq.py",
    "path": "modules/tools.ffq.py.jsonl",
    "entities": 2
@@ -6551,9 +6996,19 @@
    "entities": 4
   },
   {
+   "uid": "tools/gconsole.py",
+   "path": "modules/tools.gconsole.py.jsonl",
+   "entities": 6
+  },
+  {
    "uid": "tools/gen_psl.c",
    "path": "modules/tools.gen_psl.c.jsonl",
    "entities": 4
+  },
+  {
+   "uid": "tools/gen_shims.c",
+   "path": "modules/tools.gen_shims.c.jsonl",
+   "entities": 2
   },
   {
    "uid": "tools/guiscroll.py",
@@ -6619,11 +7074,16 @@
    "uid": "tools/snapshot_age.py",
    "path": "modules/tools.snapshot_age.py.jsonl",
    "entities": 3
+  },
+  {
+   "uid": "tools/wirecheck.py",
+   "path": "modules/tools.wirecheck.py.jsonl",
+   "entities": 3
   }
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 5358
+  "total": 5922
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

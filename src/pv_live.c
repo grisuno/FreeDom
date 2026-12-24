@@ -139,6 +139,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     cache.cq_src = cq;
     pv_scheme_init(&cache, root, prefers_dark);
     cache.cq_nodes = &node_map;
+    box_reg.motion = &v->motion;
+    box_reg.ids = &node_map;
+    box_reg.sheet = sheet;
     /* Per-table flow-vs-grid decisions, plus the style context the table role
      * resolution needs (a role is a computed `display`, spec/css.md). Declared
      * after `cache` because it borrows it. */
@@ -825,7 +828,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     /* The src rides behind an internal scheme no <img> can resolve: the image
                      * pipeline never fetches it (render_doc/the painter look the frame up). */
                     int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%.*s",
-                                      (int)(sl < PV_FRAME_URL_MAX ? sl : PV_FRAME_URL_MAX), (const char *)src);
+                                      (int)(sl < PV_FRAME_URL_MAX ? sl : PV_FRAME_URL_MAX),
+                                      src != NULL ? (const char *)src : "");
                     if (fr < 0 || (size_t)fr >= sizeof frame_src) continue;
                     img_src = frame_src;
                     img_src_len = (size_t)fr;
@@ -947,7 +951,9 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 int img_own_box = -1;
                 {
                     const css_style *rcs = cached_element_style_ref(el, sheet, &cache);
-                    if (css_has_boxdeco(rcs))
+                    /* A background shows through a transparent picture, and is all a pending one has. */
+                    if (css_has_boxdeco(rcs) || rcs->background != -1 || rcs->bg_grad_n >= 2 ||
+                        rcs->bg_image_url[0] != '\0')
                         img_own_box = box_reg_id_ex(&box_reg, n, rcs,
                                                     pv_cached_font_px(&cache, n), sheet, &cache);
                 }
@@ -1122,7 +1128,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 size_t sl = 0;
                 const lxb_char_t *src =
                     lxb_dom_element_get_attribute(el, (const lxb_char_t *)"src", 3, &sl);
-                if (src == NULL || sl == 0) continue; /* nothing to navigate to */
+                if (src == NULL || sl == 0) continue; /* a blank frame took the image path */
                 /* Label is display text only; truncate a hostile long src (V-004:
                  * snprintf NUL-terminates; truncation keeps a valid prefix). */
                 char label[1024];
@@ -1916,18 +1922,25 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     }
     for (size_t bi = 0; bi < box_reg.count; ++bi) {
         box_reg.def[bi].node_id = pv_node_map_id(&node_map, box_reg.node[bi]);
+        if (box_reg.def[bi].motion_key == -1) box_reg.def[bi].motion_key = (int)box_reg.def[bi].node_id;
         pv_status st = pv_add_box_def(v, &box_reg.def[bi]);
         if (st != PV_OK) { rc = st; goto cleanup; }
         pv_keep_data(v, &refs, &box_reg.def[bi]);
     }
 
     pv_link_table(v, base, &box_reg, &node_map);
+    pv_motion_elements(v, &cache, &node_map, sheet);
 
     /* Container table (2026-07-31): one def per flex/grid container in document
      * order (id == index == a run's cont_id), with parent_id/parent_item resolved
      * during the ancestor walks. This is what lets the presentation layer lay a
      * nested container out as one item of its parent. */
     for (size_t ci = 0; ci < reg.count; ++ci) {
+        if (reg.def[ci].is_table != 0 && reg.def[ci].box_id < 0) {
+            int up = -1;
+            for (const lxb_dom_node_t *a = reg.node[ci]; a != NULL && up < 0; a = a->parent) up = box_reg_find(&box_reg, a);
+            reg.def[ci].outer_box = up < 0 ? 1 : up + 2;
+        }
         pv_status st = pv_add_cont_def(v, &reg.def[ci]);
         if (st != PV_OK) { rc = st; goto cleanup; }
     }

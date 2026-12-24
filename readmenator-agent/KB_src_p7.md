@@ -166,6 +166,65 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `fbp_expr` (function, line 186) `size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap)`
 - Depends on: `include/fb_panes.h`
 
+## src/file_grant.c
+- Doc: file_grant -- see include/file_grant.h and spec/js_blob.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fg_file` (struct, line 19)
+  - `fg_set` (struct, line 28)
+  - `token` (type_alias, line 18) `typedef struct fg_file { char token[FG_TOKEN_HEX + 1];`
+  - `fg_new` (function, line 34) `fg_set *fg_new(void)`
+  - `clear_locked` (function, line 40) `static void clear_locked(fg_set *s)`
+  - `fg_clear` (function, line 47) `void fg_clear(fg_set *s)`
+  - `fg_free` (function, line 54) `void fg_free(fg_set *s)`
+  - `new_token` (function, line 61) `static int new_token(char out[FG_TOKEN_HEX + 1])`
+  - `push` (function, line 76) `static int push(fg_set *s, const fg_file *f)`
+  - `fg_add` (function, line 89) `size_t fg_add(fg_set *s, const char *path, char *out, size_t cap)`
+  - `number` (function, line 110) `static int number(const char **p, char end, uint64_t *v)`
+  - `fg_read` (function, line 124) `int fg_read(fg_set *s, const char *url, char **out, size_t *len)`
+  - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
+- Depends on: `include/file_grant.h`, `include/file_picker.h`
+
+## src/file_picker.c
+- Doc: decode: if (out == NULL || cap == 0) return -1; out[0] = '\0'; if (path == NULL || path[0] !=...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fpk_mime` (function, line 36) `const char *fpk_mime(const char *name)`
+  - `blank` (function, line 61) `static int blank(char c)`
+  - `token_ok` (function, line 63) `static int token_ok(const char *t, size_t n, const char *name)`
+  - `fpk_accepts` (function, line 75) `int fpk_accepts(const char *accept, const char *name)`
+  - `digit` (function, line 91) `static int digit(char c)`
+  - `low` (function, line 92) `static int low(char c)`
+  - `natural` (function, line 94) `static int natural(const char *a, const char *b)`
+  - `fpk_cmp` (function, line 114) `int fpk_cmp(const fpk_entry *a, const fpk_entry *b)`
+  - `fpk_join` (function, line 120) `int fpk_join(const char *dir, const char *name, char *out, size_t cap)`
+  - `fpk_parent` (function, line 132) `int fpk_parent(const char *path, char *out, size_t cap)`
+  - `decode` (function, line 147) `static long decode(const char *s, size_t n)`
+  - `unshowable` (function, line 157) `static int unshowable(long c)`
+  - `fpk_label` (function, line 162) `size_t fpk_label(const char *name, char *out, size_t cap)`
+  - `fpk_size_text` (function, line 183) `void fpk_size_text(uint64_t bytes, char *out, size_t cap)`
+  - `fpk_build` (function, line 195) `int fpk_build(double win_w, double win_h, double top, size_t n_places, size_t n_rows, fpk_layout *l)`
+  - `in_rect` (function, line 221) `static int in_rect(const chl_rect *r, double x, double y)`
+  - `fpk_hit` (function, line 225) `fpk_part fpk_hit(const fpk_layout *l, size_t first, double x, double y, size_t *index)`
+  - `fpk_scroll` (function, line 245) `size_t fpk_scroll(const fpk_layout *l, size_t first, long row)`
+  - `fpk_type` (function, line 256) `long fpk_type(const fpk_entry *e, size_t n, size_t from, const char *prefix, size_t len)`
+  - `PANEL_W` (macro, line 13) `#define PANEL_W`
+  - `PANEL_H` (macro, line 14) `#define PANEL_H`
+  - `MARGIN` (macro, line 15) `#define MARGIN`
+  - `PAD` (macro, line 16) `#define PAD`
+  - `TITLE_H` (macro, line 17) `#define TITLE_H`
+  - `PATH_H` (macro, line 18) `#define PATH_H`
+  - `PLACES_W` (macro, line 19) `#define PLACES_W`
+  - `GAP` (macro, line 20) `#define GAP`
+  - `FOOT_H` (macro, line 21) `#define FOOT_H`
+  - `BTN_W` (macro, line 22) `#define BTN_W`
+  - `BTN_H` (macro, line 23) `#define BTN_H`
+  - `MIN_W` (macro, line 24) `#define MIN_W`
+  - `MIN_ROWS` (macro, line 25) `#define MIN_ROWS`
+- Depends on: `include/file_picker.h`, `include/utf8_step.h`
+
 ## src/find_text.c
 - Doc: find_text (ft_) -- find in page over the rendered text. spec/find_text.md.
 - Layer: utility
@@ -316,21 +375,29 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
 - Depends on: `include/fmp4.h`
 
 ## src/form.c
-- Doc: put_char: No I/O, no global state.
+- Doc: put_char: (application/x-www-form-urlencoded) and resolved through the canonical url module...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `put_char` (function, line 17) `static int put_char(char *out, size_t outsz, size_t *pos, char c)`
-  - `enc_component` (function, line 25) `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)`
-  - `fm_encode` (function, line 43) `fm_status fm_encode(const fm_field *fields, size_t n,
+  - `mp_buf` (struct, line 198)
+  - `put_char` (function, line 19) `static int put_char(char *out, size_t outsz, size_t *pos, char c)`
+  - `enc_component` (function, line 27) `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)`
+  - `fm_encode` (function, line 45) `fm_status fm_encode(const fm_field *fields, size_t n,
                     char *out, size_t outsz...`
-  - `copy_fit` (function, line 66) `static int copy_fit(char *dst, size_t dstsz, const char *src)`
-  - `clean_action` (function, line 75) `static int clean_action(const char *action, char *out, size_t outsz)`
-  - `strip_query` (function, line 93) `static void strip_query(char *url)`
-  - `resolve_target` (function, line 101) `static fm_block_reason resolve_target(const char *base, const char *act,
+  - `copy_fit` (function, line 68) `static int copy_fit(char *dst, size_t dstsz, const char *src)`
+  - `clean_action` (function, line 77) `static int clean_action(const char *action, char *out, size_t outsz)`
+  - `strip_query` (function, line 95) `static void strip_query(char *url)`
+  - `resolve_target` (function, line 103) `static fm_block_reason resolve_target(const char *base, const char *act,
                         ...`
-  - `fm_build` (function, line 120) `fm_status fm_build(const char *base, const char *action, fm_method method,
+  - `fm_build` (function, line 122) `fm_status fm_build(const char *base, const char *action, fm_method method,
                    con...`
+  - `mp_put` (function, line 200) `static void mp_put(mp_buf *b, const char *s, size_t n)`
+  - `mp_str` (function, line 215) `static void mp_str(mp_buf *b, const char *s)`
+  - `mp_text` (function, line 218) `static void mp_text(mp_buf *b, const char *s, int quoted)`
+  - `boundary_len` (function, line 231) `static int boundary_len(const char *s, size_t n)`
+  - `mp_type` (function, line 238) `static const char *mp_type(const char *t)`
+  - `fm_multipart` (function, line 244) `fm_status fm_multipart(const fm_part *parts, size_t n, const char *boundary, char **out, size_t *...`
+  - `fm_multipart_type` (function, line 280) `fm_status fm_multipart_type(const char *body, size_t len, char *out, size_t cap)`
 - Depends on: `include/form.h`
 
 ## src/frame_broker.c
@@ -361,92 +428,6 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `fc_interval_ms` (function, line 26) `int fc_interval_ms(const fc_clock *c)`
   - `FC_DEFAULT_INTERVAL_MS` (macro, line 8) `#define FC_DEFAULT_INTERVAL_MS`
 - Depends on: `include/frame_clock.h`
-
-## src/frame_host.c
-- Doc: fh_job: One frame load: fetch + confined worker + its first load.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fh_job` (struct, line 26)
-  - `fh_slot` (struct, line 50)
-  - `fh_host` (struct, line 73)
-  - `mu` (type_alias, line 26) `typedef struct fh_job { pthread_mutex_t mu;`
-  - `frame_wants` (function, line 104) `static void frame_wants(fh_slot *sl, const char *target, const char *body, size_t bl)`
-  - `frame_result` (function, line 135) `static void frame_result(fh_host *h, int id, tab_page *pg)`
-  - `settle_frame` (function, line 153) `static void settle_frame(fh_host *h, int id)`
-  - `fh_new` (function, line 164) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
-                fh_top_...`
-  - `fh_set_extensions` (function, line 177) `void fh_set_extensions(fh_host *h, const struct wxs_store *s)`
-  - `fh_set_cookie_jar` (function, line 181) `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn)`
-  - `fh_set_media_decoder` (function, line 183) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)`
-  - `fh_set_media_engine` (function, line 187) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)`
-  - `slot_close_engine` (function, line 194) `static void slot_close_engine(fh_host *h, fh_slot *sl)`
-  - `slot_release_view` (function, line 199) `static void slot_release_view(fh_slot *sl)`
-  - `job_destroy` (function, line 216) `static void job_destroy(fh_job *j)`
-  - `job_run` (function, line 231) `static void job_run(fh_job *j)`
-  - `job_main` (function, line 277) `static void *job_main(void *arg)`
-  - `job_abandon` (function, line 289) `static void job_abandon(fh_job *j)`
-  - `reap` (function, line 301) `static void reap(fh_host *h)`
-  - `fh_free` (function, line 321) `void fh_free(fh_host *h)`
-  - `fh_count` (function, line 337) `int fh_count(const fh_host *h)`
-  - `fh_window_uids` (function, line 344) `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap)`
-  - `frame_leaves` (function, line 367) `static void frame_leaves(fh_host *h, int id)`
-  - `integrate` (function, line 381) `static void integrate(fh_host *h, fh_job *j)`
-  - `frame_names` (function, line 422) `static char *frame_names(const fh_host *h, int id)`
-  - `names_changed` (function, line 449) `static void names_changed(fh_host *h)`
-  - `sync_names` (function, line 453) `static void sync_names(fh_host *h, int id)`
-  - `collect_jobs` (function, line 509) `static int collect_jobs(fh_host *h)`
-  - `fh_set_async` (function, line 525) `void fh_set_async(fh_host *h, int on)`
-  - `find_child` (function, line 529) `static int find_child(const fh_host *h, int parent, int token)`
-  - `token_seen_by` (function, line 537) `static int token_seen_by(const fh_host *h, int dest, int from)`
-  - `uid_of` (function, line 543) `static uint32_t uid_of(const fh_host *h, int id)`
-  - `post_op` (function, line 564) `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
-  - `apply_ops` (function, line 622) `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
-  - `fh_apply_top` (function, line 660) `void fh_apply_top(fh_host *h, const tab_page *page)`
-  - `tick_frame` (function, line 668) `static int tick_frame(fh_host *h, int i, int elapsed_ms)`
-  - `fh_set_geometry` (function, line 704) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
-  - `start_nav` (function, line 729) `static int start_nav(fh_host *h, int i)`
-  - `fh_tick` (function, line 741) `int fh_tick(fh_host *h, int elapsed_ms)`
-  - `fh_generation` (function, line 762) `unsigned fh_generation(const fh_host *h)`
-  - `fh_console` (function, line 764) `const fb_buffer *fh_console(const fh_host *h)`
-  - `fh_frame_view` (function, line 766) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
-  - `fh_engine_at` (function, line 780) `void *fh_engine_at(const fh_host *h, int i)`
-  - `fh_frame_engine` (function, line 784) `void *fh_frame_engine(const fh_host *h, const char *url)`
-  - `fh_frame_video` (function, line 792) `const char *fh_frame_video(const fh_host *h, const char *url)`
-  - `fh_set_window_hooks` (function, line 804) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
-  - `slot_of_uid` (function, line 811) `static int slot_of_uid(const fh_host *h, uint32_t uid)`
-  - `fh_frame_uid` (function, line 818) `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
-  - `fh_window_url` (function, line 826) `const char *fh_window_url(const fh_host *h, uint32_t uid)`
-  - `fh_window_click` (function, line 831) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
-  - `fh_window_click_at` (function, line 835) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
-  - `fh_window_mouse` (function, line 848) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
-              ...`
-  - `fh_window_key` (function, line 862) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
-  - `fh_set_port_hook` (function, line 877) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
-  - `fh_window_busy` (function, line 884) `int fh_window_busy(fh_host *h, uint32_t uid)`
-  - `fh_window_event` (function, line 889) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
-  - `thread` (function, line 24) `* thread (fh_set_async);`
-  - `deliver_to` (function, line 352) `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
-  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
-  - `FH_SERIAL_BASE` (macro, line 97) `#define FH_SERIAL_BASE`
-  - `FH_MAX_NAVS` (macro, line 99) `#define FH_MAX_NAVS`
-- Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h`, `include/link_nav.h`, `include/req_meta.h`, `include/url.h`, `include/video_scan.h`, `include/webext_store.h`
-
-## src/freebug.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fb_buffer_init` (function, line 15) `void fb_buffer_init(fb_buffer *b)`
-  - `fb_buffer_push` (function, line 19) `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)`
-  - `fb_buffer_push_loc` (function, line 23) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,
-                   ...`
-  - `fb_buffer_reset` (function, line 78) `void fb_buffer_reset(fb_buffer *b)`
-  - `fb_buffer_free` (function, line 91) `void fb_buffer_free(fb_buffer *b)`
-  - `fb_buffer_count` (function, line 101) `size_t fb_buffer_count(const fb_buffer *b)`
-  - `fb_buffer_at` (function, line 105) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)`
-  - `fb_level_name` (function, line 110) `const char *fb_level_name(int level)`
-  - `whole` (function, line 5) `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
-- Depends on: `include/freebug.h`
 
 
 Next: [KB_src_p8.md](KB_src_p8.md)

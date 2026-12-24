@@ -1,5 +1,48 @@
-# Subsystem: tests (page 12 of 12)
+# Subsystem: tests (page 12 of 13)
 Previous: [KB_tests_p11.md](KB_tests_p11.md)
+
+## tests/test_text_shape.c
+- Doc: inked_pixels: Given a Private Use Area code point that no installed face covers (an icon font...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_null_and_bad_inputs` (function, line 31) `static void test_null_and_bad_inputs(void **state)`
+  - `test_empty_slice_is_ok` (function, line 61) `static void test_empty_slice_is_ok(void **state)`
+  - `test_shape_ascii` (function, line 74) `static void test_shape_ascii(void **state)`
+  - `test_determinism` (function, line 96) `static void test_determinism(void **state)`
+  - `test_measure_matches_shape` (function, line 112) `static void test_measure_matches_shape(void **state)`
+  - `test_overflow_cap` (function, line 124) `static void test_overflow_cap(void **state)`
+  - `test_draw_paints` (function, line 134) `static void test_draw_paints(void **state)`
+  - `inked_pixels` (function, line 150) `static int inked_pixels(cairo_surface_t *s)`
+  - `test_uncovered_pua_draws_nothing` (function, line 162) `static void test_uncovered_pua_draws_nothing(void **state)`
+  - `test_webfont_rejects_bad_input` (function, line 180) `static void test_webfont_rejects_bad_input(void **state)`
+  - `read_host_font` (function, line 203) `static unsigned char *read_host_font(const char *path, size_t *out_n)`
+  - `test_webfont_woff2_container` (function, line 242) `static void test_webfont_woff2_container(void **state)`
+  - `test_webfont_woff_container` (function, line 247) `static void test_webfont_woff_container(void **state)`
+  - `test_webfont_variable_weight` (function, line 254) `static void test_webfont_variable_weight(void **state)`
+  - `ink_sum` (function, line 278) `static double ink_sum(const tsh_font *f, double px)`
+  - `test_webfont_synthesized_styles` (function, line 294) `static void test_webfont_synthesized_styles(void **state)`
+  - `test_webfont_optical_size` (function, line 327) `static void test_webfont_optical_size(void **state)`
+  - `test_webfont_register_find_clear` (function, line 369) `static void test_webfont_register_find_clear(void **state)`
+  - `test_generic_keywords` (function, line 417) `static void test_generic_keywords(void **state)`
+  - `table_resolve` (function, line 429) `static int table_resolve(const char *name, char *out, size_t cap, void *ctx)`
+  - `test_pick_from_list_order_and_generic_stop` (function, line 439) `static void test_pick_from_list_order_and_generic_stop(void **state)`
+  - `set_installed` (function, line 459) `static int set_installed(const char *name, void *ctx)`
+  - `test_pick_family_strong_vs_weak` (function, line 466) `static void test_pick_family_strong_vs_weak(void **state)`
+  - `test_local_handle_real_fontconfig` (function, line 490) `static void test_local_handle_real_fontconfig(void **state)`
+  - `teardown` (function, line 511) `static int teardown(void **state)`
+  - `fake_cover` (function, line 536) `static int fake_cover(unsigned cp, void *ctx)`
+  - `test_segment_runs` (function, line 543) `static void test_segment_runs(void **state)`
+  - `emoji_cover` (function, line 566) `static int emoji_cover(unsigned cp, void *ctx)`
+  - `test_segment_emoji` (function, line 571) `static void test_segment_emoji(void **state)`
+  - `test_emoji_in_colour` (function, line 595) `static void test_emoji_in_colour(void **state)`
+  - `test_measure_uses_fallback_face` (function, line 622) `static void test_measure_uses_fallback_face(void **state)`
+  - `test_face_generation_moves_with_faces` (function, line 635) `static void test_face_generation_moves_with_faces(void **state)`
+  - `web_ink` (function, line 660) `static long web_ink(const char *family, double px)`
+  - `test_websets_do_not_mix` (function, line 677) `static void test_websets_do_not_mix(void **state)`
+  - `test_reregistered_faces_still_draw` (function, line 714) `static void test_reregistered_faces_still_draw(void **state)`
+  - `main` (function, line 737) `int main(void)`
+- Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`
 
 ## tests/test_textfield.c
 - Doc: show: assert_int_equal(tf_set(&f, "seed"), TF_OK); assert_int_equal(tf_set(&f, big)...
@@ -447,52 +490,5 @@ Previous: [KB_tests_p11.md](KB_tests_p11.md)
   - `REQUESTS` (macro, line 22) `#define REQUESTS`
 - Depends on: `include/xfer_loop.h`
 
-## tests/test_zip_read.c
-- Doc: add: #include "zip_read.h" typedef struct zb { uint8_t *p; size_t n; uint8_t cd[8192]; size_t...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `zb` (struct, line 16)
-  - `put16` (function, line 18) `static void put16(uint8_t *p, unsigned v)`
-  - `put32` (function, line 19) `static void put32(uint8_t *p, uint32_t v)`
-  - `app` (function, line 21) `static void app(zb *z, const void *d, size_t n)`
-  - `add` (function, line 28) `static void add(zb *z, const char *name, const void *data, size_t len, int method, uint32_t usize...`
-  - `finish` (function, line 64) `static void finish(zb *z)`
-  - `test_reads_stored_and_deflated` (function, line 76) `static void test_reads_stored_and_deflated(void **state)`
-  - `test_unsafe_names_are_not_listed` (function, line 105) `static void test_unsafe_names_are_not_listed(void **state)`
-  - `test_corruption_is_refused` (function, line 121) `static void test_corruption_is_refused(void **state)`
-  - `test_size_lie_and_bomb` (function, line 155) `static void test_size_lie_and_bomb(void **state)`
-  - `test_crx_headers` (function, line 173) `static void test_crx_headers(void **state)`
-  - `test_null_and_garbage` (function, line 207) `static void test_null_and_garbage(void **state)`
-  - `main` (function, line 218) `int main(void)`
-- Depends on: `include/zip_read.h`
 
-## tests/test_zoom.c
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_clamp_bounds` (function, line 17) `static void test_clamp_bounds(void **state)`
-  - `test_reset_is_default` (function, line 27) `static void test_reset_is_default(void **state)`
-  - `test_zoom_in_steps_ladder` (function, line 33) `static void test_zoom_in_steps_ladder(void **state)`
-  - `test_zoom_out_steps_ladder` (function, line 41) `static void test_zoom_out_steps_ladder(void **state)`
-  - `test_step_snaps_off_ladder` (function, line 49) `static void test_step_snaps_off_ladder(void **state)`
-  - `test_ends_are_idempotent` (function, line 59) `static void test_ends_are_idempotent(void **state)`
-  - `test_repeated_in_reaches_max` (function, line 67) `static void test_repeated_in_reaches_max(void **state)`
-  - `test_repeated_out_reaches_min` (function, line 79) `static void test_repeated_out_reaches_min(void **state)`
-  - `test_scale_factor` (function, line 91) `static void test_scale_factor(void **state)`
-  - `test_apply_scales_and_floors` (function, line 100) `static void test_apply_scales_and_floors(void **state)`
-  - `main` (function, line 112) `int main(void)`
-- Depends on: `include/zoom.h`
-
-## tests/tiny_mp4.h
-- Doc: 64x48, 2 s H.264 test clip (ffmpeg testsrc, faststart): the <video> load tests...
-- Layer: testing
-- Language: h
-- Imported by: `tests/test_frame_host.c`, `tests/test_media_frames.c`, `tests/test_tab.c`
-
-## tests/tiny_ts.h
-- Doc: 32x32, 10 frames H.264 in MPEG-TS (ffmpeg testsrc): carries an SDT, whose service name makes...
-- Layer: testing
-- Language: h
-- Imported by: `tests/test_media_frames.c`
-
+Next: [KB_tests_p13.md](KB_tests_p13.md)

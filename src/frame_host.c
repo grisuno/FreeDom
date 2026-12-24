@@ -29,6 +29,7 @@ typedef struct fh_job {
     int          threaded, done, orphan;
     tab_fetch_fn fetch;
     tab_media_fn media;
+    tab_text_fn  text;
     tab_cookie_fn cookie;
     const wxs_store *wx;  /* the user's extensions (spec/webext.md); NULL = none */
     void        *fetch_ctx;
@@ -76,6 +77,7 @@ struct fh_host {
     tab_fetch_fn  fetch;
     void         *fetch_ctx;
     tab_cookie_fn cookie;  /* the jar behind each frame's document.cookie (spec/cookie.md) */
+    tab_text_fn   text;    /* canvas text (spec/canvas_text.md) */
     tab_media_fn  media;   /* video frames for drawImage(video) (spec/media_frames.md) */
     const wxs_store *wx;   /* the user's extensions (spec/webext.md) */
     fh_engine_open  engine_open;   /* MediaSource per frame (spec/mse.md) */
@@ -180,6 +182,10 @@ void fh_set_extensions(fh_host *h, const struct wxs_store *s) {
 
 void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn) { if (h != NULL) h->cookie = fn; }
 
+void fh_set_text(fh_host *h, tab_text_fn fn) {
+    if (h != NULL) h->text = fn;
+}
+
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn) {
     if (h != NULL) h->media = fn;
 }
@@ -257,6 +263,7 @@ static void job_run(fh_job *j) {
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
     tab_set_cookie_jar(j->t, j->cookie);
+    tab_set_text(j->t, j->text);
     tab_set_media_decoder(j->t, j->media);
     if (j->engine_open != NULL) j->engine = j->engine_open(j->t);
     if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
@@ -489,6 +496,7 @@ static void load_frame(fh_host *h, int id, const char *url, const char *body, co
     }
     j->fetch = h->fetch;
     j->media = h->media;
+    j->text = h->text;
     j->cookie = h->cookie;
     j->wx = h->wx;
     j->engine_open = h->engine_open;
@@ -826,6 +834,11 @@ uint32_t fh_frame_uid(const fh_host *h, const char *url) {
 const char *fh_window_url(const fh_host *h, uint32_t uid) {
     int i = slot_of_uid(h, uid);
     return (i > 0) ? h->slot[i].url : NULL;
+}
+
+tab *fh_window_tab(const fh_host *h, uint32_t uid) {
+    int i = slot_of_uid(h, uid);
+    return (i > 0) ? h->slot[i].t : NULL;
 }
 
 int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node) {

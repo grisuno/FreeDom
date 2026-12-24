@@ -131,6 +131,84 @@ static void ph_hr(ph_attr_fn get, void *ctx, css_style *cs) {
     }
 }
 
+/* <iframe> (HTML Rendering 15.4.1): width in %, and the UA sheet's 2px inset frame unless the
+ * frameborder attribute takes it out. */
+static void ph_iframe(ph_attr_fn get, void *ctx, css_style *cs) {
+    ph_width(get, ctx, cs);
+    size_t len = 0;
+    const char *v = get(ctx, "frameborder", &len);
+    int fb = 1;
+    if (v != NULL && !ph_ci_eq(v, len, "yes") && (!ph_parse_nonneg(v, len, &fb) || fb == 0)) return;
+    ph_frame(2, CSS_BST_INSET, PH_FRAME_COLOR, cs);
+}
+
+enum { PH_TOP_BORDER = 3, PH_TOP_Z = 2147483000, PH_BACKDROP_REACH = 8192, PH_MODAL_DIM = 10,
+       PH_CANVAS_DARK = 0x1c1b22, PH_TEXT_DARK = 0xfbfbfe };
+
+static void ph_default_lp(css_style *cs, int *px, int slot, int v) {
+    if (*px == CSS_LEN_UNSET && cs->pct[slot] == 0) *px = v;
+}
+
+/* One more outer shadow, under the author's own. */
+static void ph_backdrop(css_style *cs, int color) {
+    const int layer[6] = { 0, 0, 0, PH_BACKDROP_REACH, color, 0 };
+    int n = cs->box_shadow_n > 0 ? cs->box_shadow_n : (cs->box_shadow_color != -1 ? 1 : 0);
+    if (n == 0) {
+        cs->shadow2_dx = cs->shadow2_dy = cs->shadow2_blur = 0;
+        cs->shadow2_spread = PH_BACKDROP_REACH;
+        cs->box_shadow_color = color;
+        cs->box_shadow_inset = 0;
+    } else {
+        if (n == CSS_BSHADOW_LAYERS) --n;
+        memcpy(cs->box_shadow_x[n - 1], layer, sizeof layer);
+    }
+    cs->box_shadow_n = n + 1;
+}
+
+/* A translucent colour as a shadow layer takes it (cv_parse_color_t7). */
+static int ph_t7(int rgb, int percent) {
+    if (percent < 0 || percent > 100) percent = 100;
+    return (rgb & 0xffffff) | (((100 - percent) * 127 / 100) << 24);
+}
+
+void ph_top_layer(css_style *cs, ph_top kind, int em, const css_style *backdrop) {
+    if (cs == NULL || kind == PH_TOP_NONE) return;
+    int fixed = kind != PH_TOP_DIALOG, dark = cs->color_scheme == CSS_CSH_DARK;
+    if (kind == PH_TOP_MODAL || cs->position == CSS_POS_UNSET) {
+        /* A modal dialog stays out of flow whatever the author says (CSS Position 4 5.1). */
+        if (kind != PH_TOP_MODAL || cs->position != CSS_POS_ABSOLUTE) cs->position = fixed ? CSS_POS_FIXED : CSS_POS_ABSOLUTE;
+    }
+    ph_default_lp(cs, &cs->inset_left, CSS_PCT_INSET_LEFT, 0);
+    ph_default_lp(cs, &cs->inset_right, CSS_PCT_INSET_RIGHT, 0);
+    if (fixed) {
+        ph_default_lp(cs, &cs->inset_top, CSS_PCT_INSET_TOP, 0);
+        ph_default_lp(cs, &cs->inset_bottom, CSS_PCT_INSET_BOTTOM, 0);
+        cs->z_index = PH_TOP_Z;
+        if (cs->overflow_x == 0) cs->overflow_x = CSS_OF_AUTO;
+        if (cs->overflow_y == 0) cs->overflow_y = CSS_OF_AUTO;
+    }
+    if (!cs->width_auto) ph_default_lp(cs, &cs->width, CSS_PCT_WIDTH, CSS_LEN_FIT_CONTENT);
+    if (!cs->height_auto) ph_default_lp(cs, &cs->height, CSS_PCT_HEIGHT, CSS_LEN_FIT_CONTENT);
+    ph_default_lp(cs, &cs->margin_top, CSS_PCT_MARGIN_TOP, CSS_LEN_AUTO);
+    ph_default_lp(cs, &cs->margin_right, CSS_PCT_MARGIN_RIGHT, CSS_LEN_AUTO);
+    ph_default_lp(cs, &cs->margin_bottom, CSS_PCT_MARGIN_BOTTOM, CSS_LEN_AUTO);
+    ph_default_lp(cs, &cs->margin_left, CSS_PCT_MARGIN_LEFT, CSS_LEN_AUTO);
+    int pad = kind == PH_TOP_POPOVER ? em / 4 : em;
+    ph_default_lp(cs, &cs->pad_top, CSS_PCT_PAD_TOP, pad);
+    ph_default_lp(cs, &cs->pad_right, CSS_PCT_PAD_RIGHT, pad);
+    ph_default_lp(cs, &cs->pad_bottom, CSS_PCT_PAD_BOTTOM, pad);
+    ph_default_lp(cs, &cs->pad_left, CSS_PCT_PAD_LEFT, pad);
+    int color = cs->color >= 0 ? cs->color : dark ? PH_TEXT_DARK : 0;
+    ph_frame(PH_TOP_BORDER, CSS_BST_SOLID, color, cs);
+    if (cs->background == -1 && cs->bg_grad_n < 2 && cs->bg_image_url[0] == '\0')
+        cs->background = dark ? PH_CANVAS_DARK : 0xffffff;
+    if (cs->color == -1) cs->color = color;
+    int back = backdrop != NULL ? backdrop->background : -1;
+    if (backdrop != NULL && backdrop->display == CSS_DISP_NONE) back = CC_COLOR_TRANSPARENT;
+    if (back >= 0) ph_backdrop(cs, ph_t7(back, backdrop->bg_alpha == CSS_LEN_UNSET ? 100 : backdrop->bg_alpha));
+    else if (back == -1 && kind == PH_TOP_MODAL) ph_backdrop(cs, ph_t7(0, PH_MODAL_DIM));
+}
+
 void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs) {
     if (tag == NULL || get == NULL || cs == NULL) return;
     int centered = (flags & PH_CENTERED) != 0;
@@ -142,7 +220,11 @@ void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_st
         ph_bgcolor(get, ctx, cs);
 
     if (is_table) {
+        cs->table_box = 1;
         ph_width(get, ctx, cs);
+        css_align side = ph_align(get, ctx);     /* HTML 15.3.10: align=left|right floats it */
+        if (cs->float_side == CSS_FLOAT_UNSET && (side == CSS_ALIGN_LEFT || side == CSS_ALIGN_RIGHT))
+            cs->float_side = side == CSS_ALIGN_LEFT ? CSS_FLOAT_LEFT : CSS_FLOAT_RIGHT;
         int frame_color = PH_FRAME_COLOR;
         int frame = ph_table_border(get, ctx, &frame_color);
         ph_frame(frame, CSS_BST_OUTSET, frame_color, cs);
@@ -171,6 +253,7 @@ void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_st
         if (cs->white_space == CSS_WS_UNSET && get(ctx, "nowrap", &len) != NULL)
             cs->white_space = CSS_WS_NOWRAP;
     }
+    if (strcmp(tag, "iframe") == 0) { ph_iframe(get, ctx, cs); return; }
     if (strcmp(tag, "hr") == 0) { ph_hr(get, ctx, cs); return; }
     if (strcmp(tag, "center") == 0) {
         if (cs->text_align == CSS_ALIGN_UNSET) cs->text_align = CSS_ALIGN_CENTER;

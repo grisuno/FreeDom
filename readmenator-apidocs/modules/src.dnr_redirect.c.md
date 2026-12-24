@@ -28,14 +28,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_dnr_redirect_c__drd_parse(["drd_parse"])
-    n_src_css_nest_c__put_358["css_nest.put"]
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
-    n_src_dnr_redirect_c__MAX_ADDS(["MAX_ADDS"])
-    n_src_dnr_redirect_c__drd_apply(["drd_apply"])
-    n_src_dnr_redirect_c__drd_parse -.-> n_src_css_nest_c__put_358
     n_src_dnr_redirect_c__drd_parse -.-> n_src_json_lite_c__jsl_type_of
-    n_src_dnr_redirect_c__MAX_ADDS -.-> n_src_css_nest_c__put_358
-    n_src_dnr_redirect_c__drd_apply -.-> n_src_css_nest_c__put_358
 ```
 
 ## Structs
@@ -95,7 +89,7 @@ Compiles the action.redirect object `node` into a NUL-terminated plan (never hol
 
 > **Inherited:** Documentation from [`drd_parse`](#drd_parse) (include/dnr_redirect.h:27).
 
-*Calls:* [`put`](src.css_nest.c.md#put), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
+*Calls:* [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
 
 ---
 
@@ -127,8 +121,6 @@ The address the plan gives for url, NUL-terminated into out.
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`drd_apply`](#drd_apply) (include/dnr_redirect.h:31).
-
-*Calls:* [`put`](src.css_nest.c.md#put)
 
 ---
 
@@ -171,7 +163,5 @@ A parameter record holds its key, KV and its value. Values are printable ASCII, 
 ```c
 #define MAX_ADDS
 ```
-
-*Calls:* [`put`](src.css_nest.c.md#put)
 
 ---

@@ -124,7 +124,7 @@ Extension action buttons and their popup panel (gui/bui_popup.c, spec/ext_pages.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_action_count`](#ext_action_count) (gui/bui_shared.h:865).
+> **Inherited:** Documentation from [`ext_action_count`](#ext_action_count) (gui/bui_shared.h:886).
 
 *Calls:* [`action_ext`](#action_ext)
 
@@ -214,7 +214,7 @@ slot of the open popup, -1 none
 | `w` | `browser_window *` |  |  |
 | `action` | `int` |  |  |
 
-> **Inherited:** Documentation from [`ext_panel_open`](#ext_panel_open) (gui/bui_shared.h:878).
+> **Inherited:** Documentation from [`ext_panel_open`](#ext_panel_open) (gui/bui_shared.h:899).
 
 *Calls:* [`action_ext`](#action_ext), [`ext_panel_close`](#ext_panel_close), [`ext_action_clicked`](gui.bui_shared.h.md#ext_action_clicked), [`ext_grant_active`](gui.bui_shared.h.md#ext_grant_active), [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -309,7 +309,7 @@ The popup's page hears that option of its select node was picked.
 | `node` | `dom_node_id` |  |  |
 | `option` | `int` |  |  |
 
-> **Inherited:** Documentation from [`ext_panel_select`](#ext_panel_select) (gui/bui_shared.h:1025).
+> **Inherited:** Documentation from [`ext_panel_select`](#ext_panel_select) (gui/bui_shared.h:1076).
 
 ---
 
@@ -357,7 +357,7 @@ int ext_panel_fd(const browser_window *w)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_panel_fd`](#ext_panel_fd) (gui/bui_shared.h:887).
+> **Inherited:** Documentation from [`ext_panel_fd`](#ext_panel_fd) (gui/bui_shared.h:908).
 
 ---
 
@@ -379,7 +379,7 @@ its worker's completion fd, -1 none
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`ext_panel_async`](#ext_panel_async) (gui/bui_shared.h:888).
+> **Inherited:** Documentation from [`ext_panel_async`](#ext_panel_async) (gui/bui_shared.h:909).
 
 *Calls:* [`ext_panel_close`](#ext_panel_close), [`now_ms`](gui.bui_shared.h.md#now_ms), [`tab_async_finish`](src.tab_parent.c.md#tab_async_finish)
 
@@ -444,7 +444,7 @@ int ext_panel_press(browser_window *w, double px, double py)
 
 **Returns:** `int`
 
-*Calls:* [`ext_panel_close`](#ext_panel_close), [`now_ms`](gui.bui_shared.h.md#now_ms), [`pane_hit`](gui.bui_shared.h.md#pane_hit), [`pane_ready`](gui.bui_shared.h.md#pane_ready), [`pane_select`](gui.bui_shared.h.md#pane_select), [`select_open_panel`](gui.bui_shared.h.md#select_open_panel), [`chrome_of`](gui.bui_tabs.c.md#chrome_of), [`close`](include.chrome_layout.h.md#close), [`chl_hit`](src.chrome_layout.c.md#chl_hit)
+*Calls:* [`ext_panel_close`](#ext_panel_close), [`now_ms`](gui.bui_shared.h.md#now_ms), [`pane_hit`](gui.bui_shared.h.md#pane_hit), [`pane_ready`](gui.bui_shared.h.md#pane_ready), [`pane_select`](gui.bui_shared.h.md#pane_select), [`select_open_panel`](gui.bui_shared.h.md#select_open_panel), [`chrome_of`](gui.bui_tabs.c.md#chrome_of), [`chl_hit`](src.chrome_layout.c.md#chl_hit)
 
 ---
 
@@ -470,7 +470,7 @@ Input over the open popup; 1 when it was the popup's.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_panel_release`](#ext_panel_release) (gui/bui_shared.h:890).
+> **Inherited:** Documentation from [`ext_panel_release`](#ext_panel_release) (gui/bui_shared.h:911).
 
 *Calls:* [`now_ms`](gui.bui_shared.h.md#now_ms), [`pane_hit`](gui.bui_shared.h.md#pane_hit), [`pane_ready`](gui.bui_shared.h.md#pane_ready)
 
@@ -520,7 +520,7 @@ an element of it holds the focus
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_panel_cursor`](#ext_panel_cursor) (gui/bui_shared.h:895).
+> **Inherited:** Documentation from [`ext_panel_cursor`](#ext_panel_cursor) (gui/bui_shared.h:916).
 
 ---
 
@@ -594,7 +594,7 @@ text NULL: released
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_panel_editing`](#ext_panel_editing) (gui/bui_shared.h:894).
+> **Inherited:** Documentation from [`ext_panel_editing`](#ext_panel_editing) (gui/bui_shared.h:915).
 
 *Calls:* [`pane_focused`](gui.bui_pane.c.md#pane_focused)
 

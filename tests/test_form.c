@@ -13,6 +13,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <cmocka.h>
@@ -204,6 +205,39 @@ static void test_get_no_fields_still_navigates(void **state) {
     assert_string_equal(p.url, "https://example.com/s?");
 }
 
+static void test_multipart(void **state) {
+    (void)state;
+    char *b = NULL, type[128];
+    size_t n = 0;
+    const fm_part p[] = {
+        { .name = "a\"b\r\n", .value = "one\ntwo" },
+        { .name = NULL, .value = "nameless" },
+        { .name = "f", .filename = "x\".png", .type = "image/png", .data = "\0\r\n--", .len = 5 },
+        { .name = "g", .filename = "", .type = "bad\r\nX-Evil: 1" },
+    };
+    static const char want[] = "--BND\r\nContent-Disposition: form-data; name=\"a%22b%0D%0A\"\r\n\r\none\r\ntwo\r\n"
+        "--BND\r\nContent-Disposition: form-data; name=\"f\"; filename=\"x%22.png\"\r\nContent-Type: image/png\r\n\r\n\0\r\n--\r\n"
+        "--BND\r\nContent-Disposition: form-data; name=\"g\"; filename=\"\"\r\nContent-Type: application/octet-stream\r\n\r\n\r\n"
+        "--BND--\r\n";
+    assert_int_equal(fm_multipart(p, 4, "BND", &b, &n), FM_OK);
+    assert_int_equal(n, sizeof want - 1);
+    assert_memory_equal(b, want, n);
+    assert_int_equal(fm_multipart_type(b, n, type, sizeof type), FM_OK);
+    assert_string_equal(type, "multipart/form-data; boundary=BND");
+    free(b);
+    assert_int_equal(fm_multipart(NULL, 0, "BND", &b, &n), FM_OK);
+    assert_int_equal(fm_multipart_type(b, n, type, sizeof type), FM_OK);
+    assert_string_equal(type, "multipart/form-data; boundary=BND");
+    free(b);
+    assert_int_equal(fm_multipart(p, 1, "B\r\nX", &b, &n), FM_ERR_NULL_ARG);
+    assert_int_equal(fm_multipart(p, 1, "", &b, &n), FM_ERR_NULL_ARG);
+    static const char *const bad[] = { "", "--", "--\r\n", "--A", "--A\r\n", "--A B\r\nx", "a=b", "--A\nX: 1\r\n\r\n" };
+    for (size_t i = 0; i < sizeof bad / sizeof *bad; ++i)
+        assert_int_not_equal(fm_multipart_type(bad[i], strlen(bad[i]), type, sizeof type), FM_OK);
+    fm_part big = { .name = "f", .filename = "x", .data = "x", .len = FM_MULTIPART_MAX };
+    assert_int_equal(fm_multipart(&big, 1, "B", &b, &n), FM_ERR_OVERFLOW);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_encode_basic),
@@ -225,6 +259,7 @@ int main(void) {
         cmocka_unit_test(test_block_null_field_name),
         cmocka_unit_test(test_build_null_args),
         cmocka_unit_test(test_get_no_fields_still_navigates),
+        cmocka_unit_test(test_multipart),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

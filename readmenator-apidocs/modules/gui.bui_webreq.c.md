@@ -55,7 +55,7 @@ On the window's thread.
 |---|---|---|---|
 | `g` | `xh_group *` |  |  |
 
-> **Inherited:** Documentation from [`ext_gate_set`](#ext_gate_set) (gui/bui_shared.h:188).
+> **Inherited:** Documentation from [`ext_gate_set`](#ext_gate_set) (gui/bui_shared.h:191).
 
 ---
 
@@ -105,7 +105,7 @@ Tells them how it ended: the HTTP status, or 0 when it failed.
 | `q` | `ext_req *` |  |  |
 | `status` | `int` |  |  |
 
-> **Inherited:** Documentation from [`ext_request_done`](#ext_request_done) (gui/bui_shared.h:192).
+> **Inherited:** Documentation from [`ext_request_done`](#ext_request_done) (gui/bui_shared.h:195).
 
 *Calls:* [`xh_gate_request`](src.ext_host.c.md#xh_gate_request)
 
@@ -138,7 +138,7 @@ On the transfer's thread, each hop.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ext_request_headers`](#ext_request_headers) (gui/bui_shared.h:211).
+> **Inherited:** Documentation from [`ext_request_headers`](#ext_request_headers) (gui/bui_shared.h:214).
 
 *Calls:* [`xh_gate_request`](src.ext_host.c.md#xh_gate_request)
 
@@ -169,7 +169,7 @@ sf_config.hop_cb: a redirect is a new request to its target, judged by the block
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_hop`](#ext_hop) (gui/bui_shared.h:214).
+> **Inherited:** Documentation from [`ext_hop`](#ext_hop) (gui/bui_shared.h:217).
 
 *Calls:* [`net_host_refused`](gui.bui_shared.h.md#net_host_refused), [`ext_request_ask`](#ext_request_ask), [`xh_gate_request`](src.ext_host.c.md#xh_gate_request), [`memcpy`](src.wamr_glue.c.md#memcpy), [`wxs_net_route`](src.webext_store.c.md#wxs_net_route)
 
@@ -224,7 +224,7 @@ The file of ext's OWN package a redirect names, malloc'd; NULL for any other add
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`ext_request_file`](#ext_request_file) (gui/bui_shared.h:221).
+> **Inherited:** Documentation from [`ext_request_file`](#ext_request_file) (gui/bui_shared.h:224).
 
 ---
 

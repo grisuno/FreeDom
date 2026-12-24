@@ -31,8 +31,13 @@ flowchart LR
     n_src_web_store_c__cws_item_id(["cws_item_id"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_web_store_c__cws_crx_id(["cws_crx_id"])
+    n_src_shims_tracks_js__parse["tracks.parse"]
+    n_src_web_store_c__cws_crx_verify(["cws_crx_verify"])
     n_src_web_store_c__cws_item_id -.-> n_src_css_color_c__strncmp
     n_src_web_store_c__cws_item_id -.-> n_src_wamr_glue_c__memcpy
+    n_src_web_store_c__cws_crx_id -.-> n_src_shims_tracks_js__parse
+    n_src_web_store_c__cws_crx_verify -.-> n_src_shims_tracks_js__parse
 ```
 
 ## Structs
@@ -156,6 +161,8 @@ The id a CRX3 package claims, unverified: 1, or 0 and "".
 
 > **Inherited:** Documentation from [`cws_crx_id`](#cws_crx_id) (include/web_store.h:34).
 
+*Calls:* [`parse`](src.shims.tracks.js.md#parse)
+
 ---
 
 <a id="cws_crx_verify"></a>
@@ -177,6 +184,8 @@ cws_status cws_crx_verify(const uint8_t *data, size_t len, char out[CWS_ID_LEN +
 | `CWS_ID_LEN` | `char out[ + 1]` |  |  |
 
 **Returns:** `cws_status`
+
+*Calls:* [`parse`](src.shims.tracks.js.md#parse)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_store.c.md#llvmfuzzertestoneinput)
 

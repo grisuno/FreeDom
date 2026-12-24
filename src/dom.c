@@ -347,6 +347,10 @@ void dom_free(dom_index *idx) {
 
 /* --- public: queries --- */
 
+int dom_quirks(const dom_index *idx) {
+    return idx != NULL && idx->document != NULL && idx->document->compat_mode == LXB_DOM_DOCUMENT_CMODE_QUIRKS;
+}
+
 uint64_t dom_mutation_count(const dom_index *idx) {
     return (idx != NULL) ? idx->mutations : 0;
 }
@@ -951,24 +955,41 @@ static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *ou
     return DOM_OK;
 }
 
-dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id) {
-    if (idx == NULL || tag == NULL || out_id == NULL || idx->document == NULL)
-        return DOM_ERR_NULL_ARG;
-    size_t tlen = strlen(tag);
-    char lower[256];
-    if (tlen == 0 || to_lower_buf(tag, tlen, lower, sizeof lower) != 0)
-        return DOM_ERR_NULL_ARG;
-
-    lxb_dom_element_t *el =
-        lxb_dom_document_create_element(idx->document, (const lxb_char_t *)lower, tlen, NULL);
+static dom_status created(dom_index *idx, lxb_dom_element_t *el, const char *lower, size_t tlen, dom_node_id *out_id) {
     if (el == NULL) return DOM_ERR_OOM;
-
     dom_node_id id;
     dom_status s = idx_push(idx, lxb_dom_interface_node(el), &id);
     if (s != DOM_OK) return s;
     (void)sm_put(&idx->by_tag, lower, tlen, id); /* queryable via getByTag */
     *out_id = id;
     return DOM_OK;
+}
+
+dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id) {
+    return dom_create_element_ns(idx, DOM_NS_HTML, tag, out_id);
+}
+
+dom_status dom_create_element_ns(dom_index *idx, dom_ns ns, const char *tag, dom_node_id *out_id) {
+    static const char SVG[] = "http://www.w3.org/2000/svg", MATHML[] = "http://www.w3.org/1998/Math/MathML";
+    if (idx == NULL || tag == NULL || out_id == NULL || idx->document == NULL)
+        return DOM_ERR_NULL_ARG;
+    size_t tlen = strlen(tag);
+    char lower[256];
+    if (tlen == 0 || to_lower_buf(tag, tlen, lower, sizeof lower) != 0)
+        return DOM_ERR_NULL_ARG;
+    if (ns == DOM_NS_HTML)
+        return created(idx, lxb_dom_document_create_element(idx->document, (const lxb_char_t *)lower, tlen, NULL),
+                       lower, tlen, out_id);
+    const char *uri = ns == DOM_NS_SVG ? SVG : MATHML;
+    return created(idx, lxb_dom_element_create(idx->document, (const lxb_char_t *)tag, tlen,
+                                               (const lxb_char_t *)uri, strlen(uri), NULL, 0, NULL, 0, false),
+                   lower, tlen, out_id);
+}
+
+dom_ns dom_namespace(const dom_index *idx, dom_node_id node) {
+    if (!valid_el(idx, node)) return DOM_NS_HTML;
+    uintptr_t ns = idx->nodes[node]->ns;
+    return ns == LXB_NS_SVG ? DOM_NS_SVG : ns == LXB_NS_MATH ? DOM_NS_MATHML : DOM_NS_HTML;
 }
 
 dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child) {

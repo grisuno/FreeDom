@@ -305,7 +305,7 @@ static int is_sel_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
 }
 
-/* 1 when the :not( at s[open] holds just one :has(...): *in is at that ':', *end at the closing
+/* 1 when the :not( / :is( / :where( at s[open] holds just one :has(...): *in is at that ':', *end at the closing
  * parenthesis of the :not(). */
 static int only_has_arg(const char *s, size_t open, size_t b, size_t *in, size_t *end) {
     size_t i = open + 1;
@@ -348,6 +348,7 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
                  csel_ci_eq(pename, "-webkit-input-placeholder") ||
                  csel_ci_eq(pename, "-moz-placeholder"))
             pm->kind = PSEUDO_PLACEHOLDER;
+        else if (csel_ci_eq(pename, "backdrop")) pm->kind = PSEUDO_BACKDROP;
         else return 0;  /* unsupported pseudo-element */
         *ip = i;
         return 1;
@@ -395,6 +396,9 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
     else if (csel_ci_eq(name, "target"))           pm->kind = PSEUDO_TARGET;
     else if (csel_ci_eq(name, "scope"))            pm->kind = PSEUDO_SCOPE;
     else if (csel_ci_eq(name, "defined"))          pm->kind = PSEUDO_DEFINED;
+    else if (csel_ci_eq(name, "popover-open"))     pm->kind = PSEUDO_POPOVER_OPEN;
+    else if (csel_ci_eq(name, "modal"))            pm->kind = PSEUDO_MODAL;
+    else if (csel_ci_eq(name, "open"))             pm->kind = PSEUDO_OPEN;
     else if (csel_ci_eq(name, "lang"))             { pm->kind = PSEUDO_LANG; wants_arg = 3; }
     else return 0;   /* unknown pseudo-class: drop the selector */
 
@@ -411,11 +415,13 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
          * parsed as a simple compound (tag, .class, #id only, no combinators). At
          * most CSS_MAX_SUB_SELS total per selector, no nesting. */
         if (i >= b || s[i] != '(') return 0;
-        if (pm->kind == PSEUDO_NOT) {
+        if (pm->kind != PSEUDO_HAS) {
             size_t in = 0, end = 0;
-            if (only_has_arg(s, i, b, &in, &end)) {   /* :not(:has(...)): one pseudo, negated */
+            int outer = pm->kind;
+            if (only_has_arg(s, i, b, &in, &end)) {   /* :not/:is/:where(:has(...)): one pseudo */
                 if (!parse_pseudo(s, &in, end, pm, sel)) return 0;
-                pm->negated = 1;
+                pm->negated = (outer == PSEUDO_NOT);
+                pm->weightless = (outer == PSEUDO_WHERE);
                 *ip = end + 1;
                 return 1;
             }
@@ -482,7 +488,8 @@ static int simple_pseudo_kind(const char *nm) {
         { "enabled", PSEUDO_ENABLED }, { "first-of-type", PSEUDO_FIRST_OF_TYPE },
         { "last-of-type", PSEUDO_LAST_OF_TYPE }, { "only-of-type", PSEUDO_ONLY_OF_TYPE },
         { "empty", PSEUDO_EMPTY }, { "target", PSEUDO_TARGET }, { "scope", PSEUDO_SCOPE },
-        { "defined", PSEUDO_DEFINED },
+        { "defined", PSEUDO_DEFINED }, { "popover-open", PSEUDO_POPOVER_OPEN },
+        { "modal", PSEUDO_MODAL }, { "open", PSEUDO_OPEN },
     };
     for (size_t k = 0; k < sizeof T / sizeof T[0]; ++k)
         if (strcmp(nm, T[k].n) == 0) return T[k].k;
@@ -911,7 +918,7 @@ static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel) {
         int psel = 0;
         for (int p = 0; p < sel->parts[k].npseudo; ++p) {
             int pk = sel->parts[k].pseudos[p].kind;
-            if (pk == PSEUDO_WHERE) {
+            if (pk == PSEUDO_WHERE || sel->parts[k].pseudos[p].weightless) {
                 /* :where() contributes 0 specificity. */
             } else if (pk == PSEUDO_NOT || pk == PSEUDO_IS || pk == PSEUDO_HAS) {
                 /* :not()/:is() contribute the max specificity of their sub-selectors.
@@ -1153,6 +1160,14 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
         case PSEUDO_EMPTY:          return el->child_count == 0;
         case PSEUDO_SCOPE:          return (el->state & CSEL_STATE_SCOPE) != 0;
         case PSEUDO_DEFINED:        return (el->state & CSEL_STATE_UNDEFINED) == 0;
+        case PSEUDO_POPOVER_OPEN:
+        case PSEUDO_MODAL: {
+            const char *top = el_attr_value(el, CSEL_TOP_ATTR);
+            return top != NULL && strcmp(top, pm->kind == PSEUDO_MODAL ? "m" : "p") == 0;
+        }
+        case PSEUDO_OPEN:
+            return el->tag != NULL && (csel_ci_eq(el->tag, "dialog") || csel_ci_eq(el->tag, "details")) &&
+                   el_attr_value(el, "open") != NULL;
         case PSEUDO_TARGET:         return (el->state & CSEL_STATE_TARGET) != 0 ||
                                            (target_id != NULL && el->id != NULL &&
                                             strcmp(el->id, target_id) == 0);
@@ -1173,6 +1188,7 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
                    ? csel_has_matches(sel, pm, el->dom_node) != pm->negated : 0;
         case PSEUDO_BEFORE:
         case PSEUDO_AFTER:
+        case PSEUDO_BACKDROP:
         case PSEUDO_PLACEHOLDER:  return allow_pseudo_el;  /* R8: match only in CSS cascade */
         default:                  return 0;
     }
@@ -1205,7 +1221,7 @@ static int compound_matches(const css_compound *c, const css_element *el,
         if (!pseudo_matches(&c->pseudos[i], el, sel, target_id, allow_pseudo_el)) return 0;
         if (allow_pseudo_el) {
             int k = c->pseudos[i].kind;
-            if (k == PSEUDO_BEFORE || k == PSEUDO_AFTER || k == PSEUDO_PLACEHOLDER) pk = k;
+            if (k == PSEUDO_BEFORE || k == PSEUDO_AFTER || k == PSEUDO_PLACEHOLDER || k == PSEUDO_BACKDROP) pk = k;
         }
     }
     if (pseudo_kind != NULL) *pseudo_kind = pk;
@@ -1268,7 +1284,7 @@ static int pseudo_is_local(int kind) {
         case PSEUDO_CHECKED: case PSEUDO_DISABLED: case PSEUDO_ENABLED:
         case PSEUDO_TARGET: case PSEUDO_LANG: case PSEUDO_BEFORE: case PSEUDO_AFTER:
         case PSEUDO_ACTIVE: case PSEUDO_FOCUS: case PSEUDO_FOCUS_WITHIN:
-        case PSEUDO_FOCUS_VISIBLE: case PSEUDO_PLACEHOLDER: case PSEUDO_SCOPE:
+        case PSEUDO_FOCUS_VISIBLE: case PSEUDO_PLACEHOLDER: case PSEUDO_BACKDROP: case PSEUDO_SCOPE:
             return 1;
         default:
             return 0;   /* nth-*, first/last/only-*, :empty, :has(), :not/:is/:where handled apart */

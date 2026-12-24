@@ -38,7 +38,6 @@ flowchart LR
     n_src_ext_host_c__xh_web_request(["xh_web_request"])
     n_src_ext_host_c__xh_gate_filter(["xh_gate_filter"])
     n_src_ext_host_c__xh_filter_body(["xh_filter_body"])
-    n_include_chrome_layout_h__close["chrome_layout.close"]
     n_include_webext_store_h__wxs_bg_doc["webext_store.wxs_bg_doc"]
     n_include_webext_store_h__wxs_bg_path["webext_store.wxs_bg_path"]
     n_include_webext_store_h__wxs_count["webext_store.wxs_count"]
@@ -51,7 +50,6 @@ flowchart LR
     n_src_ext_host_c__xh_group_start --> n_src_ext_host_c__xh_group_free
     n_src_ext_host_c__xh_gate_request --> n_src_ext_host_c__xh_web_request
     n_src_ext_host_c__xh_gate_filter --> n_src_ext_host_c__xh_filter_body
-    n_src_ext_host_c__xh_group_start -.-> n_include_chrome_layout_h__close
     n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_bg_doc
     n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_bg_path
     n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_count
@@ -61,7 +59,6 @@ flowchart LR
     n_src_ext_host_c__xh_web_request -.-> n_src_wamr_glue_c__memcpy
     n_src_ext_host_c__xh_web_request -.-> n_src_web_request_c__wr_filter_take
     n_src_ext_host_c__xh_group_take -.-> n_src_wamr_glue_c__memcpy
-    n_src_ext_host_c__xh_group_free -.-> n_include_chrome_layout_h__close
 ```
 
 ## Structs
@@ -160,7 +157,7 @@ The store and what net points to must outlive the group; net == NULL: background
 
 > **Inherited:** Documentation from [`xh_group_start`](#xh_group_start) (include/ext_host.h:47).
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`wxs_bg_doc`](include.webext_store.h.md#wxs_bg_doc), [`wxs_bg_path`](include.webext_store.h.md#wxs_bg_path), [`wxs_count`](include.webext_store.h.md#wxs_count), [`wxs_ext_id`](include.webext_store.h.md#wxs_ext_id), [`wxs_manifest_json`](include.webext_store.h.md#wxs_manifest_json), [`xh_group_free`](#xh_group_free), [`wxs_bg_bundle`](src.webext_store.c.md#wxs_bg_bundle)
+*Calls:* [`wxs_bg_doc`](include.webext_store.h.md#wxs_bg_doc), [`wxs_bg_path`](include.webext_store.h.md#wxs_bg_path), [`wxs_count`](include.webext_store.h.md#wxs_count), [`wxs_ext_id`](include.webext_store.h.md#wxs_ext_id), [`wxs_manifest_json`](include.webext_store.h.md#wxs_manifest_json), [`xh_group_free`](#xh_group_free), [`wxs_bg_bundle`](src.webext_store.c.md#wxs_bg_bundle)
 
 ---
 
@@ -436,8 +433,6 @@ Idempotent on NULL.
 | `g` | `xh_group *` |  |  |
 
 > **Inherited:** Documentation from [`xh_group_free`](#xh_group_free) (include/ext_host.h:92).
-
-*Calls:* [`close`](include.chrome_layout.h.md#close)
 
 *Called by:* [`xh_group_start`](#xh_group_start)
 

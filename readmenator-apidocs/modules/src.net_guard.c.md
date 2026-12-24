@@ -45,6 +45,8 @@ flowchart LR
 
 **Returns:** `* IPv4`
 
+*Called by:* [`files_press`](gui.bui_files.c.md#files_press)
+
 ---
 
 <a id="ng_addr_is_private"></a>

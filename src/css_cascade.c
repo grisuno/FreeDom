@@ -11,7 +11,6 @@ css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
 static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                               const char *inline_style, size_t inline_len,
                               cvr_table *own_out, int want_pseudo);
-void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);
 
 
 static int cand_cmp(const void *pa, const void *pb) {
@@ -291,13 +290,14 @@ static int pseudo_of(int which) {
         case CSS_PSEUDO_BEFORE:      return PSEUDO_BEFORE;
         case CSS_PSEUDO_AFTER:       return PSEUDO_AFTER;
         case CSS_PSEUDO_PLACEHOLDER: return PSEUDO_PLACEHOLDER;
+        case CSS_PSEUDO_BACKDROP:    return PSEUDO_BACKDROP;
         default:                     return -1;
     }
 }
 
 css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which) {
     if (which != CSS_PSEUDO_BEFORE && which != CSS_PSEUDO_AFTER &&
-        which != CSS_PSEUDO_PLACEHOLDER) {
+        which != CSS_PSEUDO_PLACEHOLDER && which != CSS_PSEUDO_BACKDROP) {
         return resolve_core(NULL, NULL, NULL, 0, NULL, 0);   /* all-unset style */
     }
     return resolve_core(sheet, el, NULL, 0, NULL, which);
@@ -404,12 +404,6 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .indiv_sx = CSS_LEN_UNSET, .indiv_sy = CSS_LEN_UNSET, .indiv_rotate = CSS_LEN_UNSET,
         .transform_skx = CSS_LEN_UNSET, .transform_sky = CSS_LEN_UNSET,
         .transform_ox = CSS_LEN_UNSET, .transform_oy = CSS_LEN_UNSET,
-        .anim_duration_ms = 0,
-        .anim_nkf = 0,
-        .anim_kf_pct = { 0 },
-        .anim_kf_val = { 0 },
-        .anim_kf_bg = { 0 },
-        .anim_kf_fg = { 0 },
         .filter_blur = 0, .filter_grayscale = 0, .backdrop_blur = 0,
         .filter_drop_dx = 0, .filter_drop_dy = 0, .filter_drop_blur = 0,
         .filter_drop_color = -1,
@@ -463,7 +457,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
             if (want_pseudo != 0) {
                 if (pseudo_kind != pseudo_of(want_pseudo)) continue;
                 pseudo_kind = -1;   /* the generated box takes every declaration */
-            } else if (pseudo_kind == PSEUDO_PLACEHOLDER) {
+            } else if (pseudo_kind == PSEUDO_PLACEHOLDER || pseudo_kind == PSEUDO_BACKDROP) {
                 continue;   /* styles the placeholder text, never the control */
             }
             if (nm == mcap) {
@@ -568,7 +562,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
             if (want_pseudo != 0) {
                 if (pseudo_kind != pseudo_of(want_pseudo)) continue;
                 pseudo_kind = -1;
-            } else if (pseudo_kind == PSEUDO_PLACEHOLDER) {
+            } else if (pseudo_kind == PSEUDO_PLACEHOLDER || pseudo_kind == PSEUDO_BACKDROP) {
                 continue;
             }
             apply_rule(&out, wi, ws, wo, wem, wv, sheet, sel, pseudo_kind, NULL, el);
@@ -613,7 +607,6 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
 
     fold_size_bounds(&out, wi, ws, wo, sheet);
     fold_individual_transforms(&out);
-    css_resolve_anim_keyframes(&out, sheet);
     return out;
 }
 
@@ -638,39 +631,15 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
     return css_resolve_el(sheet, &el, inline_style, inline_len);
 }
 
-/* Resolve @keyframes for an animated element: scans sheet->keyframes[] for a
- * name matching anim_name[0] (first char + length from the cascade encoding).
- * If a unique match is found, copies stops into anim_kf_* fields.
- * Sheet can be NULL (inline style, no @keyframes). */
-void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet) {
-    if (s == NULL || sheet == NULL || s->anim_name[0] == '\0') return;
-    char fc = s->anim_name[0];
-    int match = -1;
-    for (size_t i = 0; i < sheet->nkeyframes; ++i) {
-        if (sheet->keyframes[i].name[0] == fc) {
-            match = (int)i;
-            break;
-        }
-    }
-    if (match < 0) return;
-    /* Copy full name and stops */
-    size_t nlen = strlen(sheet->keyframes[match].name);
-    if (nlen >= sizeof s->anim_name) nlen = sizeof s->anim_name - 1;
-    memcpy(s->anim_name, sheet->keyframes[match].name, nlen);
-    s->anim_name[nlen] = '\0';
-    s->anim_nkf = sheet->keyframes[match].nstops;
-    for (int k = 0; k < s->anim_nkf && k < CSS_MAX_KF_STOPS; ++k) {
-        const struct css_keyframe_stop *st = &sheet->keyframes[match].stops[k];
-        s->anim_kf_pct[k] = (int)(st->pct * 100.0 + 0.5);
-        s->anim_kf_val[k] = st->opacity;
-        s->anim_kf_bg[k]  = st->bg_color;
-        s->anim_kf_fg[k]  = st->fg_color;
-        s->anim_kf_tx[k]  = st->transform_tx;
-        s->anim_kf_ty[k]  = st->transform_ty;
-        s->anim_kf_sx[k]  = st->transform_sx;
-        s->anim_kf_sy[k]  = st->transform_sy;
-        s->anim_kf_rot[k] = st->transform_rotate;
-    }
+css_style css_style_of_decls(const css_decl *d, int n, const char (*urls)[CSS_URL_MAX], const char (*txt)[CSS_URL_MAX]) {
+    css_style o = css_resolve(NULL, NULL, NULL, NULL, 0, NULL, 0);
+    int wi[P_NSLOTS], ws[P_NSLOTS], wo[P_NSLOTS], wem[2 * P_NSLOTS], wv[P_NSLOTS];
+    memset(wem, 0, sizeof wem);
+    for (int k = 0; k < P_NSLOTS; ++k) { wi[k] = -1; ws[k] = -1; wo[k] = -1; wv[k] = 0; }
+    for (int i = 0; i < n; ++i)
+        if (d[i].prop >= 0 && d[i].prop < P_NSLOTS) apply_decl(&o, wi, ws, wo, wem, wv, &d[i], 0, 0, i, urls, txt, -1, NULL, NULL);
+    fold_individual_transforms(&o);
+    return o;
 }
 
 size_t css_font_face_count(const css_sheet *sheet) {

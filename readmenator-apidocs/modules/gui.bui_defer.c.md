@@ -1,10 +1,10 @@
 # `gui/bui_defer.c`
 
-> Source: [gui/bui_defer.c:1](../../gui/bui_defer.c#L1) | language `c` | coverage 45.5% | [API index](../index.md)
+> Source: [gui/bui_defer.c:1](../../gui/bui_defer.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`defer_key_block`](#defer_key_block), [`defer_split`](#defer_split), [`beside`](#beside), [`float_founder_edges`](#float_founder_edges), [`float_content_w`](#float_content_w), [`run_width_in_float`](#run_width_in_float), [`defer_flush`](#defer_flush), [`width`](#width), [`x`](#x)
+- **Functions:** [`defer_key_block`](#defer_key_block), [`defer_split`](#defer_split), [`beside`](#beside), [`float_founder_edges`](#float_founder_edges), [`float_content_w`](#float_content_w), [`defer_col_shrink_w`](#defer_col_shrink_w), [`run_width_in_float`](#run_width_in_float), [`defer_flush`](#defer_flush), [`width`](#width), [`x`](#x)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -17,32 +17,34 @@ flowchart LR
     n_gui_bui_defer_c__defer_key_block(["defer_key_block"])
     n_gui_bui_defer_c__float_content_w(["float_content_w"])
     n_gui_bui_defer_c__float_founder_edges(["float_founder_edges"])
+    n_gui_bui_defer_c__defer_col_shrink_w(["defer_col_shrink_w"])
     n_gui_bui_defer_c__defer_flush(["defer_flush"])
     n_gui_bui_shared_h__block_leaves_flow["bui_shared.block_leaves_flow"]
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
     n_gui_bui_shared_h__float_declared_w["bui_shared.float_declared_w"]
+    n_gui_bui_shared_h__float_group_pref_w["bui_shared.float_group_pref_w"]
     n_gui_bui_layout_h__rc_state_reset["bui_layout.rc_state_reset"]
     n_gui_bui_shared_h__band_common_box["bui_shared.band_common_box"]
     n_gui_bui_shared_h__block_margins["bui_shared.block_margins"]
     n_gui_bui_shared_h__float_founder_box["bui_shared.float_founder_box"]
-    n_gui_bui_shared_h__float_group_pref_w["bui_shared.float_group_pref_w"]
     n_gui_bui_shared_h__layout_bfc["bui_shared.layout_bfc"]
     n_gui_bui_shared_h__layout_float_band["bui_shared.layout_float_band"]
     n_gui_bui_shared_h__nested_stop["bui_shared.nested_stop"]
     n_gui_bui_shared_h__oof_static_shift["bui_shared.oof_static_shift"]
     n_gui_bui_shared_h__ov_box_clips["bui_shared.ov_box_clips"]
-    n_gui_bui_shared_h__rc_box_context["bui_shared.rc_box_context"]
-    n_gui_bui_shared_h__reconcile_boxes["bui_shared.reconcile_boxes"]
-    n_gui_bui_shared_h__reconcile_boxes_below["bui_shared.reconcile_boxes_below"]
-    n_src_block_flow_c__bf_collapse["block_flow.bf_collapse"]
     n_gui_bui_defer_c__defer_split --> n_gui_bui_defer_c__defer_key_block
     n_gui_bui_defer_c__float_content_w --> n_gui_bui_defer_c__float_founder_edges
+    n_gui_bui_defer_c__defer_col_shrink_w --> n_gui_bui_defer_c__float_founder_edges
+    n_gui_bui_defer_c__defer_flush --> n_gui_bui_defer_c__defer_col_shrink_w
     n_gui_bui_defer_c__defer_flush --> n_gui_bui_defer_c__float_founder_edges
     n_gui_bui_defer_c__defer_split -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_defer_c__float_founder_edges -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_defer_c__float_founder_edges -.-> n_gui_bui_shared_h__box_pad_px
     n_gui_bui_defer_c__float_content_w -.-> n_gui_bui_shared_h__float_declared_w
+    n_gui_bui_defer_c__defer_col_shrink_w -.-> n_gui_bui_shared_h__block_leaves_flow
+    n_gui_bui_defer_c__defer_col_shrink_w -.-> n_gui_bui_shared_h__float_declared_w
+    n_gui_bui_defer_c__defer_col_shrink_w -.-> n_gui_bui_shared_h__float_group_pref_w
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_layout_h__rc_state_reset
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__band_common_box
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__block_leaves_flow
@@ -55,10 +57,6 @@ flowchart LR
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__nested_stop
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__oof_static_shift
     n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__ov_box_clips
-    n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__rc_box_context
-    n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__reconcile_boxes
-    n_gui_bui_defer_c__defer_flush -.-> n_gui_bui_shared_h__reconcile_boxes_below
-    n_gui_bui_defer_c__defer_flush -.-> n_src_block_flow_c__bf_collapse
 ```
 
 ## Functions
@@ -162,7 +160,7 @@ The border+padding a floated founder's box adds around its content: the shrink-t
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px)
 
-*Called by:* [`defer_flush`](#defer_flush), [`float_content_w`](#float_content_w)
+*Called by:* [`defer_col_shrink_w`](#defer_col_shrink_w), [`defer_flush`](#defer_flush), [`float_content_w`](#float_content_w)
 
 ---
 
@@ -191,6 +189,39 @@ What a float's own percentages are a share of: its content width, 0 when it decl
 **Returns:** `double`
 
 *Calls:* [`float_founder_edges`](#float_founder_edges), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w)
+
+---
+
+<a id="defer_col_shrink_w"></a>
+
+### `defer_col_shrink_w`
+
+`function` | [gui/bui_defer.c:324](../../gui/bui_defer.c#L324)
+
+```c
+double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const rc_defer_col *dc, double ctx_w)
+```
+
+Shrink-to-fit width of an outer float that holds floats (a `ul{float:right}` of `li{float:left}` items, `Login <ul float>`): its edges + its max-content (CSS 2.1 10.3.5), the widest of its lines, where a line is its own content plus the floats beside it.
+
+0 = not known (a `%` width that would resolve against the answer itself, an unknown founder): the caller keeps the full-width column.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `w` | `browser_window *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `doc` | `rd_doc *` |  |  |
+| `dc` | `rc_defer_col *` |  |  |
+| `ctx_w` | `double` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`float_founder_edges`](#float_founder_edges), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_group_pref_w`](gui.bui_shared.h.md#float_group_pref_w)
+
+*Called by:* [`defer_flush`](#defer_flush)
 
 ---
 
@@ -244,7 +275,7 @@ Sibling columns share ONE synthetic pack row with a full-width proxy standing in
 | `doc` | `rd_doc *` |  |  |
 | `d` | `rc_defer *` |  |  |
 
-*Calls:* [`float_founder_edges`](#float_founder_edges), [`rc_state_reset`](gui.bui_layout.h.md#rc_state_reset), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_founder_box`](gui.bui_shared.h.md#float_founder_box), [`float_group_pref_w`](gui.bui_shared.h.md#float_group_pref_w), [`layout_bfc`](gui.bui_shared.h.md#layout_bfc), [`layout_float_band`](gui.bui_shared.h.md#layout_float_band), [`nested_stop`](gui.bui_shared.h.md#nested_stop), [`oof_static_shift`](gui.bui_shared.h.md#oof_static_shift) and 5 more
+*Calls:* [`defer_col_shrink_w`](#defer_col_shrink_w), [`float_founder_edges`](#float_founder_edges), [`rc_state_reset`](gui.bui_layout.h.md#rc_state_reset), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_founder_box`](gui.bui_shared.h.md#float_founder_box), [`float_group_pref_w`](gui.bui_shared.h.md#float_group_pref_w), [`layout_bfc`](gui.bui_shared.h.md#layout_bfc), [`layout_float_band`](gui.bui_shared.h.md#layout_float_band), [`nested_stop`](gui.bui_shared.h.md#nested_stop) and 7 more
 
 ---
 
@@ -272,7 +303,7 @@ Sibling columns share ONE synthetic pack row with a full-width proxy standing in
 
 ### `x`
 
-`function` | [gui/bui_defer.c:518](../../gui/bui_defer.c#L518)
+`function` | [gui/bui_defer.c:521](../../gui/bui_defer.c#L521)
 
 ```c
 * reported x is already the BORDER x (the §7c.2 rule);

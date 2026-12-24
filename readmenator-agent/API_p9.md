@@ -1,5 +1,68 @@
-# API (page 9 of 26)
+# API (page 9 of 28)
 Previous: [API_p8.md](API_p8.md)
+
+## include/css_values.h
+Imported by: `gui/bui_window.h`, `src/canvas2d.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `tests/test_css_values.c`
+- `cv_parse_color` (function) `include/css_values.h:12` `int cv_parse_color(const char *v);`
+- `cv_interp_color` (function) `include/css_values.h:13` `int cv_interp_color(const char *v);`
+- `cv_color_ok` (function) `include/css_values.h:14` `int cv_color_ok(int c);`
+- `cv_bg_alpha_of` (function) `include/css_values.h:15` `int cv_bg_alpha_of(const char *v);`
+- `cv_filter_scale` (function) `include/css_values.h:20` `double cv_filter_scale(int pct);` -- The multiplier a filter() brightness/contrast/saturate percentage means (150 -> 1.5).
+- `cv_parse_color_t7` (function) `include/css_values.h:24` `int cv_parse_color_t7(const char *v);` -- cv_parse_color with the color's alpha as TRANSPARENCY in bits 24..30 (0 opaque, 127 clear): an opaque color is...
+- `black` (function) `include/css_values.h:27` `* transparent black (127 << 24) -- text that paints nothing, not an absent * value. CC_COLOR_CURRENT and -1...`
+- `cv_interp_bg` (function) `include/css_values.h:30` `int cv_interp_bg(const char *v);`
+
+## include/css_vars.h
+Imported by: `src/css_internal.h`, `src/css_vars.c`, `src/page_view_internal.h`, `tests/test_css.c`, `tests/test_css_vars.c`
+- `name` (function) `include/css_vars.h:62` `* name (last declaration wins). Returns 1 when stored, 0 when dropped: a name that * is not "--" + at least one...`
+- `cvr_get` (function) `include/css_vars.h:69` `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen);` -- The stored value for name[0,nlen), or NULL.
+- `cvr_count` (function) `include/css_vars.h:71` `size_t cvr_count(const cvr_table *t);`
+- `cvr_reset` (function) `include/css_vars.h:75` `void cvr_reset(cvr_table *t);` -- Frees every stored string and empties the table, keeping its arrays for reuse. * NULL-safe.
+- `cvr_free` (function) `include/css_vars.h:78` `void cvr_free(cvr_table *t);` -- Frees every stored string and empties the table, keeping its arrays for reuse. * NULL-safe. void cvr_reset(cvr_table...
+- `cvr_collect_decls` (function) `include/css_vars.h:83` `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b);` -- Scans the declaration span s[a,b) for `--ident : value` pairs and stores each (a trailing !important is stripped).
+- `declaration` (function) `include/css_vars.h:91` `* then drops the whole declaration (CSS Variables 1: invalid at computed time). */ int cvr_resolve(const char *val...`
+- `cvr_lookup` (function) `include/css_vars.h:96` `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen);` -- The value name[0,nlen) has in scope sc (same lookup order as cvr_resolve), or * NULL.
+
+## include/data_refs.h
+Imported by: `fuzz/fuzz_data_refs.c`, `include/page_view.h`, `src/data_refs.c`, `tests/test_data_refs.c`
+- `dr_add` (function) `include/data_refs.h:33` `const char *dr_add(dr_table *t, const char *url, size_t len);` -- Stores url[0, len) once.
+- `dr_find` (function) `include/data_refs.h:36` `const char *dr_find(const dr_table *t, const char *ref);` -- Stores url[0, len) once.
+- `dr_is_ref` (function) `include/data_refs.h:37` `int dr_is_ref(const char *s);`
+- `dr_clear` (function) `include/data_refs.h:38` `void dr_clear(dr_table *t);`
+- `dr_lift` (function) `include/data_refs.h:42` `char *dr_lift(dr_table *t, const char *css, size_t len, size_t *outlen);` -- css with every long url(data:image/...) replaced by its reference: a new NUL-terminated text * (*outlen bytes), or...
+- `dr_expand` (function) `include/data_refs.h:45` `int dr_expand(const dr_table *t, const char *text, char *out, size_t cap);` -- css with every long url(data:image/...) replaced by its reference: a new NUL-terminated text * (*outlen bytes), or...
+
+## include/data_url.h
+Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/ext_host.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+- `allocation` (function) `include/data_url.h:21` `* * du_base64_payload does no allocation (it only slices the caller's url string);`
+- `du_is_data_url` (function) `include/data_url.h:46` `int du_is_data_url(const char *url);` -- 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/ logo/image, bounding the allocation...
+- `worker` (function) `include/data_url.h:59` `* the confined worker (du_decode). */ du_status du_shape_ok(const char *url);`
+- `closed` (function) `include/data_url.h:65` `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
+
+## include/disk_store.h
+Depends on: `include/local_store.h`
+Imported by: `src/disk_store.c`, `src/ext_persist.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
+- `ds_free` (function) `include/disk_store.h:47` `void ds_free(uint8_t *buf, size_t len);` -- Reads and decrypts path.
+
+## include/dnr.h
+Depends on: `include/dnr_redirect.h`
+Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
+- `dnr_new` (function) `include/dnr.h:55` `dnr_engine *dnr_new(void);`
+- `exceeded` (function) `include/dnr.h:60` `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
+- `dnr_finish` (function) `include/dnr.h:64` `int dnr_finish(dnr_engine *e);` -- Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
+- `dnr_rule_count` (function) `include/dnr.h:66` `size_t dnr_rule_count(const dnr_engine *e);`
+- `dnr_header_ops` (function) `include/dnr.h:75` `size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char...` -- What the matching modifyHeaders rules do to the request (response 0) or its response (1), as a header_ops block in out.
+- `dnr_header_ops_slow` (function) `include/dnr.h:77` `size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx...`
+- `dnr_redirect_paths` (function) `include/dnr.h:82` `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
+- `dnr_url_filter_match` (function) `include/dnr.h:88` `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
+- `dnr_type_from_name` (function) `include/dnr.h:91` `int dnr_type_from_name(const char *name);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
+- `dnr_free` (function) `include/dnr.h:93` `void dnr_free(dnr_engine *e);`
+
+## include/dnr_redirect.h
+Depends on: `include/dnr_regex.h`, `include/json_lite.h`
+Imported by: `include/dnr.h`, `src/dnr_redirect.c`
+- `drd_parse` (function) `include/dnr_redirect.h:27` `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap);` -- Compiles the action.redirect object `node` into a NUL-terminated plan (never holding a NUL inside). re: the compiled...
+- `drd_apply` (function) `include/dnr_redirect.h:31` `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t cap);` -- The address the plan gives for url, NUL-terminated into out.
 
 ## include/dnr_regex.h
 Imported by: `fuzz/fuzz_dnr_regex.c`, `include/dnr_redirect.h`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
@@ -29,26 +92,27 @@ Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `inc
 - `dom_matches` (function) `include/dom.h:118` `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);` -- The same, within root's own TREE (DOM 4.2.6 "descendant"): never past a shadow root's top-level node below root...
 - `dom_document_position` (function) `include/dom.h:128` `size_t dom_document_position(const dom_index *idx, dom_node_id node);` -- Nearest element at or above node matching the selector list, or DOM_NODE_NONE * (Element.closest). dom_node_id...
 - `dom_precedes` (function) `include/dom.h:131` `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);` -- Nearest element at or above node matching the selector list, or DOM_NODE_NONE * (Element.closest). dom_node_id...
-- `dom_tag_name` (function) `include/dom.h:145` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);` -- int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b); /* Node at the given document-order position...
-- `dom_get_attribute` (function) `include/dom.h:148` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` -- dom_node_id dom_node_at(const dom_index *idx, size_t position); /* --- navigation (element-only; DOM_NODE_NONE at...
-- `dom_attribute_names` (function) `include/dom.h:155` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` -- Qualified names of node's attributes, in document order, written to names[] (borrowed, valid while idx/doc are...
-- `document` (function) `include/dom.h:161` `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
-- `dom_document_title` (function) `include/dom.h:165` `const char *dom_document_title(const dom_index *idx, size_t *len);` -- Concatenated text content of node's subtree, or NULL. *len (optional) excludes the NUL.
-- `valid` (function) `include/dom.h:170` `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-- `DOM` (function) `include/dom.h:181` `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-- `dom_set_sheet_off` (function) `include/dom.h:186` `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);` -- The sheet of <style>/<link> node is out of the cascade by script (`sheet.disabled`).
-- `dom_sheet_off` (function) `include/dom.h:187` `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
-- `dom_set_focus` (function) `include/dom.h:191` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` -- Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none); * visible...
-- `dom_set_shadow_top` (function) `include/dom.h:195` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` -- node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md).
-- `cycle` (function) `include/dom.h:217` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-- `parent` (function) `include/dom.h:244` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-- `dom_node_kind` (function) `include/dom.h:269` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
-- `dom_tree_child_count` (function) `include/dom.h:284` `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
-- `dom_tree_text_content` (function) `include/dom.h:286` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);` -- The same navigation inside the node's own tree (spec/js_dom.md 7k.3): a shadow root's top-level nodes, mirrored...
-- `index` (function) `include/dom.h:295` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-- `length` (function) `include/dom.h:320` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-- `process` (function) `include/dom.h:327` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-- `sight` (function) `include/dom.h:332` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+- `dom_tag_name` (function) `include/dom.h:149` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
+- `dom_get_attribute` (function) `include/dom.h:152` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` -- dom_node_id dom_parent(const dom_index *idx, dom_node_id node); dom_node_id dom_first_child(const dom_index *idx...
+- `dom_attribute_names` (function) `include/dom.h:159` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` -- Qualified names of node's attributes, in document order, written to names[] (borrowed, valid while idx/doc are...
+- `document` (function) `include/dom.h:165` `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
+- `dom_document_title` (function) `include/dom.h:169` `const char *dom_document_title(const dom_index *idx, size_t *len);` -- Concatenated text content of node's subtree, or NULL. *len (optional) excludes the NUL.
+- `valid` (function) `include/dom.h:174` `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
+- `dom_quirks` (function) `include/dom.h:185` `int dom_quirks(const dom_index *idx);` -- A counter that moves on every call that can change the rendered tree (set text/title, append/insert/move/remove...
+- `DOM` (function) `include/dom.h:188` `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
+- `dom_set_sheet_off` (function) `include/dom.h:193` `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);` -- The sheet of <style>/<link> node is out of the cascade by script (`sheet.disabled`).
+- `dom_sheet_off` (function) `include/dom.h:194` `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
+- `dom_set_focus` (function) `include/dom.h:198` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` -- Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none); * visible...
+- `dom_set_shadow_top` (function) `include/dom.h:202` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` -- node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md).
+- `cycle` (function) `include/dom.h:227` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+- `parent` (function) `include/dom.h:254` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+- `dom_node_kind` (function) `include/dom.h:279` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
+- `dom_tree_child_count` (function) `include/dom.h:294` `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
+- `dom_tree_text_content` (function) `include/dom.h:296` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);` -- The same navigation inside the node's own tree (spec/js_dom.md 7k.3): a shadow root's top-level nodes, mirrored...
+- `index` (function) `include/dom.h:305` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+- `length` (function) `include/dom.h:330` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+- `process` (function) `include/dom.h:337` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+- `sight` (function) `include/dom.h:342` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
 
 ## include/dom_debug.h
 Depends on: `include/render_doc.h`
@@ -220,6 +284,28 @@ Imported by: `gui/bui_window.h`, `src/fb_cmdline.c`, `src/fb_panes.c`, `src/free
 - `fbp_js_quote` (function) `include/fb_panes.h:53` `size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap);` -- JS string literal for s[0,n) (double-quoted).
 - `fbp_expr` (function) `include/fb_panes.h:57` `size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap);` -- The expression that fills `tab`'s panel for argument sel[0,n); NUL-terminated in out. * Returns its length, or 0 for...
 
+## include/file_grant.h
+Imported by: `src/file_grant.c`, `src/tab.c`, `src/tab_parent.c`, `tests/test_file_grant.c`
+- `fg_new` (function) `include/file_grant.h:23` `fg_set *fg_new(void);`
+- `fg_free` (function) `include/file_grant.h:24` `void fg_free(fg_set *s);`
+- `fg_clear` (function) `include/file_grant.h:26` `void fg_clear(fg_set *s);` -- #include <stddef.h> #define FG_SCHEME     "freedom-file:" #define FG_TOKEN_HEX  32u                     /* 128...
+- `out` (function) `include/file_grant.h:29` `* at out (NUL-terminated). Returns its length, 0 when it was not granted. */ size_t fg_add(fg_set *s, const char...`
+- `fg_read` (function) `include/file_grant.h:34` `int fg_read(fg_set *s, const char *url, char **out, size_t *len);` -- "freedom-file:TOKEN/OFFSET/LENGTH" -> exactly LENGTH bytes in *out (owned).
+
+## include/file_picker.h
+Depends on: `include/chrome_layout.h`
+Imported by: `fuzz/fuzz_file_picker.c`, `gui/bui_shared.h`, `src/file_grant.c`, `src/file_picker.c`, `tests/test_file_picker.c`
+- `fpk_accepts` (function) `include/file_picker.h:41` `int fpk_accepts(const char *accept, const char *name);` -- } fpk_entry; typedef enum fpk_part { FPK_OUTSIDE = 0, FPK_PANEL, FPK_UP, FPK_PATH, FPK_PLACE, FPK_ROW, FPK_ALL...
+- `fpk_mime` (function) `include/file_picker.h:44` `const char *fpk_mime(const char *name);` -- FPK_OUTSIDE = 0, FPK_PANEL, FPK_UP, FPK_PATH, FPK_PLACE, FPK_ROW, FPK_ALL, FPK_CANCEL, FPK_OPEN } fpk_part; typedef...
+- `fpk_cmp` (function) `include/file_picker.h:47` `int fpk_cmp(const fpk_entry *a, const fpk_entry *b);` -- typedef struct fpk_layout { chl_rect panel, title, up, path, places, list, all, cancel, open; size_t   n_places...
+- `fpk_join` (function) `include/file_picker.h:50` `int fpk_join(const char *dir, const char *name, char *out, size_t cap);` -- size_t   rows;             /* rows in view, >= 3 size_t   n_rows; } fpk_layout; /* 1 when name satisfies the accept...
+- `fpk_parent` (function) `include/file_picker.h:53` `int fpk_parent(const char *path, char *out, size_t cap);` -- /* 1 when name satisfies the accept attribute (extensions, types, "image/" + "*").
+- `fpk_label` (function) `include/file_picker.h:56` `size_t fpk_label(const char *name, char *out, size_t cap);` -- /* The MIME type a name's extension says, "" when unknown.
+- `fpk_size_text` (function) `include/file_picker.h:59` `void fpk_size_text(uint64_t bytes, char *out, size_t cap);` -- /* Total order: directories first, then natural and ASCII case-insensitive. int fpk_cmp(const fpk_entry *a, const...
+- `fpk_build` (function) `include/file_picker.h:62` `int fpk_build(double win_w, double win_h, double top, size_t n_places, size_t n_rows, fpk_layout *l);` -- /* dir + "/" + name. -1 (out "") when it does not fit or name is not one plain component. int fpk_join(const char...
+- `fpk_scroll` (function) `include/file_picker.h:68` `size_t fpk_scroll(const fpk_layout *l, size_t first, long row);` -- /* name as it can be shown: valid UTF-8 without control characters or bidi marks.
+- `fpk_type` (function) `include/file_picker.h:71` `long fpk_type(const fpk_entry *e, size_t n, size_t from, const char *prefix, size_t len);` -- /* "812 bytes", "4.2 MB". void fpk_size_text(uint64_t bytes, char *out, size_t cap); /* Lays the panel out centred...
+
 ## include/find_text.h
 Imported by: `fuzz/fuzz_find_text.c`, `gui/bui_window.h`, `src/find_text.c`, `tests/test_find_text.c`
 - `find_text` (function) `include/find_text.h:2` `* find_text (ft_) -- find in page over the rendered text (spec/find_text.md). * * Pure: no I/O, no global state...`
@@ -291,36 +377,38 @@ Imported by: `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `tests/tes
 - `fh_new` (function) `include/frame_host.h:31` `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);` -- top_url: the trusted top document; fetch/fetch_ctx: the page's policy-gated subresource fetcher (used for the frame...
 - `fh_set_async` (function) `include/frame_host.h:37` `void fh_set_async(fh_host *h, int on);` -- on != 0: each FRAME_OPEN loads its frame on a background thread and fh_tick integrates it (spec/frame_broker.md...
 - `fh_set_cookie_jar` (function) `include/frame_host.h:40` `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);` -- on != 0: each FRAME_OPEN loads its frame on a background thread and fh_tick integrates it (spec/frame_broker.md...
-- `fh_set_media_decoder` (function) `include/frame_host.h:44` `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);` -- Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none.
-- `fh_set_extensions` (function) `include/frame_host.h:49` `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
-- `fh_set_media_engine` (function) `include/frame_host.h:56` `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
-- `fh_frame_engine` (function) `include/frame_host.h:60` `void *fh_frame_engine(const fh_host *h, const char *url);` -- The engine of the frame loaded from url, NULL = none; and the i-th live frame's, i in * [0, FBK_MAX_FRAMES).
-- `fh_engine_at` (function) `include/frame_host.h:61` `void *fh_engine_at(const fh_host *h, int i);`
-- `fh_free` (function) `include/frame_host.h:65` `void fh_free(fh_host *h);` -- Closes every frame worker and frees the host; a frame still loading is abandoned (its thread * closes its own worker...
-- `fh_apply_top` (function) `include/frame_host.h:69` `void fh_apply_top(fh_host *h, const tab_page *page);` -- Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP document; other * kinds are ignored.
-- `fh_tick` (function) `include/frame_host.h:73` `int fh_tick(fh_host *h, int elapsed_ms);` -- Advances every frame's virtual clock by elapsed_ms and processes what they posted.
-- `fh_set_geometry` (function) `include/frame_host.h:78` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
-- `fh_count` (function) `include/frame_host.h:81` `int fh_count(const fh_host *h);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
-- `fh_window_uids` (function) `include/frame_host.h:85` `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);` -- The window uids of the live frames (the top excluded, frames without one skipped), up to cap; * returns how many...
-- `it` (function) `include/frame_host.h:88` `* confined worker last built it (NULL when no live frame has that URL);`
-- `fh_frame_view` (function) `include/frame_host.h:91` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` -- Painting (spec/frame_broker.md section 5).
-- `fh_frame_video` (function) `include/frame_host.h:94` `const char *fh_frame_video(const fh_host *h, const char *url);` -- Painting (spec/frame_broker.md section 5).
-- `fh_set_window_hooks` (function) `include/frame_host.h:105` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
-- `fh_frame_uid` (function) `include/frame_host.h:108` `uint32_t fh_frame_uid(const fh_host *h, const char *url);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_url` (function) `include/frame_host.h:111` `const char *fh_window_url(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_click` (function) `include/frame_host.h:114` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_click_at` (function) `include/frame_host.h:116` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` -- the host. url is the frame's URL. typedef void (*fh_win_fn)(void *ctx, uint32_t uid, const char *url, const tab_page...
-- `fh_window_mouse` (function) `include/frame_host.h:121` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` -- Pointer events on node inside frame uid at frame-local (client_x, client_y): `types` is the comma-separated sequence...
-- `fh_window_key` (function) `include/frame_host.h:127` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` -- One key typed while frame uid holds the keyboard: to its document.activeElement (keydown, keypress, keyup; a text...
-- `fh_window_event` (function) `include/frame_host.h:131` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
-- `fh_window_busy` (function) `include/frame_host.h:134` `int fh_window_busy(fh_host *h, uint32_t uid);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
-- `written` (function) `include/frame_host.h:138` `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
-- `fh_set_port_hook` (function) `include/frame_host.h:143` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
-- `fh_generation` (function) `include/frame_host.h:146` `unsigned fh_generation(const fh_host *h);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
-- `fh_console` (function) `include/frame_host.h:152` `const struct fb_buffer *fh_console(const fh_host *h);`
+- `fh_set_text` (function) `include/frame_host.h:45` `void fh_set_text(fh_host *h, tab_text_fn fn);` -- Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none.
+- `fh_set_media_decoder` (function) `include/frame_host.h:46` `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
+- `fh_set_extensions` (function) `include/frame_host.h:51` `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
+- `fh_set_media_engine` (function) `include/frame_host.h:58` `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
+- `fh_frame_engine` (function) `include/frame_host.h:62` `void *fh_frame_engine(const fh_host *h, const char *url);` -- The engine of the frame loaded from url, NULL = none; and the i-th live frame's, i in * [0, FBK_MAX_FRAMES).
+- `fh_engine_at` (function) `include/frame_host.h:63` `void *fh_engine_at(const fh_host *h, int i);`
+- `fh_free` (function) `include/frame_host.h:67` `void fh_free(fh_host *h);` -- Closes every frame worker and frees the host; a frame still loading is abandoned (its thread * closes its own worker...
+- `fh_apply_top` (function) `include/frame_host.h:71` `void fh_apply_top(fh_host *h, const tab_page *page);` -- Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP document; other * kinds are ignored.
+- `fh_tick` (function) `include/frame_host.h:75` `int fh_tick(fh_host *h, int elapsed_ms);` -- Advances every frame's virtual clock by elapsed_ms and processes what they posted.
+- `fh_set_geometry` (function) `include/frame_host.h:80` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
+- `fh_count` (function) `include/frame_host.h:83` `int fh_count(const fh_host *h);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
+- `fh_window_uids` (function) `include/frame_host.h:87` `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);` -- The window uids of the live frames (the top excluded, frames without one skipped), up to cap; * returns how many...
+- `it` (function) `include/frame_host.h:90` `* confined worker last built it (NULL when no live frame has that URL);`
+- `fh_frame_view` (function) `include/frame_host.h:93` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` -- Painting (spec/frame_broker.md section 5).
+- `fh_frame_video` (function) `include/frame_host.h:96` `const char *fh_frame_video(const fh_host *h, const char *url);` -- Painting (spec/frame_broker.md section 5).
+- `fh_set_window_hooks` (function) `include/frame_host.h:107` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
+- `fh_frame_uid` (function) `include/frame_host.h:110` `uint32_t fh_frame_uid(const fh_host *h, const char *url);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
+- `fh_window_url` (function) `include/frame_host.h:113` `const char *fh_window_url(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
+- `fh_window_tab` (function) `include/frame_host.h:116` `tab *fh_window_tab(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
+- `fh_window_click` (function) `include/frame_host.h:119` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` -- typedef void (*fh_win_fn)(void *ctx, uint32_t uid, const char *url, const tab_page *page); void...
+- `fh_window_click_at` (function) `include/frame_host.h:121` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` -- void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx); /* The uid of the live frame loaded...
+- `fh_window_mouse` (function) `include/frame_host.h:126` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` -- Pointer events on node inside frame uid at frame-local (client_x, client_y): `types` is the comma-separated sequence...
+- `fh_window_key` (function) `include/frame_host.h:132` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` -- One key typed while frame uid holds the keyboard: to its document.activeElement (keydown, keypress, keyup; a text...
+- `fh_window_event` (function) `include/frame_host.h:136` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
+- `fh_window_busy` (function) `include/frame_host.h:139` `int fh_window_busy(fh_host *h, uint32_t uid);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
+- `written` (function) `include/frame_host.h:143` `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
+- `fh_set_port_hook` (function) `include/frame_host.h:148` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
+- `fh_generation` (function) `include/frame_host.h:151` `unsigned fh_generation(const fh_host *h);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
+- `fh_console` (function) `include/frame_host.h:157` `const struct fb_buffer *fh_console(const fh_host *h);`
 
 ## include/freebug.h
-Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
+Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_console.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
 - `fb_buffer_init` (function) `include/freebug.h:65` `void fb_buffer_init(fb_buffer *b);` -- A stored source name is truncated to this many bytes (NUL excluded).
 - `truncated` (function) `include/freebug.h:69` `* A message longer than FB_MAX_ENTRY_BYTES is stored truncated (not dropped). A * dropped push raises b->overflow...`
 - `copied` (function) `include/freebug.h:75` `* copied (truncated to FB_MAX_FILE_BYTES);`
@@ -403,92 +491,6 @@ Imported by: `gui/bui_window.h`, `include/host_conf.h`, `src/freedom.c`, `src/ho
 - `hb_count` (function) `include/hostblock.h:86` `size_t hb_count(const hb_set *s, hb_list list);` -- Number of unique domains on the given list (for tests/diagnostics).
 - `hb_each` (function) `include/hostblock.h:90` `void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);`
 - `hb_lists` (function) `include/hostblock.h:93` `int hb_lists(const hb_set *s, hb_list list, const char *host);` -- Number of unique domains on the given list (for tests/diagnostics).
-
-## include/hostedit.h
-Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `src/hostedit.c`, `tests/test_hostedit.c`
-- `he_text_has_host` (function) `include/hostedit.h:46` `int he_text_has_host(const char *text, const char *host);` -- Returns 1 if text (the body of a hosts-format file) already lists host as a domain token on a non-comment line...
-- `he_suggest` (function) `include/hostedit.h:62` `int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);` -- Omnibar autocomplete: treats allow.conf (a hosts-format text) as a favorites list.
-- `he_cdn_kind` (function) `include/hostedit.h:69` `he_cdn_kind_t he_cdn_kind(const char *url);`
-
-## include/html_parse.h
-Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_html_parse.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_page_view.c`, `gui/freedom_view.c`, `include/dom.h`, `include/page_view.h`, `src/dom.c`, `src/freedom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_html_parse.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
-- `dropped` (function) `include/html_parse.h:50` `* dropped (not executed). */ #define HP_MAX_SCRIPTS ((size_t)4096) /* Returns a configuration with the secure...`
-- `cfg` (function) `include/html_parse.h:60` `* policy in cfg (cfg == NULL => secure defaults). No script is ever executed. * html == NULL or out == NULL =>...`
-- `hp_element_count` (function) `include/html_parse.h:66` `size_t hp_element_count(const hp_document *doc);` -- Parses untrusted HTML into an inert document and applies the sanitisation policy in cfg (cfg == NULL => secure...
-- `hp_script_count` (function) `include/html_parse.h:67` `size_t hp_script_count(const hp_document *doc);`
-- `hp_event_handler_count` (function) `include/html_parse.h:68` `size_t hp_event_handler_count(const hp_document *doc);`
-- `hp_extract_text` (function) `include/html_parse.h:72` `char *hp_extract_text(const hp_document *doc, size_t *out_len);` -- Owned, NUL-terminated buffers; release with hp_free. *out_len (optional) * excludes the trailing NUL.
-- `hp_get_title` (function) `include/html_parse.h:73` `char *hp_get_title(const hp_document *doc, size_t *out_len);`
-- `hp_line_of` (function) `include/html_parse.h:94` `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);` -- Line (1-based) of the first occurrence of `needle` in `html` at or after byte *from, and *from moves past it, so...
-- `src` (function) `include/html_parse.h:98` `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...`
-- `modules` (function) `include/html_parse.h:102` `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...`
-- `hp_free_scripts` (function) `include/html_parse.h:119` `void hp_free_scripts(hp_script *scripts, size_t count);` -- Releases an array returned by hp_extract_script_list (each text/src and the * array).
-- `NULL` (function) `include/html_parse.h:137` `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...`
-- `hp_free_stylesheets` (function) `include/html_parse.h:142` `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);` -- Returns every <link rel=stylesheet> in document order (rel carries the token "stylesheet", ASCII case-insensitive...
-- `hp_free` (function) `include/html_parse.h:145` `void hp_free(char *buf);` -- Returns every <link rel=stylesheet> in document order (rel carries the token "stylesheet", ASCII case-insensitive...
-- `hp_document_free` (function) `include/html_parse.h:148` `void hp_document_free(hp_document *doc);` -- with its RAW href and RAW media list.
-- `hp_document_root` (function) `include/html_parse.h:154` `const void *hp_document_root(const hp_document *doc);` -- Internal seam for the dom layer: returns the document's root node as an opaque handle (so html_parse.h stays free of...
-
-## include/http_cache.h
-Depends on: `include/local_store.h`
-Imported by: `include/cached_fetch.h`, `src/http_cache.c`, `tests/test_http_cache.c`
-- `hc_parse_http_date` (function) `include/http_cache.h:56` `time_t hc_parse_http_date(const char *s);` -- } hc_class; typedef struct hc_meta { char   final_url[HC_URL_MAX]; char   content_type[HC_TYPE_MAX]; char...
-- `by` (function) `include/http_cache.h:59` `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...`
-- `hc_lifetime` (function) `include/http_cache.h:63` `long hc_lifetime(const hc_meta *m);` -- True when a response may be stored: 200, no `no-store`, body within HC_MAX_ENTRY, and * something to reuse it by...
-- `hc_close` (function) `include/http_cache.h:72` `void hc_close(hc_store *s);`
-- `hc_body_free` (function) `include/http_cache.h:78` `void hc_body_free(uint8_t *body, size_t len);`
-- `hc_clear` (function) `include/http_cache.h:84` `void hc_clear(hc_store *s);` -- ML-KEM keys and empties the directory when the sealed key cannot be opened. hc_status hc_open(hc_store **out, const...
-
-## include/identity.h
-Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `src/freedom.c`, `src/identity.c`, `src/tab_internal.h`, `tests/test_identity.c`
-- `idn_defaults` (function) `include/identity.h:49` `void idn_defaults(idn_config *c);` -- typedef struct idn_config { char   user_agent[IDN_UA_MAX];  /* "" = FP_USER_AGENT char   languages[IDN_LANG_MAX]; /*...
-- `idn_is_default` (function) `include/identity.h:52` `int idn_is_default(const idn_config *c);` -- char   languages[IDN_LANG_MAX]; /* "" = the anti_fp default; comma-separated tags int    geo_mode;                /*...
-- `idn_set_user_agent` (function) `include/identity.h:55` `int idn_set_user_agent(idn_config *c, const char *ua);` -- unsigned auto_allow;            /* IDN_AA_* switches: hosts a page on allow.conf pulls CSS/JS/ resources from are...
-- `idn_set_languages` (function) `include/identity.h:56` `int idn_set_languages(idn_config *c, const char *list);`
-- `idn_set_geo` (function) `include/identity.h:57` `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);`
-- `idn_clear_geo` (function) `include/identity.h:58` `void idn_clear_geo(idn_config *c);`
-- `idn_user_agent` (function) `include/identity.h:61` `const char *idn_user_agent(const idn_config *c);` -- /* The anti_fp identity, geolocation off.
-- `idn_accept_language` (function) `include/identity.h:62` `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);`
-- `idn_primary_language` (function) `include/identity.h:63` `size_t idn_primary_language(const idn_config *c, char *out, size_t cap);`
-- `idn_serialize` (function) `include/identity.h:67` `size_t idn_serialize(const idn_config *c, char *out, size_t cap);` -- One-line text form for prefs and the worker IPC.
-- `idn_parse` (function) `include/identity.h:71` `void idn_parse(idn_config *c, const char *text);` -- Parses idn_serialize output field by field; an invalid field keeps its default.
-- `idn_apply_query` (function) `include/identity.h:74` `unsigned idn_apply_query(idn_config *c, const char *query);` -- Parses idn_serialize output field by field; an invalid field keeps its default.
-
-## include/image_decode.h
-Imported by: `fuzz/fuzz_image_decode.c`, `gui/bui_window.h`, `include/svg_raster.h`, `src/image_decode.c`, `src/js_canvas.c`, `src/tab_internal.h`, `tests/test_freedom.c`, `tests/test_image_decode.c`
-- `guards` (function) `include/image_decode.h:25` `* guards (in-memory source only, longjmp error manager so a bad stream never * calls exit(), dimension caps before...`
-- `img_dimensions_ok` (function) `include/image_decode.h:84` `int img_dimensions_ok(uint32_t w, uint32_t h);` -- 1 iff (w,h) is non-zero and fits the anti-DoS caps (per-side and area, no * overflow of width*height*4); 0 otherwise.
-- `inputs` (function) `include/image_decode.h:87` `* Degenerate inputs (<= 0) yield (0,0). Pure. */ void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h...`
-- `decode` (function) `include/image_decode.h:98` `* the declared dimensions BEFORE the full decode (anti-bomb), decodes to RGB and * expands to BGRA. Rejects non-JPEG...`
-- `img_pixels_free` (function) `include/image_decode.h:127` `void img_pixels_free(img_pixels *p);` -- Releases data and zeroes the struct.
-- `img_format_name` (function) `include/image_decode.h:130` `const char *img_format_name(img_format f);` -- Releases data and zeroes the struct.
-
-## include/image_loader.h
-Depends on: `include/tab.h`
-Imported by: `gui/bui_window.h`, `src/image_loader.c`, `tests/test_page_load.c`
-- `il_new` (function) `include/image_loader.h:30` `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);` -- fetch (policy-gated) answers every non-data: href; free_ctx releases its ctx when the last thread * ends. write_fd...
-- `il_request` (function) `include/image_loader.h:33` `int il_request(il_loader *l, const char *href, const char *data);` -- fetch (policy-gated) answers every non-data: href; free_ctx releases its ctx when the last thread * ends. write_fd...
-- `il_uid` (function) `include/image_loader.h:34` `uint64_t il_uid(const il_loader *l);`
-- `il_close` (function) `include/image_loader.h:37` `void il_close(il_loader *l);` -- fetch (policy-gated) answers every non-data: href; free_ctx releases its ctx when the last thread * ends. write_fd...
-- `il_result_free` (function) `include/image_loader.h:38` `void il_result_free(il_result *r);`
-
-## include/img_memo.h
-Imported by: `fuzz/fuzz_img_memo.c`, `gui/bui_window.h`, `src/img_memo.c`, `tests/test_img_memo.c`
-- `imc_new` (function) `include/img_memo.h:21` `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn);` -- img_memo -- a bounded LRU of decoded images by URL, reused across repaints of one page (spec/img_memo.md).
-- `imc_free` (function) `include/img_memo.h:22` `void imc_free(imc_cache *c);`
-- `imc_clear` (function) `include/img_memo.h:23` `void imc_clear(imc_cache *c);`
-- `imc_get` (function) `include/img_memo.h:26` `void *imc_get(imc_cache *c, const char *key, int *w, int *h);` -- #include <stddef.h> #define IMC_KEY_MAX 8192u typedef void (*imc_free_fn)(void *value); typedef struct imc_cache...
-- `imc_put` (function) `include/img_memo.h:29` `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes);` -- #define IMC_KEY_MAX 8192u typedef void (*imc_free_fn)(void *value); typedef struct imc_cache imc_cache; /* NULL on...
-- `imc_count` (function) `include/img_memo.h:31` `size_t imc_count(const imc_cache *c);`
-- `imc_bytes` (function) `include/img_memo.h:32` `size_t imc_bytes(const imc_cache *c);`
-
-## include/import_map.h
-Imported by: `fuzz/fuzz_import_map.c`, `src/import_map.c`, `src/prefetch.c`, `src/tab_internal.h`, `tests/test_import_map.c`
-- `algorithm` (function) `include/import_map.h:13` `* resolution algorithm (scopes, exact and prefix matches). URL resolution is the * caller's (the same resolver the...`
-- `map` (function) `include/import_map.h:28` `* map (fail closed = no mapping). NULL only on OOM. */ im_map *im_parse(const char *json, size_t len, const char...`
-- `im_resolve` (function) `include/import_map.h:33` `int im_resolve(const im_map *m, const char *base, const char *specifier, im_url_fn resolve, void *ctx, char *out...` -- Resolves specifier as imported from base (the importing module's URL).
-- `im_count` (function) `include/import_map.h:37` `size_t im_count(const im_map *m);` -- Resolves specifier as imported from base (the importing module's URL).
-- `im_free` (function) `include/import_map.h:40` `void im_free(im_map *m);` -- Resolves specifier as imported from base (the importing module's URL).
 
 
 Next: [API_p10.md](API_p10.md)

@@ -1,6 +1,6 @@
 # src: tab_internal
 
-src: tab_internal groups 123 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 131 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ```mermaid
 graph LR
@@ -23,15 +23,15 @@ fuzz groups 10 files (c) around check_decode, check_location, LLVMFuzzerTestOneI
 
 ## include (1.2)
 
-include groups 42 files (h) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
+include groups 46 files (h) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
 
 ## src (1.3)
 
-src groups 53 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
+src groups 58 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
 
 ## tests (1.4)
 
-tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka suite for the anchor module (spec/anchor.md).
+tests groups 17 files (c) around fixture, load, unload, tag, attr. — CMocka suite for the anchor module (spec/anchor.md).
 
 **Files**:
 
@@ -46,22 +46,24 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - fuzz/fuzz_url_whatwg.c
 - fuzz/fuzz_web_storage.c
 - include/anchor.h
-- include/css_computed.h
 - include/dom.h
 - include/freebug.h
 - include/hit_stack.h
 - include/html_parse.h
 - include/js_addons.h
 - include/js_adopt.h
+- include/js_blob.h
 - include/js_canvas.h
 - include/js_clipboard.h
 - include/js_collection.h
+- include/js_console.h
 - include/js_cookie.h
 - include/js_cssom.h
 - include/js_cssrule.h
 - include/js_doc_all.h
 - include/js_doc_write.h
 - include/js_dom.h
+- include/js_dynscript.h
 - include/js_env.h
 - include/js_event_model.h
 - include/js_event_target.h
@@ -82,19 +84,22 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/js_trusted.h
 - include/js_url.h
 - include/js_wasm.h
+- include/js_web.h
+- include/js_web_data.h
 - include/js_webauthn.h
 - include/media_frames.h
 - include/url.h
 - include/url_whatwg.h
 - include/web_storage.h
 - src/anchor.c
-- src/css_computed.c
 - src/freebug.c
 - src/hit_stack.c
 - src/html_parse.c
 - src/js_adopt.c
+- src/js_blob.c
 - src/js_clipboard.c
 - src/js_collection.c
+- src/js_console.c
 - src/js_css_props.inc
 - src/js_cssom.c
 - src/js_cssrule.c
@@ -106,6 +111,7 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_dom_ext.c
 - src/js_dom_ext.h
 - src/js_dom_internal.h
+- src/js_dynscript.c
 - src/js_embed.c
 - src/js_env.c
 - src/js_event_model.c
@@ -132,16 +138,18 @@ tests groups 18 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_text.c
 - src/js_trusted.c
 - src/js_url.c
+- src/js_web.c
 - src/js_webauthn.c
 - src/media_frames.c
 - src/tab_child.c
+- src/tab_child_box.c
+- src/tab_child_motion.c
 - src/tab_child_point.c
 - src/tab_internal.h
 - src/url.c
 - src/url_whatwg.c
 - src/web_storage.c
 - tests/test_anchor.c
-- tests/test_css_computed.c
 - tests/test_dom.c
 - tests/test_freebug.c
 - tests/test_hit_stack.c

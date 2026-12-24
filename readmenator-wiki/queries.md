@@ -8,15 +8,15 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: What does bui_shared.h depend on, and what depends on it? (48 connections)
+### Q: What does bui_shared.h depend on, and what depends on it? (52 connections)
 
 - Status: unanswered
 
-### Q: What does tab_internal.h depend on, and what depends on it? (57 connections)
+### Q: What does tab_internal.h depend on, and what depends on it? (61 connections)
 
 - Status: unanswered
 
-### Q: How are the 123 files in 'src: tab_internal' related to each other?
+### Q: How are the 131 files in 'src: tab_internal' related to each other?
 
 - Status: unanswered
 

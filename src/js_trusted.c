@@ -4,6 +4,7 @@
  */
 
 #include "js_trusted.h"
+#include "js_web.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -40,7 +41,7 @@ static const char JT_OPEN_SHIM[] =
     "  __G.postMessage=function(d,t,tr){"
     "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
     "    t=__G.__targetOrigin(t); var own=(__G.location&&__G.location.origin)||'', ok=(t==='*'||t==='/'||t===own);"
-    "    var c=__G.structuredClone(d), ps=__G.__portsMove(tr);"
+    "    var x=__G.__cloneTo(d,__G,tr), c=x.value, ps=x.ports;"
     "    if(ok) __G.__later(function(){ __G.dispatchEvent(__G.__msgEvent(c,own,__G,ps)); },0); };"
     " })()";
 
@@ -203,7 +204,7 @@ static const char JT_WINDOWS_BODY[] =
     "  function post(id,d,t,tr){"
     "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
     "    t=g.__targetOrigin(t);"
-    "    var s; try{ s=JSON.stringify(d); }catch(e){ throw err('DataCloneError','The object could not be cloned.'); }"
+    "    var s=g.__packMsg(d,tr);"
     "    if(s===undefined) s='null';"
     "    if(s.length>MAXMSG) throw err('DataCloneError','The object could not be cloned.');"
     "    if(!room()) return; var ps=(typeof g.__portsOut==='function')?g.__portsOut(tr):'';"
@@ -242,8 +243,8 @@ static const char JT_WINDOWS_BODY[] =
     "      return g.__portMsg(b[0],b[1],b.slice(2).join('\\n')); }"
     "    if(kind!==7) return prev?prev.apply(this,arguments):0;"
     "    var a=String(data).split('\\n'); if(a.length<4) return 0;"
-    "    var v; try{ v=JSON.parse(a.slice(3).join('\\n')); }catch(e){ return 0; }"
-    "    var rel=a[1], src=null, ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[];"
+    "    var ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[], v; try{ v=g.__unpackMsg(a.slice(3).join('\\n'),ps); }catch(e){ return 0; }"
+    "    var rel=a[1], src=null;"
     "    if(rel==='o') src=opener; else if(rel.charAt(0)==='w') src=wins[Number(rel.slice(1))]||null;"
     "    g.dispatchEvent(g.__msgEvent(v,a[0],src,ps)); return 1; };"
     " })()";
@@ -412,6 +413,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
     }
     JSValue arr = JS_GetPropertyStr(jsctx, global, "__wsOps");
     size_t k = 0, bytes = 0;
+    int upload = 0;
     int64_t len = 0;
     if (JS_IsArray(arr) && JS_GetLength(jsctx, arr, &len) == 0) {
         if (cap > JT_WS_MAX_OPS) cap = JT_WS_MAX_OPS;
@@ -424,8 +426,19 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
             size_t n = 0;
             const char *str = NULL;
             if (JS_ToInt32(jsctx, &kind, kv) == 0 && JS_ToInt32(jsctx, &id, iv) == 0
-                && ((kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST) || kind == JT_WS_CLIPBOARD || kind == JT_WS_ADDONS))
+                && ((kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST) || (kind >= JT_WS_CLIPBOARD && kind <= JT_WS_FILES)))
                 str = JS_ToCStringLen(jsctx, &n, dv);
+            if (kind == JT_WS_FORM_MULTIPART && !upload && JS_GetTypedArrayType(dv) == JS_TYPED_ARRAY_UINT8) {
+                const uint8_t *u8 = JS_GetUint8Array(jsctx, &n, dv);
+                char *p = (u8 != NULL && n <= JT_WS_MAX_UPLOAD) ? (char *)malloc(n + 1) : NULL;
+                if (p != NULL) {
+                    memcpy(p, u8, n);
+                    p[n] = '\0';
+                    ops[k].kind = kind; ops[k].id = id; ops[k].data = p; ops[k].len = n;
+                    upload = 1;
+                    ++k;
+                }
+            }
             if (str != NULL) {
                 size_t plen = 0;
                 char *p = (bytes + n <= JT_WS_MAX_BYTES) ? ws_payload(kind, str, n, &plen) : NULL;
@@ -448,12 +461,12 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
 }
 
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len) {
-    if (ctx == NULL || kind < JT_WSE_OPEN || (kind > JT_WSE_PORT_MSG && kind != JT_WSE_ADDONS)) return 0;
+    if (ctx == NULL || kind < JT_WSE_OPEN || (kind > JT_WSE_PORT_MSG && kind != JT_WSE_ADDONS && kind != JT_WSE_FILES)) return 0;
     if (data == NULL) len = 0;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 0;
     JSValue global = JS_GetGlobalObject(jsctx);
-    JSValue fn = JS_GetPropertyStr(jsctx, global, "__wsEvent");
+    JSValue fn = JS_GetPropertyStr(jsctx, global, kind == JT_WSE_FILES ? "__filesPicked" : "__wsEvent");
     int delivered = 0;
     if (JS_IsFunction(jsctx, fn)) {
         JSValue payload = (kind == JT_WSE_BINARY)
@@ -488,8 +501,7 @@ static const char JT_FRAMES_BODY[] =
     "  function send(rel,d,t,tr){"
     "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
     "    t=g.__targetOrigin(t);"
-    "    var s; try{ s=JSON.stringify(d); }catch(e){ throw dce(); }"
-    "    if(s===undefined) s='null';"
+    "    var s=g.__packMsg(d,tr);"
     "    if(s.length>MAXMSG) throw dce();"
     "    if(g.__wsOps.length>=MAXQ) return;"
     "    var ps=(typeof g.__portsOut==='function')?g.__portsOut(tr):'';"
@@ -634,8 +646,8 @@ static const char JT_FRAMES_BODY[] =
     "    if(kind!==6) return prev?prev.apply(this,arguments):0;"
     "    var a=String(data).split('\\n'); if(a.length<4) return 0;"
     "    if(a[1]==='n'){ var me=names(a.slice(3).join('\\n')); if(!named){ named=true; if(me) g.name=me; } return 1; }"
-    "    var v; try{ v=JSON.parse(a.slice(3).join('\\n')); }catch(e){ return 0; }"
-    "    var rel=a[1], src=null, ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[];"
+    "    var ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[], v; try{ v=g.__unpackMsg(a.slice(3).join('\\n'),ps); }catch(e){ return 0; }"
+    "    var rel=a[1], src=null;"
     /* `l<token>`: that child frame's document finished loading -- its <iframe> fires load. */
     "    if(rel.charAt(0)==='l'){ var lt=String(Number(rel.slice(1))), fl=frs();"
     "      for(var q=0;q<fl.length;q++) if(fl[q].getAttribute('data-fzf')===lt){ try{ fl[q].dispatchEvent(new g.Event('load')); }catch(e){} }"
@@ -769,105 +781,10 @@ int jt_take_storage(js_context *ctx, char **out, size_t *len) {
     return rc;
 }
 
-/* --- dedicated Worker (spec/js_dom.md 7i) ---
- * Each worker is a realm of this runtime. The realm natives are captured here and
- * deleted from the page global; everything the worker can reach is copied in
- * explicitly (no window, no document). Delivery is always a timer task. */
-static const char JT_WORKER_SHIM[] =
-    "(function(){ var g=__G, NEW=g.__realmNew, EVAL=g.__realmEval, CLONE=g.__realmClone, ADOPT=g.__realmAdopt;"
-    "  delete g.__realmNew; delete g.__realmEval; delete g.__realmClone; delete g.__realmAdopt;"
-    /* The window's TextEncoder, crypto and fetch serve the worker: the bytes and promises they return are its own types. */
-    "  var AB=new ArrayBuffer(8), SHARED=[AB,new DataView(AB),Promise.resolve()].concat(['Int8','Uint8','Uint8Clamped','Int16',"
-    "    'Uint16','Int32','Uint32','BigInt64','BigUint64','Float16','Float32','Float64'].filter(function(n){ return g[n+'Array']; })"
-    "    .map(function(n){ return new g[n+'Array'](AB); })).map(function(v){ return [v.constructor.name,v.constructor,v]; });"
-    "  if(typeof NEW!=='function') return;"
-    "  function utf8(u8){ return (typeof g.TextDecoder==='function')?new g.TextDecoder().decode(u8)"
-    "    :String.fromCharCode.apply(null,Array.prototype.slice.call(u8)); }"
-    /* data: per WHATWG (base64 or percent-encoded), decoded synchronously */
-    "  function dataText(u){ var i=u.indexOf(','); if(i<0) throw new TypeError('bad data: URL');"
-    "    var meta=u.slice(5,i), body=u.slice(i+1), b64=/;base64$/i.test(meta), bytes=[];"
-    "    if(b64){ var bin=g.atob(body.replace(/%([0-9a-f]{2})/gi,function(m,h){ return String.fromCharCode(parseInt(h,16)); }).replace(/[ \\t\\n\\f\\r]/g,''));"
-    "      for(var k=0;k<bin.length;k++) bytes.push(bin.charCodeAt(k)&255); }"
-    "    else for(var j=0;j<body.length;j++){ var c=body.charCodeAt(j);"
-    "      if(c===37&&/^[0-9a-f]{2}$/i.test(body.substr(j+1,2))){ bytes.push(parseInt(body.substr(j+1,2),16)); j+=2; }"
-    "      else if(c<128) bytes.push(c); else { var e=new g.TextEncoder().encode(body.charAt(j)); for(var q=0;q<e.length;q++) bytes.push(e[q]); } }"
-    "    return utf8(new Uint8Array(bytes)); }"
-    "  function loadText(url,base,dest){ url=String(url);"
-    "    if(/^data:/i.test(url)) return dataText(url);"
-    "    if(/^blob:/i.test(url)){ var b=g.__objectUrl&&g.__objectUrl(url);"
-    "      if(!b||!b._b) throw new TypeError('blob URL not found'); return utf8(b._b); }"
-    "    var abs; try{ abs=new g.URL(url,base).href; }catch(e){ throw new TypeError('invalid worker URL'); }"
-    /* moz-extension: only an extension's own page has such a base; the parent serves its own package alone */
-    "    if(!(/^https:/i.test(abs)||(/^moz-extension:/i.test(abs)&&/^moz-extension:/i.test(base)))||typeof g.__netGet!=='function') throw new TypeError('worker script not loadable: '+abs);"
-    "    var r=g.__netGet(dest||'worker',abs), st=r?r.status|0:0;"
-    "    if(st<200||st>=300) throw new TypeError('worker script failed: '+st); return String(r.body||''); }"
-    "  function Worker(url,opts){ if(!(this instanceof Worker)) throw new TypeError(\"Constructor Worker requires 'new'\");"
-    "    var W=this, dead=false, closed=false, ready=false, inbox=[], LW={}, LG={};"
-    "    var base=(g.location&&g.location.href)||'about:blank';"
-    "    W.onmessage=null; W.onerror=null; W.onmessageerror=null;"
-    "    function listeners(L,t){ return (L[t]||[]).slice(); }"
-    "    function fireW(t,ev){ if(dead) return; g.__evSet(ev,{type:t,target:W,currentTarget:W});"
-    "      var h=W['on'+t], any=false; if(typeof h==='function'){ any=true; try{ h.call(W,ev); }catch(e){ console.error(e); } }"
-    "      listeners(LW,t).forEach(function(f){ any=true; try{ f.call(W,ev); }catch(e){ console.error(e); } });"
-    "      if(t==='error'&&!any) console.error('Uncaught (in worker) '+ev.message); }"
-    "    function errorEv(e,file){ var m=(e&&e.message!==undefined)?String((e.name?e.name+': ':'')+e.message):String(e);"
-    "      return {message:m,filename:file||String(url),lineno:0,colno:0,error:null,preventDefault:function(){}}; }"
-    "    W.addEventListener=function(t,f){ if(typeof f==='function') (LW[t]=LW[t]||[]).push(f); };"
-    "    W.removeEventListener=function(t,f){ var a=LW[t]; if(a){ var i=a.indexOf(f); if(i>=0) a.splice(i,1); } };"
-    "    W.dispatchEvent=function(ev){ fireW(ev.type,ev); return true; };"
-    "    W.terminate=function(){ dead=true; inbox.length=0; };"
-    "    if(opts&&opts.type==='module'){ g.__later(function(){ fireW('error',errorEv('module workers are not supported')); },0); return; }"
-    "    var G=NEW(); if(G===null){ g.__later(function(){ fireW('error',errorEv('too many workers')); },0); return; }"
-    "    function deliverToWorker(m){ if(dead||closed) return; var ev=g.__msgEvent(m[0],'',null,m[1]); g.__evSet(ev,{target:G,currentTarget:G});"
-    "      try{ if(typeof G.onmessage==='function') G.onmessage.call(G,ev);"
-    "        listeners(LG,'message').forEach(function(f){ f.call(G,ev); }); }"
-    "      catch(e){ fireW('error',errorEv(e)); } }"
-    "    function list(tr){ return (tr&&!Array.isArray(tr)&&typeof tr==='object')?tr.transfer:tr; }"
-    "    W.postMessage=function(d,tr){ if(dead) return; var c=[CLONE(d,G),g.__portsMove(list(tr))];"
-    "      g.__later(function(){ if(!ready){ inbox.push(c); return; } deliverToWorker(c); },0); };"
-    /* the worker's global scope */
-    "    SHARED.forEach(function(t){ ADOPT(G,t[2]); Object.defineProperty(G,t[0],{value:t[1],writable:true,configurable:true,enumerable:false}); });"
-    "    G.self=G; G.onmessage=null; G.onerror=null; G.name=(opts&&opts.name)?String(opts.name):'';"
-    "    G.postMessage=function(d,tr){ if(dead||closed) return; var c=CLONE(d,g), ps=g.__portsMove(list(tr));"
-    "      g.__later(function(){ fireW('message',g.__msgEvent(c,'',null,ps)); },0); };"
-    "    G.close=function(){ closed=true; };"
-    "    G.addEventListener=function(t,f){ if(typeof f==='function') (LG[t]=LG[t]||[]).push(f); };"
-    "    G.removeEventListener=function(t,f){ var a=LG[t]; if(a){ var i=a.indexOf(f); if(i>=0) a.splice(i,1); } };"
-    "    G.dispatchEvent=function(){ return true; };"
-    "    G.importScripts=function(){ for(var i=0;i<arguments.length;i++){ var u=String(arguments[i]);"
-    "      EVAL(G,loadText(u,base),u); } };"
-    "    function guard(fn,args){ return function(){ if(dead||closed) return;"
-    "      try{ if(typeof fn==='function') fn.apply(G,args); else EVAL(G,String(fn),'timer'); }"
-    "      catch(e){ fireW('error',errorEv(e)); } }; }"
-    "    G.setTimeout=function(fn,ms){ return g.__later(guard(fn,Array.prototype.slice.call(arguments,2)),ms); };"
-    "    G.setInterval=function(fn,ms){ return g.setInterval(guard(fn,Array.prototype.slice.call(arguments,2)),ms); };"
-    "    G.clearTimeout=g.clearTimeout; G.clearInterval=g.clearInterval; G.console=g.console;"
-    "    ['TextEncoder','TextDecoder','Blob','File','FileReader','URL','URLSearchParams','atob','btoa',"
-    "     'structuredClone','performance','crypto','fetch','Request','Response','Headers','AbortController',"
-    "     'AbortSignal','XMLHttpRequest','FormData','MessageChannel','MessagePort','MessageEvent','BroadcastChannel','Event','EventTarget','DOMException']"
-    "    .forEach(function(n){ if(g[n]!==undefined) G[n]=g[n]; });"
-    "    var loc; try{ loc=new g.URL(String(url),base); }catch(e){ loc=null; }"
-    "    G.location={href:loc?loc.href:String(url),origin:loc?loc.origin:'null',protocol:loc?loc.protocol:'',"
-    "      host:loc?loc.host:'',hostname:loc?loc.hostname:'',port:loc?loc.port:'',pathname:loc?loc.pathname:'',"
-    "      search:loc?loc.search:'',hash:loc?loc.hash:'',toString:function(){ return this.href; }};"
-    "    if(g.navigator) G.navigator={userAgent:g.navigator.userAgent,language:g.navigator.language,"
-    "      languages:g.navigator.languages,hardwareConcurrency:g.navigator.hardwareConcurrency,"
-    "      platform:g.navigator.platform,onLine:true};"
-    "    EVAL(G,'self.queueMicrotask=function(f){ Promise.resolve().then(f); };','<worker-scope>');"
-    "    g.__later(function(){ if(dead) return; var src;"
-    "      try{ src=loadText(url,base); }catch(e){ fireW('error',errorEv(e)); return; }"
-    "      try{ EVAL(G,src,String(url)); }catch(e){ fireW('error',errorEv(e,String(url))); }"
-    "      ready=true; var q=inbox.splice(0); q.forEach(deliverToWorker); },0); }"
-    "  g.Worker=Worker; })()";
-
 jd_status jt_enable_worker(js_context *ctx) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
     if (js_install_realms(ctx) != JS_OK) return JD_ERR_OOM;
-    JSValue r = jn_host_eval(jsctx, JT_WORKER_SHIM, sizeof JT_WORKER_SHIM - 1, "<worker-shim>");
-    int ok = !JS_IsException(r);
-    if (!ok) JS_FreeValue(jsctx, JS_GetException(jsctx));
-    JS_FreeValue(jsctx, r);
-    return ok ? JD_OK : JD_ERR_INTERNAL;
+    return jwb_install_workers(ctx) == 0 ? JD_OK : JD_ERR_INTERNAL;   /* spec/js_worker.md */
 }

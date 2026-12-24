@@ -1,6 +1,98 @@
 # Subsystem: include (page 4 of 11)
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
+## include/ext_api.h
+- Doc: xa_frame: int      tab_op;                        /* xa_tab_op uint32_t tab_id...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `xa_result` (struct, line 29)
+  - `xa_frame` (struct, line 71)
+  - `xa_tab` (struct, line 72)
+  - `xa_tab_op` (enum, line 65)
+  - `xa_state` (type_alias, line 26) `typedef struct xa_state xa_state;`
+  - `id` (type_alias, line 71) `typedef struct xa_frame { uint32_t id;`
+  - `id` (type_alias, line 72) `typedef struct xa_tab { uint32_t id;`
+  - `xa_new` (function, line 88) `xa_state *xa_new(void);`
+  - `xa_free` (function, line 89) `void xa_free(xa_state *s);`
+  - `xa_add_ext` (function, line 92) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
+  - `xa_call` (function, line 96) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
+  - `xa_result_free` (function, line 97) `void xa_result_free(xa_result *r);`
+  - `xa_set_caller` (function, line 102) `void xa_set_caller(xa_state *s, uint32_t tab);`
+  - `xa_set_next_tab` (function, line 105) `void xa_set_next_tab(xa_state *s, uint32_t id);`
+  - `res` (function, line 109) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+  - `xa_may_inject` (function, line 117) `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);`
+  - `xa_inject_message` (function, line 122) `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...`
+  - `xa_scripts_manifest` (function, line 127) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
+  - `rules` (function, line 130) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+  - `xa_storage_restore` (function, line 139) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
+  - `xa_set_tabs` (function, line 143) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
+  - `xa_tab_events` (function, line 147) `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);`
+  - `xa_action_view` (function, line 150) `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);`
+  - `xa_action_clicked` (function, line 154) `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);`
+  - `xa_menu_rows` (function, line 157) `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);`
+  - `NULL` (function, line 160) `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
+  - `xa_grant_active_tab` (function, line 167) `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);`
+  - `xa_net_state` (function, line 169) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+  - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
+  - `XA_MAX_EXTS` (macro, line 16) `#define XA_MAX_EXTS`
+  - `XA_MAX_AREA` (macro, line 17) `#define XA_MAX_AREA`
+  - `XA_MAX_KEYS` (macro, line 18) `#define XA_MAX_KEYS`
+  - `XA_MAX_SCRIPTS` (macro, line 19) `#define XA_MAX_SCRIPTS`
+  - `XA_MAX_RULES` (macro, line 20) `#define XA_MAX_RULES`
+  - `XA_MAX_REGEX_RULES` (macro, line 21) `#define XA_MAX_REGEX_RULES`
+  - `XA_MAX_CALL` (macro, line 22) `#define XA_MAX_CALL`
+  - `XA_MAX_TARGETS` (macro, line 23) `#define XA_MAX_TARGETS`
+  - `XA_MAX_FILES` (macro, line 24) `#define XA_MAX_FILES`
+  - `XA_MAX_INJECT` (macro, line 25) `#define XA_MAX_INJECT`
+  - `XA_VERSION_MAX` (macro, line 84) `#define XA_VERSION_MAX`
+  - `XA_MAX_FRAMES` (macro, line 85) `#define XA_MAX_FRAMES`
+  - `XA_MAX_TABS` (macro, line 86) `#define XA_MAX_TABS`
+  - `XA_CALLER_BG` (macro, line 101) `#define XA_CALLER_BG`
+- Depends on: `include/ext_action.h`, `include/ext_menu.h`
+- Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`, `tests/test_ext_host.c`
+
+## include/ext_buf.h
+- Doc: xb_str: while (c < b->n + l + 1) c *= 2; char *g = (char *)realloc(b->p, c); if (g == NULL) {...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `xb` (struct, line 14)
+  - `xb_put` (function, line 16) `static inline void xb_put(xb *b, const char *s, size_t l)`
+  - `xb_puts` (function, line 32) `static inline void xb_puts(xb *b, const char *s)`
+  - `xb_str` (function, line 35) `static inline void xb_str(xb *b, const char *s, size_t l)`
+  - `FREEDOM_EXT_BUF_H` (macro, line 6) `#define FREEDOM_EXT_BUF_H`
+  - `XB_MAX` (macro, line 12) `#define XB_MAX`
+- Imported by: `src/ext_action.c`, `src/ext_api.c`, `src/ext_menu.c`
+
+## include/ext_host.h
+- Doc: xh_out: A message a background produced; data == NULL means that background is gone (crashed or...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `xh_out` (struct, line 28)
+  - `xh_net` (struct, line 37)
+  - `xh_gate` (struct, line 77)
+  - `xh_group` (type_alias, line 23) `typedef struct xh_group xh_group;`
+  - `ext` (type_alias, line 28) `typedef struct xh_out { uint16_t ext;`
+  - `mu` (type_alias, line 77) `typedef struct xh_gate { pthread_mutex_t mu;`
+  - `xh_group_start` (function, line 47) `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);`
+  - `xh_group_fd` (function, line 50) `int xh_group_fd(const xh_group *g);`
+  - `xh_group_has` (function, line 53) `int xh_group_has(const xh_group *g, uint16_t ext);`
+  - `xh_group_post` (function, line 57) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
+  - `xh_group_take` (function, line 60) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);`
+  - `xh_filter_body` (function, line 72) `int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
+  - `xh_gate_set` (function, line 85) `void xh_gate_set(xh_gate *t, xh_group *g);`
+  - `xh_gate_filter` (function, line 89) `int xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
+  - `xh_group_free` (function, line 92) `void xh_group_free(xh_group *g);`
+  - `FREEDOM_EXT_HOST_H` (macro, line 2) `#define FREEDOM_EXT_HOST_H`
+  - `XH_MAX_INBOX` (macro, line 19) `#define XH_MAX_INBOX`
+  - `XH_MAX_OUTBOX` (macro, line 20) `#define XH_MAX_OUTBOX`
+  - `XH_MAX_FILTER` (macro, line 22) `#define XH_MAX_FILTER`
+  - `XH_GATE_INIT` (macro, line 84) `#define XH_GATE_INIT`
+- Depends on: `include/web_request.h`, `include/webext_store.h`
+- Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`, `tests/test_ext_host.c`
+
 ## include/ext_inject.h
 - Doc: xj_done: A finished injection: data (malloc'd) is "b\t<call>\t[...]" or...
 - Layer: infrastructure
@@ -205,6 +297,49 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FBP_EXPR_MAX` (macro, line 31) `#define FBP_EXPR_MAX`
 - Imported by: `gui/bui_window.h`, `src/fb_cmdline.c`, `src/fb_panes.c`, `src/freedom.c`, `tests/test_fb_panes.c`, `tests/test_js_dom.c`
 
+## include/file_grant.h
+- Doc: fg_clear: #include <stddef.h> #define FG_SCHEME     "freedom-file:" #define FG_TOKEN_HEX  32u...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `fg_set` (type_alias, line 20) `typedef struct fg_set fg_set;`
+  - `fg_new` (function, line 23) `fg_set *fg_new(void);`
+  - `fg_free` (function, line 24) `void fg_free(fg_set *s);`
+  - `fg_clear` (function, line 26) `void fg_clear(fg_set *s);`
+  - `out` (function, line 29) `* at out (NUL-terminated). Returns its length, 0 when it was not granted. */ size_t fg_add(fg_set *s, const char...`
+  - `fg_read` (function, line 34) `int fg_read(fg_set *s, const char *url, char **out, size_t *len);`
+  - `FREEDOM_FILE_GRANT_H` (macro, line 2) `#define FREEDOM_FILE_GRANT_H`
+  - `FG_SCHEME` (macro, line 16) `#define FG_SCHEME`
+  - `FG_TOKEN_HEX` (macro, line 17) `#define FG_TOKEN_HEX`
+  - `FG_MAX_FILES` (macro, line 18) `#define FG_MAX_FILES`
+  - `FG_MAX_PIECE` (macro, line 19) `#define FG_MAX_PIECE`
+- Imported by: `src/file_grant.c`, `src/tab.c`, `src/tab_parent.c`, `tests/test_file_grant.c`
+
+## include/file_picker.h
+- Doc: fpk_accepts: } fpk_entry; typedef enum fpk_part { FPK_OUTSIDE = 0, FPK_PANEL, FPK_UP, FPK_PATH...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `fpk_entry` (struct, line 22)
+  - `fpk_layout` (struct, line 33)
+  - `fpk_part` (enum, line 29)
+  - `open` (type_alias, line 32) `typedef struct fpk_layout { chl_rect panel, title, up, path, places, list, all, cancel, open;`
+  - `fpk_accepts` (function, line 41) `int fpk_accepts(const char *accept, const char *name);`
+  - `fpk_mime` (function, line 44) `const char *fpk_mime(const char *name);`
+  - `fpk_cmp` (function, line 47) `int fpk_cmp(const fpk_entry *a, const fpk_entry *b);`
+  - `fpk_join` (function, line 50) `int fpk_join(const char *dir, const char *name, char *out, size_t cap);`
+  - `fpk_parent` (function, line 53) `int fpk_parent(const char *path, char *out, size_t cap);`
+  - `fpk_label` (function, line 56) `size_t fpk_label(const char *name, char *out, size_t cap);`
+  - `fpk_size_text` (function, line 59) `void fpk_size_text(uint64_t bytes, char *out, size_t cap);`
+  - `fpk_build` (function, line 62) `int fpk_build(double win_w, double win_h, double top, size_t n_places, size_t n_rows, fpk_layout *l);`
+  - `fpk_scroll` (function, line 68) `size_t fpk_scroll(const fpk_layout *l, size_t first, long row);`
+  - `fpk_type` (function, line 71) `long fpk_type(const fpk_entry *e, size_t n, size_t from, const char *prefix, size_t len);`
+  - `FREEDOM_FILE_PICKER_H` (macro, line 2) `#define FREEDOM_FILE_PICKER_H`
+  - `FPK_ROW_H` (macro, line 19) `#define FPK_ROW_H`
+  - `FPK_LABEL_MAX` (macro, line 20) `#define FPK_LABEL_MAX`
+- Depends on: `include/chrome_layout.h`
+- Imported by: `fuzz/fuzz_file_picker.c`, `gui/bui_shared.h`, `src/file_grant.c`, `src/file_picker.c`, `tests/test_file_picker.c`
+
 ## include/find_text.h
 - Doc: ft_piece: One laid-out text piece. gap_before = 1: white space separates it from the previous *...
 - Layer: utility
@@ -332,130 +467,21 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Symbols:
   - `fm_field` (struct, line 37)
   - `fm_plan` (struct, line 52)
+  - `fm_part` (struct, line 69)
   - `fm_method` (enum, line 33)
   - `fm_kind` (enum, line 39)
   - `fm_block_reason` (enum, line 45)
   - `fm_status` (enum, line 61)
   - `kind` (type_alias, line 51) `typedef struct fm_plan { fm_kind kind;`
-  - `FM_CONTENT_TYPE_URLENCODED` (variable, line 68) `extern const char FM_CONTENT_TYPE_URLENCODED[];`
+  - `FM_CONTENT_TYPE_URLENCODED` (variable, line 88) `extern const char FM_CONTENT_TYPE_URLENCODED[];`
   - `FREEDOM_FORM_H` (macro, line 2) `#define FREEDOM_FORM_H`
   - `FM_URL_MAX` (macro, line 29) `#define FM_URL_MAX`
   - `FM_BODY_MAX` (macro, line 30) `#define FM_BODY_MAX`
   - `FM_MAX_FIELDS` (macro, line 31) `#define FM_MAX_FIELDS`
+  - `FM_MULTIPART_MAX` (macro, line 76) `#define FM_MULTIPART_MAX`
+  - `FM_BOUNDARY_MAX` (macro, line 77) `#define FM_BOUNDARY_MAX`
 - Depends on: `include/url.h`
-- Imported by: `gui/bui_window.h`, `src/form.c`, `tests/test_form.c`
-
-## include/frame_broker.h
-- Doc: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fbk_frame` (struct, line 33)
-  - `fbk_table` (struct, line 41)
-  - `fbk_rel` (enum, line 24)
-  - `fbk_verdict` (enum, line 26)
-  - `used` (type_alias, line 32) `typedef struct fbk_frame { int used;`
-  - `f` (type_alias, line 40) `typedef struct fbk_table { fbk_frame f[FBK_MAX_FRAMES];`
-  - `fbk_origin_of` (function, line 45) `int fbk_origin_of(const char *url, char *out, size_t cap);`
-  - `fbk_init` (function, line 48) `int fbk_init(fbk_table *t, const char *top_url);`
-  - `fbk_add` (function, line 52) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);`
-  - `fbk_set_url` (function, line 55) `int fbk_set_url(fbk_table *t, int id, const char *url);`
-  - `fbk_remove` (function, line 58) `void fbk_remove(fbk_table *t, int id);`
-  - `it` (function, line 61) `* addresses any other live frame of the tree by it (parent.frames[name]). */ int fbk_serial(const fbk_table *t, int id);`
-  - `fbk_origin` (function, line 65) `const char *fbk_origin(const fbk_table *t, int id);`
-  - `to` (function, line 69) `* to (default port, path and query do not matter). An opaque receiver ("null") matches only "*". NULL => 0. Shared *...`
-  - `FREEDOM_FRAME_BROKER_H` (macro, line 2) `#define FREEDOM_FRAME_BROKER_H`
-  - `FBK_MAX_FRAMES` (macro, line 16) `#define FBK_MAX_FRAMES`
-  - `FBK_MAX_DEPTH` (macro, line 17) `#define FBK_MAX_DEPTH`
-  - `FBK_MAX_MSG` (macro, line 18) `#define FBK_MAX_MSG`
-  - `FBK_ORIGIN_MAX` (macro, line 19) `#define FBK_ORIGIN_MAX`
-  - `FBK_URL_MAX` (macro, line 20) `#define FBK_URL_MAX`
-  - `FBK_NAME_MAX` (macro, line 21) `#define FBK_NAME_MAX`
-  - `FBK_MAX_SERIAL` (macro, line 22) `#define FBK_MAX_SERIAL`
-- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_frame_host.c`, `tests/test_popup_link.c`
-
-## include/frame_clock.h
-- Doc: active: frame_clock (fc_) — pure animation frame scheduler.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fc_clock` (struct, line 15)
-  - `active` (type_alias, line 14) `typedef struct fc_clock { int active;`
-  - `fc_init` (function, line 20) `void fc_init(fc_clock *c);`
-  - `fc_set_active` (function, line 21) `void fc_set_active(fc_clock *c, int active);`
-  - `fc_needs_tick` (function, line 22) `int fc_needs_tick(const fc_clock *c);`
-  - `fc_interval_ms` (function, line 23) `int fc_interval_ms(const fc_clock *c);`
-  - `FREEDOM_FRAME_CLOCK_H` (macro, line 2) `#define FREEDOM_FRAME_CLOCK_H`
-- Imported by: `gui/bui_window.h`, `src/frame_clock.c`, `tests/test_frame_clock.c`
-
-## include/frame_host.h
-- Doc: wxs_store: The user's WebExtensions (spec/webext.md): each frame document gets the content...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `wxs_store` (struct, line 48)
-  - `fb_buffer` (struct, line 151)
-  - `fh_host` (type_alias, line 22) `typedef struct fh_host fh_host;`
-  - `fh_new` (function, line 31) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);`
-  - `fh_set_async` (function, line 37) `void fh_set_async(fh_host *h, int on);`
-  - `fh_set_cookie_jar` (function, line 40) `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);`
-  - `fh_set_media_decoder` (function, line 44) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
-  - `fh_set_extensions` (function, line 49) `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
-  - `fh_set_media_engine` (function, line 56) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
-  - `fh_frame_engine` (function, line 60) `void *fh_frame_engine(const fh_host *h, const char *url);`
-  - `fh_engine_at` (function, line 61) `void *fh_engine_at(const fh_host *h, int i);`
-  - `fh_free` (function, line 65) `void fh_free(fh_host *h);`
-  - `fh_apply_top` (function, line 69) `void fh_apply_top(fh_host *h, const tab_page *page);`
-  - `fh_tick` (function, line 73) `int fh_tick(fh_host *h, int elapsed_ms);`
-  - `fh_set_geometry` (function, line 78) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
-  - `fh_count` (function, line 81) `int fh_count(const fh_host *h);`
-  - `fh_window_uids` (function, line 85) `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);`
-  - `it` (function, line 88) `* confined worker last built it (NULL when no live frame has that URL);`
-  - `fh_frame_view` (function, line 91) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
-  - `fh_frame_video` (function, line 94) `const char *fh_frame_video(const fh_host *h, const char *url);`
-  - `fh_set_window_hooks` (function, line 105) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
-  - `fh_frame_uid` (function, line 108) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
-  - `fh_window_url` (function, line 111) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
-  - `fh_window_click` (function, line 114) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
-  - `fh_window_click_at` (function, line 116) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
-  - `fh_window_mouse` (function, line 121) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
-  - `fh_window_key` (function, line 127) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
-  - `fh_window_event` (function, line 131) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
-  - `fh_window_busy` (function, line 134) `int fh_window_busy(fh_host *h, uint32_t uid);`
-  - `written` (function, line 138) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
-  - `fh_set_port_hook` (function, line 143) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
-  - `fh_generation` (function, line 146) `unsigned fh_generation(const fh_host *h);`
-  - `fh_console` (function, line 152) `const struct fb_buffer *fh_console(const fh_host *h);`
-  - `FREEDOM_FRAME_HOST_H` (macro, line 2) `#define FREEDOM_FRAME_HOST_H`
-  - `FH_MAX_DEPTH` (macro, line 20) `#define FH_MAX_DEPTH`
-  - `FH_POLL_MS` (macro, line 21) `#define FH_POLL_MS`
-- Depends on: `include/js_geom.h`, `include/page_view.h`, `include/tab.h`
-- Imported by: `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `tests/test_frame_host.c`
-
-## include/freebug.h
-- Doc: fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated)....
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fb_entry` (struct, line 36)
-  - `fb_buffer` (struct, line 46)
-  - `fb_level` (enum, line 24)
-  - `level` (type_alias, line 36) `typedef struct fb_entry { int level;`
-  - `fb_buffer_init` (function, line 65) `void fb_buffer_init(fb_buffer *b);`
-  - `truncated` (function, line 69) `* A message longer than FB_MAX_ENTRY_BYTES is stored truncated (not dropped). A * dropped push raises b->overflow...`
-  - `copied` (function, line 75) `* copied (truncated to FB_MAX_FILE_BYTES);`
-  - `fb_buffer_push_loc` (function, line 78) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len, const char *file, int line, int col);`
-  - `fb_buffer_reset` (function, line 83) `void fb_buffer_reset(fb_buffer *b);`
-  - `fb_buffer_free` (function, line 86) `void fb_buffer_free(fb_buffer *b);`
-  - `fb_buffer_count` (function, line 89) `size_t fb_buffer_count(const fb_buffer *b);`
-  - `fb_buffer_at` (function, line 92) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i);`
-  - `fb_level_name` (function, line 96) `const char *fb_level_name(int level);`
-  - `FREEDOM_FREEBUG_H` (macro, line 2) `#define FREEDOM_FREEBUG_H`
-  - `FB_MAX_ENTRIES` (macro, line 56) `#define FB_MAX_ENTRIES`
-  - `FB_MAX_ENTRY_BYTES` (macro, line 57) `#define FB_MAX_ENTRY_BYTES`
-  - `FB_MAX_TOTAL_BYTES` (macro, line 58) `#define FB_MAX_TOTAL_BYTES`
-  - `FB_MAX_FILE_BYTES` (macro, line 62) `#define FB_MAX_FILE_BYTES`
-- Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
+- Imported by: `gui/bui_files.c`, `gui/bui_window.h`, `src/form.c`, `tests/test_form.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

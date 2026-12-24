@@ -16,13 +16,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_ext_prompt_c__xpr_permission_text(["xpr_permission_text"])
-    n_src_css_nest_c__put_358["css_nest.put"]
     n_src_ext_prompt_c__xpr_build(["xpr_build"])
     n_include_ext_prompt_h__text["ext_prompt.text"]
+    n_src_shims_platform_js__clean["platform.clean"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_ext_prompt_c__xpr_permission_text -.-> n_src_css_nest_c__put_358
     n_src_ext_prompt_c__xpr_build -.-> n_include_ext_prompt_h__text
+    n_src_ext_prompt_c__xpr_build -.-> n_src_shims_platform_js__clean
     n_src_ext_prompt_c__xpr_build -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -69,8 +68,6 @@ What permission p lets an extension do, in Firefox's words, into out.
 
 > **Inherited:** Documentation from [`xpr_permission_text`](#xpr_permission_text) (include/ext_prompt.h:77).
 
-*Calls:* [`put`](src.css_nest.c.md#put)
-
 ---
 
 <a id="xpr_build"></a>
@@ -104,7 +101,7 @@ Lays the panel out under y = top, at anchor_x when it fits.
 
 > **Inherited:** Documentation from [`xpr_build`](#xpr_build) (include/ext_prompt.h:67).
 
-*Calls:* [`text`](include.ext_prompt.h.md#text), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`text`](include.ext_prompt.h.md#text), [`clean`](src.shims.platform.js.md#clean), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

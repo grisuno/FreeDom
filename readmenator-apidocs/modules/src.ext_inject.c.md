@@ -25,6 +25,19 @@ classDiagram
     <<struct>> xj_table
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_ext_inject_c__xj_answer(["xj_answer"])
+    n_src_shims_waapi_js__Animation_finish["waapi.Animation.finish"]
+    n_src_ext_inject_c__xj_gone(["xj_gone"])
+    n_src_ext_inject_c__xj_answer -.-> n_src_shims_waapi_js__Animation_finish
+    n_src_ext_inject_c__xj_gone -.-> n_src_shims_waapi_js__Animation_finish
+```
+
 ## Structs
 
 <a id="xj_target"></a>
@@ -247,6 +260,8 @@ Window uid answers for ext.
 
 > **Inherited:** Documentation from [`xj_answer`](#xj_answer) (include/ext_inject.h:44).
 
+*Calls:* [`Animation.finish`](src.shims.waapi.js.md#animation-finish)
+
 ---
 
 <a id="xj_gone"></a>
@@ -276,6 +291,8 @@ Fills up to cap finished injections; returns how many. cap >= XJ_MAX_OPEN.
 **Returns:** `size_t`
 
 > **Inherited:** Documentation from [`xj_gone`](#xj_gone) (include/ext_inject.h:48).
+
+*Calls:* [`Animation.finish`](src.shims.waapi.js.md#animation-finish)
 
 ---
 

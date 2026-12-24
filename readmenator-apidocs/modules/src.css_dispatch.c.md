@@ -116,7 +116,7 @@ flowchart LR
 
 ### `drop_record`
 
-`function` | [src/css_dispatch.c:1061](../../src/css_dispatch.c#L1061)
+`function` | [src/css_dispatch.c:972](../../src/css_dispatch.c#L972)
 
 ```c
 void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)
@@ -141,7 +141,7 @@ Records one dropped declaration, coalescing by (property, cause).
 
 ### `raw_add`
 
-`function` | [src/css_dispatch.c:1087](../../src/css_dispatch.c#L1087)
+`function` | [src/css_dispatch.c:998](../../src/css_dispatch.c#L998)
 
 ```c
 int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)
@@ -169,7 +169,7 @@ Stores "a\0b" in the sheet's raw pool; returns its index, or -1 (bound/OOM).
 
 ### `interpret_prop`
 
-`function` | [src/css_dispatch.c:1107](../../src/css_dispatch.c#L1107)
+`function` | [src/css_dispatch.c:1018](../../src/css_dispatch.c#L1018)
 
 ```c
 int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, int *known)

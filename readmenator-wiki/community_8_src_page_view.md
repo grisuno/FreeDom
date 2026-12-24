@@ -1,22 +1,22 @@
 # src: page_view
 
-*Community 8 | 36 files | cohesion 0.56*
+*Community 8 | 32 files | cohesion 0.56*
 
 ## Definition
 
-This community groups 36 file(s) rooted at `src` with dominant language c (cohesion 0.56). Central symbols: `ASCII`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`, `CI_MAX_PER_SHEET`. Core file: `src/page_view.c` (119 symbols). Documented purpose: fuzz_css_import -- hostile stylesheet text through the @import prelude reader.
+This community groups 32 file(s) rooted at `src` with dominant language c (cohesion 0.56). Central symbols: `ASCII`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`, `CI_MAX_PER_SHEET`. Core file: `src/page_view.c` (122 symbols). Documented purpose: fuzz_css_import -- hostile stylesheet text through the @import prelude reader.
 
 ## Files
 
-### `src` (13 files)
+### `src` (10 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/css_import.c` | c | utility | 19 | yes |
 | `src/emoji_pres.inc` | inc | utility | 0 | yes |
-| `src/flat_tree.c` | c | utility | 12 | no |
 | `src/import_map.c` | c | utility | 22 | no |
 | `src/page_load.c` | c | presentation | 16 | no |
+| `src/page_view.c` | c | presentation | 122 | no |
 
 ### `fuzz` (8 files)
 
@@ -28,15 +28,15 @@ This community groups 36 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_prefetch.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_style_set.c` | c | utility | 3 | yes |
 
-### `include` (8 files)
+### `include` (7 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/css_import.h` | h | utility | 17 | no |
-| `include/flat_tree.h` | h | utility | 11 | no |
 | `include/import_map.h` | h | utility | 10 | no |
 | `include/prefetch.h` | h | utility | 28 | no |
 | `include/style_set.h` | h | utility | 2 | yes |
+| `include/text_shape.h` | h | utility | 30 | no |
 
 ### `tests` (7 files)
 
@@ -48,7 +48,7 @@ This community groups 36 file(s) rooted at `src` with dominant language c (cohes
 | `tests/test_style_set.c` | c | testing | 6 | no |
 | `tests/test_text_shape.c` | c | testing | 36 | no |
 
-*... and 16 more files in this community.*
+*... and 12 more files in this community.*
 
 
 ## Key Symbols
@@ -86,8 +86,8 @@ This community groups 36 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 41
-- Cross-boundary resolved imports (EXTRACTED): 32
+- Internal resolved imports (EXTRACTED): 37
+- Cross-boundary resolved imports (EXTRACTED): 29
 
 ## Connections
 
@@ -99,7 +99,7 @@ This community groups 36 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 27 file(s) lack file-level docs (e.g. `fuzz/fuzz_html_parse.c`)? What purpose do they serve?
+- Why do 23 file(s) lack file-level docs (e.g. `fuzz/fuzz_html_parse.c`)? What purpose do they serve?
 - What would break if the most connected file in src: page_view changed?
 - Should src: page_view be split, given cohesion 0.56?
 
@@ -114,7 +114,6 @@ This community groups 36 file(s) rooted at `src` with dominant language c (cohes
 - `fuzz/fuzz_webfont.c`
 - `fuzz/fuzz_webfont_register.c`
 - `include/css_import.h`
-- `include/flat_tree.h`
 - `include/import_map.h`
 - `include/prefetch.h`
 - `include/style_set.h`
@@ -123,6 +122,7 @@ This community groups 36 file(s) rooted at `src` with dominant language c (cohes
 - `include/webfont_load.h`
 - `src/css_import.c`
 - `src/emoji_pres.inc`
-- `src/flat_tree.c`
 - `src/import_map.c`
-- *... and 16 more*
+- `src/page_load.c`
+- `src/page_view.c`
+- *... and 12 more*

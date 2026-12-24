@@ -1,5 +1,123 @@
-# API (page 12 of 26)
+# API (page 12 of 28)
 Previous: [API_p11.md](API_p11.md)
+
+## include/tab.h
+Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`
+Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/ext_host.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_ext_host.c`, `tests/test_frame_host.c`, `tests/test_js_adopt.c`, `tests/test_js_blob.c`, `tests/test_js_wasm.c`, `tests/test_js_web.c`, `tests/test_page_load.c`, `tests/test_tab.c`, `tests/test_webext.c`
+- `tab_worker_dispatch` (function) `include/tab.h:203` `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
+- `tab_open` (function) `include/tab.h:207` `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
+- `tab_parse_worker_args` (function) `include/tab.h:214` `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` -- Pure validator of the worker handoff arguments (the security-relevant surface of the exec): returns nonzero and...
+- `tab_prewarm` (function) `include/tab.h:223` `void tab_prewarm(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
+- `tab_prewarmed` (function) `include/tab.h:226` `int tab_prewarmed(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
+- `tab_prewarmed_pid` (function) `include/tab.h:229` `int tab_prewarmed_pid(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
+- `tab_shutdown_spare` (function) `include/tab.h:232` `void tab_shutdown_spare(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
+- `out_status` (function) `include/tab.h:240` `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...`
+- `tab_set_text` (function) `include/tab.h:255` `void tab_set_text(tab *t, tab_text_fn fn);`
+- `tab_set_media_decoder` (function) `include/tab.h:262` `void tab_set_media_decoder(tab *t, tab_media_fn fn);`
+- `tab_set_mse` (function) `include/tab.h:269` `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));`
+- `tab_set_webgl` (function) `include/tab.h:275` `int tab_set_webgl(tab *t, int on, const char *exe);` -- WebGL for trusted loads (spec/webgl.md): on = 1 serves the worker's command streams through this tab's own isolated...
+- `video` (function) `include/tab.h:278` `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...`
+- `tab_set_fetcher` (function) `include/tab.h:283` `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);` -- Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests are then * refused). fn/ctx must...
+- `tab_inflight_request_headers` (function) `include/tab.h:288` `const char *tab_inflight_request_headers(void);` -- Inside a tab_fetch_fn call: the request headers the page attached to this XHR/fetch, already filtered by...
+- `tab_report_final_url` (function) `include/tab.h:293` `void tab_report_final_url(const char *url);` -- Where the body a tab_fetch_fn just delivered finally came from (redirects followed).
+- `tab_take_final_url` (function) `include/tab.h:294` `char *tab_take_final_url(void);`
+- `tab_report_response_headers` (function) `include/tab.h:299` `void tab_report_response_headers(const char *lines);` -- Inside a tab_fetch_fn call: reports the response header lines ("name: value\n", no Set-Cookie) the page's XHR/fetch...
+- `bytes` (function) `include/tab.h:303` `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....`
+- `tab_set_css_sink` (function) `include/tab.h:312` `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);`
+- `free_ctx` (function) `include/tab.h:319` `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...`
+- `tab_set_net_allowed` (function) `include/tab.h:327` `void tab_set_net_allowed(tab *t, int allowed);` -- Grants/revokes page-JS network access (XMLHttpRequest/fetch) for the NEXT load.
+- `none` (function) `include/tab.h:331` `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...`
+- `tab_page_keep_view` (function) `include/tab.h:338` `void tab_page_keep_view(tab_page *prev, tab_page *next);` -- For a caller that replaces its page with each tick's: when `next` is unchanged, moves the * title, text and view of...
+- `tab_set_op_net_budget_ms` (function) `include/tab.h:342` `void tab_set_op_net_budget_ms(tab *t, int ms);` -- Per-operation network time budget in ms for requests the worker issues AFTER the load * (default...
+- `tab_async_fd` (function) `include/tab.h:347` `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...`
+- `tab_async_busy` (function) `include/tab.h:353` `int tab_async_busy(const tab *t);`
+- `tab_async_done` (function) `include/tab.h:354` `int tab_async_done(const tab *t);` -- -- Asynchronous jobs (spec/tab.md "ticks asíncronos")
+- `network` (function) `include/tab.h:368` `* only for a load granted network (allow.conf AND js.conf). Called from the thread running the * operation. NULL...`
+- `tab_set_cookie_jar` (function) `include/tab.h:372` `void tab_set_cookie_jar(tab *t, tab_cookie_fn fn);`
+- `origin` (function) `include/tab.h:375` `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);`
+- `tab_set_storage` (function) `include/tab.h:377` `void tab_set_storage(tab *t, const char *blob, size_t len);` -- Seeds localStorage for the next load from the parent's in-memory store for the page origin (web_storage snapshot...
+- `exclusively` (function) `include/tab.h:383` `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...`
+- `tab_set_viewport_w` (function) `include/tab.h:390` `void tab_set_viewport_w(tab *t, int px);` -- Sets the render viewport width (px) used to evaluate @media width queries on the NEXT load, so a responsive page...
+- `tab_set_viewport` (function) `include/tab.h:394` `void tab_set_viewport(tab *t, int w, int h);` -- As tab_set_viewport_w, with the window's real height too (vh, root percentages, height queries, * innerHeight while...
+- `load` (function) `include/tab.h:398` `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);`
+- `tab_set_frame_names` (function) `include/tab.h:405` `void tab_set_frame_names(tab *t, const char *names);` -- The named windows an iframe document can reach (spec/frame_broker.md section 11): "<serial> <name>" of the frame...
+- `tab_set_has_opener` (function) `include/tab.h:409` `void tab_set_has_opener(tab *t, int on);` -- on != 0: the NEXT loads of this worker are a script-opened window with a live opener, so a * trusted page gets...
+- `tab_set_identity` (function) `include/tab.h:414` `void tab_set_identity(tab *t, const char *serialized);` -- The user's identity override (idn_serialize text, spec/identity.md) for the NEXT loads: the worker applies it to...
+- `tab_grant_file` (function) `include/tab.h:421` `size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap);` -- Lets the CURRENT document of the tab read one file the user picked (spec/js_blob.md): writes its line * for...
+- `tab_set_extensions` (function) `include/tab.h:422` `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);`
+- `tab_last_subreq_stats` (function) `include/tab.h:428` `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` -- Subresources the parent served for the LAST load (the worker's TAG_SUBREQ: XHR, fetch, external scripts, ES...
+- `tab_subreq_permitted` (function) `include/tab.h:433` `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` -- Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants for this load, never the worker's...
+- `view` (function) `include/tab.h:441` `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
+- `string` (function) `include/tab.h:480` `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
+- `granted` (function) `include/tab.h:522` `* granted (allow.conf AND js.conf);`
+- `returned` (function) `include/tab.h:523` `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
+- `popstate` (function) `include/tab.h:529` `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
+- `preorder` (function) `include/tab.h:534` `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
+- `one` (function) `include/tab.h:551` `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
+- `tab_anchor_free` (function) `include/tab.h:556` `void tab_anchor_free(tab_anchor *a);`
+- `decode` (function) `include/tab.h:574` `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
+- `tab_alive` (function) `include/tab.h:587` `int tab_alive(const tab *t);` -- Same contract as tab_decode_image, for an inline data: URI image (RFC 2397 base64 variant): data_url slices the...
+- `tab_child_pid` (function) `include/tab.h:590` `pid_t tab_child_pid(const tab *t);` -- Same contract as tab_decode_image, for an inline data: URI image (RFC 2397 base64 variant): data_url slices the...
+- `tab_set_cancel` (function) `include/tab.h:594` `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);` -- While a load waits for the worker, cancelled(ctx) is polled (~10 Hz, on the loading thread): * nonzero kills the...
+- `tab_set_preview` (function) `include/tab.h:599` `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
+- `tab_dispose` (function) `include/tab.h:603` `void tab_dispose(tab *t);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
+- `tab_close` (function) `include/tab.h:607` `void tab_close(tab *t);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
+- `tab_page_free` (function) `include/tab.h:610` `void tab_page_free(tab_page *p);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
+- `tab_eval_result_free` (function) `include/tab.h:611` `void tab_eval_result_free(tab_eval_result *r);`
+- `tab_image_free` (function) `include/tab.h:612` `void tab_image_free(tab_image *img);`
+
+## include/table_layout.h
+Imported by: `fuzz/fuzz_table_layout.c`, `gui/bui_window.h`, `src/table_layout.c`, `tests/test_table_layout.c`
+- `px` (function) `include/table_layout.h:41` `* px (< 0 = auto: the table is as wide as its content, capped at avail). gap is the space * between adjacent...`
+- `percentage` (function) `include/table_layout.h:52` `* percentage (a spanning cell shares it evenly);`
+- `tl_columns_fixed` (function) `include/table_layout.h:56` `double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap, double table_w, double *out);` -- `table-layout: fixed` (CSS 2.1 17.5.2.1) for a table of declared width table_w: only the cells passed -- the ones of...
+- `tl_intrinsic` (function) `include/table_layout.h:62` `void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap, double *min_total, double *max_total);` -- The table's min-content and max-content widths (columns plus gaps): what it contributes when it is itself a cell of...
+- `height` (function) `include/table_layout.h:68` `* in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says * that cell k...`
+- `tl_fill_rows` (function) `include/table_layout.h:72` `double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap, double...` -- Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers [y[k], y[k] + h[k]] from the...
+
+## include/text_case.h
+Imported by: `fuzz/fuzz_text_case.c`, `gui/bui_window.h`, `src/text_case.c`, `tests/test_text_case.c`
+- `cp` (function) `include/text_case.h:19` `* cp (identity otherwise), so a transformed text keeps its length. */ uint32_t tc_upper(uint32_t cp);`
+- `tc_lower` (function) `include/text_case.h:21` `uint32_t tc_lower(uint32_t cp);`
+- `tc_is_lower` (function) `include/text_case.h:24` `int tc_is_lower(uint32_t cp);` -- Simple 1:1 case mapping for ASCII, Latin-1, Latin Extended-A, basic Greek and basic Cyrillic.
+- `tc_transform` (function) `include/text_case.h:29` `size_t tc_transform(const char *s, size_t n, int transform, int word_start, char *out, size_t cap);` -- Copies s[0,n) to out applying transform (CSS_TT_UPPERCASE / _LOWERCASE / _CAPITALIZE; any other value copies...
+- `tc_smallcaps_runs` (function) `include/text_case.h:41` `size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);` -- Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest, covering the whole text in order.
+
+## include/text_codec.h
+Imported by: `fuzz/fuzz_text_codec.c`, `src/js_text.c`, `src/text_codec.c`, `tests/test_text_codec.c`
+- `tcd_name` (function) `include/text_codec.h:29` `const char *tcd_name(tcd_encoding e);` -- typedef enum tcd_encoding { TCD_NONE = 0, TCD_UTF8, TCD_UTF16LE, TCD_UTF16BE, TCD_WINDOWS_1252 } tcd_encoding...
+- `tcd_scrub` (function) `include/text_codec.h:36` `void tcd_scrub(char *utf8, size_t n);` -- Decodes n more bytes to well-formed UTF-8 (NUL-terminated, the caller frees). stream = 0 ends the * text: a cut...
+
+## include/text_select.h
+Imported by: `fuzz/fuzz_text_select.c`, `gui/bui_textsel.c`, `src/text_select.c`, `tests/test_text_select.c`
+- `txs_cmp` (function) `include/text_select.h:39` `int txs_cmp(txs_pos a, txs_pos b);`
+- `txs_order` (function) `include/text_select.h:42` `int txs_order(const txs_sel *sel, txs_pos *s, txs_pos *e);` -- One painted fragment: its rectangle, the horizontal extent of the line that holds it and the * bytes of the document...
+- `txs_nearest` (function) `include/text_select.h:45` `size_t txs_nearest(const txs_piece *p, size_t n, double x, double y);` -- bytes of the document it draws. typedef struct txs_piece { double x, y, w, h; double cx0, cx1; int    layer...
+- `txs_word` (function) `include/text_select.h:48` `int txs_word(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);` -- double cx0, cx1; int    layer;           /* what paints later has the higher one size_t block, off, len; }...
+- `txs_para` (function) `include/text_select.h:49` `int txs_para(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);`
+- `txs_all` (function) `include/text_select.h:50` `int txs_all(const txs_block *b, size_t n, txs_pos *s, txs_pos *e);`
+- `txs_text` (function) `include/text_select.h:53` `size_t txs_text(const txs_block *b, size_t n, txs_pos s, txs_pos e, char *out, size_t cap);` -- int txs_cmp(txs_pos a, txs_pos b); /* The ends in document order.
+- `txs_rebase` (function) `include/text_select.h:57` `int txs_rebase(const txs_block *b, size_t n, const char *want, size_t wlen, long node, txs_pos *s, txs_pos *e);` -- Moves [*s, *e) to where the same text (want, wlen) is in these blocks; node is the element the * selection started in.
+
+## include/text_shape.h
+Imported by: `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont_load.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
+- `content` (function) `include/text_shape.h:11` `* TEXT is hostile remote content (sanitised UTF-8) and is fuzzed (make fuzz-tsh);`
+- `tsh_family_is_generic` (function) `include/text_shape.h:52` `int tsh_family_is_generic(const char *name);` -- 1 for a CSS generic family keyword (serif, sans-serif, monospace, cursive, * fantasy, system-ui, ui-*, emoji, math...
+- `wins` (function) `include/text_shape.h:58` `* the first name the resolver accepts wins (returns 1, family in out). Pure: the * resolver is injected (fontconfig...`
+- `tsh_pick_family` (function) `include/text_shape.h:68` `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...` -- The acceptance rule for one requested name given fontconfig's substituted family list subs[0..n) and their bindings...
+- `tsh_local_handle` (function) `include/text_shape.h:75` `int tsh_local_handle(const char *list);` -- Handle (>0) for an author family list that resolves to a local family, cached per list; 0 when nothing resolves, the...
+- `tsh_ready` (function) `include/text_shape.h:89` `int tsh_ready(void);` -- 1 once a fallback (sans) font resolves; lazily initialises on first call. * 0 means no font backend: the caller must...
+- `origin` (function) `include/text_shape.h:92` `* glyphs are written with positions relative to origin (0,0) on the baseline, * and *out_adv holds the total pen...`
+- `tsh_measure` (function) `include/text_shape.h:101` `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len);` -- Total advance (px) of [text,len).
+- `tsh_webfont_register` (function) `include/text_shape.h:114` `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic);` -- Registers one fetched @font-face for this document (spec/webfont.md): name is the author family (hashed with...
+- `tsh_face_generation` (function) `include/text_shape.h:122` `unsigned tsh_face_generation(void);` -- Advances whenever a face text is measured with may have been added, freed or replaced (a webfont registered or...
+- `tsh_webfont_clear` (function) `include/text_shape.h:126` `void tsh_webfont_clear(void);` -- Drops every registered webfont (document teardown / navigation).
+- `tsh_webset_new` (function) `include/text_shape.h:131` `tsh_webset *tsh_webset_new(void);`
+- `tsh_webset_use` (function) `include/text_shape.h:132` `tsh_webset *tsh_webset_use(tsh_webset *s);` -- A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7). * register/clear/draw...
+- `tsh_webset_free` (function) `include/text_shape.h:133` `void tsh_webset_free(tsh_webset *s);` -- A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7). * register/clear/draw...
+- `tsh_face` (function) `include/text_shape.h:140` `cairo_font_face_t *tsh_face(const tsh_font *f);` -- The cairo face tsh_draw paints f with (webfont, local family or bucket), or NULL when no face resolves.
+- `form` (function) `include/text_shape.h:149` `* form (spec/text_shape.md 8b). */ #define TSH_COVER_EMOJI 0x80000000u /* Splits [text,len) into maximal runs of one...`
+- `tsh_shutdown` (function) `include/text_shape.h:160` `void tsh_shutdown(void);` -- Splits [text,len) into maximal runs of one face.
 
 ## include/textfield.h
 Imported by: `fuzz/fuzz_textfield.c`, `gui/bui_window.h`, `src/textfield.c`, `tests/test_textfield.c`
@@ -75,7 +193,7 @@ Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `test
 - `uw_free` (function) `include/url_whatwg.h:36` `void uw_free(uw_url *u);` -- Applies one setter to the URL in `u`, replacing its components.
 
 ## include/utf8_step.h
-Imported by: `gui/bui_field.c`, `gui/bui_settings.c`, `src/browser.c`, `src/ext_prompt.c`, `src/settings_page.c`, `src/textfield.c`
+Imported by: `gui/bui_field.c`, `gui/bui_settings.c`, `src/browser.c`, `src/ext_prompt.c`, `src/file_picker.c`, `src/settings_page.c`, `src/textfield.c`
 - `u8_prev` (function) `include/utf8_step.h:21` `static inline size_t u8_prev(const char *s, size_t pos)` -- utf8_step (u8_) -- one caret step over UTF-8 text: every editable line of the browser (page fields, omnibox...
 - `u8_next` (function) `include/utf8_step.h:29` `static inline size_t u8_next(const char *s, size_t len, size_t pos)` -- #define U8_MAX 4u   /* longest UTF-8 sequence static inline int u8_cont(char c) { return ((unsigned char)c & 0xC0u)...
 
@@ -366,104 +484,6 @@ Depends on: `include/anchor.h`
 - `anc_target_top` (function) `src/anchor.c:134` `int anc_target_top(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub,
               ...`
 - `anc_scroll_for` (function) `src/anchor.c:142` `double anc_scroll_for(double top, double max_scroll)`
-
-## src/anti_fp.c
-Depends on: `include/anti_fp.h`
-- `fp_coarsen_time_ms` (function) `src/anti_fp.c:17` `uint64_t fp_coarsen_time_ms(uint64_t raw_ms)`
-- `fp_user_agent` (function) `src/anti_fp.c:23` `const char *fp_user_agent(void)`
-- `fp_accept_language` (function) `src/anti_fp.c:27` `const char *fp_accept_language(void)`
-- `fp_accept_language_header` (function) `src/anti_fp.c:31` `const char *fp_accept_language_header(void)`
-- `fp_timezone` (function) `src/anti_fp.c:35` `const char *fp_timezone(void)`
-- `fp_platform` (function) `src/anti_fp.c:39` `const char *fp_platform(void)`
-- `fp_vendor` (function) `src/anti_fp.c:43` `const char *fp_vendor(void)`
-- `fp_hardware_concurrency` (function) `src/anti_fp.c:47` `int fp_hardware_concurrency(void)`
-- `fp_device_memory_gb` (function) `src/anti_fp.c:51` `int fp_device_memory_gb(void)`
-- `fp_app_version` (function) `src/anti_fp.c:57` `const char *fp_app_version(void)`
-- `fp_app_code_name` (function) `src/anti_fp.c:61` `const char *fp_app_code_name(void)`
-- `fp_product` (function) `src/anti_fp.c:65` `const char *fp_product(void)`
-- `fp_app_name` (function) `src/anti_fp.c:69` `const char *fp_app_name(void)`
-- `fp_product_sub` (function) `src/anti_fp.c:73` `const char *fp_product_sub(void)`
-- `fp_oscpu` (function) `src/anti_fp.c:77` `const char *fp_oscpu(void)`
-- `fp_build_id` (function) `src/anti_fp.c:81` `const char *fp_build_id(void)`
-- `fp_max_touch_points` (function) `src/anti_fp.c:85` `int fp_max_touch_points(void)`
-- `fp_on_line` (function) `src/anti_fp.c:89` `int fp_on_line(void)`
-- `fp_cookie_enabled` (function) `src/anti_fp.c:93` `int fp_cookie_enabled(void)`
-- `fp_bucket_screen` (function) `src/anti_fp.c:99` `void fp_bucket_screen(int w, int h, int *out_w, int *out_h)`
-- `splitmix64` (function) `src/anti_fp.c:121` `static uint64_t splitmix64(uint64_t *state)`
-- `fp_perturb` (function) `src/anti_fp.c:128` `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key)`
-- `fp_origin_key` (function) `src/anti_fp.c:139` `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain)`
-
-## src/app_menu.c
-Depends on: `include/app_menu.h`
-- `am_count` (function) `src/app_menu.c:35` `int am_count(void)`
-- `am_item_at` (function) `src/app_menu.c:37` `const am_item *am_item_at(int row)`
-- `am_row_of` (function) `src/app_menu.c:41` `int am_row_of(am_action a)`
-- `finite_or_zero` (function) `src/app_menu.c:47` `static double finite_or_zero(double v)`
-- `natural_h` (function) `src/app_menu.c:49` `static double natural_h(am_action a)`
-- `am_compute` (function) `src/app_menu.c:55` `void am_compute(double right, double top, double max_h, am_layout *out)`
-- `inside` (function) `src/app_menu.c:106` `static int inside(am_rect r, double x, double y)`
-- `am_hit` (function) `src/app_menu.c:110` `int am_hit(const am_layout *l, double x, double y, am_part *part)`
-- `am_step` (function) `src/app_menu.c:131` `int am_step(int row, int dir)`
-
-## src/audio_sink.c
-Depends on: `include/audio_sink.h`
-- `aus_init` (function) `src/audio_sink.c:18` `void aus_init(aus_sink *s, int pipe_bytes)`
-- `aus_stop` (function) `src/audio_sink.c:25` `void aus_stop(aus_sink *s)`
-- `exec_player` (function) `src/audio_sink.c:41` `static void exec_player(int idx, int rate, int ch)` -- SIGKILL + blocking reap: a raw PCM player holds no state, and it MUST have released the * device before a respawn...
-- `spawn` (function) `src/audio_sink.c:55` `static void spawn(aus_sink *s, int rate, int ch, uint64_t now_ms)`
-- `aus_play` (function) `src/audio_sink.c:82` `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms)`
-
-## src/block_flow.c
-Depends on: `include/block_flow.h`
-- `finite_or_zero` (function) `src/block_flow.c:11` `static double finite_or_zero(double v)` -- A margin the caller could not compute (NaN from a hostile calc(), an infinity from an overflowing unit conversion)...
-- `bf_collapse_n` (function) `src/block_flow.c:15` `double bf_collapse_n(const double *m, size_t n)`
-- `bf_collapse` (function) `src/block_flow.c:30` `double bf_collapse(double a, double b)`
-- `bf_margins_adjoin` (function) `src/block_flow.c:35` `int bf_margins_adjoin(double border_px, double padding_px)`
-
-## src/blur_cache.c
-Depends on: `include/blur_cache.h`, `include/box_blur.h`
-- `bbc_new` (function) `src/blur_cache.c:24` `bbc_cache *bbc_new(size_t byte_budget, size_t max_entries)`
-- `drop` (function) `src/blur_cache.c:35` `static void drop(bbc_cache *c, bbc_entry *e)`
-- `bbc_free` (function) `src/blur_cache.c:42` `void bbc_free(bbc_cache *c)`
-- `same_pixels` (function) `src/blur_cache.c:49` `static int same_pixels(const bbc_entry *e, const unsigned char *px, int stride)`
-- `copy_rows` (function) `src/blur_cache.c:56` `static void copy_rows(unsigned char *to, size_t to_stride, const unsigned char *from, size_t from...`
-- `make_room` (function) `src/blur_cache.c:62` `static bbc_entry *make_room(bbc_cache *c, size_t need)` -- static int same_pixels(const bbc_entry *e, const unsigned char *px, int stride) { size_t row = (size_t)e->w * 4u...
-- `blur_argb` (function) `src/blur_cache.c:77` `static int blur_argb(unsigned char *px, int w, int h, int stride, double sigma)` -- for (;;) { bbc_entry *free_slot = NULL, *old = NULL; for (size_t i = 0; i < c->cap; ++i) { bbc_entry *e = &c->e[i]...
-- `bbc_blur` (function) `src/blur_cache.c:96` `int bbc_blur(bbc_cache *c, unsigned char *px, int w, int h, int stride, double sigma)`
-- `bbc_bytes` (function) `src/blur_cache.c:121` `size_t bbc_bytes(const bbc_cache *c)`
-- `bbc_hits` (function) `src/blur_cache.c:122` `size_t bbc_hits(const bbc_cache *c)`
-
-## src/border_collapse.c
-Depends on: `include/border_collapse.h`, `include/css.h`
-- `style_rank` (function) `src/border_collapse.c:8` `static int style_rank(int style)`
-- `bcl_winner` (function) `src/border_collapse.c:16` `bcl_side bcl_winner(bcl_side a, bcl_side b)`
-- `share` (function) `src/border_collapse.c:25` `static bcl_side share(bcl_side w, int first)` -- The share of a border two cells split: the first cell (left or upper) takes the smaller half.
-- `whole` (function) `src/border_collapse.c:32` `static bcl_side whole(bcl_side w)`
-- `bcl_resolve` (function) `src/border_collapse.c:36` `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_...`
-
-## src/box_blur.c
-Depends on: `include/box_blur.h`
-- `bb_box_sizes` (function) `src/box_blur.c:8` `int bb_box_sizes(double sigma, int sizes[3])`
-- `variance` (function) `src/box_blur.c:11` `* width w has variance (w^2 - 1) / 12): the ideal common width, rounded down * to an odd wl and up to wu = wl + 2...`
-- `box_recip` (function) `src/box_blur.c:32` `static uint64_t box_recip(int bw)` -- floor((sum + bw/2) / bw) without a division: m = floor(2^32 / bw) + 1 makes (n * m) >> 32 exact for every n < 2^32 /...
-- `box_avg` (function) `src/box_blur.c:33` `static unsigned char box_avg(long sum, int bw, uint64_t m)`
-- `box_line` (function) `src/box_blur.c:39` `static void box_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)` -- One box pass of odd width bw over n samples spaced `step` apart, through tmp * (n bytes).
-- `box_cols` (function) `src/box_blur.c:56` `static void box_cols(unsigned char *buf, int w, int h, int stride, int bw,
-                     u...` -- One box pass of odd width bw down every column at once: the same running sums as box_line with step = stride, but...
-- `bb_blur_a8` (function) `src/box_blur.c:82` `int bb_blur_a8(unsigned char *buf, int w, int h, int stride, double sigma)`
-- `bb_ink_rect` (function) `src/box_blur.c:102` `int bb_ink_rect(const unsigned char *argb, int w, int h, int stride, double sigma, int rect[4])`
-
-## src/box_hit.c
-Depends on: `include/box_hit.h`
-- `contains` (function) `src/box_hit.c:8` `static int contains(const bh_rect *b, double px, double py)`
-- `inside` (function) `src/box_hit.c:16` `static int inside(int box, int anc, const int *parent, size_t nparent)` -- box_hit -- the element under the pointer when no text is (spec/box_hit.md).
-- `smallest` (function) `src/box_hit.c:25` `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,
-                ...` -- return 0; return px >= b->x && py >= b->y && px < b->x + b->w && py < b->y + b->h; } /* 1 when `box` is strictly...
-- `bh_pick_rect` (function) `src/box_hit.c:40` `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
-                   ...`
-- `bh_pick_tree` (function) `src/box_hit.c:52` `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
-                      ...`
-- `bh_pick` (function) `src/box_hit.c:58` `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
 
 
 Next: [API_p13.md](API_p13.md)

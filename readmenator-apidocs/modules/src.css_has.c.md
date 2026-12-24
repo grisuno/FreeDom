@@ -70,7 +70,7 @@ The CSEL_STATE_* bits the document's dynamic state (css_chain.h cch_state) gives
 
 **Returns:** `unsigned`
 
-> **Inherited:** Documentation from [`csel_node_state`](#csel_node_state) (include/css_select.h:305).
+> **Inherited:** Documentation from [`csel_node_state`](#csel_node_state) (include/css_select.h:313).
 
 *Calls:* [`cch_state_bits`](#cch_state_bits)
 
@@ -80,7 +80,7 @@ The CSEL_STATE_* bits the document's dynamic state (css_chain.h cch_state) gives
 
 ### `csel_has_matches`
 
-`function` | [src/css_has.c:205](../../src/css_has.c#L205)
+`function` | [src/css_has.c:212](../../src/css_has.c#L212)
 
 ```c
 int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node)
@@ -98,7 +98,7 @@ int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_has_matches`](#csel_has_matches) (include/css_select.h:303).
+> **Inherited:** Documentation from [`csel_has_matches`](#csel_has_matches) (include/css_select.h:311).
 
 *Calls:* [`CSEL_SUB_IS_ARG`](include.css_select.h.md#csel_sub_is_arg)
 

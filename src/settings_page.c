@@ -412,12 +412,28 @@ static void cat_identity(builder *b) {
     close_group(b);
 }
 
+const char *stp_store_url(int store) {
+    static const char *const URL[STP_STORE_COUNT] = {
+        "https://addons.mozilla.org/firefox/extensions/",
+        "https://chromewebstore.google.com/category/extensions",
+    };
+    return (store >= 0 && store < STP_STORE_COUNT) ? URL[store] : NULL;
+}
+
 static void cat_extensions(builder *b) {
     const stp_state *s = b->s;
-    open_group(b, "Installed extensions", "Firefox and Chrome packages (.xpi, .crx, .zip) or folders in the "
-                                          "\"extensions\" directory of your Freedom configuration. To install one, press "
-                                          "\"Add to Firefox\" on addons.mozilla.org or open its .xpi or .crx link. A "
-                                          "change applies to the pages you open next.");
+    open_group(b, "Add extensions", "Freedom runs extensions made for Firefox, Chrome and Brave. Open a store and press its "
+                                    "\"Add\" button, or choose a package you already have (.xpi, .crx or .zip). Freedom shows "
+                                    "what the extension can do and asks before it installs anything.");
+    flow g = flow_open(b);
+    stp_item *it = button(b, &g, STP_ACT_EXT_STORE, STP_STORE_FIREFOX, "Firefox Add-ons");
+    if (it != NULL) it->on = 1;
+    it = button(b, &g, STP_ACT_EXT_STORE, STP_STORE_CHROME, "Chrome Web Store");
+    if (it != NULL) it->on = 1;
+    (void)button(b, &g, STP_ACT_EXT_FILE, 0, "Install from file\xE2\x80\xA6");
+    flow_close(b);
+    close_group(b);
+    open_group(b, "Installed extensions", "A change applies to the pages you open next.");
     text_row(b, STP_K_HINT, STP_FONT_SMALL, s->ext_note);
     size_t n = (s->exts != NULL && s->ext_on != NULL) ? s->n_exts : 0;
     for (size_t i = 0; i < n && i < STP_MAX_EXTS; ++i) {

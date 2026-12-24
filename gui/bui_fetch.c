@@ -820,6 +820,7 @@ static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const c
     gui_seed_extensions(w, t, w->cur_top, 0);
     tab_set_cookie_jar(t, g->wc.cookies ? sf_document_cookie : NULL);
     seed_local_storage(w, t, g->wc.cookies);
+    tab_set_text(t, cvt_layout);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
     g->mse = mse_for_tab(t);
     tab_set_live_frames(t, 1);                   /* frame_host runs them */
@@ -1025,18 +1026,7 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
     if (rd_build(page.view, wc_render_caps(wc), w->cur_top, &doc) == RD_OK) {
         set_doc(w, doc);
     }
-    w->page_load_mono_ms = now_ms();  /* Phase R1: animation frame clock baseline */
-    /* Activate the frame clock if any box has a CSS animation duration set.
-     * Without this the event loop never repaints for animation frames. */
-    {
-        size_t nb = rd_box_count(doc);
-        int has_anim = 0;
-        for (size_t i = 0; !has_anim && i < nb; ++i) {
-            const pv_box_def *bx = rd_box_at(doc, i);
-            if (bx->anim_duration_ms > 0) has_anim = 1;
-        }
-        fc_set_active(&w->fc, has_anim);
-    }
+    w->page_load_mono_ms = now_ms();
     if (keep) {
         w->hover_href = NULL;         /* aliased the document it was found in */
         w->hover_cursor = CSS_CUR_UNSET;

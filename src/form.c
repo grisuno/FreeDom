@@ -9,6 +9,8 @@
 
 #include "form.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 const char FM_CONTENT_TYPE_URLENCODED[] = "application/x-www-form-urlencoded";
@@ -188,5 +190,104 @@ fm_status fm_build(const char *base, const char *action, fm_method method,
     out->content_type = NULL;
     out->kind = FM_NAVIGATE;
     out->reason = FM_BLOCK_NONE;
+    return FM_OK;
+}
+
+/* --- multipart/form-data (HTML 4.10.21.7) --- */
+
+typedef struct mp_buf { char *s; size_t n, cap; int bad; } mp_buf;
+
+static void mp_put(mp_buf *b, const char *s, size_t n) {
+    if (b->bad || n == 0) return;
+    if (n > FM_MULTIPART_MAX - b->n) { b->bad = 1; return; }
+    if (n > b->cap - b->n) {
+        size_t c = b->cap == 0 ? 4096 : b->cap;
+        while (c - b->n < n) c *= 2;
+        char *g = (char *)realloc(b->s, c);
+        if (g == NULL) { b->bad = 1; return; }
+        b->s = g;
+        b->cap = c;
+    }
+    memcpy(b->s + b->n, s, n);
+    b->n += n;
+}
+
+static void mp_str(mp_buf *b, const char *s) { mp_put(b, s, strlen(s)); }
+
+/* Newlines are CRLF; in a name or a file name (quoted) they and the quote are escaped. */
+static void mp_text(mp_buf *b, const char *s, int quoted) {
+    for (; *s != '\0'; ++s) {
+        if (*s == '\r' || *s == '\n') {
+            if (*s == '\r' && s[1] == '\n') ++s;
+            mp_str(b, quoted ? "%0D%0A" : "\r\n");
+        } else if (quoted && *s == '"') {
+            mp_str(b, "%22");
+        } else {
+            mp_put(b, s, 1);
+        }
+    }
+}
+
+static int boundary_len(const char *s, size_t n) {
+    size_t i = 0;
+    while (i < n && ((s[i] >= '0' && s[i] <= '9') || (s[i] >= 'a' && s[i] <= 'z') || (s[i] >= 'A' && s[i] <= 'Z') || s[i] == '-')) ++i;
+    return i > 0 && i <= FM_BOUNDARY_MAX ? (int)i : 0;
+}
+
+/* A media type that cannot open another header line. */
+static const char *mp_type(const char *t) {
+    if (t == NULL || t[0] == '\0') return "application/octet-stream";
+    for (const char *p = t; *p != '\0'; ++p) if ((unsigned char)*p < 0x20 || (unsigned char)*p > 0x7e) return "application/octet-stream";
+    return t;
+}
+
+fm_status fm_multipart(const fm_part *parts, size_t n, const char *boundary, char **out, size_t *len) {
+    if (out == NULL || len == NULL || boundary == NULL || (n > 0 && parts == NULL)) return FM_ERR_NULL_ARG;
+    *out = NULL;
+    *len = 0;
+    size_t bl = strlen(boundary);
+    if (bl == 0 || (size_t)boundary_len(boundary, bl) != bl) return FM_ERR_NULL_ARG;
+    mp_buf b = { 0 };
+    for (size_t i = 0; i < n; ++i) {
+        const fm_part *p = &parts[i];
+        if (p->name == NULL) continue;
+        mp_str(&b, "--");
+        mp_str(&b, boundary);
+        mp_str(&b, "\r\nContent-Disposition: form-data; name=\"");
+        mp_text(&b, p->name, 1);
+        if (p->filename != NULL) {
+            mp_str(&b, "\"; filename=\"");
+            mp_text(&b, p->filename, 1);
+            mp_str(&b, "\"\r\nContent-Type: ");
+            mp_str(&b, mp_type(p->type));
+            mp_str(&b, "\r\n\r\n");
+            if (p->data != NULL) mp_put(&b, p->data, p->len);
+        } else {
+            mp_str(&b, "\"\r\n\r\n");
+            mp_text(&b, p->value != NULL ? p->value : "", 0);
+        }
+        mp_str(&b, "\r\n");
+    }
+    mp_str(&b, "--");
+    mp_str(&b, boundary);
+    mp_str(&b, "--\r\n");
+    if (b.bad) { free(b.s); return FM_ERR_OVERFLOW; }
+    *out = b.s;
+    *len = b.n;
+    return FM_OK;
+}
+
+fm_status fm_multipart_type(const char *body, size_t len, char *out, size_t cap) {
+    if (body == NULL || out == NULL || cap == 0) return FM_ERR_NULL_ARG;
+    out[0] = '\0';
+    if (len < 5 || body[0] != '-' || body[1] != '-') return FM_ERR_NULL_ARG;
+    size_t k = (size_t)boundary_len(body + 2, len - 2);
+    if (k == 0 || k + 4 > len || body[2 + k] != '\r' || body[3 + k] != '\n') return FM_ERR_NULL_ARG;
+    if (k + 4 == len) {                          /* no parts: the first line is the last one */
+        if (k <= 2 || body[k] != '-' || body[1 + k] != '-') return FM_ERR_NULL_ARG;
+        k -= 2;
+    }
+    int r = snprintf(out, cap, "multipart/form-data; boundary=%.*s", (int)k, body + 2);
+    if (r < 0 || (size_t)r >= cap) { out[0] = '\0'; return FM_ERR_OVERFLOW; }
     return FM_OK;
 }

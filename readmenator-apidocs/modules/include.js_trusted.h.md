@@ -1,6 +1,6 @@
 # `include/js_trusted.h`
 
-> Source: [include/js_trusted.h:1](../../include/js_trusted.h#L1) | language `h` | coverage 35.3% | [API index](../index.md)
+> Source: [include/js_trusted.h:1](../../include/js_trusted.h#L1) | language `h` | coverage 38.9% | [API index](../index.md)
 
 ## Contents
 
@@ -8,7 +8,7 @@
 - **Enums:** [`jt_ws_kind`](#jt_ws_kind), [`jt_ws_event_kind`](#jt_ws_event_kind)
 - **Type Aliases:** [`kind`](#kind)
 - **Functions:** [`null`](#null), [`scripts`](#scripts), [`jt_take_opens`](#jt_take_opens), [`parent`](#parent), [`jt_take_ws`](#jt_take_ws), [`jt_ws_ops_free`](#jt_ws_ops_free), [`jt_ws_event`](#jt_ws_event), [`jt_take_storage`](#jt_take_storage), [`realm`](#realm)
-- **Macros:** [`JT_WS_MAX`](#jt_ws_max), [`JT_WS_MAX_OPS`](#jt_ws_max_ops), [`JT_WS_MAX_BYTES`](#jt_ws_max_bytes)
+- **Macros:** [`JT_WS_MAX`](#jt_ws_max), [`JT_WS_MAX_OPS`](#jt_ws_max_ops), [`JT_WS_MAX_UPLOAD`](#jt_ws_max_upload), [`JT_WS_MAX_BYTES`](#jt_ws_max_bytes)
 
 ## Type Diagram
 
@@ -25,13 +25,24 @@ classDiagram
     <<enum>> jt_ws_event_kind
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_include_js_trusted_h__JT_WS_MAX_BYTES(["JT_WS_MAX_BYTES"])
+    n_src_file_grant_c__token["file_grant.token"]
+    n_include_js_trusted_h__JT_WS_MAX_BYTES -.-> n_src_file_grant_c__token
+```
+
 ## Structs
 
 <a id="jt_ws_op"></a>
 
 ### `jt_ws_op`
 
-`struct` | [include/js_trusted.h:77](../../include/js_trusted.h#L77)
+`struct` | [include/js_trusted.h:80](../../include/js_trusted.h#L80)
 
 ```c
 typedef struct jt_ws_op
@@ -45,7 +56,7 @@ typedef struct jt_ws_op
 
 ### `jt_ws_kind`
 
-`enum` | [include/js_trusted.h:55](../../include/js_trusted.h#L55)
+`enum` | [include/js_trusted.h:56](../../include/js_trusted.h#L56)
 
 ```c
 typedef enum jt_ws_kind
@@ -57,7 +68,7 @@ typedef enum jt_ws_kind
 
 ### `jt_ws_event_kind`
 
-`enum` | [include/js_trusted.h:84](../../include/js_trusted.h#L84)
+`enum` | [include/js_trusted.h:87](../../include/js_trusted.h#L87)
 
 ```c
 typedef enum jt_ws_event_kind
@@ -71,7 +82,7 @@ typedef enum jt_ws_event_kind
 
 ### `kind`
 
-`type_alias` | [include/js_trusted.h:76](../../include/js_trusted.h#L76)
+`type_alias` | [include/js_trusted.h:79](../../include/js_trusted.h#L79)
 
 ```c
 typedef struct jt_ws_op { int kind;
@@ -150,7 +161,7 @@ Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noope
 
 ### `parent`
 
-`function` | [include/js_trusted.h:107](../../include/js_trusted.h#L107)
+`function` | [include/js_trusted.h:111](../../include/js_trusted.h#L111)
 
 ```c
 * socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);
@@ -164,7 +175,7 @@ Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noope
 
 ### `jt_take_ws`
 
-`function` | [include/js_trusted.h:113](../../include/js_trusted.h#L113)
+`function` | [include/js_trusted.h:117](../../include/js_trusted.h#L117)
 
 ```c
 size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);
@@ -192,7 +203,7 @@ Returns the count. Operations past JT_WS_MAX_OPS/JT_WS_MAX_BYTES are dropped and
 
 ### `jt_ws_ops_free`
 
-`function` | [include/js_trusted.h:114](../../include/js_trusted.h#L114)
+`function` | [include/js_trusted.h:118](../../include/js_trusted.h#L118)
 
 ```c
 void jt_ws_ops_free(jt_ws_op *ops, size_t n);
@@ -213,7 +224,7 @@ void jt_ws_ops_free(jt_ws_op *ops, size_t n);
 
 ### `jt_ws_event`
 
-`function` | [include/js_trusted.h:119](../../include/js_trusted.h#L119)
+`function` | [include/js_trusted.h:123](../../include/js_trusted.h#L123)
 
 ```c
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);
@@ -244,7 +255,7 @@ Returns 1 when a live socket with that id received it.
 
 ### `jt_take_storage`
 
-`function` | [include/js_trusted.h:131](../../include/js_trusted.h#L131)
+`function` | [include/js_trusted.h:135](../../include/js_trusted.h#L135)
 
 ```c
 int jt_take_storage(js_context *ctx, char **out, size_t *len);
@@ -270,7 +281,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `realm`
 
-`function` | [include/js_trusted.h:134](../../include/js_trusted.h#L134)
+`function` | [include/js_trusted.h:138](../../include/js_trusted.h#L138)
 
 ```c
 * runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and budget. ctx NULL => JD_ERR_NULL_ARG. */ jd_status jt_enable_worker(js_context *ctx);
@@ -308,16 +319,32 @@ sockets per page
 
 ---
 
+<a id="jt_ws_max_upload"></a>
+
+### `JT_WS_MAX_UPLOAD`
+
+`macro` | [include/js_trusted.h:53](../../include/js_trusted.h#L53)
+
+```c
+#define JT_WS_MAX_UPLOAD
+```
+
+ops per response
+
+---
+
 <a id="jt_ws_max_bytes"></a>
 
 ### `JT_WS_MAX_BYTES`
 
-`macro` | [include/js_trusted.h:53](../../include/js_trusted.h#L53)
+`macro` | [include/js_trusted.h:54](../../include/js_trusted.h#L54)
 
 ```c
 #define JT_WS_MAX_BYTES
 ```
 
-ops per response
+one JT_WS_FORM_MULTIPART, beside JT_WS_MAX_BYTES
+
+*Calls:* [`token`](src.file_grant.c.md#token)
 
 ---

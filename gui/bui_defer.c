@@ -321,7 +321,7 @@ static int runs_take_room(const rd_doc *doc, size_t k, size_t e) {
  * widest of its lines, where a line is its own content plus the floats beside it. 0 = not known
  * (a `%` width that would resolve against the answer itself, an unknown founder): the caller keeps
  * the full-width column. */
-static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
                                  const rd_doc *doc, const rc_defer_col *dc, double ctx_w) {
     double line = 0.0, widest = 0.0;
     int line_has_text = 0;
@@ -488,7 +488,10 @@ void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
             }
         }
         if (fw > 0.0) {
-            border[c] = fw;
+            const rd_block *f0 = rd_at(doc, dc->rs[0]);
+            int fb = f0->float_oid == dc->key ? f0->float_obox : f0->float_box;
+            double grown = table_grown_w(cr, w, th, NULL, doc, fb, ctx_w);
+            border[c] = grown > 0.0 ? grown + float_founder_edges(doc, fb, ctx_w) : fw;
         } else if (ngroups <= 1) {
             /* A single-group column with no declared width is `width:auto`: it shrinks to
              * its content (CSS 2.1 10.3.5), border box included, never to an inner px cap. */

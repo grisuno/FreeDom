@@ -22,8 +22,6 @@
 #define CSS_MAX_BG_URLS      4096u
 #define CSS_MAX_CONTENT_URLS 4096u
 
-#define CSS_MAX_KEYFRAMES 4
-#define CSS_MAX_KEYFRAME_STOPS 8
 #define CSS_MAX_KEYFRAME_DECLS 64
 #define CSS_INLINE_BG_URLS 8u
 
@@ -255,6 +253,9 @@ enum { P_COLOR = 0, P_BG, P_ALIGN, P_FONTSIZE, P_FONTABS, P_LINEHEIGHT, P_WEIGHT
          * They count only when they come from the declaration that won P_WIDTH/P_HEIGHT. */
         P_WIDTH_LO, P_WIDTH_LO_PM, P_WIDTH_HI, P_WIDTH_HI_PM,
         P_HEIGHT_LO, P_HEIGHT_LO_PM, P_HEIGHT_HI, P_HEIGHT_HI_PM,
+        /* animation-play-state; like the other P_ANIM_ and P_TRANSITION_ slots, an index into the content pool
+         * of the longhand's text (spec/motion.md; APPENDED). */
+        P_ANIM_PLAY,
         P_NSLOTS };
 
 typedef struct css_decl {

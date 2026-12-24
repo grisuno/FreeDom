@@ -1021,6 +1021,39 @@ int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i) {
     return 0;
 }
 
+static int own_z(const pv_box_def *b) { return (b->z_index == PV_LEN_UNSET) ? 0 : b->z_index; }
+
+int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root) {
+    if (boxes == NULL || root_of == NULL || root >= nbox) return 0;
+    int z = own_z(&boxes[root]);
+    int cur = boxes[root].parent_id;
+    for (size_t hop = 0; cur >= 0 && (size_t)cur < nbox && hop < nbox; ++hop) {
+        int r = root_of[cur];
+        if (r < 0 || (size_t)r >= nbox) break;
+        if (own_z(&boxes[r]) > z) z = own_z(&boxes[r]);
+        cur = boxes[r].parent_id;
+    }
+    return z;
+}
+
+/* Whether nested root s has to wait for an out-of-flow box of the enclosing root `cur`: one that
+ * precedes it in the tree at no higher z, and none stacked above it, which it would cover. `last`
+ * is the greatest tree rank inside each box's subtree. */
+static int waits_inside(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos,
+                        const size_t *order, const size_t *last, size_t cur, size_t s) {
+    int under = 0, zs = own_z(&boxes[s]), zc = own_z(&boxes[cur]);
+    for (size_t k = 0; k < npos; ++k) {
+        size_t p = pos[k].box_index;
+        if (p >= nbox || order[p] <= order[cur] || order[p] > last[cur]) continue;
+        if (order[p] >= order[s] && order[p] <= last[s]) continue;      /* inside s: goes with it */
+        int zp = own_z(&boxes[p]);
+        if (zp < 0 || bt_oof_root(boxes, nbox, (int)p) != (int)p) continue;
+        if (zp > zs && zp <= zc) return 0;
+        if (zp <= zs && order[p] < order[s]) under = 1;
+    }
+    return under;
+}
+
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positioned *pos, size_t npos,
                       const char *in_flow, int *root_of, size_t *order_of) {
@@ -1075,6 +1108,13 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
      * every ancestor before its descendants. */
     size_t by_order[BT_MAX_POSITIONED];
     for (size_t i = 0; i < nbox; ++i) by_order[order[i]] = i;
+    size_t last[BT_MAX_POSITIONED];
+    for (size_t i = 0; i < nbox; ++i) last[i] = order[i];
+    for (size_t k = nbox; k-- > 0; ) {      /* children come after their parent in the walk */
+        size_t i = by_order[k];
+        int par = boxes[i].parent_id;
+        if (par >= 0 && (size_t)par < nbox && order[par] < order[i] && last[i] > last[par]) last[par] = last[i];
+    }
     for (size_t k = 0; k < nbox; ++k) {
         size_t s = by_order[k];
         if (root_of[s] != (int)s) continue;
@@ -1083,7 +1123,11 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
             if (root_of[cur] == cur) {
                 int zc = (boxes[cur].z_index == PV_LEN_UNSET) ? 0 : boxes[cur].z_index;
                 int zs = (boxes[s].z_index == PV_LEN_UNSET) ? 0 : boxes[s].z_index;
-                if (zs <= zc || bt_fades(boxes, nbox, (size_t)cur)) { root_of[s] = -1; --nroots; }
+                if (bt_fades(boxes, nbox, (size_t)cur) ||
+                    (zs <= zc && !waits_inside(boxes, nbox, pos, npos, order, last, (size_t)cur, s))) {
+                    root_of[s] = -1;
+                    --nroots;
+                }
                 break;
             }
             cur = boxes[cur].parent_id;

@@ -1,8 +1,258 @@
-# Symbols (page 13 of 34)
+# Symbols (page 13 of 36)
 Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `tsh_shutdown` | function | `include/text_shape.h:160` | `void tsh_shutdown(void);` |
+| `tsh_status` | enum | `include/text_shape.h:80` | `` |
+| `tsh_webfont_clear` | function | `include/text_shape.h:126` | `void tsh_webfont_clear(void);` |
+| `tsh_webfont_register` | function | `include/text_shape.h:114` | `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic);` |
+| `tsh_webset` | type_alias | `include/text_shape.h:130` | `typedef struct tsh_webset tsh_webset;` |
+| `tsh_webset_free` | function | `include/text_shape.h:133` | `void tsh_webset_free(tsh_webset *s);` |
+| `tsh_webset_new` | function | `include/text_shape.h:131` | `tsh_webset *tsh_webset_new(void);` |
+| `tsh_webset_use` | function | `include/text_shape.h:132` | `tsh_webset *tsh_webset_use(tsh_webset *s);` |
+| `wins` | function | `include/text_shape.h:58` | `* the first name the resolver accepts wins (returns 1, family in out). Pure: the * resolver is injected (fontconfig...` |
+| `FREEDOM_TEXTFIELD_H` | macro | `include/textfield.h:8` | `#define FREEDOM_TEXTFIELD_H` |
+| `TF_MAX` | macro | `include/textfield.h:16` | `#define TF_MAX` |
+| `TF_UNDO_MAX` | macro | `include/textfield.h:17` | `#define TF_UNDO_MAX` |
+| `tf_backspace` | function | `include/textfield.h:53` | `void tf_backspace(tf_field *f);` |
+| `tf_clear` | function | `include/textfield.h:46` | `void tf_clear(tf_field *f);` |
+| `tf_cursor` | function | `include/textfield.h:76` | `size_t tf_cursor(const tf_field *f);` |
+| `tf_delete` | function | `include/textfield.h:54` | `void tf_delete(tf_field *f);` |
+| `tf_edge` | function | `include/textfield.h:60` | `void tf_edge(tf_field *f, int dir, int extend);` |
+| `tf_end` | function | `include/textfield.h:63` | `void tf_end(tf_field *f);` |
+| `tf_field` | struct | `include/textfield.h:22` | `` |
+| `tf_free` | function | `include/textfield.h:41` | `void tf_free(tf_field *f);` |
+| `tf_history` | struct | `include/textfield.h:19` | `` |
+| `tf_home` | function | `include/textfield.h:62` | `void tf_home(tf_field *f);` |
+| `tf_init` | function | `include/textfield.h:40` | `void tf_init(tf_field *f);` |
+| `tf_len` | function | `include/textfield.h:75` | `size_t tf_len(const tf_field *f);` |
+| `tf_move` | function | `include/textfield.h:57` | `void tf_move(tf_field *f, long delta);` |
+| `tf_pick_word` | function | `include/textfield.h:65` | `void tf_pick_word(tf_field *f, size_t pos);` |
+| `tf_redo` | function | `include/textfield.h:72` | `int tf_redo(tf_field *f);` |
+| `tf_select_all` | function | `include/textfield.h:64` | `void tf_select_all(tf_field *f);` |
+| `tf_selection` | function | `include/textfield.h:68` | `int tf_selection(const tf_field *f, size_t *a, size_t *b);` |
+| `tf_status` | enum | `include/textfield.h:33` | `` |
+| `tf_step` | function | `include/textfield.h:58` | `void tf_step(tf_field *f, long delta, int extend);` |
+| `tf_take` | function | `include/textfield.h:42` | `void tf_take(tf_field *dst, tf_field *src);` |
+| `tf_text` | function | `include/textfield.h:74` | `const char *tf_text(const tf_field *f);` |
+| `tf_to` | function | `include/textfield.h:61` | `void tf_to(tf_field *f, size_t pos, int extend);` |
+| `tf_undo` | function | `include/textfield.h:71` | `int tf_undo(tf_field *f);` |
+| `tf_word` | function | `include/textfield.h:59` | `void tf_word(tf_field *f, int dir, int extend);` |
+| `FREEDOM_TLS_IMPERSONATE_H` | macro | `include/tls_impersonate.h:2` | `#define FREEDOM_TLS_IMPERSONATE_H` |
+| `TI_MAGIC` | macro | `include/tls_impersonate.h:60` | `#define TI_MAGIC` |
+| `TI_MAX_BODY` | macro | `include/tls_impersonate.h:64` | `#define TI_MAX_BODY` |
+| `TI_MAX_CHAIN` | macro | `include/tls_impersonate.h:67` | `#define TI_MAX_CHAIN` |
+| `TI_MAX_GROUP` | macro | `include/tls_impersonate.h:68` | `#define TI_MAX_GROUP` |
+| `TI_MAX_HEADERS` | macro | `include/tls_impersonate.h:63` | `#define TI_MAX_HEADERS` |
+| `TI_MAX_METHOD` | macro | `include/tls_impersonate.h:62` | `#define TI_MAX_METHOD` |
+| `TI_MAX_RESP_BODY` | macro | `include/tls_impersonate.h:66` | `#define TI_MAX_RESP_BODY` |
+| `TI_MAX_RESP_HDR` | macro | `include/tls_impersonate.h:65` | `#define TI_MAX_RESP_HDR` |
+| `TI_MAX_URL` | macro | `include/tls_impersonate.h:61` | `#define TI_MAX_URL` |
+| `chain` | function | `include/tls_impersonate.h:32` | `* * The response carries the peer certificate chain (DER) and the negotiated group so * the TRUSTED PARENT...` |
+| `path` | function | `include/tls_impersonate.h:26` | `* Zero Knowledge path (PQ-hybrid, VERIFYPEER). * * 2. ti_encode_x / ti_decode_x — the length-prefixed, fail-closed...` |
+| `status` | type_alias | `include/tls_impersonate.h:82` | `typedef struct ti_resp { long status;` |
+| `success` | function | `include/tls_impersonate.h:97` | `* ti_decode_* returns 0 on success (out fully populated), <0 on any malformed, * truncated or over-cap input (out...` |
+| `ti_decode_req` | function | `include/tls_impersonate.h:101` | `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out);` |
+| `ti_decode_resp` | function | `include/tls_impersonate.h:105` | `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out);` |
+| `ti_encode_resp` | function | `include/tls_impersonate.h:104` | `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap);` |
+| `ti_profile` | enum | `include/tls_impersonate.h:41` | `` |
+| `ti_req` | struct | `include/tls_impersonate.h:72` | `` |
+| `ti_req_free` | function | `include/tls_impersonate.h:102` | `void ti_req_free(ti_req *r);` |
+| `ti_resp` | struct | `include/tls_impersonate.h:82` | `` |
+| `ti_resp_free` | function | `include/tls_impersonate.h:106` | `void ti_resp_free(ti_resp *r);` |
+| `ti_should_impersonate` | function | `include/tls_impersonate.h:56` | `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled, int user_opt_in);` |
+| `FREEDOM_UI_H` | macro | `include/ui.h:2` | `#define FREEDOM_UI_H` |
+| `available` | function | `include/ui.h:91` | `* cheapest artifact to inspect a render where no display is available (CI, an AI * agent): export, then read the PNG...` |
+| `disk` | function | `include/ui.h:118` | `* images are read from disk (confined to the document directory by render_doc). * top_url is the page origin (https...` |
+| `fh_host` | struct | `include/ui.h:130` | `` |
+| `images` | function | `include/ui.h:120` | `* fetcher loads no images (placeholders, as before). Any image that fails falls back * to its placeholder...` |
+| `jg_table` | struct | `include/ui.h:100` | `` |
+| `offset` | type_alias | `include/ui.h:30` | `typedef struct ui_line { size_t offset;` |
+| `out` | function | `include/ui.h:103` | `* ui_render_png does and fills *out (jg_init'ed by the caller) with one rect per * element in document coordinates...` |
+| `placeholders` | function | `include/ui.h:113` | `* above always draw image placeholders (no worker to decode hostile bytes);` |
+| `rd_doc` | struct | `include/ui.h:74` | `` |
+| `shortcut` | function | `include/ui.h:71` | `* from a keyboard shortcut (Ctrl+Shift+E only relaxes a weak-but-valid certificate). */ void...` |
+| `space` | function | `include/ui.h:44` | `* Breaks at the last fitting space (the break space is consumed), hard-breaks * words longer than max_cols, and...` |
+| `tab` | struct | `include/ui.h:110` | `` |
+| `ui_clamp_scroll` | function | `include/ui.h:55` | `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines);` |
+| `ui_layout` | struct | `include/ui.h:35` | `` |
+| `ui_layout_free` | function | `include/ui.h:52` | `void ui_layout_free(ui_layout *lay);` |
+| `ui_line` | struct | `include/ui.h:30` | `` |
+| `ui_persisted_prefs` | function | `include/ui.h:161` | `int ui_persisted_prefs(prefs_state *out);` |
+| `ui_render_viewport_w` | function | `include/ui.h:156` | `int ui_render_viewport_w(void);` |
+| `ui_status` | enum | `include/ui.h:20` | `` |
+| `FREEDOM_URL_H` | macro | `include/url.h:2` | `#define FREEDOM_URL_H` |
+| `URL_ERR_NOT_HTTPS` | function | `include/url.h:131` | `* URL_ERR_NOT_HTTPS (out untouched);` |
+| `URL_MAX_LEN` | macro | `include/url.h:30` | `#define URL_MAX_LEN` |
+| `URL_SEARCH_ENDPOINT` | macro | `include/url.h:76` | `#define URL_SEARCH_ENDPOINT` |
+| `none` | function | `include/url.h:227` | `* that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not * fit (*out is...` |
+| `password` | function | `include/url.h:182` | `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...` |
+| `path` | function | `include/url.h:137` | `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);` |
+| `url` | function | `include/url.h:148` | `* Every field ALIASES the input url (not owned, valid while url is alive);` |
+| `url_authority_len` | function | `include/url.h:51` | `size_t url_authority_len(const char *url);` |
+| `url_file_path` | function | `include/url.h:143` | `const char *url_file_path(const char *s);` |
+| `url_has_scheme` | function | `include/url.h:46` | `int url_has_scheme(const char *s);` |
+| `url_is_extension` | function | `include/url.h:206` | `int url_is_extension(const char *s);` |
+| `url_is_https` | function | `include/url.h:42` | `int url_is_https(const char *s);` |
+| `url_omni_kind` | enum | `include/url.h:78` | `` |
+| `url_parts` | struct | `include/url.h:151` | `` |
+| `url_search_endpoint` | function | `include/url.h:117` | `const char *url_search_endpoint(url_search_engine e);` |
+| `url_search_engine` | enum | `include/url.h:101` | `` |
+| `url_search_engine_host` | function | `include/url.h:119` | `const char *url_search_engine_host(url_search_engine e);` |
+| `url_search_engine_name` | function | `include/url.h:118` | `const char *url_search_engine_name(url_search_engine e);` |
+| `url_split` | function | `include/url.h:176` | `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...` |
+| `url_status` | enum | `include/url.h:32` | `` |
+| `FREEDOM_URL_WHATWG_H` | macro | `include/url_whatwg.h:6` | `#define FREEDOM_URL_WHATWG_H` |
+| `UW_MAX_LEN` | macro | `include/url_whatwg.h:14` | `#define UW_MAX_LEN` |
+| `part` | type_alias | `include/url_whatwg.h:26` | `typedef struct uw_url { uw_span part[UW_N];` |
+| `setter` | function | `include/url_whatwg.h:32` | `* UW_ORIGIN has no setter (UW_ERR_INVALID). */ uw_status uw_set(uw_url *u, uw_part part, const char *value, size_t...` |
+| `uw_free` | function | `include/url_whatwg.h:36` | `void uw_free(uw_url *u);` |
+| `uw_part` | enum | `include/url_whatwg.h:18` | `` |
+| `uw_span` | struct | `include/url_whatwg.h:23` | `` |
+| `uw_status` | enum | `include/url_whatwg.h:16` | `` |
+| `uw_url` | struct | `include/url_whatwg.h:26` | `` |
+| `FREEDOM_UTF8_STEP_H` | macro | `include/utf8_step.h:2` | `#define FREEDOM_UTF8_STEP_H` |
+| `U8_MAX` | macro | `include/utf8_step.h:16` | `#define U8_MAX` |
+| `u8_next` | function | `include/utf8_step.h:29` | `static inline size_t u8_next(const char *s, size_t len, size_t pos)` |
+| `u8_prev` | function | `include/utf8_step.h:21` | `static inline size_t u8_prev(const char *s, size_t pos)` |
+| `UTIL_H` | macro | `include/util.h:5` | `#define UTIL_H` |
+| `fnv1a` | function | `include/util.h:67` | `static inline uint64_t fnv1a(const char *s, size_t n)` |
+| `mem_contains_ci` | function | `include/util.h:43` | `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)` |
+| `read_full` | function | `include/util.h:26` | `static inline int read_full(int fd, void *buf, size_t n)` |
+| `utf8_seq_len` | function | `include/util.h:57` | `static inline size_t utf8_seq_len(unsigned char c)` |
+| `write_full` | function | `include/util.h:15` | `static inline int write_full(int fd, const void *buf, size_t n)` |
+| `FREEDOM_VIDEO_CONTROLS_H` | macro | `include/video_controls.h:2` | `#define FREEDOM_VIDEO_CONTROLS_H` |
+| `VCL_BAR_H` | macro | `include/video_controls.h:18` | `#define VCL_BAR_H` |
+| `VCL_MAX_SEGMENT_S` | macro | `include/video_controls.h:24` | `#define VCL_MAX_SEGMENT_S` |
+| `VCL_MIN_H` | macro | `include/video_controls.h:20` | `#define VCL_MIN_H` |
+| `VCL_MIN_W` | macro | `include/video_controls.h:19` | `#define VCL_MIN_W` |
+| `VCL_PAD` | macro | `include/video_controls.h:21` | `#define VCL_PAD` |
+| `VCL_SEEK_STEP_S` | macro | `include/video_controls.h:25` | `#define VCL_SEEK_STEP_S` |
+| `VCL_TEXT_W` | macro | `include/video_controls.h:22` | `#define VCL_TEXT_W` |
+| `VCL_TRACK_H` | macro | `include/video_controls.h:23` | `#define VCL_TRACK_H` |
+| `bar` | type_alias | `include/video_controls.h:28` | `typedef struct vcl_geom { vcl_rect bar;` |
+| `frac` | function | `include/video_controls.h:50` | `* *frac (may be NULL) receives the track position for VCL_HIT_SEEK, else 0. */ vcl_hit_kind vcl_hit(const vcl_geom...` |
+| `h` | type_alias | `include/video_controls.h:26` | `typedef struct vcl_rect { double x, y, w, h;` |
+| `start` | function | `include/video_controls.h:61` | `* in *start (may be NULL). NULL/empty playlist => 0 and *start = 0. */ size_t vcl_segment_at(const hls_playlist *pl...` |
+| `vcl_clamp_frac` | function | `include/video_controls.h:71` | `double vcl_clamp_frac(double f);` |
+| `vcl_format_time` | function | `include/video_controls.h:75` | `size_t vcl_format_time(double seconds, char *buf, size_t cap);` |
+| `vcl_geom` | struct | `include/video_controls.h:29` | `` |
+| `vcl_hit_kind` | enum | `include/video_controls.h:38` | `` |
+| `vcl_layout` | function | `include/video_controls.h:47` | `int vcl_layout(double x, double y, double w, double h, vcl_geom *g);` |
+| `vcl_position` | function | `include/video_controls.h:68` | `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total);` |
+| `vcl_rect` | struct | `include/video_controls.h:27` | `` |
+| `vcl_seg_duration` | function | `include/video_controls.h:55` | `double vcl_seg_duration(double d);` |
+| `vcl_segment_start` | function | `include/video_controls.h:65` | `double vcl_segment_start(const hls_playlist *pl, size_t idx);` |
+| `vcl_total` | function | `include/video_controls.h:58` | `double vcl_total(const hls_playlist *pl);` |
+| `FREEDOM_VIDEO_PICK_H` | macro | `include/video_pick.h:2` | `#define FREEDOM_VIDEO_PICK_H` |
+| `page` | function | `include/video_pick.h:21` | `* click belongs to the page (spec/mse.md). */ int vpk_own_player(const pv_view *v);` |
+| `vpk_first_video` | function | `include/video_pick.h:18` | `const char *vpk_first_video(const pv_view *v);` |
+| `vpk_for_frame` | function | `include/video_pick.h:27` | `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);` |
+| `vpk_playable` | function | `include/video_pick.h:15` | `int vpk_playable(const char *src);` |
+| `FREEDOM_VIDEO_SCAN_H` | macro | `include/video_scan.h:2` | `#define FREEDOM_VIDEO_SCAN_H` |
+| `VSC_URL_MAX` | macro | `include/video_scan.h:10` | `#define VSC_URL_MAX` |
+| `vsc_document` | function | `include/video_scan.h:15` | `int vsc_document(const char *body, size_t blen, char *out, size_t outsz);` |
+| `FREEDOM_WAMR_GLUE_H` | macro | `include/wamr_glue.h:2` | `#define FREEDOM_WAMR_GLUE_H` |
+| `wasm_engine_t` | struct | `include/wamr_glue.h:18` | `` |
+| `wasm_instance_t` | struct | `include/wamr_glue.h:17` | `` |
+| `wg_engine_new` | function | `include/wamr_glue.h:24` | `struct wasm_engine_t *wg_engine_new(size_t budget);` |
+| `wg_heap_used` | function | `include/wamr_glue.h:27` | `size_t wg_heap_used(void);` |
+| `wg_memory` | function | `include/wamr_glue.h:34` | `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size);` |
+| `wg_memory_grow` | function | `include/wamr_glue.h:38` | `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta);` |
+| `wg_prime_stack` | function | `include/wamr_glue.h:42` | `void wg_prime_stack(void);` |
+| `wg_quiet` | function | `include/wamr_glue.h:45` | `void wg_quiet(void);` |
+| `wg_set_budget` | function | `include/wamr_glue.h:30` | `int wg_set_budget(struct wasm_instance_t *inst, int instructions);` |
+| `FREEDOM_WEB_REQUEST_H` | macro | `include/web_request.h:2` | `#define FREEDOM_WEB_REQUEST_H` |
+| `WR_MAX_EXTS` | macro | `include/web_request.h:17` | `#define WR_MAX_EXTS` |
+| `WR_MAX_FILTERS` | macro | `include/web_request.h:22` | `#define WR_MAX_FILTERS` |
+| `WR_MAX_HEADERS` | macro | `include/web_request.h:20` | `#define WR_MAX_HEADERS` |
+| `WR_MAX_LISTENERS` | macro | `include/web_request.h:18` | `#define WR_MAX_LISTENERS` |
+| `WR_MAX_REDIRECTS` | macro | `include/web_request.h:23` | `#define WR_MAX_REDIRECTS` |
+| `WR_MAX_URL` | macro | `include/web_request.h:21` | `#define WR_MAX_URL` |
+| `WR_MAX_URLS` | macro | `include/web_request.h:19` | `#define WR_MAX_URLS` |
+| `from` | function | `include/web_request.h:84` | `* permissions cover where it came from (r->url) and who asked. Forgets the request either way. */ int...` |
+| `url` | function | `include/web_request.h:74` | `* goes to url (cap bytes);` |
+| `wr_answer_headers` | function | `include/web_request.h:81` | `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);` |
+| `wr_answer_id` | function | `include/web_request.h:71` | `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen);` |
+| `wr_ext_gone` | function | `include/web_request.h:63` | `void wr_ext_gone(wr_state *s, uint16_t ext);` |
+| `wr_filter_piece` | function | `include/web_request.h:88` | `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);` |
+| `wr_free` | function | `include/web_request.h:49` | `void wr_free(wr_state *s);` |
+| `wr_may_block` | function | `include/web_request.h:56` | `int wr_may_block(const wr_state *s, uint16_t ext);` |
+| `wr_message` | function | `include/web_request.h:60` | `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);` |
+| `wr_new` | function | `include/web_request.h:48` | `wr_state *wr_new(void);` |
+| `wr_question` | function | `include/web_request.h:67` | `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking...` |
+| `wr_request` | struct | `include/web_request.h:32` | `` |
+| `wr_set_ext` | function | `include/web_request.h:53` | `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);` |
+| `wr_state` | type_alias | `include/web_request.h:29` | `typedef struct wr_state wr_state;` |
+| `wr_type_name` | function | `include/web_request.h:91` | `const char *wr_type_name(int dest);` |
+| `FREEDOM_WEB_STORAGE_H` | macro | `include/web_storage.h:2` | `#define FREEDOM_WEB_STORAGE_H` |
+| `WST_MAX_KEYS` | macro | `include/web_storage.h:18` | `#define WST_MAX_KEYS` |
+| `WST_MAX_ORIGINS` | macro | `include/web_storage.h:17` | `#define WST_MAX_ORIGINS` |
+| `WST_ORIGIN_MAX` | macro | `include/web_storage.h:20` | `#define WST_ORIGIN_MAX` |
+| `WST_QUOTA` | macro | `include/web_storage.h:19` | `#define WST_QUOTA` |
+| `full` | function | `include/web_storage.h:45` | `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...` |
+| `wst_db` | type_alias | `include/web_storage.h:21` | `typedef struct wst_db wst_db;` |
+| `wst_decode_check` | function | `include/web_storage.h:37` | `int wst_decode_check(const char *blob, size_t len);` |
+| `wst_encode` | function | `include/web_storage.h:33` | `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);` |
+| `wst_free` | function | `include/web_storage.h:28` | `void wst_free(wst_db *db);` |
+| `wst_new` | function | `include/web_storage.h:25` | `wst_db *wst_new(void);` |
+| `wst_origin_bytes` | function | `include/web_storage.h:59` | `size_t wst_origin_bytes(const wst_db *db, const char *origin);` |
+| `wst_replace` | function | `include/web_storage.h:42` | `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);` |
+| `CWS_ID_LEN` | macro | `include/web_store.h:17` | `#define CWS_ID_LEN` |
+| `CWS_MAX_PROOFS` | macro | `include/web_store.h:19` | `#define CWS_MAX_PROOFS` |
+| `CWS_URL_MAX` | macro | `include/web_store.h:18` | `#define CWS_URL_MAX` |
+| `FREEDOM_WEB_STORE_H` | macro | `include/web_store.h:2` | `#define FREEDOM_WEB_STORE_H` |
+| `cws_crx_id` | function | `include/web_store.h:34` | `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1]);` |
+| `cws_crx_url` | function | `include/web_store.h:31` | `int cws_crx_url(const char *id, char *out, size_t cap);` |
+| `cws_item_id` | function | `include/web_store.h:28` | `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1]);` |
+| `cws_status` | enum | `include/web_store.h:21` | `` |
+| `FREEDOM_WEBCAPS_H` | macro | `include/webcaps.h:2` | `#define FREEDOM_WEBCAPS_H` |
+| `WC_TICKS_UNLIMITED` | macro | `include/webcaps.h:92` | `#define WC_TICKS_UNLIMITED` |
+| `WC_TICKS_UNTRUSTED` | macro | `include/webcaps.h:91` | `#define WC_TICKS_UNTRUSTED` |
+| `js` | type_alias | `include/webcaps.h:38` | `typedef struct wc_caps { /* leak-free (global): granted by user toggle or allow.conf presentation-trust. */ bool js;` |
+| `js_mode` | type_alias | `include/webcaps.h:58` | `typedef struct wc_input { jsp_mode js_mode;` |
+| `wc_caps` | struct | `include/webcaps.h:38` | `` |
+| `wc_input` | struct | `include/webcaps.h:58` | `` |
+| `wc_tick_quota` | function | `include/webcaps.h:93` | `int wc_tick_quota(const wc_caps *c);` |
+| `FREEDOM_WEBCRYPTO_H` | macro | `include/webcrypto.h:4` | `#define FREEDOM_WEBCRYPTO_H` |
+| `WCR_MAX_DER` | macro | `include/webcrypto.h:16` | `#define WCR_MAX_DER` |
+| `WCR_MAX_DIGEST` | macro | `include/webcrypto.h:17` | `#define WCR_MAX_DIGEST` |
+| `WCR_MAX_POINT` | macro | `include/webcrypto.h:15` | `#define WCR_MAX_POINT` |
+| `WCR_MAX_SCALAR` | macro | `include/webcrypto.h:14` | `#define WCR_MAX_SCALAR` |
+| `wcr_aes_cbc` | function | `include/webcrypto.h:46` | `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, size_t n, uint8_t...` |
+| `wcr_aes_ctr` | function | `include/webcrypto.h:49` | `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits, const uint8_t *in...` |
+| `wcr_aes_gcm` | function | `include/webcrypto.h:42` | `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad...` |
+| `wcr_ec_check` | function | `include/webcrypto.h:27` | `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen);` |
+| `wcr_ec_generate` | function | `include/webcrypto.h:25` | `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q);` |
+| `wcr_ec_pair_check` | function | `include/webcrypto.h:29` | `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q);` |
+| `wcr_ecdh` | function | `include/webcrypto.h:31` | `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z);` |
+| `wcr_ecdsa_sign` | function | `include/webcrypto.h:33` | `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q, const uint8_t *msg, size_t n...` |
+| `wcr_ecdsa_verify` | function | `include/webcrypto.h:36` | `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n, const uint8_t *sig...` |
+| `wcr_hash_len` | function | `include/webcrypto.h:21` | `size_t wcr_hash_len(wcr_hash h);` |
+| `wcr_hkdf` | function | `include/webcrypto.h:51` | `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn, const uint8_t *info, size_t...` |
+| `wcr_hmac` | function | `include/webcrypto.h:39` | `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *out);` |
+| `wcr_pbkdf2` | function | `include/webcrypto.h:53` | `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn, unsigned iterations...` |
+| `wcr_pkcs8_decode` | function | `include/webcrypto.h:59` | `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q);` |
+| `wcr_pkcs8_encode` | function | `include/webcrypto.h:58` | `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);` |
+| `wcr_point_len` | function | `include/webcrypto.h:20` | `size_t wcr_point_len(wcr_curve c);` |
+| `wcr_prime` | function | `include/webcrypto.h:61` | `void wcr_prime(void);` |
+| `wcr_random` | function | `include/webcrypto.h:23` | `int wcr_random(uint8_t *out, size_t n);` |
+| `wcr_scalar_len` | function | `include/webcrypto.h:19` | `size_t wcr_scalar_len(wcr_curve c);` |
+| `wcr_spki_decode` | function | `include/webcrypto.h:57` | `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q);` |
+| `wcr_spki_encode` | function | `include/webcrypto.h:56` | `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);` |
+| `FREEDOM_WEBCRYPTO_RSA_H` | macro | `include/webcrypto_rsa.h:5` | `#define FREEDOM_WEBCRYPTO_RSA_H` |
+| `WRS_MAX_BITS` | macro | `include/webcrypto_rsa.h:15` | `#define WRS_MAX_BITS` |
+| `WRS_MAX_DER` | macro | `include/webcrypto_rsa.h:17` | `#define WRS_MAX_DER` |
+| `WRS_MAX_MOD` | macro | `include/webcrypto_rsa.h:16` | `#define WRS_MAX_MOD` |
+| `WRS_MIN_BITS` | macro | `include/webcrypto_rsa.h:14` | `#define WRS_MIN_BITS` |
+| `WRS_PARTS` | macro | `include/webcrypto_rsa.h:18` | `#define WRS_PARTS` |
+| `n` | type_alias | `include/webcrypto_rsa.h:27` | `typedef struct wrs_part { size_t n;` |
+| `priv` | type_alias | `include/webcrypto_rsa.h:21` | `typedef struct wrs_key { int priv;` |
+| `wrs_decrypt` | function | `include/webcrypto_rsa.h:40` | `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...` |
+| `wrs_encrypt` | function | `include/webcrypto_rsa.h:38` | `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...` |
+| `wrs_from_parts` | function | `include/webcrypto_rsa.h:36` | `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out);` |
+| `wrs_generate` | function | `include/webcrypto_rsa.h:31` | `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub);` |
 | `wrs_import` | function | `include/webcrypto_rsa.h:33` | `int wrs_import(const uint8_t *der, size_t n, int priv, wrs_key *out);` |
 | `wrs_key` | struct | `include/webcrypto_rsa.h:22` | `` |
 | `wrs_part` | struct | `include/webcrypto_rsa.h:28` | `` |
@@ -246,255 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `fp_user_agent` | function | `src/anti_fp.c:23` | `const char *fp_user_agent(void)` |
 | `fp_vendor` | function | `src/anti_fp.c:43` | `const char *fp_vendor(void)` |
 | `splitmix64` | function | `src/anti_fp.c:121` | `static uint64_t splitmix64(uint64_t *state)` |
-| `AM_N` | macro | `src/app_menu.c:32` | `#define AM_N` |
-| `am_compute` | function | `src/app_menu.c:55` | `void am_compute(double right, double top, double max_h, am_layout *out)` |
-| `am_count` | function | `src/app_menu.c:35` | `int am_count(void)` |
-| `am_hit` | function | `src/app_menu.c:110` | `int am_hit(const am_layout *l, double x, double y, am_part *part)` |
-| `am_item_at` | function | `src/app_menu.c:37` | `const am_item *am_item_at(int row)` |
-| `am_row_of` | function | `src/app_menu.c:41` | `int am_row_of(am_action a)` |
-| `am_step` | function | `src/app_menu.c:131` | `int am_step(int row, int dir)` |
-| `finite_or_zero` | function | `src/app_menu.c:47` | `static double finite_or_zero(double v)` |
-| `inside` | function | `src/app_menu.c:106` | `static int inside(am_rect r, double x, double y)` |
-| `natural_h` | function | `src/app_menu.c:49` | `static double natural_h(am_action a)` |
-| `AUS_PLAYERS` | macro | `src/audio_sink.c:15` | `#define AUS_PLAYERS` |
-| `AUS_RETRY_MS` | macro | `src/audio_sink.c:16` | `#define AUS_RETRY_MS` |
-| `_GNU_SOURCE` | macro | `src/audio_sink.c:4` | `#define _GNU_SOURCE` |
-| `aus_init` | function | `src/audio_sink.c:18` | `void aus_init(aus_sink *s, int pipe_bytes)` |
-| `aus_play` | function | `src/audio_sink.c:82` | `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms)` |
-| `aus_stop` | function | `src/audio_sink.c:25` | `void aus_stop(aus_sink *s)` |
-| `exec_player` | function | `src/audio_sink.c:41` | `static void exec_player(int idx, int rate, int ch)` |
-| `spawn` | function | `src/audio_sink.c:55` | `static void spawn(aus_sink *s, int rate, int ch, uint64_t now_ms)` |
-| `bf_collapse` | function | `src/block_flow.c:30` | `double bf_collapse(double a, double b)` |
-| `bf_collapse_n` | function | `src/block_flow.c:15` | `double bf_collapse_n(const double *m, size_t n)` |
-| `bf_margins_adjoin` | function | `src/block_flow.c:35` | `int bf_margins_adjoin(double border_px, double padding_px)` |
-| `finite_or_zero` | function | `src/block_flow.c:11` | `static double finite_or_zero(double v)` |
-| `bbc_blur` | function | `src/blur_cache.c:96` | `int bbc_blur(bbc_cache *c, unsigned char *px, int w, int h, int stride, double sigma)` |
-| `bbc_bytes` | function | `src/blur_cache.c:121` | `size_t bbc_bytes(const bbc_cache *c)` |
-| `bbc_cache` | struct | `src/blur_cache.c:18` | `` |
-| `bbc_entry` | struct | `src/blur_cache.c:10` | `` |
-| `bbc_free` | function | `src/blur_cache.c:42` | `void bbc_free(bbc_cache *c)` |
-| `bbc_hits` | function | `src/blur_cache.c:122` | `size_t bbc_hits(const bbc_cache *c)` |
-| `bbc_new` | function | `src/blur_cache.c:24` | `bbc_cache *bbc_new(size_t byte_budget, size_t max_entries)` |
-| `blur_argb` | function | `src/blur_cache.c:77` | `static int blur_argb(unsigned char *px, int w, int h, int stride, double sigma)` |
-| `copy_rows` | function | `src/blur_cache.c:56` | `static void copy_rows(unsigned char *to, size_t to_stride, const unsigned char *from, size_t from...` |
-| `drop` | function | `src/blur_cache.c:35` | `static void drop(bbc_cache *c, bbc_entry *e)` |
-| `make_room` | function | `src/blur_cache.c:62` | `static bbc_entry *make_room(bbc_cache *c, size_t need)` |
-| `same_pixels` | function | `src/blur_cache.c:49` | `static int same_pixels(const bbc_entry *e, const unsigned char *px, int stride)` |
-| `bcl_resolve` | function | `src/border_collapse.c:36` | `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_...` |
-| `bcl_winner` | function | `src/border_collapse.c:16` | `bcl_side bcl_winner(bcl_side a, bcl_side b)` |
-| `share` | function | `src/border_collapse.c:25` | `static bcl_side share(bcl_side w, int first)` |
-| `style_rank` | function | `src/border_collapse.c:8` | `static int style_rank(int style)` |
-| `whole` | function | `src/border_collapse.c:32` | `static bcl_side whole(bcl_side w)` |
-| `BB_BOX_MAX` | macro | `src/box_blur.c:31` | `#define BB_BOX_MAX` |
-| `bb_blur_a8` | function | `src/box_blur.c:82` | `int bb_blur_a8(unsigned char *buf, int w, int h, int stride, double sigma)` |
-| `bb_box_sizes` | function | `src/box_blur.c:8` | `int bb_box_sizes(double sigma, int sizes[3])` |
-| `bb_ink_rect` | function | `src/box_blur.c:102` | `int bb_ink_rect(const unsigned char *argb, int w, int h, int stride, double sigma, int rect[4])` |
-| `box_avg` | function | `src/box_blur.c:33` | `static unsigned char box_avg(long sum, int bw, uint64_t m)` |
-| `box_cols` | function | `src/box_blur.c:56` | `static void box_cols(unsigned char *buf, int w, int h, int stride, int bw,                      u...` |
-| `box_line` | function | `src/box_blur.c:39` | `static void box_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)` |
-| `box_recip` | function | `src/box_blur.c:32` | `static uint64_t box_recip(int bw)` |
-| `variance` | function | `src/box_blur.c:11` | `* width w has variance (w^2 - 1) / 12): the ideal common width, rounded down * to an odd wl and up to wu = wl + 2...` |
-| `bh_pick` | function | `src/box_hit.c:58` | `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)` |
-| `bh_pick_rect` | function | `src/box_hit.c:40` | `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,                    ...` |
-| `bh_pick_tree` | function | `src/box_hit.c:52` | `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,                       ...` |
-| `contains` | function | `src/box_hit.c:8` | `static int contains(const bh_rect *b, double px, double py)` |
-| `inside` | function | `src/box_hit.c:16` | `static int inside(int box, int anc, const int *parent, size_t nparent)` |
-| `smallest` | function | `src/box_hit.c:25` | `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,                 ...` |
-| `BLOCK` | macro | `src/box_style.c:67` | `#define BLOCK` |
-| `BX_DISPLAY_MAX` | macro | `src/box_style.c:25` | `#define BX_DISPLAY_MAX` |
-| `BX_TAG_MAX` | macro | `src/box_style.c:24` | `#define BX_TAG_MAX` |
-| `DISP_N` | macro | `src/box_style.c:262` | `#define DISP_N` |
-| `EDG` | macro | `src/box_style.c:72` | `#define EDG(t, r, b, l)` |
-| `IBLOCK` | macro | `src/box_style.c:69` | `#define IBLOCK` |
-| `INLINE` | macro | `src/box_style.c:68` | `#define INLINE` |
-| `LITEM` | macro | `src/box_style.c:70` | `#define LITEM` |
-| `NONE` | macro | `src/box_style.c:71` | `#define NONE` |
-| `TAG_N` | macro | `src/box_style.c:161` | `#define TAG_N` |
-| `T_CAP` | macro | `src/box_style.c:80` | `#define T_CAP` |
-| `T_CELL` | macro | `src/box_style.c:79` | `#define T_CELL` |
-| `T_COL` | macro | `src/box_style.c:81` | `#define T_COL` |
-| `T_GRP` | macro | `src/box_style.c:77` | `#define T_GRP` |
-| `T_NO` | macro | `src/box_style.c:75` | `#define T_NO` |
-| `T_ROW` | macro | `src/box_style.c:78` | `#define T_ROW` |
-| `T_TBL` | macro | `src/box_style.c:76` | `#define T_TBL` |
-| `ZERO` | macro | `src/box_style.c:73` | `#define ZERO` |
-| `bg_size_component` | function | `src/box_style.c:428` | `static double bg_size_component(int px_val, int pct_pm, double area)` |
-| `bx_background_layer` | function | `src/box_style.c:435` | `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,                     ...` |
-| `bx_block_ua_box` | function | `src/box_style.c:228` | `bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)` |
-| `bx_border_box_h` | function | `src/box_style.c:344` | `double bx_border_box_h(double declared_h, int border_box,                        double pad_t, do...` |
-| `bx_border_span` | function | `src/box_style.c:416` | `double bx_border_span(double width_cap, int border_box,                       double pad_l, doubl...` |
-| `bx_content_cap` | function | `src/box_style.c:398` | `double bx_content_cap(double width_cap, int border_box,                       double pad_l, doubl...` |
-| `bx_content_clipped` | function | `src/box_style.c:370` | `int bx_content_clipped(int overflow_x, int overflow_y)` |
-| `bx_default_for_tag` | function | `src/box_style.c:163` | `bx_box bx_default_for_tag(const char *tag)` |
-| `bx_default_for_ua` | function | `src/box_style.c:222` | `bx_box bx_default_for_ua(bx_ua_tag id)` |
-| `bx_definite_content_h` | function | `src/box_style.c:361` | `double bx_definite_content_h(double h, double min_h, double max_h,                              i...` |
-| `bx_display_name` | function | `src/box_style.c:474` | `const char *bx_display_name(bx_display d)` |
-| `bx_flex_max_clamp` | function | `src/box_style.c:487` | `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,                      ...` |
-| `bx_flex_min_clamp` | function | `src/box_style.c:409` | `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,                       ...` |
-| `bx_inset_used` | function | `src/box_style.c:276` | `static double bx_inset_used(double v)` |
-| `bx_line_height_px` | function | `src/box_style.c:504` | `double bx_line_height_px(int line_scale, double font_px)` |
-| `bx_lp_px` | function | `src/box_style.c:387` | `double bx_lp_px(int px_val, int pct_pm, double basis)` |
-| `bx_parse_display` | function | `src/box_style.c:264` | `bx_status bx_parse_display(const char *token, bx_display *out)` |
-| `bx_pct_block_size` | function | `src/box_style.c:355` | `double bx_pct_block_size(int px_val, int pct_pm, double cb_h)` |
-| `bx_place` | function | `src/box_style.c:280` | `bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,                 ...` |
-| `bx_place_ex` | function | `src/box_style.c:494` | `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,              ...` |
-| `bx_rel_shift` | function | `src/box_style.c:381` | `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)` |
-| `bx_replaced_box` | function | `src/box_style.c:330` | `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den,                     doub...` |
-| `bx_table_role_of` | function | `src/box_style.c:171` | `bx_table_role bx_table_role_of(const char *tag, css_display display)` |
-| `bx_ua_of_tag` | function | `src/box_style.c:213` | `bx_ua_tag bx_ua_of_tag(const char *tag)` |
-| `bx_width_cap` | function | `src/box_style.c:297` | `double bx_width_cap(int w_px, int w_pct, double avail_w)` |
-| `bx_width_cap2` | function | `src/box_style.c:322` | `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w)` |
-| `copy_lower_trim` | function | `src/box_style.c:37` | `static int copy_lower_trim(const char *in, char *out, size_t out_size)` |
-| `disp_row` | struct | `src/box_style.c:244` | `` |
-| `is_ws` | function | `src/box_style.c:31` | `static int is_ws(char c)` |
-| `name_cmp` | function | `src/box_style.c:50` | `static int name_cmp(const void *key, const void *elem)` |
-| `rel_auto` | function | `src/box_style.c:376` | `static int rel_auto(int px, int pct, double basis)` |
-| `tag_row` | struct | `src/box_style.c:61` | `` |
-| `take` | function | `src/box_style.c:304` | `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...` |
-| `BT_LEN_AUTO` | macro | `src/box_tree.c:34` | `#define BT_LEN_AUTO` |
-| `BT_SC_DEPTH` | macro | `src/box_tree.c:671` | `#define BT_SC_DEPTH` |
-| `BT_WRAP_EPS` | macro | `src/box_tree.c:61` | `#define BT_WRAP_EPS` |
-| `block` | function | `src/box_tree.c:626` | `* true block (same flow neighbourhood), strictly better than zeros. NULL      * placed keeps lega...` |
-| `border_px` | function | `src/box_tree.c:613` | `static double border_px(int w)` |
-| `box_captures_fixed` | function | `src/box_tree.c:959` | `static int box_captures_fixed(const pv_box_def *b)` |
-| `box_has_transform` | function | `src/box_tree.c:679` | `static int box_has_transform(const pv_box_def *b)` |
-| `bt_abs_auto_shift` | function | `src/box_tree.c:773` | `double bt_abs_auto_shift(double avail, double size, int horizontal)` |
-| `bt_box_hidden` | function | `src/box_tree.c:984` | `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)` |
-| `bt_containing_block` | function | `src/box_tree.c:615` | `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,                         ...` |
-| `bt_defer_roots` | function | `src/box_tree.c:1024` | `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,                       const bt_positi...` |
-| `bt_fades` | function | `src/box_tree.c:1017` | `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)` |
-| `bt_fixed_pinned` | function | `src/box_tree.c:967` | `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)` |
-| `bt_in_subtree` | function | `src/box_tree.c:998` | `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)` |
-| `bt_layout` | function | `src/box_tree.c:508` | `bt_status bt_layout(bt_node *root, double avail_w)` |
-| `bt_oof_anchor` | function | `src/box_tree.c:949` | `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)` |
-| `bt_oof_avail` | function | `src/box_tree.c:1009` | `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)` |
-| `bt_oof_root` | function | `src/box_tree.c:953` | `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)` |
-| `bt_position_of` | function | `src/box_tree.c:780` | `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,                    const doubl...` |
-| `bt_resolve_positioning` | function | `src/box_tree.c:650` | `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,                           ...` |
-| `bt_resolve_positioning_ex` | function | `src/box_tree.c:850` | `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,                        ...` |
-| `find_positioned_ancestor` | function | `src/box_tree.c:580` | `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,                        ...` |
-| `grid_item_shift` | function | `src/box_tree.c:303` | `static double grid_item_shift(const bt_node *k, double slack)` |
-| `grid_item_width` | function | `src/box_tree.c:293` | `static double grid_item_width(const bt_node *k, double area)` |
-| `grid_size_rows` | function | `src/box_tree.c:242` | `static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, double rgap)` |
-| `height` | function | `src/box_tree.c:77` | `* exactly that height (Flexbox 9.4 step 15).  *  * wrap_reverse (node->wrap_reverse): when node->...` |
-| `hypothetical_main` | function | `src/box_tree.c:98` | `static double hypothetical_main(const bt_node *n)` |
-| `inset_unset` | function | `src/box_tree.c:609` | `static int inset_unset(int v, int pct_pm)` |
-| `layout_block` | function | `src/box_tree.c:40` | `static bt_status layout_block(bt_node *node, bt_node *const *kids, size_t nk,                    ...` |
-| `layout_flex` | function | `src/box_tree.c:207` | `static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,                     ...` |
-| `layout_flex_ltr` | function | `src/box_tree.c:118` | `static bt_status layout_flex_ltr(bt_node *node, bt_node *const *kids, size_t nk,                 ...` |
-| `layout_grid` | function | `src/box_tree.c:309` | `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,                     ...` |
-| `layout_node` | function | `src/box_tree.c:463` | `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)` |
-| `len` | type_alias | `src/box_tree.c:672` | `typedef struct sc_chain { uint16_t len;` |
-| `nest_in_contexts` | function | `src/box_tree.c:705` | `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,     ...` |
-| `oof_walk` | function | `src/box_tree.c:932` | `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)` |
-| `pack_lines` | function | `src/box_tree.c:103` | `static void pack_lines(int align_content, double free_h, size_t n, double *line_h,               ...` |
-| `resolve_inset` | function | `src/box_tree.c:600` | `static double resolve_inset(int v, int pct_pm, double basis)` |
-| `rows_packed` | function | `src/box_tree.c:237` | `static int rows_packed(const bt_node *node)` |
-| `sc_chain` | struct | `src/box_tree.c:673` | `` |
-| `sc_chain_compare` | function | `src/box_tree.c:696` | `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)` |
-| `sc_forms` | function | `src/box_tree.c:686` | `static int sc_forms(const pv_box_def *b)` |
-| `size_px` | function | `src/box_tree.c:289` | `static double size_px(const bt_size *z, double area)` |
-| `sized` | function | `src/box_tree.c:379` | `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);` |
-| `swap_auto_margins` | function | `src/box_tree.c:199` | `static void swap_auto_margins(bt_node *const *kids, size_t nk)` |
-| `tree_order` | function | `src/box_tree.c:550` | `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)` |
-| `_POSIX_C_SOURCE` | macro | `src/browser.c:7` | `#define _POSIX_C_SOURCE` |
-| `begin_pending` | function | `src/browser.c:76` | `static void begin_pending(browser_state *bs, int kind)` |
-| `browser_abort_pending` | function | `src/browser.c:631` | `int browser_abort_pending(browser_state *bs)` |
-| `browser_add_exception` | function | `src/browser.c:581` | `browser_status browser_add_exception(browser_state *bs, const char *host)` |
-| `browser_back` | function | `src/browser.c:375` | `browser_status browser_back(browser_state *bs)` |
-| `browser_can_back` | function | `src/browser.c:401` | `int browser_can_back(const browser_state *bs)` |
-| `browser_can_forward` | function | `src/browser.c:405` | `int browser_can_forward(const browser_state *bs)` |
-| `browser_closed_pop` | function | `src/browser.c:614` | `int browser_closed_pop(browser_closed *c, char *out, size_t cap)` |
-| `browser_closed_push` | function | `src/browser.c:599` | `browser_status browser_closed_push(browser_closed *c, const char *url)` |
-| `browser_commit_pending` | function | `src/browser.c:626` | `void browser_commit_pending(browser_state *bs)` |
-| `browser_commit_url_bar` | function | `src/browser.c:237` | `browser_status browser_commit_url_bar(browser_state *bs)` |
-| `browser_current_url` | function | `src/browser.c:409` | `const char *browser_current_url(const browser_state *bs)` |
-| `browser_doc_index` | function | `src/browser.c:367` | `int browser_doc_index(const browser_state *bs)` |
-| `browser_entry_doc` | function | `src/browser.c:362` | `int browser_entry_doc(const browser_state *bs, size_t pos)` |
-| `browser_entry_scroll` | function | `src/browser.c:357` | `double browser_entry_scroll(const browser_state *bs)` |
-| `browser_forward` | function | `src/browser.c:388` | `browser_status browser_forward(browser_state *bs)` |
-| `browser_free` | function | `src/browser.c:213` | `void browser_free(browser_state *bs)` |
-| `browser_has_pending` | function | `src/browser.c:661` | `int browser_has_pending(const browser_state *bs)` |
-| `browser_init` | function | `src/browser.c:202` | `browser_status browser_init(browser_state *bs)` |
-| `browser_is_exception` | function | `src/browser.c:573` | `int browser_is_exception(const browser_state *bs, const char *host)` |
-| `browser_navigate` | function | `src/browser.c:293` | `browser_status browser_navigate(browser_state *bs, const char *url)` |
-| `browser_push_state` | function | `src/browser.c:325` | `browser_status browser_push_state(browser_state *bs, const char *url)` |
-| `browser_redirect_entry` | function | `src/browser.c:340` | `browser_status browser_redirect_entry(browser_state *bs, const char *url)` |
-| `browser_replace_state` | function | `src/browser.c:333` | `browser_status browser_replace_state(browser_state *bs, const char *url)` |
-| `browser_set_entry_scroll` | function | `src/browser.c:352` | `void browser_set_entry_scroll(browser_state *bs, double scroll)` |
-| `browser_set_page` | function | `src/browser.c:518` | `browser_status browser_set_page(browser_state *bs, const char *title,                            ...` |
-| `browser_set_status` | function | `src/browser.c:540` | `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)` |
-| `browser_set_url_bar` | function | `src/browser.c:225` | `browser_status browser_set_url_bar(browser_state *bs, const char *url)` |
-| `browser_status_text` | function | `src/browser.c:554` | `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)` |
-| `browser_url_bar_backspace` | function | `src/browser.c:450` | `browser_status browser_url_bar_backspace(browser_state *bs)` |
-| `browser_url_bar_clear` | function | `src/browser.c:509` | `browser_status browser_url_bar_clear(browser_state *bs)` |
-| `browser_url_bar_delete` | function | `src/browser.c:463` | `browser_status browser_url_bar_delete(browser_state *bs)` |
-| `browser_url_bar_delete_selection` | function | `src/browser.c:425` | `int browser_url_bar_delete_selection(browser_state *bs)` |
-| `browser_url_bar_extend_cursor` | function | `src/browser.c:488` | `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)` |
-| `browser_url_bar_insert` | function | `src/browser.c:435` | `browser_status browser_url_bar_insert(browser_state *bs, char c)` |
-| `browser_url_bar_move_cursor` | function | `src/browser.c:481` | `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)` |
-| `browser_url_bar_select_all` | function | `src/browser.c:502` | `browser_status browser_url_bar_select_all(browser_state *bs)` |
-| `browser_url_bar_selection` | function | `src/browser.c:414` | `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)` |
-| `browser_url_bar_set_cursor` | function | `src/browser.c:494` | `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)` |
-| `clear_status` | function | `src/browser.c:30` | `static void clear_status(browser_state *bs)` |
-| `cp1252_to_ucs` | function | `src/browser.c:134` | `static unsigned int cp1252_to_ucs(unsigned char c)` |
-| `free_exceptions` | function | `src/browser.c:87` | `static void free_exceptions(browser_state *bs)` |
-| `free_history` | function | `src/browser.c:35` | `static void free_history(browser_state *bs)` |
-| `free_page` | function | `src/browser.c:20` | `static void free_page(browser_state *bs)` |
-| `free_pending` | function | `src/browser.c:63` | `static void free_pending(browser_state *bs)` |
-| `free_stash` | function | `src/browser.c:51` | `static void free_stash(browser_state *bs)` |
-| `host_equal` | function | `src/browser.c:562` | `static int host_equal(const char *a, const char *b)` |
-| `is_https_url` | function | `src/browser.c:96` | `static int is_https_url(const char *s)` |
-| `is_local_path` | function | `src/browser.c:100` | `static int is_local_path(const char *s)` |
-| `step_cursor` | function | `src/browser.c:474` | `static void step_cursor(browser_state *bs, long delta)` |
-| `url_is_allowed` | function | `src/browser.c:105` | `static int url_is_allowed(const char *url)` |
-| `utf8_encode` | function | `src/browser.c:148` | `static size_t utf8_encode(unsigned int cp, char *out)` |
-| `xstrdup` | function | `src/browser.c:120` | `static char *xstrdup(const char *s)` |
-| `_POSIX_C_SOURCE` | macro | `src/cached_fetch.c:7` | `#define _POSIX_C_SOURCE` |
-| `cacheable_request` | function | `src/cached_fetch.c:26` | `static int cacheable_request(const sf_config *cfg, const char *url)` |
-| `cf_attach_redirect_memory` | function | `src/cached_fetch.c:148` | `void cf_attach_redirect_memory(hc_store *store)` |
-| `cf_get` | function | `src/cached_fetch.c:133` | `sf_status cf_get(const char *partition, const char *url, sf_config *cfg, sf_response *out,       ...` |
-| `cf_get_with` | function | `src/cached_fetch.c:85` | `sf_status cf_get_with(hc_store *store, cf_fetch_fn fetch, const char *partition, const char *url,...` |
-| `cf_set_store` | function | `src/cached_fetch.c:22` | `void cf_set_store(hc_store *store)` |
-| `cf_store` | function | `src/cached_fetch.c:23` | `hc_store *cf_store(void)` |
-| `copy_val` | function | `src/cached_fetch.c:33` | `static void copy_val(char *dst, size_t cap, const char *src)` |
-| `meta_from_response` | function | `src/cached_fetch.c:40` | `static void meta_from_response(hc_meta *m, const sf_response *r, const char *url, time_t now)` |
-| `redirect_load` | function | `src/cached_fetch.c:140` | `static int redirect_load(void *ctx, const char *from, time_t now, char *out, size_t cap)` |
-| `redirect_save` | function | `src/cached_fetch.c:144` | `static void redirect_save(void *ctx, const char *from, const char *to, time_t now)` |
-| `remember` | function | `src/cached_fetch.c:77` | `static void remember(hc_store *store, const char *partition, const char *url,                    ...` |
-| `response_from_cache` | function | `src/cached_fetch.c:53` | `static int response_from_cache(sf_response *out, const hc_meta *m, uint8_t *body, size_t len)` |
-| `trace` | function | `src/cached_fetch.c:18` | `static void trace(const char *what, const char *url)` |
-| `C2D_COORD_LIMIT` | macro | `src/canvas2d.c:19` | `#define C2D_COORD_LIMIT` |
-| `NOPS` | macro | `src/canvas2d.c:70` | `#define NOPS` |
-| `_GNU_SOURCE` | macro | `src/canvas2d.c:4` | `#define _GNU_SOURCE` |
-| `alloc_surface` | function | `src/canvas2d.c:138` | `static c2d_status alloc_surface(c2d_canvas *c, uint32_t w, uint32_t h)` |
-| `apply_line` | function | `src/canvas2d.c:475` | `static void apply_line(c2d_canvas *c)` |
-| `c2d_arc` | function | `src/canvas2d.c:381` | `c2d_status c2d_arc(c2d_canvas *c, double x, double y, double r, double a0, double a1, int ccw)` |
-| `c2d_arc_to` | function | `src/canvas2d.c:393` | `c2d_status c2d_arc_to(c2d_canvas *c, double x1, double y1, double x2, double y2, double r)` |
-| `c2d_begin_path` | function | `src/canvas2d.c:324` | `void c2d_begin_path(c2d_canvas *c)` |
-| `c2d_bezier_to` | function | `src/canvas2d.c:361` | `void c2d_bezier_to(c2d_canvas *c, double c1x, double c1y, double c2x, double c2y, double x, doubl...` |
-| `c2d_canvas` | struct | `src/canvas2d.c:44` | `` |
-| `c2d_clear_rect` | function | `src/canvas2d.c:638` | `void c2d_clear_rect(c2d_canvas *c, double x, double y, double w, double h)` |
-| `c2d_clip` | function | `src/canvas2d.c:550` | `void c2d_clip(c2d_canvas *c, int evenodd)` |
-| `c2d_close_path` | function | `src/canvas2d.c:345` | `void c2d_close_path(c2d_canvas *c)` |
-| `c2d_composite` | function | `src/canvas2d.c:248` | `const char *c2d_composite(const c2d_canvas *c)` |
-| `c2d_draw_image` | function | `src/canvas2d.c:642` | `c2d_status c2d_draw_image(c2d_canvas *c, const uint8_t *argb, uint32_t w, uint32_t h,            ...` |
-| `c2d_ellipse` | function | `src/canvas2d.c:426` | `c2d_status c2d_ellipse(c2d_canvas *c, double x, double y, double rx, double ry, double rot,      ...` |
-| `c2d_fill` | function | `src/canvas2d.c:540` | `void c2d_fill(c2d_canvas *c, int evenodd)` |
-| `c2d_fill_rect` | function | `src/canvas2d.c:636` | `void c2d_fill_rect(c2d_canvas *c, double x, double y, double w, double h)` |
-| `c2d_free` | function | `src/canvas2d.c:169` | `void c2d_free(c2d_canvas *c)` |
-| `c2d_get_image_data` | function | `src/canvas2d.c:735` | `c2d_status c2d_get_image_data(const c2d_canvas *c, int32_t x, int32_t y, uint32_t w, uint32_t h, ...` |
-| `c2d_get_transform` | function | `src/canvas2d.c:229` | `void c2d_get_transform(const c2d_canvas *c, double m[6])` |
-| `c2d_global_alpha` | function | `src/canvas2d.c:240` | `double c2d_global_alpha(const c2d_canvas *c)` |
-| `c2d_height` | function | `src/canvas2d.c:188` | `uint32_t c2d_height(const c2d_canvas *c)` |
-| `c2d_is_point_in_path` | function | `src/canvas2d.c:583` | `int c2d_is_point_in_path(c2d_canvas *c, double x, double y, int evenodd)` |
-| `c2d_line_to` | function | `src/canvas2d.c:337` | `void c2d_line_to(c2d_canvas *c, double x, double y)` |
-| `c2d_move_to` | function | `src/canvas2d.c:326` | `void c2d_move_to(c2d_canvas *c, double x, double y)` |
-| `c2d_new` | function | `src/canvas2d.c:155` | `c2d_status c2d_new(uint32_t w, uint32_t h, c2d_canvas **out)` |
-| `c2d_parse_color` | function | `src/canvas2d.c:863` | `int c2d_parse_color(const char *s, double rgba[4])` |
-| `c2d_path_stash` | function | `src/canvas2d.c:594` | `void c2d_path_stash(c2d_canvas *c)` |
-| `c2d_path_unstash` | function | `src/canvas2d.c:601` | `void c2d_path_unstash(c2d_canvas *c)` |
-| `c2d_pixels` | function | `src/canvas2d.c:802` | `const uint8_t *c2d_pixels(c2d_canvas *c, uint32_t *w, uint32_t *h, uint32_t *stride)` |
-| `c2d_put_image_data` | function | `src/canvas2d.c:765` | `c2d_status c2d_put_image_data(c2d_canvas *c, const uint8_t *rgba, uint32_t w, uint32_t h,        ...` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

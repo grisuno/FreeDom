@@ -1,10 +1,10 @@
 # `gui/bui_events.c`
 
-> Source: [gui/bui_events.c:1](../../gui/bui_events.c#L1) | language `c` | coverage 41.7% | [API index](../index.md)
+> Source: [gui/bui_events.c:1](../../gui/bui_events.c#L1) | language `c` | coverage 44.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`save_current_page`](#save_current_page), [`preview_drop`](#preview_drop), [`preview_step`](#preview_step), [`over`](#over), [`deliver_fetch_result`](#deliver_fetch_result), [`it`](#it), [`drain_fetch_results`](#drain_fetch_results), [`toggle_choice`](#toggle_choice), [`submit_form_now`](#submit_form_now), [`toggle_reader`](#toggle_reader), [`reopen_closed_tab`](#reopen_closed_tab), [`open_site_panel`](#open_site_panel), [`menu_activate`](#menu_activate), [`site_panel_now`](#site_panel_now), [`site_panel_act`](#site_panel_act), [`chrome_view_fill`](#chrome_view_fill), [`redraw`](#redraw), [`resizes`](#resizes), [`wl_array_for_each`](#wl_array_for_each)
+- **Functions:** [`save_current_page`](#save_current_page), [`preview_drop`](#preview_drop), [`preview_step`](#preview_step), [`over`](#over), [`deliver_fetch_result`](#deliver_fetch_result), [`it`](#it), [`drain_fetch_results`](#drain_fetch_results), [`toggle_choice`](#toggle_choice), [`form_fields`](#form_fields), [`submit_form_now`](#submit_form_now), [`toggle_reader`](#toggle_reader), [`reopen_closed_tab`](#reopen_closed_tab), [`open_site_panel`](#open_site_panel), [`menu_activate`](#menu_activate), [`site_panel_now`](#site_panel_now), [`site_panel_act`](#site_panel_act), [`chrome_view_fill`](#chrome_view_fill), [`redraw`](#redraw), [`resizes`](#resizes), [`wl_array_for_each`](#wl_array_for_each)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`LOAD_SHIMMER_W`](#load_shimmer_w), [`LOAD_SHIMMER_MS`](#load_shimmer_ms), [`LOAD_TEXT_AFTER_MS`](#load_text_after_ms)
 
 ## Call Graph
@@ -19,6 +19,8 @@ flowchart LR
     n_gui_bui_events_c__preview_drop(["preview_drop"])
     n_gui_bui_events_c__deliver_fetch_result(["deliver_fetch_result"])
     n_gui_bui_events_c__drain_fetch_results(["drain_fetch_results"])
+    n_gui_bui_events_c__submit_form_now(["submit_form_now"])
+    n_gui_bui_events_c__form_fields(["form_fields"])
     n_gui_bui_events_c__menu_activate(["menu_activate"])
     n_gui_bui_events_c__open_site_panel(["open_site_panel"])
     n_gui_bui_events_c__reopen_closed_tab(["reopen_closed_tab"])
@@ -34,13 +36,13 @@ flowchart LR
     n_gui_bui_shared_h__render_apply["bui_shared.render_apply"]
     n_gui_bui_shared_h__show_fetch_error["bui_shared.show_fetch_error"]
     n_src_secure_fetch_c__sf_resolve_redirect["secure_fetch.sf_resolve_redirect"]
-    n_gui_bui_shared_h__addons_deliver["bui_shared.addons_deliver"]
     n_gui_bui_events_c__save_current_page --> n_gui_bui_events_c__redraw
     n_gui_bui_events_c__preview_step --> n_gui_bui_events_c__preview_drop
     n_gui_bui_events_c__deliver_fetch_result --> n_gui_bui_events_c__preview_drop
     n_gui_bui_events_c__deliver_fetch_result --> n_gui_bui_events_c__redraw
     n_gui_bui_events_c__drain_fetch_results --> n_gui_bui_events_c__deliver_fetch_result
     n_gui_bui_events_c__drain_fetch_results --> n_gui_bui_events_c__redraw
+    n_gui_bui_events_c__submit_form_now --> n_gui_bui_events_c__form_fields
     n_gui_bui_events_c__menu_activate --> n_gui_bui_events_c__open_site_panel
     n_gui_bui_events_c__menu_activate --> n_gui_bui_events_c__reopen_closed_tab
     n_gui_bui_events_c__menu_activate --> n_gui_bui_events_c__toggle_reader
@@ -58,7 +60,6 @@ flowchart LR
     n_gui_bui_events_c__deliver_fetch_result -.-> n_gui_bui_shared_h__show_fetch_error
     n_gui_bui_events_c__deliver_fetch_result -.-> n_src_browser_c__browser_set_status
     n_gui_bui_events_c__deliver_fetch_result -.-> n_src_secure_fetch_c__sf_resolve_redirect
-    n_gui_bui_events_c__drain_fetch_results -.-> n_gui_bui_shared_h__addons_deliver
 ```
 
 ## Functions
@@ -154,7 +155,7 @@ Returns the ms left, or -1.
 
 **Returns:** `* extension that took it`
 
-*Called by:* [`hs_pick`](src.hit_stack.c.md#hs_pick)
+*Called by:* [`hs_pick`](src.hit_stack.c.md#hs_pick), [`Animation.currentTime`](src.shims.waapi.js.md#animation-currenttime), [`Animation.playState`](src.shims.waapi.js.md#animation-playstate)
 
 ---
 
@@ -246,11 +247,41 @@ void toggle_choice(browser_window *w, const rd_block *ctl)
 
 ---
 
+<a id="form_fields"></a>
+
+### `form_fields`
+
+`function` | [gui/bui_events.c:419](../../gui/bui_events.c#L419)
+
+```c
+size_t form_fields(browser_window *w, const rd_block *rep, fm_field *fields, char **picked, const rd_block **from)
+```
+
+See bui_shared.h.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+| `rep` | `rd_block *` |  |  |
+| `fields` | `fm_field *` |  |  |
+| `picked` | `char **` |  |  |
+| `from` | `rd_block **` |  |  |
+
+**Returns:** `size_t`
+
+*Calls:* [`find_input_state`](gui.bui_shared.h.md#find_input_state), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable)
+
+*Called by:* [`submit_form_now`](#submit_form_now)
+
+---
+
 <a id="submit_form_now"></a>
 
 ### `submit_form_now`
 
-`function` | [gui/bui_events.c:418](../../gui/bui_events.c#L418)
+`function` | [gui/bui_events.c:456](../../gui/bui_events.c#L456)
 
 ```c
 void submit_form_now(browser_window *w, const rd_block *rep)
@@ -263,7 +294,7 @@ void submit_form_now(browser_window *w, const rd_block *rep)
 | `w` | `browser_window *` |  |  |
 | `rep` | `rd_block *` |  |  |
 
-*Calls:* [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load_as`](gui.bui_shared.h.md#do_load_as), [`do_submit_post`](gui.bui_shared.h.md#do_submit_post), [`find_input_state`](gui.bui_shared.h.md#find_input_state), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`now_ms`](gui.bui_shared.h.md#now_ms), [`browser_set_status`](src.browser.c.md#browser_set_status), [`fm_build`](src.form.c.md#fm_build)
+*Calls:* [`form_fields`](#form_fields), [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load_as`](gui.bui_shared.h.md#do_load_as), [`do_submit_post`](gui.bui_shared.h.md#do_submit_post), [`files_form_multipart`](gui.bui_shared.h.md#files_form_multipart), [`now_ms`](gui.bui_shared.h.md#now_ms), [`browser_set_status`](src.browser.c.md#browser_set_status), [`fm_build`](src.form.c.md#fm_build), [`fm_multipart_type`](src.form.c.md#fm_multipart_type)
 
 ---
 
@@ -271,7 +302,7 @@ void submit_form_now(browser_window *w, const rd_block *rep)
 
 ### `toggle_reader`
 
-`function` | [gui/bui_events.c:485](../../gui/bui_events.c#L485)
+`function` | [gui/bui_events.c:506](../../gui/bui_events.c#L506)
 
 ```c
 void toggle_reader(browser_window *w)
@@ -297,7 +328,7 @@ Shared by the menu item and the Ctrl+D shortcut.
 
 ### `reopen_closed_tab`
 
-`function` | [gui/bui_events.c:496](../../gui/bui_events.c#L496)
+`function` | [gui/bui_events.c:517](../../gui/bui_events.c#L517)
 
 ```c
 void reopen_closed_tab(browser_window *w)
@@ -321,7 +352,7 @@ Ctrl+Shift+T and the menu: reopens the most recently closed tab.
 
 ### `open_site_panel`
 
-`function` | [gui/bui_events.c:503](../../gui/bui_events.c#L503)
+`function` | [gui/bui_events.c:524](../../gui/bui_events.c#L524)
 
 ```c
 void open_site_panel(browser_window *w)
@@ -343,7 +374,7 @@ The identity badge and the menu: opens the site information panel (spec/site_pan
 
 ### `menu_activate`
 
-`function` | [gui/bui_events.c:523](../../gui/bui_events.c#L523)
+`function` | [gui/bui_events.c:544](../../gui/bui_events.c#L544)
 
 ```c
 void menu_activate(browser_window *w, int row, am_part part)
@@ -361,7 +392,7 @@ The zoom buttons keep the menu open, showing the new level (Firefox); every othe
 | `row` | `int` |  |  |
 | `part` | `am_part` |  |  |
 
-*Calls:* [`open_site_panel`](#open_site_panel), [`reopen_closed_tab`](#reopen_closed_tab), [`toggle_reader`](#toggle_reader), [`apply_zoom`](gui.bui_shared.h.md#apply_zoom), [`bookmark_toggle_current`](gui.bui_shared.h.md#bookmark_toggle_current), [`export_pdf`](gui.bui_shared.h.md#export_pdf), [`export_png`](gui.bui_shared.h.md#export_png), [`fip_open_bar`](gui.bui_shared.h.md#fip_open_bar), [`freebug_toggle`](gui.bui_shared.h.md#freebug_toggle), [`open_internal`](gui.bui_shared.h.md#open_internal), [`tab_new`](gui.bui_shared.h.md#tab_new)
+*Calls:* [`open_site_panel`](#open_site_panel), [`reopen_closed_tab`](#reopen_closed_tab), [`toggle_reader`](#toggle_reader), [`apply_zoom`](gui.bui_shared.h.md#apply_zoom), [`bookmark_toggle_current`](gui.bui_shared.h.md#bookmark_toggle_current), [`export_pdf`](gui.bui_shared.h.md#export_pdf), [`export_png`](gui.bui_shared.h.md#export_png), [`fip_open_bar`](gui.bui_shared.h.md#fip_open_bar), [`freebug_toggle`](gui.bui_shared.h.md#freebug_toggle), [`open_file_dialog`](gui.bui_shared.h.md#open_file_dialog), [`open_internal`](gui.bui_shared.h.md#open_internal), [`tab_new`](gui.bui_shared.h.md#tab_new)
 
 ---
 
@@ -369,7 +400,7 @@ The zoom buttons keep the menu open, showing the new level (Firefox); every othe
 
 ### `site_panel_now`
 
-`function` | [gui/bui_events.c:647](../../gui/bui_events.c#L647)
+`function` | [gui/bui_events.c:669](../../gui/bui_events.c#L669)
 
 ```c
 int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g)
@@ -397,7 +428,7 @@ Built from live state every time, so it never shows a stale page. 1 on success.
 
 ### `site_panel_act`
 
-`function` | [gui/bui_events.c:675](../../gui/bui_events.c#L675)
+`function` | [gui/bui_events.c:697](../../gui/bui_events.c#L697)
 
 ```c
 void site_panel_act(browser_window *w, sp_action a)
@@ -420,7 +451,7 @@ A panel action: add the host to its list and reload so the permission applies no
 
 ### `chrome_view_fill`
 
-`function` | [gui/bui_events.c:682](../../gui/bui_events.c#L682)
+`function` | [gui/bui_events.c:704](../../gui/bui_events.c#L704)
 
 ```c
 void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles, int *loading, bui_chrome_view *v)
@@ -446,7 +477,7 @@ Gathers what the chrome painter shows; titles/loading must hold UI_MAX_TABS.
 
 ### `redraw`
 
-`function` | [gui/bui_events.c:893](../../gui/bui_events.c#L893)
+`function` | [gui/bui_events.c:916](../../gui/bui_events.c#L916)
 
 ```c
 void redraw(browser_window *w)
@@ -458,7 +489,7 @@ void redraw(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-*Calls:* [`ensure_buffer`](gui.bui_shared.h.md#ensure_buffer), [`fonts_sync`](gui.bui_shared.h.md#fonts_sync), [`frag_hold_check`](gui.bui_shared.h.md#frag_hold_check), [`gui_prof_log`](gui.bui_shared.h.md#gui_prof_log), [`gui_prof_now_ms`](gui.bui_shared.h.md#gui_prof_now_ms), [`now_ms`](gui.bui_shared.h.md#now_ms), [`scroll_to_url_fragment`](gui.bui_shared.h.md#scroll_to_url_fragment), [`ss_committed`](include.shm_slots.h.md#ss_committed)
+*Calls:* [`ensure_buffer`](gui.bui_shared.h.md#ensure_buffer), [`fonts_sync`](gui.bui_shared.h.md#fonts_sync), [`frag_hold_check`](gui.bui_shared.h.md#frag_hold_check), [`gui_prof_log`](gui.bui_shared.h.md#gui_prof_log), [`gui_prof_now_ms`](gui.bui_shared.h.md#gui_prof_now_ms), [`motion_frame`](gui.bui_shared.h.md#motion_frame), [`now_ms`](gui.bui_shared.h.md#now_ms), [`scroll_to_url_fragment`](gui.bui_shared.h.md#scroll_to_url_fragment), [`ss_committed`](include.shm_slots.h.md#ss_committed), [`paint`](src.shims.waapi.js.md#paint)
 
 *Called by:* [`deliver_fetch_result`](#deliver_fetch_result), [`drain_fetch_results`](#drain_fetch_results), [`save_current_page`](#save_current_page)
 
@@ -468,7 +499,7 @@ void redraw(browser_window *w)
 
 ### `resizes`
 
-`function` | [gui/bui_events.c:969](../../gui/bui_events.c#L969)
+`function` | [gui/bui_events.c:993](../../gui/bui_events.c#L993)
 
 ```c
 * when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);
@@ -488,7 +519,7 @@ void redraw(browser_window *w)
 
 ### `wl_array_for_each`
 
-`function` | [gui/bui_events.c:977](../../gui/bui_events.c#L977)
+`function` | [gui/bui_events.c:1001](../../gui/bui_events.c#L1001)
 
 ```c
 wl_array_for_each(st, states)

@@ -34,13 +34,10 @@ flowchart LR
     n_src_url_whatwg_c__LX(["LX"])
     n_src_url_whatwg_c__uw_set(["uw_set"])
     n_src_url_whatwg_c__uw_free(["uw_free"])
-    n_gui_bui_stack_c__fill["bui_stack.fill"]
     n_src_url_whatwg_c__uw_parse --> n_src_url_whatwg_c__LX
     n_src_url_whatwg_c__uw_set --> n_src_url_whatwg_c__LX
     n_src_url_whatwg_c__uw_set --> n_src_url_whatwg_c__uw_free
     n_src_url_whatwg_c__uw_set --> n_src_url_whatwg_c__uw_parse
-    n_src_url_whatwg_c__uw_parse -.-> n_gui_bui_stack_c__fill
-    n_src_url_whatwg_c__uw_set -.-> n_gui_bui_stack_c__fill
 ```
 
 ## Structs
@@ -117,7 +114,7 @@ uw_status uw_parse(const char *in, size_t in_len, const char *base, size_t base_
 
 **Returns:** `uw_status`
 
-*Calls:* [`fill`](gui.bui_stack.c.md#fill), [`LX`](#lx)
+*Calls:* [`LX`](#lx)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url_whatwg.c.md#llvmfuzzertestoneinput), [`uw_set`](#uw_set)
 
@@ -144,7 +141,7 @@ uw_status uw_set(uw_url *u, uw_part part, const char *v, size_t n)
 
 **Returns:** `uw_status`
 
-*Calls:* [`fill`](gui.bui_stack.c.md#fill), [`LX`](#lx), [`uw_free`](#uw_free), [`uw_parse`](#uw_parse)
+*Calls:* [`LX`](#lx), [`uw_free`](#uw_free), [`uw_parse`](#uw_parse)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url_whatwg.c.md#llvmfuzzertestoneinput)
 

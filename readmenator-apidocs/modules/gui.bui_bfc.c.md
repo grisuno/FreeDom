@@ -1,10 +1,10 @@
 # `gui/bui_bfc.c`
 
-> Source: [gui/bui_bfc.c:1](../../gui/bui_bfc.c#L1) | language `c` | coverage 55.6% | [API index](../index.md)
+> Source: [gui/bui_bfc.c:1](../../gui/bui_bfc.c#L1) | language `c` | coverage 60.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`blank_gap_run`](#blank_gap_run), [`float_gap_end`](#float_gap_end), [`float_founder_box`](#float_founder_box), [`layout_bfc`](#layout_bfc), [`float_beside_line`](#float_beside_line), [`flow_line_atom`](#flow_line_atom), [`place_line_atom`](#place_line_atom)
+- **Functions:** [`blank_gap_run`](#blank_gap_run), [`float_gap_end`](#float_gap_end), [`float_founder_box`](#float_founder_box), [`layout_bfc`](#layout_bfc), [`float_beside_line`](#float_beside_line), [`float_place_whole`](#float_place_whole), [`flow_line_atom`](#flow_line_atom), [`place_line_atom`](#place_line_atom)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -15,11 +15,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_bfc_c__float_gap_end(["float_gap_end"])
     n_gui_bui_bfc_c__blank_gap_run(["blank_gap_run"])
-    n_gui_bui_bfc_c__flow_line_atom(["flow_line_atom"])
+    n_gui_bui_bfc_c__float_place_whole(["float_place_whole"])
+    n_gui_bui_bfc_c__float_founder_box(["float_founder_box"])
     n_gui_bui_bfc_c__layout_bfc(["layout_bfc"])
+    n_gui_bui_bfc_c__flow_line_atom(["flow_line_atom"])
     n_gui_bui_shared_h__block_leaves_flow["bui_shared.block_leaves_flow"]
     n_gui_bui_shared_h__box_path_has["bui_shared.box_path_has"]
-    n_gui_bui_bfc_c__float_founder_box(["float_founder_box"])
     n_gui_bui_shared_h__layout_doc["bui_shared.layout_doc"]
     n_gui_bui_shared_h__rc_free["bui_shared.rc_free"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
@@ -27,16 +28,17 @@ flowchart LR
     n_gui_bui_shared_h__band_shared_box["bui_shared.band_shared_box"]
     n_gui_bui_shared_h__layout_float_band["bui_shared.layout_float_band"]
     n_gui_bui_shared_h__rc_box_context["bui_shared.rc_box_context"]
-    n_gui_bui_shared_h__atom_edges["bui_shared.atom_edges"]
-    n_gui_bui_shared_h__atom_outer_width["bui_shared.atom_outer_width"]
-    n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
-    n_gui_bui_shared_h__box_shrink_width["bui_shared.box_shrink_width"]
-    n_gui_bui_shared_h__def_declared_width["bui_shared.def_declared_width"]
+    n_gui_bui_shared_h__defer_col_shrink_w["bui_shared.defer_col_shrink_w"]
+    n_gui_bui_shared_h__defer_key_block["bui_shared.defer_key_block"]
+    n_gui_bui_shared_h__float_declared_w["bui_shared.float_declared_w"]
+    n_gui_bui_shared_h__float_founder_edges["bui_shared.float_founder_edges"]
     n_gui_bui_shared_h__flush_line["bui_shared.flush_line"]
-    n_gui_bui_shared_h__line_limit["bui_shared.line_limit"]
-    n_gui_bui_shared_h__open_line["bui_shared.open_line"]
-    n_gui_bui_shared_h__rc_add_frag["bui_shared.rc_add_frag"]
+    n_gui_bui_shared_h__oof_static_shift["bui_shared.oof_static_shift"]
+    n_gui_bui_shared_h__rc_float_band["bui_shared.rc_float_band"]
     n_gui_bui_bfc_c__float_gap_end --> n_gui_bui_bfc_c__blank_gap_run
+    n_gui_bui_bfc_c__float_place_whole --> n_gui_bui_bfc_c__blank_gap_run
+    n_gui_bui_bfc_c__float_place_whole --> n_gui_bui_bfc_c__float_founder_box
+    n_gui_bui_bfc_c__float_place_whole --> n_gui_bui_bfc_c__layout_bfc
     n_gui_bui_bfc_c__flow_line_atom --> n_gui_bui_bfc_c__layout_bfc
     n_gui_bui_bfc_c__float_gap_end -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_bfc_c__float_gap_end -.-> n_gui_bui_shared_h__box_path_has
@@ -48,18 +50,15 @@ flowchart LR
     n_gui_bui_bfc_c__float_beside_line -.-> n_gui_bui_shared_h__band_shared_box
     n_gui_bui_bfc_c__float_beside_line -.-> n_gui_bui_shared_h__layout_float_band
     n_gui_bui_bfc_c__float_beside_line -.-> n_gui_bui_shared_h__rc_box_context
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__atom_edges
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__atom_outer_width
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__block_leaves_flow
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__box_pad_px
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__box_path_has
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__box_shrink_width
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__def_declared_width
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__flush_line
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__line_limit
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__open_line
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__rc_add_frag
-    n_gui_bui_bfc_c__flow_line_atom -.-> n_gui_bui_shared_h__rc_box_context
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__block_leaves_flow
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__defer_col_shrink_w
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__defer_key_block
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__float_declared_w
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__float_founder_edges
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__flush_line
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__oof_static_shift
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__rc_box_context
+    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__rc_float_band
 ```
 
 ## Functions
@@ -84,9 +83,9 @@ A run of collapsible white space outside any float: between two floats, or where
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:513).
+> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:521).
 
-*Called by:* [`float_gap_end`](#float_gap_end)
+*Called by:* [`float_gap_end`](#float_gap_end), [`float_place_whole`](#float_place_whole)
 
 ---
 
@@ -111,7 +110,7 @@ One past the gap runs that start at k when another float of the same block follo
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:515).
+> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:523).
 
 *Calls:* [`blank_gap_run`](#blank_gap_run), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
@@ -140,9 +139,11 @@ The box of float `key` when [start, end) is its subtree, else -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:500).
+> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:508).
 
 *Calls:* [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
+
+*Called by:* [`float_place_whole`](#float_place_whole)
 
 ---
 
@@ -178,11 +179,11 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`layout_bfc`](#layout_bfc) (gui/bui_shared.h:520).
+> **Inherited:** Documentation from [`layout_bfc`](#layout_bfc) (gui/bui_shared.h:528).
 
 *Calls:* [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`flow_line_atom`](#flow_line_atom)
+*Called by:* [`float_place_whole`](#float_place_whole), [`flow_line_atom`](#flow_line_atom)
 
 ---
 
@@ -218,11 +219,47 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ---
 
+<a id="float_place_whole"></a>
+
+### `float_place_whole`
+
+`function` | [gui/bui_bfc.c:306](../../gui/bui_bfc.c#L306)
+
+```c
+size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t i, size_t j)
+```
+
+Places the float that starts at run i and holds floats of its own (an infobox, a panel of columns) by the float rules of CSS 2.1 9.5.1, its content laid out as one formatting context, and leaves the flow where it was.
+
+One past its runs, or i when this is not such a float or part of it is elsewhere in the page.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `w` | `browser_window *` |  |  |
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `content_w` | `double` |  |  |
+| `doc` | `rd_doc *` |  |  |
+| `i` | `size_t` |  |  |
+| `j` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`float_place_whole`](#float_place_whole) (gui/bui_shared.h:544).
+
+*Calls:* [`blank_gap_run`](#blank_gap_run), [`float_founder_box`](#float_founder_box), [`layout_bfc`](#layout_bfc), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`defer_col_shrink_w`](gui.bui_shared.h.md#defer_col_shrink_w), [`defer_key_block`](gui.bui_shared.h.md#defer_key_block), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_founder_edges`](gui.bui_shared.h.md#float_founder_edges), [`flush_line`](gui.bui_shared.h.md#flush_line), [`oof_static_shift`](gui.bui_shared.h.md#oof_static_shift), [`rc_box_context`](gui.bui_shared.h.md#rc_box_context), [`rc_float_band`](gui.bui_shared.h.md#rc_float_band) and 3 more
+
+---
+
 <a id="flow_line_atom"></a>
 
 ### `flow_line_atom`
 
-`function` | [gui/bui_bfc.c:344](../../gui/bui_bfc.c#L344)
+`function` | [gui/bui_bfc.c:434](../../gui/bui_bfc.c#L434)
 
 ```c
 size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t i)
@@ -253,7 +290,7 @@ size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `place_line_atom`
 
-`function` | [gui/bui_bfc.c:447](../../gui/bui_bfc.c#L447)
+`function` | [gui/bui_bfc.c:537](../../gui/bui_bfc.c#L537)
 
 ```c
 void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row)
@@ -271,7 +308,7 @@ Moves such an atom from 0,0 to its place on the line that closes as row host_row
 | `baseline_y` | `double` |  |  |
 | `host_row` | `int` |  |  |
 
-> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:528).
+> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:536).
 
 ---
 

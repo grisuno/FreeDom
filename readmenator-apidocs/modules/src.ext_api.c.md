@@ -75,9 +75,9 @@ flowchart LR
     n_gui_bui_oof_c__have["bui_oof.have"]
     n_include_json_lite_h__jsl_get_str["json_lite.jsl_get_str"]
     n_include_webext_h__wx_path_ok["webext.wx_path_ok"]
+    n_src_shims_clone_js__fail["clone.fail"]
     n_src_ext_api_c__xa_tab_events(["xa_tab_events"])
     n_include_ext_buf_h__xb_puts["ext_buf.xb_puts"]
-    n_src_ext_api_c__xa_action_clicked(["xa_action_clicked"])
     n_src_ext_api_c__xa_call --> n_src_ext_api_c__xa_result_free
     n_src_ext_api_c__xa_wire --> n_src_ext_api_c__xa_call
     n_src_ext_api_c__xa_add_ext -.-> n_include_json_lite_h__jsl_first
@@ -100,8 +100,8 @@ flowchart LR
     n_src_ext_api_c__XA_NO_ACCESS -.-> n_include_json_lite_h__jsl_str
     n_src_ext_api_c__XA_NO_ACCESS -.-> n_include_webext_h__wx_path_ok
     n_src_ext_api_c__XA_NO_ACCESS -.-> n_src_json_lite_c__jsl_type_of
+    n_src_ext_api_c__XA_NO_ACCESS -.-> n_src_shims_clone_js__fail
     n_src_ext_api_c__xa_tab_events -.-> n_include_ext_buf_h__xb_puts
-    n_src_ext_api_c__xa_action_clicked -.-> n_include_ext_buf_h__xb_puts
 ```
 
 ## Structs
@@ -685,7 +685,7 @@ Runs one call.
 
 > **Inherited:** Documentation from [`xa_call`](#xa_call) (include/ext_api.h:96).
 
-*Calls:* [`jsl_at`](include.json_lite.h.md#jsl_at), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`strncmp`](src.css_color.c.md#strncmp), [`xa_result_free`](#xa_result_free), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
+*Calls:* [`jsl_at`](include.json_lite.h.md#jsl_at), [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`jsl_str`](include.json_lite.h.md#jsl_str), [`strncmp`](src.css_color.c.md#strncmp), [`xa_result_free`](#xa_result_free), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`fail`](src.shims.clone.js.md#fail)
 
 *Called by:* [`xa_wire`](#xa_wire)
 
@@ -899,7 +899,7 @@ Replaces ext's local and sync areas with an image from xa_storage_dump, after ch
 #define XA_NO_ACCESS
 ```
 
-*Calls:* [`have`](gui.bui_oof.c.md#have), [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_get_str`](include.json_lite.h.md#jsl_get_str), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_num`](include.json_lite.h.md#jsl_num), [`jsl_str`](include.json_lite.h.md#jsl_str), [`wx_path_ok`](include.webext.h.md#wx_path_ok), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
+*Calls:* [`have`](gui.bui_oof.c.md#have), [`jsl_first`](include.json_lite.h.md#jsl_first), [`jsl_get`](include.json_lite.h.md#jsl_get), [`jsl_get_str`](include.json_lite.h.md#jsl_get_str), [`jsl_next`](include.json_lite.h.md#jsl_next), [`jsl_num`](include.json_lite.h.md#jsl_num), [`jsl_str`](include.json_lite.h.md#jsl_str), [`wx_path_ok`](include.webext.h.md#wx_path_ok), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of), [`fail`](src.shims.clone.js.md#fail)
 
 ---
 

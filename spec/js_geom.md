@@ -49,7 +49,7 @@ viewport `FC_HEADLESS_VIEW_H` 768, scroll 0) y entrega la tabla. Un `setTimeout`
 #define JG_HEADER_N       6   /* scroll_x, scroll_y, view_w, view_h, doc_w, doc_h */
 
 typedef struct jg_rect  { dom_node_id node; int32_t x, y, w, h, flags;
-                          int32_t scroll_top, scroll_max; } jg_rect;   /* JG_RECT_N = 8 en el cable */
+                          int32_t scroll_top, scroll_max; } jg_rect;   /* JG_RECT_N = 10 en el cable */
 typedef struct jg_table { jg_rect *r; size_t n, cap;
                           int32_t scroll_x, scroll_y, view_w, view_h, doc_w, doc_h; } jg_table;
 
@@ -86,9 +86,9 @@ con lo que tenía).
 Con tabla instalada (`jd_set_geometry`):
 - `el.getBoundingClientRect()` = rect del documento − scroll; `{x,y,left,top,right,bottom,
   width,height}` + `toJSON`. `getClientRects()` = `[ese rect]`.
-- `offsetWidth/Height` = ancho/alto; `offsetLeft/Top` = coordenadas de documento;
-  `clientWidth/Height` y `scrollWidth/Height` = ancho/alto de la caja (sin descontar bordes
-  ni scrollbar: aproximación documentada).
+- `offsetWidth/Height` = la caja de borde **antes** de transformaciones (`lw`/`lh`); `getBoundingClientRect` la da
+  transformada. `offsetLeft/Top` según `offsetParent` (CSSOM View §7).
+- `clientWidth/Height` = la caja de relleno (sin bordes); 0 en una caja inline.
 - `document.documentElement.clientWidth/Height` = viewport; `scrollHeight/Width` y los de
   `body` = tamaño del documento; `scrollTop` = `scroll_y`.
 - `window.innerWidth/innerHeight`, `scrollX/scrollY/pageXOffset/pageYOffset` = reales.
@@ -109,8 +109,7 @@ Sin tabla: todo exactamente como antes (ceros y viewport normalizado 1920×1080)
 
 - Layout síncrono forzado (leer `offsetHeight` tras mutar el DOM devuelve el valor del
   último pintado, no el nuevo).
-- Bordes/padding/scrollbar en `client*`; `getComputedStyle` real; `elementFromPoint`;
-  `ResizeObserver`/`IntersectionObserver` reales (siguen sintéticos).
+- La barra de scroll de una caja interior en `client*` (la de la ventana flota sobre la página y no le quita ancho).
 - Transformaciones de cajas EN FLUJO (las de cajas posicionadas sí se aplican, `spec/box_hit.md`
   «Cajas transformadas»).
 
@@ -124,3 +123,16 @@ Sin tabla: todo exactamente como antes (ceros y viewport normalizado 1920×1080)
   de ambos.
 - Dado un buffer de cable truncado o con cuenta gigante **entonces** `jg_decode` falla
   cerrado.
+
+## 9. Bloques sin caja
+
+El pintor solo registra caja para lo que pinta o mueve algo; un bloque sin decorar llegaba a la tabla como la unión de su texto (9 px donde CSS 2.1 §10.3.3 da el ancho de su contenedor). `src/tab_child_box.c` (`child_rect`) lo resuelve **cuando un script pregunta**, subiendo hasta el ancestro con caja:
+
+- un bloque en flujo mide el ancho de contenido de su contenedor menos sus márgenes, con los bordes de la hoja UA (`ul`/`ol`/`dd`/`blockquote`/`figure`/`body`);
+- un bloque vacío está bajo su hermano anterior, con alto 0;
+- una tabla incluye el espaciado que rodea sus celdas;
+- la raíz mide el documento. Solo `<html>` (o `<body>` en *quirks*) responde con las medidas del viewport.
+
+Un hijo en flujo de un contenedor flex/grid tiene **siempre** caja (`css_style.item_box`): su hueco es su caja, tenga o no decoración.
+
+- **Dado** `<div style="display:flex"><div id=f style="flex:1">x</div></div>` en 1000 px **cuando** se lee `f.offsetWidth` **entonces** es el hueco entero, no el ancho de la «x».

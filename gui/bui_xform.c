@@ -11,7 +11,8 @@
 enum { XF_MAX_NEST = 32 };   /* transformed ancestors composed; more are left out */
 
 int box_is_transformed(const pv_box_def *d) {
-    return d->transform_tx != PV_LEN_UNSET || d->transform_ty != PV_LEN_UNSET ||
+    return (d->mo != NULL && (d->mo->mask & CMO_G_TRANSFORM)) ||
+           d->transform_tx != PV_LEN_UNSET || d->transform_ty != PV_LEN_UNSET ||
            d->transform_tx_pct != 0 || d->transform_ty_pct != 0 ||
            d->transform_sx != PV_LEN_UNSET || d->transform_sy != PV_LEN_UNSET ||
            d->transform_rotate != PV_LEN_UNSET || d->transform_skx != PV_LEN_UNSET ||
@@ -31,16 +32,15 @@ int box_is_transformed(const pv_box_def *d) {
  * a box's paint calls) lives at the three call sites below; hit-testing (the
  * inverse) is out of scope for this increment, see include/page_view.h
  * pv_box_def. */
-static double bui_skew_tan(int deg) {
-    if (deg == PV_LEN_UNSET || deg == 0) return 0.0;
-    double t = tan((double)deg * (M_PI / 180.0));
+static double bui_skew_tan(double deg) {
+    if (deg <= PV_LEN_UNSET || deg == 0) return 0.0;
+    double t = tan(deg * (M_PI / 180.0));
     if (!isfinite(t) || t > 1e3 || t < -1e3) return 0.0;
     return t;
 }
 
 int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
-                                double box_w, double box_h, cairo_matrix_t *m,
-                                int64_t elapsed_ms) {
+                                double box_w, double box_h, cairo_matrix_t *m) {
     cairo_matrix_init_identity(m);
     if (def == NULL) return 1;
     /* A translate() percentage measures the box's OWN border box (CSS
@@ -53,85 +53,19 @@ int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
     double sy = (def->transform_sy != PV_LEN_UNSET) ? (double)def->transform_sy / 100.0 : 1.0;
     double rot = (def->transform_rotate != PV_LEN_UNSET)
                ? (double)def->transform_rotate * (M_PI / 180.0) : 0.0;
-    /* Phase R1d: @keyframes transform animation overrides */
-    if (elapsed_ms > 0 && def->anim_duration_ms > 0 && def->anim_nkf > 0) {
-        /* Build progress keyframes: 0% → 100% */
-        ip_keyframe prog_kf[2] = { {0.0, 0.0}, {100.0, 100.0} };
-        int ekind = (def->anim_timing >= 0 && def->anim_timing < IP_EASE_COUNT)
-                  ? def->anim_timing : IP_EASE_LINEAR;
-        ip_ease_fn ease = { .kind = ekind, .steps_n = 1, .steps_dir = 0 };
-        int iters = def->anim_iterations > 0 ? def->anim_iterations
-                  : def->anim_iterations == -1 ? IP_ITERATION_INFINITE : 1;
-        int dir = (def->anim_direction >= 0 && def->anim_direction <= 3)
-                ? def->anim_direction : IP_DIR_NORMAL;
-        int fill = (def->anim_fill_mode >= 0) ? def->anim_fill_mode : IP_FILL_FORWARDS;
-        double delay = (def->anim_delay_ms > 0) ? (double)def->anim_delay_ms : 0.0;
-        ip_anim a;
-        ip_anim_init(&a, IP_VAL_SCALAR, &ease, prog_kf, 2,
-                     (double)def->anim_duration_ms, delay, iters, dir, fill);
-        ip_anim_tick(&a, (double)elapsed_ms);
-        double progress = ip_anim_current(&a);
-        /* Interpolate each transform component that has keyframes */
-        ip_keyframe comp_kf[8];
-        int nkf;
-        /* Translate X */
-        nkf = 0;
-        for (int k = 0; k < def->anim_nkf && k < 8; ++k) {
-            if (def->anim_kf_tx[k] != PV_LEN_UNSET) {
-                comp_kf[nkf].pct = (double)def->anim_kf_pct[k] / 100.0;
-                comp_kf[nkf].val = (double)def->anim_kf_tx[k];
-                ++nkf;
-            }
-        }
-        if (nkf > 0) tx = ip_kf_interp(IP_VAL_SCALAR, comp_kf, nkf, progress);
-        /* Translate Y */
-        nkf = 0;
-        for (int k = 0; k < def->anim_nkf && k < 8; ++k) {
-            if (def->anim_kf_ty[k] != PV_LEN_UNSET) {
-                comp_kf[nkf].pct = (double)def->anim_kf_pct[k] / 100.0;
-                comp_kf[nkf].val = (double)def->anim_kf_ty[k];
-                ++nkf;
-            }
-        }
-        if (nkf > 0) ty = ip_kf_interp(IP_VAL_SCALAR, comp_kf, nkf, progress);
-        /* Scale X */
-        nkf = 0;
-        for (int k = 0; k < def->anim_nkf && k < 8; ++k) {
-            if (def->anim_kf_sx[k] != 0 || def->anim_nkf <= 1) {
-                comp_kf[nkf].pct = (double)def->anim_kf_pct[k] / 100.0;
-                comp_kf[nkf].val = (def->anim_kf_sx[k] != 0)
-                    ? (double)def->anim_kf_sx[k] / 100.0 : 0.0;
-                ++nkf;
-            }
-        }
-        if (nkf > 0) sx = ip_kf_interp(IP_VAL_SCALAR, comp_kf, nkf, progress);
-        /* Scale Y */
-        nkf = 0;
-        for (int k = 0; k < def->anim_nkf && k < 8; ++k) {
-            if (def->anim_kf_sy[k] != 0 || def->anim_nkf <= 1) {
-                comp_kf[nkf].pct = (double)def->anim_kf_pct[k] / 100.0;
-                comp_kf[nkf].val = (def->anim_kf_sy[k] != 0)
-                    ? (double)def->anim_kf_sy[k] / 100.0 : 0.0;
-                ++nkf;
-            }
-        }
-        if (nkf > 0) sy = ip_kf_interp(IP_VAL_SCALAR, comp_kf, nkf, progress);
-        /* Rotate */
-        nkf = 0;
-        for (int k = 0; k < def->anim_nkf && k < 8; ++k) {
-            if (def->anim_kf_rot[k] != 0 || def->anim_nkf <= 1) {
-                comp_kf[nkf].pct = (double)def->anim_kf_pct[k] / 100.0;
-                comp_kf[nkf].val = (double)def->anim_kf_rot[k];
-                ++nkf;
-            }
-        }
-        if (nkf > 0) {
-            double rot_deg = ip_kf_interp(IP_VAL_SCALAR, comp_kf, nkf, progress);
-            rot = rot_deg * (M_PI / 180.0);
-        }
+    double skx = def->transform_skx, sky = def->transform_sky;
+    if (def->mo != NULL && (def->mo->mask & CMO_G_TRANSFORM)) {     /* moving (spec/motion.md 4) */
+        const float *v = def->mo->v;
+        tx = v[CMO_V_TX] + v[CMO_V_TXP] * box_w;
+        ty = v[CMO_V_TY] + v[CMO_V_TYP] * box_h;
+        sx = v[CMO_V_SX];
+        sy = v[CMO_V_SY];
+        rot = v[CMO_V_ROT] * (M_PI / 180.0);
+        skx = v[CMO_V_SKX];
+        sky = v[CMO_V_SKY];
     }
-    double skx_t = bui_skew_tan(def->transform_skx);
-    double sky_t = bui_skew_tan(def->transform_sky);
+    double skx_t = bui_skew_tan(skx);
+    double sky_t = bui_skew_tan(sky);
     if (tx == 0.0 && ty == 0.0 && sx == 1.0 && sy == 1.0 && rot == 0.0 &&
         skx_t == 0.0 && sky_t == 0.0) return 1;
     /* transform-origin (M1.2c): percents of the box; unset = 50% center. */
@@ -176,13 +110,12 @@ int flow_matrix(const browser_window *w, const rc_layout *L, int id, int stop, d
         id = d->parent_id;
     }
     if (n == 0) return FLOW_STILL;
-    int64_t elapsed = (int64_t)(now_ms() - w->page_load_mono_ms);
     for (int k = 0; k < n; ++k) {                       /* innermost first */
         rc_box r;
         cairo_matrix_t own;
         if (!ov_box_bounds(w->doc, L, chain[k], &r)) continue;
         if (!box_transform_matrix(rd_box_at(w->doc, (size_t)chain[k]), left + r.x, origin + r.top,
-                                  r.w, r.h, &own, elapsed))
+                                  r.w, r.h, &own))
             return FLOW_NOT_RENDERED;
         cairo_matrix_multiply(m, m, &own);
     }
@@ -231,8 +164,7 @@ int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_posi
     *any = (moved == FLOW_MOVED) || box_is_transformed(def);
     if (box_is_transformed(def)) {
         cairo_matrix_t own;
-        if (!box_transform_matrix(def, left + pb->x, origin + pb->y, pb->w, pb->h, &own,
-                                  (int64_t)(now_ms() - w->page_load_mono_ms))) return 0;
+        if (!box_transform_matrix(def, left + pb->x, origin + pb->y, pb->w, pb->h, &own)) return 0;
         cairo_matrix_multiply(m, &own, m);
     }
     return 1;

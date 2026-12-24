@@ -142,6 +142,10 @@ dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node);
 /* --- reads (borrowed memory, valid while idx and doc are alive) --- */
 
 /* Lowercase qualified tag name, or NULL. *len (optional) excludes the NUL. */
+/* The namespace an element was created or parsed in; anything but SVG and MathML counts as HTML. */
+typedef enum dom_ns { DOM_NS_HTML = 0, DOM_NS_SVG = 1, DOM_NS_MATHML = 2 } dom_ns;
+dom_ns dom_namespace(const dom_index *idx, dom_node_id node);
+
 const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);
 
 /* Attribute value by name, or NULL if absent. *len (optional) excludes NUL. */
@@ -176,6 +180,9 @@ const char *dom_document_title(const dom_index *idx, size_t *len);
  * moves it): equal values PROVE the tree is unchanged, unequal values prove nothing.
  * NULL => 0. */
 uint64_t dom_mutation_count(const dom_index *idx);
+
+/* 1 iff the document is in quirks mode (HTML 13.2.6.4.1): what document.compatMode calls BackCompat. */
+int dom_quirks(const dom_index *idx);
 
 /* Moves the mutation counter without touching the tree: what the view shows changed outside the
  * DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */
@@ -212,6 +219,9 @@ dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len);
  * index (also under getByTag), and returns its handle in *out_id. Place it with
  * dom_append_child. tag empty / no document => DOM_ERR_NULL_ARG; OOM => DOM_ERR_OOM. */
 dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id);
+/* As above in a namespace (createElementNS): the name keeps its case, and markup set inside it is
+ * parsed as that namespace's. */
+dom_status dom_create_element_ns(dom_index *idx, dom_ns ns, const char *tag, dom_node_id *out_id);
 
 /* Appends child as parent's last child, detaching it from any current parent first.
  * Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle

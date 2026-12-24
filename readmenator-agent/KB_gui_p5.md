@@ -1,6 +1,155 @@
 # Subsystem: gui (page 5 of 8)
 Previous: [KB_gui_p4.md](KB_gui_p4.md)
 
+## gui/bui_picker.c
+- Doc: go: static void drop_entries(struct picker_ui *p) { for (size_t i = 0; i < p->n; ++i) free((void...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `pk_place` (struct, line 19)
+  - `picker_ui` (struct, line 21)
+  - `label` (type_alias, line 18) `typedef struct pk_place { char label[64];`
+  - `layout_of` (function, line 42) `static int layout_of(const browser_window *w, fpk_layout *l)`
+  - `drop_entries` (function, line 47) `static void drop_entries(struct picker_ui *p)`
+  - `by_order` (function, line 58) `static int by_order(const void *a, const void *b)`
+  - `go` (function, line 61) `static int go(browser_window *w, const char *dir)`
+  - `add_place` (function, line 100) `static void add_place(struct picker_ui *p, const char *label, const char *path)`
+  - `find_places` (function, line 111) `static void find_places(struct picker_ui *p)`
+  - `free_picker` (function, line 140) `static void free_picker(browser_window *w)`
+  - `picker_free` (function, line 148) `void picker_free(browser_window *w)`
+  - `picker_shown` (function, line 150) `int picker_shown(const browser_window *w)`
+  - `finish` (function, line 153) `static void finish(browser_window *w, char **paths, size_t n)`
+  - `picker_cancel` (function, line 166) `void picker_cancel(browser_window *w)`
+  - `picker_open` (function, line 168) `void picker_open(browser_window *w, const char *title, const char *ok, const char *accept, int mu...`
+  - `accept_selection` (function, line 192) `static void accept_selection(browser_window *w)`
+  - `go_up` (function, line 212) `static void go_up(browser_window *w)`
+  - `take` (function, line 225) `static void take(browser_window *w, long row, int ctrl, int shift)`
+  - `picker_press` (function, line 243) `int picker_press(browser_window *w, double x, double y, int ctrl, int shift)`
+  - `picker_hover` (function, line 277) `int picker_hover(browser_window *w, double x, double y)`
+  - `picker_wheel` (function, line 295) `int picker_wheel(browser_window *w, double delta)`
+  - `picker_key` (function, line 307) `int picker_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)`
+  - `ink` (function, line 346) `static void ink(cairo_t *cr, const ui_theme *th, double a)`
+  - `put` (function, line 351) `static void put(cairo_t *cr, chl_rect r, const char *s, int at_start)`
+  - `icon` (function, line 376) `static void icon(cairo_t *cr, const ui_theme *th, double x, double cy, int dir)`
+  - `push_button` (function, line 398) `static void push_button(cairo_t *cr, const ui_theme *th, chl_rect r, const char *s, int primary, ...`
+  - `put` (function, line 408) `put(cr, (chl_rect)`
+  - `paint_rows` (function, line 411) `static void paint_rows(cairo_t *cr, const ui_theme *th, const struct picker_ui *p, const fpk_layo...`
+  - `put` (function, line 427) `put(cr, (chl_rect)`
+  - `put` (function, line 432) `put(cr, (chl_rect)`
+  - `picker_paint` (function, line 449) `void picker_paint(cairo_t *cr, browser_window *w)`
+  - `put` (function, line 485) `put(cr, (chl_rect)`
+  - `put` (function, line 494) `put(cr, (chl_rect)`
+  - `put` (function, line 518) `put(cr, (chl_rect)`
+  - `open_picked` (function, line 530) `static void open_picked(browser_window *w, const picker_for *who, char **paths, size_t n)`
+  - `open_file_dialog` (function, line 541) `void open_file_dialog(browser_window *w)`
+  - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
+  - `PK_MAX_ENTRIES` (macro, line 12) `#define PK_MAX_ENTRIES`
+  - `PK_MAX_PICKED` (macro, line 13) `#define PK_MAX_PICKED`
+  - `PK_MAX_PLACES` (macro, line 14) `#define PK_MAX_PLACES`
+  - `PK_FONT` (macro, line 15) `#define PK_FONT`
+  - `PK_TYPE_MS` (macro, line 16) `#define PK_TYPE_MS`
+  - `PK_TWICE_MS` (macro, line 17) `#define PK_TWICE_MS`
+- Depends on: `gui/bui_shared.h`
+
+## gui/bui_popup.c
+- Doc: action_ext: int              pw;       /* panel width: the painted content's, clamped int...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ext_panel` (struct, line 15)
+  - `action_ext` (function, line 39) `size_t action_ext(const browser_window *w, int k)`
+  - `ext_action_count` (function, line 49) `int ext_action_count(const browser_window *w)`
+  - `ext_action_name` (function, line 55) `const char *ext_action_name(const browser_window *w, int k)`
+  - `ext_panel_action` (function, line 60) `int ext_panel_action(const browser_window *w)`
+  - `panel_rect` (function, line 65) `static void panel_rect(const browser_window *w, const struct ext_panel *p,
+                      ...`
+  - `panel_tab` (function, line 110) `static tab *panel_tab(const struct ext_panel *p)`
+  - `panel_repaint` (function, line 112) `static void panel_repaint(browser_window *w, struct ext_panel *p)`
+  - `panel_navigate` (function, line 125) `static void panel_navigate(browser_window *w, struct ext_panel *p, const char *to)`
+  - `panel_apply` (function, line 139) `static void panel_apply(browser_window *w, struct ext_panel *p, tab_page *pg)`
+  - `panel_unload` (function, line 177) `static void panel_unload(struct ext_panel *p)`
+  - `ext_panel_close` (function, line 195) `void ext_panel_close(browser_window *w)`
+  - `panel_load` (function, line 207) `static int panel_load(browser_window *w, struct ext_panel *p)`
+  - `ext_panel_open` (function, line 217) `void ext_panel_open(browser_window *w, int action)`
+  - `ext_panel_deliver` (function, line 250) `int ext_panel_deliver(browser_window *w, fetch_job *j)`
+  - `ext_panel_uid` (function, line 272) `uint32_t ext_panel_uid(const browser_window *w, size_t ext)`
+  - `ext_panel_owns` (function, line 276) `int ext_panel_owns(const browser_window *w, uint32_t uid)`
+  - `panel_pump` (function, line 281) `static void panel_pump(struct ext_panel *p)`
+  - `panel_post` (function, line 308) `static void panel_post(struct ext_panel *p, iq_item *it)`
+  - `ext_panel_select` (function, line 313) `void ext_panel_select(browser_window *w, dom_node_id node, int option)`
+  - `ext_panel_event` (function, line 322) `void ext_panel_event(browser_window *w, int kind, int id, const char *data, size_t len)`
+  - `ext_panel_fd` (function, line 336) `int ext_panel_fd(const browser_window *w)`
+  - `panel_follow` (function, line 342) `static void panel_follow(browser_window *w, struct ext_panel *p, const char *href)`
+  - `ext_panel_async` (function, line 348) `void ext_panel_async(browser_window *w)`
+  - `ext_panel_timeout` (function, line 377) `int ext_panel_timeout(const browser_window *w, uint64_t now)`
+  - `ext_panel_step` (function, line 383) `void ext_panel_step(browser_window *w)`
+  - `panel_at` (function, line 388) `static int panel_at(const browser_window *w, const struct ext_panel *p, double px, double py, dou...`
+  - `post_mouse` (function, line 396) `static void post_mouse(struct ext_panel *p, dom_node_id node, const char *types, double lx, doubl...`
+  - `ext_panel_press` (function, line 407) `int ext_panel_press(browser_window *w, double px, double py)`
+  - `ext_panel_release` (function, line 434) `int ext_panel_release(browser_window *w, double px, double py)`
+  - `ext_panel_motion` (function, line 455) `int ext_panel_motion(browser_window *w, double px, double py)`
+  - `ext_panel_cursor` (function, line 476) `int ext_panel_cursor(const browser_window *w)`
+  - `ext_panel_wheel` (function, line 480) `int ext_panel_wheel(browser_window *w, double px, double py, double delta)`
+  - `ext_panel_key` (function, line 494) `int ext_panel_key(browser_window *w, const char *key, int key_code, const char *text)`
+  - `ext_panel_editing` (function, line 519) `int ext_panel_editing(const browser_window *w)`
+  - `ext_panel_paint` (function, line 523) `void ext_panel_paint(cairo_t *cr, browser_window *w)`
+  - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
+- Depends on: `gui/bui_shared.h`
+
+## gui/bui_replaced.c
+- Doc: repl_is_oof_root: Whether b is the root of the out-of-flow subtree doc lays out: the column it...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `replaced_edges` (function, line 12) `repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w)`
+  - `repl_is_oof_root` (function, line 38) `int repl_is_oof_root(const rd_doc *doc, const rd_block *b)`
+  - `repl_avail` (function, line 44) `double repl_avail(const rd_doc *doc, const rd_block *b, const repl_edges *e, double content_w, in...`
+  - `repl_edges_x` (function, line 56) `double repl_edges_x(const repl_edges *e)`
+  - `repl_edges_y` (function, line 60) `double repl_edges_y(const repl_edges *e)`
+  - `repl_ascent` (function, line 119) `double repl_ascent(const rd_block *b, double h, double font_px)`
+  - `repl_fx_begin` (function, line 130) `int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e,
+       ...`
+  - `repl_fx_end` (function, line 152) `void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx)`
+  - `paint_svg_at` (function, line 161) `static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
+                         doub...`
+  - `replaced_current_color` (function, line 179) `static int replaced_current_color(const browser_window *w, const rd_block *blk)`
+  - `paint_svg_box` (function, line 188) `void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk,
+                         ...`
+  - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
+- Depends on: `gui/bui_shared.h`
+
+## gui/bui_select.c
+- Doc: anchor_of: double top = toolbar_top(w) + UI_TOOLBAR_H; return sm_place(m->ax, m->ay, m->aw...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `sel_menu` (struct, line 20)
+  - `select_rows` (function, line 35) `size_t select_rows(const char *opts, sm_opt **out)`
+  - `select_close` (function, line 41) `void select_close(browser_window *w)`
+  - `box_of` (function, line 50) `static int box_of(const browser_window *w, const struct sel_menu *m, sm_box *b)`
+  - `show_row` (function, line 56) `static void show_row(browser_window *w, int row)`
+  - `anchor_of` (function, line 65) `static void anchor_of(browser_window *w, dom_node_id node, double *x, double *y, double *bw, doub...`
+  - `open_list` (function, line 93) `static void open_list(browser_window *w, const rd_block *b, int choice, int panel, double ax, dou...`
+  - `select_open` (function, line 121) `void select_open(browser_window *w, const rd_block *b)`
+  - `select_open_panel` (function, line 130) `void select_open_panel(browser_window *w, const rd_block *b, double x, double y, double bw, doubl...`
+  - `select_open_focused` (function, line 134) `int select_open_focused(browser_window *w, xkb_keysym_t sym)`
+  - `pick` (function, line 148) `static void pick(browser_window *w, int row)`
+  - `select_press` (function, line 167) `int select_press(browser_window *w, double x, double y)`
+  - `select_release` (function, line 180) `int select_release(browser_window *w)`
+  - `select_motion` (function, line 186) `int select_motion(browser_window *w, double x, double y)`
+  - `select_wheel` (function, line 198) `int select_wheel(browser_window *w, double delta)`
+  - `type_ahead` (function, line 210) `static void type_ahead(browser_window *w, const char *utf8, size_t n)`
+  - `select_key` (function, line 223) `int select_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n)`
+  - `select_paint` (function, line 248) `void select_paint(cairo_t *cr, browser_window *w)`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+  - `SEL_ROW_H` (macro, line 13) `#define SEL_ROW_H`
+  - `SEL_FONT` (macro, line 14) `#define SEL_FONT`
+  - `SEL_PAD` (macro, line 15) `#define SEL_PAD`
+  - `SEL_INDENT` (macro, line 16) `#define SEL_INDENT`
+  - `SEL_MARGIN` (macro, line 17) `#define SEL_MARGIN`
+  - `SEL_TYPE_MS` (macro, line 18) `#define SEL_TYPE_MS`
+- Depends on: `gui/bui_shared.h`
+
 ## gui/bui_settings.c
 - Doc: hosts_refresh: } typedef struct host_pick { const char *want; const char **v; size_t n, cap; }...
 - Layer: infrastructure
@@ -35,31 +184,33 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `toggle_ext` (function, line 352) `static void toggle_ext(browser_window *w, size_t i)`
   - `remove_ext` (function, line 360) `static void remove_ext(browser_window *w, size_t i)`
   - `open_ext_options` (function, line 379) `static void open_ext_options(browser_window *w, size_t i)`
-  - `set_focus` (function, line 390) `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)`
-  - `activate` (function, line 396) `static void activate(browser_window *w, stp_act act, int arg)`
-  - `settings_shown` (function, line 450) `int settings_shown(const browser_window *w)`
-  - `settings_free` (function, line 452) `void settings_free(browser_window *w)`
-  - `settings_open` (function, line 460) `int settings_open(browser_window *w, const char *query)`
-  - `settings_field` (function, line 477) `tf_field *settings_field(browser_window *w)`
-  - `settings_field_changed` (function, line 482) `void settings_field_changed(browser_window *w)`
-  - `field_shift` (function, line 490) `static double field_shift(cairo_t *cr, const tf_field *f, double room)`
-  - `settings_press` (function, line 495) `void settings_press(browser_window *w, double x, double y)`
-  - `settings_hover` (function, line 524) `int settings_hover(browser_window *w, double x, double y)`
-  - `reveal_focus` (function, line 536) `static void reveal_focus(browser_window *w)`
-  - `settings_focus_search` (function, line 549) `void settings_focus_search(browser_window *w)`
-  - `settings_key` (function, line 556) `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
-  - `ink` (function, line 594) `static void ink(cairo_t *cr, ui_rgb c, double a)`
-  - `draw_text` (function, line 597) `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)`
-  - `draw_label` (function, line 617) `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)`
-  - `check_mark` (function, line 632) `static void check_mark(cairo_t *cr, double x, double cy)`
-  - `cat_icon` (function, line 644) `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)`
-  - `paint_field` (function, line 697) `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
-  - `paint_item` (function, line 733) `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
-  - `draw_label` (function, line 759) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 810) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 836) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 838) `draw_label(cr, it->sub, (stp_rect)`
-  - `settings_paint` (function, line 850) `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
+  - `install_picked` (function, line 390) `static void install_picked(browser_window *w, const picker_for *who, char **paths, size_t n)`
+  - `set_focus` (function, line 403) `static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring)`
+  - `activate` (function, line 409) `static void activate(browser_window *w, stp_act act, int arg)`
+  - `settings_shown` (function, line 467) `int settings_shown(const browser_window *w)`
+  - `settings_free` (function, line 469) `void settings_free(browser_window *w)`
+  - `settings_open` (function, line 477) `int settings_open(browser_window *w, const char *query)`
+  - `settings_field` (function, line 494) `tf_field *settings_field(browser_window *w)`
+  - `settings_field_changed` (function, line 499) `void settings_field_changed(browser_window *w)`
+  - `field_shift` (function, line 507) `static double field_shift(cairo_t *cr, const tf_field *f, double room)`
+  - `settings_press` (function, line 512) `void settings_press(browser_window *w, double x, double y)`
+  - `settings_hover` (function, line 541) `int settings_hover(browser_window *w, double x, double y)`
+  - `reveal_focus` (function, line 553) `static void reveal_focus(browser_window *w)`
+  - `settings_focus_search` (function, line 566) `void settings_focus_search(browser_window *w)`
+  - `settings_key` (function, line 573) `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+  - `ink` (function, line 611) `static void ink(cairo_t *cr, ui_rgb c, double a)`
+  - `draw_text` (function, line 614) `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)`
+  - `draw_label` (function, line 634) `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)`
+  - `check_mark` (function, line 649) `static void check_mark(cairo_t *cr, double x, double cy)`
+  - `cat_icon` (function, line 661) `static void cat_icon(cairo_t *cr, stp_cat c, double x, double y)`
+  - `paint_field` (function, line 714) `static void paint_field(cairo_t *cr, browser_window *w, const stp_item *it)`
+  - `paint_item` (function, line 750) `static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it)`
+  - `draw_label` (function, line 776) `draw_label(cr, it->label, (stp_rect)`
+  - `set_rgb` (function, line 817) `set_rgb(cr, strong ? (ui_rgb)`
+  - `draw_label` (function, line 827) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 853) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 855) `draw_label(cr, it->sub, (stp_rect)`
+  - `settings_paint` (function, line 867) `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
   - `settings_page` (function, line 3) `* rectangle comes from settings_page (pure);`
   - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
   - `SET_RADIUS` (macro, line 14) `#define SET_RADIUS`

@@ -178,6 +178,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
     if (!any || !page_trusted(w) || w->cur_top == NULL) return;
     if (w->live.frames == NULL) {
         w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
+        fh_set_text(w->live.frames, cvt_layout);
         fh_set_media_decoder(w->live.frames, mf_decode_media);
         fh_set_cookie_jar(w->live.frames, sf_document_cookie);
         fh_set_extensions(w->live.frames, w->webext);
@@ -397,7 +398,8 @@ static void win_apply_ops(browser_window *w, const tab_page *page) {
      * sent from the loop like every navigation a page asks for. The last one wins. */
     const tab_ws_op *fp = NULL;
     for (size_t i = 0; i < page->nws; ++i)
-        if (page->ws[i].kind == TAB_WS_FORM_POST) fp = &page->ws[i];
+        if (page->ws[i].kind == TAB_WS_FORM_POST || page->ws[i].kind == TAB_WS_FORM_MULTIPART) fp = &page->ws[i];
+    int multi = fp != NULL && fp->kind == TAB_WS_FORM_MULTIPART;
     const char *nl = (fp != NULL) ? memchr(fp->data, '\n', fp->len) : NULL;
     if (nl != NULL && w->cur_top != NULL) {
         char *action = strndup(fp->data, (size_t)(nl - fp->data));
@@ -405,11 +407,11 @@ static void win_apply_ops(browser_window *w, const tab_page *page) {
         if (action != NULL && ln_resolve(w->cur_top, action, &ln) == LN_OK
             && ln.action == LN_NAVIGATE && ln.kind == LN_TARGET_HTTPS) {
             size_t ul = strlen(ln.target), bl = fp->len - (size_t)(nl - fp->data);   /* body with its \n */
-            char *m = (bl <= FBK_MAX_MSG * 4) ? (char *)malloc(ul + bl) : NULL;
+            char *m = (bl <= (multi ? FM_MULTIPART_MAX + 1 : FBK_MAX_MSG * 4)) ? (char *)malloc(ul + bl) : NULL;
             if (m != NULL) {
                 memcpy(m, ln.target, ul);
                 memcpy(m + ul, nl, bl);
-                win_enqueue(w, WIN_ACT_POST, w->live.uid, 0, 0, m, ul + bl);
+                win_enqueue(w, WIN_ACT_POST, w->live.uid, multi, 0, m, ul + bl);
                 free(m);
             }
         }
@@ -507,7 +509,10 @@ static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const ch
 static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable,
                              const tab_page *page) {
     if (self == 0 || self_url == NULL) return;
-    if (self == w->live.uid || frame_owner_tab(w, self) == w->active_tab) clipboard_from_page(w, page);
+    if (self == w->live.uid || frame_owner_tab(w, self) == w->active_tab) {
+        clipboard_from_page(w, page);
+        files_from_page(w, self, page);
+    }
     addons_from_page(w, self, self_url, page);
     for (size_t i = 0; i < page->nws; ++i) {
         const tab_ws_op *pop = &page->ws[i];
@@ -632,7 +637,12 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
         char *nl = strchr(a->data, '\n');
         if (nl != NULL) {
             *nl = '\0';
-            do_submit_post(w, a->data, nl + 1, a->len - (size_t)(nl + 1 - a->data), FM_CONTENT_TYPE_URLENCODED, NAV_SCRIPT);
+            size_t bl = a->len - (size_t)(nl + 1 - a->data);
+            char type[160];
+            /* Sent by the page's code, but on a press of the user: a navigation of the user's (Sec-Fetch-User). */
+            const nav_cause why = (w->activation_ms != 0 && now_ms() - w->activation_ms <= UI_ACTIVATION_MS) ? NAV_LINK : NAV_SCRIPT;
+            if (a->kind == 0) do_submit_post(w, a->data, nl + 1, bl, FM_CONTENT_TYPE_URLENCODED, why);
+            else if (fm_multipart_type(nl + 1, bl, type, sizeof type) == FM_OK) do_submit_post(w, a->data, nl + 1, bl, type, why);
         }
     } else if (a->act == WIN_ACT_TICK && w->live.tab_worker != NULL && w->live.js_ticks_left > 0) {
         w->live.js_ticks_left--;

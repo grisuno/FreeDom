@@ -10,6 +10,7 @@
 #define _GNU_SOURCE
 
 #include "js_dom.h"
+#include "js_console.h"
 
 #include "dom.h"
 #include "freebug.h"
@@ -121,6 +122,13 @@ static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,
     size_t len = 0;
     const char *t = dom_tag_name(jd_idx(ctx), h, &len);
     return (t == NULL) ? JS_NULL : JS_NewStringLen(ctx, t, len);
+}
+
+static JSValue m_ns_of(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc;
+    dom_node_id h;
+    if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
+    return JS_NewInt32(ctx, (int32_t)dom_namespace(jd_idx(ctx), h));
 }
 
 static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,
@@ -267,7 +275,10 @@ static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,
     const char *tag = JS_ToCString(ctx, argv[0]);
     if (tag == NULL) return JS_EXCEPTION;
     dom_node_id id = DOM_NODE_NONE;
-    dom_status st = dom_create_element(jd_idx(ctx), tag, &id);
+    int32_t ns = 0;
+    if (argc > 1) (void)JS_ToInt32(ctx, &ns, argv[1]);
+    dom_status st = dom_create_element_ns(jd_idx(ctx), ns == DOM_NS_SVG || ns == DOM_NS_MATHML ? (dom_ns)ns : DOM_NS_HTML,
+                                          tag, &id);
     JS_FreeCString(ctx, tag);
     if (st == DOM_ERR_OOM) return JS_ThrowOutOfMemory(ctx);
     return jd_handle_or_null(ctx, id);
@@ -417,6 +428,8 @@ static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
 #include "js_adopt.h"
 #include "js_cssrule.h"
 #include "js_reflect.h"
+#include "js_blob.h"
+#include "js_web.h"
 #include "js_text.h"
 #include "js_url.h"
 #include "js_custom_elements.h"
@@ -436,22 +449,38 @@ static JSValue m_u8len(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
     return JS_NewInt64(ctx, (int64_t)n);
 }
 
-/* __dom.rect(h): [x, y, w, h, scrollWidth, scrollHeight, scrollTop, scrollTopMax] of h in document coordinates from the
- * installed layout geometry, or null (no table, or the layout produced no box for h). */
+/* __dom.rect(h): [x, y, w, h, scrollWidth, scrollHeight, scrollTop, scrollTopMax, clientWidth, clientHeight,
+ * offsetWidth, offsetHeight] of h in document coordinates from the installed layout geometry, or null
+ * (no table, or h has no box). */
+static JSValue m_quirks(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc; (void)argv;
+    const jd_opaque *o = jd_opaque_get(ctx);
+    return JS_NewBool(ctx, o != NULL && dom_quirks(o->idx));
+}
+
 static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
     jd_opaque *o = jd_opaque_get(ctx);
-    const jg_rect *r = (o != NULL) ? jg_find(o->geom, h) : NULL;
-    if (r == NULL) return JS_NULL;
+    if (o == NULL || o->geom == NULL) return JS_NULL;
+    jg_rect rc;
+    int cl[2];
+    if (o->rect != NULL) {
+        if (!o->rect(o->rect_ctx, h, &rc, cl)) return JS_NULL;
+    } else {
+        const jg_rect *f = jg_find(o->geom, h);
+        if (f == NULL) return JS_NULL;
+        rc = *f; cl[0] = f->lw; cl[1] = f->lh;
+    }
+    const jg_rect *r = &rc;
     JSValue a = JS_NewArray(ctx);
     if (JS_IsException(a)) return a;
     int32_t right = r->ex + r->ew - r->x, bottom = r->ey + r->eh - r->y;   /* bounded: JG_COORD_MAX */
     if ((r->flags & JG_SCROLL) != 0) bottom = r->h + r->scroll_max;
-    const int32_t v[8] = { r->x, r->y, r->w, r->h, right > r->w ? right : r->w,
-                           bottom > r->h ? bottom : r->h, r->scroll_top, r->scroll_max };
-    for (uint32_t i = 0; i < 8; ++i)
+    const int32_t v[12] = { r->x, r->y, r->w, r->h, right > cl[0] ? right : cl[0],
+                            bottom > cl[1] ? bottom : cl[1], r->scroll_top, r->scroll_max, cl[0], cl[1], r->lw, r->lh };
+    for (uint32_t i = 0; i < 12; ++i)
         JS_SetPropertyUint32(ctx, a, i, JS_NewInt32(ctx, v[i]));
     return a;
 }
@@ -715,6 +744,7 @@ static const jd_method JD_METHODS[] = {
     { "getByTag",       m_get_by_tag,        1 },
     { "getByClass",     m_get_by_class,      1 },
     { "tagName",        m_tag_name,          1 },
+    { "nsOf",           m_ns_of,             1 },
     { "getAttribute",   m_get_attribute,     2 },
     { "parent",         m_parent,            1 },
     { "firstChild",     m_first_child,       1 },
@@ -748,6 +778,7 @@ static const jd_method JD_METHODS[] = {
     { "matches",          m_matches,            2 },
     { "closest",          m_closest,            2 },
     { "rect",             m_rect,               1 },
+    { "quirks",           m_quirks,             0 },
     { "computed",         m_computed,           2 },
     { "at",               m_at,                 2 },
     { "sheetOff",         m_sheet_off,          2 },
@@ -836,7 +867,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if(t!=='a'&&t!=='area') return undefined;"
     "    var v=__dom.getAttribute(el._h,'href'); if(v===null) return '';"
     "    try{ return new __G.URL(v,(__G.location&&__G.location.href)||undefined)[prop]; }catch(e){ return prop==='protocol'?':':''; } }"
-    "  function gRect(h){ return __dom.rect(h)||[0,0,0,0,0,0]; }"
+    "  function gRect(h){ return __dom.rect(h)||[0,0,0,0,0,0,0,0,0,0,0,0]; }"
     "  function mkRect(x,y,w,ht){ var o={x:x,y:y,left:x,top:y,width:w,height:ht,right:x+w,bottom:y+ht};"
     "    o.toJSON=function(){ return {x:x,y:y,left:x,top:y,width:w,height:ht,right:x+w,bottom:y+ht}; };"
     "    return o; }"
@@ -861,9 +892,10 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if(!p||p===__G.document.body) return r;"
     "    var pr=gRect(p._h)[k], bw=0; try{ bw=parseFloat(__G.getComputedStyle(p)[k?'borderTopWidth':'borderLeftWidth'])||0; }catch(e){}"
     "    return r-pr-bw; }"
-    /* <html>/<body> report the viewport/document for client/scroll metrics. */
+    /* The root element, or <body> in quirks mode, reports the viewport's and the document's metrics
+     * (CSSOM View 7: "if the element is the body element, the document is in quirks mode"). */
     "  function gRoot(h){ var t=__dom.tagName(h); t=t?String(t).toLowerCase():'';"
-    "    return (t==='html'||t==='body')?__dom.viewport():null; }"
+    "    return (t===(document.compatMode==='BackCompat'?'body':'html'))?__dom.viewport():null; }"
     /* FREEDOM_JS_PROFILE: counts calls per selector (installed by the host; null otherwise). */
     "  __G.__selProf=null;"
     "  __G.__selTick=function(k,sel){ var key=k+' '+String(sel).slice(0,90); __G.__selProf[key]=(__G.__selProf[key]||0)+1; };"
@@ -891,6 +923,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "        Object.defineProperty(L,Symbol.iterator,{value:function(){ return toks()[Symbol.iterator](); }});"
     "        return new Proxy(L,{ get:function(t,p){ if(typeof p==='string'&&/^[0-9]+$/.test(p)){ var v=toks()[+p]; return v; }"
     "          return t[p]; } }); }"
+    "  function tokL(e,attr,sup){ var own=TL.get(e); if(own===undefined) TL.set(e,own={}); return own[attr]||(own[attr]=mkTok(e._h,attr,sup)); }"
     "  var EB={"
     "      get textContent(){ var h=this._h; return __dom.textContent(h); },"
     /* ownerDocument: needed by jQuery's buildFragment to access document methods
@@ -909,19 +942,22 @@ static const char JD_DOCUMENT_SHIM[] =
      * native attrNames(). jQuery's feature detection reads attrs[name].expando, so
      * a missing 'attributes' aborted the whole library bundle. Identity-safe: only
      * this element's own attributes, never anything else. */
-    "      get attributes(){ var h=this._h;"
+    "      get attributes(){ var h=this._h, el=this;"
     "        function node(nm){ var v=__dom.getAttribute(h,nm); if(v===null) return undefined;"
     "          return {name:nm,nodeName:nm,localName:nm,value:v,nodeValue:v,specified:true,expando:undefined}; }"
     "        return new Proxy({}, {"
     "          get:function(t,p){ if(p==='length') return __dom.attrNames(h).length;"
     "            if(p==='getNamedItem') return function(nm){ var r=node(String(nm)); return r===undefined?null:r; };"
+    "            if(p==='getNamedItemNS') return function(ns,nm){ return el.getAttributeNodeNS(ns,nm); };"
+    "            if(p==='setNamedItem'||p==='setNamedItemNS') return function(a){ return el.setAttributeNode(a); };"
+    "            if(p==='removeNamedItem') return function(nm){ var r=node(String(nm)); if(!r) throw new __G.DOMException('The object can not be found here.','NotFoundError'); el.removeAttribute(nm); return r; };"
     "            if(p==='item') return function(i){ var ns=__dom.attrNames(h); return i>=0&&i<ns.length?node(ns[i]):null; };"
     "            if(p===Symbol.iterator) return function(){ return __dom.attrNames(h).map(node)[Symbol.iterator](); };"
     "            if(typeof p==='symbol') return undefined;"
     "            if(/^[0-9]+$/.test(p)){ var ns=__dom.attrNames(h); var i=+p; return i<ns.length?node(ns[i]):undefined; }"
     "            return node(String(p)); },"
     "          has:function(t,p){ if(typeof p!=='string') return false; if(/^[0-9]+$/.test(p)) return +p<__dom.attrNames(h).length;"
-    "            return p==='length'||p==='item'||p==='getNamedItem'||__dom.getAttribute(h,p)!==null; },"
+    "            return p==='length'||p==='item'||/^(get|set|remove)NamedItem(NS)?$/.test(p)||__dom.getAttribute(h,p)!==null; },"
     "          ownKeys:function(){ var ns=__dom.attrNames(h),k=[]; for(var i=0;i<ns.length;i++) k.push(String(i)); k.push('length'); return k; },"
     "          getOwnPropertyDescriptor:function(t,p){ return {enumerable:/^[0-9]+$/.test(p),configurable:true}; } }); },"
     /* dataset: data-* attributes via a Proxy, so reads like el.dataset.fooBar map to
@@ -986,10 +1022,9 @@ static const char JD_DOCUMENT_SHIM[] =
      "      set disabled(v){ var h=this._h; if(v) __dom.setAttribute(h,'disabled','disabled'); else __dom.removeAttribute(h,'disabled'); },"
      "      get selected(){ var h=this._h; var v=__dom.getAttribute(h,'selected'); return v!==null; },"
      "      set selected(v){ var h=this._h; if(v) __dom.setAttribute(h,'selected','selected'); else __dom.removeAttribute(h,'selected'); },"
-     "      get tagName(){ var h=this._h; var t=__dom.tagName(h); return t===null?null:String(t).toUpperCase(); },"
-     "      get localName(){ var h=this._h; var t=__dom.tagName(h); return t===null?null:String(t).toLowerCase(); },"
-     "      get namespaceURI(){ var h=this._h; var t=__dom.tagName(h); t=t===null?'':String(t).toLowerCase();"
-     "        return t==='svg'?'http://www.w3.org/2000/svg':t==='math'?'http://www.w3.org/1998/Math/MathML':'http://www.w3.org/1999/xhtml'; },"
+     "      get tagName(){ var h=this._h; var t=__dom.tagName(h); return t===null?null:__dom.nsOf(h)===0?String(t).toUpperCase():String(t); },"
+     "      get localName(){ var h=this._h; var t=__dom.tagName(h); return t===null?null:__dom.nsOf(h)===0?String(t).toLowerCase():String(t); },"
+     "      get namespaceURI(){ return ['http://www.w3.org/1999/xhtml','http://www.w3.org/2000/svg','http://www.w3.org/1998/Math/MathML'][__dom.nsOf(this._h)]; },"
      "      get prefix(){ return null; },"
     "      get id(){ var h=this._h; var v=__dom.getAttribute(h,'id'); return v===null?'':v; },"
     "      set id(v){ var h=this._h; __dom.setAttribute(h,'id',String(v)); },"
@@ -1071,11 +1106,11 @@ static const char JD_DOCUMENT_SHIM[] =
      "      scrollIntoView: function(a){ var h=this._h; if(this.checkVisibility&&!this.checkVisibility()) return; if(typeof __G.__scrollIntoView==='function') __G.__scrollIntoView(h,a); },"
      "      getBoundingClientRect: function(){ var h=this._h; return gBox(h); },"
      "      getClientRects: function(){ var h=this._h; return __dom.rect(h)?[gBox(h)]:[]; },"
-      "      get offsetWidth(){ var h=this._h; return gRect(h)[2]; }, get offsetHeight(){ var h=this._h; return gRect(h)[3]; },"
+      "      get offsetWidth(){ var h=this._h; return gRect(h)[10]; }, get offsetHeight(){ var h=this._h; return gRect(h)[11]; },"
       "      get offsetLeft(){ return gOffset(this,0); }, get offsetTop(){ return gOffset(this,1); },"
       "      get offsetParent(){ return gOffParent(this); },"
-      "      get clientWidth(){ var h=this._h; var v=gRoot(h); return v?v[2]:gRect(h)[2]; },"
-      "      get clientHeight(){ var h=this._h; var v=gRoot(h); return v?v[3]:gRect(h)[3]; },"
+      "      get clientWidth(){ var h=this._h; var v=gRoot(h); return v?v[4]:gRect(h)[8]; },"
+      "      get clientHeight(){ var h=this._h; var v=gRoot(h); return v?v[3]:gRect(h)[9]; },"
       "      get scrollWidth(){ var h=this._h; var v=gRoot(h); return v?v[4]:gRect(h)[4]; },"
       "      get scrollHeight(){ var h=this._h; var v=gRoot(h); return v?v[5]:gRect(h)[5]; },"
       "      get scrollLeft(){ var h=this._h; var v=gRoot(h); return v?v[0]:0; },"
@@ -1086,10 +1121,10 @@ static const char JD_DOCUMENT_SHIM[] =
     /* Reflected DOMTokenLists (HTML 2.6.2.1), backed by their attribute (identity-safe: only this
      * element). sup is the attribute's supported-token set; null (classList) => supports() throws
      * TypeError, as the spec says for a list without supported tokens. */
-    "      __tokList:function(attr,sup){ var h=this._h, own=TL.get(this); if(own===undefined) TL.set(this,own={}); return own[attr]||(own[attr]=mkTok(h,attr,sup)); },"
+    "      get part(){ return tokL(this,'part',null); }, set part(v){ this.setAttribute('part',String(v)); },"
     "      set classList(v){ this.setAttribute('class',String(v)); },"
-    "      get classList(){ return this.__tokList('class',null); },"
-    "      get sandbox(){ return this.tagName==='IFRAME'?this.__tokList('sandbox',['allow-downloads','allow-forms',"
+    "      get classList(){ return tokL(this,'class',null); },"
+    "      get sandbox(){ return this.tagName==='IFRAME'?tokL(this,'sandbox',['allow-downloads','allow-forms',"
     "        'allow-modals','allow-orientation-lock','allow-pointer-lock','allow-popups','allow-popups-to-escape-sandbox',"
     "        'allow-presentation','allow-same-origin','allow-scripts','allow-top-navigation',"
     "        'allow-top-navigation-by-user-activation','allow-top-navigation-to-custom-protocols']):undefined; },"
@@ -1097,9 +1132,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "      get rel(){ var v=__dom.getAttribute(this._h,'rel'); return v===null?'':v; },"
     "      set rel(v){ __dom.setAttribute(this._h,'rel',String(v)); },"
     "      get relList(){ var t=this.tagName;"
-    "        if(t==='LINK') return this.__tokList('rel',['alternate','dns-prefetch','icon','manifest','modulepreload',"
+    "        if(t==='LINK') return tokL(this,'rel',['alternate','dns-prefetch','icon','manifest','modulepreload',"
     "          'next','pingback','preconnect','prefetch','preload','search','stylesheet']);"
-    "        if(t==='A'||t==='AREA'||t==='FORM') return this.__tokList('rel',['noreferrer','noopener','opener']);"
+    "        if(t==='A'||t==='AREA'||t==='FORM') return tokL(this,'rel',['noreferrer','noopener','opener']);"
     "        return undefined; },"
     "      set style(v){ this.style.cssText=String(v); },"
     /* A CSSStyleDeclaration over the style attribute (js_cssom, spec/js_cssom.md): writes go
@@ -1132,8 +1167,6 @@ static const char JD_DOCUMENT_SHIM[] =
     "      el.NETWORK_EMPTY=0; el.NETWORK_IDLE=1; el.NETWORK_LOADING=2; el.NETWORK_NO_SOURCE=3;"
     "      var tr={length:0,start:function(){return 0;},end:function(){return 0;}};"
     "      el.buffered=tr; el.played=tr; el.seekable=tr;"
-    "      el.textTracks={length:0,onaddtrack:null};"
-    "      el.addTextTrack=function(){ return {mode:'disabled',cues:[],addCue:function(){},removeCue:function(){}}; };"
     "      function battr(nm){ Object.defineProperty(el,nm,{get:function(){return __dom.getAttribute(h,nm)!==null;},"
     "        set:function(v){ if(v) __dom.setAttribute(h,nm,nm); else __dom.removeAttribute(h,nm); }}); }"
     "      battr('muted'); battr('autoplay'); battr('loop'); battr('controls'); battr('playsinline');"
@@ -1146,7 +1179,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      if(__G.__mediaWire) __G.__mediaWire(el,h);"
     "    })();"
     /* instanceof HTMLElement/Element/Node/EventTarget hold for every wrapper. */
-    "    Object.setPrototypeOf(el, __G.__elProto?((__G.__elProtoFor&&__G.__elProtoFor(tn0))||__G.__elProto):EB);"
+    "    Object.setPrototypeOf(el, __G.__elProto?((__G.__elProtoFor&&__G.__elProtoFor(tn0,h))||__G.__elProto):EB);"
     /* <canvas>: width/height reflect the attributes (300x150 by default); getContext
      * gives the software 2D context ('2d' only -- webgl is null, the standard "not
      * supported" answer), buffer area capped at 1 megapixel (worker memory). */
@@ -1279,9 +1312,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "  d.querySelector=function(s){ return wrap(__dom.querySelector(-1, __G.__selCk(s,'Document.querySelector'))); };"
     "  d.querySelectorAll=function(s){ return nodeList(wrapList(__dom.querySelectorAll(-1, __G.__selCk(s,'Document.querySelectorAll')))); };"
     "  d.getElementsByName=function(n){ return nodeList(wrapList(__dom.querySelectorAll(-1, '[name=\"'+String(n).replace(/\"/g,'')+'\"]'))); };"
-    /* createElementNS: the namespace is ignored (SVG/MathML become plain elements),
-     * enough to keep scripts that build namespaced nodes from throwing. */
-    "  d.createElementNS=function(ns,t){ return wrap(__dom.createElement(String(t))); };"
+    /* SVG and MathML elements live in their namespace; any other one makes a plain element. */
+    "  d.createElementNS=function(ns,t){ return wrap(__dom.createElement(String(t),ns==='http://www.w3.org/2000/svg'?1:ns==='http://www.w3.org/1998/Math/MathML'?2:0)); };"
     "  d.createComment=function(t){ return wrap(__dom.createChar(8,String(t))); };"
     /* DocumentFragment: collects appended element children in __frag; a real node's
      * appendChild/insertBefore re-parents those children (see wrap()). Complete
@@ -1399,7 +1431,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "  Object.defineProperty(d,'hidden',{get:function(){return false;},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'visibilityState',{get:function(){return 'visible';},enumerable:true,configurable:true});"
     "  d.hasFocus=function(){return true;}; d.currentScript=null;"
-    "  d.characterSet='UTF-8'; d.charset='UTF-8'; d.compatMode='CSS1Compat'; d.dir=''; d.designMode='off';"
+    "  d.characterSet='UTF-8'; d.charset='UTF-8'; Object.defineProperty(d,'compatMode',{get:function(){ return __dom.quirks()?'BackCompat':'CSS1Compat'; },enumerable:true,configurable:true}); d.dir=''; d.designMode='off';"
     "  Object.defineProperty(d,'activeElement',{get:function(){return tagOne('body');},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'scripts',{get:function(){return coll(function(){return wrapList(__dom.getByTag('script'));});},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'images',{get:function(){return coll(function(){return wrapList(__dom.getByTag('img'));});},enumerable:true,configurable:true});"
@@ -1456,7 +1488,9 @@ static const char JD_DOCUMENT_SHIM[] =
      * being run, and a cancelled timer is marked dead so it neither runs nor re-arms. */
     "  var firing=[];"
     "  function tmAdd(fn,ms,iv,args){ if(typeof fn!=='function') return 0;"
-    "    var d=(typeof ms==='number'&&ms>0)?ms:0;"
+    /* A WebIDL long, as the page's 0.4 or "100" would be: a fraction of a ms left the virtual clock
+     * at 0 for ever, and with it every other timer of the page. */
+    "    var d=Math.max(0,ms|0);"
     "    timers.push({f:fn,a:args,due:d,iv:iv?Math.max(d,16):0,id:++tmSeq,dead:0}); return tmSeq; }"
     "  function tmDel(id){ var i;"
     "    for(i=0;i<firing.length;i++) if(firing[i].id===id) firing[i].dead=1;"
@@ -1522,25 +1556,20 @@ static const char JD_DOCUMENT_SHIM[] =
     "  var inReport=false;"
     "  if(!('onerror' in __G)) __G.onerror=null; if(!('onunhandledrejection' in __G)) __G.onunhandledrejection=null;"
     "  __G.__reportError=function(ex){"
-    "    try{ console.error(ex); }catch(e){}"
+    "    if(__G.__conError) __G.__conError('Uncaught ',ex);"
     "    if(inReport) return; inReport=true;"
-    "    try{ var msg=(ex&&ex.message!==undefined)?String(ex.message):String(ex);"
-    "      var ev=evSet(new __G.ErrorEvent('error',{message:msg,error:ex,cancelable:true}),{trusted:true});"
-    "      try{ if(typeof __G.onerror==='function') __G.onerror.call(__G,msg,'',0,0,ex); }catch(e){}"
+    "    try{ var at=__G.__conWhere?__G.__conWhere(ex):[(ex&&ex.message!==undefined)?String(ex.message):String(ex),'',0,0], msg=at[0];"
+    "      var ev=evSet(new __G.ErrorEvent('error',{message:msg,filename:at[1],lineno:at[2],colno:at[3],error:ex,cancelable:true}),{trusted:true});"
+    "      try{ if(typeof __G.onerror==='function') __G.onerror.call(__G,msg,at[1],at[2],at[3],ex); }catch(e){}"
     "      if(ev&&typeof __G.dispatchEvent==='function') try{ __G.dispatchEvent(ev); }catch(e){}"
     "    }finally{ inReport=false; } };"
     /* Called by the host (js_pump_jobs) for a rejection still unhandled at the checkpoint. */
-    /* A DOMException's stack carries no "Name: message" header, so the report adds it. */
-    "  function rejText(r){ var st=(r&&r.stack)?String(r.stack):'';"
-    "    if(!st) return String(r);"
-    "    if(r.message!==undefined&&st.indexOf(String(r.message))<0) st=String(r.name||'Error')+': '+String(r.message)+'\\n'+st;"
-    "    return st; }"
     "  __G.__onUnhandledRejection=function(promise,reason){"
     "    var ev=evSet(new __G.PromiseRejectionEvent('unhandledrejection',{promise:promise,reason:reason,cancelable:true}),{trusted:true});"
     "    var prevented=false;"
     "    try{ if(typeof __G.onunhandledrejection==='function'){ __G.onunhandledrejection.call(__G,ev); prevented=!!(ev&&ev.defaultPrevented); } }catch(e){}"
     "    if(ev&&typeof __G.dispatchEvent==='function') try{ __G.dispatchEvent(ev); prevented=!!ev.defaultPrevented; }catch(e){}"
-    "    if(!prevented) try{ console.error('Uncaught (in promise) '+rejText(reason)); }catch(e){} };"
+    "    if(!prevented) if(__G.__conError) __G.__conError('Uncaught (in promise) ',reason); };"
     "  __G.__fireDeferred=function(){"
     "    function fbLogErr(ex){ __G.__reportError(ex); }"
     /* Lifecycle order (HTML 8.4.5): readystatechange + DOMContentLoaded on the
@@ -1570,6 +1599,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "  var NOBUB={focus:1,blur:1,mouseenter:1,mouseleave:1,pointerenter:1,pointerleave:1,scroll:1,load:1};"
     /* What a user action can't be cancelled from (UI Events 5): Firefox marks these false. */
     "  var NOCANCEL={focus:1,blur:1,focusin:1,focusout:1,mouseenter:1,mouseleave:1,pointerenter:1,pointerleave:1,input:1,change:1,load:1,select:1};"
+    "  ['run','start','end','cancel'].forEach(function(s){ NOCANCEL['transition'+s]=NOCANCEL['animation'+s]=1; }); NOCANCEL.animationiteration=1;"
+    /* Whether anyone listens to them (spec/motion.md 5): asked after every derived view. */
+    "  var motion=0; __G.__hostMotionWanted=function(){ return motion; };"
     "  var NOCOMPOSE={mouseenter:1,mouseleave:1,pointerenter:1,pointerleave:1};"
     /* 'o'+id keys are standalone event targets (a WebSocket): registered in __objs,
      * dispatched at target only -- they are not in the document tree. */
@@ -1580,7 +1612,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "  function capOf(o){ return (typeof o==='boolean')?o:!!(o&&typeof o==='object'&&o.capture); }"
     "  function isL(fn){ return typeof fn==='function'||(!!fn&&typeof fn.handleEvent==='function'); }"
     "  function lsArr(k,type,make){ var m=LS[k]; if(!m){ if(!make) return null; m=LS[k]={}; }"
-    "    var a=m[type]; if(!a&&make) a=m[type]=[]; return a||null; }"
+    "    var a=m[type]; if(!a&&make){ a=m[type]=[]; if(/^(webkit)?(animation|transition)/i.test(type)) motion=1; } return a||null; }"
     /* Is fn already registered (DOM 2.7 step 4)? A long list keeps an index, or adding n listeners costs n*n. */
     "  function seen(a,fn,c){ if(a.ix) return !!((a.ix.get(fn)||0)&(c?2:1));"
     "    if(a.length>=16){ a.ix=new Map(); a.forEach(function(r){ if(!r.on) a.ix.set(r.f,(a.ix.get(r.f)||0)|(r.c?2:1)); }); return seen(a,fn,c); }"
@@ -1736,10 +1768,9 @@ static const char JD_MODERN_SHIM[] =
     /* NodeList.prototype (DOM 4.2.10.1): what __nodeList instances answer through. */
     "  (function(P){ if(!P||typeof P!=='object'||typeof g.__nodeListLen!=='function') return; var L=g.__nodeListLen, AP=Array.prototype;"
     "    function n(o){ var x=L(o); if(x===undefined) throw new TypeError(\"'NodeList' method called on an object that does not implement interface NodeList.\"); return x; }"
+    /* iterable<Node>: the methods ARE Array.prototype's (Web IDL 3.7.9), so they work on any list. */
     "    var m={ item:function item(i){ n(this); var v=this[i>>>0]; return v===undefined?null:v; },"
-    "      forEach:function forEach(cb,t){ var k=n(this); for(var i=0;i<k;i++) cb.call(t,this[i],i,this); },"
-    "      keys:function keys(){ n(this); return AP.keys.call(this); }, values:function values(){ n(this); return AP.values.call(this); },"
-    "      entries:function entries(){ n(this); return AP.entries.call(this); } };"
+    "      forEach:AP.forEach, keys:AP.keys, values:AP.values, entries:AP.entries };"
     "    Object.keys(m).forEach(function(k){ Object.defineProperty(P,k,{value:m[k],writable:true,enumerable:true,configurable:true}); });"
     "    Object.defineProperty(P,'length',{get:Object.getOwnPropertyDescriptor({ get length(){ return n(this); } },'length').get,enumerable:true,configurable:true});"
     "    Object.defineProperty(P,Symbol.iterator,{value:m.values,writable:true,configurable:true});"
@@ -2111,33 +2142,6 @@ static const char JD_MODERN_SHIM[] =
     "    HP.values=function(){ return hiter(hlist(this._m),function(e){ return e[1]; }); };"
     "    HP[Symbol.iterator]=HP.entries;"
     "    HP.forEach=function(cb,t){ var self=this; hlist(this._m).forEach(function(e){ cb.call(t,e[1],e[0],self); }); };}"
-    /* FormData (form serialisation without JS; also needed by XHR.send). */
-    "  if(typeof g.FormData==='undefined'){"
-    "    g.FormData=function(form){this._e=[];if(form&&form.elements){var els=form.elements;"
-    "      for(var i=0;i<els.length;i++){var el=els[i];"
-    /* A form-associated custom element submits what ElementInternals.setFormValue() set (HTML 4.10.21.4). */
-    "        if(Object.prototype.hasOwnProperty.call(el,'__formValue')){var fv=el.__formValue,fn=el.getAttribute('name');"
-    "          if(el.hasAttribute('disabled')||fv==null)continue;"
-    "          if(fv instanceof g.FormData){var self=this;fv._e.forEach(function(e){self._e.push(e.slice());});}"
-    "          else if(fn)this.append(fn,fv);continue;}"
-    "        if(el.name&&!el.disabled){"
-    "        if(el.type==='checkbox'||el.type==='radio'){if(el.checked)this.append(el.name,el.hasAttribute&&!el.hasAttribute('value')?'on':el.value);}"
-    "        else if(el.type==='select-multiple'){for(var j=0;j<el.options.length;j++)if(el.options[j].selected)this.append(el.name,el.options[j].value);}"
-    "        else if(el.type==='file'){for(var f=0;f<(el.files||[]).length;f++)this.append(el.name,el.files[f]);}"
-    "        else if(el.type!=='submit'&&el.type!=='button'&&el.type!=='reset')this.append(el.name,el.value);}}}};"
-    "    g.FormData.prototype.append=function(k,v,f){this._e.push([String(k),v,String(f||'')]);};"
-    "    g.FormData.prototype['delete']=function(k){k=String(k);this._e=this._e.filter(function(p){return p[0]!==k;});};"
-    "    g.FormData.prototype.get=function(k){k=String(k);for(var i=0;i<this._e.length;i++)if(this._e[i][0]===k)return this._e[i][1];return null;};"
-    "    g.FormData.prototype.getAll=function(k){k=String(k);var o=[];for(var i=0;i<this._e.length;i++)if(this._e[i][0]===k)o.push(this._e[i][1]);return o;};"
-    "    g.FormData.prototype.has=function(k){return this.get(String(k))!==null;};"
-    "    g.FormData.prototype.set=function(k,v){k=String(k);var done=false,o=[];"
-    "      for(var i=0;i<this._e.length;i++){if(this._e[i][0]===k){if(!done){o.push([k,v,'']);done=true;}}else o.push(this._e[i]);}"
-    "      if(!done)o.push([k,v,'']);this._e=o;};"
-    "    g.FormData.prototype.forEach=function(cb,t){for(var i=0;i<this._e.length;i++)cb.call(t,this._e[i][1],this._e[i][0],this);};"
-    "    g.FormData.prototype.entries=function(){return this._e.map(function(p){return[p[0],p[1]];})[Symbol.iterator]();};"
-    "    g.FormData.prototype.keys=function(){return this._e.map(function(p){return p[0];})[Symbol.iterator]();};"
-    "    g.FormData.prototype.values=function(){return this._e.map(function(p){return p[1];})[Symbol.iterator]();};"
-    "    g.FormData.prototype[Symbol.iterator]=function(){return this.entries();};}"
     "})();";
 
 jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
@@ -2212,8 +2216,8 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (ju_install(ctx) != 0) return JD_ERR_INTERNAL;
     /* DOM Standard extras + data APIs: after the interface chains (modern shim) and
      * after URL (object URLs hang off it). */
-    if (jdx_install(jsctx) != 0) return JD_ERR_INTERNAL;
-    if (jrf_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jbl_install(ctx) != 0 || jdx_install(jsctx) != 0) return JD_ERR_INTERNAL;
+    if (jrf_install(ctx) != 0 || jbl_install_input(ctx) != 0) return JD_ERR_INTERNAL;
     if (jit_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jrg_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jcu_install(ctx) != 0) return JD_ERR_INTERNAL;
@@ -2222,6 +2226,7 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (jcl_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jda_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jcso_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jwb_install(ctx) != 0) return JD_ERR_INTERNAL;
     /* Custom Elements last: it replaces document.createElement and the HTMLElement stub. */
     int ce_ok = (jdce_install(jsctx) == 0);
     /* Close the mutators whether or not every shim succeeded: page script must never be
@@ -2256,161 +2261,16 @@ void jd_flush_custom_elements(js_context *ctx) {
     }
 }
 
-/* --- capturing console (Freebug) --- */
-
-/* Appends src[0..srclen) to *buf (grown on demand), hard-capped at
- * FB_MAX_ENTRY_BYTES total so a hostile console.log of a huge string costs bounded
- * work/memory here too (fb_buffer_push would truncate anyway). Returns 1 when the
- * cap is reached or an allocation fails (caller stops), else 0. */
-static int cb_append(char **buf, size_t *len, size_t *cap,
-                     const char *src, size_t srclen) {
-    if (*len >= FB_MAX_ENTRY_BYTES) return 1;
-    size_t room = FB_MAX_ENTRY_BYTES - *len;
-    if (srclen > room) srclen = room;
-    if (*len + srclen + 1 > *cap) {
-        size_t ncap = *cap ? *cap * 2 : 128;
-        while (ncap < *len + srclen + 1) ncap *= 2;
-        if (ncap > FB_MAX_ENTRY_BYTES + 1) ncap = FB_MAX_ENTRY_BYTES + 1;
-        char *g = (char *)realloc(*buf, ncap);
-        if (g == NULL) return 1;
-        *buf = g; *cap = ncap;
-    }
-    if (srclen != 0) memcpy(*buf + *len, src, srclen);
-    *len += srclen;
-    (*buf)[*len] = '\0';
-    return (*len >= FB_MAX_ENTRY_BYTES);
-}
-
-/* console.<level>(...args): join args with single spaces (each via toString),
- * push the line into the runtime's fb_buffer. magic carries the fb_level. A
- * toString that throws is swallowed (its exception cleared) so logging never
- * disturbs the calling script. */
-static JSValue m_console(JSContext *ctx, JSValueConst this_val,
-                         int argc, JSValueConst *argv, int magic) {
-    (void)this_val;
-    fb_buffer *log = (fb_buffer *)JS_GetRuntimeOpaque(JS_GetRuntime(ctx));
-    if (log == NULL) return JS_UNDEFINED; /* capture disabled: silent no-op */
-
-    char *msg = NULL;
-    size_t len = 0, cap = 0;
-    int full = 0;
-    for (int i = 0; i < argc && !full; ++i) {
-        if (i > 0 && cb_append(&msg, &len, &cap, " ", 1)) break;
-        size_t sl = 0;
-        const char *s = NULL;
-        char tagbuf[96];
-        /* An Error prints its stack (or "Name: message"): JSON of an Error is "{}"
-         * because none of its fields are own-enumerable, which hid every reported
-         * failure. An element wrapper prints as <tag#id>. */
-        if (JS_IsError(argv[i])) {
-            JSValue st = JS_GetPropertyStr(ctx, argv[i], "stack");
-            JSValue txt = JS_ToString(ctx, argv[i]);   /* "Name: message" */
-            const char *a = JS_IsString(txt) ? JS_ToCString(ctx, txt) : NULL;
-            const char *b = JS_IsString(st) ? JS_ToCString(ctx, st) : NULL;
-            if (a != NULL) {
-                full = cb_append(&msg, &len, &cap, a, strlen(a));
-                JS_FreeCString(ctx, a);
-            }
-            if (b != NULL && !full) {
-                full = cb_append(&msg, &len, &cap, "\n", 1)
-                    || cb_append(&msg, &len, &cap, b, strlen(b));
-                JS_FreeCString(ctx, b);
-            } else if (b != NULL) {
-                JS_FreeCString(ctx, b);
-            }
-            if (JS_IsException(txt)) JS_FreeValue(ctx, JS_GetException(ctx));
-            JS_FreeValue(ctx, txt);
-            JS_FreeValue(ctx, st);
-            continue;
-        }
-        if (JS_IsObject(argv[i])) {
-            JSValue hv = JS_GetPropertyStr(ctx, argv[i], "_h");
-            int32_t hid = -1;
-            if (JS_IsNumber(hv) && JS_ToInt32(ctx, &hid, hv) == 0 && hid >= 0) {
-                size_t tl = 0, il = 0;
-                const char *tag = dom_tag_name(jd_idx(ctx), (dom_node_id)hid, &tl);
-                const char *id = dom_get_attribute(jd_idx(ctx), (dom_node_id)hid, "id", &il);
-                int n = snprintf(tagbuf, sizeof tagbuf, "<%.*s%s%.*s>",
-                                 (int)(tl < 40 ? tl : 40), tag != NULL ? tag : "?",
-                                 (id != NULL && il != 0) ? "#" : "",
-                                 (int)(il < 40 ? il : 40), id != NULL ? id : "");
-                if (n > 0 && (size_t)n < sizeof tagbuf) {
-                    JS_FreeValue(ctx, hv);
-                    full = cb_append(&msg, &len, &cap, tagbuf, (size_t)n);
-                    continue;
-                }
-            }
-            JS_FreeValue(ctx, hv);
-        }
-        if (JS_IsObject(argv[i])) {
-            JSValue json = JS_JSONStringify(ctx, argv[i], JS_UNDEFINED, JS_UNDEFINED);
-            if (!JS_IsException(json)) {
-                if (JS_IsString(json)) s = JS_ToCStringLen(ctx, &sl, json);
-                JS_FreeValue(ctx, json);
-            } else {
-                JS_FreeValue(ctx, JS_GetException(ctx));
-            }
-        }
-        if (s == NULL) {
-            s = JS_ToCStringLen(ctx, &sl, argv[i]);
-            if (s == NULL) {
-                JS_FreeValue(ctx, JS_GetException(ctx));
-                full = cb_append(&msg, &len, &cap, "<unprintable>", 13);
-                continue;
-            }
-        }
-        full = cb_append(&msg, &len, &cap, s, sl);
-        JS_FreeCString(ctx, s);
-    }
-    fb_buffer_push(log, magic, (msg != NULL) ? msg : "", len);
-    free(msg);
-    return JS_UNDEFINED;
-}
-
-/* Non-capturing console methods scripts commonly call: defined as no-ops so they
- * never throw a ReferenceError (they produce no Freebug entry). */
-static const char JD_CONSOLE_EXTRA[] =
-    "(function(){var c=__G.console;"
-    "['assert','group','groupCollapsed','groupEnd','count','countReset',"
-    "'time','timeEnd','timeLog','table','clear','dirxml'].forEach("
-    "function(k){ if(typeof c[k]!=='function') c[k]=function(){}; });})();";
+/* --- capturing console (Freebug), spec/js_console.md --- */
 
 jd_status jd_install_console(js_context *ctx, fb_buffer *log) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
-
     /* The buffer is reachable only from native code, never from script. */
     JS_SetRuntimeOpaque(JS_GetRuntime(jsctx), (void *)log);
-
-    JSValue console = JS_NewObject(jsctx);
-    if (JS_IsException(console)) return JD_ERR_OOM;
-
-    static const struct { const char *name; int level; } LV[] = {
-        { "log",   FB_LOG },   { "info", FB_INFO }, { "warn",  FB_WARN },
-        { "error", FB_ERROR }, { "debug", FB_DEBUG }, { "trace", FB_DEBUG },
-        { "dir",   FB_LOG },
-    };
-    for (size_t i = 0; i < sizeof LV / sizeof LV[0]; ++i) {
-        JSValue fn = JS_NewCFunctionMagic(jsctx, m_console, LV[i].name, 1,
-                                          JS_CFUNC_generic_magic, LV[i].level);
-        if (JS_IsException(fn)) { JS_FreeValue(jsctx, console); return JD_ERR_OOM; }
-        JS_DefinePropertyValueStr(jsctx, console, LV[i].name, fn, JS_PROP_C_W_E);
-    }
-
-    JSValue global = JS_GetGlobalObject(jsctx);
-    if (JS_IsException(global)) { JS_FreeValue(jsctx, console); return JD_ERR_OOM; }
-    int rc = JS_SetPropertyStr(jsctx, global, "console", console); /* consumes console */
-    JS_FreeValue(jsctx, global);
-    if (rc < 0) return JD_ERR_INTERNAL;
-
-    JSValue r = jn_host_eval(jsctx, JD_CONSOLE_EXTRA, sizeof JD_CONSOLE_EXTRA - 1,
-                        "<console-extra>");
-    int ok = !JS_IsException(r);
-    JS_FreeValue(jsctx, r);
-    return ok ? JD_OK : JD_ERR_INTERNAL;
+    return jcn_install(jsctx) == 0 ? JD_OK : JD_ERR_INTERNAL;
 }
-
 
 jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;
@@ -2420,6 +2280,16 @@ jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx) {
     if (o == NULL) return JD_ERR_INTERNAL;
     o->computed = fn;
     o->computed_ctx = (fn != NULL) ? fn_ctx : NULL;
+    return JD_OK;
+}
+
+jd_status jd_set_rect(js_context *ctx, jd_rect_fn fn, void *fn_ctx) {
+    if (ctx == NULL) return JD_ERR_NULL_ARG;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    jd_opaque *o = jsctx != NULL ? jd_opaque_get(jsctx) : NULL;
+    if (o == NULL) return JD_ERR_INTERNAL;
+    o->rect = fn;
+    o->rect_ctx = fn_ctx;
     return JD_OK;
 }
 

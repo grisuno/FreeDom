@@ -1,14 +1,42 @@
-# API (page 8 of 26)
+# API (page 8 of 28)
 Previous: [API_p7.md](API_p7.md)
+
+## include/anti_fp.h
+Imported by: `include/secure_fetch.h`, `src/anti_fp.c`, `src/identity.c`, `src/js_env.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_anti_fp.c`, `tests/test_identity.c`
+- `fp_timer_resolution_ms` (function) `include/anti_fp.h:38` `uint64_t fp_timer_resolution_ms(void);`
+- `fp_coarsen_time_ms` (function) `include/anti_fp.h:39` `uint64_t fp_coarsen_time_ms(uint64_t raw_ms);`
+- `fp_user_agent` (function) `include/anti_fp.h:43` `const char *fp_user_agent(void);`
+- `fp_accept_language` (function) `include/anti_fp.h:44` `const char *fp_accept_language(void);`
+- `fp_accept_language_header` (function) `include/anti_fp.h:45` `const char *fp_accept_language_header(void);` -- #define FP_USER_AGENT \ "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define...
+- `fp_timezone` (function) `include/anti_fp.h:46` `const char *fp_timezone(void);` -- "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define FP_ACCEPT_LANGUAGE...
+- `fp_platform` (function) `include/anti_fp.h:47` `const char *fp_platform(void);` -- #define FP_ACCEPT_LANGUAGE        "en-US,en"       /* list form (navigator.languages) #define...
+- `fp_vendor` (function) `include/anti_fp.h:48` `const char *fp_vendor(void);` -- #define FP_ACCEPT_LANGUAGE_HEADER "en-US,en;q=0.9" /* HTTP Accept-Language header value /* --- clocks: coarse...
+- `fp_hardware_concurrency` (function) `include/anti_fp.h:49` `int fp_hardware_concurrency(void);` -- /* --- clocks: coarse granularity against high-resolution timing --- uint64_t fp_timer_resolution_ms(void); uint64_t...
+- `fp_device_memory_gb` (function) `include/anti_fp.h:50` `int fp_device_memory_gb(void);`
+- `properties` (function) `include/anti_fp.h:53` `* Legacy navigator properties (Hito 30b): normalized Firefox values shared by * js_env and the network layer so JS...`
+- `fp_app_code_name` (function) `include/anti_fp.h:57` `const char *fp_app_code_name(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_product` (function) `include/anti_fp.h:58` `const char *fp_product(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_app_name` (function) `include/anti_fp.h:59` `const char *fp_app_name(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_product_sub` (function) `include/anti_fp.h:60` `const char *fp_product_sub(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_oscpu` (function) `include/anti_fp.h:61` `const char *fp_oscpu(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_build_id` (function) `include/anti_fp.h:62` `const char *fp_build_id(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_max_touch_points` (function) `include/anti_fp.h:63` `int fp_max_touch_points(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_on_line` (function) `include/anti_fp.h:64` `int fp_on_line(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_cookie_enabled` (function) `include/anti_fp.h:65` `int fp_cookie_enabled(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_bucket_screen` (function) `include/anti_fp.h:69` `void fp_bucket_screen(int w, int h, int *out_w, int *out_h);` -- Snaps a screen size to a standard bucket (cuts entropy). out_w/out_h non-NULL. * Picks the largest-area bucket that...
+- `fp_perturb` (function) `include/anti_fp.h:74` `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key);` -- Deterministic per-session readback poisoning (canvas/audio): flips only the least-significant bit of a sparse...
+- `domain` (function) `include/anti_fp.h:77` `* registrable domain (eTLD+1). Same (session_key, domain) => same key (poisoning * is stable within a site);`
+- `probability` (function) `include/anti_fp.h:79` `* keys with overwhelming probability (canvas/audio noise is not linkable across * sites, defeating cross-origin...`
+- `fp_origin_key` (function) `include/anti_fp.h:84` `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain);` -- Derives the per-origin readback key from the per-session secret and a site's registrable domain (eTLD+1).
 
 ## include/app_menu.h
 Imported by: `fuzz/fuzz_app_menu.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/app_menu.c`, `tests/test_app_menu.c`
-- `am_count` (function) `include/app_menu.h:68` `int am_count(void);` -- const char *shortcut;   /* "" when none int         checkable;  /* draws a check mark when the caller says it is on...
-- `am_item_at` (function) `include/app_menu.h:71` `const am_item *am_item_at(int row);` -- typedef struct am_rect { double x, y, w, h; } am_rect; typedef struct am_layout { am_rect panel; int     n...
-- `am_row_of` (function) `include/app_menu.h:74` `int am_row_of(am_action a);` -- typedef struct am_layout { am_rect panel; int     n;                        /* rows, separators included am_rect...
-- `height` (function) `include/app_menu.h:77` `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
-- `am_hit` (function) `include/app_menu.h:84` `int am_hit(const am_layout *l, double x, double y, am_part *part);` -- The row under (x, y), or -1 outside the panel. *part (may be NULL) receives which part: AM_PART_ROW for an action...
-- `am_step` (function) `include/app_menu.h:88` `int am_step(int row, int dir);` -- Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not a * separator, wrapping around. row...
+- `am_count` (function) `include/app_menu.h:69` `int am_count(void);` -- const char *shortcut;   /* "" when none int         checkable;  /* draws a check mark when the caller says it is on...
+- `am_item_at` (function) `include/app_menu.h:72` `const am_item *am_item_at(int row);` -- typedef struct am_rect { double x, y, w, h; } am_rect; typedef struct am_layout { am_rect panel; int     n...
+- `am_row_of` (function) `include/app_menu.h:75` `int am_row_of(am_action a);` -- typedef struct am_layout { am_rect panel; int     n;                        /* rows, separators included am_rect...
+- `height` (function) `include/app_menu.h:78` `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
+- `am_hit` (function) `include/app_menu.h:85` `int am_hit(const am_layout *l, double x, double y, am_part *part);` -- The row under (x, y), or -1 outside the panel. *part (may be NULL) receives which part: AM_PART_ROW for an action...
+- `am_step` (function) `include/app_menu.h:89` `int am_step(int row, int dir);` -- Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not a * separator, wrapping around. row...
 
 ## include/audio_sink.h
 Imported by: `gui/bui_window.h`, `src/audio_sink.c`, `src/mse_player.c`
@@ -86,8 +114,9 @@ Imported by: `fuzz/fuzz_box_tree.c`, `gui/bui_window.h`, `src/box_tree.c`, `src/
 - `bt_fixed_pinned` (function) `include/box_tree.h:300` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);` -- Viewport pinning (spec/box_engine.md "Fixed pinned to the viewport"): 1 when box `bid` is position:fixed or lies...
 - `insets` (function) `include/box_tree.h:304` `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
 - `bt_containing_block` (function) `include/box_tree.h:314` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...` -- The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with...
-- `bt_defer_roots` (function) `include/box_tree.h:338` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` -- it -- but the painter draws all in-flow content first.
-- `bt_fades` (function) `include/box_tree.h:344` `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);` -- 1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which * places it like a...
+- `bt_defer_roots` (function) `include/box_tree.h:340` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` -- `pos` is the positioned list (out-of-flow boxes), `in_flow[i]` nonzero when box i was laid out in flow.
+- `higher` (function) `include/box_tree.h:345` `* nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */ int...`
+- `bt_fades` (function) `include/box_tree.h:350` `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);` -- 1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which * places it like a...
 
 ## include/browser.h
 Imported by: `fuzz/fuzz_browser.c`, `gui/bui_window.h`, `src/browser.c`, `tests/test_browser.c`
@@ -161,8 +190,14 @@ Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests
 - `c2d_parse_color` (function) `include/canvas2d.h:141` `int c2d_parse_color(const char *s, double rgba[4]);` -- The surface as premultiplied ARGB32 (flushed), valid until the next operation.
 - `written` (function) `include/canvas2d.h:143` `* written (cap >= 32 always suffices) or 0 when it does not fit. */ size_t c2d_serialize_color(const double rgba[4]...`
 
+## include/canvas_text.h
+Imported by: `fuzz/fuzz_canvas_text.c`, `gui/bui_window.h`, `include/js_canvas.h`, `src/canvas_text.c`, `src/canvas_text_wire.c`, `tests/test_canvas_text.c`
+- `cvt_req_ok` (function) `include/canvas_text.h:45` `int cvt_req_ok(const cvt_req *q);` -- uint32_t bold, italic, outline;          /* outline 0: metrics only uint32_t rtl, pad;                       /* the...
+- `cvt_layout` (function) `include/canvas_text.h:47` `int cvt_layout(const cvt_req *q, const char *family, const char *text, cvt_metrics *m, float **path);` -- uint32_t family_len, text_len; } cvt_req; typedef struct cvt_metrics { double advance; double left, right, top...
+- `cvt_check` (function) `include/canvas_text.h:49` `int cvt_check(const float *path, size_t n);` -- typedef struct cvt_metrics { double advance; double left, right, top, bottom;         /* ink box; top/bottom y down...
+
 ## include/chrome_layout.h
-Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
+Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `include/file_picker.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
 - `chl_set_actions` (function) `include/chrome_layout.h:98` `void chl_set_actions(chl_layout *l, int n);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
 - `chl_set_offer` (function) `include/chrome_layout.h:101` `void chl_set_offer(chl_layout *l, int on);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
 - `chl_tab_rect` (function) `include/chrome_layout.h:104` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
@@ -196,35 +231,37 @@ Imported by: `src/cookie.c`, `src/js_cookie.c`, `src/secure_fetch.c`, `src/tab_i
 - `ck_document` (function) `include/cookie.h:60` `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long long now, int http_only);` -- "name=value; ..." of the n jar lines for host and path: longest path first, no expired one; * http_only 0: what a...
 
 ## include/css.h
-Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
+Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_motion.h`, `include/css_mq.h`
 Imported by: `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/border_collapse.c`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/grid_tracks.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_border_collapse.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_grid_tracks.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
-- `verbatim` (function) `include/css.h:104` `* the quoted row strings verbatim (flex_layout parses them);`
-- `css_line_height_px` (function) `include/css.h:120` `static inline double css_line_height_px(int line_scale, double font_px)` -- A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a multiple of the font-size (CSS 2.1 10.8.1)...
-- `POINTER` (function) `include/css.h:259` `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
-- `interp_color_scheme` (function) `include/css.h:411` `int interp_color_scheme(const char *v);` -- /* content-visibility.
-- `container` (function) `include/css.h:747` `* container (Display 3 section 2);`
-- `family` (function) `include/css.h:807` `* LOCAL family (spec/text_shape.md section 7);`
-- `translate` (function) `include/css.h:985` `* translate()/translateX()/translateY();`
-- `scaleY` (function) `include/css.h:986` `* scaleY() as a PERCENT of identity (100 = scale(1) * convention);`
-- `declared` (function) `include/css.h:990` `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
-- `slots` (function) `include/css.h:999` `* parse time into ALL seven slots (singular matrices fail closed);`
-- `parent` (function) `include/css.h:1119` `* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);`
-- `css_sheet_uses_counters` (function) `include/css.h:1164` `int css_sheet_uses_counters(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
-- `css_sheet_viewport_h` (function) `include/css.h:1167` `double css_sheet_viewport_h(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
-- `css_sheet_uses_containers` (function) `include/css.h:1171` `int css_sheet_uses_containers(const css_sheet *sheet);` -- 1 when the sheet holds any rule gated by an @container condition: only then does * the engine need to track query...
-- `palette` (function) `include/css.h:1188` `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
-- `them` (function) `include/css.h:1243` `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
-- `css_free` (function) `include/css.h:1251` `void css_free(css_sheet *s);` -- Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never * spell...
-- `order` (function) `include/css.h:1254` `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
-- `css_prev_element` (function) `include/css.h:1349` `static inline const css_element *css_prev_element(const css_element *e)` -- Loads `prev` when a selector asks for it (css_prev_element); NULL = prev is already final. * May cache into the...
-- `css_custom_value` (function) `include/css.h:1360` `int css_custom_value(const css_sheet *sheet, const struct cvr_chain *vars, const char *name, char *out, size_t cap);` -- As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators against el's ancestor chain. el ==...
-- `inherited_px` (function) `include/css.h:1386` `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
-- `css_ua_heading_em` (function) `include/css.h:1398` `double css_ua_heading_em(int level);` -- The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em...
-- `name` (function) `include/css.h:1403` `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
-- `css_font_face_count` (function) `include/css.h:1413` `size_t css_font_face_count(const css_sheet *sheet);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
-- `css_font_face_at` (function) `include/css.h:1414` `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
-- `css_resolve_anim_keyframes` (function) `include/css.h:1422` `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` -- Resolve @keyframes: scans sheet->keyframes[] for a name matching s->anim_name (first-char match).
-- `css_sheet_state_hit` (function) `include/css.h:1427` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);` -- True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and...
+- `verbatim` (function) `include/css.h:105` `* the quoted row strings verbatim (flex_layout parses them);`
+- `css_line_height_px` (function) `include/css.h:121` `static inline double css_line_height_px(int line_scale, double font_px)` -- A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a multiple of the font-size (CSS 2.1 10.8.1)...
+- `POINTER` (function) `include/css.h:260` `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
+- `interp_color_scheme` (function) `include/css.h:412` `int interp_color_scheme(const char *v);` -- /* content-visibility.
+- `container` (function) `include/css.h:748` `* container (Display 3 section 2);`
+- `family` (function) `include/css.h:808` `* LOCAL family (spec/text_shape.md section 7);`
+- `translate` (function) `include/css.h:986` `* translate()/translateX()/translateY();`
+- `scaleY` (function) `include/css.h:987` `* scaleY() as a PERCENT of identity (100 = scale(1) * convention);`
+- `declared` (function) `include/css.h:991` `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
+- `slots` (function) `include/css.h:1000` `* parse time into ALL seven slots (singular matrices fail closed);`
+- `parent` (function) `include/css.h:1092` `* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);`
+- `css_sheet_uses_counters` (function) `include/css.h:1137` `int css_sheet_uses_counters(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_viewport_h` (function) `include/css.h:1140` `double css_sheet_viewport_h(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_uses_containers` (function) `include/css.h:1144` `int css_sheet_uses_containers(const css_sheet *sheet);` -- 1 when the sheet holds any rule gated by an @container condition: only then does * the engine need to track query...
+- `palette` (function) `include/css.h:1161` `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
+- `them` (function) `include/css.h:1216` `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
+- `css_free` (function) `include/css.h:1224` `void css_free(css_sheet *s);` -- Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never * spell...
+- `order` (function) `include/css.h:1227` `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
+- `css_prev_element` (function) `include/css.h:1322` `static inline const css_element *css_prev_element(const css_element *e)` -- Loads `prev` when a selector asks for it (css_prev_element); NULL = prev is already final. * May cache into the...
+- `css_custom_value` (function) `include/css.h:1333` `int css_custom_value(const css_sheet *sheet, const struct cvr_chain *vars, const char *name, char *out, size_t cap);` -- As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators against el's ancestor chain. el ==...
+- `inherited_px` (function) `include/css.h:1360` `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
+- `css_ua_heading_em` (function) `include/css.h:1372` `double css_ua_heading_em(int level);` -- The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em...
+- `name` (function) `include/css.h:1377` `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
+- `css_font_face_count` (function) `include/css.h:1387` `size_t css_font_face_count(const css_sheet *sheet);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_font_face_at` (function) `include/css.h:1388` `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
+- `css_keyframes` (function) `include/css.h:1393` `const cmo_kf *css_keyframes(const css_sheet *sheet, size_t *n);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_motion_vals` (function) `include/css.h:1395` `void css_motion_vals(const css_style *s, cmo_vals *out);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_motion_x` (function) `include/css.h:1397` `void css_motion_x(const css_style *s, int32_t out[CMO_NX]);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_sheet_state_hit` (function) `include/css.h:1402` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);` -- True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and...
 
 ## include/css_atrule.h
 Imported by: `src/css_atrule.c`, `src/css_internal.h`, `tests/test_css_atrule.c`
@@ -286,11 +323,13 @@ Imported by: `gui/bui_theme.c`, `gui/bui_window.h`, `include/css.h`, `src/canvas
 
 ## include/css_computed.h
 Depends on: `include/css.h`
-Imported by: `src/css_computed.c`, `src/js_cssom.c`, `src/tab_internal.h`, `tests/test_css_computed.c`
-- `ccm_get` (function) `include/css_computed.h:30` `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
-- `ccm_ua_display` (function) `include/css_computed.h:33` `const char *ccm_ua_display(const char *tag);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
-- `ccm_property_count` (function) `include/css_computed.h:36` `size_t ccm_property_count(void);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
-- `ccm_property_name` (function) `include/css_computed.h:37` `const char *ccm_property_name(size_t i);`
+Imported by: `src/css_computed.c`, `src/css_computed_more.c`, `src/js_cssom.c`, `src/tab_internal.h`, `tests/test_css_computed.c`
+- `ccm_get` (function) `include/css_computed.h:31` `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
+- `ccm_matrix` (function) `include/css_computed.h:34` `size_t ccm_matrix(char *out, size_t cap, const cmo_vals *v, double bw, double bh);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
+- `ccm_more` (function) `include/css_computed.h:36` `size_t ccm_more(const ccm_input *in, const char *prop, char *out, size_t cap);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
+- `ccm_ua_display` (function) `include/css_computed.h:39` `const char *ccm_ua_display(const char *tag);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
+- `ccm_property_count` (function) `include/css_computed.h:42` `size_t ccm_property_count(void);` -- Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL terminated).
+- `ccm_property_name` (function) `include/css_computed.h:43` `const char *ccm_property_name(size_t i);`
 
 ## include/css_counter.h
 Imported by: `fuzz/fuzz_css_counter.c`, `include/css.h`, `src/css_counter.c`, `tests/test_css_counter.c`
@@ -312,9 +351,9 @@ Imported by: `fuzz/fuzz_css_counter.c`, `include/css.h`, `src/css_counter.c`, `t
 ## include/css_decl.h
 Depends on: `include/css.h`, `include/css_select.h`
 Imported by: `include/css_box.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_text.h`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `src/page_view_internal.h`, `tests/test_css_box.c`, `tests/test_css_text.c`
-- `order` (function) `include/css_decl.h:50` `* The four margin slots are contiguous in CSS shorthand order (top,right,bottom, * left);`
-- `contiguous` (function) `include/css_decl.h:65` `* contiguous (dx,dy,color) so expand_shadow writes them as a group. */ P_FONTFAMILY, P_TEXTTRANSFORM...`
-- `part` (function) `include/css_decl.h:224` `* each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM...`
+- `order` (function) `include/css_decl.h:48` `* The four margin slots are contiguous in CSS shorthand order (top,right,bottom, * left);`
+- `contiguous` (function) `include/css_decl.h:63` `* contiguous (dx,dy,color) so expand_shadow writes them as a group. */ P_FONTFAMILY, P_TEXTTRANSFORM...`
+- `part` (function) `include/css_decl.h:222` `* each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM...`
 
 ## include/css_gradient.h
 Depends on: `include/css_decl.h`
@@ -367,6 +406,27 @@ Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/css_mask.c`, `tests/
 - `cm_encode_layer` (function) `include/css_mask.h:35` `void cm_encode_layer(const cm_layer *l, int *meta, int *alphas, int *poss);` -- Expands one mask declaration into cascade slots.
 - `cm_decode_layer` (function) `include/css_mask.h:36` `void cm_decode_layer(int meta, int alphas, int poss, cm_layer *out);`
 
+## include/css_motion.h
+Imported by: `include/css.h`, `include/motion.h`, `include/page_view.h`, `src/css_motion.c`, `tests/test_css_motion.c`
+- `cmo_hash` (function) `include/css_motion.h:103` `uint32_t cmo_hash(const char *s, size_t n);`
+- `cmo_longhand` (function) `include/css_motion.h:106` `int cmo_longhand(const char *prop);` -- } cmo_node; /* A view's moving elements.
+- `cmo_set` (function) `include/css_motion.h:109` `int cmo_set(cmo_css *c, int list, const char *val);` -- Writes val into its list of *c, the whole list or nothing.
+- `cmo_text` (function) `include/css_motion.h:111` `size_t cmo_text(const cmo_css *c, int list, char *out, size_t cap);` -- Writes val into its list of *c, the whole list or nothing.
+- `cmo_shorthand` (function) `include/css_motion.h:114` `int cmo_shorthand(const char *val, int transition, char out[CMO_LISTS][CMO_TEXT]);` -- The longhands of an `animation` (transition 0) or `transition` value: out[list] gets its text. * 1, or 0 when the...
+- `cmo_parse_ease` (function) `include/css_motion.h:116` `int cmo_parse_ease(const char *val, size_t n, cmo_ease *out);` -- The longhands of an `animation` (transition 0) or `transition` value: out[list] gets its text. * 1, or 0 when the...
+- `cmo_ease_at` (function) `include/css_motion.h:118` `double cmo_ease_at(const cmo_ease *e, double t);` -- The longhands of an `animation` (transition 0) or `transition` value: out[list] gets its text. * 1, or 0 when the...
+- `cmo_trans_groups` (function) `include/css_motion.h:121` `uint32_t cmo_trans_groups(const cmo_css *c);` -- The longhands of an `animation` (transition 0) or `transition` value: out[list] gets its text. * 1, or 0 when the...
+- `cmo_has_anim` (function) `include/css_motion.h:122` `int cmo_has_anim(const cmo_css *c);`
+- `cmo_kf_add` (function) `include/css_motion.h:125` `void cmo_kf_add(cmo_kf *kf, double at, const cmo_vals *v, const cmo_ease *e);` -- The longhands of an `animation` (transition 0) or `transition` value: out[list] gets its text. * 1, or 0 when the...
+- `cmo_table_add` (function) `include/css_motion.h:129` `int cmo_table_add(cmo_table *t, int32_t node, const cmo_css *c, const cmo_vals *base, const int32_t x[CMO_NX], const...` -- Adds an element; the spec is shared with an equal one. kfs: where its keyframes are looked up * (the last of a name...
+- `cmo_table_kf` (function) `include/css_motion.h:130` `const cmo_kf *cmo_table_kf(const cmo_table *t, uint32_t name);`
+- `cmo_table_copy` (function) `include/css_motion.h:131` `int cmo_table_copy(cmo_table *dst, const cmo_table *src);`
+- `cmo_table_free` (function) `include/css_motion.h:132` `void cmo_table_free(cmo_table *t);`
+- `cmo_table_ok` (function) `include/css_motion.h:134` `int cmo_table_ok(const cmo_table *t);` -- Adds an element; the spec is shared with an equal one. kfs: where its keyframes are looked up * (the last of a name...
+- `cmo_mix` (function) `include/css_motion.h:137` `void cmo_mix(cmo_vals *out, const cmo_vals *a, const cmo_vals *b, double p);` -- Adds an element; the spec is shared with an equal one. kfs: where its keyframes are looked up * (the last of a name...
+- `cmo_diff` (function) `include/css_motion.h:139` `uint32_t cmo_diff(const cmo_vals *a, const cmo_vals *b, uint32_t g);` -- Adds an element; the spec is shared with an equal one. kfs: where its keyframes are looked up * (the last of a name...
+- `cmo_take` (function) `include/css_motion.h:141` `void cmo_take(cmo_vals *dst, const cmo_vals *src, uint32_t g);` -- Adds an element; the spec is shared with an equal one. kfs: where its keyframes are looked up * (the last of a name...
+
 ## include/css_mq.h
 Imported by: `fuzz/fuzz_css.c`, `include/css.h`, `src/css_internal.h`, `src/css_mq.c`, `tests/test_css_mq.c`
 - `cmq_matches` (function) `include/css_mq.h:28` `int cmq_matches(const char *s, size_t len, const cmq_env *env);` -- 1 iff the media query list s[0,len) matches env; malformed/unknown parts fail * closed.
@@ -381,36 +441,36 @@ Imported by: `fuzz/fuzz_css_nest.c`, `src/css_internal.h`, `src/css_nest.c`, `te
 ## include/css_select.h
 Depends on: `include/css.h`
 Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_has.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
-- `csel_sub_class` (function) `include/css_select.h:128` `int csel_sub_class(const css_sub_sel *sub, int k, char *out);` -- One functional pseudo-class of its own (`:where(:not([hidden="x"]))`): fn_kind is PSEUDO_NOT, PSEUDO_IS...
-- `csel_compact_size` (function) `include/css_select.h:195` `size_t csel_compact_size(int nparts);` -- Bytes a selector with `nparts` compounds needs: the header plus the compounds it uses.
-- `csel_compact_dup` (function) `include/css_select.h:200` `css_sel *csel_compact_dup(const css_sel *sel);` -- Heap copy of *sel holding only the compounds in use (free()d by the caller); NULL on OOM or a selector with nparts...
-- `csel_parse` (function) `include/css_select.h:204` `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);` -- Parses the complex selector s[a,b) into *sel (spec computed; order/rule left to * the caller).
-- `csel_expand_is` (function) `include/css_select.h:225` `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
-- `csel_is_shadow_scoped` (function) `include/css_select.h:229` `int csel_is_shadow_scoped(const css_sel *sel);` -- repeatedly while the result still qualifies (nested :is()).
-- `document` (function) `include/css_select.h:232` `* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);`
-- `csel_state_hit` (function) `include/css_select.h:236` `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);` -- True when el belongs to a shadow tree whose root is encapsulated (CSS Scoping 1 section 3): a rule * of the document...
-- `csel_matches` (function) `include/css_select.h:245` `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...` -- True if *sel matches element *el against its ancestor chain. target_id (optional) is the URL fragment for :target...
-- `csel_element_feature_bits` (function) `include/css_select.h:253` `unsigned long long csel_element_feature_bits(const css_element *e);` -- Ancestor filter. csel_element_feature_bits: the bits of one element's tag, id and classes (two bits per feature...
-- `csel_element_attr_bits` (function) `include/css_select.h:257` `unsigned long long csel_element_attr_bits(const css_element *e);` -- The element's attribute names, one bit each, plus CSEL_ATTRS_KNOWN: css_element.own_attrs.
-- `csel_anc_reject` (function) `include/css_select.h:258` `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
-- `conservative` (function) `include/css_select.h:266` `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
-- `identifier` (function) `include/css_select.h:272` `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
-- `csel_emit_utf8` (function) `include/css_select.h:284` `size_t csel_emit_utf8(unsigned int cp, char *out);`
-- `csel_unescape` (function) `include/css_select.h:286` `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);` -- A selector identifier (tag, .class, #id) is read with CSS escapes decoded (`.md\:flex` is the class "md:flex") and...
-- `csel_escape_len` (function) `include/css_select.h:288` `size_t csel_escape_len(const char *s, size_t i, size_t b);` -- does not fit is FOLDED: its first CSEL_FOLD_PREFIX bytes, CSEL_FOLD_MARK (a byte no identifier contains) and 16 hex...
-- `csel_ident_fold` (function) `include/css_select.h:290` `void csel_ident_fold(const char *src, size_t len, char *dst);` -- csel_ident_eq folds the element's token the same way, so a CSS Modules name such as...
-- `csel_ident_eq` (function) `include/css_select.h:292` `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);` -- instead of being truncated and never matching. #define CSEL_FOLD_PREFIX   40u #define CSEL_FOLD_MARK     '\x1f'...
-- `csel_read_ident` (function) `include/css_select.h:295` `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
-- `csel_attr_value_ok` (function) `include/css_select.h:298` `int csel_attr_value_ok(const css_attr_match *am, const char *v);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
-- `csel_has_matches` (function) `include/css_select.h:303` `int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
-- `csel_node_state` (function) `include/css_select.h:305` `unsigned csel_node_state(const void *dom_node);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
-- `csel_decl_end` (function) `include/css_select.h:310` `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);` -- Index of the ';' ending the declaration that starts at s[i] (or of a '}' when stop_brace), or b: separators inside...
-- `csel_lower_ch` (function) `include/css_select.h:314` `static inline char csel_lower_ch(char c)`
-- `csel_ci_eq` (function) `include/css_select.h:318` `static inline int csel_ci_eq(const char *a, const char *b)`
-- `csel_ci_starts` (function) `include/css_select.h:327` `static inline int csel_ci_starts(const char *a, const char *p)` -- static inline char csel_lower_ch(char c) { return (c >= 'A' && c <= 'Z') ?
-- `csel_span_eq` (function) `include/css_select.h:336` `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)` -- } return *a == '\0' && *b == '\0'; } /* True if a starts with the (lowercase) prefix p, case-insensitively. static...
-- `csel_substr` (function) `include/css_select.h:347` `static inline int csel_substr(const char *hay, const char *needle, int ci)` -- Substring test (used both to drop any value carrying url() — always ci — and by * the attribute `*=` operator).
-- `csel_ident_ch` (function) `include/css_select.h:355` `static inline int csel_ident_ch(char c)`
+- `csel_sub_class` (function) `include/css_select.h:135` `int csel_sub_class(const css_sub_sel *sub, int k, char *out);` -- One functional pseudo-class of its own (`:where(:not([hidden="x"]))`): fn_kind is PSEUDO_NOT, PSEUDO_IS...
+- `csel_compact_size` (function) `include/css_select.h:203` `size_t csel_compact_size(int nparts);` -- Bytes a selector with `nparts` compounds needs: the header plus the compounds it uses.
+- `csel_compact_dup` (function) `include/css_select.h:208` `css_sel *csel_compact_dup(const css_sel *sel);` -- Heap copy of *sel holding only the compounds in use (free()d by the caller); NULL on OOM or a selector with nparts...
+- `csel_parse` (function) `include/css_select.h:212` `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);` -- Parses the complex selector s[a,b) into *sel (spec computed; order/rule left to * the caller).
+- `csel_expand_is` (function) `include/css_select.h:233` `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
+- `csel_is_shadow_scoped` (function) `include/css_select.h:237` `int csel_is_shadow_scoped(const css_sel *sel);` -- repeatedly while the result still qualifies (nested :is()).
+- `document` (function) `include/css_select.h:240` `* of the document (css_sel.pierces == 0) does not style it. */ int csel_in_shadow(const css_element *el);`
+- `csel_state_hit` (function) `include/css_select.h:244` `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el);` -- True when el belongs to a shadow tree whose root is encapsulated (CSS Scoping 1 section 3): a rule * of the document...
+- `csel_matches` (function) `include/css_select.h:253` `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...` -- True if *sel matches element *el against its ancestor chain. target_id (optional) is the URL fragment for :target...
+- `csel_element_feature_bits` (function) `include/css_select.h:261` `unsigned long long csel_element_feature_bits(const css_element *e);` -- Ancestor filter. csel_element_feature_bits: the bits of one element's tag, id and classes (two bits per feature...
+- `csel_element_attr_bits` (function) `include/css_select.h:265` `unsigned long long csel_element_attr_bits(const css_element *e);` -- The element's attribute names, one bit each, plus CSEL_ATTRS_KNOWN: css_element.own_attrs.
+- `csel_anc_reject` (function) `include/css_select.h:266` `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
+- `conservative` (function) `include/css_select.h:274` `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
+- `identifier` (function) `include/css_select.h:280` `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
+- `csel_emit_utf8` (function) `include/css_select.h:292` `size_t csel_emit_utf8(unsigned int cp, char *out);`
+- `csel_unescape` (function) `include/css_select.h:294` `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);` -- A selector identifier (tag, .class, #id) is read with CSS escapes decoded (`.md\:flex` is the class "md:flex") and...
+- `csel_escape_len` (function) `include/css_select.h:296` `size_t csel_escape_len(const char *s, size_t i, size_t b);` -- does not fit is FOLDED: its first CSEL_FOLD_PREFIX bytes, CSEL_FOLD_MARK (a byte no identifier contains) and 16 hex...
+- `csel_ident_fold` (function) `include/css_select.h:298` `void csel_ident_fold(const char *src, size_t len, char *dst);` -- csel_ident_eq folds the element's token the same way, so a CSS Modules name such as...
+- `csel_ident_eq` (function) `include/css_select.h:300` `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);` -- instead of being truncated and never matching. #define CSEL_FOLD_PREFIX   40u #define CSEL_FOLD_MARK     '\x1f'...
+- `csel_read_ident` (function) `include/css_select.h:303` `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
+- `csel_attr_value_ok` (function) `include/css_select.h:306` `int csel_attr_value_ok(const css_attr_match *am, const char *v);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
+- `csel_has_matches` (function) `include/css_select.h:311` `int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
+- `csel_node_state` (function) `include/css_select.h:313` `unsigned csel_node_state(const void *dom_node);` -- Reads an identifier at s[*ip] (escapes decoded, non-ASCII kept, lowercased when * lower != 0) into dst (CSS_TOK_MAX).
+- `csel_decl_end` (function) `include/css_select.h:318` `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);` -- Index of the ';' ending the declaration that starts at s[i] (or of a '}' when stop_brace), or b: separators inside...
+- `csel_lower_ch` (function) `include/css_select.h:322` `static inline char csel_lower_ch(char c)`
+- `csel_ci_eq` (function) `include/css_select.h:326` `static inline int csel_ci_eq(const char *a, const char *b)`
+- `csel_ci_starts` (function) `include/css_select.h:335` `static inline int csel_ci_starts(const char *a, const char *p)` -- static inline char csel_lower_ch(char c) { return (c >= 'A' && c <= 'Z') ?
+- `csel_span_eq` (function) `include/css_select.h:344` `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)` -- } return *a == '\0' && *b == '\0'; } /* True if a starts with the (lowercase) prefix p, case-insensitively. static...
+- `csel_substr` (function) `include/css_select.h:355` `static inline int csel_substr(const char *hay, const char *needle, int ci)` -- Substring test (used both to drop any value carrying url() — always ci — and by * the attribute `*=` operator).
+- `csel_ident_ch` (function) `include/css_select.h:363` `static inline int csel_ident_ch(char c)`
 
 ## include/css_text.h
 Depends on: `include/css_decl.h`
@@ -420,80 +480,16 @@ Imported by: `src/css_internal.h`, `src/css_text.c`, `tests/test_css_text.c`
 - `ct_interp_opacity` (function) `include/css_text.h:12` `int ct_interp_opacity(const char *v);`
 - `ct_interp_valign` (function) `include/css_text.h:13` `int ct_interp_valign(const char *v);`
 - `ct_expand_valign` (function) `include/css_text.h:14` `int ct_expand_valign(const char *val, css_decl *dst, int cap);`
-- `ct_interp_transition_property` (function) `include/css_text.h:15` `int ct_interp_transition_property(const char *v);`
-- `ct_interp_whitespace` (function) `include/css_text.h:16` `int ct_interp_whitespace(const char *v);`
-- `ct_interp_tabsize` (function) `include/css_text.h:17` `int ct_interp_tabsize(const char *v);`
-- `ct_interp_textdeco_style` (function) `include/css_text.h:18` `int ct_interp_textdeco_style(const char *v);`
-- `ct_interp_textdeco_thickness` (function) `include/css_text.h:19` `int ct_interp_textdeco_thickness(const char *v);`
-- `ct_interp_aspect_ratio` (function) `include/css_text.h:20` `int ct_interp_aspect_ratio(const char *v, int *num, int *den);`
-- `ct_interp_direction` (function) `include/css_text.h:21` `int ct_interp_direction(const char *v);`
-- `ct_interp_liststyle` (function) `include/css_text.h:22` `int ct_interp_liststyle(const char *v);`
-- `ct_interp_spacing` (function) `include/css_text.h:23` `int ct_interp_spacing(const char *v, int *out);`
-- `ct_emit_spacing` (function) `include/css_text.h:24` `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
-- `ct_expand_shadow` (function) `include/css_text.h:25` `int ct_expand_shadow(const char *val, css_decl *dst, int cap);`
-
-## include/css_values.h
-Imported by: `gui/bui_window.h`, `src/canvas2d.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `tests/test_css_values.c`
-- `cv_parse_color` (function) `include/css_values.h:12` `int cv_parse_color(const char *v);`
-- `cv_interp_color` (function) `include/css_values.h:13` `int cv_interp_color(const char *v);`
-- `cv_color_ok` (function) `include/css_values.h:14` `int cv_color_ok(int c);`
-- `cv_bg_alpha_of` (function) `include/css_values.h:15` `int cv_bg_alpha_of(const char *v);`
-- `cv_filter_scale` (function) `include/css_values.h:20` `double cv_filter_scale(int pct);` -- The multiplier a filter() brightness/contrast/saturate percentage means (150 -> 1.5).
-- `cv_parse_color_t7` (function) `include/css_values.h:24` `int cv_parse_color_t7(const char *v);` -- cv_parse_color with the color's alpha as TRANSPARENCY in bits 24..30 (0 opaque, 127 clear): an opaque color is...
-- `black` (function) `include/css_values.h:27` `* transparent black (127 << 24) -- text that paints nothing, not an absent * value. CC_COLOR_CURRENT and -1...`
-- `cv_interp_bg` (function) `include/css_values.h:30` `int cv_interp_bg(const char *v);`
-
-## include/css_vars.h
-Imported by: `src/css_internal.h`, `src/css_vars.c`, `src/page_view_internal.h`, `tests/test_css.c`, `tests/test_css_vars.c`
-- `name` (function) `include/css_vars.h:62` `* name (last declaration wins). Returns 1 when stored, 0 when dropped: a name that * is not "--" + at least one...`
-- `cvr_get` (function) `include/css_vars.h:69` `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen);` -- The stored value for name[0,nlen), or NULL.
-- `cvr_count` (function) `include/css_vars.h:71` `size_t cvr_count(const cvr_table *t);`
-- `cvr_reset` (function) `include/css_vars.h:75` `void cvr_reset(cvr_table *t);` -- Frees every stored string and empties the table, keeping its arrays for reuse. * NULL-safe.
-- `cvr_free` (function) `include/css_vars.h:78` `void cvr_free(cvr_table *t);` -- Frees every stored string and empties the table, keeping its arrays for reuse. * NULL-safe. void cvr_reset(cvr_table...
-- `cvr_collect_decls` (function) `include/css_vars.h:83` `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b);` -- Scans the declaration span s[a,b) for `--ident : value` pairs and stores each (a trailing !important is stripped).
-- `declaration` (function) `include/css_vars.h:91` `* then drops the whole declaration (CSS Variables 1: invalid at computed time). */ int cvr_resolve(const char *val...`
-- `cvr_lookup` (function) `include/css_vars.h:96` `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen);` -- The value name[0,nlen) has in scope sc (same lookup order as cvr_resolve), or * NULL.
-
-## include/data_refs.h
-Imported by: `fuzz/fuzz_data_refs.c`, `include/page_view.h`, `src/data_refs.c`, `tests/test_data_refs.c`
-- `dr_add` (function) `include/data_refs.h:33` `const char *dr_add(dr_table *t, const char *url, size_t len);` -- Stores url[0, len) once.
-- `dr_find` (function) `include/data_refs.h:36` `const char *dr_find(const dr_table *t, const char *ref);` -- Stores url[0, len) once.
-- `dr_is_ref` (function) `include/data_refs.h:37` `int dr_is_ref(const char *s);`
-- `dr_clear` (function) `include/data_refs.h:38` `void dr_clear(dr_table *t);`
-- `dr_lift` (function) `include/data_refs.h:42` `char *dr_lift(dr_table *t, const char *css, size_t len, size_t *outlen);` -- css with every long url(data:image/...) replaced by its reference: a new NUL-terminated text * (*outlen bytes), or...
-- `dr_expand` (function) `include/data_refs.h:45` `int dr_expand(const dr_table *t, const char *text, char *out, size_t cap);` -- css with every long url(data:image/...) replaced by its reference: a new NUL-terminated text * (*outlen bytes), or...
-
-## include/data_url.h
-Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/ext_host.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
-- `allocation` (function) `include/data_url.h:21` `* * du_base64_payload does no allocation (it only slices the caller's url string);`
-- `du_is_data_url` (function) `include/data_url.h:46` `int du_is_data_url(const char *url);` -- 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/ logo/image, bounding the allocation...
-- `worker` (function) `include/data_url.h:59` `* the confined worker (du_decode). */ du_status du_shape_ok(const char *url);`
-- `closed` (function) `include/data_url.h:65` `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
-
-## include/disk_store.h
-Depends on: `include/local_store.h`
-Imported by: `src/disk_store.c`, `src/ext_persist.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
-- `ds_free` (function) `include/disk_store.h:47` `void ds_free(uint8_t *buf, size_t len);` -- Reads and decrypts path.
-
-## include/dnr.h
-Depends on: `include/dnr_redirect.h`
-Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
-- `dnr_new` (function) `include/dnr.h:55` `dnr_engine *dnr_new(void);`
-- `exceeded` (function) `include/dnr.h:60` `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
-- `dnr_finish` (function) `include/dnr.h:64` `int dnr_finish(dnr_engine *e);` -- Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
-- `dnr_rule_count` (function) `include/dnr.h:66` `size_t dnr_rule_count(const dnr_engine *e);`
-- `dnr_header_ops` (function) `include/dnr.h:75` `size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char...` -- What the matching modifyHeaders rules do to the request (response 0) or its response (1), as a header_ops block in out.
-- `dnr_header_ops_slow` (function) `include/dnr.h:77` `size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx...`
-- `dnr_redirect_paths` (function) `include/dnr.h:82` `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
-- `dnr_url_filter_match` (function) `include/dnr.h:88` `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
-- `dnr_type_from_name` (function) `include/dnr.h:91` `int dnr_type_from_name(const char *name);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
-- `dnr_free` (function) `include/dnr.h:93` `void dnr_free(dnr_engine *e);`
-
-## include/dnr_redirect.h
-Depends on: `include/dnr_regex.h`, `include/json_lite.h`
-Imported by: `include/dnr.h`, `src/dnr_redirect.c`
-- `drd_parse` (function) `include/dnr_redirect.h:27` `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap);` -- Compiles the action.redirect object `node` into a NUL-terminated plan (never holding a NUL inside). re: the compiled...
-- `drd_apply` (function) `include/dnr_redirect.h:31` `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t cap);` -- The address the plan gives for url, NUL-terminated into out.
+- `ct_interp_whitespace` (function) `include/css_text.h:15` `int ct_interp_whitespace(const char *v);`
+- `ct_interp_tabsize` (function) `include/css_text.h:16` `int ct_interp_tabsize(const char *v);`
+- `ct_interp_textdeco_style` (function) `include/css_text.h:17` `int ct_interp_textdeco_style(const char *v);`
+- `ct_interp_textdeco_thickness` (function) `include/css_text.h:18` `int ct_interp_textdeco_thickness(const char *v);`
+- `ct_interp_aspect_ratio` (function) `include/css_text.h:19` `int ct_interp_aspect_ratio(const char *v, int *num, int *den);`
+- `ct_interp_direction` (function) `include/css_text.h:20` `int ct_interp_direction(const char *v);`
+- `ct_interp_liststyle` (function) `include/css_text.h:21` `int ct_interp_liststyle(const char *v);`
+- `ct_interp_spacing` (function) `include/css_text.h:22` `int ct_interp_spacing(const char *v, int *out);`
+- `ct_emit_spacing` (function) `include/css_text.h:23` `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
+- `ct_expand_shadow` (function) `include/css_text.h:24` `int ct_expand_shadow(const char *val, css_decl *dst, int cap);`
 
 
 Next: [API_p9.md](API_p9.md)

@@ -1,11 +1,11 @@
 # `src/settings_page.c`
 
-> Source: [src/settings_page.c:1](../../src/settings_page.c#L1) | language `c` | coverage 51.9% | [API index](../index.md)
+> Source: [src/settings_page.c:1](../../src/settings_page.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cat_info`](#cat_info), [`builder`](#builder), [`flow`](#flow)
-- **Functions:** [`stp_cat_name`](#stp_cat_name), [`stp_cat_title`](#stp_cat_title), [`stp_list_file`](#stp_list_file), [`stp_cat_from_query`](#stp_cat_from_query), [`stp_line_h`](#stp_line_h), [`stp_wrap`](#stp_wrap), [`stp_build`](#stp_build), [`stp_hit`](#stp_hit), [`stp_step`](#stp_step), [`stp_find`](#stp_find)
+- **Functions:** [`stp_cat_name`](#stp_cat_name), [`stp_cat_title`](#stp_cat_title), [`stp_list_file`](#stp_list_file), [`stp_cat_from_query`](#stp_cat_from_query), [`stp_line_h`](#stp_line_h), [`stp_wrap`](#stp_wrap), [`stp_store_url`](#stp_store_url), [`stp_build`](#stp_build), [`stp_hit`](#stp_hit), [`stp_step`](#stp_step), [`stp_find`](#stp_find)
 - **Macros:** [`PAD_PAGE`](#pad_page), [`PAD_CARD`](#pad_card), [`PAD_CARD_Y`](#pad_card_y), [`GAP_CARD`](#gap_card), [`ROW_PAD`](#row_pad), [`SWITCH_W`](#switch_w), [`RADIO_IND`](#radio_ind), [`CTL_GAP`](#ctl_gap), [`CTL_PAD`](#ctl_pad), [`NAV_PAD`](#nav_pad), [`SEARCH_TOP`](#search_top), [`MAX_SIZE`](#max_size)
 
 ## Type Diagram
@@ -117,7 +117,7 @@ The name of a category ("general"), never NULL, and its title.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:190).
+> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:196).
 
 ---
 
@@ -161,7 +161,7 @@ The file behind a list ("allow.conf"), never NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:194).
+> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:200).
 
 ---
 
@@ -207,7 +207,7 @@ Line height of a font, px.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:184).
+> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:190).
 
 *Called by:* [`stp_build`](#stp_build)
 
@@ -240,9 +240,29 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:181).
+> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:187).
 
 *Calls:* [`u8_next`](include.utf8_step.h.md#u8_next)
+
+---
+
+<a id="stp_store_url"></a>
+
+### `stp_store_url`
+
+`function` `const` | [src/settings_page.c:415](../../src/settings_page.c#L415)
+
+```c
+const char *stp_store_url(int store)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `store` | `int` |  |  |
+
+**Returns:** `char *`
 
 ---
 
@@ -250,7 +270,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 ### `stp_build`
 
-`function` | [src/settings_page.c:486](../../src/settings_page.c#L486)
+`function` | [src/settings_page.c:502](../../src/settings_page.c#L502)
 
 ```c
 void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out)
@@ -271,7 +291,7 @@ NULL s, m or out: out is empty.
 | `ctx` | `void *` |  |  |
 | `out` | `stp_layout *` |  |  |
 
-> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:166).
+> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:172).
 
 *Calls:* [`stp_line_h`](#stp_line_h)
 
@@ -281,7 +301,7 @@ NULL s, m or out: out is empty.
 
 ### `stp_hit`
 
-`function` `const` | [src/settings_page.c:533](../../src/settings_page.c#L533)
+`function` `const` | [src/settings_page.c:549](../../src/settings_page.c#L549)
 
 ```c
 const stp_item *stp_hit(const stp_layout *l, double x, double y)
@@ -301,7 +321,7 @@ The sidebar covers what scrolls under it.
 
 **Returns:** `stp_item *`
 
-> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:170).
+> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:176).
 
 ---
 
@@ -309,7 +329,7 @@ The sidebar covers what scrolls under it.
 
 ### `stp_step`
 
-`function` | [src/settings_page.c:544](../../src/settings_page.c#L544)
+`function` | [src/settings_page.c:560](../../src/settings_page.c#L560)
 
 ```c
 int stp_step(const stp_layout *l, int from, int dir)
@@ -327,7 +347,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:174).
+> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:180).
 
 ---
 
@@ -335,7 +355,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 ### `stp_find`
 
-`function` | [src/settings_page.c:555](../../src/settings_page.c#L555)
+`function` | [src/settings_page.c:571](../../src/settings_page.c#L571)
 
 ```c
 int stp_find(const stp_layout *l, stp_act act, int arg)
@@ -353,7 +373,7 @@ The item that does (act, arg), or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:177).
+> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:183).
 
 ---
 

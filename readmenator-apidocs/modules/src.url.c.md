@@ -253,8 +253,6 @@ url_status url_resolve_https(const char *base, const char *ref, char *out, size_
 
 **Returns:** `*`
 
-*Calls:* [`label`](include.ext_menu.h.md#label)
-
 ---
 
 <a id="url_search_endpoint"></a>
@@ -471,7 +469,7 @@ int url_is_file(const char *s)
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`load_images`](gui.bui_fetch.c.md#load_images), [`render_current`](gui.bui_fetch.c.md#render_current), [`build_file_origin`](gui.bui_load.c.md#build_file_origin), [`gui_image_fetch_bg`](gui.bui_load.c.md#gui_image_fetch_bg), [`arrives`](gui.bui_tabs.c.md#arrives), [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve), [`url_file_path`](#url_file_path), [`url_history_target`](#url_history_target), [`url_resolve_file`](#url_resolve_file)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`load_images`](gui.bui_fetch.c.md#load_images), [`render_current`](gui.bui_fetch.c.md#render_current), [`build_file_origin`](gui.bui_load.c.md#build_file_origin), [`gui_image_fetch_bg`](gui.bui_load.c.md#gui_image_fetch_bg), [`arrives`](gui.bui_tabs.c.md#arrives), [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve), [`url_file_path`](#url_file_path), [`url_history_target`](#url_history_target), [`url_resolve_file`](#url_resolve_file)
 
 ---
 

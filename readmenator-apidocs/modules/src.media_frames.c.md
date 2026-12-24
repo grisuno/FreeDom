@@ -17,12 +17,15 @@ flowchart LR
     n_src_media_frames_c__mf_read(["mf_read"])
     n_src_media_frames_c__mf_free(["mf_free"])
     n_src_media_frames_c__mf_init(["mf_init"])
+    n_src_media_frames_c__mf_write(["mf_write"])
+    n_src_css_computed_more_c__wr["css_computed_more.wr"]
     n_fuzz_fuzz_grid_tracks_c__rd["fuzz_grid_tracks.rd"]
     n_src_media_frames_c__mf_push --> n_src_media_frames_c__mf_admit
     n_src_media_frames_c__mf_read --> n_src_media_frames_c__mf_admit
     n_src_media_frames_c__mf_read --> n_src_media_frames_c__mf_free
     n_src_media_frames_c__mf_read --> n_src_media_frames_c__mf_init
     n_src_media_frames_c__mf_read --> n_src_media_frames_c__mf_push
+    n_src_media_frames_c__mf_write -.-> n_src_css_computed_more_c__wr
     n_src_media_frames_c__mf_read -.-> n_fuzz_fuzz_grid_tracks_c__rd
 ```
 
@@ -181,6 +184,8 @@ int mf_write(mf_io_fn wr, void *ctx, const mf_set *s)
 | `s` | `mf_set *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`wr`](src.css_computed_more.c.md#wr)
 
 ---
 

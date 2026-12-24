@@ -959,6 +959,7 @@ void pv_free(pv_view *v) {
     pv_canvas_clear(v);
     dr_clear(&v->data);
     pv_links_clear(&v->links);
+    cmo_table_free(&v->motion);
     free(v);
 }
 
@@ -1528,6 +1529,12 @@ static int hides_itself(const lxb_dom_node_t *p, const css_sheet *sheet, pv_styl
     /* HTML Rendering 15.3.1: `[hidden]{display:none}` is a UA rule, so an author `display` on the
      * element wins over it -- and it is structure, so it holds with author CSS off too. */
     if (lxb_dom_element_has_attribute(el, (const lxb_char_t *)"hidden", 6)) return 1;
+    /* `[popover]:not(:popover-open):not(dialog[open]){display:none}` (HTML 15.3.10). */
+    if (lxb_dom_element_has_attribute(el, (const lxb_char_t *)"popover", 7) &&
+        !lxb_dom_element_has_attribute(el, (const lxb_char_t *)CSEL_TOP_ATTR, sizeof CSEL_TOP_ATTR - 1) &&
+        !(lxb_dom_element_tag_id(el) == LXB_TAG_DIALOG &&
+          lxb_dom_element_has_attribute(el, (const lxb_char_t *)"open", 4)))
+        return 1;
     /* Same section: `dialog:not([open]){display:none}`. */
     return lxb_dom_element_tag_id(el) == LXB_TAG_DIALOG &&
            !lxb_dom_element_has_attribute(el, (const lxb_char_t *)"open", 4);
@@ -1953,30 +1960,46 @@ static void inherit_text(css_style *st, const css_style *up) {
         memcpy(st->font_list, up->font_list, sizeof st->font_list);
 }
 
+/* The styles already resolved for this tree and state; a page that measures a list asks for the same
+ * ancestors a thousand times. NULL on OOM. */
+static pv_style_cache *computed_cache(pv_computed *pc) {
+    if (pc->cache.cap != 0 && pc->cache.count > PV_COMPUTED_KEEP) { pv_style_cache_free(&pc->cache); pc->cache.cap = 0; }
+    if (pc->cache.cap == 0) {
+        if (pv_style_cache_init(&pc->cache) != 0) { pc->cache.cap = 0; return NULL; }
+        pc->cache.prefers_dark = pc->prefers_dark;
+        pc->cache.page_scheme = pc->page_scheme;
+    }
+    return &pc->cache;
+}
+
+void pv_computed_stamp(pv_computed *pc, uint64_t stamp) {
+    if (pc == NULL || pc->stamp == stamp) return;
+    pc->stamp = stamp;
+    if (pc->cache.cap != 0) { pv_style_cache_free(&pc->cache); pc->cache.cap = 0; }
+}
+
 int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
                     double *font_px, int *inherited_color, int *item) {
     if (pc == NULL || native_el == NULL || st == NULL) return -1;
     const lxb_dom_node_t *node = (const lxb_dom_node_t *)native_el;
     if (node->type != LXB_DOM_NODE_TYPE_ELEMENT) return -1;
-    pv_style_cache cache;
-    if (pv_style_cache_init(&cache) != 0) return -1;
-    cache.prefers_dark = pc->prefers_dark;
-    cache.page_scheme = pc->page_scheme;
+    pv_style_cache *cache = computed_cache(pc);
+    if (cache == NULL) return -1;
     lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)node);
-    *st = cached_element_style(el, pc->sheet, &cache);
+    *st = cached_element_style(el, pc->sheet, cache);
     if (font_px != NULL) {
-        double f = pv_cached_font_px(&cache, node);
+        double f = pv_cached_font_px(cache, node);
         *font_px = (f > 0.0) ? f : CL_INITIAL_FONT_SIZE;
     }
     if (inherited_color != NULL) {
         lxb_dom_element_t *par = pv_parent_element(el);
         *inherited_color = (par != NULL)
-            ? inherited_text_color((const lxb_dom_node_t *)par, pc->sheet, &cache) : -1;
+            ? inherited_text_color((const lxb_dom_node_t *)par, pc->sheet, cache) : -1;
     }
     if (item != NULL) *item = 0;
     int first = 1;
     for (lxb_dom_element_t *up = pv_parent_element(el); up != NULL; up = pv_parent_element(up)) {
-        const css_style *us = cached_element_style_ref(up, pc->sheet, &cache);
+        const css_style *us = cached_element_style_ref(up, pc->sheet, cache);
         if (us == NULL) break;
         if (item != NULL && first && us->display != CSS_DISP_CONTENTS) {
             *item = us->display == CSS_DISP_FLEX || us->display == CSS_DISP_GRID;
@@ -1984,7 +2007,6 @@ int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
         }
         inherit_text(st, us);
     }
-    pv_style_cache_free(&cache);
     return 0;
 }
 
@@ -1992,18 +2014,35 @@ int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, ch
     if (out == NULL || cap == 0) return -1;
     out[0] = '\0';
     const lxb_dom_node_t *node = (const lxb_dom_node_t *)native_el;
-    pv_style_cache cache;
-    if (pc == NULL || node == NULL || name == NULL || node->type != LXB_DOM_NODE_TYPE_ELEMENT ||
-        pv_style_cache_init(&cache) != 0) return -1;
-    (void)cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)node), pc->sheet, &cache);
+    if (pc == NULL || node == NULL || name == NULL || node->type != LXB_DOM_NODE_TYPE_ELEMENT) return -1;
+    pv_style_cache *cache = computed_cache(pc);
+    if (cache == NULL) return -1;
+    (void)cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)node), pc->sheet, cache);
     char value[CVR_VALUE_MAX];
-    int ok = css_custom_value(pc->sheet, pv_cached_vars(&cache, node), name, value, sizeof value);
-    pv_style_cache_free(&cache);
+    int ok = css_custom_value(pc->sheet, pv_cached_vars(cache, node), name, value, sizeof value);
     return ok ? dr_expand(&pc->refs, value, out, cap) : 0;
+}
+
+int pv_computed_pseudo(pv_computed *pc, const void *native_el, int which, css_style *st, double *font_px,
+                       int *inherited_color) {
+    css_style own;
+    double f = CL_INITIAL_FONT_SIZE;
+    int inh = -1, item = 0;
+    if (pv_computed_get(pc, native_el, &own, &f, &inh, &item) != 0) return -1;
+    pv_style_cache *cache = computed_cache(pc);
+    if (cache == NULL) return -1;
+    const lxb_dom_node_t *node = (const lxb_dom_node_t *)native_el;
+    *st = cch_pseudo_style(lxb_dom_interface_element((lxb_dom_node_t *)node), pc->sheet, which, (int)(f + 0.5),
+                           pv_cached_vars(cache, node));
+    inherit_text(st, &own);
+    if (font_px != NULL) *font_px = css_computed_font_size_for_tag(st, f, NULL);
+    if (inherited_color != NULL) *inherited_color = own.color >= 0 ? own.color : inh;
+    return 0;
 }
 
 void pv_computed_free(pv_computed *pc) {
     if (pc == NULL) return;
+    if (pc->cache.cap != 0) pv_style_cache_free(&pc->cache);
     shc_release(pc->sheet_ref);
     dr_clear(&pc->refs);
     free(pc);

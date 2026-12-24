@@ -477,7 +477,7 @@ A key in a control the window edits: [`text`](include.ext_prompt.h.md#text) is t
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_keys.c:1212](../../gui/bui_keys.c#L1212)
+`function` | [gui/bui_keys.c:1215](../../gui/bui_keys.c#L1215)
 
 ```c
 void key_repeat_fire(browser_window *w)

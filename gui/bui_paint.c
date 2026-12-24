@@ -79,16 +79,18 @@ double row_justify_gap(const rc_layout *L, const rc_row *r, double content_w) {
 void box_path4(cairo_t *cr, double x, double y, double w, double h,
                       const double *rc) {
     if (w <= 0.0 || h <= 0.0) { cairo_rectangle(cr, x, y, w, h); return; }
-    double half = (w < h ? w : h) / 2.0;
     double tl = rc[0], tr = rc[1], br = rc[2], bl = rc[3];
     if (tl < 0.0) tl = 0.0;
     if (tr < 0.0) tr = 0.0;
     if (br < 0.0) br = 0.0;
     if (bl < 0.0) bl = 0.0;
-    if (tl > half) tl = half;
-    if (tr > half) tr = half;
-    if (br > half) br = half;
-    if (bl > half) bl = half;
+    /* Corners that overlap shrink together (CSS Backgrounds 3 5.5). */
+    double f = 1.0;
+    if (tl + tr > w) f = fmin(f, w / (tl + tr));
+    if (bl + br > w) f = fmin(f, w / (bl + br));
+    if (tl + bl > h) f = fmin(f, h / (tl + bl));
+    if (tr + br > h) f = fmin(f, h / (tr + br));
+    tl *= f; tr *= f; br *= f; bl *= f;
     if (tl <= 0.0 && tr <= 0.0 && br <= 0.0 && bl <= 0.0) {
         cairo_rectangle(cr, x, y, w, h);
         return;
@@ -734,8 +736,10 @@ static void paint_inline_replaced(cairo_t *cr, browser_window *w,
         double cx = x + ed.ml + ed.bl + ed.pl, cy = y + ed.mt + ed.bt + ed.pt;
         repl_fx fx;
         if (!repl_fx_begin(cr, w, blk, &ed, cx, cy, cw, ch, &fx)) return;
-        paint_replaced_frame(cr, w->doc, blk, &ed, cx, cy, cw, ch);
+        paint_replaced_frame(cr, w, blk, &ed, cx, cy, cw, ch);
+        repl_picture_clip(cr, w->doc, blk, &ed, cx, cy, cw, ch);
         blit_image_box(cr, w, blk, cx, cy, cw, ch);
+        cairo_restore(cr);
         repl_fx_end(cr, w, &fx);
         return;
     }
@@ -926,8 +930,10 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
             double vx, vy, vw, vh;
             video_row_rect(w, r->blk, left + r->x_off, ry, cw, &vx, &vy, &vw, &vh);
             repl_edges ed = replaced_edges(w->doc, r->blk, cw);
-            paint_replaced_frame(cr, w->doc, r->blk, &ed, vx, vy, vw, vh);
+            paint_replaced_frame(cr, w, r->blk, &ed, vx, vy, vw, vh);
+            repl_picture_clip(cr, w->doc, r->blk, &ed, vx, vy, vw, vh);
             paint_video_row(cr, w, r->blk, vx, vy, vw, vh);
+            cairo_restore(cr);
             return;
         }
     }

@@ -17,29 +17,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Content types worth downloading as fonts. Empty (like the css/js fetchers'
- * tolerance) is allowed: magic at registration is authoritative, and servers
- * routinely lie. Parameters after ';' are ignored. woff2 is deliberately NOT
- * filtered here (a "" hint may still name one); unsupported bytes die at
- * tsh_webfont_register's magic check having cost only bounded bandwidth. */
-static int ctype_ok(const char *ct) {
-    if (ct == NULL || ct[0] == '\0') return 1;
-    while (*ct == ' ' || *ct == '\t') ++ct;
-    static const char *const PREF[] = {
-        "font/", "application/font-", "application/x-font-",
-        "application/octet-stream",
-    };
-    for (size_t i = 0; i < sizeof PREF / sizeof *PREF; ++i) {
-        size_t k = 0;
-        while (PREF[i][k] != '\0') ++k;
-        size_t j = 0;
-        for (; j < k; ++j) {
-            char a = ct[j], b = PREF[i][j];
-            if (a >= 'A' && a <= 'Z') a = (char)(a + 32);
-            if (a != b) break;
-        }
-        if (j == k) return 1;
-    }
+/* A font by its first bytes. The Content-Type says nothing: browsers ignore it for fonts, and
+ * fonts.gstatic.com serves the Chrome Web Store's icons as text/html. */
+static int font_magic(const char *b, size_t n) {
+    static const char M[][4] = { { 'w', 'O', 'F', 'F' }, { 'w', 'O', 'F', '2' }, { 0, 1, 0, 0 },
+                                 { 'O', 'T', 'T', 'O' }, { 't', 'r', 'u', 'e' }, { 't', 't', 'c', 'f' } };
+    for (size_t i = 0; b != NULL && n >= 4 && i < sizeof M / sizeof *M; ++i)
+        if (memcmp(b, M[i], 4) == 0) return 1;
     return 0;
 }
 
@@ -150,8 +134,8 @@ static void process_pass(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
             (void)rqm_set_ask(outer);
             if (frc != 0)
                 continue;
-            int ok = (st >= 200 && st < 300) && ctype_ok(ctype)
-                     && blen > 0 && blen <= WF_MAX_FACE_BYTES;
+            int ok = (st >= 200 && st < 300) && font_magic(body, blen)
+                     && blen <= WF_MAX_FACE_BYTES;
             if (!ok) {
                 free(body);
                 free(ctype);

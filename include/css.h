@@ -2,6 +2,7 @@
 #define FREEDOM_CSS_H
 
 #include <stddef.h>
+#include "css_motion.h"
 #include "css_color.h"
 #include "css_counter.h"
 #include "css_mq.h"
@@ -1010,39 +1011,8 @@ typedef struct css_style {
      * the transform_* fields above already hold their product with `transform` when it returns. */
     int         indiv_tx, indiv_ty, indiv_tx_pm, indiv_ty_pm;
     int         indiv_sx, indiv_sy, indiv_rotate;
-    /* animation-duration (Phase R1): parsed time in ms, 0 = unset/no-animation.
-     * Other animation-* properties and @keyframes follow in Phase R1b. */
-    int         anim_duration_ms;
-    /* @keyframes / animation-* (R1b) */
-    char        anim_name[64];  /* @keyframes name, "" = none */
-    int         anim_iterations;          /* -1 = infinite, 0 = unset (default 1) */
-    int         anim_direction;           /* ip_direction: 0=normal, 1=reverse, 2=alternate, 3=alt-reverse, -1=unset */
-    int         anim_fill_mode;           /* ip_fill_mode, -1=unset */
-    int         anim_timing;             /* ip_easing, -1=unset */
-    int         anim_delay_ms;           /* delay in ms, 0=unset */
-    /* Resolved @keyframes data (Phase R1c): the keyframe stops from the matching
-     * @keyframes rule, resolved after cascade. anim_nkf=0 means no keyframes
-     * (use default 0→100 opacity). */
-#define CSS_MAX_KF_STOPS 8
-    int         anim_nkf;                /* 0..CSS_MAX_KF_STOPS, 0 = use default */
-    int         anim_kf_pct[CSS_MAX_KF_STOPS];  /* percentage * 100 (0..10000) */
-    int         anim_kf_val[CSS_MAX_KF_STOPS];  /* opacity value 0..100 */
-    /* Phase R1e: background/foreground color keyframe values per stop.
-     * -1 = unset; otherwise packed 0xRRGGBB. */
-    int         anim_kf_bg[CSS_MAX_KF_STOPS];  /* background-color per stop */
-    int         anim_kf_fg[CSS_MAX_KF_STOPS];  /* color per stop */
-    /* Phase R1d: transform keyframe values per stop. PV_LEN_UNSET = unset for
-     * tx/ty; 0 = unset for sx/sy/rotate (identity). */
-    int         anim_kf_tx[CSS_MAX_KF_STOPS];
-    int         anim_kf_ty[CSS_MAX_KF_STOPS];
-    int         anim_kf_sx[CSS_MAX_KF_STOPS];
-    int         anim_kf_sy[CSS_MAX_KF_STOPS];
-    int         anim_kf_rot[CSS_MAX_KF_STOPS];
-    /* transition (v1 parse-only; runtime interpolation deferred). */
-    int         transition_duration_ms;
-    int         transition_property;      /* -1=unset, 0=none, 1=all, 2=opacity, 3=transform */
-    int         transition_timing;        /* ip_easing, -1=unset */
-    int         transition_delay_ms;
+    /* animation-* and transition-* (spec/motion.md); n[list] 0 = initial. */
+    cmo_css     motion;
     /* filter (Phase R3): blur radius in px (0=none), grayscale 0..100% (0=none),
      * brightness/contrast/sepia/invert/saturate 0..100% (100=identity for
      * brightness/contrast/saturate, 0=none for sepia/invert),
@@ -1112,6 +1082,9 @@ typedef struct css_style {
      * cell's own computed value (spec/page_view.md "Fondo de fila"). 0 = background is its own. */
     int         bg_over_row;
     int         own_bg, own_bg_alpha;
+    int         ua_flow;       /* PV_UA_FLOW_*: the insets here are the user agent's, not the author's */
+    int         item_box;      /* 1: an in-flow child of a flex/grid container (the style cache sets it): its slot is its box */
+    int         table_box;     /* 1: a <table> (pres_hints): auto margins move it, being shrink-to-fit */
     int         align_reset;   /* text_align is the initial value a quirks-mode table goes back to */
 } css_style;
 
@@ -1372,6 +1345,7 @@ css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
 #define CSS_PSEUDO_BEFORE 1
 #define CSS_PSEUDO_AFTER  2
 #define CSS_PSEUDO_PLACEHOLDER 3   /* ::placeholder of a text control */
+#define CSS_PSEUDO_BACKDROP    4   /* ::backdrop of a top layer element */
 
 /* The computed style of el's ::before (CSS_PSEUDO_BEFORE) or ::after
  * (CSS_PSEUDO_AFTER) generated box: only the rules whose subject carries that
@@ -1415,11 +1389,12 @@ int    css_font_face_at(const css_sheet *sheet, size_t i,
                         char *family, size_t fam_cap,
                         char *src_url, size_t url_cap);
 
-/* Resolve @keyframes: scans sheet->keyframes[] for a name matching
- * s->anim_name (first-char match). If found, copies the stops into
- * s->anim_kf_* fields and updates s->anim_name with the full name.
- * NULL-safe on both parameters. */
-void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);
+/* The sheet's @keyframes in order (the last of a name wins), *n of them; NULL-safe. */
+const cmo_kf *css_keyframes(const css_sheet *sheet, size_t *n);
+/* What the painter can move of a computed style, every group set. */
+void css_motion_vals(const css_style *s, cmo_vals *out);
+/* The CMO_X_* properties of s as numbers to compare. */
+void css_motion_x(const css_style *s, int32_t out[CMO_NX]);
 
 /* True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and
  * the like) and its type, id and classes are el's. Conservative: attributes and structure are not

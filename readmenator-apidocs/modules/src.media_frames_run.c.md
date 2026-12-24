@@ -14,10 +14,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_media_frames_run_c__mf_decode_media(["mf_decode_media"])
-    n_include_chrome_layout_h__close["chrome_layout.close"]
     n_include_media_decoder_h__media_decoder_spawn["media_decoder.media_decoder_spawn"]
     n_include_media_frames_h__mf_init["media_frames.mf_init"]
-    n_src_media_frames_run_c__mf_decode_media -.-> n_include_chrome_layout_h__close
     n_src_media_frames_run_c__mf_decode_media -.-> n_include_media_decoder_h__media_decoder_spawn
     n_src_media_frames_run_c__mf_decode_media -.-> n_include_media_frames_h__mf_init
 ```
@@ -50,7 +48,7 @@ Decodes the media bytes in a fresh isolated decoder process (media_decoder_spawn
 
 > **Inherited:** Documentation from [`mf_decode_media`](#mf_decode_media) (include/media_frames.h:64).
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`media_decoder_spawn`](include.media_decoder.h.md#media_decoder_spawn), [`mf_init`](include.media_frames.h.md#mf_init)
+*Calls:* [`media_decoder_spawn`](include.media_decoder.h.md#media_decoder_spawn), [`mf_init`](include.media_frames.h.md#mf_init)
 
 ---
 

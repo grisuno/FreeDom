@@ -1,6 +1,71 @@
 # Subsystem: gui (page 3 of 8)
 Previous: [KB_gui_p2.md](KB_gui_p2.md)
 
+## gui/bui_freebug.c
+- Doc: fbw_split_y: bui_freebug — Freebug, the developer console in its own Wayland window...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fbw_split_y` (function, line 11) `static double fbw_split_y(const freebug_window *fb)`
+  - `freebug_ensure_buffer` (function, line 20) `static int freebug_ensure_buffer(freebug_window *fb)`
+  - `fbw_level_rgb` (function, line 47) `static void fbw_level_rgb(int level, double *r, double *g, double *b)`
+  - `con_count` (function, line 59) `size_t con_count(const browser_window *w)`
+  - `con_at` (function, line 63) `const fb_entry *con_at(const browser_window *w, size_t i)`
+  - `con_overflow` (function, line 68) `int con_overflow(const browser_window *w)`
+  - `fbw_console_lines` (function, line 74) `static size_t fbw_console_lines(const browser_window *w, int filter)`
+  - `fbw_cell_w` (function, line 86) `static double fbw_cell_w(cairo_t *cr)`
+  - `fbw_text_lines` (function, line 92) `static size_t fbw_text_lines(const char *t)`
+  - `fbw_arg_hint` (function, line 99) `static const char *fbw_arg_hint(int which)`
+  - `fbw_paint_tabs` (function, line 110) `static void fbw_paint_tabs(cairo_t *cr, const freebug_window *fb)`
+  - `fbw_paint_pane` (function, line 143) `static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, double split_y)`
+  - `freebug_paint` (function, line 174) `static void freebug_paint(freebug_window *fb)`
+  - `freebug_redraw_fb` (function, line 386) `static void freebug_redraw_fb(freebug_window *fb)`
+  - `freebug_redraw` (function, line 395) `void freebug_redraw(browser_window *w)`
+  - `freebug_hide` (function, line 399) `static void freebug_hide(browser_window *w)`
+  - `fbw_xdg_surface_configure` (function, line 415) `static void fbw_xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)`
+  - `fbw_toplevel_configure` (function, line 423) `static void fbw_toplevel_configure(void *data, struct xdg_toplevel *t,
+                          ...`
+  - `fbw_toplevel_close` (function, line 432) `static void fbw_toplevel_close(void *data, struct xdg_toplevel *t)`
+  - `freebug_show` (function, line 442) `void freebug_show(browser_window *w)`
+  - `freebug_toggle` (function, line 472) `void freebug_toggle(browser_window *w)`
+  - `freebug_destroy` (function, line 477) `void freebug_destroy(browser_window *w)`
+  - `freebug_owns_surface` (function, line 487) `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)`
+  - `freebug_is_open` (function, line 491) `int freebug_is_open(const browser_window *w)`
+  - `freebug_repl_worker` (function, line 498) `static tab *freebug_repl_worker(browser_window *w)`
+  - `freebug_pane_refresh` (function, line 537) `static void freebug_pane_refresh(browser_window *w)`
+  - `freebug_set_tab` (function, line 574) `static void freebug_set_tab(browser_window *w, int which)`
+  - `freebug_panes_invalidate` (function, line 592) `void freebug_panes_invalidate(browser_window *w)`
+  - `freebug_eval` (function, line 599) `static void freebug_eval(browser_window *w)`
+  - `freebug_set_editor` (function, line 642) `static void freebug_set_editor(freebug_window *fb, const char *s)`
+  - `freebug_complete` (function, line 650) `static void freebug_complete(browser_window *w)`
+  - `freebug_handle_key` (function, line 680) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
+                               const...`
+  - `freebug_pointer_button` (function, line 733) `void freebug_pointer_button(browser_window *w, uint32_t serial,
+                                 ...`
+  - `freebug_pointer_motion` (function, line 762) `void freebug_pointer_motion(browser_window *w)`
+  - `freebug_pointer_axis` (function, line 784) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
+  - `sees` (function, line 505) `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);`
+  - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
+- Depends on: `gui/bui_shared.h`
+
+## gui/bui_grow.c
+- Doc: A nested flex container is laid out before the line it sits on has a height.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `grow_reserve` (function, line 8) `static int grow_reserve(void **p, size_t *cap, size_t need, size_t size)`
+  - `grow_record` (function, line 20) `void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items)`
+  - `shift_content` (function, line 32) `static void shift_content(rc_layout *L, const rc_grow_item *it, double dy)`
+  - `shift_item` (function, line 39) `static void shift_item(rc_layout *L, const rc_grow_item *it, double dy)`
+  - `record_of` (function, line 45) `static rc_grow_cont *record_of(rc_layout *L, int cont_id)`
+  - `grow_container` (function, line 51) `int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth)`
+  - `item_resize` (function, line 87) `static void item_resize(rc_layout *L, size_t k, double h, unsigned depth)`
+  - `least_h` (function, line 100) `static double least_h(const rc_grow_item *it)`
+  - `fit_column` (function, line 104) `static void fit_column(rc_layout *L, rc_grow_cont *c, double H, unsigned depth)`
+  - `fit_row` (function, line 135) `static void fit_row(rc_layout *L, rc_grow_cont *c, double H, unsigned depth)`
+  - `fit_container` (function, line 152) `double fit_container(rc_layout *L, int cont_id, double H, unsigned depth)`
+- Depends on: `gui/bui_shared.h`
+
 ## gui/bui_hit.c
 - Doc: hit_scroll: The scroll the last frame was painted at: w->scroll clamped to the page, exactly as...
 - Layer: utility
@@ -203,13 +268,13 @@ static d...`
   - `atom_opens_line` (function, line 1208) `int atom_opens_line(const rd_doc *doc, size_t i)`
   - `item_at_level` (function, line 1224) `int item_at_level(const rd_doc *doc, const rd_block *bk, int cid)`
   - `item_child_cont` (function, line 1239) `int item_child_cont(const rd_doc *doc, size_t b0, size_t b1, int cid)`
-  - `child_cont_at_level` (function, line 1245) `int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid)`
-  - `cont_in_view` (function, line 1264) `int cont_in_view(const rd_doc *doc, int cid)`
-  - `root_cont_of` (function, line 1278) `int root_cont_of(const rd_doc *doc, int cid)`
-  - `box_under` (function, line 1289) `int box_under(const rd_doc *doc, int child, int anc)`
-  - `box_inside_item` (function, line 1300) `int box_inside_item(const rd_doc *doc, int bid, int cbox)`
-  - `cont_element_box` (function, line 1306) `static int cont_element_box(const rd_doc *doc, const pv_cont_def *cd)`
-  - `root_cont_in` (function, line 1319) `int root_cont_in(const rd_doc *doc, int cid, int float_box)`
+  - `child_cont_at_level` (function, line 1248) `int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid)`
+  - `cont_in_view` (function, line 1267) `int cont_in_view(const rd_doc *doc, int cid)`
+  - `root_cont_of` (function, line 1281) `int root_cont_of(const rd_doc *doc, int cid)`
+  - `box_under` (function, line 1292) `int box_under(const rd_doc *doc, int child, int anc)`
+  - `box_inside_item` (function, line 1303) `int box_inside_item(const rd_doc *doc, int bid, int cbox)`
+  - `cont_element_box` (function, line 1309) `static int cont_element_box(const rd_doc *doc, const pv_cont_def *cd)`
+  - `root_cont_in` (function, line 1322) `int root_cont_in(const rd_doc *doc, int cid, int float_box)`
   - `alone` (function, line 293) `* centred column item and its fields measured as the fields alone (180px). */ int bb = (d->box_sizing ==...`
   - `container` (function, line 429) `* were the container (github's tab pill). */ int item = item_at_level(doc, rd_at(doc, k), cid);`
   - `nothing` (function, line 487) `* element is compressible: it contributes nothing (CSS Sizing 3 5.2.2), * so a 100%-wide cover does not inflate its...`
@@ -275,15 +340,15 @@ static d...`
   - `focus_next_field` (function, line 715) `static void focus_next_field(browser_window *w, int dir)`
   - `handle_key_press` (function, line 733) `static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,
              ...`
-  - `key_is_repeatable` (function, line 1172) `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)`
-  - `key_repeat_arm` (function, line 1188) `static void key_repeat_arm(browser_window *w, uint32_t key)`
-  - `key_repeat_stop` (function, line 1201) `static void key_repeat_stop(browser_window *w)`
-  - `key_repeat_fire` (function, line 1212) `void key_repeat_fire(browser_window *w)`
-  - `keyboard_key` (function, line 1226) `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
+  - `key_is_repeatable` (function, line 1175) `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)`
+  - `key_repeat_arm` (function, line 1191) `static void key_repeat_arm(browser_window *w, uint32_t key)`
+  - `key_repeat_stop` (function, line 1204) `static void key_repeat_stop(browser_window *w)`
+  - `key_repeat_fire` (function, line 1215) `void key_repeat_fire(browser_window *w)`
+  - `keyboard_key` (function, line 1229) `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
                   ...`
-  - `keyboard_modifiers` (function, line 1268) `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,
+  - `keyboard_modifiers` (function, line 1271) `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,
                  ...`
-  - `keyboard_repeat_info` (function, line 1277) `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)`
+  - `keyboard_repeat_info` (function, line 1280) `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)`
   - `control` (function, line 3) `* bar control (spec/find_text.md). */ #define _GNU_SOURCE #include "bui_shared.h" static void...`
   - `loop` (function, line 189) `* we return to the event loop (without this, the clipboard offer stays queued * and a paste that follows immediately...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
@@ -386,114 +451,6 @@ static d...`
   - `GUI_EVAL_DEFAULT_AFTER_MS` (macro, line 889) `#define GUI_EVAL_DEFAULT_AFTER_MS`
 - Depends on: `gui/bui_window.h`
 - Imported by: `gui/bui_shared.h`
-
-## gui/bui_load.c
-- Doc: build_file_origin: Builds a "file:///<canonical absolute path>" origin from a local path (or...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `build_file_origin` (function, line 53) `int build_file_origin(const char *path_or_url, char *out, size_t outsz)`
-  - `build_host_filter` (function, line 67) `hb_set *build_host_filter(void)`
-  - `build_js_filter` (function, line 83) `hb_set *build_js_filter(void)`
-  - `build_impersonate_optin` (function, line 86) `int build_impersonate_optin(void)`
-  - `freedom_write_dir` (function, line 95) `int freedom_write_dir(char *out, size_t cap)`
-  - `list_append_host` (function, line 117) `static int list_append_host(const char *filename, const char *host)`
-  - `list_text` (function, line 148) `static char *list_text(const char *path)`
-  - `list_replace` (function, line 162) `static int list_replace(const char *path, const char *txt)`
-  - `reload_host_list` (function, line 184) `static void reload_host_list(browser_window *w, int sel)`
-  - `rewrite_list` (function, line 197) `static int rewrite_list(const char *file, const char *host, he_edit op)`
-  - `host_list_edit` (function, line 216) `int host_list_edit(browser_window *w, int sel, const char *host, int add)`
-  - `add_current_host_to_list` (function, line 271) `int add_current_host_to_list(browser_window *w, int sel)`
-  - `load_favorites` (function, line 304) `void load_favorites(browser_window *w)`
-  - `omni_refresh` (function, line 341) `void omni_refresh(browser_window *w)`
-  - `profile_sync` (function, line 372) `void profile_sync(browser_window *w)`
-  - `remember_visit` (function, line 389) `void remember_visit(browser_window *w, const char *url)`
-  - `bookmark_star_state` (function, line 398) `int bookmark_star_state(const browser_window *w)`
-  - `bookmark_toggle_current` (function, line 405) `void bookmark_toggle_current(browser_window *w)`
-  - `proxy_addr_from_env` (function, line 429) `static int proxy_addr_from_env(const char *envname, const char *deflt,
-                          ...`
-  - `init_net_config` (function, line 443) `void init_net_config(browser_window *w)`
-  - `is_https_url` (function, line 453) `int is_https_url(const char *s)`
-  - `is_http_url` (function, line 457) `static int is_http_url(const char *s)`
-  - `host_from_url` (function, line 468) `int host_from_url(const char *url, char *out, size_t outsz)`
-  - `toggle_fullscreen` (function, line 486) `void toggle_fullscreen(browser_window *w)`
-  - `input_is_interactive` (function, line 501) `static int input_is_interactive(int input_type)`
-  - `input_is_editable` (function, line 507) `int input_is_editable(int input_type)`
-  - `free_inputs` (function, line 513) `static void free_inputs(browser_window *w)`
-  - `free_images` (function, line 521) `void free_images(browser_window *w)`
-  - `find_bg_image` (function, line 560) `const ui_bg_image *find_bg_image(const browser_window *w, const char *url)`
-  - `set_packed_rgba` (function, line 573) `void set_packed_rgba(cairo_t *cr, int col)`
-  - `frame_auto_height` (function, line 581) `static double frame_auto_height(const rd_doc *doc, const rd_block *blk, double used_w, double dec...`
-  - `image_min_width` (function, line 588) `double image_min_width(const rd_doc *doc, const rd_block *blk)`
-  - `image_display_size` (function, line 593) `int image_display_size(const browser_window *w, const rd_block *blk,
-                            ...`
-  - `placeholder_display_size` (function, line 682) `int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w,
-              ...`
-  - `rebuild_inputs` (function, line 714) `void rebuild_inputs(browser_window *w)`
-  - `select_opts_of` (function, line 741) `static const char *select_opts_of(const rd_block *b)`
-  - `refresh_inputs` (function, line 746) `void refresh_inputs(browser_window *w, const rd_doc *old_doc)`
-  - `find_input_state` (function, line 783) `ui_input_state *find_input_state(browser_window *w, const rd_block *blk)`
-  - `set_doc` (function, line 791) `void set_doc(browser_window *w, rd_doc *d)`
-  - `clear_doc` (function, line 798) `void clear_doc(browser_window *w)`
-  - `load_requests_reset` (function, line 811) `void load_requests_reset(browser_window *w)`
-  - `set_cache` (function, line 819) `void set_cache(browser_window *w, char *html, size_t len, const char *top)`
-  - `img_css_w` (function, line 836) `uint32_t img_css_w(const tab_image *img)`
-  - `img_css_h` (function, line 837) `uint32_t img_css_h(const tab_image *img)`
-  - `surface_from_pixels` (function, line 839) `cairo_surface_t *surface_from_pixels(const tab_image *img)`
-  - `fetch_follow_navigable` (function, line 898) `sf_status fetch_follow_navigable(const char *url, sf_config *cfg,
-                               ...`
-  - `fetch_post_navigable` (function, line 904) `sf_status fetch_post_navigable(const char *url, sf_config *cfg,
-                                 ...`
-  - `page_host_allowlisted` (function, line 928) `int page_host_allowlisted(const browser_window *w)`
-  - `ui_set_operator_insecure` (function, line 937) `void ui_set_operator_insecure(int on)`
-  - `apply_operator_override` (function, line 938) `void apply_operator_override(sf_config *cfg)`
-  - `aa_note` (function, line 948) `static void aa_note(browser_window *w, const char *abs, const char *host)`
-  - `net_ctx_lock` (function, line 980) `void net_ctx_lock(browser_window *w)`
-  - `net_ctx_unlock` (function, line 981) `void net_ctx_unlock(browser_window *w)`
-  - `net_host_refused` (function, line 983) `int net_host_refused(browser_window *w, const int *alive, const char *url, int page_trusted)`
-  - `gui_sub_own` (function, line 994) `static int gui_sub_own(gui_sub_prep *p)`
-  - `gui_sub_from` (function, line 1009) `static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_rpolicy)`
-  - `ext_page_prepare` (function, line 1024) `static int ext_page_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p)`
-  - `ext_net_prepare` (function, line 1039) `static int ext_net_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p)`
-  - `gui_sub_prepare` (function, line 1067) `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
-    ...`
-  - `gui_sub_deliver` (function, line 1114) `static int gui_sub_deliver(sf_response *resp, int *out_status, char **out_body, size_t *out_body_...`
-  - `ext_net_perform` (function, line 1130) `static int ext_net_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...`
-  - `ext_sub_redirected` (function, line 1158) `static int ext_sub_redirected(const gui_sub_prep *p, uint16_t by, ext_req *q, const char *to,
-   ...`
-  - `gui_sub_perform` (function, line 1176) `static int gui_sub_perform(gui_sub_prep *p, const char *top, uint64_t *id, char *to, size_t to_ca...`
-  - `gui_sub_fetch` (function, line 1281) `static int gui_sub_fetch(browser_window *w, gui_net_ctx *c, int image, const char *method, const ...`
-  - `gui_subresource_fetch` (function, line 1316) `int gui_subresource_fetch(void *vctx, const char *method, const char *url,
-                      ...`
-  - `gui_ext_fetch` (function, line 1327) `int gui_ext_fetch(void *vw, const char *page, int (*stop)(void *), void *stop_ctx, const char *me...`
-  - `gui_net_ctx_free` (function, line 1339) `void gui_net_ctx_free(void *p)`
-  - `gui_net_ctx_new` (function, line 1346) `gui_net_ctx *gui_net_ctx_new(browser_window *w)`
-  - `gui_net_ctx_retire` (function, line 1361) `void gui_net_ctx_retire(gui_net_ctx *c)`
-  - `gui_async_fetch` (function, line 1368) `int gui_async_fetch(void *vctx, const char *method, const char *url,
-                           c...`
-  - `gui_image_fetch` (function, line 1421) `int gui_image_fetch(void *vctx, const char *method, const char *url,
-                           c...`
-  - `gui_image_fetch_bg` (function, line 1434) `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
-                         ...`
-  - `prepare_fetch` (function, line 1454) `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
-                         fe...`
-  - `proxy` (function, line 440) `* and enable each proxy ("1" => the default port);`
-  - `gui_image_prepare` (function, line 1276) `static int gui_image_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p);`
-  - `hb_is_allowlisted` (function, line 1405) `&& hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost);`
-  - `proceed` (function, line 1451) `* may proceed (cfg and pr->allowlisted are then set);`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-  - `EXT_INITIATOR` (macro, line 1035) `#define EXT_INITIATOR`
-  - `SUB_REDIRECT` (macro, line 1154) `#define SUB_REDIRECT`
-- Depends on: `gui/bui_shared.h`, `include/header_ops.h`
-
-## gui/bui_mask_img.c
-- Doc: bui_mask_img -- paints a mask-image: url() layer into a mask surface.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `bui_paint_mask_image` (function, line 17) `int bui_paint_mask_image(cairo_t *c, cairo_surface_t *img, int nat_w, int nat_h,
-                ...`
-- Depends on: `gui/browser_ui_internal.h`, `include/box_style.h`, `include/css.h`
 
 
 Next: [KB_gui_p4.md](KB_gui_p4.md)

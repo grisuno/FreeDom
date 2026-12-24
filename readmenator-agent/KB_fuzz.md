@@ -90,6 +90,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 26) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/canvas2d.h`
 
+## fuzz/fuzz_canvas_text.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `slow_check` (function, line 16) `static int slow_check(const float *p, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 31) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+  - `CHECK` (macro, line 14) `#define CHECK(c)`
+- Depends on: `include/canvas_text.h`
+
 ## fuzz/fuzz_chrome_layout.c
 - Doc: libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page
 - Layer: presentation
@@ -300,6 +309,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 5) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/fb_cmdline.h`
 
+## fuzz/fuzz_file_picker.c
+- Doc: libFuzzer harness for file_picker (spec/file_picker.md): hostile names, accept lists and windows.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `sign` (function, line 9) `static int sign(int v)`
+  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/file_picker.h`
+
 ## fuzz/fuzz_find_text.c
 - Doc: libFuzzer harness for find_text (spec/find_text.md).
 - Layer: utility
@@ -469,31 +487,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `fz_parent_of` (function, line 20) `static dom_node_id fz_parent_of(void *ctx, dom_node_id n)`
   - `LLVMFuzzerTestOneInput` (function, line 27) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/js_geom.h`
-
-## fuzz/fuzz_js_sandbox.c
-- Doc: fz_mod: Module host for the fuzzer: every "./" specifier resolves, and "./self.js" loads the...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fz_mod` (struct, line 22)
-  - `fz_resolve` (function, line 24) `static int fz_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
-  - `fz_fetch` (function, line 34) `static char *fz_fetch(void *host, const char *url, size_t *len)`
-  - `LLVMFuzzerTestOneInput` (function, line 49) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `js_sandbox` (function, line 2) `* libFuzzer harness for js_sandbox (Hito 3). * * Goal: arbitrary bytes treated as untrusted script through the full...`
-- Depends on: `include/js_sandbox.h`
-
-## fuzz/fuzz_json_lite.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/json_lite.h`
-
-## fuzz/fuzz_line_break.c
-- Doc: the scanner ends, only moves forward, cuts on code point starts, and the two derived calls agree...
-- Layer: utility
-- Language: c
-- Depends on: `include/line_break.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

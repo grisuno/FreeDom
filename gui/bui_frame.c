@@ -163,11 +163,17 @@ static void publish_geometry(browser_window *w, const rc_layout *L, double left,
     g.doc_h = (int32_t)lround(L->total_h + 2.0 * top0);
     geom_from_layout(w, L, left, top0, content_w, w->pin_dy, &g);
     uint64_t h = jg_hash(&g);
+    /* A moving page changes on every frame; its scripts hear of it a few times a second. */
+    if (fc_needs_tick(&w->fc) && w->live.geom_page_ms == w->page_load_mono_ms && now_ms() - w->live.geom_sent_ms < FC_MOTION_GEOM_MS) {
+        jg_free(&g);
+        return;
+    }
     if (h != w->live.geom_hash || w->live.geom_page_ms != w->page_load_mono_ms) {
         /* Background job: the observer callbacks it fires (lazy loaders) may fetch, and a slow
          * server must not freeze the window. BUSY (a tick is running) = try again next paint. */
         if (tab_geometry_async(w->live.tab_worker, &g) == TAB_OK) {
             w->live.geom_hash = h;
+            w->live.geom_sent_ms = now_ms();
             w->live.geom_page_ms = w->page_load_mono_ms;
             /* Observer callbacks (lazy loaders) may have mutated the DOM: pull the
              * refreshed view on the next loop pass without advancing the virtual clock. */
@@ -207,10 +213,9 @@ void paint_canvas_background(cairo_t *cr, rc_layout *L) {
     }
 }
 
-/* The z-index a deferred root paints at (auto = 0). */
-static int defer_root_z(const rd_doc *doc, size_t root) {
-    const pv_box_def *rd = rd_box_at(doc, root);
-    return (rd == NULL || rd->z_index == PV_LEN_UNSET) ? 0 : rd->z_index;
+/* The z-index a deferred root paints at. */
+static int defer_root_z(const rd_doc *doc, const rc_layout *L, size_t root) {
+    return bt_defer_z(doc->boxes, L->ndefer, L->defer_root, root);
 }
 
 /* A deferred root and where it goes: lower z first, then tree order. */
@@ -323,7 +328,7 @@ static void pass_sort_roots(positioned_pass *p) {
     }
     for (size_t q = 0; q < L->ndefer; ++q)
         if (L->defer_root[q] == (int)q)
-            p->roots[p->nroots++] = (root_at){ defer_root_z(p->w->doc, q), L->defer_order[q], q };
+            p->roots[p->nroots++] = (root_at){ defer_root_z(p->w->doc, L, q), L->defer_order[q], q };
     qsort(p->roots, p->nroots, sizeof *p->roots, root_at_cmp);
 }
 
@@ -366,7 +371,7 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
         const bt_positioned *pb = &L->positioned[i];
         size_t root;
         while ((root = pass_next_root(&p)) != (size_t)-1) {
-            int zr = defer_root_z(w->doc, root);
+            int zr = defer_root_z(w->doc, L, root);
             if (zr > pb->z_index ||
                 (zr == pb->z_index && L->defer_order[root] > pb->doc_order)) break;
             pass_paint_root(&p, root);
@@ -545,8 +550,6 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
                                        (double)w->width, content_top, content_h,
                                        -1, row_done);
             if (box_done != NULL) box_done[i] = 1;
-            paint_owned_negz(cr, w, Lp, left, origin, content_top, content_h,
-                             (double)w->width, bid);
             paint_nested_children(cr, w, Lp, bid, left, origin, content_w,
                                   content_top, content_h, box_done, row_done);
             bui_group_end(cr, w, group, bx, left, origin,
@@ -565,10 +568,8 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         const rc_row *r = &Lp->rows[i];
         int row_bid = row_owner_block_id(Lp, r);
         if (!defer_wants(Lp, row_bid, only_root)) continue;
-        /* Skip rows that overflow past their OWN box's bottom when the box has
-         * overflow:hidden and a declared height (including 0px). The box's
-         * decoration still paints; only the content rows past the content edge
-         * are hidden. */
+        /* Skip rows wholly past the bottom of their OWN box when it has overflow:hidden
+         * and a declared height (including 0px); one that crosses it is cut by the clip. */
         int skip_overflowed = 0;
         const rc_box *obx = flow_box_of(c, row_bid);
         if (obx != NULL && (obx->box_h > 0 || obx->box_h_set) && obx->h >= 0.0) {
@@ -576,7 +577,7 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
             if (bd != NULL && bd->overflow_y != CSS_OF_VISIBLE
                 && bd->overflow_y != CSS_OF_UNSET && !iscroll_container(bd)) {
                 double box_bottom = obx->top + obx->h;
-                if (r->top + r->height > box_bottom) skip_overflowed = 1;
+                if (r->top >= box_bottom - 0.01) skip_overflowed = 1;
             }
         }
         if (skip_overflowed || iscroll_out_of_view(&r->view, r->top, r->height)) continue;

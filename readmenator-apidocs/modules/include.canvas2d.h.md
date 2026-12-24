@@ -500,7 +500,7 @@ void c2d_move_to(c2d_canvas *c, double x, double y);
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput), [`Y`](src.js_canvas.c.md#y)
 
 ---
 
@@ -522,7 +522,7 @@ void c2d_line_to(c2d_canvas *c, double x, double y);
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput), [`Y`](src.js_canvas.c.md#y)
 
 ---
 
@@ -541,6 +541,8 @@ void c2d_close_path(c2d_canvas *c);
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `c` | `c2d_canvas *` |  |  |
+
+*Called by:* [`Y`](src.js_canvas.c.md#y)
 
 ---
 
@@ -564,7 +566,7 @@ void c2d_quad_to(c2d_canvas *c, double cx, double cy, double x, double y);
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput), [`Y`](src.js_canvas.c.md#y)
 
 ---
 
@@ -590,7 +592,7 @@ void c2d_bezier_to(c2d_canvas *c, double c1x, double c1y, double c2x, double c2y
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput), [`Y`](src.js_canvas.c.md#y)
 
 ---
 

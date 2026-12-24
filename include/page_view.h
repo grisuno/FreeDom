@@ -1,6 +1,7 @@
 #ifndef FREEDOM_PAGE_VIEW_H
 #define FREEDOM_PAGE_VIEW_H
 
+#include "css_motion.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -47,6 +48,14 @@ typedef enum pv_status {
  * flex item are `auto` (Flexbox 8.1). */
 /* box-shadow layers a box carries (mirrors CSS_BSHADOW_LAYERS). */
 #define PV_BSHADOW_LAYERS 4
+
+/* pv_box_def.ua_flow: which of its insets the user agent's sheet gave (HTML 15.3.3, 15.3.7), so they stay
+ * without author CSS. PAD/LEFT/RIGHT: 40px of left padding, left margin, right margin; EM: 1em above and below. */
+#define PV_UA_FLOW_PAD   1
+#define PV_UA_FLOW_LEFT  2
+#define PV_UA_FLOW_RIGHT 4
+#define PV_UA_FLOW_EM    8
+#define PV_UA_FLOW_ALL   15
 
 /* pv_box_def.legend of a table's caption, by its caption-side. */
 #define PV_CAPTION_TOP    2
@@ -139,6 +148,7 @@ typedef enum pv_input_type {
     PV_IN_SELECT,     /* <select> with <option> children: painted value, click->options */
     PV_IN_PROGRESS,   /* <progress>: value/max bar, not interactive */
     PV_IN_METER,      /* <meter>: colored bar with value/min/max/low/high/optimum */
+    PV_IN_FILE,       /* <input type="file">: text = its accept, checked = 1 takes several files */
     PV_IN_COLOR,      /* <input type="color">: a swatch of its value */
     PV_IN_SUBMIT_BOX  /* invisible proxy of a submit <button> whose face is its own
                        * content box: never laid out or painted; a click inside the
@@ -148,7 +158,8 @@ typedef enum pv_input_type {
 /* Form method carried on a PV_INPUT run (denormalised from the owning <form>). */
 typedef enum pv_form_method {
     PV_METHOD_GET = 0,
-    PV_METHOD_POST = 1
+    PV_METHOD_POST = 1,
+    PV_METHOD_POST_MULTIPART = 2   /* enctype="multipart/form-data" */
 } pv_form_method;
 
 /* One inline run in document order. text is owned, NUL-terminated, valid UTF-8
@@ -548,6 +559,7 @@ typedef struct pv_box_def {
                          * 0 when height is auto/unset. Sent so close_top_box can
                          * honour height:0 with overflow:hidden (clip content). */
     int box_min_h;      /* min-height (px >= 0), or 0 unset */
+    int ua_flow;        /* PV_UA_FLOW_* */
     int legend;         /* 1 for the rendered <legend> of a fieldset: its border is drawn through the
                          * middle of this box (HTML 15.3.13); PV_CAPTION_* for a table's <caption> */
     int box_max_h_zero; /* `max-height:0`: box_max_h 0 alone means none */
@@ -775,9 +787,11 @@ typedef struct pv_box_def {
     int mask_ref1;
     int bg_size;
     int bg_repeat;
-    /* animation-duration (Phase R1): parsed time in ms, 0 = no animation.
-     * Other animation params and @keyframes are follow-up work. */
-    int anim_duration_ms;
+    /* An animation, or a transition of opacity or transform: always painted as a group of its own. */
+    int animated;
+    /* Who this box is in the view's motion table: its node, a ::before or ::after of it
+     * (pv_motion_key), or -1 (spec/motion.md 3). */
+    int motion_key;
     /* filter (Phase R3) */
     int filter_blur;
     int filter_grayscale;
@@ -829,36 +843,6 @@ typedef struct pv_box_def {
     char content_str[PV_BG_URL_MAX];
     char content_before_str[PV_BG_URL_MAX];
     char content_after_str[PV_BG_URL_MAX];
-    /* Phase R1b: animation iteration count (-1 = infinite) and timing function. */
-    int anim_iterations;
-    int anim_timing;
-    /* Phase R4 (2026-07-16): animation direction, fill-mode, delay, and
-     * @keyframes name. anim_direction maps to ip_direction (0=normal,
-     * 1=reverse, 2=alternate, 3=alternate-reverse, -1=unset).
-     * anim_fill_mode maps to ip_fill_mode (-1=unset). anim_delay_ms is
-     * the delay in ms (0=none). anim_name is the @keyframes rule name
-     * (carried for forward compat; the v1 painter uses these only for
-     * the existing opacity animation, not for arbitrary keyframe
-     * property animation which requires the @keyframes engine). */
-    int anim_direction;
-    int anim_fill_mode;
-    int anim_delay_ms;
-    char anim_name[64];
-    /* Resolved @keyframes data (Phase R1c): keyframe stops from the matching
-     * @keyframes rule. anim_nkf=0 means no keyframes (use default 0->100). */
-    int anim_nkf;
-    int anim_kf_pct[8];  /* percentage * 100, max 8 stops */
-    int anim_kf_val[8];  /* opacity 0-100 */
-    /* Phase R1d: transform keyframe values per stop. PV_LEN_UNSET = unset for
-     * tx/ty; 0 = unset for sx/sy/rotate (identity). */
-    int anim_kf_tx[8];
-    int anim_kf_ty[8];
-    int anim_kf_sx[8];
-    int anim_kf_sy[8];
-    int anim_kf_rot[8];
-    /* Phase R1e: background/foreground color keyframe values per stop. */
-    int anim_kf_bg[8];  /* bg color 0xRRGGBB or -1 */
-    int anim_kf_fg[8];  /* fg color 0xRRGGBB or -1 */
     /* The element's css_display. The painter needs it to tell an INLINE-LEVEL box
      * (inline-block: a button, a badge, a pill) from a block one: an inline-level
      * box shrink-wraps to its content and is placed by the parent's text-align,
@@ -868,6 +852,8 @@ typedef struct pv_box_def {
      * painter can attribute the box's laid-out rect to it (spec/js_geom.md). */
     dom_node_id node_id;
     /* convenience: last field marker for IPC count */
+    /* The window's own, never on the wire: what the current frame shows instead of the values above. */
+    const struct cmo_vals *mo;
 } pv_box_def;
 
 /* Flex/grid container descriptor (2026-07-31). One entry per container element, its
@@ -927,6 +913,7 @@ typedef struct pv_cont_def {
      * equal split. Without the distinction there is no way to tell the two apart
      * downstream -- both arrive as display:grid with all-auto tracks. */
     int is_table;            /* PV_TABLE_*: 0 not one */
+    int outer_box;           /* a table without a box of its own: 2 + the box around it, 1 when none, 0 not known */
     /* The flex/grid ITEM properties of the element this container occupies as one
      * item of its PARENT container: grow/shrink (x100, -1 unset), basis (px, or a
      * percentage encoded -(1000000+per_mille), or CSS_LEN_AUTO/CSS_LEN_UNSET), order
@@ -989,8 +976,12 @@ typedef struct pv_view {
     struct pv_canvas *canv;
     size_t      ncanv;
     size_t      canv_bytes;
+    cmo_table   motion;  /* what moves (spec/motion.md); owned */
     pv_links    links;   /* which hyperlink a picture or a box belongs to (src/pv_links.c) */
 } pv_view;
+
+/* A generated box in the motion table (after: ::after); a node's own box is its id. */
+#define pv_motion_key(node, after) (-2 - 2 * (int)(node) - ((after) ? 1 : 0))
 
 /* The UA stylesheet's body margin (HTML Rendering 15.3.1). */
 #define PV_UA_BODY_MARGIN 8
@@ -1120,6 +1111,14 @@ int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
 /* The computed value of the custom property `name` ("--x") of native_el, var() substituted. Its
  * length; 0 when it has none; -1 on a bad argument, OOM or an out too small. */
 int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap);
+
+/* The style of the element's `which` (CSS_PSEUDO_*) pseudo-element, what it inherits from the element
+ * included. 0, or -1 as pv_computed_get. */
+int pv_computed_pseudo(pv_computed *pc, const void *native_el, int which, css_style *st, double *font_px,
+                       int *inherited_color);
+
+/* Says which tree and element states the next reads are about: a new stamp drops the styles kept. */
+void pv_computed_stamp(pv_computed *pc, uint64_t stamp);
 
 void pv_computed_free(pv_computed *pc);
 
@@ -1432,6 +1431,8 @@ pv_status pv_add_box_def(pv_view *v, const pv_box_def *d);
 /* The box the user agent's sheet alone gives a form control of this type: no value of the author's
  * (what a page rendered without author CSS shows). PV_IN_HIDDEN gives a bare block box. */
 void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out);
+/* The box of a list, quote or dd as the user agent's sheet alone draws it; flow = PV_UA_FLOW_*. */
+void pv_ua_flow_def(int flow, dom_node_id node, pv_box_def *out);
 
 /* Appends a container descriptor; its index becomes a cont_id. NULL args =>
  * PV_ERR_NULL_ARG, allocation failure => PV_ERR_OOM. */

@@ -1,6 +1,6 @@
 # src: page_view
 
-src: page_view groups 36 files (c, h, inc) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. fuzz_css_import -- hostile stylesheet text through the @import prelude reader
+src: page_view groups 32 files (c, h, inc) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. fuzz_css_import -- hostile stylesheet text through the @import prelude reader
 
 ```mermaid
 graph LR
@@ -22,11 +22,11 @@ fuzz groups 8 files (c) around fz_out, fz_emit, fz_resolve, LLVMFuzzerTestOneInp
 
 ## include (9.2)
 
-include groups 8 files (h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. ci_scan: Reads the leading @import rules of css[0,len) into out (at most cap).
+include groups 7 files (h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. ci_scan: Reads the leading @import rules of css[0,len) into out (at most cap).
 
 ## src (9.3)
 
-src groups 13 files (c, inc) around is_ws, lower, kw_at, is_ident_char, skip_ws. css_import -- @import prelude reader (spec/css_import.md).
+src groups 10 files (c, inc) around is_ws, lower, kw_at, is_ident_char, skip_ws. css_import -- @import prelude reader (spec/css_import.md).
 
 ## tests (9.4)
 
@@ -43,7 +43,6 @@ tests groups 7 files (c) around scan, test_plain_url, test_url_forms, test_lobst
 - fuzz/fuzz_webfont.c
 - fuzz/fuzz_webfont_register.c
 - include/css_import.h
-- include/flat_tree.h
 - include/import_map.h
 - include/prefetch.h
 - include/style_set.h
@@ -52,13 +51,10 @@ tests groups 7 files (c) around scan, test_plain_url, test_url_forms, test_lobst
 - include/webfont_load.h
 - src/css_import.c
 - src/emoji_pres.inc
-- src/flat_tree.c
 - src/import_map.c
 - src/page_load.c
 - src/page_view.c
 - src/prefetch.c
-- src/pv_live.c
-- src/pv_style.c
 - src/style_set.c
 - src/text_shape.c
 - src/webfont.c

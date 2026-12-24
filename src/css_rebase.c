@@ -210,7 +210,7 @@ static void sheet_rewind(css_sheet *sh) {
     cvr_reset(&sh->vars);
     sh->nbg_urls = 0;
     sh->ncontent_urls = 0;
-    sh->nkeyframes = 0;
+    sh->nkf = 0;
     sh->nfont_faces = 0;
     while (sh->nraw > 0) free(sh->raw[--sh->nraw]);
     cvr_reset(&sh->initial);
@@ -417,6 +417,7 @@ void css_free(css_sheet *s) {
     free(s->raw);
     free(s->bg_urls);
     free(s->content_urls);
+    free(s->kf);
     while (s->ncq > 0) free(s->cq[--s->ncq].text);
     free(s->cq);
     free(s);
@@ -872,30 +873,12 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
             case P_SCROLL_PB:           o->scroll_pad_bottom = d->ival; break;
             case P_ASPECT_NUM:          o->aspect_num = d->ival; break;
             case P_ASPECT_DEN:          o->aspect_den = d->ival; break;
-            case P_ANIM_DURATION:       o->anim_duration_ms = d->ival; break;
-            case P_ANIM_NAME: {
-                /* Decode first-char + length from ival. Store the first
-                 * character; the full name is recovered later in
-                 * resolve_anim_keyframes by matching against sheet->keyframes[]. */
-                char fc = (char)(d->ival & 0xff);
-                int nlen = (d->ival >> 8) & 0xff;
-                if (fc != '\0' && nlen > 0) {
-                    o->anim_name[0] = fc;
-                    o->anim_name[1] = '\0';
-                } else {
-                    o->anim_name[0] = '\0';
-                }
+            case P_ANIM_DURATION: case P_ANIM_NAME: case P_ANIM_ITERS: case P_ANIM_DIR: case P_ANIM_FILL:
+            case P_ANIM_TIMING: case P_ANIM_DELAY: case P_ANIM_PLAY: case P_TRANSITION_DURATION:
+            case P_TRANSITION_PROPERTY: case P_TRANSITION_TIMING: case P_TRANSITION_DELAY:
+                if (d->ival >= 0 && contenttab != NULL)
+                    (void)cmo_set(&o->motion, css_motion_list(d->prop), contenttab[d->ival]);
                 break;
-            }
-            case P_ANIM_ITERS:          o->anim_iterations = d->ival; break;
-            case P_ANIM_DIR:            o->anim_direction = d->ival; break;
-            case P_ANIM_FILL:           o->anim_fill_mode = d->ival; break;
-            case P_ANIM_TIMING:         o->anim_timing = d->ival; break;
-            case P_ANIM_DELAY:          o->anim_delay_ms = d->ival; break;
-            case P_TRANSITION_DURATION: o->transition_duration_ms = d->ival; break;
-            case P_TRANSITION_PROPERTY: o->transition_property = d->ival; break;
-            case P_TRANSITION_TIMING:   o->transition_timing = d->ival; break;
-            case P_TRANSITION_DELAY:    o->transition_delay_ms = d->ival; break;
             case P_FILTER_BLUR:         o->filter_blur = d->ival; break;
             case P_FILTER_GRAYSCALE:    o->filter_grayscale = d->ival; break;
             case P_FILTER_BRIGHTNESS:   o->filter_brightness = d->ival; break;

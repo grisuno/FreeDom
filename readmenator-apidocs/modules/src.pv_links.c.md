@@ -93,7 +93,7 @@ Says that `node` belongs to the hyperlink of that index.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1499).
+> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1500).
 
 *Called by:* [`pv_links_copy`](#pv_links_copy)
 
@@ -120,7 +120,7 @@ The href `node` navigates to, or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1501).
+> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1502).
 
 ---
 
@@ -145,7 +145,7 @@ A link to that href asks for a new window (its target is _blank or a name no fra
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_links_blank_add`](#pv_links_blank_add) (include/page_view.h:1503).
+> **Inherited:** Documentation from [`pv_links_blank_add`](#pv_links_blank_add) (include/page_view.h:1504).
 
 *Called by:* [`pv_links_copy`](#pv_links_copy)
 

@@ -53,8 +53,6 @@ typedef enum anc_kind
 
 **Returns:** `* result does not`
 
-*Called by:* [`lp_describe`](src.link_preview.c.md#lp_describe)
-
 ---
 
 <a id="anc_collect"></a>

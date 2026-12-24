@@ -30,6 +30,8 @@
  * one is in flight (the paint itself paces the frames). */
 #define FC_SMOOTH_SCROLL_MS 150.0
 #define FC_SMOOTH_SCROLL_FRAME_MS 8
+/* While CSS animations run, how often a trusted page is told the geometry they change. */
+#define FC_MOTION_GEOM_MS 200
 /* A main-loop turn longer than this is reported by FREEDOM_JS_PROFILE as a "stall" (make gstall):
  * past this a keystroke or a pointer move is visibly late. */
 #define FC_GUI_STALL_LOG_MS 50.0

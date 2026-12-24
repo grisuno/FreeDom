@@ -32,8 +32,6 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_canvas2d_c__c2d_transform(["c2d_transform"])
-    n_include_fmp4_h__t["fmp4.t"]
     n_src_canvas2d_c__c2d_set_color(["c2d_set_color"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_canvas2d_c__c2d_draw_image(["c2d_draw_image"])
@@ -41,12 +39,14 @@ flowchart LR
     n_src_canvas2d_c__c2d_put_image_data(["c2d_put_image_data"])
     n_src_canvas2d_c__c2d_parse_color(["c2d_parse_color"])
     n_include_css_values_h__cv_parse_color_t7["css_values.cv_parse_color_t7"]
-    n_src_canvas2d_c__c2d_transform -.-> n_include_fmp4_h__t
+    n_src_canvas2d_c__c2d_serialize_color(["c2d_serialize_color"])
+    n_src_shims_waapi_js__rgba["waapi.rgba"]
     n_src_canvas2d_c__c2d_set_color -.-> n_src_wamr_glue_c__memcpy
     n_src_canvas2d_c__c2d_draw_image -.-> n_src_wamr_glue_c__memcpy
     n_src_canvas2d_c__c2d_get_image_data -.-> n_src_wamr_glue_c__memcpy
     n_src_canvas2d_c__c2d_put_image_data -.-> n_src_wamr_glue_c__memcpy
     n_src_canvas2d_c__c2d_parse_color -.-> n_include_css_values_h__cv_parse_color_t7
+    n_src_canvas2d_c__c2d_serialize_color -.-> n_src_shims_waapi_js__rgba
 ```
 
 ## Structs
@@ -308,8 +308,6 @@ void c2d_transform(c2d_canvas *c, double a, double b, double cc, double d, doubl
 | `d` | `double` |  |  |
 | `e` | `double` |  |  |
 | `f` | `double` |  |  |
-
-*Calls:* [`t`](include.fmp4.h.md#t)
 
 ---
 
@@ -1253,6 +1251,8 @@ size_t c2d_serialize_color(const double rgba[4], char *out, size_t cap)
 | `cap` | `size_t` |  |  |
 
 **Returns:** `size_t`
+
+*Calls:* [`rgba`](src.shims.waapi.js.md#rgba)
 
 ---
 

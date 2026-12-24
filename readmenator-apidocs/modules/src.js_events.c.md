@@ -1,11 +1,11 @@
 # `src/js_events.c`
 
-> Source: [src/js_events.c:1](../../src/js_events.c#L1) | language `c` | coverage 15.4% | [API index](../index.md)
+> Source: [src/js_events.c:1](../../src/js_events.c#L1) | language `c` | coverage 26.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jd_click_state`](#jd_click_state)
-- **Functions:** [`jd_click_state_new`](#jd_click_state_new), [`jd_click_state_free`](#jd_click_state_free), [`jd_install_events`](#jd_install_events), [`jd_fire_click`](#jd_fire_click), [`jd_fire_click_at`](#jd_fire_click_at), [`jd_fire_submit_from`](#jd_fire_submit_from), [`jd_fire_submit`](#jd_fire_submit), [`jd_fire_event`](#jd_fire_event), [`jd_focus_node`](#jd_focus_node), [`jd_fire_mouse_event`](#jd_fire_mouse_event)
+- **Functions:** [`jd_click_state_new`](#jd_click_state_new), [`jd_click_state_free`](#jd_click_state_free), [`jd_install_events`](#jd_install_events), [`jd_fire_click`](#jd_fire_click), [`jd_fire_click_at`](#jd_fire_click_at), [`jd_fire_submit_from`](#jd_fire_submit_from), [`jd_fire_submit`](#jd_fire_submit), [`jd_fire_motion`](#jd_fire_motion), [`jd_wants_motion`](#jd_wants_motion), [`jd_fire_event`](#jd_fire_event), [`jd_focus_node`](#jd_focus_node), [`jd_fire_mouse_event`](#jd_fire_mouse_event)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -21,6 +21,8 @@ flowchart LR
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
     n_src_js_events_c__jd_fire_submit_from(["jd_fire_submit_from"])
     n_src_js_events_c__jd_fire_submit(["jd_fire_submit"])
+    n_src_js_events_c__jd_fire_motion(["jd_fire_motion"])
+    n_src_js_events_c__jd_wants_motion(["jd_wants_motion"])
     n_src_js_events_c__jd_fire_event(["jd_fire_event"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_css_expand_fx_c__function["css_expand_fx.function"]
@@ -33,6 +35,8 @@ flowchart LR
     n_src_js_events_c__jd_fire_click_at -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit_from -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_events_c__jd_fire_motion -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_events_c__jd_wants_motion -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_event -.-> n_src_css_color_c__strncmp
     n_src_js_events_c__jd_fire_event -.-> n_src_css_expand_fx_c__function
     n_src_js_events_c__jd_fire_event -.-> n_src_js_sandbox_c__js_context_raw
@@ -222,11 +226,70 @@ int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)
 
 ---
 
+<a id="jd_fire_motion"></a>
+
+### `jd_fire_motion`
+
+`function` | [src/js_events.c:132](../../src/js_events.c#L132)
+
+```c
+void jd_fire_motion(js_context *ctx, dom_node_id node, int after, int ev, int anim, uint32_t what, double after_ms, double elapsed_ms)
+```
+
+An event of a CSS animation or transition of node will happen after_ms from now (spec/motion.md 5): ev and what as in motion.h; after: 0 its ::before, 1 its ::after, -1 the element.
+
+The page's timers deliver it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `node` | `dom_node_id` |  |  |
+| `after` | `int` |  |  |
+| `ev` | `int` |  |  |
+| `anim` | `int` |  |  |
+| `what` | `uint32_t` |  |  |
+| `after_ms` | `double` |  |  |
+| `elapsed_ms` | `double` |  |  |
+
+> **Inherited:** Documentation from [`jd_fire_motion`](#jd_fire_motion) (include/js_dom.h:182).
+
+*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+---
+
+<a id="jd_wants_motion"></a>
+
+### `jd_wants_motion`
+
+`function` | [src/js_events.c:140](../../src/js_events.c#L140)
+
+```c
+int jd_wants_motion(js_context *ctx)
+```
+
+1 once a script has listened to one of those events.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`jd_wants_motion`](#jd_wants_motion) (include/js_dom.h:184).
+
+*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+---
+
 <a id="jd_fire_event"></a>
 
 ### `jd_fire_event`
 
-`function` | [src/js_events.c:155](../../src/js_events.c#L155)
+`function` | [src/js_events.c:168](../../src/js_events.c#L168)
 
 ```c
 int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value)
@@ -255,7 +318,7 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, 
 
 ### `jd_focus_node`
 
-`function` | [src/js_events.c:192](../../src/js_events.c#L192)
+`function` | [src/js_events.c:205](../../src/js_events.c#L205)
 
 ```c
 dom_node_id jd_focus_node(js_context *ctx)
@@ -279,7 +342,7 @@ dom_node_id jd_focus_node(js_context *ctx)
 
 ### `jd_fire_mouse_event`
 
-`function` | [src/js_events.c:204](../../src/js_events.c#L204)
+`function` | [src/js_events.c:217](../../src/js_events.c#L217)
 
 ```c
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button)

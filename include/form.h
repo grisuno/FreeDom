@@ -64,6 +64,26 @@ typedef enum fm_status {
     FM_ERR_OVERFLOW
 } fm_status;
 
+/* One part of a multipart/form-data body: a value, or a file when filename is not NULL ("" = the
+ * control has no file). Borrowed. */
+typedef struct fm_part {
+    const char *name, *value;
+    const char *filename, *type;
+    const char *data;
+    size_t      len;
+} fm_part;
+
+#define FM_MULTIPART_MAX ((size_t)64 << 20)  /* bound on a multipart body */
+#define FM_BOUNDARY_MAX  70u                 /* RFC 2046 5.1.1 */
+
+/* The body of the parts (HTML 4.10.21.7), owned by the caller. boundary: letters, digits and '-', at
+ * most FM_BOUNDARY_MAX. FM_ERR_OVERFLOW past FM_MULTIPART_MAX or out of memory. */
+fm_status fm_multipart(const fm_part *parts, size_t n, const char *boundary, char **out, size_t *len);
+
+/* The Content-Type of a multipart body a page built, from its own first line. FM_ERR_NULL_ARG when it is
+ * not one. */
+fm_status fm_multipart_type(const char *body, size_t len, char *out, size_t cap);
+
 /* Static content type used for FM_POST_REQUEST plans. */
 extern const char FM_CONTENT_TYPE_URLENCODED[];
 

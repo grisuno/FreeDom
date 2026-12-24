@@ -1,12 +1,12 @@
 # `gui/bui_control.c`
 
-> Source: [gui/bui_control.c:1](../../gui/bui_control.c#L1) | language `c` | coverage 93.8% | [API index](../index.md)
+> Source: [gui/bui_control.c:1](../../gui/bui_control.c#L1) | language `c` | coverage 94.1% | [API index](../index.md)
 
 bui_control -- native form controls: their font, sizes and painting.
 
 ## Contents
 
-- **Functions:** [`input_box_width`](#input_box_width), [`input_field_width`](#input_field_width), [`field_chars_width`](#field_chars_width), [`field_text_height`](#field_text_height), [`control_pad`](#control_pad), [`select_box_width`](#select_box_width), [`control_font`](#control_font), [`button_box_width`](#button_box_width), [`control_atom_box`](#control_atom_box), [`control_content_width`](#control_content_width), [`control_atom_width`](#control_atom_width), [`set_rgb`](#set_rgb), [`set_rgb`](#set_rgb), [`field_paint`](#field_paint)
+- **Functions:** [`input_box_width`](#input_box_width), [`input_field_width`](#input_field_width), [`field_chars_width`](#field_chars_width), [`field_text_height`](#field_text_height), [`control_pad`](#control_pad), [`select_box_width`](#select_box_width), [`control_font`](#control_font), [`button_box_width`](#button_box_width), [`control_atom_box`](#control_atom_box), [`control_content_width`](#control_content_width), [`control_atom_width`](#control_atom_width), [`paint_button_face`](#paint_button_face), [`set_rgb`](#set_rgb), [`set_rgb`](#set_rgb), [`field_paint`](#field_paint)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -23,13 +23,16 @@ flowchart LR
     n_gui_bui_control_c__control_content_width(["control_content_width"])
     n_gui_bui_control_c__input_box_width(["input_box_width"])
     n_gui_bui_control_c__control_atom_width(["control_atom_width"])
-    n_gui_bui_control_c__set_rgb_296(["set_rgb"])
+    n_gui_bui_control_c__paint_button_face(["paint_button_face"])
     n_gui_bui_control_c__set_rgb(["set_rgb"])
+    n_gui_bui_control_c__set_rgb_306(["set_rgb"])
+    n_gui_bui_shared_h__files_width["bui_shared.files_width"]
     n_gui_bui_shared_h__measure_slice["bui_shared.measure_slice"]
     n_gui_bui_shared_h__select_rows["bui_shared.select_rows"]
     n_gui_bui_shared_h__content_font_ex["bui_shared.content_font_ex"]
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
+    n_gui_bui_shared_h__box_path4["bui_shared.box_path4"]
     n_gui_bui_control_c__input_field_width --> n_gui_bui_control_c__field_chars_width
     n_gui_bui_control_c__field_chars_width --> n_gui_bui_control_c__control_font
     n_gui_bui_control_c__select_box_width --> n_gui_bui_control_c__control_font
@@ -40,15 +43,19 @@ flowchart LR
     n_gui_bui_control_c__control_content_width --> n_gui_bui_control_c__input_box_width
     n_gui_bui_control_c__control_content_width --> n_gui_bui_control_c__select_box_width
     n_gui_bui_control_c__control_atom_width --> n_gui_bui_control_c__control_content_width
-    n_gui_bui_control_c__set_rgb_296 --> n_gui_bui_control_c__set_rgb
+    n_gui_bui_control_c__paint_button_face --> n_gui_bui_control_c__set_rgb
+    n_gui_bui_control_c__set_rgb_306 --> n_gui_bui_control_c__set_rgb
+    n_gui_bui_control_c__input_field_width -.-> n_gui_bui_shared_h__files_width
     n_gui_bui_control_c__field_chars_width -.-> n_gui_bui_shared_h__measure_slice
     n_gui_bui_control_c__select_box_width -.-> n_gui_bui_shared_h__measure_slice
     n_gui_bui_control_c__select_box_width -.-> n_gui_bui_shared_h__select_rows
     n_gui_bui_control_c__control_font -.-> n_gui_bui_shared_h__content_font_ex
     n_gui_bui_control_c__button_box_width -.-> n_gui_bui_shared_h__measure_slice
+    n_gui_bui_control_c__control_content_width -.-> n_gui_bui_shared_h__files_width
     n_gui_bui_control_c__control_content_width -.-> n_gui_bui_shared_h__measure_slice
     n_gui_bui_control_c__control_atom_width -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_control_c__control_atom_width -.-> n_gui_bui_shared_h__box_pad_px
+    n_gui_bui_control_c__paint_button_face -.-> n_gui_bui_shared_h__box_path4
 ```
 
 ## Functions
@@ -100,7 +107,7 @@ The painted width of a text-like control row (draw_input_row): the hit-test read
 
 **Returns:** `double`
 
-*Calls:* [`field_chars_width`](#field_chars_width)
+*Calls:* [`field_chars_width`](#field_chars_width), [`files_width`](gui.bui_shared.h.md#files_width)
 
 ---
 
@@ -108,7 +115,7 @@ The painted width of a text-like control row (draw_input_row): the hit-test read
 
 ### `field_chars_width`
 
-`function` | [gui/bui_control.c:41](../../gui/bui_control.c#L41)
+`function` | [gui/bui_control.c:42](../../gui/bui_control.c#L42)
 
 ```c
 double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b)
@@ -136,7 +143,7 @@ The content width of a text field: its characters (20 unless size/cols says othe
 
 ### `field_text_height`
 
-`function` | [gui/bui_control.c:56](../../gui/bui_control.c#L56)
+`function` | [gui/bui_control.c:57](../../gui/bui_control.c#L57)
 
 ```c
 double field_text_height(const rd_block *b, double line_h)
@@ -159,7 +166,7 @@ The height of a field's text: one line, or the rows of a textarea. line_h is its
 
 ### `control_pad`
 
-`function` | [gui/bui_control.c:62](../../gui/bui_control.c#L62)
+`function` | [gui/bui_control.c:63](../../gui/bui_control.c#L63)
 
 ```c
 void control_pad(const browser_window *w, const rd_block *b, double *px, double *py)
@@ -184,7 +191,7 @@ One with a box of its own has its padding there.
 
 ### `select_box_width`
 
-`function` | [gui/bui_control.c:69](../../gui/bui_control.c#L69)
+`function` | [gui/bui_control.c:70](../../gui/bui_control.c#L70)
 
 ```c
 double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w)
@@ -213,7 +220,7 @@ A closed <select> is as wide as its widest option plus the arrow.
 
 ### `control_font`
 
-`function` | [gui/bui_control.c:86](../../gui/bui_control.c#L86)
+`function` | [gui/bui_control.c:87](../../gui/bui_control.c#L87)
 
 ```c
 void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b)
@@ -241,7 +248,7 @@ Layout, painter and hit-test all measure through here.
 
 ### `button_box_width`
 
-`function` | [gui/bui_control.c:102](../../gui/bui_control.c#L102)
+`function` | [gui/bui_control.c:103](../../gui/bui_control.c#L103)
 
 ```c
 double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w)
@@ -270,7 +277,7 @@ Width of a painted button: its label plus horizontal padding, clamped.
 
 ### `control_atom_box`
 
-`function` | [gui/bui_control.c:113](../../gui/bui_control.c#L113)
+`function` | [gui/bui_control.c:114](../../gui/bui_control.c#L114)
 
 ```c
 int control_atom_box(const rd_doc *doc, const rd_block *b)
@@ -293,7 +300,7 @@ The box of an author-styled control: an inline-block atom of its line, like the 
 
 ### `control_content_width`
 
-`function` | [gui/bui_control.c:123](../../gui/bui_control.c#L123)
+`function` | [gui/bui_control.c:124](../../gui/bui_control.c#L124)
 
 ```c
 double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w)
@@ -312,7 +319,7 @@ The max-content width of a control's content: what a line, a shrink-to-fit box a
 
 **Returns:** `double`
 
-*Calls:* [`button_box_width`](#button_box_width), [`control_font`](#control_font), [`field_chars_width`](#field_chars_width), [`input_box_width`](#input_box_width), [`select_box_width`](#select_box_width), [`measure_slice`](gui.bui_shared.h.md#measure_slice)
+*Calls:* [`button_box_width`](#button_box_width), [`control_font`](#control_font), [`field_chars_width`](#field_chars_width), [`input_box_width`](#input_box_width), [`select_box_width`](#select_box_width), [`files_width`](gui.bui_shared.h.md#files_width), [`measure_slice`](gui.bui_shared.h.md#measure_slice)
 
 *Called by:* [`control_atom_width`](#control_atom_width)
 
@@ -322,7 +329,7 @@ The max-content width of a control's content: what a line, a shrink-to-fit box a
 
 ### `control_atom_width`
 
-`function` | [gui/bui_control.c:147](../../gui/bui_control.c#L147)
+`function` | [gui/bui_control.c:150](../../gui/bui_control.c#L150)
 
 ```c
 double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w)
@@ -345,11 +352,38 @@ The outer width a styled control takes in its line.
 
 ---
 
+<a id="paint_button_face"></a>
+
+### `paint_button_face`
+
+`function` | [gui/bui_control.c:201](../../gui/bui_control.c#L201)
+
+```c
+void paint_button_face(cairo_t *cr, const browser_window *w, double x, double y, double bw, double bh)
+```
+
+Firefox's UA face for a non-native button -- the same values PV_UA_CSS gives <button> -- unless the user forced the theme.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `w` | `browser_window *` |  |  |
+| `x` | `double` |  |  |
+| `y` | `double` |  |  |
+| `bw` | `double` |  |  |
+| `bh` | `double` |  |  |
+
+*Calls:* [`set_rgb`](#set_rgb), [`box_path4`](gui.bui_shared.h.md#box_path4)
+
+---
+
 <a id="set_rgb"></a>
 
 ### `set_rgb`
 
-`function` | [gui/bui_control.c:243](../../gui/bui_control.c#L243)
+`function` | [gui/bui_control.c:246](../../gui/bui_control.c#L246)
 
 ```c
 else set_rgb(cr, (ui_rgb)
@@ -367,7 +401,7 @@ else set_rgb(cr, (ui_rgb)
 
 > **Inherited:** Documentation from [`set_rgb`](#set_rgb) (gui/browser_ui_internal.h:121).
 
-*Called by:* [`set_rgb`](#set_rgb)
+*Called by:* [`paint_button_face`](#paint_button_face), [`set_rgb`](#set_rgb)
 
 ---
 
@@ -375,7 +409,7 @@ else set_rgb(cr, (ui_rgb)
 
 ### `set_rgb`
 
-`function` | [gui/bui_control.c:296](../../gui/bui_control.c#L296)
+`function` | [gui/bui_control.c:306](../../gui/bui_control.c#L306)
 
 ```c
 else set_rgb(cr, (ui_rgb)
@@ -401,7 +435,7 @@ else set_rgb(cr, (ui_rgb)
 
 ### `field_paint`
 
-`function` | [gui/bui_control.c:534](../../gui/bui_control.c#L534)
+`function` | [gui/bui_control.c:544](../../gui/bui_control.c#L544)
 
 ```c
 field_paint(cr, w, b, focused, author_face, (field_box)
@@ -415,7 +449,7 @@ the text field that has the keyboard, or NULL
 |---|---|---|---|
 | `field_box` |  |  |  |
 
-> **Inherited:** Documentation from [`field_paint`](#field_paint) (gui/bui_shared.h:122).
+> **Inherited:** Documentation from [`field_paint`](#field_paint) (gui/bui_shared.h:125).
 
 ---
 

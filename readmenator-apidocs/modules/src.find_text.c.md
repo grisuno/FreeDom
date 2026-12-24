@@ -17,7 +17,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_find_text_c__ft_compile(["ft_compile"])
     n_src_find_text_c__ft_fold(["ft_fold"])
+    n_src_find_text_c__ft_search(["ft_search"])
+    n_src_shims_waapi_js__settle["waapi.settle"]
     n_src_find_text_c__ft_compile --> n_src_find_text_c__ft_fold
+    n_src_find_text_c__ft_search -.-> n_src_shims_waapi_js__settle
 ```
 
 ## Functions
@@ -103,6 +106,8 @@ ft_status ft_search(const ft_piece *pieces, size_t n, const uint32_t *q, size_t 
 | `truncated` | `int *` |  |  |
 
 **Returns:** `ft_status`
+
+*Calls:* [`settle`](src.shims.waapi.js.md#settle)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_find_text.c.md#llvmfuzzertestoneinput), [`fip_sync`](gui.bui_paint.c.md#fip_sync)
 

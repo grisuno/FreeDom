@@ -233,7 +233,7 @@ A delivery can queue more (and can navigate: then the queue is gone and the loop
 
 ### `ws_apply_ops`
 
-`function` | [gui/bui_nav.c:198](../../gui/bui_nav.c#L198)
+`function` | [gui/bui_nav.c:199](../../gui/bui_nav.c#L199)
 
 ```c
 void ws_apply_ops(browser_window *w, const tab_page *page)
@@ -256,7 +256,7 @@ void ws_apply_ops(browser_window *w, const tab_page *page)
 
 ### `sf_ws_url_check`
 
-`function` | [gui/bui_nav.c:209](../../gui/bui_nav.c#L209)
+`function` | [gui/bui_nav.c:210](../../gui/bui_nav.c#L210)
 
 ```c
 && sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 && hb_check_subresource(w->hosts, host, 1) != HB_BLOCK && wxs_net_decide(w->webext, op->data, w->cur_top, RQM_WEBS
@@ -276,7 +276,7 @@ void ws_apply_ops(browser_window *w, const tab_page *page)
 
 ### `apply_history_ops`
 
-`function` | [gui/bui_nav.c:239](../../gui/bui_nav.c#L239)
+`function` | [gui/bui_nav.c:240](../../gui/bui_nav.c#L240)
 
 ```c
 void apply_history_ops(browser_window *w, const tab_page *page)
@@ -303,7 +303,7 @@ The URLs were re-validated as same-origin by the parent's tab reader.
 
 ### `history_step`
 
-`function` | [gui/bui_nav.c:251](../../gui/bui_nav.c#L251)
+`function` | [gui/bui_nav.c:252](../../gui/bui_nav.c#L252)
 
 ```c
 void history_step(browser_window *w, int steps)
@@ -330,7 +330,7 @@ Within the SAME document (pushState entries) nothing is reloaded: the worker mov
 
 ### `gui_navigate`
 
-`function` | [gui/bui_nav.c:310](../../gui/bui_nav.c#L310)
+`function` | [gui/bui_nav.c:311](../../gui/bui_nav.c#L311)
 
 ```c
 browser_status gui_navigate(browser_window *w, const char *url)
@@ -349,7 +349,7 @@ Every new navigation from this window: the entry being left keeps its scroll (Ba
 
 *Calls:* [`browser_navigate`](src.browser.c.md#browser_navigate)
 
-*Called by:* [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`apply_click_result`](#apply_click_result), [`reference`](#reference), [`tab_new_as`](gui.bui_tabs.c.md#tab_new_as)
+*Called by:* [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`apply_click_result`](#apply_click_result), [`reference`](#reference), [`tab_new_as`](gui.bui_tabs.c.md#tab_new_as)
 
 ---
 
@@ -357,7 +357,7 @@ Every new navigation from this window: the entry being left keeps its scroll (Ba
 
 ### `tab_index_of_uid`
 
-`function` | [gui/bui_nav.c:324](../../gui/bui_nav.c#L324)
+`function` | [gui/bui_nav.c:325](../../gui/bui_nav.c#L325)
 
 ```c
 int tab_index_of_uid(const browser_window *w, uint32_t uid)
@@ -380,7 +380,7 @@ int tab_index_of_uid(const browser_window *w, uint32_t uid)
 
 ### `win_enqueue`
 
-`function` | [gui/bui_nav.c:340](../../gui/bui_nav.c#L340)
+`function` | [gui/bui_nav.c:341](../../gui/bui_nav.c#L341)
 
 ```c
 void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len)
@@ -412,7 +412,7 @@ Bounded: past the cap the action is dropped (a page cannot grow the queue withou
 
 ### `gesture`
 
-`function` | [gui/bui_nav.c:537](../../gui/bui_nav.c#L537)
+`function` | [gui/bui_nav.c:542](../../gui/bui_nav.c#L542)
 
 ```c
 * gesture (HTML 7.4.2.1), as in Firefox */ int owner = frame_owner_tab(w, self);
@@ -432,7 +432,7 @@ Bounded: past the cap the action is dropped (a page cannot grow the queue withou
 
 ### `win_background_ticks`
 
-`function` | [gui/bui_nav.c:663](../../gui/bui_nav.c#L663)
+`function` | [gui/bui_nav.c:673](../../gui/bui_nav.c#L673)
 
 ```c
 int win_background_ticks(browser_window *w, uint64_t now)
@@ -459,7 +459,7 @@ Every other parked tab stays frozen. Returns the ms until the next such tick, or
 
 ### `more`
 
-`function` | [gui/bui_nav.c:693](../../gui/bui_nav.c#L693)
+`function` | [gui/bui_nav.c:703](../../gui/bui_nav.c#L703)
 
 ```c
 * more (a reply, a close);
@@ -480,7 +480,7 @@ Every other parked tab stays frozen. Returns the ms until the next such tick, or
 
 ### `win_drain`
 
-`function` | [gui/bui_nav.c:694](../../gui/bui_nav.c#L694)
+`function` | [gui/bui_nav.c:704](../../gui/bui_nav.c#L704)
 
 ```c
 int win_drain(browser_window *w)
@@ -506,7 +506,7 @@ An action may queue more (a reply, a close); the loop is bounded by the queue ca
 
 ### `focus_follow_page`
 
-`function` | [gui/bui_nav.c:740](../../gui/bui_nav.c#L740)
+`function` | [gui/bui_nav.c:750](../../gui/bui_nav.c#L750)
 
 ```c
 void focus_follow_page(browser_window *w, dom_node_id node)
@@ -533,7 +533,7 @@ Only a CHANGE counts, and never over input still on its way to the page: the use
 
 ### `apply_click_result`
 
-`function` | [gui/bui_nav.c:756](../../gui/bui_nav.c#L756)
+`function` | [gui/bui_nav.c:766](../../gui/bui_nav.c#L766)
 
 ```c
 int apply_click_result(browser_window *w, tab_page *page)
@@ -558,7 +558,7 @@ int apply_click_result(browser_window *w, tab_page *page)
 
 ### `input_pump`
 
-`function` | [gui/bui_nav.c:853](../../gui/bui_nav.c#L853)
+`function` | [gui/bui_nav.c:863](../../gui/bui_nav.c#L863)
 
 ```c
 void input_pump(browser_window *w)
@@ -582,7 +582,7 @@ Starts the next queued event on the page's worker, unless it is busy.
 
 ### `input_post`
 
-`function` | [gui/bui_nav.c:863](../../gui/bui_nav.c#L863)
+`function` | [gui/bui_nav.c:873](../../gui/bui_nav.c#L873)
 
 ```c
 void input_post(browser_window *w, iq_item *it)
@@ -605,7 +605,7 @@ Queues one event for the page; its default action waits for the page's verdict.
 
 ### `key_wait_step`
 
-`function` | [gui/bui_nav.c:916](../../gui/bui_nav.c#L916)
+`function` | [gui/bui_nav.c:926](../../gui/bui_nav.c#L926)
 
 ```c
 int key_wait_step(browser_window *w, uint64_t now)
@@ -632,7 +632,7 @@ Returns the ms until that happens, or -1.
 
 ### `on_tab_async`
 
-`function` | [gui/bui_nav.c:932](../../gui/bui_nav.c#L932)
+`function` | [gui/bui_nav.c:942](../../gui/bui_nav.c#L942)
 
 ```c
 void on_tab_async(browser_window *w)
@@ -658,7 +658,7 @@ The refreshed view is applied exactly like a synchronous one; a geometry job has
 
 ### `settle_page`
 
-`function` | [gui/bui_nav.c:972](../../gui/bui_nav.c#L972)
+`function` | [gui/bui_nav.c:982](../../gui/bui_nav.c#L982)
 
 ```c
 void settle_page(browser_window *w)
@@ -682,7 +682,7 @@ Collects a finished (or running) job before a call that would discard it.
 
 ### `vcl_layout`
 
-`function` | [gui/bui_nav.c:990](../../gui/bui_nav.c#L990)
+`function` | [gui/bui_nav.c:1000](../../gui/bui_nav.c#L1000)
 
 ```c
 && vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);
@@ -712,7 +712,7 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ### `input_at_point`
 
-`function` `const` | [gui/bui_nav.c:1068](../../gui/bui_nav.c#L1068)
+`function` `const` | [gui/bui_nav.c:1078](../../gui/bui_nav.c#L1078)
 
 ```c
 const rd_block *input_at_point(browser_window *w, double px, double py)
@@ -736,7 +736,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py)
 
 ### `GET`
 
-`function` | [gui/bui_nav.c:1097](../../gui/bui_nav.c#L1097)
+`function` | [gui/bui_nav.c:1107](../../gui/bui_nav.c#L1107)
 
 ```c
 * the network under weaker rules than a GET (Zero Trust). */ void do_submit_post(browser_window *...
@@ -772,7 +772,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py)
 
 ### `WIN_WAIT_MS`
 
-`macro` | [gui/bui_nav.c:680](../../gui/bui_nav.c#L680)
+`macro` | [gui/bui_nav.c:690](../../gui/bui_nav.c#L690)
 
 ```c
 #define WIN_WAIT_MS

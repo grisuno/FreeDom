@@ -260,7 +260,7 @@ Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> <
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`jcn_page_frame`](src.js_console.c.md#jcn_page_frame)
 
 ---
 
@@ -585,7 +585,7 @@ int js_world_open(js_context *ctx, uint32_t key);
 int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name);
 ```
 
-js_world_share: defines, on the global of world [`to`](src.js_mse.c.md#to), a configurable property `name` holding the global of world [`from`](include.smooth_scroll.h.md#from).
+js_world_share: defines, on the global of world `to`, a configurable property `name` holding the global of world [`from`](include.smooth_scroll.h.md#from).
 
 0, or -1 (an unknown key, NULL, OOM).
 

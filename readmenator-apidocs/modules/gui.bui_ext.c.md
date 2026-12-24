@@ -70,7 +70,7 @@ Returns ms until the next save is due, or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:856).
+> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:877).
 
 *Calls:* [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump), [`xp_save`](src.ext_persist.c.md#xp_save)
 
@@ -96,7 +96,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:850).
+> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:871).
 
 *Calls:* [`ext_gate_set`](gui.bui_shared.h.md#ext_gate_set)
 
@@ -243,7 +243,7 @@ The user chose an item an extension put in the menu.
 | `id` | `char *` |  |  |
 | `c` | `xu_ctx *` |  |  |
 
-> **Inherited:** Documentation from [`ext_menu_clicked`](#ext_menu_clicked) (gui/bui_shared.h:1053).
+> **Inherited:** Documentation from [`ext_menu_clicked`](#ext_menu_clicked) (gui/bui_shared.h:1104).
 
 *Calls:* [`ext_grant_active`](#ext_grant_active), [`ext_tabs_sync`](#ext_tabs_sync), [`xa_menu_clicked`](src.ext_api.c.md#xa_menu_clicked)
 
@@ -310,7 +310,7 @@ The user invoked ext's action on the page in front: activeTab for that tab (bui_
 | `w` | `browser_window *` |  |  |
 | `ext` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:867).
+> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:888).
 
 *Calls:* [`ext_tabs_sync`](#ext_tabs_sync)
 

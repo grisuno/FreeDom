@@ -334,7 +334,7 @@ static void test_modern_globals_do_not_throw(void **state) {
               "__fireDeferred(); seen", "true");
     EXPECT(f, "getComputedStyle(document.body).getPropertyValue('color')", "rgb(0, 0, 0)");
     EXPECT(f, "new Event('x').type", "x");
-    EXPECT(f, "document.createElementNS('http://www.w3.org/2000/svg','svg').tagName", "SVG");
+    EXPECT(f, "document.createElementNS('http://www.w3.org/2000/svg','svg').tagName", "svg");
     /* SOP by construction: window.open / postMessage stay undefined (no popups). */
     EXPECT(f, "typeof window.open + typeof postMessage", "undefinedundefined");
     /* Normalized viewport (anti-fp): fixed, not the real window size. */
@@ -1376,7 +1376,7 @@ static void test_console_formats_errors_and_elements(void **state) {
     js_result_free(&r);
     assert_int_equal(fb_buffer_count(&log), 2);
     assert_non_null(strstr(fb_buffer_at(&log, 0)->text, "TypeError: boom"));
-    assert_string_equal(fb_buffer_at(&log, 1)->text, "<button#go> {\"a\":1}");
+    assert_string_equal(fb_buffer_at(&log, 1)->text, "<button#go.btn> Object { a: 1 }");
     console_teardown(doc, idx, ctx, &log);
 }
 
@@ -1413,7 +1413,7 @@ static void test_console_object_and_throwing_tostring(void **state) {
     console_fixture(&doc, &idx, &ctx, &log);
 
     const char *src =
-        "console.log({});"                                  /* -> [object Object] */
+        "console.log({});"                                  /* its own shape */
         "console.log({toString:function(){throw 'x';}});";  /* swallowed */
     js_result r; memset(&r, 0, sizeof r);
     /* The throwing toString must NOT propagate as an eval error. */
@@ -1421,11 +1421,75 @@ static void test_console_object_and_throwing_tostring(void **state) {
     js_result_free(&r);
 
     assert_int_equal((int)fb_buffer_count(&log), 2);
-    assert_string_equal(fb_buffer_at(&log, 0)->text, "{}");
-    /* toString-throwing object: JSON.stringify succeeds (enumerates own props,
-     * does NOT call toString) → "{}". */
-    assert_string_equal(fb_buffer_at(&log, 1)->text, "{}");
+    assert_string_equal(fb_buffer_at(&log, 0)->text, "Object {  }");
+    assert_string_equal(fb_buffer_at(&log, 1)->text, "Object { toString: function toString() }");
+    console_teardown(doc, idx, ctx, &log);
+}
 
+/* spec/js_console.md: the substitutions, groups and counters of the Console Standard, and the place of the call. */
+static void test_console_standard_formatting(void **state) {
+    (void)state;
+    hp_document *doc; dom_index *idx; js_context *ctx; fb_buffer log;
+    console_fixture(&doc, &idx, &ctx, &log);
+    static const char src[] =
+        "console.log('%s has %d%% %c.', 'A', 3.7, 'color:red');\n"
+        "  console.group('G'); console.log('in\\nside'); console.groupEnd(); console.log('out');\n"
+        "console.count(); console.count(); console.assert(true, 'no'); console.assert(0, 'bad', 1);\n"
+        "console.log([1, 'two', , null], new Map([['k', 1]]), -0, 10n, Symbol('s'));";
+    js_result r; memset(&r, 0, sizeof r);
+    assert_int_equal(js_eval_named(ctx, src, sizeof src - 1, "https://h/p.js", &r), JS_OK);
+    js_result_free(&r);
+    static const char *const WANT[] = {
+        "A has 3% .", "\xe2\x96\xbe G", "  in\n  side", "out", "default: 1", "default: 2",
+        "Assertion failed: bad 1", "Array(4) [ 1, \"two\", <empty>, null ] Map(1) { \"k\" \xe2\x86\x92 1 } -0 10n Symbol(s)",
+    };
+    assert_int_equal(fb_buffer_count(&log), sizeof WANT / sizeof WANT[0]);
+    for (size_t i = 0; i < sizeof WANT / sizeof WANT[0]; ++i) assert_string_equal(fb_buffer_at(&log, i)->text, WANT[i]);
+    assert_string_equal(fb_buffer_at(&log, 0)->file, "https://h/p.js");
+    assert_int_equal(fb_buffer_at(&log, 0)->line, 1);
+    assert_int_equal(fb_buffer_at(&log, 3)->line, 2);
+    console_teardown(doc, idx, ctx, &log);
+}
+
+/* A page tells that its console is read by a getter, a proxy trap or a toString that fires: none does. */
+static void test_console_never_runs_page_code(void **state) {
+    (void)state;
+    hp_document *doc; dom_index *idx; js_context *ctx; fb_buffer log;
+    console_fixture(&doc, &idx, &ctx, &log);
+    static const char src[] =
+        "var hit=0, bump=function(){ hit++; return 'x'; }, e=new Error('m'), d=new Date(0), t={};\n"
+        "Object.defineProperty(e,'stack',{get:bump}); Object.defineProperty(e,'message',{get:bump}); Object.defineProperty(t,Symbol.toStringTag,{get:bump});\n"
+        "d.toString=bump; var o={toString:bump,toJSON:bump,get a(){ return bump(); }}; Object.defineProperty(o,'constructor',{get:bump});\n"
+        "console.log(o,e,d,t,new Proxy({},{get:bump,ownKeys:bump,getPrototypeOf:bump,getOwnPropertyDescriptor:bump}),new Proxy(function(){},{get:bump}));\n"
+        "console.table([o]); console.dir(o); hit";
+    js_result r; memset(&r, 0, sizeof r);
+    assert_int_equal(js_eval(ctx, src, sizeof src - 1, &r), JS_OK);
+    assert_string_equal(r.value, "0");
+    js_result_free(&r);
+    assert_int_equal(fb_buffer_count(&log), 3);
+    console_teardown(doc, idx, ctx, &log);
+}
+
+/* spec/js_dynscript.md: an inserted script is a program of its own, fires load once, and its promises see it. */
+static void test_inserted_script_is_a_program(void **state) {
+    (void)state;
+    hp_document *doc; dom_index *idx; js_context *ctx; fb_buffer log;
+    console_fixture(&doc, &idx, &ctx, &log);
+    static const char src[] =
+        "var got=[], where=''; window.onerror=function(m,f,l,c){ where=m+'@'+l+':'+c; };\n"
+        "function put(src,text){ var s=document.createElement('script'); if(src) s.src='data:text/javascript,'+encodeURIComponent(src); else s.textContent=text;\n"
+        "  s.onload=function(){ got.push('load'); }; s.addEventListener('load',function(){ got.push('listener'); }); document.body.appendChild(s); return s; }\n"
+        "put(\"const A1=1; let B1=2; Promise.resolve().then(function(){ got.push('cs '+(document.currentScript===S1)); });\");\n"
+        "var S1=document.body.lastChild; put('',\"const C1=3;\\n nope.y\"); got.push(typeof C1); 0";
+    js_result r; memset(&r, 0, sizeof r);
+    assert_int_equal(js_eval(ctx, src, sizeof src - 1, &r), JS_OK);
+    js_result_free(&r);
+    static const char tick[] = "__tickTimers(1); 0", ask[] = "got.join()+' '+typeof A1+typeof B1+' '+where";
+    assert_int_equal(js_eval(ctx, tick, sizeof tick - 1, &r), JS_OK);
+    js_result_free(&r);
+    assert_int_equal(js_eval(ctx, ask, sizeof ask - 1, &r), JS_OK);
+    assert_string_equal(r.value, "number,cs true,load,listener numbernumber ReferenceError: nope is not defined@2:2");
+    js_result_free(&r);
     console_teardown(doc, idx, ctx, &log);
 }
 
@@ -2401,6 +2465,12 @@ static void test_geom_absent_is_zero(void **state) {
               "innerWidth,scrollY].join(',')", "0,0,0,0,1920,0");
 }
 
+/* document.compatMode follows the doctype, and with it which element answers for the viewport. */
+static void test_compat_mode(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "document.compatMode+(document.doctype?'+':'-')", "CSS1Compat+");
+}
+
 static void test_geom_installed_is_real(void **state) {
     fixture *f = (fixture *)*state;
     dom_node_id go = js_handle(f, "document.getElementById('go')._h");
@@ -2426,7 +2496,7 @@ static void test_geom_installed_is_real(void **state) {
     EXPECT(f, "[innerWidth,innerHeight,scrollX,scrollY,pageYOffset,"
               "document.documentElement.clientWidth,document.documentElement.clientHeight,"
               "document.documentElement.scrollTop,document.body.scrollHeight].join(',')",
-              "1000,700,0,40,40,1000,700,40,3000");
+              "1000,700,0,40,40,1000,700,40,130");
     /* An element the layout never produced (e.g. display:none) measures zero. */
     EXPECT(f, "document.getElementsByTagName('input')[0].getBoundingClientRect().width", "0");
     EXPECT(f, "JSON.stringify(document.getElementById('go').getBoundingClientRect().toJSON().height)",
@@ -2567,6 +2637,8 @@ static void test_timers_cancel_while_firing(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "var n=0; var iv=setInterval(function(){ n++; if(n===3) clearInterval(iv); },20);"
               "for(var i=0;i<10;i++) __tickTimers(20); n", "3");
+    EXPECT(f, "var fr=0; setTimeout(function(){ fr++; },0.4); setTimeout(function(){ fr+=10; },'20'); __tickTimers(0);"
+              "var r=fr; __tickTimers(19); r+=','+fr; __tickTimers(1); r+','+fr", "1,1,11");
     EXPECT(f, "var log=[]; var b; var a=setTimeout(function(){ log.push('a'); clearTimeout(b); },10);"
               "b=setTimeout(function(){ log.push('b'); },10); __tickTimers(10); __tickTimers(10); log.join()", "a");
     EXPECT(f, "var m=0; var t=setTimeout(function(){ m++; },10); clearTimeout(t); __tickTimers(50); m", "0");
@@ -3088,23 +3160,6 @@ static void test_indexeddb_core(void **state) {
     EXPECT(f, "var e1=null; try{ IDBKeyRange.bound(5,1); }catch(x){ e1=x.name; } e1+','+indexedDB.cmp(1,'a')+','+indexedDB.cmp([1,2],[1,3])", "DataError,-1,-1");
 }
 
-static void test_geolocation_fixed_coordinates(void **state) {
-    fixture *f = (fixture *)*state;
-    /* The real navigator (js_env): non-extensible, with an extensible prototype. */
-    EXPECT(f, "globalThis.navigator=Object.preventExtensions(Object.create({})); typeof navigator.geolocation", "undefined");
-    assert_int_equal(jd_install_geolocation(f->ctx, -34.6037, -58.3816, 50.0), JD_OK);
-    EXPECT(f, "typeof globalThis.__geoCfg+','+typeof navigator.geolocation.getCurrentPosition", "undefined,function");
-    EXPECT(f, "globalThis.gp=[]; navigator.geolocation.getCurrentPosition(function(p){"
-              " gp.push([p.coords.latitude,p.coords.longitude,p.coords.accuracy,p.coords.altitude,typeof p.timestamp].join()); });"
-              "var id=navigator.geolocation.watchPosition(function(p){ gp.push('w'+p.coords.latitude); });"
-              "navigator.geolocation.clearWatch(id); typeof id", "number");
-    (void)js_pump_jobs(f->ctx, 256);
-    EXPECT(f, "gp.join('|')", "-34.6037,-58.3816,50,,number");
-    EXPECT(f, "var d=Object.getOwnPropertyDescriptor(navigator,'geolocation')||Object.getOwnPropertyDescriptor(Object.getPrototypeOf(navigator),'geolocation');"
-              "String(d&&typeof d.get==='function'&&!d.set)", "true");
-    assert_int_equal(jd_install_geolocation(f->ctx, 95.0, 0.0, 10.0), JD_ERR_INTERNAL);   /* out of range: refused */
-}
-
 static void test_platform_streams(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "globalThis.o1=[]; globalThis.o2=[]; globalThis.o3=[]; globalThis.o4=[];"
@@ -3135,7 +3190,7 @@ static void test_platform_element_surface(void **state) {
               "h1+','+d.hasAttribute('hidden')+','+d.hidden", "true,false,false");
     EXPECT(f, "document.getElementById('go').outerHTML", "<button id=\"go\" class=\"btn\">Go</button>");
     EXPECT(f, "var x=document.getElementById('go'); var a=x.animate([{opacity:0},{opacity:0.5}],{duration:0,fill:'forwards'});"
-              "a.finish(); a.playState+','+x.style.opacity+','+x.getAnimations().length", "finished,0.5,0");
+              "a.finish(); a.playState+','+x.style.opacity+','+x.getAnimations().length", "finished,0.5,1");
     EXPECT(f, "var k=document.getElementById('go'); k.scrollTo(5,7); k.scrollTop+','+k.checkVisibility()", "0,true");   /* scroll offsets stay normalised */
     EXPECT(f, "var q=new DOMParser().parseFromString('<p class=x>hi <b>there</b></p>','text/html');"
               "q.querySelector('.x').textContent+','+q.body.querySelectorAll('b').length+','+typeof new XMLSerializer().serializeToString",
@@ -4367,7 +4422,7 @@ static void test_trusted_fetch_request_response(void **state) {
               "[rq.method, rq.url, rq.headers.get('x-a'), typeof Response.json].join(',')",
               "POST,https://a.test/x,1,function");
     js_pump_jobs(f->ctx, 64);
-    EXPECT(f, "out.join(',')", "true,200,application/json,hi,AbortError,1");
+    EXPECT(f, "out.join(',')", "true,200,application/json,AbortError,hi,1");
     assert_int_equal(net.calls, 1);
     assert_string_equal(net.method, "POST");
     assert_string_equal(net.body, "p=1");
@@ -4728,12 +4783,12 @@ static void test_trusted_worker(void **state) {
               "tw.onmessage=function(){ log.push('terminated-but-got'); }; tw.terminate(); tw.postMessage(0);"
               "var cw=new Worker('data:text/javascript,close(); postMessage(\"after-close\")');"
               "cw.onmessage=function(e){ log.push(e.data); };"
-              "var mw=new Worker('data:text/javascript,1',{type:'module'}); mw.onerror=function(){ log.push('module-err'); };"
+              "var mw=new Worker('data:text/javascript,import.meta.url; postMessage(1)',{type:'module'}); mw.onmessage=function(){ log.push('module-ok'); };"
               "var nw=new Worker('ftp://x/y'); nw.onerror=function(){ log.push('scheme-err'); };"
               "log.length", "0");                                  /* nothing is delivered inline */
     pump_ticks(f, 6);
     EXPECT(f, "log.slice().sort().join('|')",
-              "data:7|err:true|imp5|module-err|scheme-err|"
+              "data:7|err:true|imp5|module-ok|scheme-err|"
               "{\"echo\":42,\"arr\":true,\"win\":\"undefined\",\"doc\":\"undefined\",\"me\":true}");
 }
 
@@ -5098,6 +5153,9 @@ int main(void) {
         cmocka_unit_test(test_console_formats_errors_and_elements),
         cmocka_unit_test(test_console_object_and_throwing_tostring),
         cmocka_unit_test(test_console_methods_are_writable),
+        cmocka_unit_test(test_console_standard_formatting),
+        cmocka_unit_test(test_console_never_runs_page_code),
+        cmocka_unit_test(test_inserted_script_is_a_program),
         cmocka_unit_test(test_unhandled_rejection_report_carries_the_message),
         cmocka_unit_test(test_console_null_buffer_is_noop),
         cmocka_unit_test(test_console_null_ctx),
@@ -5152,6 +5210,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_event_listener_exception_continues, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_handle_event_object, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geom_absent_is_zero, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_compat_mode, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geom_installed_is_real, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geom_offset_parent_chain, setup, teardown),
         cmocka_unit_test_setup_teardown(test_viewport_change_fires_resize, setup, teardown),
@@ -5195,7 +5254,6 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_shadow_sync_skips_unchanged_dom, setup, teardown),
         cmocka_unit_test_setup_teardown(test_shadow_scope_id_shared_by_identical_sheets, setup, teardown),
         cmocka_unit_test_setup_teardown(test_indexeddb_core, setup, teardown),
-        cmocka_unit_test_setup_teardown(test_geolocation_fixed_coordinates, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_streams, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_element_surface, setup, teardown),
         cmocka_unit_test_setup_teardown(test_repl_rules_lists_matching_rules_by_cascade, setup, teardown),

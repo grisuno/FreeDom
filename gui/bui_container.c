@@ -319,6 +319,8 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
                 if (nested_table)
                     (void)table_solve(cr, w, th, doc, k, e, child, sd.box, avail, -1.0, NULL,
                                       &mn, NULL, depth + 1);
+                else if (ccd != NULL)
+                    mn = box_min_content_w(cr, w, th, doc, k, e, sd.box, avail);
                 else
                     mn = measure_cell_w(cr, w, th, doc, k, e, 1.0, sd.box);
                 if (mn + outer < cells[i].max_w) cells[i].min_w = mn + outer;
@@ -417,6 +419,85 @@ static void grid_item_sizes(cairo_t *cr, const browser_window *w, const ui_theme
         kid->fit_w = item_max_contribution(cr, w, th, doc, b0, b1, cid, cbox, content_w, 0);
 }
 
+/* The integer tracks of table ctx->cid laid out in content_w px (table_w >= 0: the author sized it), into
+ * ctx->track; returns their sum. The pass remembers them: the box that asked its width and the table
+ * laid out inside it solve the cells once. */
+static double table_tracks(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L, const rd_doc *doc,
+                           int item_cbox, double content_w, double table_w, rc_table_ctx *ctx) {
+    int sized = (table_w >= 0.0);
+    int hit = -1;
+    for (unsigned q = 0; L != NULL && q < RC_TABLE_SOLVED_N; ++q)
+        if (L->tbl_ok[q] && L->tbl_solved[q].ctx.cid == ctx->cid &&
+            L->tbl_solved[q].sized == sized && fabs(L->tbl_solved[q].w - content_w) < 0.01 &&
+            L->tbl_solved[q].ctx.ncols == ctx->ncols) { hit = (int)q; break; }
+    if (hit >= 0) {
+        memcpy(ctx->track, L->tbl_solved[hit].ctx.track, sizeof ctx->track);
+    } else {
+        double colw[TL_MAX_COLS];
+        for (size_t t = 0; t < TL_MAX_COLS; ++t) colw[t] = 0.0;
+        /* Over every run of the document: the cells of this table wherever its segments are. */
+        (void)table_solve(cr, w, th, doc, 0, rd_count(doc), ctx->cid, item_cbox, content_w, table_w,
+                          colw, NULL, NULL, 0);
+        /* Integer tracks. A sized table keeps its exact total (running rounding); an auto
+         * one rounds every column UP, since a track half a pixel short wraps its widest cell. */
+        double acc = 0.0;
+        int placed = 0;
+        for (size_t t = 0; t < ctx->ncols; ++t) {
+            int px;
+            if (sized) {
+                acc += colw[t];
+                px = (acc < (double)FC_TABLE_TRACK_MAX_PX * TL_MAX_COLS)
+                     ? (int)floor(acc + 0.5) - placed : FC_TABLE_TRACK_MAX_PX;
+            } else {
+                px = (colw[t] < (double)FC_TABLE_TRACK_MAX_PX) ? (int)ceil(colw[t] - 0.001)
+                                                              : FC_TABLE_TRACK_MAX_PX;
+            }
+            if (px < 1) px = 1;
+            if (px > FC_TABLE_TRACK_MAX_PX) px = FC_TABLE_TRACK_MAX_PX;   /* int sums stay in range */
+            placed += px;
+            ctx->track[t] = px;
+        }
+        if (L != NULL) {
+            unsigned slot = L->tbl_solved_next++ % RC_TABLE_SOLVED_N;
+            L->tbl_solved[slot].ctx = *ctx;
+            L->tbl_solved[slot].w = content_w;
+            L->tbl_solved[slot].sized = sized;
+            L->tbl_ok[slot] = 1;
+        }
+    }
+    double sum = 0.0;
+    for (size_t t = 0; t < ctx->ncols; ++t) sum += (double)ctx->track[t];
+    return sum;
+}
+
+double table_grown_w(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L, const rd_doc *doc,
+                     int box, double ctx_w) {
+    const pv_box_def *d = (box >= 0) ? rd_box_at(doc, (size_t)box) : NULL;
+    if (d == NULL || cr == NULL || d->node_id == DOM_NODE_NONE || d->display == CSS_DISP_BLOCK) return 0.0;
+    double decl = def_declared_width(d, ctx_w);
+    if (decl <= 0.0) return 0.0;
+    size_t nc = rd_cont_count(doc), c = 0;
+    const pv_cont_def *cd = NULL;
+    for (; c < nc; ++c) {
+        cd = rd_cont_at(doc, c);
+        if (cd != NULL && cd->is_table && cd->node_id == d->node_id) break;
+    }
+    if (c == nc || cd->is_table == PV_TABLE_FIXED) return 0.0;
+    double bl = box_edge_px(d->bord_lw), br = box_edge_px(d->bord_rw);
+    double gap = (cd->gap > 0) ? (double)cd->gap : 0.0;
+    double inner = bx_border_span(decl, d->box_sizing == CSS_BOXS_BORDER, box_pad_px(d->pad_l, d->pad_l_pct, ctx_w),
+                                  box_pad_px(d->pad_r, d->pad_r_pct, ctx_w), bl, br) - bl - br - 2.0 * gap;
+    if (inner < 1.0) inner = 1.0;
+    rc_table_ctx ctx;
+    memset(&ctx, 0, sizeof ctx);
+    ctx.cid = (int)c;
+    ctx.ncols = (cd->cols > 0) ? (size_t)cd->cols : 1;
+    if (ctx.ncols > TL_MAX_COLS) ctx.ncols = TL_MAX_COLS;
+    double sum = table_tracks(cr, w, th, L, doc, (cd->box_id >= 0) ? cd->box_id : box, inner, inner, &ctx)
+               + gap * (double)(ctx.ncols - 1);
+    return (sum > inner + 0.5) ? sum + 2.0 * gap : 0.0;
+}
+
 static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
                          rc_state *s, const ui_theme *th, double origin_x, double content_w,
                          const rd_doc *doc, size_t start, size_t end, int cid,
@@ -452,45 +533,7 @@ static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
             break;
         }
     }
-    int sized = (table_w >= 0.0);
-    int hit = -1;
-    for (unsigned q = 0; q < RC_TABLE_SOLVED_N; ++q)
-        if (L->tbl_ok[q] && L->tbl_solved[q].ctx.cid == cid &&
-            L->tbl_solved[q].sized == sized && fabs(L->tbl_solved[q].w - content_w) < 0.01 &&
-            L->tbl_solved[q].ctx.ncols == ctx.ncols) { hit = (int)q; break; }
-    if (hit >= 0) {
-        memcpy(ctx.track, L->tbl_solved[hit].ctx.track, sizeof ctx.track);
-    } else {
-        double colw[TL_MAX_COLS];
-        for (size_t t = 0; t < TL_MAX_COLS; ++t) colw[t] = 0.0;
-        /* Over every run of the document: the cells of this table wherever its segments are. */
-        (void)table_solve(cr, w, th, doc, 0, rd_count(doc), cid, item_cbox, content_w, table_w,
-                          colw, NULL, NULL, 0);
-        /* Integer tracks. A sized table keeps its exact total (running rounding); an auto
-         * one rounds every column UP, since a track half a pixel short wraps its widest cell. */
-        double acc = 0.0;
-        int placed = 0;
-        for (size_t t = 0; t < ctx.ncols; ++t) {
-            int px;
-            if (sized) {
-                acc += colw[t];
-                px = (acc < (double)FC_TABLE_TRACK_MAX_PX * TL_MAX_COLS)
-                     ? (int)floor(acc + 0.5) - placed : FC_TABLE_TRACK_MAX_PX;
-            } else {
-                px = (colw[t] < (double)FC_TABLE_TRACK_MAX_PX) ? (int)ceil(colw[t] - 0.001)
-                                                              : FC_TABLE_TRACK_MAX_PX;
-            }
-            if (px < 1) px = 1;
-            if (px > FC_TABLE_TRACK_MAX_PX) px = FC_TABLE_TRACK_MAX_PX;   /* int sums stay in range */
-            placed += px;
-            ctx.track[t] = px;
-        }
-        unsigned slot = L->tbl_solved_next++ % RC_TABLE_SOLVED_N;
-        L->tbl_solved[slot].ctx = ctx;
-        L->tbl_solved[slot].w = content_w;
-        L->tbl_solved[slot].sized = sized;
-        L->tbl_ok[slot] = 1;
-    }
+    (void)table_tracks(cr, w, th, L, doc, item_cbox, content_w, table_w, &ctx);
 
     const rc_table_ctx *saved = L->tbl;
     L->tbl = &ctx;
@@ -589,7 +632,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
      * the context the container sits in. */
     if (item_cbox < 0 && end > start) {
         if (cdv.is_table)
-            item_cbox = band_common_box(doc, start, end);
+            item_cbox = table_outer_box(doc, &cdv, start, end);
         else
             item_cbox = deepest_open_on_path(s, doc, rd_at(doc, start)->block_id);
     }
@@ -628,7 +671,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid] && !flex_child &&
                     (od == NULL || !box_inside_item(doc, od->parent_id, item_cbox))) {
                     double ox, oy;
-                    oof_static_xy(s, th, content_w, od, &ox, &oy);
+                    oof_static_xy(doc, s, th, content_w, od, &ox, &oy);
                     oof_static_note(L, sbid, ox, oy);
                 }
                 continue;
@@ -1208,7 +1251,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                  * padded copy of the wrapper per cell (Wikipedia's sister projects). */
                 int seg_box = (scd != NULL) ? scd->box_id : -1;
                 if (seg_box < 0 && scd != NULL && scd->is_table)
-                    seg_box = band_common_box(doc, k, seg_end);
+                    seg_box = table_outer_box(doc, scd, k, seg_end);
                 int seg_box_open = (seg_box < 0 || seg_box == rb);
                 for (int bk = 0; !seg_box_open && bk < si.box_depth; ++bk)
                     if (si.box_stack[bk].block_id == seg_box) seg_box_open = 1;
@@ -1233,7 +1276,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     const pv_box_def *od = (oroot >= 0) ? rd_box_at(doc, (size_t)oroot) : NULL;
                     if (od != NULL && rb >= 0 && box_under(doc, od->parent_id, rb)) {
                         double ox, oy;
-                        oof_static_xy(&si, th, inner_w, od, &ox, &oy);
+                        oof_static_xy(doc, &si, th, inner_w, od, &ox, &oy);
                         oof_static_note(L, (size_t)oroot, ox, oy);
                     }
                     continue;
@@ -1464,8 +1507,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
          * TEXT up, and the line is as tall as the tallest above-baseline part plus
          * the tallest below-baseline part (or any top/bottom-aligned item). */
         if (cdv.anon_row) {
-            /* An item's baseline, measured from its border-box top. */
-            double base_of[BT_MAX_CHILDREN];
+            /* An item's baseline and height, measured on its MARGIN box: that is what an atom gives
+             * its line (CSS 2.1 10.8). */
+            double base_of[BT_MAX_CHILDREN], out_h[BT_MAX_CHILDREN];
             int    va_of[BT_MAX_CHILDREN];
             for (size_t j = 0; j < g; ++j) {
                 /* Stretch is not an inline-block's business: it keeps its own height. */
@@ -1483,6 +1527,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 va_of[j] = (va == CSS_VA_TOP || va == CSS_VA_BOTTOM) ? va : 0;
                 /* middle: its midpoint half an x-height above the line's baseline. */
                 if (va == CSS_VA_MIDDLE) base_of[j] = kd->h / 2.0 + th->body_font * 0.26;
+                base_of[j] += item_mt[j];
+                out_h[j] = kn->h + item_mt[j] + item_mb[j];
+                kn->y -= item_mt[j];
             }
             /* Lines: items that bt_layout put at the same y. */
             double shift = 0.0;               /* growth of the lines above */
@@ -1504,11 +1551,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     for (size_t d = 0; d < ndone; ++d) if (done[d] == j) seen = 1;
                     if (seen || kids[pos_of[j]].y > ly + 0.5) continue;
                     members[nm++] = j;
-                    const bt_node *kd = &kids[pos_of[j]];
-                    if (kd->h > old_h) old_h = kd->h;
-                    if (va_of[j] != 0) { if (kd->h > tall) tall = kd->h; continue; }
+                    if (out_h[j] > old_h) old_h = out_h[j];
+                    if (va_of[j] != 0) { if (out_h[j] > tall) tall = out_h[j]; continue; }
                     if (base_of[j] > above) above = base_of[j];
-                    if (kd->h - base_of[j] > below) below = kd->h - base_of[j];
+                    if (out_h[j] - base_of[j] > below) below = out_h[j] - base_of[j];
                 }
                 double line_h = above + below;
                 if (tall > line_h) line_h = tall;
@@ -1516,9 +1562,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     size_t j = members[m];
                     bt_node *kd = &kids[pos_of[j]];
                     double dy = 0.0;
-                    if (va_of[j] == CSS_VA_BOTTOM) dy = line_h - kd->h;
+                    if (va_of[j] == CSS_VA_BOTTOM) dy = line_h - out_h[j];
                     else if (va_of[j] == 0) dy = above - base_of[j];
-                    kd->y = ly + shift + dy;
+                    kd->y = ly + shift + dy + item_mt[j];
                     done[ndone++] = j;
                 }
                 shift += line_h - old_h;

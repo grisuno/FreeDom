@@ -56,7 +56,7 @@ End of the character that starts at pos (len stays len).
 
 **Returns:** `size_t`
 
-*Called by:* [`settings_press`](gui.bui_settings.c.md#settings_press), [`browser_url_bar_delete`](src.browser.c.md#browser_url_bar_delete), [`stp_wrap`](src.settings_page.c.md#stp_wrap), [`tf_step`](src.textfield.c.md#tf_step)
+*Called by:* [`settings_press`](gui.bui_settings.c.md#settings_press), [`browser_url_bar_delete`](src.browser.c.md#browser_url_bar_delete), [`fpk_label`](src.file_picker.c.md#fpk_label), [`stp_wrap`](src.settings_page.c.md#stp_wrap), [`tf_step`](src.textfield.c.md#tf_step)
 
 ---
 

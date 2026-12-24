@@ -6,6 +6,7 @@
 #ifndef FREEDOM_BUI_SHARED_H
 #define FREEDOM_BUI_SHARED_H
 
+#include "file_picker.h"
 #include "bui_layout.h"
 
 uint64_t now_ms(void);
@@ -53,6 +54,7 @@ addons_removed addons_remove(browser_window *w, const ext_entry *e);
 /* Takes bytes (malloc'd) and asks the user about the package: 1. Not one: 0, bytes stay the caller's
  * and *why is a fixed sentence. */
 int  addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why);
+int  addons_offer_file(browser_window *w, const char *path, const char **why);   /* the same, from the disk */
 void addons_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page);
 int  addons_deliver(browser_window *w, fetch_job *j);                  /* 1: j was a package it asked for */
 int  addons_press(browser_window *w, double x, double y);              /* 1: the press was the panel's */
@@ -99,9 +101,10 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w);
 double repl_edges_x(const repl_edges *e);
 double repl_edges_y(const repl_edges *e);
 void set_packed_rgba(cairo_t *cr, int col);
-void paint_replaced_frame(cairo_t *cr, const rd_doc *doc, const rd_block *b,
-                                 const repl_edges *e, double x, double y,
-                                 double cw, double ch);
+void paint_replaced_frame(cairo_t *cr, const browser_window *w, const rd_block *b,
+                          const repl_edges *e, double x, double y, double cw, double ch);
+void repl_picture_clip(cairo_t *cr, const rd_doc *doc, const rd_block *b, const repl_edges *e,
+                       double x, double y, double cw, double ch);
 double image_min_width(const rd_doc *doc, const rd_block *blk);   /* its own min-width in px, 0 none */
 int image_display_size(const browser_window *w, const rd_block *blk,
                               double box_w, double *dw, double *dh);
@@ -286,7 +289,8 @@ double content_left(const browser_window *w);      /* where the painted content 
 int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,
                              double *track_h, double *thumb_y, double *thumb_h);
 void scrollbar_drag_to(browser_window *w);
-void draw_scrollbar(cairo_t *cr, const browser_window *w);
+void draw_scrollbar(cairo_t *cr, browser_window *w);
+int scrollbar_hot(const browser_window *w);
 uint32_t resize_edge_at(const browser_window *w, double x, double y);
 ui_hot chrome_hot_at(const browser_window *w, double px, double py);
 int hot_actionable(const browser_window *w, ui_hot hot);
@@ -483,6 +487,10 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
                           const rd_doc *doc, size_t b0, size_t b1, int cid, int item_cbox,
                           double avail, double table_w, double *out,
                           double *min_out, double *max_out, int depth);
+/* The content width of table box `box` when its columns need more than the width it declares (CSS 2.1
+ * 17.5.2: the declared width is a minimum), 0 when they do not or it is no table. */
+double table_grown_w(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L, const rd_doc *doc,
+                     int box, double ctx_w);
 void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                              rc_state *s, const ui_theme *th,
                              double origin_x, double content_w,
@@ -530,6 +538,13 @@ void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_
 double atom_edges(const pv_box_def *d, double cb_w);
 double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
                         const rd_doc *doc, size_t run_i, int box_id, double cb_w);
+/* Places the float that starts at run i and holds floats of its own (an infobox, a panel of columns) by the
+ * float rules of CSS 2.1 9.5.1, its content laid out as one formatting context, and leaves the flow where it
+ * was. One past its runs, or i when this is not such a float or part of it is elsewhere in the page. */
+size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+                         const ui_theme *th, double content_w, const rd_doc *doc, size_t i, size_t j);
+double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                          const rd_doc *doc, const rc_defer_col *dc, double ctx_w);
 /* Places the float [start, end), met in the middle of a line, at the top of that line when it fits
  * beside what the line already holds (CSS 2.1 9.5.1). 0 with nothing changed when it does not. */
 int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
@@ -556,9 +571,10 @@ void oof_static_note(rc_layout *L, size_t bid, double x, double y);
 const pv_cont_def *flex_container_of(const rd_doc *doc, int box);
 /* Moves every static position recorded since the log held `from` entries. */
 void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);
-void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
+void oof_static_xy(const rd_doc *doc, const rc_state *s, const ui_theme *th, double content_w,
                           const pv_box_def *root, double *x, double *y);
 int band_common_box(const rd_doc *doc, size_t start, size_t end);
+int table_outer_box(const rd_doc *doc, const pv_cont_def *cd, size_t start, size_t end);
 int band_shared_box(const rd_doc *doc, const rc_state *s,
                            size_t start, size_t end);
 int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid);
@@ -647,7 +663,7 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
 int ov_box_clips(const pv_box_def *d);
 int box_is_transformed(const pv_box_def *d);
 int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w,
-                         double box_h, cairo_matrix_t *m, int64_t elapsed_ms);
+                         double box_h, cairo_matrix_t *m);
 /* An open compositing group of a replaced element (bui_replaced.c); def NULL = none was needed. */
 typedef struct repl_fx { const pv_box_def *def; rc_box box; int group; } repl_fx;
 int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e,
@@ -734,7 +750,12 @@ void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
 /* bui_fade.c: what is painted takes the opacity of every box around it once. */
 #define UI_FADE_REACH 8.0
 typedef struct flow_fade { double alpha; int mark; } flow_fade;
-double box_alpha_now(const pv_box_def *def, uint64_t elapsed_ms);
+/* gui/bui_motion.c (spec/motion.md 4): the clock of CSS animations and transitions. */
+void motion_document(browser_window *w);   /* w->doc has just changed */
+void motion_forget(browser_window *w);     /* the next document is another page */
+int  motion_frame(browser_window *w);      /* what this frame shows; 1 while something moves */
+void motion_background(const pv_box_def *def, rc_box *bx);  /* bx with the background def shows now */
+double box_alpha_now(const pv_box_def *def);
 int flow_group_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f);
 int flow_group_open_self(cairo_t *cr, browser_window *w, int box, flow_fade *f);
 int flow_root_open(cairo_t *cr, browser_window *w, int root, flow_fade *f);
@@ -744,7 +765,7 @@ void flow_row_close(cairo_t *cr, browser_window *w, const flow_fade *f);
 int bui_group_begin(cairo_t *cr, browser_window *w, int bid);
 void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx,
                    double ox, double oy, const bui_mask_ctx *mc);
-void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
+void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def,
                                     const rc_box *mbx, double mox, double moy,
                                     const bui_mask_ctx *mc);
 void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
@@ -771,7 +792,7 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
                                  const bt_positioned *pb, double left, double origin,
                                  double content_top, double content_h, double page_w,
                                  int *clip_stack, int *clip_depth, const rc_layout *L);
-void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left,
+void paint_owned_negz(cairo_t *cr, browser_window *w, const rc_layout *L, double left,
                              double origin, double content_top, double content_h,
                              double page_w, int owner);
 void paint_nested_children(cairo_t *cr, browser_window *w,
@@ -1005,6 +1026,36 @@ chl_find_part fip_hot_at(const browser_window *w, double x, double y);
 void page_key_default(browser_window *w, xkb_keysym_t sym);
 void key_repeat_fire(browser_window *w);
 extern const struct wl_keyboard_listener keyboard_listener;
+
+/* --- <input type=file> (bui_files.c, spec/js_blob.md) --- */
+void files_forget(ui_input_state *st);
+void files_move(ui_input_state *to, ui_input_state *from);
+void files_press(browser_window *w, const rd_block *b);                       /* the user pressed the control */
+void files_from_page(browser_window *w, uint32_t uid, const tab_page *page);  /* TAB_WS_FILES of a window on screen */
+int  files_form_multipart(browser_window *w, const rd_block *rep, char **out, size_t *len);   /* owned body; -1 a file did not read or fit */
+double files_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double avail);
+void files_paint(cairo_t *cr, browser_window *w, const rd_block *b, double x, double y, double width,
+                 double baseline, double height);
+/* The named, successful controls of rep's form: at most UI_FORM_FIELDS_MAX. picked[i]: owned value or NULL. */
+size_t form_fields(browser_window *w, const rd_block *rep, fm_field *fields, char **picked, const rd_block **from);
+void paint_button_face(cairo_t *cr, const browser_window *w, double x, double y, double bw, double bh);
+
+/* --- The file panel (bui_picker.c, spec/file_picker.md) --- */
+#define PICKER_MAX_FILES 256u
+/* Told once per panel: the absolute paths chosen (borrowed), n = 0 when it was cancelled. */
+typedef struct picker_for { uint32_t uid; uint64_t doc; int node; } picker_for;   /* the page control that asked */
+typedef void (*picker_done)(browser_window *w, const picker_for *who, char **paths, size_t n);
+void picker_open(browser_window *w, const char *title, const char *ok, const char *accept, int multi,
+                 picker_done done, const picker_for *who);   /* who NULL: the window itself */
+void picker_cancel(browser_window *w);
+void picker_free(browser_window *w);
+int  picker_shown(const browser_window *w);
+int  picker_press(browser_window *w, double x, double y, int ctrl, int shift);   /* 1: the panel's */
+int  picker_hover(browser_window *w, double x, double y);                        /* css_cursor, -1 none open */
+int  picker_wheel(browser_window *w, double delta);
+int  picker_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);
+void picker_paint(cairo_t *cr, browser_window *w);
+void open_file_dialog(browser_window *w);
 
 /* --- The open list of a <select> (bui_select.c, spec/select_menu.md) --- */
 /* The visible rows of an options string; *out is the caller's to free. */

@@ -58,7 +58,6 @@ flowchart LR
     n_include_cookie_h__ck_parse_line["cookie.ck_parse_line"]
     n_src_secure_fetch_c__sf_cookie_sent_for(["sf_cookie_sent_for"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_gui_bui_flow_c__time["bui_flow.time"]
     n_include_cookie_h__ck_from_script["cookie.ck_from_script"]
     n_include_cookie_h__ck_line["cookie.ck_line"]
     n_include_cookie_h__ck_shadowed["cookie.ck_shadowed"]
@@ -66,6 +65,7 @@ flowchart LR
     n_src_secure_fetch_c__sf_document_url(["sf_document_url"])
     n_src_url_c__url_document["url.url_document"]
     n_src_secure_fetch_c__sf_header_value(["sf_header_value"])
+    n_src_secure_fetch_c__sf_parse_location_header(["sf_parse_location_header"])
     n_src_secure_fetch_c__sf_document_cookie --> n_src_secure_fetch_c__sf_cookie_lines
     n_src_secure_fetch_c__sf_document_cookie --> n_src_secure_fetch_c__sf_cookie_lines_free
     n_src_secure_fetch_c__sf_document_cookie --> n_src_secure_fetch_c__sf_cookie_store
@@ -82,7 +82,6 @@ flowchart LR
     n_src_secure_fetch_c__sf_request_navigable --> n_src_secure_fetch_c__strcmp
     n_src_secure_fetch_c__sf_cookie_store -.-> n_include_cookie_h__ck_parse_line
     n_src_secure_fetch_c__sf_cookie_sent_for -.-> n_src_wamr_glue_c__memcpy
-    n_src_secure_fetch_c__sf_document_cookie -.-> n_gui_bui_flow_c__time
     n_src_secure_fetch_c__sf_document_cookie -.-> n_include_cookie_h__ck_from_script
     n_src_secure_fetch_c__sf_document_cookie -.-> n_include_cookie_h__ck_line
     n_src_secure_fetch_c__sf_document_cookie -.-> n_include_cookie_h__ck_parse_line
@@ -90,6 +89,7 @@ flowchart LR
     n_src_secure_fetch_c__sf_validate_url -.-> n_src_url_c__url_validate_https
     n_src_secure_fetch_c__sf_document_url -.-> n_src_url_c__url_document
     n_src_secure_fetch_c__sf_header_value -.-> n_src_wamr_glue_c__memcpy
+    n_src_secure_fetch_c__sf_parse_location_header -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -340,7 +340,7 @@ char *sf_document_cookie(const char *url, const char *set)
 
 **Returns:** `char *`
 
-*Calls:* [`time`](gui.bui_flow.c.md#time), [`ck_from_script`](include.cookie.h.md#ck_from_script), [`ck_line`](include.cookie.h.md#ck_line), [`ck_parse_line`](include.cookie.h.md#ck_parse_line), [`ck_shadowed`](include.cookie.h.md#ck_shadowed), [`sf_cookie_lines`](#sf_cookie_lines), [`sf_cookie_lines_free`](#sf_cookie_lines_free), [`sf_cookie_store`](#sf_cookie_store)
+*Calls:* [`ck_from_script`](include.cookie.h.md#ck_from_script), [`ck_line`](include.cookie.h.md#ck_line), [`ck_parse_line`](include.cookie.h.md#ck_parse_line), [`ck_shadowed`](include.cookie.h.md#ck_shadowed), [`sf_cookie_lines`](#sf_cookie_lines), [`sf_cookie_lines_free`](#sf_cookie_lines_free), [`sf_cookie_store`](#sf_cookie_store)
 
 ---
 

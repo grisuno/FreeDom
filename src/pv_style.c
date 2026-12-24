@@ -398,6 +398,14 @@ static int align_declared_above(lxb_dom_element_t *el, const pv_style_cache *cac
     return 0;
 }
 
+/* Which UA box of the top layer *el takes: an open popover, a modal or a plain open dialog. */
+static ph_top pv_top_of(lxb_dom_element_t *el) {
+    size_t n = 0;
+    const lxb_char_t *v = lxb_dom_element_get_attribute(el, (const lxb_char_t *)CSEL_TOP_ATTR, sizeof CSEL_TOP_ATTR - 1, &n);
+    if (v != NULL && n == 1) return v[0] == 'm' ? PH_TOP_MODAL : PH_TOP_POPOVER;
+    return lxb_dom_element_tag_id(el) == LXB_TAG_DIALOG ? PH_TOP_DIALOG : PH_TOP_NONE;
+}
+
 /* HTML presentational attributes, as zero-specificity style (spec/pres_hints.md). */
 static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs, const pv_style_cache *cache) {
     size_t tl = 0;
@@ -583,6 +591,18 @@ void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out) {
     out->vcenter = type == PV_IN_SUBMIT_BOX;
 }
 
+void pv_ua_flow_def(int flow, dom_node_id node, pv_box_def *out) {
+    char txt[128];
+    int em = (flow & PV_UA_FLOW_EM) ? (int)CL_INITIAL_FONT_SIZE : 0;
+    int n = snprintf(txt, sizeof txt, "display:block;margin:%dpx %dpx %dpx %dpx;padding-left:%dpx", em, (flow & PV_UA_FLOW_RIGHT) ? 40 : 0, em,
+                     (flow & PV_UA_FLOW_LEFT) ? 40 : 0, (flow & PV_UA_FLOW_PAD) ? 40 : 0);
+    css_style cs = css_parse_inline(txt, n > 0 ? (size_t)n : 0);
+    memset(out, 0, sizeof *out);
+    boxdef_from_style(out, &cs);
+    out->node_id = node;
+    out->ua_flow = flow;
+}
+
 void pv_scheme_init(pv_style_cache *cache, lxb_dom_node_t *root, int prefers_dark) {
     cache->prefers_dark = prefers_dark != 0;
     cache->page_scheme = CSS_CSH_UNSET;
@@ -612,6 +632,12 @@ static void settle_scheme(css_style *cs, const pv_style_cache *cache, int parent
     if (cs->color == PV_UA_TEXT_MARK) cs->color = dark ? PV_DARK_TEXT : 0;
     else if (cs->color == PV_UA_LINK_MARK) cs->color = dark ? PV_DARK_LINK : 0x0000ee;
     else if (is_root && dark && cs->color == -1) cs->color = PV_DARK_TEXT;
+}
+
+/* An element that draws itself, or a control: the run it makes already carries its size. */
+static int is_replaced_tag(lxb_tag_id_t t) {
+    return t == LXB_TAG_IMG || t == LXB_TAG_SVG || t == LXB_TAG_VIDEO || t == LXB_TAG_CANVAS || t == LXB_TAG_IFRAME || t == LXB_TAG_INPUT ||
+           t == LXB_TAG_BUTTON || t == LXB_TAG_SELECT || t == LXB_TAG_TEXTAREA || t == LXB_TAG_EMBED || t == LXB_TAG_OBJECT || t == LXB_TAG_AUDIO;
 }
 
 /* A flex column that stretches its items across its width. */
@@ -738,16 +764,16 @@ static void ua_flow_box(const lxb_dom_element_t *el, css_style *cs, double font)
         int em = (int)(((font > 0.0) ? font : CL_INITIAL_FONT_SIZE) + 0.5);
         for (const lxb_dom_node_t *p = n->parent; list && p != NULL; p = p->parent)
             if (is_list_tag(p->local_name)) { em = 0; break; }
-        if (cs->margin_top == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_TOP] == 0) cs->margin_top = em;
+        if (cs->margin_top == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_TOP] == 0) { cs->margin_top = em; if (em > 0 && !para) cs->ua_flow |= PV_UA_FLOW_EM; }
         if (cs->margin_bottom == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_BOTTOM] == 0) cs->margin_bottom = em;
     }
     if (para) return;
     if (list && t != LXB_TAG_DL && cs->pad_left == CSS_LEN_UNSET && cs->pct[CSS_PCT_PAD_LEFT] == 0)
-        cs->pad_left = UA_FLOW_INSET;
+        { cs->pad_left = UA_FLOW_INSET; cs->ua_flow |= PV_UA_FLOW_PAD; }
     if (!list && cs->margin_left == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_LEFT] == 0)
-        cs->margin_left = UA_FLOW_INSET;
+        { cs->margin_left = UA_FLOW_INSET; cs->ua_flow |= PV_UA_FLOW_LEFT; }
     if (quote && cs->margin_right == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_RIGHT] == 0)
-        cs->margin_right = UA_FLOW_INSET;
+        { cs->margin_right = UA_FLOW_INSET; cs->ua_flow |= PV_UA_FLOW_RIGHT; }
 }
 
 /* UA sheet: fieldset { margin: 0 2px; border: 2px groove; padding: .35em .75em .625em } (HTML 15.3.13), side by side
@@ -933,6 +959,13 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
         settle_scheme(&cs, cache, parent_scheme, cur == NULL && k == n - 1);
         parent_scheme = cs.color_scheme;
         pv_apply_pres_hints(stack[k], &cs, cache);
+        ph_top top = pv_top_of(stack[k]);
+        if (top != PH_TOP_NONE) {
+            css_style bd;
+            int em = css_computed_font_size_for_tag(&cs, inherited, NULL) + 0.5;
+            if (top != PH_TOP_DIALOG) bd = cch_pseudo_style(stack[k], sheet, CSS_PSEUDO_BACKDROP, em, vars);
+            ph_top_layer(&cs, top, em, top != PH_TOP_DIALOG ? &bd : NULL);
+        }
         /* UA sheet: `slot { display: contents }` (HTML 15.3.10) -- what it holds is laid out as its
          * parent's own children. */
         if (cs.display == CSS_DISP_UNSET && lxb_dom_element_tag_id(stack[k]) == LXB_TAG_SLOT)
@@ -941,6 +974,8 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
         /* A flex/grid item is blockified (Display 3 2.7). */
         if (cs.display == CSS_DISP_TABLE_CELL && (parent_disp == CSS_DISP_FLEX || parent_disp == CSS_DISP_GRID))
             cs.display = CSS_DISP_BLOCK;
+        cs.item_box = (parent_disp == CSS_DISP_FLEX || parent_disp == CSS_DISP_GRID) && !is_out_of_flow(&cs)
+                   && cs.display != CSS_DISP_CONTENTS && cs.display != CSS_DISP_NONE && !is_replaced_tag(lxb_dom_element_tag_id(stack[k]));
         /* Margins do not apply to a table cell (CSS 2.1 17.5); a float is none. */
         if (cs.display == CSS_DISP_TABLE_CELL && !is_out_of_flow(&cs) && cs.float_side != CSS_FLOAT_LEFT && cs.float_side != CSS_FLOAT_RIGHT) {
             cs.margin_top = cs.margin_right = cs.margin_bottom = cs.margin_left = 0;

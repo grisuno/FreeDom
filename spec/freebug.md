@@ -97,7 +97,7 @@ entry has no known location).
 - Formatting of JS values (objects → `"[object Object]"` via `toString`): the
   `js_dom` binding does the value→string conversion; this module only stores bytes.
   Structured/`JSON.stringify` rendering of objects is a later refinement.
-- **Call-site** location for `console.*` lines (only the *error* throw site is
+- Call-site location for `console.*` lines: done, see `spec/js_console.md` (only the *error* throw site was
   captured, from the engine's `.stack`; see `js_sandbox` `js_loc_from_stack`). A bare
   `console.log` therefore has no `file`/`line`/`col`. Timestamps are also out of scope.
 - Persistence: the console is per-load / per-session, never written to disk

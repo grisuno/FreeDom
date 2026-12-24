@@ -1,216 +1,309 @@
 # Subsystem: src (page 4 of 19)
 Previous: [KB_src_p3.md](KB_src_p3.md)
 
+## src/css_has.c
+- Doc: covers: reads Lexbor nodes.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `covers` (function, line 18) `static int covers(node_ref e, const void *el)`
+  - `cch_state_bits` (function, line 24) `unsigned cch_state_bits(const cch_state *s, const void *dom_node)`
+  - `csel_node_state` (function, line 35) `unsigned csel_node_state(const void *dom_node)`
+  - `is_element` (function, line 41) `static int is_element(node_ref n)`
+  - `sibling` (function, line 43) `static node_ref sibling(node_ref n, int forward)`
+  - `kept_attr` (function, line 49) `static const char *kept_attr(lxb_dom_attr_t *a, size_t *len)`
+  - `attr` (function, line 56) `static const char *attr(node_ref n, const char *name, size_t *len)`
+  - `local_name` (function, line 62) `static const char *local_name(node_ref n, size_t *len)`
+  - `is_edge` (function, line 67) `static int is_edge(node_ref n, int forward, int of_type)`
+  - `name_is` (function, line 73) `static int name_is(node_ref n, const char *const *names)`
+  - `node_pseudo` (function, line 81) `static int node_pseudo(int kind, node_ref n)`
+  - `has_class` (function, line 123) `static int has_class(const char *list, size_t len, const char *cls)`
+  - `compound_ok` (function, line 137) `static int compound_ok(const css_sel *sel, const css_sub_sel *sub, node_ref n, int *budget)`
+  - `nested_ok` (function, line 165) `static int nested_ok(const css_sel *sel, int idx, node_ref n, int *budget)`
+  - `chain_ok` (function, line 178) `static int chain_ok(const css_sel *sel, int idx, node_ref n, node_ref anchor, int *budget)`
+  - `next_in` (function, line 198) `static node_ref next_in(node_ref n, node_ref top, int descend)`
+  - `subtree_has` (function, line 204) `static int subtree_has(const css_sel *sel, int idx, node_ref top, node_ref anchor, int deep, int ...`
+  - `csel_has_matches` (function, line 212) `int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node)`
+  - `HAS_MAX_NODES` (macro, line 13) `#define HAS_MAX_NODES`
+- Depends on: `include/css_chain.h`, `include/css_select.h`
+
+## src/css_import.c
+- Doc: css_import -- @import prelude reader (spec/css_import.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `is_ws` (function, line 8) `static int is_ws(char c)`
+  - `lower` (function, line 10) `static char lower(char c)`
+  - `kw_at` (function, line 13) `static int kw_at(const char *s, size_t i, size_t e, const char *kw)`
+  - `is_ident_char` (function, line 21) `static int is_ident_char(char c)`
+  - `skip_ws` (function, line 27) `static size_t skip_ws(const char *s, size_t i, size_t e)`
+  - `copy_trim` (function, line 53) `static int copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)`
+  - `read_string` (function, line 64) `static size_t read_string(const char *s, size_t a, size_t e, char *dst, size_t cap)`
+  - `match_paren` (function, line 79) `static size_t match_paren(const char *s, size_t i, size_t e)`
+  - `parse_prelude` (function, line 97) `static int parse_prelude(const char *s, size_t a, size_t b, ci_import *im)`
+  - `ci_scan` (function, line 156) `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap)`
+  - `ci_wrap` (function, line 194) `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap)`
+  - `ci_link_media` (function, line 220) `int ci_link_media(const char *m, size_t len, char *out, size_t cap)`
+  - `ci_balanced` (function, line 251) `int ci_balanced(const char *css, size_t len)`
+  - `ci_repair_braces` (function, line 274) `int ci_repair_braces(char *css, size_t len, size_t *missing)`
+  - `is_ident_ch` (function, line 299) `static int is_ident_ch(char c)`
+  - `has_scheme` (function, line 306) `static int has_scheme(const char *r)`
+  - `url_arg` (function, line 322) `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)`
+  - `abs_ok` (function, line 353) `static int abs_ok(const char *u)`
+  - `ci_rebase_urls` (function, line 359) `int ci_rebase_urls(const char *css, size_t len, const char *base,
+                   ci_resolve_f...`
+- Depends on: `include/css_import.h`
+
+## src/css_index.c
+- Doc: css_index -- see include/css_index.h and spec/css_index.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `cix_run` (struct, line 96)
+  - `key_of` (function, line 11) `static uint64_t key_of(int kind, const char *s, size_t n, int lower)`
+  - `key_of_token` (function, line 26) `static uint64_t key_of_token(int kind, const char *tok)`
+  - `entry_cmp` (function, line 34) `static int entry_cmp(const void *a, const void *b)`
+  - `cix_free` (function, line 40) `void cix_free(cix_index *idx)`
+  - `build` (function, line 47) `static void build(const css_sel *arr, css_sel *const *ptrs, size_t n, cix_index *idx)`
+  - `lower_bound` (function, line 84) `static size_t lower_bound(const cix_index *idx, uint64_t k)`
+  - `rejected` (function, line 102) `static int rejected(const cix_entry *e, const css_element *el)`
+  - `skip_rejected` (function, line 108) `static void skip_rejected(cix_run *r, const css_element *el)`
+  - `add_bucket` (function, line 112) `static void add_bucket(const cix_index *idx, uint64_t k, cix_run *runs, size_t *nr)`
+  - `push` (function, line 120) `static int push(uint32_t **buf, size_t *cap, size_t *n, uint32_t v)`
+  - `cix_candidates` (function, line 135) `size_t cix_candidates(const cix_index *idx, const css_element *el,
+                      uint32_t...`
+  - `cix_build` (function, line 174) `void cix_build(const css_sel *sels, size_t n, cix_index *idx)`
+  - `cix_build_ptrs` (function, line 176) `void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx)`
+- Depends on: `include/css_index.h`
+
 ## src/css_internal.h
 - Doc: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
 - Layer: utility
 - Language: h
 - Symbols:
-  - `css_sheet` (struct, line 109)
-  - `css_cq` (struct, line 146)
-  - `css_keyframe_stop` (struct, line 156)
-  - `len_rebase_ctx` (struct, line 259)
-  - `css_match` (struct, line 267)
-  - `css_cand` (struct, line 273)
-  - `css_rule` (struct, line 107)
-  - `rem_px` (type_alias, line 259) `typedef struct len_rebase_ctx { double rem_px;`
-  - `idx` (type_alias, line 273) `typedef struct css_cand { int imp, espec, ord, idx;`
-  - `emit` (function, line 66) `* * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand...`
-  - `var` (function, line 82) `* value holds var(), followed by the `span` declarations the page-global * resolution produced. ival indexes the...`
-  - `css_decl` (function, line 96) `* text and stores the INDEX in the css_decl (int-only, see P_BG_IMAGE_URL);`
-  - `through` (function, line 191) `* at the two SHARED chokepoints every property funnels through (the generic * dispatch tail, and emit_len for the...`
-  - `parse_num` (function, line 284) `int parse_num(const char *s, double *out, const char **endp);`
-  - `interp_color` (function, line 285) `int interp_color(const char *v);`
-  - `color_ok` (function, line 286) `int color_ok(int c);`
-  - `css_wide_keyword` (function, line 287) `int css_wide_keyword(const char *v);`
-  - `bg_alpha_of` (function, line 288) `int bg_alpha_of(const char *v);`
-  - `interp_bg` (function, line 289) `int interp_bg(const char *v);`
-  - `expand_bg_image` (function, line 290) `int expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);`
-  - `expand_background` (function, line 292) `int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
-  - `emit_len` (function, line 294) `int emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
-  - `expand_box4` (function, line 296) `int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
-  - `expand_box2` (function, line 298) `int expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int cap);`
-  - `interp_len` (function, line 300) `int interp_len(const char *v, int allow_auto, int *out);`
-  - `interp_lp` (function, line 301) `int interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
-  - `lp_can_be_nonneg` (function, line 303) `int lp_can_be_nonneg(int px_val, int pct_pm);`
-  - `next_ws_token` (function, line 304) `int next_ws_token(const char **p, char *tok, size_t cap);`
-  - `interp_align` (function, line 305) `int interp_align(const char *v);`
-  - `interp_fontsize_ex` (function, line 306) `int interp_fontsize_ex(const char *v, int *abs_out);`
-  - `anim_iters` (function, line 307) `int anim_iters(double d);`
-  - `interp_lineheight` (function, line 308) `int interp_lineheight(const char *v);`
-  - `interp_weight` (function, line 309) `int interp_weight(const char *v);`
-  - `interp_style` (function, line 310) `int interp_style(const char *v);`
-  - `interp_textdeco` (function, line 311) `int interp_textdeco(const char *v);`
-  - `interp_display` (function, line 312) `int interp_display(const char *v);`
-  - `interp_gap` (function, line 313) `int interp_gap(const char *v);`
-  - `interp_justify` (function, line 314) `int interp_justify(const char *v);`
-  - `expand_grid_template_cols` (function, line 315) `int expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
-  - `interp_fontfamily` (function, line 316) `int interp_fontfamily(const char *v);`
-  - `interp_texttransform` (function, line 317) `int interp_texttransform(const char *v);`
-  - `interp_opacity` (function, line 318) `int interp_opacity(const char *v);`
-  - `expand_valign` (function, line 319) `int expand_valign(const char *val, css_decl *dst, int cap);`
-  - `interp_transition_property` (function, line 320) `int interp_transition_property(const char *v);`
-  - `interp_whitespace` (function, line 321) `int interp_whitespace(const char *v);`
-  - `interp_tabsize` (function, line 322) `int interp_tabsize(const char *v);`
-  - `interp_textdeco_style` (function, line 323) `int interp_textdeco_style(const char *v);`
-  - `interp_textdeco_thickness` (function, line 324) `int interp_textdeco_thickness(const char *v);`
-  - `interp_aspect_ratio` (function, line 325) `int interp_aspect_ratio(const char *v, int *num, int *den);`
-  - `interp_direction` (function, line 326) `int interp_direction(const char *v);`
-  - `interp_liststyle` (function, line 327) `int interp_liststyle(const char *v);`
-  - `emit_spacing` (function, line 328) `int emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
-  - `expand_shadow` (function, line 329) `int expand_shadow(const char *val, css_decl *dst, int cap);`
-  - `interp_position` (function, line 330) `int interp_position(const char *v);`
-  - `interp_boxsizing` (function, line 331) `int interp_boxsizing(const char *v);`
-  - `interp_float` (function, line 332) `int interp_float(const char *v);`
-  - `interp_clear` (function, line 333) `int interp_clear(const char *v);`
-  - `interp_visibility` (function, line 334) `int interp_visibility(const char *v);`
-  - `interp_overflow` (function, line 335) `int interp_overflow(const char *v);`
-  - `expand_overflow` (function, line 336) `int expand_overflow(const char *val, css_decl *dst, int cap);`
-  - `interp_cursor` (function, line 337) `int interp_cursor(const char *v);`
-  - `interp_text_overflow` (function, line 338) `int interp_text_overflow(const char *v);`
-  - `interp_word_break` (function, line 339) `int interp_word_break(const char *v);`
-  - `interp_overflow_wrap` (function, line 340) `int interp_overflow_wrap(const char *v);`
-  - `interp_border_collapse` (function, line 341) `int interp_border_collapse(const char *v);`
-  - `interp_border_spacing` (function, line 342) `int interp_border_spacing(const char *v);`
-  - `interp_empty_cells` (function, line 343) `int interp_empty_cells(const char *v);`
-  - `interp_caption_side` (function, line 344) `int interp_caption_side(const char *v);`
-  - `interp_table_layout` (function, line 345) `int interp_table_layout(const char *v);`
-  - `interp_font_variant` (function, line 346) `int interp_font_variant(const char *v);`
-  - `interp_hyphens` (function, line 347) `int interp_hyphens(const char *v);`
-  - `interp_user_select` (function, line 348) `int interp_user_select(const char *v);`
-  - `interp_caret_color` (function, line 349) `int interp_caret_color(const char *v);`
-  - `interp_appearance` (function, line 350) `int interp_appearance(const char *v);`
-  - `interp_pointer_events` (function, line 351) `int interp_pointer_events(const char *v);`
-  - `interp_bg_repeat2` (function, line 352) `int interp_bg_repeat2(const char *v);`
-  - `expand_background_layer` (function, line 353) `int expand_background_layer(const char *val, css_decl *dst, int cap);`
-  - `expand_mask_geometry` (function, line 354) `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap);`
-  - `emit_mask_image` (function, line 355) `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...`
-  - `interp_bg_size` (function, line 357) `int interp_bg_size(const char *v);`
-  - `interp_bg_clip` (function, line 358) `int interp_bg_clip(const char *v);`
-  - `interp_bg_origin` (function, line 359) `int interp_bg_origin(const char *v);`
-  - `interp_bg_attachment` (function, line 360) `int interp_bg_attachment(const char *v);`
-  - `interp_isolation` (function, line 361) `int interp_isolation(const char *v);`
-  - `interp_contain` (function, line 362) `int interp_contain(const char *v);`
-  - `interp_content_visibility` (function, line 363) `int interp_content_visibility(const char *v);`
-  - `interp_image_rendering` (function, line 364) `int interp_image_rendering(const char *v);`
-  - `interp_accent_color` (function, line 365) `int interp_accent_color(const char *v);`
-  - `interp_print_color_adjust` (function, line 366) `int interp_print_color_adjust(const char *v);`
-  - `interp_forced_color_adjust` (function, line 367) `int interp_forced_color_adjust(const char *v);`
-  - `interp_mix_blend_mode` (function, line 368) `int interp_mix_blend_mode(const char *v);`
-  - `interp_object_pos` (function, line 369) `int interp_object_pos(const char *v);`
-  - `interp_object_fit` (function, line 370) `int interp_object_fit(const char *v);`
-  - `interp_list_style_pos` (function, line 371) `int interp_list_style_pos(const char *v);`
-  - `interp_font_kerning` (function, line 372) `int interp_font_kerning(const char *v);`
-  - `interp_text_rendering` (function, line 373) `int interp_text_rendering(const char *v);`
-  - `interp_font_stretch` (function, line 374) `int interp_font_stretch(const char *v);`
-  - `interp_resize` (function, line 375) `int interp_resize(const char *v);`
-  - `interp_scroll_behavior` (function, line 376) `int interp_scroll_behavior(const char *v);`
-  - `interp_touch_action` (function, line 377) `int interp_touch_action(const char *v);`
-  - `interp_overscroll_behavior` (function, line 378) `int interp_overscroll_behavior(const char *v);`
-  - `interp_backface_visibility` (function, line 379) `int interp_backface_visibility(const char *v);`
-  - `interp_int` (function, line 380) `int interp_int(const char *v, int *out);`
-  - `interp_border_style` (function, line 381) `int interp_border_style(const char *v);`
-  - `interp_bwidth1` (function, line 382) `int interp_bwidth1(const char *v);`
-  - `interp_time_ms` (function, line 383) `int interp_time_ms(const char *v);`
-  - `expand_border_radius` (function, line 384) `int expand_border_radius(const char *val, css_decl *dst, int cap);`
-  - `emit_radius_corner` (function, line 385) `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);`
-  - `interp_bw_tok` (function, line 386) `int interp_bw_tok(const char *t, int *o);`
-  - `interp_bs_tok` (function, line 387) `int interp_bs_tok(const char *t, int *o);`
-  - `interp_border_color` (function, line 388) `int interp_border_color(const char *v);`
-  - `interp_bc_tok` (function, line 389) `int interp_bc_tok(const char *t, int *o);`
-  - `expand_quad` (function, line 390) `int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int cap);`
-  - `expand_border_shorthand` (function, line 391) `int expand_border_shorthand(const char *val, int mask, css_decl *dst, int cap);`
-  - `interp_outline_style` (function, line 392) `int interp_outline_style(const char *v);`
-  - `expand_outline` (function, line 393) `int expand_outline(const char *val, css_decl *dst, int cap);`
-  - `interp_column_count` (function, line 394) `int interp_column_count(const char *v);`
-  - `interp_column_width` (function, line 395) `int interp_column_width(const char *v);`
-  - `expand_columns` (function, line 396) `int expand_columns(const char *val, css_decl *dst, int cap);`
-  - `expand_flex_flow` (function, line 397) `int expand_flex_flow(const char *val, css_decl *dst, int cap);`
-  - `expand_column_rule` (function, line 398) `int expand_column_rule(const char *val, css_decl *dst, int cap);`
-  - `first_comma_item` (function, line 399) `void first_comma_item(const char *val, char *buf, size_t cap);`
-  - `anim_easing_iv` (function, line 400) `int anim_easing_iv(const char *tok);`
-  - `expand_animation` (function, line 401) `int expand_animation(const char *val, css_decl *dst, int cap);`
-  - `expand_transition` (function, line 402) `int expand_transition(const char *val, css_decl *dst, int cap);`
-  - `expand_filter` (function, line 403) `int expand_filter(const char *val, css_decl *dst, int cap);`
-  - `expand_backdrop_filter` (function, line 404) `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);`
-  - `expand_bg_position` (function, line 405) `int expand_bg_position(const char *val, css_decl *dst, int cap);`
-  - `expand_bg_size` (function, line 406) `int expand_bg_size(const char *val, css_decl *dst, int cap);`
-  - `expand_counter_decls` (function, line 407) `int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX]...`
-  - `expand_content` (function, line 410) `int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
-  - `expand_grid_areas` (function, line 412) `int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
-  - `expand_grid_line` (function, line 415) `int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end);`
-  - `expand_grid_area` (function, line 416) `int expand_grid_area(const char *val, css_decl *dst, int cap);`
-  - `expand_grid_template` (function, line 417) `int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
-  - `expand_box_shadow` (function, line 420) `int expand_box_shadow(const char *val, css_decl *dst, int cap);`
-  - `interp_flex_factor` (function, line 421) `int interp_flex_factor(const char *v);`
-  - `interp_flex_basis` (function, line 422) `int interp_flex_basis(const char *v, int *out);`
-  - `expand_flex` (function, line 423) `int expand_flex(const char *val, css_decl *dst, int cap);`
-  - `interp_align_kw` (function, line 424) `int interp_align_kw(const char *v, int allow_auto, int allow_dist);`
-  - `interp_flex_direction` (function, line 425) `int interp_flex_direction(const char *v);`
-  - `interp_box_orient` (function, line 426) `int interp_box_orient(const char *v);`
-  - `interp_flex_pack` (function, line 427) `int interp_flex_pack(const char *v);`
-  - `interp_flex_line_pack` (function, line 428) `int interp_flex_line_pack(const char *v);`
-  - `interp_flex_wrap` (function, line 429) `int interp_flex_wrap(const char *v);`
-  - `interp_grid_flow` (function, line 430) `int interp_grid_flow(const char *v);`
-  - `copy_trim` (function, line 431) `size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap);`
-  - `strip_important` (function, line 432) `int strip_important(char *val);`
-  - `has_double_dash` (function, line 433) `int has_double_dash(const char *p, size_t n);`
-  - `selector_matches_root` (function, line 434) `int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m, const char *root_scope);`
-  - `selector_is_root_scoped` (function, line 436) `int selector_is_root_scoped(const char *s, size_t a, size_t b, const char *root_scope);`
-  - `expand_transform` (function, line 439) `int expand_transform(const char *val, css_decl *dst, int cap);`
-  - `expand_individual_transform` (function, line 440) `int expand_individual_transform(const char *prop, const char *val, css_decl *dst, int cap);`
-  - `fold_individual_transforms` (function, line 441) `void fold_individual_transforms(css_style *o);`
-  - `expand_transform_functions` (function, line 443) `int expand_transform_functions(const char *val, css_decl *dst, int cap);`
-  - `tr_mul` (function, line 444) `void tr_mul(double out[6], const double l[6], const double r[6]);`
-  - `tr_decompose` (function, line 445) `int tr_decompose(const double m[6], int *tx, int *ty, int *rot, int *sx, int *sy, int *skx);`
-  - `expand_transform_origin` (function, line 446) `int expand_transform_origin(const char *val, css_decl *dst, int cap);`
-  - `expand_gap` (function, line 447) `int expand_gap(const char *val, css_decl *dst, int cap);`
-  - `expand_place` (function, line 448) `int expand_place(const char *prop, const char *val, css_decl *dst, int cap);`
-  - `expand_clip` (function, line 449) `int expand_clip(const char *val, css_decl *dst, int cap);`
-  - `expand_clip_path` (function, line 450) `int expand_clip_path(const char *val, css_decl *dst, int cap);`
-  - `font_list_alias` (function, line 451) `void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap);`
-  - `expand_fontfamily` (function, line 452) `int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
-  - `expand_font` (function, line 455) `int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t...`
-  - `css_fold_numbers` (function, line 459) `int css_fold_numbers(const char *val, char *out, size_t cap);`
-  - `interpret_prop` (function, line 461) `int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...`
-  - `drop_record` (function, line 465) `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause);`
-  - `raw_add` (function, line 466) `int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl);`
-  - `interpret_decls` (function, line 467) `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const cvr_scope *vs, css_sheet *rawsh...`
-  - `sel_list_comma` (function, line 472) `size_t sel_list_comma(const char *s, size_t i, size_t end);`
-  - `cq_holds` (function, line 473) `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope);`
-  - `collect_custom_props_scoped` (function, line 474) `void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char...`
-  - `parse_block` (function, line 477) `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth...`
-  - `css_media_height` (function, line 479) `int css_media_height(const css_media *m);`
-  - `strip_comments` (function, line 482) `char *strip_comments(const char *text, size_t len, size_t *outlen);`
-  - `len_rebase` (function, line 483) `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);`
-  - `apply_decl` (function, line 484) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer...`
-  - `computed_font_size` (function, line 489) `double computed_font_size(const css_style *o, const css_element *el);`
-  - `sheet_viewport` (function, line 495) `void sheet_viewport(const css_sheet *sheet, double *w, double *h);`
+  - `css_sheet` (struct, line 108)
+  - `css_cq` (struct, line 145)
+  - `len_rebase_ctx` (struct, line 243)
+  - `css_match` (struct, line 251)
+  - `css_cand` (struct, line 257)
+  - `css_rule` (struct, line 106)
+  - `rem_px` (type_alias, line 243) `typedef struct len_rebase_ctx { double rem_px;`
+  - `idx` (type_alias, line 257) `typedef struct css_cand { int imp, espec, ord, idx;`
+  - `emit` (function, line 65) `* * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand...`
+  - `var` (function, line 81) `* value holds var(), followed by the `span` declarations the page-global * resolution produced. ival indexes the...`
+  - `css_decl` (function, line 95) `* text and stores the INDEX in the css_decl (int-only, see P_BG_IMAGE_URL);`
+  - `through` (function, line 175) `* at the two SHARED chokepoints every property funnels through (the generic * dispatch tail, and emit_len for the...`
+  - `parse_num` (function, line 268) `int parse_num(const char *s, double *out, const char **endp);`
+  - `interp_color` (function, line 269) `int interp_color(const char *v);`
+  - `color_ok` (function, line 270) `int color_ok(int c);`
+  - `css_wide_keyword` (function, line 271) `int css_wide_keyword(const char *v);`
+  - `bg_alpha_of` (function, line 272) `int bg_alpha_of(const char *v);`
+  - `interp_bg` (function, line 273) `int interp_bg(const char *v);`
+  - `expand_bg_image` (function, line 274) `int expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);`
+  - `expand_background` (function, line 276) `int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
+  - `emit_len` (function, line 278) `int emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
+  - `expand_box4` (function, line 280) `int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
+  - `expand_box2` (function, line 282) `int expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int cap);`
+  - `interp_len` (function, line 284) `int interp_len(const char *v, int allow_auto, int *out);`
+  - `interp_lp` (function, line 285) `int interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
+  - `lp_can_be_nonneg` (function, line 287) `int lp_can_be_nonneg(int px_val, int pct_pm);`
+  - `next_ws_token` (function, line 288) `int next_ws_token(const char **p, char *tok, size_t cap);`
+  - `interp_align` (function, line 289) `int interp_align(const char *v);`
+  - `interp_fontsize_ex` (function, line 290) `int interp_fontsize_ex(const char *v, int *abs_out);`
+  - `interp_lineheight` (function, line 291) `int interp_lineheight(const char *v);`
+  - `interp_weight` (function, line 292) `int interp_weight(const char *v);`
+  - `interp_style` (function, line 293) `int interp_style(const char *v);`
+  - `interp_textdeco` (function, line 294) `int interp_textdeco(const char *v);`
+  - `interp_display` (function, line 295) `int interp_display(const char *v);`
+  - `interp_gap` (function, line 296) `int interp_gap(const char *v);`
+  - `interp_justify` (function, line 297) `int interp_justify(const char *v);`
+  - `expand_grid_template_cols` (function, line 298) `int expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
+  - `interp_fontfamily` (function, line 299) `int interp_fontfamily(const char *v);`
+  - `interp_texttransform` (function, line 300) `int interp_texttransform(const char *v);`
+  - `interp_opacity` (function, line 301) `int interp_opacity(const char *v);`
+  - `expand_valign` (function, line 302) `int expand_valign(const char *val, css_decl *dst, int cap);`
+  - `interp_whitespace` (function, line 303) `int interp_whitespace(const char *v);`
+  - `interp_tabsize` (function, line 304) `int interp_tabsize(const char *v);`
+  - `interp_textdeco_style` (function, line 305) `int interp_textdeco_style(const char *v);`
+  - `interp_textdeco_thickness` (function, line 306) `int interp_textdeco_thickness(const char *v);`
+  - `interp_aspect_ratio` (function, line 307) `int interp_aspect_ratio(const char *v, int *num, int *den);`
+  - `interp_direction` (function, line 308) `int interp_direction(const char *v);`
+  - `interp_liststyle` (function, line 309) `int interp_liststyle(const char *v);`
+  - `emit_spacing` (function, line 310) `int emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
+  - `expand_shadow` (function, line 311) `int expand_shadow(const char *val, css_decl *dst, int cap);`
+  - `interp_position` (function, line 312) `int interp_position(const char *v);`
+  - `interp_boxsizing` (function, line 313) `int interp_boxsizing(const char *v);`
+  - `interp_float` (function, line 314) `int interp_float(const char *v);`
+  - `interp_clear` (function, line 315) `int interp_clear(const char *v);`
+  - `interp_visibility` (function, line 316) `int interp_visibility(const char *v);`
+  - `interp_overflow` (function, line 317) `int interp_overflow(const char *v);`
+  - `expand_overflow` (function, line 318) `int expand_overflow(const char *val, css_decl *dst, int cap);`
+  - `interp_cursor` (function, line 319) `int interp_cursor(const char *v);`
+  - `interp_text_overflow` (function, line 320) `int interp_text_overflow(const char *v);`
+  - `interp_word_break` (function, line 321) `int interp_word_break(const char *v);`
+  - `interp_overflow_wrap` (function, line 322) `int interp_overflow_wrap(const char *v);`
+  - `interp_border_collapse` (function, line 323) `int interp_border_collapse(const char *v);`
+  - `interp_border_spacing` (function, line 324) `int interp_border_spacing(const char *v);`
+  - `interp_empty_cells` (function, line 325) `int interp_empty_cells(const char *v);`
+  - `interp_caption_side` (function, line 326) `int interp_caption_side(const char *v);`
+  - `interp_table_layout` (function, line 327) `int interp_table_layout(const char *v);`
+  - `interp_font_variant` (function, line 328) `int interp_font_variant(const char *v);`
+  - `interp_hyphens` (function, line 329) `int interp_hyphens(const char *v);`
+  - `interp_user_select` (function, line 330) `int interp_user_select(const char *v);`
+  - `interp_caret_color` (function, line 331) `int interp_caret_color(const char *v);`
+  - `interp_appearance` (function, line 332) `int interp_appearance(const char *v);`
+  - `interp_pointer_events` (function, line 333) `int interp_pointer_events(const char *v);`
+  - `interp_bg_repeat2` (function, line 334) `int interp_bg_repeat2(const char *v);`
+  - `expand_background_layer` (function, line 335) `int expand_background_layer(const char *val, css_decl *dst, int cap);`
+  - `expand_mask_geometry` (function, line 336) `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap);`
+  - `emit_mask_image` (function, line 337) `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...`
+  - `interp_bg_size` (function, line 339) `int interp_bg_size(const char *v);`
+  - `interp_bg_clip` (function, line 340) `int interp_bg_clip(const char *v);`
+  - `interp_bg_origin` (function, line 341) `int interp_bg_origin(const char *v);`
+  - `interp_bg_attachment` (function, line 342) `int interp_bg_attachment(const char *v);`
+  - `interp_isolation` (function, line 343) `int interp_isolation(const char *v);`
+  - `interp_contain` (function, line 344) `int interp_contain(const char *v);`
+  - `interp_content_visibility` (function, line 345) `int interp_content_visibility(const char *v);`
+  - `interp_image_rendering` (function, line 346) `int interp_image_rendering(const char *v);`
+  - `interp_accent_color` (function, line 347) `int interp_accent_color(const char *v);`
+  - `interp_print_color_adjust` (function, line 348) `int interp_print_color_adjust(const char *v);`
+  - `interp_forced_color_adjust` (function, line 349) `int interp_forced_color_adjust(const char *v);`
+  - `interp_mix_blend_mode` (function, line 350) `int interp_mix_blend_mode(const char *v);`
+  - `interp_object_pos` (function, line 351) `int interp_object_pos(const char *v);`
+  - `interp_object_fit` (function, line 352) `int interp_object_fit(const char *v);`
+  - `interp_list_style_pos` (function, line 353) `int interp_list_style_pos(const char *v);`
+  - `interp_font_kerning` (function, line 354) `int interp_font_kerning(const char *v);`
+  - `interp_text_rendering` (function, line 355) `int interp_text_rendering(const char *v);`
+  - `interp_font_stretch` (function, line 356) `int interp_font_stretch(const char *v);`
+  - `interp_resize` (function, line 357) `int interp_resize(const char *v);`
+  - `interp_scroll_behavior` (function, line 358) `int interp_scroll_behavior(const char *v);`
+  - `interp_touch_action` (function, line 359) `int interp_touch_action(const char *v);`
+  - `interp_overscroll_behavior` (function, line 360) `int interp_overscroll_behavior(const char *v);`
+  - `interp_backface_visibility` (function, line 361) `int interp_backface_visibility(const char *v);`
+  - `interp_int` (function, line 362) `int interp_int(const char *v, int *out);`
+  - `interp_border_style` (function, line 363) `int interp_border_style(const char *v);`
+  - `interp_bwidth1` (function, line 364) `int interp_bwidth1(const char *v);`
+  - `expand_border_radius` (function, line 365) `int expand_border_radius(const char *val, css_decl *dst, int cap);`
+  - `emit_radius_corner` (function, line 366) `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);`
+  - `interp_bw_tok` (function, line 367) `int interp_bw_tok(const char *t, int *o);`
+  - `interp_bs_tok` (function, line 368) `int interp_bs_tok(const char *t, int *o);`
+  - `interp_border_color` (function, line 369) `int interp_border_color(const char *v);`
+  - `interp_bc_tok` (function, line 370) `int interp_bc_tok(const char *t, int *o);`
+  - `expand_quad` (function, line 371) `int expand_quad(const char *val, int slot_top, tok_interp f, css_decl *dst, int cap);`
+  - `expand_border_shorthand` (function, line 372) `int expand_border_shorthand(const char *val, int mask, css_decl *dst, int cap);`
+  - `interp_outline_style` (function, line 373) `int interp_outline_style(const char *v);`
+  - `expand_outline` (function, line 374) `int expand_outline(const char *val, css_decl *dst, int cap);`
+  - `interp_column_count` (function, line 375) `int interp_column_count(const char *v);`
+  - `interp_column_width` (function, line 376) `int interp_column_width(const char *v);`
+  - `expand_columns` (function, line 377) `int expand_columns(const char *val, css_decl *dst, int cap);`
+  - `expand_flex_flow` (function, line 378) `int expand_flex_flow(const char *val, css_decl *dst, int cap);`
+  - `expand_column_rule` (function, line 379) `int expand_column_rule(const char *val, css_decl *dst, int cap);`
+  - `first_comma_item` (function, line 380) `void first_comma_item(const char *val, char *buf, size_t cap);`
+  - `expand_filter` (function, line 381) `int expand_filter(const char *val, css_decl *dst, int cap);`
+  - `expand_backdrop_filter` (function, line 382) `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);`
+  - `expand_bg_position` (function, line 383) `int expand_bg_position(const char *val, css_decl *dst, int cap);`
+  - `expand_bg_size` (function, line 384) `int expand_bg_size(const char *val, css_decl *dst, int cap);`
+  - `expand_counter_decls` (function, line 385) `int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX]...`
+  - `expand_content` (function, line 388) `int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+  - `expand_grid_areas` (function, line 390) `int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+  - `expand_grid_line` (function, line 393) `int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end);`
+  - `expand_grid_area` (function, line 394) `int expand_grid_area(const char *val, css_decl *dst, int cap);`
+  - `expand_grid_template` (function, line 395) `int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+  - `expand_box_shadow` (function, line 398) `int expand_box_shadow(const char *val, css_decl *dst, int cap);`
+  - `interp_flex_factor` (function, line 399) `int interp_flex_factor(const char *v);`
+  - `interp_flex_basis` (function, line 400) `int interp_flex_basis(const char *v, int *out);`
+  - `expand_flex` (function, line 401) `int expand_flex(const char *val, css_decl *dst, int cap);`
+  - `interp_align_kw` (function, line 402) `int interp_align_kw(const char *v, int allow_auto, int allow_dist);`
+  - `interp_flex_direction` (function, line 403) `int interp_flex_direction(const char *v);`
+  - `interp_box_orient` (function, line 404) `int interp_box_orient(const char *v);`
+  - `interp_flex_pack` (function, line 405) `int interp_flex_pack(const char *v);`
+  - `interp_flex_line_pack` (function, line 406) `int interp_flex_line_pack(const char *v);`
+  - `interp_flex_wrap` (function, line 407) `int interp_flex_wrap(const char *v);`
+  - `interp_grid_flow` (function, line 408) `int interp_grid_flow(const char *v);`
+  - `copy_trim` (function, line 409) `size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap);`
+  - `strip_important` (function, line 410) `int strip_important(char *val);`
+  - `has_double_dash` (function, line 411) `int has_double_dash(const char *p, size_t n);`
+  - `selector_matches_root` (function, line 412) `int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m, const char *root_scope);`
+  - `selector_is_root_scoped` (function, line 414) `int selector_is_root_scoped(const char *s, size_t a, size_t b, const char *root_scope);`
+  - `expand_transform` (function, line 417) `int expand_transform(const char *val, css_decl *dst, int cap);`
+  - `expand_individual_transform` (function, line 418) `int expand_individual_transform(const char *prop, const char *val, css_decl *dst, int cap);`
+  - `fold_individual_transforms` (function, line 419) `void fold_individual_transforms(css_style *o);`
+  - `expand_transform_functions` (function, line 421) `int expand_transform_functions(const char *val, css_decl *dst, int cap);`
+  - `tr_mul` (function, line 422) `void tr_mul(double out[6], const double l[6], const double r[6]);`
+  - `tr_decompose` (function, line 423) `int tr_decompose(const double m[6], int *tx, int *ty, int *rot, int *sx, int *sy, int *skx);`
+  - `expand_transform_origin` (function, line 424) `int expand_transform_origin(const char *val, css_decl *dst, int cap);`
+  - `expand_gap` (function, line 425) `int expand_gap(const char *val, css_decl *dst, int cap);`
+  - `expand_place` (function, line 426) `int expand_place(const char *prop, const char *val, css_decl *dst, int cap);`
+  - `expand_clip` (function, line 427) `int expand_clip(const char *val, css_decl *dst, int cap);`
+  - `expand_clip_path` (function, line 428) `int expand_clip_path(const char *val, css_decl *dst, int cap);`
+  - `font_list_alias` (function, line 429) `void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap);`
+  - `expand_fontfamily` (function, line 430) `int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...`
+  - `expand_font` (function, line 433) `int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t...`
+  - `css_fold_numbers` (function, line 437) `int css_fold_numbers(const char *val, char *out, size_t cap);`
+  - `interpret_prop` (function, line 439) `int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t...`
+  - `drop_record` (function, line 443) `void drop_record(css_drop_log *log, const char *prop, const char *val, int cause);`
+  - `raw_add` (function, line 444) `int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl);`
+  - `interpret_decls` (function, line 445) `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const cvr_scope *vs, css_sheet *rawsh...`
+  - `sel_list_comma` (function, line 450) `size_t sel_list_comma(const char *s, size_t i, size_t end);`
+  - `cq_holds` (function, line 451) `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope);`
+  - `collect_custom_props_scoped` (function, line 452) `void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char...`
+  - `parse_block` (function, line 455) `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth...`
+  - `css_media_height` (function, line 457) `int css_media_height(const css_media *m);`
+  - `strip_comments` (function, line 460) `char *strip_comments(const char *text, size_t len, size_t *outlen);`
+  - `len_rebase` (function, line 461) `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);`
+  - `apply_decl` (function, line 462) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer...`
+  - `computed_font_size` (function, line 467) `double computed_font_size(const css_style *o, const css_element *el);`
+  - `sheet_viewport` (function, line 473) `void sheet_viewport(const css_sheet *sheet, double *w, double *h);`
+  - `css_motion_list` (function, line 476) `int css_motion_list(int slot);`
+  - `expand_motion` (function, line 477) `int expand_motion(const char *prop, const char *val, css_decl *dst, int cap, char (*tab)[CSS_URL_MAX], size_t *n...`
+  - `css_parse_keyframes` (function, line 480) `void css_parse_keyframes(css_sheet *sh, const char *s, size_t name, size_t open, size_t end, css_drop_log *log);`
   - `FREEDOM_CSS_INTERNAL_H` (macro, line 7) `#define FREEDOM_CSS_INTERNAL_H`
-  - `CSS_INIT_SELS` (macro, line 53) `#define CSS_INIT_SELS`
-  - `CSS_INIT_DECLS` (macro, line 54) `#define CSS_INIT_DECLS`
-  - `CSS_DECL_SLOTS_MIN` (macro, line 69) `#define CSS_DECL_SLOTS_MIN`
-  - `CSS_INIT_RULES` (macro, line 70) `#define CSS_INIT_RULES`
-  - `CSS_INLINE_DECLS` (macro, line 71) `#define CSS_INLINE_DECLS`
-  - `P_META_CUSTOM` (macro, line 84) `#define P_META_CUSTOM`
-  - `P_META_VARSRC` (macro, line 85) `#define P_META_VARSRC`
-  - `P_META_CQSRC` (macro, line 89) `#define P_META_CQSRC`
-  - `CSS_MAX_RAW` (macro, line 92) `#define CSS_MAX_RAW`
-  - `CSS_MAX_FONT_FACES` (macro, line 177) `#define CSS_MAX_FONT_FACES`
-  - `CSS_WIDE_RESET` (macro, line 201) `#define CSS_WIDE_RESET`
-  - `AUTO_REJECT` (macro, line 220) `#define AUTO_REJECT`
-  - `AUTO_VALUE` (macro, line 221) `#define AUTO_VALUE`
-  - `AUTO_RESET` (macro, line 222) `#define AUTO_RESET`
-  - `AUTO_RESET_NONE` (macro, line 223) `#define AUTO_RESET_NONE`
-  - `CSS_ANIM_ITERS_FINITE_MAX` (macro, line 228) `#define CSS_ANIM_ITERS_FINITE_MAX`
-  - `CSS_ATTR_MARK` (macro, line 238) `#define CSS_ATTR_MARK`
-  - `CSS_ATTR_SEP` (macro, line 239) `#define CSS_ATTR_SEP`
-  - `CSS_MAX_CQ` (macro, line 251) `#define CSS_MAX_CQ`
-  - `CSS_CQ_TEXT_MAX` (macro, line 252) `#define CSS_CQ_TEXT_MAX`
-  - `CSS_MEDIA_MAX_DEPTH` (macro, line 256) `#define CSS_MEDIA_MAX_DEPTH`
-  - `CSS_VAR_POOL` (macro, line 280) `#define CSS_VAR_POOL`
-- Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_gradient.h`, `include/css_index.h`, `include/css_length.h`, `include/css_mask.h`, `include/css_mq.h`, `include/css_nest.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`, `include/css_vars.h`, `include/flex_layout.h`, `include/interp.h`, `include/webfont.h`
-- Imported by: `src/css.c`, `src/css_cascade.c`, `src/css_dispatch.c`, `src/css_expand.c`, `src/css_expand_fx.c`, `src/css_number.c`, `src/css_rebase.c`, `src/css_transform.c`
+  - `CSS_INIT_SELS` (macro, line 52) `#define CSS_INIT_SELS`
+  - `CSS_INIT_DECLS` (macro, line 53) `#define CSS_INIT_DECLS`
+  - `CSS_DECL_SLOTS_MIN` (macro, line 68) `#define CSS_DECL_SLOTS_MIN`
+  - `CSS_INIT_RULES` (macro, line 69) `#define CSS_INIT_RULES`
+  - `CSS_INLINE_DECLS` (macro, line 70) `#define CSS_INLINE_DECLS`
+  - `P_META_CUSTOM` (macro, line 83) `#define P_META_CUSTOM`
+  - `P_META_VARSRC` (macro, line 84) `#define P_META_VARSRC`
+  - `P_META_CQSRC` (macro, line 88) `#define P_META_CQSRC`
+  - `CSS_MAX_RAW` (macro, line 91) `#define CSS_MAX_RAW`
+  - `CSS_MAX_FONT_FACES` (macro, line 161) `#define CSS_MAX_FONT_FACES`
+  - `CSS_WIDE_RESET` (macro, line 185) `#define CSS_WIDE_RESET`
+  - `AUTO_REJECT` (macro, line 204) `#define AUTO_REJECT`
+  - `AUTO_VALUE` (macro, line 205) `#define AUTO_VALUE`
+  - `AUTO_RESET` (macro, line 206) `#define AUTO_RESET`
+  - `AUTO_RESET_NONE` (macro, line 207) `#define AUTO_RESET_NONE`
+  - `CSS_ANIM_ITERS_FINITE_MAX` (macro, line 212) `#define CSS_ANIM_ITERS_FINITE_MAX`
+  - `CSS_ATTR_MARK` (macro, line 222) `#define CSS_ATTR_MARK`
+  - `CSS_ATTR_SEP` (macro, line 223) `#define CSS_ATTR_SEP`
+  - `CSS_MAX_CQ` (macro, line 235) `#define CSS_MAX_CQ`
+  - `CSS_CQ_TEXT_MAX` (macro, line 236) `#define CSS_CQ_TEXT_MAX`
+  - `CSS_MEDIA_MAX_DEPTH` (macro, line 240) `#define CSS_MEDIA_MAX_DEPTH`
+  - `CSS_VAR_POOL` (macro, line 264) `#define CSS_VAR_POOL`
+- Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_gradient.h`, `include/css_index.h`, `include/css_length.h`, `include/css_mask.h`, `include/css_mq.h`, `include/css_nest.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`, `include/css_vars.h`, `include/flex_layout.h`, `include/webfont.h`
+- Imported by: `src/css.c`, `src/css_cascade.c`, `src/css_dispatch.c`, `src/css_expand.c`, `src/css_expand_fx.c`, `src/css_keyframes.c`, `src/css_number.c`, `src/css_rebase.c`, `src/css_transform.c`
+
+## src/css_keyframes.c
+- Doc: emit: #include <stdlib.h> #include <string.h> static const int SLOT[CMO_LISTS] = { P_ANIM_NAME...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `css_motion_list` (function, line 14) `int css_motion_list(int slot)`
+  - `emit` (function, line 20) `static void emit(css_decl *d, int list, const char *txt, char (*tab)[CSS_URL_MAX], size_t *n, siz...`
+  - `expand_motion` (function, line 32) `int expand_motion(const char *prop, const char *val, css_decl *dst, int cap,
+                  ch...`
+  - `css_motion_vals` (function, line 50) `void css_motion_vals(const css_style *s, cmo_vals *o)`
+  - `len_x` (function, line 81) `static int32_t len_x(const css_style *s, int px, int pct, int32_t none)`
+  - `mix_x` (function, line 87) `static int32_t mix_x(const int *v, int n)`
+  - `css_motion_x` (function, line 92) `void css_motion_x(const css_style *s, int32_t o[CMO_NX])`
+  - `groups_of` (function, line 127) `static uint32_t groups_of(const css_decl *d, int n)`
+  - `kf_slot` (function, line 140) `static cmo_kf *kf_slot(css_sheet *sh)`
+  - `ws` (function, line 152) `static int ws(char c)`
+  - `css_parse_keyframes` (function, line 154) `void css_parse_keyframes(css_sheet *sh, const char *s, size_t name, size_t open, size_t end, css_...`
+  - `css_keyframes` (function, line 200) `const cmo_kf *css_keyframes(const css_sheet *sheet, size_t *n)`
+  - `PX` (macro, line 51) `#define PX(f)`
+  - `PC` (macro, line 52) `#define PC(f)`
+- Depends on: `src/css_internal.h`
 
 ## src/css_length.c
 - Doc: cl_unit_eq: ASCII case-insensitive compare of a possibly-unterminated unit slice against a...
@@ -265,6 +358,50 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `CM_TOK_MAX` (macro, line 10) `#define CM_TOK_MAX`
   - `CM_MAX_TOKS` (macro, line 11) `#define CM_MAX_TOKS`
 - Depends on: `include/css_gradient.h`, `include/css_mask.h`
+
+## src/css_motion.c
+- Doc: css_motion (cmo_) -- implementation.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `cmo_hash` (function, line 15) `uint32_t cmo_hash(const char *s, size_t n)`
+  - `blank` (function, line 21) `static int blank(char c)`
+  - `is` (function, line 47) `static int is(const char *a, size_t n, const char *w)`
+  - `word` (function, line 49) `static int word(const char *a, size_t n, const char *const *w, int nw)`
+  - `num` (function, line 54) `static int num(const char *a, size_t n, double *out, const char **rest)`
+  - `time_ms` (function, line 67) `static int time_ms(const char *a, size_t n, double *out)`
+  - `cmo_parse_ease` (function, line 79) `int cmo_parse_ease(const char *a, size_t n, cmo_ease *out)`
+  - `bez` (function, line 120) `static double bez(double a, double b, double t)`
+  - `cmo_ease_at` (function, line 125) `double cmo_ease_at(const cmo_ease *e, double t)`
+  - `cmo_longhand` (function, line 149) `int cmo_longhand(const char *p)`
+  - `ident` (function, line 157) `static int ident(const char *a, size_t n)`
+  - `group_of` (function, line 166) `static uint32_t group_of(const char *a, size_t n)`
+  - `keep` (function, line 188) `static void keep(char dst[CMO_IDENT], const char *a, size_t n)`
+  - `item` (function, line 194) `static int item(cmo_css *c, int list, int i, const char *a, size_t n)`
+  - `cmo_set` (function, line 229) `int cmo_set(cmo_css *c, int list, const char *val)`
+  - `append` (function, line 247) `static int append(char *out, int first, const char *a, size_t n)`
+  - `cmo_shorthand` (function, line 256) `int cmo_shorthand(const char *val, int transition, char out[CMO_LISTS][CMO_TEXT])`
+  - `ease_text` (function, line 298) `static int ease_text(const cmo_ease *e, char *o, size_t cap)`
+  - `cmo_text` (function, line 307) `size_t cmo_text(const cmo_css *c, int list, char *out, size_t cap)`
+  - `cmo_trans_groups` (function, line 333) `uint32_t cmo_trans_groups(const cmo_css *c)`
+  - `cmo_has_anim` (function, line 342) `int cmo_has_anim(const cmo_css *c)`
+  - `cmo_take` (function, line 349) `void cmo_take(cmo_vals *d, const cmo_vals *s, uint32_t g)`
+  - `cmo_mix` (function, line 356) `void cmo_mix(cmo_vals *o, const cmo_vals *a, const cmo_vals *b, double p)`
+  - `cmo_diff` (function, line 363) `uint32_t cmo_diff(const cmo_vals *a, const cmo_vals *b, uint32_t g)`
+  - `cmo_kf_add` (function, line 371) `void cmo_kf_add(cmo_kf *kf, double at, const cmo_vals *v, const cmo_ease *e)`
+  - `room` (function, line 388) `static int room(void **p, size_t *cap, size_t n, size_t max, size_t size)`
+  - `cmo_table_kf` (function, line 400) `const cmo_kf *cmo_table_kf(const cmo_table *t, uint32_t name)`
+  - `cmo_table_add` (function, line 405) `int cmo_table_add(cmo_table *t, int32_t node, const cmo_css *c, const cmo_vals *base, const int32...`
+  - `dup_of` (function, line 429) `static void *dup_of(const void *p, size_t n, size_t size, int *bad)`
+  - `cmo_table_copy` (function, line 437) `int cmo_table_copy(cmo_table *d, const cmo_table *s)`
+  - `cmo_table_free` (function, line 448) `void cmo_table_free(cmo_table *t)`
+  - `ease_ok` (function, line 456) `static int ease_ok(const cmo_ease *e)`
+  - `vals_ok` (function, line 461) `static int vals_ok(const cmo_vals *v)`
+  - `cmo_table_ok` (function, line 467) `int cmo_table_ok(const cmo_table *t)`
+  - `CMO_MAX_MS` (macro, line 10) `#define CMO_MAX_MS`
+  - `X` (macro, line 167) `#define X(p)`
+  - `X4` (macro, line 168) `#define X4(p)`
+- Depends on: `include/css_motion.h`
 
 ## src/css_mq.c
 - Doc: read_word: static int is_space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'...
@@ -349,63 +486,6 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `cn_has_nesting` (function, line 422) `int cn_has_nesting(const char *css, size_t len)`
   - `CN_STACK_MAX` (macro, line 11) `#define CN_STACK_MAX`
 - Depends on: `include/css_nest.h`
-
-## src/css_number.c
-- Doc: arguments: #include "css_internal.h" #include <math.h> #define CNUM_DEPTH_MAX 16          /*...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `cnum` (struct, line 13)
-  - `blanks` (function, line 17) `static void blanks(cnum *c)`
-  - `arguments` (function, line 20) `static int arguments(cnum *c, double *v, int cap, int *n)`
-  - `value` (function, line 34) `static int value(cnum *c, double *out)`
-  - `product` (function, line 62) `static int product(cnum *c, double *out)`
-  - `sum` (function, line 75) `static int sum(cnum *c, double *out)`
-  - `css_fold_numbers` (function, line 91) `int css_fold_numbers(const char *val, char *out, size_t cap)`
-  - `CNUM_DEPTH_MAX` (macro, line 11) `#define CNUM_DEPTH_MAX`
-- Depends on: `src/css_internal.h`
-
-## src/css_rebase.c
-- Doc: rem_ident_ch: True for a character that continues a CSS identifier, so a `rem` glued to one is *...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `css_media_height` (function, line 30) `int css_media_height(const css_media *m)`
-  - `css_sheet_viewport_h` (function, line 34) `double css_sheet_viewport_h(const css_sheet *sheet)`
-  - `rem_ident_ch` (function, line 41) `static int rem_ident_ch(char c)`
-  - `rem_num_starts_after` (function, line 49) `static int rem_num_starts_after(char prev)`
-  - `rem_emit_px` (function, line 59) `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)`
-  - `len_unit_px` (function, line 81) `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)`
-  - `len_rebase` (function, line 113) `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)`
-  - `rem_rebase` (function, line 185) `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)`
-  - `sheet_index` (function, line 193) `static void sheet_index(css_sheet *sh)`
-  - `sheet_rewind` (function, line 198) `static void sheet_rewind(css_sheet *sh)`
-  - `sheet_root_font_px` (function, line 239) `static double sheet_root_font_px(const css_sheet *sh, const css_media *m)`
-  - `strip_comments` (function, line 245) `char *strip_comments(const char *text, size_t len, size_t *outlen)`
-  - `var` (function, line 255) `* collected and forty var() declarations -- font sizes, widths, radii, the
-     * whole theme -- ...`
-  - `css_parse` (function, line 286) `css_status css_parse(const char *text, size_t len, css_sheet **out)`
-  - `css_parse_media` (function, line 290) `css_status css_parse_media(const char *text, size_t len, const css_media *media,
-                ...`
-  - `css_parse_scoped` (function, line 295) `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
-               ...`
-  - `css_parse_logged` (function, line 300) `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
-               ...`
-  - `css_free` (function, line 407) `void css_free(css_sheet *s)`
-  - `content_attr_of` (function, line 432) `static const char *content_attr_of(const css_element *el, const char *name)`
-  - `inherit_bit` (function, line 442) `static unsigned inherit_bit(int slot)`
-  - `css_inherit_from` (function, line 468) `void css_inherit_from(css_style *st, const css_style *parent)`
-  - `INH_LEN` (function, line 481) `INH_LEN(CSS_INH_WIDTH, width, CSS_PCT_WIDTH)
-    INH_LEN(CSS_INH_HEIGHT, height, CSS_PCT_HEIGHT)
-...`
-  - `apply_decl` (function, line 508) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
-                     ...`
-  - `css_ua_heading_em` (function, line 1043) `double css_ua_heading_em(int level)`
-  - `css_computed_font_size_for_tag` (function, line 1048) `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
-  - `computed_font_size` (function, line 1056) `double computed_font_size(const css_style *o, const css_element *el)`
-  - `page_view` (function, line 515) `* the generated text reaches page_view (which materialises it as a synthetic * run);`
-  - `INH_LEN` (macro, line 472) `#define INH_LEN(bit, field, slot)`
-- Depends on: `src/css_internal.h`
 
 
 Next: [KB_src_p5.md](KB_src_p5.md)

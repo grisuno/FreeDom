@@ -3356,8 +3356,8 @@ static void test_build_inline_flex_is_inline_level(void **state) {
     const pv_run *item = find_text(v, "item");
     assert_non_null(one); assert_non_null(two); assert_non_null(blk);
     assert_non_null(wide); assert_non_null(item);
-    assert_int_equal(pv_box_at(v, (size_t)one->block_id)->box_w_intrinsic, 1);
-    assert_int_equal(pv_box_at(v, (size_t)two->block_id)->box_w_intrinsic, 1);
+    assert_int_equal(pv_box_at(v, (size_t)pv_box_at(v, (size_t)one->block_id)->parent_id)->box_w_intrinsic, 1);
+    assert_int_equal(pv_box_at(v, (size_t)pv_box_at(v, (size_t)two->block_id)->parent_id)->box_w_intrinsic, 1);
     assert_int_equal(pv_box_at(v, (size_t)blk->block_id)->box_w_intrinsic, 0);
     assert_int_equal(pv_box_at(v, (size_t)wide->block_id)->box_w_intrinsic, 0);
     assert_int_equal(pv_box_at(v, (size_t)item->block_id)->box_w_intrinsic, 0);

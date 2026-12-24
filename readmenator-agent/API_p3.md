@@ -1,4 +1,4 @@
-# API (page 3 of 26)
+# API (page 3 of 28)
 Previous: [API_p2.md](API_p2.md)
 
 ## gui/bui_export.c
@@ -9,45 +9,45 @@ Depends on: `gui/bui_shared.h`
 - `ui_render_viewport_w` (function) `gui/bui_export.c:191` `int ui_render_viewport_w(void)`
 - `first` (function) `gui/bui_export.c:195` `* decoration first (behind the rows), then the rows, at a constant origin (no * pagination);`
 - `paint_png_inflow` (function) `gui/bui_export.c:197` `static void paint_png_inflow(const png_flow_ctx *c, int only_root)` -- Paints the in-flow boxes and rows the pass `only_root` serves (see defer_wants): -1 = everything that is not...
-- `paint_png_deferred` (function) `gui/bui_export.c:251` `static void paint_png_deferred(void *ctx, int root)`
-- `paint_doc_layout` (function) `gui/bui_export.c:283` `void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin,
+- `paint_png_deferred` (function) `gui/bui_export.c:241` `static void paint_png_deferred(void *ctx, int root)`
+- `paint_doc_layout` (function) `gui/bui_export.c:273` `void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin,
  ...` -- double cw = page_w - 2.0 * png_margin - ((w->doc != NULL) ?
-- `paint_doc_surface` (function) `gui/bui_export.c:316` `static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, double png_margin,
+- `paint_doc_surface` (function) `gui/bui_export.c:306` `static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, double png_margin,
   ...`
-- `write_doc_png` (function) `gui/bui_export.c:372` `static long write_doc_png(browser_window *w, const char *path)`
-- `render_frame_surface` (function) `gui/bui_export.c:384` `static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,
+- `write_doc_png` (function) `gui/bui_export.c:362` `static long write_doc_png(browser_window *w, const char *path)`
+- `render_frame_surface` (function) `gui/bui_export.c:374` `static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,
      ...` -- Renders a frame's document at its box size: a white canvas bw x bh with the page laid out at * that width from the...
-- `live_frame_view` (function) `gui/bui_export.c:439` `const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft,
+- `live_frame_view` (function) `gui/bui_export.c:429` `const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft,
              ...` -- The live frame document a freedom-frame: block names (NULL when none is loaded): its src * resolves against the top...
-- `frame_view_size` (function) `gui/bui_export.c:455` `void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh)` -- The viewport of the live frame in block b: the box it was last painted in, or the size it * declares before that.
-- `blit_frame_box` (function) `gui/bui_export.c:466` `void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh)` -- Blits a live frame over its box dw x dh; a box of another size than its picture asks for a new * one at that size on...
-- `fill_frame_slot` (function) `gui/bui_export.c:483` `void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
+- `frame_view_size` (function) `gui/bui_export.c:445` `void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh)` -- The viewport of the live frame in block b: the box it was last painted in, or the size it * declares before that.
+- `blit_frame_box` (function) `gui/bui_export.c:456` `void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh)` -- Blits a live frame over its box dw x dh; a box of another size than its picture asks for a new * one at that size on...
+- `fill_frame_slot` (function) `gui/bui_export.c:473` `void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
                       ...`
-- `refresh_canvas_slots` (function) `gui/bui_export.c:511` `void refresh_canvas_slots(browser_window *w)`
-- `ensure_image_slots` (function) `gui/bui_export.c:529` `static int ensure_image_slots(browser_window *w)` -- The document changed after the load that sized w->images: a script inserted an image, or a live frame was marked by...
-- `ensure_bg_slots` (function) `gui/bui_export.c:559` `static void ensure_bg_slots(browser_window *w)` -- The same for CSS backgrounds: a class a script set can name an image nothing asked for yet.
-- `image_fill` (function) `gui/bui_export.c:590` `static void image_fill(const il_result *r, cairo_surface_t *surf, ui_image *im, size_t nim,
+- `refresh_canvas_slots` (function) `gui/bui_export.c:501` `void refresh_canvas_slots(browser_window *w)`
+- `ensure_image_slots` (function) `gui/bui_export.c:519` `static int ensure_image_slots(browser_window *w)` -- The document changed after the load that sized w->images: a script inserted an image, or a live frame was marked by...
+- `ensure_bg_slots` (function) `gui/bui_export.c:549` `static void ensure_bg_slots(browser_window *w)` -- The same for CSS backgrounds: a class a script set can name an image nothing asked for yet.
+- `image_fill` (function) `gui/bui_export.c:580` `static void image_fill(const il_result *r, cairo_surface_t *surf, ui_image *im, size_t nim,
      ...` -- ui_bg_image *g = (ui_bg_image *)realloc(w->bg_images, (w->bg_image_count + 1) * sizeof *g); if (g == NULL) return...
-- `frame_image_land` (function) `gui/bui_export.c:616` `static int frame_image_land(page_live *l, const il_result *r, cairo_surface_t *surf)` -- if (bg[i].deferred != IMG_ASKED || strcmp(bg[i].url, r->href) != 0) continue; bg[i].deferred = IMG_SETTLED; if (surf...
-- `images_land` (function) `gui/bui_export.c:628` `void images_land(browser_window *w)` -- /* Keeps an image a frame of this page is waiting for.
-- `repaint_frames_of` (function) `gui/bui_export.c:655` `void repaint_frames_of(browser_window *w, const void *engine)` -- tab_ctx *c = &w->tab_slots[i]; if (i == w->active_tab || c->live.imgs == NULL || il_uid(c->live.imgs) != r->uid)...
-- `refresh_frame_images` (function) `gui/bui_export.c:668` `void refresh_frame_images(browser_window *w)`
-- `export_png` (function) `gui/bui_export.c:685` `void export_png(browser_window *w)`
-- `caller` (function) `gui/bui_export.c:719` `* caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the
+- `frame_image_land` (function) `gui/bui_export.c:606` `static int frame_image_land(page_live *l, const il_result *r, cairo_surface_t *surf)` -- if (bg[i].deferred != IMG_ASKED || strcmp(bg[i].url, r->href) != 0) continue; bg[i].deferred = IMG_SETTLED; if (surf...
+- `images_land` (function) `gui/bui_export.c:618` `void images_land(browser_window *w)` -- /* Keeps an image a frame of this page is waiting for.
+- `repaint_frames_of` (function) `gui/bui_export.c:645` `void repaint_frames_of(browser_window *w, const void *engine)` -- tab_ctx *c = &w->tab_slots[i]; if (i == w->active_tab || c->live.imgs == NULL || il_uid(c->live.imgs) != r->uid)...
+- `refresh_frame_images` (function) `gui/bui_export.c:658` `void refresh_frame_images(browser_window *w)`
+- `export_png` (function) `gui/bui_export.c:675` `void export_png(browser_window *w)`
+- `caller` (function) `gui/bui_export.c:709` `* caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the
  * out_path ve...`
-- `ui_render_png` (function) `gui/bui_export.c:742` `ui_status ui_render_png(const rd_doc *doc, const char *out_path, long *out_h)` -- Headless PNG export (no Wayland; see include/ui.h).
-- `origin` (function) `gui/bui_export.c:798` `* top_url is the page origin (https or file://);`
-- `render_doc_images` (function) `gui/bui_export.c:802` `static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_url,
+- `ui_render_png` (function) `gui/bui_export.c:732` `ui_status ui_render_png(const rd_doc *doc, const char *out_path, long *out_h)` -- Headless PNG export (no Wayland; see include/ui.h).
+- `origin` (function) `gui/bui_export.c:788` `* top_url is the page origin (https or file://);`
+- `render_doc_images` (function) `gui/bui_export.c:792` `static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_url,
               ...` -- Headless PNG/PDF export WITH image decoding (see include/ui.h).
-- `ui_render_png_images` (function) `gui/bui_export.c:835` `ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url,
+- `ui_render_png_images` (function) `gui/bui_export.c:825` `ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url,
                   ...`
-- `ui_render_png_frames` (function) `gui/bui_export.c:841` `ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url,
+- `ui_render_png_frames` (function) `gui/bui_export.c:831` `ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url,
                   ...`
-- `ui_render_pdf_images` (function) `gui/bui_export.c:847` `ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url,
+- `ui_render_pdf_images` (function) `gui/bui_export.c:837` `ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url,
                   ...`
-- `print_layout` (function) `gui/bui_export.c:863` `void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w)` -- Headless layout dump: runs the same layout_doc + position_doc pass as the on-screen/PNG renderer and prints the...
-- `in` (function) `gui/bui_export.c:868` `* a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);`
-- `ui_dump_layout` (function) `gui/bui_export.c:908` `ui_status ui_dump_layout(const rd_doc *doc)`
+- `print_layout` (function) `gui/bui_export.c:853` `void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w)` -- Headless layout dump: runs the same layout_doc + position_doc pass as the on-screen/PNG renderer and prints the...
+- `in` (function) `gui/bui_export.c:858` `* a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);`
+- `ui_dump_layout` (function) `gui/bui_export.c:898` `ui_status ui_dump_layout(const rd_doc *doc)`
 
 ## gui/bui_ext.c
 Depends on: `gui/bui_shared.h`, `include/ext_persist.h`
@@ -76,20 +76,20 @@ Depends on: `gui/bui_shared.h`, `include/ext_persist.h`
 
 ## gui/bui_fade.c
 Depends on: `gui/bui_shared.h`
-- `box_alpha_now` (function) `gui/bui_fade.c:11` `double box_alpha_now(const pv_box_def *def, uint64_t elapsed_ms)` -- bui_fade -- the compositing groups the window's painter opens (spec/compositor.md "Grupos abiertos").
-- `doc_blends` (function) `gui/bui_fade.c:57` `static int doc_blends(browser_window *w)` -- Whether any box of the document blends with what is behind it: then a stacking context has to * stay a group, or the...
-- `box_filters` (function) `gui/bui_fade.c:68` `static int box_filters(const pv_box_def *def)`
-- `bui_group_begin` (function) `gui/bui_fade.c:78` `int bui_group_begin(cairo_t *cr, browser_window *w, int bid)` -- Opens the group the stacking context `def` composes in, only if composing it as a unit can change a pixel: painted...
-- `bui_group_end` (function) `gui/bui_fade.c:89` `void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx,
+- `box_alpha_now` (function) `gui/bui_fade.c:11` `double box_alpha_now(const pv_box_def *def)` -- bui_fade -- the compositing groups the window's painter opens (spec/compositor.md "Grupos abiertos").
+- `doc_blends` (function) `gui/bui_fade.c:22` `static int doc_blends(browser_window *w)` -- Whether any box of the document blends with what is behind it: then a stacking context has to * stay a group, or the...
+- `box_filters` (function) `gui/bui_fade.c:33` `static int box_filters(const pv_box_def *def)`
+- `bui_group_begin` (function) `gui/bui_fade.c:43` `int bui_group_begin(cairo_t *cr, browser_window *w, int bid)` -- Opens the group the stacking context `def` composes in, only if composing it as a unit can change a pixel: painted...
+- `bui_group_end` (function) `gui/bui_fade.c:54` `void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx,
                   ...`
-- `fade_chain` (function) `gui/bui_fade.c:100` `static double fade_chain(browser_window *w, int box, int stop)` -- The product of the opacities of `box` and the boxes around it, up to `stop` (excluded; -1 = the root), without those...
-- `fade_open` (function) `gui/bui_fade.c:118` `static int fade_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f)`
-- `flow_group_open` (function) `gui/bui_fade.c:127` `int flow_group_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f)` -- box = d->parent_id; } return alpha; } static int fade_open(cairo_t *cr, browser_window *w, int box, int stop...
-- `flow_group_open_self` (function) `gui/bui_fade.c:133` `int flow_group_open_self(cairo_t *cr, browser_window *w, int box, flow_fade *f)` -- f->mark = w->nfade_open; f->alpha = fade_chain(w, box, stop); if (f->alpha <= 0.0) { w->nfade_open = f->mark; return...
-- `flow_root_open` (function) `gui/bui_fade.c:140` `int flow_root_open(cairo_t *cr, browser_window *w, int root, flow_fade *f)` -- The group of a whole deferred subtree (bt_defer_roots; root < 0: none).
-- `flow_row_open` (function) `gui/bui_fade.c:150` `int flow_row_open(cairo_t *cr, browser_window *w, const rc_row *r, int box, int stop, double ry, ...` -- For a row at ry of `box`: its own box counts, unless it is the picture's, whose effects are * repl_fx_begin's.
-- `flow_group_close` (function) `gui/bui_fade.c:165` `void flow_group_close(cairo_t *cr, browser_window *w, const flow_fade *f)`
-- `flow_row_close` (function) `gui/bui_fade.c:172` `void flow_row_close(cairo_t *cr, browser_window *w, const flow_fade *f)`
+- `fade_chain` (function) `gui/bui_fade.c:65` `static double fade_chain(browser_window *w, int box, int stop)` -- The product of the opacities of `box` and the boxes around it, up to `stop` (excluded; -1 = the root), without those...
+- `fade_open` (function) `gui/bui_fade.c:82` `static int fade_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f)`
+- `flow_group_open` (function) `gui/bui_fade.c:91` `int flow_group_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f)` -- box = d->parent_id; } return alpha; } static int fade_open(cairo_t *cr, browser_window *w, int box, int stop...
+- `flow_group_open_self` (function) `gui/bui_fade.c:97` `int flow_group_open_self(cairo_t *cr, browser_window *w, int box, flow_fade *f)` -- f->mark = w->nfade_open; f->alpha = fade_chain(w, box, stop); if (f->alpha <= 0.0) { w->nfade_open = f->mark; return...
+- `flow_root_open` (function) `gui/bui_fade.c:104` `int flow_root_open(cairo_t *cr, browser_window *w, int root, flow_fade *f)` -- The group of a whole deferred subtree (bt_defer_roots; root < 0: none).
+- `flow_row_open` (function) `gui/bui_fade.c:114` `int flow_row_open(cairo_t *cr, browser_window *w, const rc_row *r, int box, int stop, double ry, ...` -- For a row at ry of `box`: its own box counts, unless it is the picture's, whose effects are * repl_fx_begin's.
+- `flow_group_close` (function) `gui/bui_fade.c:129` `void flow_group_close(cairo_t *cr, browser_window *w, const flow_fade *f)`
+- `flow_row_close` (function) `gui/bui_fade.c:136` `void flow_row_close(cairo_t *cr, browser_window *w, const flow_fade *f)`
 
 ## gui/bui_fetch.c
 Depends on: `gui/bui_shared.h`
@@ -137,63 +137,79 @@ Depends on: `gui/bui_shared.h`
 - `gui_load_free` (function) `gui/bui_fetch.c:780` `void gui_load_free(gui_load *g)` -- Schedules the next JS timer tick from the worker's reported smallest pending delay (tab_page.next_timer_ms; < 0 =...
 - `gui_load_new` (function) `gui/bui_fetch.c:794` `static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top)` -- Spawns and configures the worker for `html` as the document of `top`. html stays the caller's * until the load ran.
 - `window` (function) `gui/bui_fetch.c:807` `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...`
-- `stage_thread` (function) `gui/bui_fetch.c:848` `static void *stage_thread(void *arg)` -- g->l.html_len = len; g->l.url = g->url; g->l.run_js = g->wc.js; g->l.reader = w->reader; /* The dark theme makes the...
-- `stage_launch` (function) `gui/bui_fetch.c:861` `static int stage_launch(browser_window *w, fetch_job *j)`
-- `panel_launch` (function) `gui/bui_fetch.c:869` `int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, size_t len, int v...`
-- `fonts_drop` (function) `gui/bui_fetch.c:897` `void fonts_drop(pgl_fonts *f)`
-- `fonts_sync` (function) `gui/bui_fetch.c:906` `void fonts_sync(browser_window *w)` -- } /* The page whose faces the text shaper holds: the registry is one per process, the pages are many. static const...
-- `show_images` (function) `gui/bui_fetch.c:951` `void show_images(browser_window *w)` -- The document on screen ends here: its controls, images and JS realm.
-- `ALIVE` (function) `gui/bui_fetch.c:1053` `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
-- `render_current_ex` (function) `gui/bui_fetch.c:1083` `void render_current_ex(browser_window *w, int allow_js_nav)` -- Renders the cached source here and now.
-- `post_preview` (function) `gui/bui_fetch.c:1096` `static void post_preview(void *ctx, char *title, pv_view *view)` -- lands before the call returns. void render_current_ex(browser_window *w, int allow_js_nav) { if (w->cur_html ==...
-- `render_current` (function) `gui/bui_fetch.c:1147` `void render_current(browser_window *w)` -- Re-renders the page on screen from its cached source (a toggle changed what it may show).
-- `show_busy` (function) `gui/bui_fetch.c:1180` `void show_busy(browser_window *w)` -- Marks a request in flight and paints a frame so the spinner appears at once.
-- `show_fetch_error` (function) `gui/bui_fetch.c:1189` `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
+- `stage_thread` (function) `gui/bui_fetch.c:849` `static void *stage_thread(void *arg)` -- g->l.html_len = len; g->l.url = g->url; g->l.run_js = g->wc.js; g->l.reader = w->reader; /* The dark theme makes the...
+- `stage_launch` (function) `gui/bui_fetch.c:862` `static int stage_launch(browser_window *w, fetch_job *j)`
+- `panel_launch` (function) `gui/bui_fetch.c:870` `int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, size_t len, int v...`
+- `fonts_drop` (function) `gui/bui_fetch.c:898` `void fonts_drop(pgl_fonts *f)`
+- `fonts_sync` (function) `gui/bui_fetch.c:907` `void fonts_sync(browser_window *w)` -- } /* The page whose faces the text shaper holds: the registry is one per process, the pages are many. static const...
+- `show_images` (function) `gui/bui_fetch.c:952` `void show_images(browser_window *w)` -- The document on screen ends here: its controls, images and JS realm.
+- `ALIVE` (function) `gui/bui_fetch.c:1043` `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
+- `render_current_ex` (function) `gui/bui_fetch.c:1073` `void render_current_ex(browser_window *w, int allow_js_nav)` -- Renders the cached source here and now.
+- `post_preview` (function) `gui/bui_fetch.c:1086` `static void post_preview(void *ctx, char *title, pv_view *view)` -- lands before the call returns. void render_current_ex(browser_window *w, int allow_js_nav) { if (w->cur_html ==...
+- `render_current` (function) `gui/bui_fetch.c:1137` `void render_current(browser_window *w)` -- Re-renders the page on screen from its cached source (a toggle changed what it may show).
+- `show_busy` (function) `gui/bui_fetch.c:1170` `void show_busy(browser_window *w)` -- Marks a request in flight and paints a frame so the spinner appears at once.
+- `show_fetch_error` (function) `gui/bui_fetch.c:1179` `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
                          ...` -- Replaces the page with the standard "Failed to load" diagnostic for status ss on url. allowlisted tailors the hint...
-- `identity_load` (function) `gui/bui_fetch.c:1256` `void identity_load(browser_window *w)` -- worker.
+- `identity_load` (function) `gui/bui_fetch.c:1246` `void identity_load(browser_window *w)` -- worker.
 
 ## gui/bui_field.c
 Depends on: `gui/bui_shared.h`, `include/inner_scroll.h`, `include/utf8_step.h`
 - `field_state_free` (function) `gui/bui_field.c:23` `void field_state_free(ui_input_state *st)`
-- `field_states_free` (function) `gui/bui_field.c:30` `void field_states_free(ui_input_state *st, size_t n)`
-- `field_focused` (function) `gui/bui_field.c:35` `ui_input_state *field_focused(const browser_window *w)`
-- `fit` (function) `gui/bui_field.c:42` `static size_t fit(cairo_t *cr, const char *t, size_t n, double maxw)` -- } void field_states_free(ui_input_state *st, size_t n) { for (size_t i = 0; st != NULL && i < n; ++i)...
-- `next_row` (function) `gui/bui_field.c:65` `static size_t next_row(cairo_t *cr, const char *t, size_t len, size_t off, double maxw)` -- while (hi - lo > 1) {                       /* t[0, lo) fits, t[0, hi) does not size_t mid = lo + (hi - lo) / 2u...
-- `break_rows` (function) `gui/bui_field.c:79` `static size_t *break_rows(cairo_t *cr, const char *t, size_t len, double maxw, size_t *n)` -- static size_t next_row(cairo_t *cr, const char *t, size_t len, size_t off, double maxw) { const char *nl = memchr(t...
-- `em_of` (function) `gui/bui_field.c:99` `static double em_of(cairo_t *cr)`
-- `rows_ready` (function) `gui/bui_field.c:105` `static int rows_ready(cairo_t *cr, ui_input_state *st, double maxw)`
-- `row_of` (function) `gui/bui_field.c:116` `static size_t row_of(const ui_input_state *st, size_t pos)`
-- `row_end` (function) `gui/bui_field.c:127` `static size_t row_end(const ui_input_state *st, size_t i)` -- return st->rows != NULL; } static size_t row_of(const ui_input_state *st, size_t pos) { size_t lo = 0, hi =...
-- `byte_at` (function) `gui/bui_field.c:135` `static size_t byte_at(cairo_t *cr, const char *t, size_t n, double x)` -- else hi = mid; } return lo; } /* The end of row i as the caret sees it: before its newline, or before the space it...
-- `mask_of` (function) `gui/bui_field.c:145` `static char *mask_of(const char *t, size_t len)` -- return e > st->rows[i] && (t[e - 1] == '\n' || t[e - 1] == ' ') ? e - 1 : e; } /* The byte of t[0, n) nearest to x....
-- `mask_pos` (function) `gui/bui_field.c:155` `static size_t mask_pos(const char *t, size_t len, size_t pos)`
-- `unmask_pos` (function) `gui/bui_field.c:161` `static size_t unmask_pos(const char *t, size_t len, size_t shown)`
-- `set_text_color` (function) `gui/bui_field.c:175` `static void set_text_color(cairo_t *cr, const browser_window *w, const rd_block *b, int author_face)` -- Text colour with its alpha (7-bit transparency in the top byte): `color: transparent` paints * nothing (Brave Search...
-- `set_placeholder_color` (function) `gui/bui_field.c:181` `static void set_placeholder_color(cairo_t *cr, const browser_window *w, const rd_block *b, int au...` -- Text colour with its alpha (7-bit transparency in the top byte): `color: transparent` paints * nothing (Brave Search...
-- `paint_selection` (function) `gui/bui_field.c:188` `static void paint_selection(cairo_t *cr, const browser_window *w, double x0, double x1, double y,...`
-- `paint_caret` (function) `gui/bui_field.c:195` `static void paint_caret(cairo_t *cr, const browser_window *w, const rd_block *b, double x, double...`
-- `in_view` (function) `gui/bui_field.c:203` `static double in_view(double scroll, double at, double size, double view, double total)` -- ui_rgb c = w->theme.select_bg; cairo_set_source_rgba(cr, c.r, c.g, c.b, FLD_SEL_ALPHA); cairo_rectangle(cr, x0, y...
-- `paint_area` (function) `gui/bui_field.c:210` `static void paint_area(cairo_t *cr, browser_window *w, const rd_block *b, ui_input_state *st, int...`
-- `paint_line` (function) `gui/bui_field.c:247` `static void paint_line(cairo_t *cr, browser_window *w, const rd_block *b, ui_input_state *st, int...`
-- `paint_placeholder` (function) `gui/bui_field.c:274` `static void paint_placeholder(cairo_t *cr, const browser_window *w, const rd_block *b, int author...`
-- `field_paint` (function) `gui/bui_field.c:296` `void field_paint(cairo_t *cr, browser_window *w, const rd_block *b, int focused, int author_face,...` -- else if (slack > 0.0 && b->text_align == CSS_ALIGN_RIGHT) x += slack; draw_slice(cr, x, f->y + f->asc, b->text...
-- `pos_under` (function) `gui/bui_field.c:320` `static size_t pos_under(browser_window *w, ui_input_state *st, double x, double y)` -- if (focused && b->input_type == PV_IN_TEXTAREA) paint_caret(cr, w, b, f.x, f.y, f.lh); } if (tf_len(&st->field) > 0...
-- `utf16_units` (function) `gui/bui_field.c:345` `static int utf16_units(const char *s, size_t n)` -- } } else if (st->blk->input_type == PV_IN_PASSWORD) { char *m = mask_of(t, len); if (m != NULL) pos = unmask_pos(t...
-- `tell` (function) `gui/bui_field.c:356` `static void tell(browser_window *w, const ui_input_state *st, const char *key, int code, int edited)` -- Tells the page of a key in a field the window edits, with the caret it left; edited: with the * text too.
-- `edited` (function) `gui/bui_field.c:367` `static void edited(browser_window *w, ui_input_state *st, const char *what)` -- Tells the page of a key in a field the window edits, with the caret it left; edited: with the * text too.
-- `field_paste` (function) `gui/bui_field.c:373` `int field_paste(browser_window *w, const char *text, size_t len)`
-- `field_selected` (function) `gui/bui_field.c:382` `char *field_selected(const browser_window *w)`
-- `field_cut` (function) `gui/bui_field.c:389` `void field_cut(browser_window *w)`
-- `field_select_all` (function) `gui/bui_field.c:400` `void field_select_all(browser_window *w)`
-- `vertical` (function) `gui/bui_field.c:409` `static void vertical(browser_window *w, ui_input_state *st, long lines, int extend)` -- edited(w, st, "Cut"); } free(t); } void field_select_all(browser_window *w) { ui_input_state *st = field_focused(w)...
-- `row_edge` (function) `gui/bui_field.c:430` `static void row_edge(ui_input_state *st, int dir, int extend)` -- if (st->goal < 0.0) st->goal = measure_slice(cr, t + st->rows[i], cur - st->rows[i]); long to = (long)i + lines; if...
-- `field_key` (function) `gui/bui_field.c:439` `int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)`
-- `pick` (function) `gui/bui_field.c:499` `static void pick(tf_field *f, int unit, size_t pos)` -- break; default: if (ctrl || n <= 0 || (unsigned char)utf8[0] < 0x20 || utf8[0] == 0x7f) return 0; if (!locked) for...
-- `drag_to` (function) `gui/bui_field.c:507` `static void drag_to(browser_window *w, ui_input_state *st, size_t pos)` -- if (name != NULL) tell(w, st, name, key_sym_to_keycode(sym), f->gen != gen); redraw(w); return 1; } /* Selects the...
-- `field_press` (function) `gui/bui_field.c:518` `void field_press(browser_window *w, double x, double y, int shift)`
-- `field_motion` (function) `gui/bui_field.c:546` `int field_motion(browser_window *w, double x, double y)`
-- `field_release` (function) `gui/bui_field.c:556` `void field_release(browser_window *w)`
-- `field_wheel` (function) `gui/bui_field.c:562` `int field_wheel(browser_window *w, double x, double y, double dy)`
+- `field_states_free` (function) `gui/bui_field.c:31` `void field_states_free(ui_input_state *st, size_t n)`
+- `field_focused` (function) `gui/bui_field.c:36` `ui_input_state *field_focused(const browser_window *w)`
+- `fit` (function) `gui/bui_field.c:43` `static size_t fit(cairo_t *cr, const char *t, size_t n, double maxw)` -- } void field_states_free(ui_input_state *st, size_t n) { for (size_t i = 0; st != NULL && i < n; ++i)...
+- `next_row` (function) `gui/bui_field.c:66` `static size_t next_row(cairo_t *cr, const char *t, size_t len, size_t off, double maxw)` -- while (hi - lo > 1) {                       /* t[0, lo) fits, t[0, hi) does not size_t mid = lo + (hi - lo) / 2u...
+- `break_rows` (function) `gui/bui_field.c:80` `static size_t *break_rows(cairo_t *cr, const char *t, size_t len, double maxw, size_t *n)` -- static size_t next_row(cairo_t *cr, const char *t, size_t len, size_t off, double maxw) { const char *nl = memchr(t...
+- `em_of` (function) `gui/bui_field.c:100` `static double em_of(cairo_t *cr)`
+- `rows_ready` (function) `gui/bui_field.c:106` `static int rows_ready(cairo_t *cr, ui_input_state *st, double maxw)`
+- `row_of` (function) `gui/bui_field.c:117` `static size_t row_of(const ui_input_state *st, size_t pos)`
+- `row_end` (function) `gui/bui_field.c:128` `static size_t row_end(const ui_input_state *st, size_t i)` -- return st->rows != NULL; } static size_t row_of(const ui_input_state *st, size_t pos) { size_t lo = 0, hi =...
+- `byte_at` (function) `gui/bui_field.c:136` `static size_t byte_at(cairo_t *cr, const char *t, size_t n, double x)` -- else hi = mid; } return lo; } /* The end of row i as the caret sees it: before its newline, or before the space it...
+- `mask_of` (function) `gui/bui_field.c:146` `static char *mask_of(const char *t, size_t len)` -- return e > st->rows[i] && (t[e - 1] == '\n' || t[e - 1] == ' ') ? e - 1 : e; } /* The byte of t[0, n) nearest to x....
+- `mask_pos` (function) `gui/bui_field.c:156` `static size_t mask_pos(const char *t, size_t len, size_t pos)`
+- `unmask_pos` (function) `gui/bui_field.c:162` `static size_t unmask_pos(const char *t, size_t len, size_t shown)`
+- `set_text_color` (function) `gui/bui_field.c:176` `static void set_text_color(cairo_t *cr, const browser_window *w, const rd_block *b, int author_face)` -- Text colour with its alpha (7-bit transparency in the top byte): `color: transparent` paints * nothing (Brave Search...
+- `set_placeholder_color` (function) `gui/bui_field.c:182` `static void set_placeholder_color(cairo_t *cr, const browser_window *w, const rd_block *b, int au...` -- Text colour with its alpha (7-bit transparency in the top byte): `color: transparent` paints * nothing (Brave Search...
+- `paint_selection` (function) `gui/bui_field.c:189` `static void paint_selection(cairo_t *cr, const browser_window *w, double x0, double x1, double y,...`
+- `paint_caret` (function) `gui/bui_field.c:196` `static void paint_caret(cairo_t *cr, const browser_window *w, const rd_block *b, double x, double...`
+- `in_view` (function) `gui/bui_field.c:204` `static double in_view(double scroll, double at, double size, double view, double total)` -- ui_rgb c = w->theme.select_bg; cairo_set_source_rgba(cr, c.r, c.g, c.b, FLD_SEL_ALPHA); cairo_rectangle(cr, x0, y...
+- `paint_area` (function) `gui/bui_field.c:211` `static void paint_area(cairo_t *cr, browser_window *w, const rd_block *b, ui_input_state *st, int...`
+- `paint_line` (function) `gui/bui_field.c:248` `static void paint_line(cairo_t *cr, browser_window *w, const rd_block *b, ui_input_state *st, int...`
+- `paint_placeholder` (function) `gui/bui_field.c:275` `static void paint_placeholder(cairo_t *cr, const browser_window *w, const rd_block *b, int author...`
+- `field_paint` (function) `gui/bui_field.c:297` `void field_paint(cairo_t *cr, browser_window *w, const rd_block *b, int focused, int author_face,...` -- else if (slack > 0.0 && b->text_align == CSS_ALIGN_RIGHT) x += slack; draw_slice(cr, x, f->y + f->asc, b->text...
+- `pos_under` (function) `gui/bui_field.c:321` `static size_t pos_under(browser_window *w, ui_input_state *st, double x, double y)` -- if (focused && b->input_type == PV_IN_TEXTAREA) paint_caret(cr, w, b, f.x, f.y, f.lh); } if (tf_len(&st->field) > 0...
+- `utf16_units` (function) `gui/bui_field.c:346` `static int utf16_units(const char *s, size_t n)` -- } } else if (st->blk->input_type == PV_IN_PASSWORD) { char *m = mask_of(t, len); if (m != NULL) pos = unmask_pos(t...
+- `tell` (function) `gui/bui_field.c:357` `static void tell(browser_window *w, const ui_input_state *st, const char *key, int code, int edited)` -- Tells the page of a key in a field the window edits, with the caret it left; edited: with the * text too.
+- `edited` (function) `gui/bui_field.c:368` `static void edited(browser_window *w, ui_input_state *st, const char *what)` -- Tells the page of a key in a field the window edits, with the caret it left; edited: with the * text too.
+- `field_paste` (function) `gui/bui_field.c:374` `int field_paste(browser_window *w, const char *text, size_t len)`
+- `field_selected` (function) `gui/bui_field.c:383` `char *field_selected(const browser_window *w)`
+- `field_cut` (function) `gui/bui_field.c:390` `void field_cut(browser_window *w)`
+- `field_select_all` (function) `gui/bui_field.c:401` `void field_select_all(browser_window *w)`
+- `vertical` (function) `gui/bui_field.c:410` `static void vertical(browser_window *w, ui_input_state *st, long lines, int extend)` -- edited(w, st, "Cut"); } free(t); } void field_select_all(browser_window *w) { ui_input_state *st = field_focused(w)...
+- `row_edge` (function) `gui/bui_field.c:431` `static void row_edge(ui_input_state *st, int dir, int extend)` -- if (st->goal < 0.0) st->goal = measure_slice(cr, t + st->rows[i], cur - st->rows[i]); long to = (long)i + lines; if...
+- `field_key` (function) `gui/bui_field.c:440` `int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)`
+- `pick` (function) `gui/bui_field.c:500` `static void pick(tf_field *f, int unit, size_t pos)` -- break; default: if (ctrl || n <= 0 || (unsigned char)utf8[0] < 0x20 || utf8[0] == 0x7f) return 0; if (!locked) for...
+- `drag_to` (function) `gui/bui_field.c:508` `static void drag_to(browser_window *w, ui_input_state *st, size_t pos)` -- if (name != NULL) tell(w, st, name, key_sym_to_keycode(sym), f->gen != gen); redraw(w); return 1; } /* Selects the...
+- `field_press` (function) `gui/bui_field.c:519` `void field_press(browser_window *w, double x, double y, int shift)`
+- `field_motion` (function) `gui/bui_field.c:547` `int field_motion(browser_window *w, double x, double y)`
+- `field_release` (function) `gui/bui_field.c:557` `void field_release(browser_window *w)`
+- `field_wheel` (function) `gui/bui_field.c:563` `int field_wheel(browser_window *w, double x, double y, double dy)`
+
+## gui/bui_files.c
+Depends on: `gui/bui_shared.h`, `include/form.h`, `include/page_view.h`
+- `files_forget` (function) `gui/bui_files.c:21` `void files_forget(ui_input_state *st)`
+- `files_move` (function) `gui/bui_files.c:30` `void files_move(ui_input_state *to, ui_input_state *from)`
+- `state_of` (function) `gui/bui_files.c:40` `static ui_input_state *state_of(browser_window *w, dom_node_id node, const rd_block *b)`
+- `keep` (function) `gui/bui_files.c:49` `static void keep(ui_input_state *st, char **paths, size_t n)`
+- `page_picked` (function) `gui/bui_files.c:61` `static void page_picked(browser_window *w, const picker_for *who, char **paths, size_t n)` -- } static void keep(ui_input_state *st, char **paths, size_t n) { char l[FPK_LABEL_MAX]; files_forget(st); st->files...
+- `window_picked` (function) `gui/bui_files.c:78` `static void window_picked(browser_window *w, const picker_for *who, char **paths, size_t n)` -- tab *t = mine ? w->live.tab_worker : fh_window_tab(w->live.frames, who->uid); if (t == NULL) return; ui_input_state...
+- `open_panel` (function) `gui/bui_files.c:84` `static void open_panel(browser_window *w, int many, const char *accept, picker_done done, uint32_...`
+- `files_press` (function) `gui/bui_files.c:89` `void files_press(browser_window *w, const rd_block *b)`
+- `files_from_page` (function) `gui/bui_files.c:96` `void files_from_page(browser_window *w, uint32_t uid, const tab_page *page)`
+- `files_form_multipart` (function) `gui/bui_files.c:118` `int files_form_multipart(browser_window *w, const rd_block *rep, char **out, size_t *len)`
+- `button_w` (function) `gui/bui_files.c:160` `static double button_w(cairo_t *cr)`
+- `files_width` (function) `gui/bui_files.c:162` `double files_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double avail)`
+- `files_paint` (function) `gui/bui_files.c:170` `void files_paint(cairo_t *cr, browser_window *w, const rd_block *b, double x, double y, double wi...`
 
 ## gui/bui_flow.c
 Depends on: `gui/bui_shared.h`
@@ -211,38 +227,38 @@ Depends on: `gui/bui_shared.h`
 - `flow_text` (function) `gui/bui_flow.c:190` `static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
                ...`
 - `line` (function) `gui/bui_flow.c:258` `* its neighbours on the line (spec/page_view.md "Colapso de espacio en el borde * entre runs"). Read from src, the...`
-- `nothing` (function) `gui/bui_flow.c:509` `* that emitted nothing (all whitespace) still passes its whitespace along, which * is what makes `<b>a</b> <i>b</i>`...`
-- `svg_auto_height` (function) `gui/bui_flow.c:552` `static int svg_auto_height(const rd_block *b)` -- `height: auto` of an <svg>: the viewBox ratio derives it (-1 leaves that to svg_display_size), and * without one it...
-- `svg_pct_height` (function) `gui/bui_flow.c:565` `int svg_pct_height(const rd_doc *doc, const rd_block *b)` -- The px height of an <svg> whose `height` is a percentage (PV_SVG_H_IS_PCT), against the content height of the...
-- `svg_display_size` (function) `gui/bui_flow.c:587` `static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h)` -- The size an inline <svg> takes in a column of avail_w px: a percentage width IS the used width (CSS 2.1 10.3.2) and...
-- `input_inline_eligible` (function) `gui/bui_flow.c:605` `static int input_inline_eligible(const rd_block *b)` -- A native form control (no author box of its own -- one with a box goes through the box engine) is an inline-level...
-- `bare_tick` (function) `gui/bui_flow.c:618` `static int bare_tick(const rd_block *b)` -- (hidden, the submit proxy of a <button>) never are. static int input_inline_eligible(const rd_block *b) { if...
-- `control_height` (function) `gui/bui_flow.c:623` `static double control_height(const rd_doc *doc, const rd_block *b, const cairo_font_extents_t *fe...`
-- `input_inline_size` (function) `gui/bui_flow.c:636` `static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_b...` -- The size of a native control in its line: the same widths draw_input_row paints * and the field height the row path...
-- `replaced_inline_size` (function) `gui/bui_flow.c:651` `static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,
+- `nothing` (function) `gui/bui_flow.c:510` `* that emitted nothing (all whitespace) still passes its whitespace along, which * is what makes `<b>a</b> <i>b</i>`...`
+- `svg_auto_height` (function) `gui/bui_flow.c:553` `static int svg_auto_height(const rd_block *b)` -- `height: auto` of an <svg>: the viewBox ratio derives it (-1 leaves that to svg_display_size), and * without one it...
+- `svg_pct_height` (function) `gui/bui_flow.c:566` `int svg_pct_height(const rd_doc *doc, const rd_block *b)` -- The px height of an <svg> whose `height` is a percentage (PV_SVG_H_IS_PCT), against the content height of the...
+- `svg_display_size` (function) `gui/bui_flow.c:588` `static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h)` -- The size an inline <svg> takes in a column of avail_w px: a percentage width IS the used width (CSS 2.1 10.3.2) and...
+- `input_inline_eligible` (function) `gui/bui_flow.c:606` `static int input_inline_eligible(const rd_block *b)` -- A native form control (no author box of its own -- one with a box goes through the box engine) is an inline-level...
+- `bare_tick` (function) `gui/bui_flow.c:619` `static int bare_tick(const rd_block *b)` -- (hidden, the submit proxy of a <button>) never are. static int input_inline_eligible(const rd_block *b) { if...
+- `control_height` (function) `gui/bui_flow.c:624` `static double control_height(const rd_doc *doc, const rd_block *b, const cairo_font_extents_t *fe...`
+- `input_inline_size` (function) `gui/bui_flow.c:637` `static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_b...` -- The size of a native control in its line: the same widths draw_input_row paints * and the field height the row path...
+- `replaced_inline_size` (function) `gui/bui_flow.c:652` `static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,
        ...`
-- `replaced_is_inline_level` (function) `gui/bui_flow.c:682` `int replaced_is_inline_level(const rc_state *s, const rd_block *b)` -- True when a replaced block is INLINE-LEVEL content of the line already being built, rather than a block of its own.
-- `line_mate_box` (function) `gui/bui_flow.c:691` `int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)` -- The box a line-opening replaced element shares with the run that follows it on the line: the mate's, or the one...
-- `run_in_atom` (function) `gui/bui_flow.c:704` `static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside)` -- after the field, not around it). *align gets the line's text-align. int line_mate_box(const rd_doc *doc, const...
-- `inlines` (function) `gui/bui_flow.c:732` `* next run may also be a replaced element without its own break: consecutive
+- `replaced_is_inline_level` (function) `gui/bui_flow.c:683` `int replaced_is_inline_level(const rc_state *s, const rd_block *b)` -- True when a replaced block is INLINE-LEVEL content of the line already being built, rather than a block of its own.
+- `line_mate_box` (function) `gui/bui_flow.c:692` `int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)` -- The box a line-opening replaced element shares with the run that follows it on the line: the mate's, or the one...
+- `run_in_atom` (function) `gui/bui_flow.c:705` `static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside)` -- after the field, not around it). *align gets the line's text-align. int line_mate_box(const rd_doc *doc, const...
+- `inlines` (function) `gui/bui_flow.c:733` `* next run may also be a replaced element without its own break: consecutive
  * atomic inlines (`...`
-- `line_mate_of` (function) `gui/bui_flow.c:751` `static size_t line_mate_of(const rd_doc *doc, size_t i, size_t end)`
-- `place_inline_replaced` (function) `gui/bui_flow.c:787` `int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
+- `line_mate_of` (function) `gui/bui_flow.c:752` `static size_t line_mate_of(const rd_doc *doc, size_t i, size_t end)`
+- `place_inline_replaced` (function) `gui/bui_flow.c:788` `int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
            ...` -- Places an inline-level replaced element inside the open line as an atomic inline: it advances the pen like a word...
-- `css_replaced_box` (function) `gui/bui_flow.c:896` `static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w,
+- `css_replaced_box` (function) `gui/bui_flow.c:897` `static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w,
                ...` -- The box an unavailable replaced element gets from its own CSS: a definite width plus an aspect-ratio (CSS Sizing 4...
-- `emit_replaced_row_at` (function) `gui/bui_flow.c:941` `static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `emit_replaced_row_at` (function) `gui/bui_flow.c:942` `static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout *L,
              ...`
-- `time` (function) `gui/bui_flow.c:978` `* paint time (an icon button that is a flex item). */ r->x_off = repl_row_shift(doc, b, avail - sw);`
-- `box` (function) `gui/bui_flow.c:995` `* declared intrinsic size reserves that box (broken-image parity);`
-- `lone_strut` (function) `gui/bui_flow.c:1047` `static int lone_strut(cairo_t *cr, const ui_theme *th, const rd_block *b, double *above, double *...` -- The strut of the line a lone inline picture sits on (CSS 2.1 10.8.1): how far its block's font and * line-height...
-- `emit_replaced_row` (function) `gui/bui_flow.c:1065` `int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `time` (function) `gui/bui_flow.c:979` `* paint time (an icon button that is a flex item). */ r->x_off = repl_row_shift(doc, b, avail - sw);`
+- `box` (function) `gui/bui_flow.c:996` `* declared intrinsic size reserves that box (broken-image parity);`
+- `lone_strut` (function) `gui/bui_flow.c:1048` `static int lone_strut(cairo_t *cr, const ui_theme *th, const rd_block *b, double *above, double *...` -- The strut of the line a lone inline picture sits on (CSS 2.1 10.8.1): how far its block's font and * line-height...
+- `emit_replaced_row` (function) `gui/bui_flow.c:1066` `int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
                       r...` -- Lays a replaced element out as a row of its own.
-- `block_text_style` (function) `gui/bui_flow.c:1091` `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,
+- `block_text_style` (function) `gui/bui_flow.c:1092` `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,
            ...` -- The text style a block's text is drawn in: the UA style of its kind, the author colour (unless the theme is forced)...
-- `hang_marker` (function) `gui/bui_flow.c:1104` `static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const rd_bl...` -- The marker of an outside list item: a fragment ending where the item's first line starts, that the inline * boxes...
-- `run_inline_opacity` (function) `gui/bui_flow.c:1130` `static int run_inline_opacity(const rd_doc *doc, const rd_block *b)` -- The opacity an inline element without a box puts on a run.
-- `flow_text_block` (function) `gui/bui_flow.c:1137` `void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `hang_marker` (function) `gui/bui_flow.c:1105` `static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const rd_bl...` -- The marker of an outside list item: a fragment ending where the item's first line starts, that the inline * boxes...
+- `run_inline_opacity` (function) `gui/bui_flow.c:1131` `static int run_inline_opacity(const rd_doc *doc, const rd_block *b)` -- The opacity an inline element without a box puts on a run.
+- `flow_text_block` (function) `gui/bui_flow.c:1138` `void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
                         ...`
 
 ## gui/bui_frame.c
@@ -256,36 +272,37 @@ Depends on: `gui/bui_shared.h`
                  ...` -- One rect per element from a final layout, in document coordinates (spec/js_geom.md): every text fragment under its...
 - `publish_geometry` (function) `gui/bui_frame.c:153` `static void publish_geometry(browser_window *w, const rc_layout *L, double left,
                 ...` -- Hands the window's final layout to a TRUSTED page's JS.
-- `defer_root_z` (function) `gui/bui_frame.c:211` `static int defer_root_z(const rd_doc *doc, size_t root)` -- if (!bx->canvas_bg || bx->bg_rgb < 0 || bx->canvas_done) continue; double a = (bx->bg_alpha != PV_LEN_UNSET) ?
-- `root_at_cmp` (function) `gui/bui_frame.c:219` `static int root_at_cmp(const void *pa, const void *pb)`
-- `pass_close_clips` (function) `gui/bui_frame.c:243` `static void pass_close_clips(positioned_pass *p)`
-- `pass_paint_one` (function) `gui/bui_frame.c:296` `static void pass_paint_one(positioned_pass *p, const bt_positioned *pb)`
-- `pass_next_root` (function) `gui/bui_frame.c:309` `static size_t pass_next_root(const positioned_pass *p)` -- static void pass_paint_one(positioned_pass *p, const bt_positioned *pb) { if (p->w->nsub_defer > 0) {...
-- `pass_sort_roots` (function) `gui/bui_frame.c:315` `static void pass_sort_roots(positioned_pass *p)` -- Paint order is settled once: looking for the least root before every positioned box was * quadratic, on every frame.
-- `pass_paint_root` (function) `gui/bui_frame.c:331` `static void pass_paint_root(positioned_pass *p, size_t root)` -- p->root_done = (char *)calloc(L->ndefer, 1); p->roots = (root_at *)calloc(L->ndefer, sizeof *p->roots); if...
-- `paint_positioned_layer` (function) `gui/bui_frame.c:343` `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
+- `defer_root_z` (function) `gui/bui_frame.c:217` `static int defer_root_z(const rd_doc *doc, const rc_layout *L, size_t root)` -- if (!bx->canvas_bg || bx->bg_rgb < 0 || bx->canvas_done) continue; double a = (bx->bg_alpha != PV_LEN_UNSET) ?
+- `root_at_cmp` (function) `gui/bui_frame.c:224` `static int root_at_cmp(const void *pa, const void *pb)`
+- `pass_close_clips` (function) `gui/bui_frame.c:248` `static void pass_close_clips(positioned_pass *p)`
+- `pass_paint_one` (function) `gui/bui_frame.c:301` `static void pass_paint_one(positioned_pass *p, const bt_positioned *pb)`
+- `pass_next_root` (function) `gui/bui_frame.c:314` `static size_t pass_next_root(const positioned_pass *p)` -- static void pass_paint_one(positioned_pass *p, const bt_positioned *pb) { if (p->w->nsub_defer > 0) {...
+- `pass_sort_roots` (function) `gui/bui_frame.c:320` `static void pass_sort_roots(positioned_pass *p)` -- Paint order is settled once: looking for the least root before every positioned box was * quadratic, on every frame.
+- `pass_paint_root` (function) `gui/bui_frame.c:336` `static void pass_paint_root(positioned_pass *p, size_t root)` -- p->root_done = (char *)calloc(L->ndefer, 1); p->roots = (root_at *)calloc(L->ndefer, sizeof *p->roots); if...
+- `paint_positioned_layer` (function) `gui/bui_frame.c:348` `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
                  ...`
-- `flow_box_of` (function) `gui/bui_frame.c:392` `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)` -- pass_paint_one(&p, pb); } pass_close_clips(&p); flush_sub_defer(&p, NULL); for (size_t root; (root =...
-- `flow_index_build` (function) `gui/bui_frame.c:406` `static void flow_index_build(screen_flow_ctx *c, void **blob)` -- Builds the frame index into c (spec/group_index.md); on any allocation failure the * index stays NULL and the passes...
-- `flow_index_free` (function) `gui/bui_frame.c:470` `static void flow_index_free(void **blob)`
-- `paint_screen_inflow` (function) `gui/bui_frame.c:479` `static void paint_screen_inflow(const screen_flow_ctx *c, int only_root)` -- Paints the in-flow boxes and rows the pass `only_root` serves (see defer_wants): * -1 = everything that is not...
-- `bui_group_end` (function) `gui/bui_frame.c:552` `bui_group_end(cr, w, group, bx, left, origin,
+- `flow_box_of` (function) `gui/bui_frame.c:397` `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)` -- pass_paint_one(&p, pb); } pass_close_clips(&p); flush_sub_defer(&p, NULL); for (size_t root; (root =...
+- `flow_index_build` (function) `gui/bui_frame.c:411` `static void flow_index_build(screen_flow_ctx *c, void **blob)` -- Builds the frame index into c (spec/group_index.md); on any allocation failure the * index stays NULL and the passes...
+- `flow_index_free` (function) `gui/bui_frame.c:475` `static void flow_index_free(void **blob)`
+- `paint_screen_inflow` (function) `gui/bui_frame.c:484` `static void paint_screen_inflow(const screen_flow_ctx *c, int only_root)` -- Paints the in-flow boxes and rows the pass `only_root` serves (see defer_wants): * -1 = everything that is not...
+- `bui_group_end` (function) `gui/bui_frame.c:555` `bui_group_end(cr, w, group, bx, left, origin,
                                     &(bui_mask_ctx)`
-- `lazy_slot` (function) `gui/bui_frame.c:608` `static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx)`
-- `once` (function) `gui/bui_frame.c:660` `* box the layout never placed loads at once (fail open);`
-- `load_lazy_bg_images` (function) `gui/bui_frame.c:661` `static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,
+- `height` (function) `gui/bui_frame.c:572` `* and a declared height (including 0px);`
+- `lazy_slot` (function) `gui/bui_frame.c:609` `static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx)`
+- `once` (function) `gui/bui_frame.c:661` `* box the layout never placed loads at once (fail open);`
+- `load_lazy_bg_images` (function) `gui/bui_frame.c:662` `static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,
            ...` -- Fetches the deferred CSS background-images whose box is near the viewport (spec/lazy_load.md).
-- `paint_screen_deferred` (function) `gui/bui_frame.c:693` `static void paint_screen_deferred(void *ctx, int root)`
-- `gui_prof_now_ms` (function) `gui/bui_frame.c:698` `double gui_prof_now_ms(void)` -- if (twin != NULL) { slot->surface = cairo_surface_reference(twin->surface); slot->nat_w = twin->nat_w; slot->nat_h =...
-- `gui_prof_log` (function) `gui/bui_frame.c:703` `void gui_prof_log(const char *what, double ms)`
-- `layout_key_build` (function) `gui/bui_frame.c:714` `static void layout_key_build(const browser_window *w, double content_w, double content_h,
+- `paint_screen_deferred` (function) `gui/bui_frame.c:694` `static void paint_screen_deferred(void *ctx, int root)`
+- `gui_prof_now_ms` (function) `gui/bui_frame.c:699` `double gui_prof_now_ms(void)` -- if (twin != NULL) { slot->surface = cairo_surface_reference(twin->surface); slot->nat_w = twin->nat_w; slot->nat_h =...
+- `gui_prof_log` (function) `gui/bui_frame.c:704` `void gui_prof_log(const char *what, double ms)`
+- `layout_key_build` (function) `gui/bui_frame.c:715` `static void layout_key_build(const browser_window *w, double content_w, double content_h,
        ...` -- Every input layout_doc + position_doc read, observed into k: the document and its serial, the sizes, the whole theme...
-- `same_y` (function) `gui/bui_frame.c:761` `static int same_y(double a, double b)` -- First difference between two layouts of the same inputs, or NULL when they are the same * geometry: the differential...
-- `layout_diff` (function) `gui/bui_frame.c:763` `static const char *layout_diff(const rc_layout *a, const rc_layout *b)`
-- `layout_for_frame` (function) `gui/bui_frame.c:803` `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
+- `same_y` (function) `gui/bui_frame.c:762` `static int same_y(double a, double b)` -- First difference between two layouts of the same inputs, or NULL when they are the same * geometry: the differential...
+- `layout_diff` (function) `gui/bui_frame.c:764` `static const char *layout_diff(const rc_layout *a, const rc_layout *b)`
+- `layout_for_frame` (function) `gui/bui_frame.c:804` `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
                    ...` -- Lays the document out for this frame and returns the layout to paint: the retained one when every observed input is...
-- `layout_cache_free` (function) `gui/bui_frame.c:849` `void layout_cache_free(browser_window *w)` -- rc_free(L); ++w->lc_gen; double prof_t0 = gui_prof_now_ms(); layout_doc(cr, w, content_w, L); double prof_t1 =...
-- `paint_structured` (function) `gui/bui_frame.c:859` `void paint_structured(cairo_t *cr, browser_window *w, double content_top,
+- `layout_cache_free` (function) `gui/bui_frame.c:850` `void layout_cache_free(browser_window *w)` -- rc_free(L); ++w->lc_gen; double prof_t0 = gui_prof_now_ms(); layout_doc(cr, w, content_w, L); double prof_t1 =...
+- `paint_structured` (function) `gui/bui_frame.c:860` `void paint_structured(cairo_t *cr, browser_window *w, double content_top,
                        ...`
 
 ## gui/bui_freebug.c
@@ -317,18 +334,18 @@ Depends on: `gui/bui_shared.h`
 - `freebug_is_open` (function) `gui/bui_freebug.c:491` `int freebug_is_open(const browser_window *w)`
 - `freebug_repl_worker` (function) `gui/bui_freebug.c:498` `static tab *freebug_repl_worker(browser_window *w)` -- Returns the live page worker for the REPL, lazily (re)opening one bound to the active page's cache if none is kept...
 - `sees` (function) `gui/bui_freebug.c:505` `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);`
-- `freebug_pane_refresh` (function) `gui/bui_freebug.c:536` `static void freebug_pane_refresh(browser_window *w)` -- Runs the active panel's expression (fb_panes) in the page's REPL worker and stores the text it returns.
-- `freebug_set_tab` (function) `gui/bui_freebug.c:573` `static void freebug_set_tab(browser_window *w, int which)` -- Activates `tab`: each tab keeps its own editor text and scroll, so switching back finds the * argument and position...
-- `freebug_panes_invalidate` (function) `gui/bui_freebug.c:591` `void freebug_panes_invalidate(browser_window *w)` -- A new page (or a dropped worker) makes every fetched panel stale: forget them and, when the * window shows one...
-- `freebug_eval` (function) `gui/bui_freebug.c:598` `static void freebug_eval(browser_window *w)`
-- `freebug_set_editor` (function) `gui/bui_freebug.c:641` `static void freebug_set_editor(freebug_window *fb, const char *s)` -- char out[1100]; int m = snprintf(out, sizeof out, "%s %.1000s", r.is_exception ? "x" : "=", r.value ? r.value...
-- `freebug_complete` (function) `gui/bui_freebug.c:649` `static void freebug_complete(browser_window *w)` -- Tab in the console: completes the property path before the cursor.
-- `freebug_handle_key` (function) `gui/bui_freebug.c:679` `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
+- `freebug_pane_refresh` (function) `gui/bui_freebug.c:537` `static void freebug_pane_refresh(browser_window *w)` -- Runs the active panel's expression (fb_panes) in the page's REPL worker and stores the text it returns.
+- `freebug_set_tab` (function) `gui/bui_freebug.c:574` `static void freebug_set_tab(browser_window *w, int which)` -- Activates `tab`: each tab keeps its own editor text and scroll, so switching back finds the * argument and position...
+- `freebug_panes_invalidate` (function) `gui/bui_freebug.c:592` `void freebug_panes_invalidate(browser_window *w)` -- A new page (or a dropped worker) makes every fetched panel stale: forget them and, when the * window shows one...
+- `freebug_eval` (function) `gui/bui_freebug.c:599` `static void freebug_eval(browser_window *w)`
+- `freebug_set_editor` (function) `gui/bui_freebug.c:642` `static void freebug_set_editor(freebug_window *fb, const char *s)` -- char out[1100]; int m = snprintf(out, sizeof out, "%s %.1000s", r.is_exception ? "x" : "=", r.value ? r.value...
+- `freebug_complete` (function) `gui/bui_freebug.c:650` `static void freebug_complete(browser_window *w)` -- Tab in the console: completes the property path before the cursor.
+- `freebug_handle_key` (function) `gui/bui_freebug.c:680` `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
                                const...`
-- `freebug_pointer_button` (function) `gui/bui_freebug.c:732` `void freebug_pointer_button(browser_window *w, uint32_t serial,
+- `freebug_pointer_button` (function) `gui/bui_freebug.c:733` `void freebug_pointer_button(browser_window *w, uint32_t serial,
                                  ...`
-- `freebug_pointer_motion` (function) `gui/bui_freebug.c:761` `void freebug_pointer_motion(browser_window *w)`
-- `freebug_pointer_axis` (function) `gui/bui_freebug.c:783` `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
+- `freebug_pointer_motion` (function) `gui/bui_freebug.c:762` `void freebug_pointer_motion(browser_window *w)`
+- `freebug_pointer_axis` (function) `gui/bui_freebug.c:784` `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
 
 ## gui/bui_grow.c
 Depends on: `gui/bui_shared.h`

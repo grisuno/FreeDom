@@ -1,10 +1,10 @@
 # `src/pv_container.c`
 
-> Source: [src/pv_container.c:1](../../src/pv_container.c#L1) | language `c` | coverage 58.7% | [API index](../index.md)
+> Source: [src/pv_container.c:1](../../src/pv_container.c#L1) | language `c` | coverage 58.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`node_next`](#node_next), [`is_block_tag`](#is_block_tag), [`is_block_like`](#is_block_like), [`resolves`](#resolves), [`is_block_like_style`](#is_block_like_style), [`generates_box_style`](#generates_box_style), [`causes_block_break`](#causes_block_break), [`pre_ancestor`](#pre_ancestor), [`text_node_is_blank`](#text_node_is_blank), [`ua_tag_of`](#ua_tag_of), [`heading_level`](#heading_level), [`node_tag`](#node_tag), [`content`](#content), [`in_skipped_subtree`](#in_skipped_subtree), [`font_color_attr`](#font_color_attr), [`item_ordinal`](#item_ordinal), [`it`](#it), [`pv_content_hidden`](#pv_content_hidden), [`pv_text_ext_reset`](#pv_text_ext_reset), [`pv_text_ext_merge`](#pv_text_ext_merge), [`css_has_hbox`](#css_has_hbox), [`pv_mauto_of`](#pv_mauto_of), [`css_hbox_resolve`](#css_hbox_resolve), [`pv_control_frame_cleared`](#pv_control_frame_cleared), [`ua_field_background`](#ua_field_background), [`css_has_boxdeco`](#css_has_boxdeco), [`cont_reg_init`](#cont_reg_init), [`cont_reg_free`](#cont_reg_free), [`container_id`](#container_id), [`annotate_flow_run`](#annotate_flow_run), [`after_pending_emit`](#after_pending_emit), [`trying`](#trying), [`box_reg_has`](#box_reg_has), [`box_reg_free`](#box_reg_free), [`boxdef_from_style`](#boxdef_from_style), [`here`](#here), [`glyphs`](#glyphs), [`box_reg_id`](#box_reg_id), [`pseudo_box_reg`](#pseudo_box_reg), [`pseudo_inline_reg`](#pseudo_inline_reg), [`pseudo_generates_box`](#pseudo_generates_box), [`pv_link_table`](#pv_link_table), [`pv_lift_style`](#pv_lift_style), [`pv_keep_data`](#pv_keep_data)
+- **Functions:** [`node_next`](#node_next), [`is_block_tag`](#is_block_tag), [`is_block_like`](#is_block_like), [`resolves`](#resolves), [`is_block_like_style`](#is_block_like_style), [`generates_box_style`](#generates_box_style), [`causes_block_break`](#causes_block_break), [`pre_ancestor`](#pre_ancestor), [`text_node_is_blank`](#text_node_is_blank), [`ua_tag_of`](#ua_tag_of), [`heading_level`](#heading_level), [`node_tag`](#node_tag), [`content`](#content), [`in_skipped_subtree`](#in_skipped_subtree), [`font_color_attr`](#font_color_attr), [`item_ordinal`](#item_ordinal), [`it`](#it), [`pv_content_hidden`](#pv_content_hidden), [`pv_text_ext_reset`](#pv_text_ext_reset), [`pv_text_ext_merge`](#pv_text_ext_merge), [`css_has_hbox`](#css_has_hbox), [`pv_mauto_of`](#pv_mauto_of), [`css_hbox_resolve`](#css_hbox_resolve), [`pv_control_frame_cleared`](#pv_control_frame_cleared), [`ua_field_background`](#ua_field_background), [`css_has_boxdeco`](#css_has_boxdeco), [`cont_reg_init`](#cont_reg_init), [`cont_reg_free`](#cont_reg_free), [`container_id`](#container_id), [`annotate_flow_run`](#annotate_flow_run), [`after_pending_emit`](#after_pending_emit), [`trying`](#trying), [`box_reg_find`](#box_reg_find), [`box_reg_has`](#box_reg_has), [`box_reg_free`](#box_reg_free), [`boxdef_from_style`](#boxdef_from_style), [`here`](#here), [`glyphs`](#glyphs), [`box_reg_id`](#box_reg_id), [`pseudo_box_reg`](#pseudo_box_reg), [`pv_motion_elements`](#pv_motion_elements), [`pseudo_inline_reg`](#pseudo_inline_reg), [`pseudo_generates_box`](#pseudo_generates_box), [`pv_link_table`](#pv_link_table), [`pv_lift_style`](#pv_lift_style), [`pv_keep_data`](#pv_keep_data)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -23,6 +23,8 @@ flowchart LR
     n_src_pv_container_c__annotate_flow_run(["annotate_flow_run"])
     n_src_pv_container_c__item_ordinal(["item_ordinal"])
     n_src_pv_container_c__after_pending_emit(["after_pending_emit"])
+    n_src_pv_container_c__box_reg_has(["box_reg_has"])
+    n_src_pv_container_c__box_reg_find(["box_reg_find"])
     n_src_pv_container_c__boxdef_from_style(["boxdef_from_style"])
     n_src_pv_container_c__css_hbox_resolve(["css_hbox_resolve"])
     n_src_pv_container_c__box_reg_id(["box_reg_id"])
@@ -41,9 +43,6 @@ flowchart LR
     n_include_css_h__CSS_LEN_IS_INTRINSIC["css.CSS_LEN_IS_INTRINSIC"]
     n_src_page_view_internal_h__link_cont_chain["page_view_internal.link_cont_chain"]
     n_src_page_view_internal_h__pv_set_block_node["page_view_internal.pv_set_block_node"]
-    n_src_page_view_internal_h__pv_set_box["page_view_internal.pv_set_box"]
-    n_src_page_view_internal_h__pv_set_box_maxw["page_view_internal.pv_set_box_maxw"]
-    n_src_page_view_internal_h__pv_set_box_pct["page_view_internal.pv_set_box_pct"]
     n_src_pv_container_c__is_block_like --> n_src_pv_container_c__is_block_tag
     n_src_pv_container_c__is_block_like_style --> n_src_pv_container_c__is_block_like
     n_src_pv_container_c__causes_block_break --> n_src_pv_container_c__is_block_tag
@@ -51,9 +50,12 @@ flowchart LR
     n_src_pv_container_c__in_skipped_subtree --> n_src_pv_container_c__node_tag
     n_src_pv_container_c__annotate_flow_run --> n_src_pv_container_c__item_ordinal
     n_src_pv_container_c__after_pending_emit --> n_src_pv_container_c__annotate_flow_run
+    n_src_pv_container_c__box_reg_has --> n_src_pv_container_c__box_reg_find
     n_src_pv_container_c__boxdef_from_style --> n_src_pv_container_c__css_hbox_resolve
+    n_src_pv_container_c__box_reg_id --> n_src_pv_container_c__box_reg_find
     n_src_pv_container_c__box_reg_id --> n_src_pv_container_c__boxdef_from_style
     n_src_pv_container_c__box_reg_id --> n_src_pv_container_c__ua_tag_of
+    n_src_pv_container_c__pseudo_box_reg --> n_src_pv_container_c__box_reg_find
     n_src_pv_container_c__pseudo_box_reg --> n_src_pv_container_c__boxdef_from_style
     n_src_pv_container_c__pseudo_inline_reg --> n_src_pv_container_c__pseudo_box_reg
     n_src_pv_container_c__pseudo_generates_box --> n_src_pv_container_c__css_has_boxdeco
@@ -65,9 +67,6 @@ flowchart LR
     n_src_pv_container_c__css_hbox_resolve -.-> n_include_css_h__CSS_LEN_IS_INTRINSIC
     n_src_pv_container_c__annotate_flow_run -.-> n_src_page_view_internal_h__link_cont_chain
     n_src_pv_container_c__annotate_flow_run -.-> n_src_page_view_internal_h__pv_set_block_node
-    n_src_pv_container_c__annotate_flow_run -.-> n_src_page_view_internal_h__pv_set_box
-    n_src_pv_container_c__annotate_flow_run -.-> n_src_page_view_internal_h__pv_set_box_maxw
-    n_src_pv_container_c__annotate_flow_run -.-> n_src_page_view_internal_h__pv_set_box_pct
 ```
 
 ## Functions
@@ -441,7 +440,7 @@ int font_color_attr(lxb_dom_element_t *el)
 int item_ordinal(pv_item_track *tr, int cid, const lxb_dom_node_t *item)
 ```
 
-Ordinal for a run of container [`cid`](gui.bui_layout.h.md#cid) whose direct-child item is [`item`](src.css_expand.c.md#item) (NULL = anonymous: every such run is its own item). -1 when the run has no container.
+Ordinal for a run of container [`cid`](gui.bui_layout.h.md#cid) whose direct-child item is [`item`](src.canvas_text.c.md#item) (NULL = anonymous: every such run is its own item). -1 when the run has no container.
 
 **Parameters**
 
@@ -522,7 +521,7 @@ NULL-safe.
 |---|---|---|---|
 | `e` | `pv_text_ext *` |  |  |
 
-> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1286).
+> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1285).
 
 ---
 
@@ -597,7 +596,7 @@ The PV_MAUTO_* bits of an element's own horizontal auto margins.
 
 ### `css_hbox_resolve`
 
-`function` | [src/pv_container.c:435](../../src/pv_container.c#L435)
+`function` | [src/pv_container.c:439](../../src/pv_container.c#L439)
 
 ```c
 void css_hbox_resolve(const css_style *cs, pv_box_info *out)
@@ -620,7 +619,7 @@ void css_hbox_resolve(const css_style *cs, pv_box_info *out)
 
 ### `pv_control_frame_cleared`
 
-`function` | [src/pv_container.c:514](../../src/pv_container.c#L514)
+`function` | [src/pv_container.c:518](../../src/pv_container.c#L518)
 
 ```c
 int pv_control_frame_cleared(const css_style *cs)
@@ -642,7 +641,7 @@ The author cleared the control's frame on all four sides (pure): Firefox then pa
 
 ### `ua_field_background`
 
-`function` | [src/pv_container.c:526](../../src/pv_container.c#L526)
+`function` | [src/pv_container.c:530](../../src/pv_container.c#L530)
 
 ```c
 void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color)
@@ -664,7 +663,7 @@ A text field whose author frame replaces the native chrome (frame cleared, a bor
 
 ### `css_has_boxdeco`
 
-`function` | [src/pv_container.c:533](../../src/pv_container.c#L533)
+`function` | [src/pv_container.c:541](../../src/pv_container.c#L541)
 
 ```c
 int css_has_boxdeco(const css_style *cs)
@@ -686,7 +685,7 @@ int css_has_boxdeco(const css_style *cs)
 
 ### `cont_reg_init`
 
-`function` | [src/pv_container.c:686](../../src/pv_container.c#L686)
+`function` | [src/pv_container.c:695](../../src/pv_container.c#L695)
 
 ```c
 int cont_reg_init(pv_container_reg *reg, size_t cap)
@@ -711,7 +710,7 @@ Allocates a registry of `cap` slots.
 
 ### `cont_reg_free`
 
-`function` | [src/pv_container.c:699](../../src/pv_container.c#L699)
+`function` | [src/pv_container.c:708](../../src/pv_container.c#L708)
 
 ```c
 void cont_reg_free(pv_container_reg *reg)
@@ -729,7 +728,7 @@ void cont_reg_free(pv_container_reg *reg)
 
 ### `container_id`
 
-`function` | [src/pv_container.c:705](../../src/pv_container.c#L705)
+`function` | [src/pv_container.c:714](../../src/pv_container.c#L714)
 
 ```c
 int container_id(pv_container_reg *reg, const lxb_dom_node_t *node)
@@ -752,7 +751,7 @@ Id of node in reg, registering it on first sight. -1 when reg is full.
 
 ### `annotate_flow_run`
 
-`function` | [src/pv_container.c:794](../../src/pv_container.c#L794)
+`function` | [src/pv_container.c:803](../../src/pv_container.c#L803)
 
 ```c
 void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, const pv_cont_info *cont, const pv_box_info *box)
@@ -782,7 +781,7 @@ Shared by a text run and by the ::before run that opens the same element's first
 
 ### `after_pending_emit`
 
-`function` | [src/pv_container.c:823](../../src/pv_container.c#L823)
+`function` | [src/pv_container.c:832](../../src/pv_container.c#L832)
 
 ```c
 pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *items, pv_after_pending *ap, int node_id, int *pending_break)
@@ -809,7 +808,7 @@ pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *i
 
 ### `trying`
 
-`function` | [src/pv_container.c:851](../../src/pv_container.c#L851)
+`function` | [src/pv_container.c:860](../../src/pv_container.c#L860)
 
 ```c
 * a real page passes without trying (slashdot's front page saturates it), and past * it box_reg_...
@@ -825,11 +824,40 @@ pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *i
 
 ---
 
+<a id="box_reg_find"></a>
+
+### `box_reg_find`
+
+`function` | [src/pv_container.c:890](../../src/pv_container.c#L890)
+
+```c
+int box_reg_find(const pv_box_reg *r, const lxb_dom_node_t *key)
+```
+
+The id registered under key, or -1.
+
+An index that lost an entry to OOM is not trusted.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `pv_box_reg *` |  |  |
+| `key` | `lxb_dom_node_t *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`pv_ptrmap_get`](src.page_view_internal.h.md#pv_ptrmap_get)
+
+*Called by:* [`box_reg_has`](#box_reg_has), [`box_reg_id`](#box_reg_id), [`pseudo_box_reg`](#pseudo_box_reg)
+
+---
+
 <a id="box_reg_has"></a>
 
 ### `box_reg_has`
 
-`function` | [src/pv_container.c:889](../../src/pv_container.c#L889)
+`function` | [src/pv_container.c:898](../../src/pv_container.c#L898)
 
 ```c
 int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node)
@@ -846,7 +874,9 @@ Nonzero iff `node` registered a box (which then paints the node's own background
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`box_reg_has`](#box_reg_has) (src/page_view_internal.h:636).
+> **Inherited:** Documentation from [`box_reg_has`](#box_reg_has) (src/page_view_internal.h:646).
+
+*Calls:* [`box_reg_find`](#box_reg_find)
 
 ---
 
@@ -854,7 +884,7 @@ Nonzero iff `node` registered a box (which then paints the node's own background
 
 ### `box_reg_free`
 
-`function` | [src/pv_container.c:893](../../src/pv_container.c#L893)
+`function` | [src/pv_container.c:902](../../src/pv_container.c#L902)
 
 ```c
 void box_reg_free(pv_box_reg *r)
@@ -874,7 +904,7 @@ void box_reg_free(pv_box_reg *r)
 
 ### `boxdef_from_style`
 
-`function` | [src/pv_container.c:907](../../src/pv_container.c#L907)
+`function` | [src/pv_container.c:916](../../src/pv_container.c#L916)
 
 ```c
 void boxdef_from_style(pv_box_def *d, const css_style *cs)
@@ -901,7 +931,7 @@ Padding unset -> 0 (geometry default); the rest keep the css module's sentinels 
 
 ### `here`
 
-`function` | [src/pv_container.c:1021](../../src/pv_container.c#L1021)
+`function` | [src/pv_container.c:1030](../../src/pv_container.c#L1030)
 
 ```c
 * always 0 here (the engine sizes boxes by their content). An intrinsic * keyword on the block axis (CSS Sizing 3 section 5.1) is content height * with indefinite available space, i.e. `auto`: letting
@@ -921,7 +951,7 @@ Padding unset -> 0 (geometry default); the rest keep the css module's sentinels 
 
 ### `glyphs`
 
-`function` | [src/pv_container.c:1076](../../src/pv_container.c#L1076)
+`function` | [src/pv_container.c:1086](../../src/pv_container.c#L1086)
 
 ```c
 * glyphs (the runs carry it as their fill source);
@@ -941,7 +971,7 @@ Padding unset -> 0 (geometry default); the rest keep the css module's sentinels 
 
 ### `box_reg_id`
 
-`function` | [src/pv_container.c:1174](../../src/pv_container.c#L1174)
+`function` | [src/pv_container.c:1158](../../src/pv_container.c#L1158)
 
 ```c
 int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px)
@@ -960,7 +990,7 @@ Registers (or finds) the box for `node`. font_px is the element's COMPUTED font-
 
 **Returns:** `int`
 
-*Calls:* [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`boxdef_from_style`](#boxdef_from_style), [`ua_tag_of`](#ua_tag_of)
+*Calls:* [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`box_reg_find`](#box_reg_find), [`boxdef_from_style`](#boxdef_from_style), [`ua_tag_of`](#ua_tag_of)
 
 ---
 
@@ -968,7 +998,7 @@ Registers (or finds) the box for `node`. font_px is the element's COMPUTED font-
 
 ### `pseudo_box_reg`
 
-`function` | [src/pv_container.c:1221](../../src/pv_container.c#L1221)
+`function` | [src/pv_container.c:1217](../../src/pv_container.c#L1217)
 
 ```c
 int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double font_px)
@@ -987,9 +1017,32 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css
 
 **Returns:** `int`
 
-*Calls:* [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`boxdef_from_style`](#boxdef_from_style)
+*Calls:* [`pv_motion_key`](include.page_view.h.md#pv_motion_key), [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`box_reg_find`](#box_reg_find), [`boxdef_from_style`](#boxdef_from_style)
 
 *Called by:* [`pseudo_inline_reg`](#pseudo_inline_reg)
+
+---
+
+<a id="pv_motion_elements"></a>
+
+### `pv_motion_elements`
+
+`function` | [src/pv_container.c:1241](../../src/pv_container.c#L1241)
+
+```c
+void pv_motion_elements(pv_view *v, const pv_style_cache *cache, const pv_node_map *ids, const css_sheet *sheet)
+```
+
+The elements whose style was asked for, each with an animation or a transition (spec/motion.md 3).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `pv_view *` |  |  |
+| `cache` | `pv_style_cache *` |  |  |
+| `ids` | `pv_node_map *` |  |  |
+| `sheet` | `css_sheet *` |  |  |
 
 ---
 
@@ -997,7 +1050,7 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css
 
 ### `pseudo_inline_reg`
 
-`function` | [src/pv_container.c:1241](../../src/pv_container.c#L1241)
+`function` | [src/pv_container.c:1250](../../src/pv_container.c#L1250)
 
 ```c
 int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double font_px)
@@ -1020,7 +1073,7 @@ Returns its id or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pseudo_inline_reg`](#pseudo_inline_reg) (src/page_view_internal.h:643).
+> **Inherited:** Documentation from [`pseudo_inline_reg`](#pseudo_inline_reg) (src/page_view_internal.h:654).
 
 *Calls:* [`pseudo_box_reg`](#pseudo_box_reg)
 
@@ -1030,7 +1083,7 @@ Returns its id or -1.
 
 ### `pseudo_generates_box`
 
-`function` | [src/pv_container.c:1252](../../src/pv_container.c#L1252)
+`function` | [src/pv_container.c:1261](../../src/pv_container.c#L1261)
 
 ```c
 int pseudo_generates_box(const css_style *ps)
@@ -1054,13 +1107,11 @@ True iff a generated box paints or sizes something of its own: the same gate as 
 
 ### `pv_link_table`
 
-`function` | [src/pv_container.c:1277](../../src/pv_container.c#L1277)
+`function` | [src/pv_container.c:1286](../../src/pv_container.c#L1286)
 
 ```c
 void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids)
 ```
-
-Fills v->links with the pictures and the boxes that live inside an <a href> under root.
 
 **Parameters**
 
@@ -1071,8 +1122,6 @@ Fills v->links with the pictures and the boxes that live inside an <a href> unde
 | `boxes` | `pv_box_reg *` |  |  |
 | `ids` | `pv_node_map *` |  |  |
 
-> **Inherited:** Documentation from [`pv_link_table`](#pv_link_table) (src/page_view_internal.h:582).
-
 *Calls:* [`pv_ptrmap_free`](src.page_view_internal.h.md#pv_ptrmap_free), [`pv_ptrmap_get`](src.page_view_internal.h.md#pv_ptrmap_get), [`pv_ptrmap_put`](src.page_view_internal.h.md#pv_ptrmap_put), [`node_next`](#node_next), [`pv_links_href`](src.pv_links.c.md#pv_links_href)
 
 ---
@@ -1081,7 +1130,7 @@ Fills v->links with the pictures and the boxes that live inside an <a href> unde
 
 ### `pv_lift_style`
 
-`function` | [src/pv_container.c:1305](../../src/pv_container.c#L1305)
+`function` | [src/pv_container.c:1314](../../src/pv_container.c#L1314)
 
 ```c
 char *pv_lift_style(void *refs, const char *style, size_t len, size_t *outlen)
@@ -1100,7 +1149,7 @@ cch_style_fn over a dr_table: the long data: images of a style="" (spec/data_ref
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_lift_style`](#pv_lift_style) (src/page_view_internal.h:852).
+> **Inherited:** Documentation from [`pv_lift_style`](#pv_lift_style) (src/page_view_internal.h:863).
 
 ---
 
@@ -1108,7 +1157,7 @@ cch_style_fn over a dr_table: the long data: images of a style="" (spec/data_ref
 
 ### `pv_keep_data`
 
-`function` | [src/pv_container.c:1309](../../src/pv_container.c#L1309)
+`function` | [src/pv_container.c:1318](../../src/pv_container.c#L1318)
 
 ```c
 void pv_keep_data(pv_view *v, const dr_table *refs, const pv_box_def *d)
@@ -1124,7 +1173,7 @@ The view takes from refs what the images of box d name.
 | `refs` | `dr_table *` |  |  |
 | `d` | `pv_box_def *` |  |  |
 
-> **Inherited:** Documentation from [`pv_keep_data`](#pv_keep_data) (src/page_view_internal.h:854).
+> **Inherited:** Documentation from [`pv_keep_data`](#pv_keep_data) (src/page_view_internal.h:865).
 
 ---
 

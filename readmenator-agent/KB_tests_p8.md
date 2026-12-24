@@ -1,4 +1,4 @@
-# Subsystem: tests (page 8 of 12)
+# Subsystem: tests (page 8 of 13)
 Previous: [KB_tests_p7.md](KB_tests_p7.md)
 
 ## tests/test_js_native.c
@@ -156,8 +156,8 @@ Previous: [KB_tests_p7.md](KB_tests_p7.md)
   - `test_module_self_await_teardown` (function, line 674) `static void test_module_self_await_teardown(void **state)`
   - `realm_expect` (function, line 703) `static void realm_expect(js_context *ctx, const char *src, const char *want)`
   - `test_realms_isolate_and_clone` (function, line 711) `static void test_realms_isolate_and_clone(void **state)`
-  - `test_realm_shares_time_budget` (function, line 742) `static void test_realm_shares_time_budget(void **state)`
-  - `main` (function, line 756) `int main(void)`
+  - `test_realm_shares_time_budget` (function, line 736) `static void test_realm_shares_time_budget(void **state)`
+  - `main` (function, line 750) `int main(void)`
 - Depends on: `include/js_sandbox.h`
 
 ## tests/test_js_wasm.c
@@ -182,6 +182,34 @@ Previous: [KB_tests_p7.md](KB_tests_p7.md)
   - `WASM_MEM` (macro, line 24) `#define WASM_MEM`
   - `WASM_SPIN` (macro, line 28) `#define WASM_SPIN`
   - `WASM_BIG` (macro, line 30) `#define WASM_BIG`
+- Depends on: `include/tab.h`
+
+## tests/test_js_web.c
+- Doc: test_body: tab *t = *state; expect(t, "var out=''; async function rt(f){ var src=new Blob(['hola...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `no_net` (function, line 24) `static int no_net(void *ctx, const char *method, const char *url, const char *body, size_t blen,
+...`
+  - `setup` (function, line 34) `static int setup(void **state)`
+  - `teardown` (function, line 47) `static int teardown(void **state)`
+  - `expect` (function, line 49) `static void expect(tab *t, const char *js, const char *want)`
+  - `ticks` (function, line 59) `static void ticks(tab *t, int n)`
+  - `test_no_leftovers` (function, line 69) `static void test_no_leftovers(void **state)`
+  - `test_popover` (function, line 77) `static void test_popover(void **state)`
+  - `test_dialog` (function, line 88) `static void test_dialog(void **state)`
+  - `test_animation` (function, line 95) `static void test_animation(void **state)`
+  - `test_performance` (function, line 106) `static void test_performance(void **state)`
+  - `test_svg` (function, line 116) `static void test_svg(void **state)`
+  - `test_xpath` (function, line 127) `static void test_xpath(void **state)`
+  - `test_compression` (function, line 137) `static void test_compression(void **state)`
+  - `test_body` (function, line 152) `static void test_body(void **state)`
+  - `test_url_pattern` (function, line 164) `static void test_url_pattern(void **state)`
+  - `test_refusals` (function, line 181) `static void test_refusals(void **state)`
+  - `test_set_html` (function, line 191) `static void test_set_html(void **state)`
+  - `main` (function, line 196) `int main(int argc, char **argv)`
+  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
+  - `T` (macro, line 198) `#define T(f)`
 - Depends on: `include/tab.h`
 
 ## tests/test_json_lite.c
@@ -398,6 +426,24 @@ Previous: [KB_tests_p7.md](KB_tests_p7.md)
   - `main` (function, line 152) `int main(void)`
 - Depends on: `include/media_probe.h`
 
+## tests/test_motion.c
+- Doc: show: cmo_css c = { 0 }; char o[CMO_LISTS][CMO_TEXT]; if (animation != NULL) {...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `opacity` (function, line 16) `static cmo_vals opacity(double v)`
+  - `css` (function, line 22) `static cmo_css css(const char *animation, const char *transition)`
+  - `show` (function, line 37) `static void show(mo_state *s, double now, const char *animation, const char *transition, double b...`
+  - `at` (function, line 53) `static double at(mo_state *s, double now, int *moving)`
+  - `log_ev` (function, line 60) `static void log_ev(void *user, int32_t node, int ev, int anim, uint32_t what, double after, doubl...`
+  - `test_animation_over_time` (function, line 69) `static void test_animation_over_time(void **state)`
+  - `test_animation_keeps_its_place` (function, line 98) `static void test_animation_keeps_its_place(void **state)`
+  - `test_transition_and_reversal` (function, line 117) `static void test_transition_and_reversal(void **state)`
+  - `test_events` (function, line 137) `static void test_events(void **state)`
+  - `test_null_and_unknown` (function, line 164) `static void test_null_and_unknown(void **state)`
+  - `main` (function, line 177) `int main(void)`
+- Depends on: `include/motion.h`
+
 ## tests/test_mse.c
 - Doc: spec/mse.md: the three pure modules of Media Source Extensions -- container cutter (fmp4)...
 - Layer: testing
@@ -436,58 +482,6 @@ Previous: [KB_tests_p7.md](KB_tests_p7.md)
   - `test_parse` (function, line 75) `static void test_parse(void **state)`
   - `main` (function, line 94) `int main(void)`
 - Depends on: `include/msg_port.h`
-
-## tests/test_nav_token.c
-- Doc: Suite for nav_token (spec/nav_token.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_new_defaults` (function, line 11) `static void test_new_defaults(void **state)`
-  - `test_null_fails_closed` (function, line 28) `static void test_null_fails_closed(void **state)`
-  - `test_shared_reference` (function, line 39) `static void test_shared_reference(void **state)`
-  - `test_progress` (function, line 52) `static void test_progress(void **state)`
-  - `test_route` (function, line 70) `static void test_route(void **state)`
-  - `hammer` (function, line 93) `static void *hammer(void *arg)`
-  - `test_concurrent_refcount` (function, line 105) `static void test_concurrent_refcount(void **state)`
-  - `main` (function, line 116) `int main(void)`
-- Depends on: `include/nav_token.h`
-
-## tests/test_net_guard.c
-- Doc: Suite for net_guard (spec/net_guard.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `expect_private` (function, line 10) `static void expect_private(const char *const *ips, size_t n, int want)`
-  - `test_ipv4_private_and_special_ranges` (function, line 16) `static void test_ipv4_private_and_special_ranges(void **state)`
-  - `test_ipv4_public_edges` (function, line 29) `static void test_ipv4_public_edges(void **state)`
-  - `test_ipv6_private_and_special_ranges` (function, line 41) `static void test_ipv6_private_and_special_ranges(void **state)`
-  - `test_ipv4_embedded_in_ipv6_is_unwrapped` (function, line 56) `static void test_ipv4_embedded_in_ipv6_is_unwrapped(void **state)`
-  - `test_unclassifiable_fails_closed` (function, line 71) `static void test_unclassifiable_fails_closed(void **state)`
-  - `test_host_is_local` (function, line 93) `static void test_host_is_local(void **state)`
-  - `test_host_is_ip` (function, line 112) `static void test_host_is_ip(void **state)`
-  - `test_decide` (function, line 124) `static void test_decide(void **state)`
-  - `main` (function, line 150) `int main(void)`
-- Depends on: `include/net_guard.h`
-
-## tests/test_net_realm.c
-- Doc: test_classify_host_lookalikes: static void test_classify_host_i2p(void **state) { (void)state...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_classify_host_onion` (function, line 22) `static void test_classify_host_onion(void **state)`
-  - `test_classify_host_i2p` (function, line 30) `static void test_classify_host_i2p(void **state)`
-  - `test_classify_host_clearnet` (function, line 37) `static void test_classify_host_clearnet(void **state)`
-  - `test_classify_host_lookalikes` (function, line 44) `static void test_classify_host_lookalikes(void **state)`
-  - `test_classify_host_edges` (function, line 54) `static void test_classify_host_edges(void **state)`
-  - `test_classify_url` (function, line 67) `static void test_classify_url(void **state)`
-  - `test_route_onion` (function, line 79) `static void test_route_onion(void **state)`
-  - `test_route_i2p` (function, line 88) `static void test_route_i2p(void **state)`
-  - `test_route_clearnet` (function, line 96) `static void test_route_clearnet(void **state)`
-  - `test_route_null_blocked` (function, line 110) `static void test_route_null_blocked(void **state)`
-  - `test_realm_allows_http` (function, line 118) `static void test_realm_allows_http(void **state)`
-  - `test_names` (function, line 126) `static void test_names(void **state)`
-  - `main` (function, line 140) `int main(void)`
-- Depends on: `include/net_realm.h`
 
 
 Next: [KB_tests_p9.md](KB_tests_p9.md)

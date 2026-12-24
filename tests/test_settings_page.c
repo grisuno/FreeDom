@@ -144,6 +144,24 @@ static void test_extension_remove(void **state) {
     assert_int_equal(stp_find(&L, STP_ACT_EXT_REMOVE, 0), -1);
 }
 
+/* There is a way to a store and to a package of the disk, whatever is installed, at every width. */
+static void test_extension_sources(void **state) {
+    (void)state;
+    stp_state s = base(STP_CAT_EXTENSIONS);
+    for (double w = 300.0; w <= 1600.0; w += 100.0) {
+        s.n_exts = w > 800.0 ? 2 : 0;
+        stp_build(&s, w, 0.0, measure, NULL, &L);
+        assert_true(stp_find(&L, STP_ACT_EXT_FILE, 0) >= 0);
+        for (int i = 0; i < STP_STORE_COUNT; ++i) {
+            assert_true(stp_find(&L, STP_ACT_EXT_STORE, i) >= 0);
+            assert_int_equal(strncmp(stp_store_url(i), "https://", 8), 0);
+        }
+        check_geometry(w);
+    }
+    assert_null(stp_store_url(-1));
+    assert_null(stp_store_url(STP_STORE_COUNT));
+}
+
 static void test_sites(void **state) {
     (void)state;
     stp_state s = base(STP_CAT_SITES);
@@ -261,6 +279,7 @@ int main(void) {
         cmocka_unit_test(test_state_is_shown),
         cmocka_unit_test(test_search_engine),
         cmocka_unit_test(test_extension_remove),
+        cmocka_unit_test(test_extension_sources),
         cmocka_unit_test(test_sites),
         cmocka_unit_test(test_search_spans_categories),
         cmocka_unit_test(test_scroll_moves_content_not_sidebar),

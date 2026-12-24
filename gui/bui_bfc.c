@@ -303,6 +303,96 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
     return 1;
 }
 
+size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+                         const ui_theme *th, double content_w, const rd_doc *doc, size_t i, size_t j) {
+    const rd_block *b = rd_at(doc, i);
+    int key = defer_key_block(b), holds = 0;
+    size_t e = i;
+    for (; e < j; ++e) {
+        const rd_block *bk = rd_at(doc, e);
+        if (block_leaves_flow(doc, bk) || blank_gap_run(bk)) continue;
+        if (defer_key_block(bk) != key) break;
+        if (bk->float_oid == key) holds = 1;
+    }
+    int fbox = holds ? float_founder_box(doc, i, e, key) : -1;
+    if (fbox < 0 || s->ibx_open > 0 || s->nfloats >= RC_FLOAT_MAX) return i;
+    size_t before = i;
+    while (before > 0 && block_leaves_flow(doc, rd_at(doc, before - 1))) --before;
+    if (!b->block_break && s->line_open && L->nfrag > s->line_first && before > 0 &&
+        rd_at(doc, before - 1)->block_id == rd_box_at(doc, (size_t)fbox)->parent_id) return i;   /* met in the middle of a line */
+    for (size_t k = 0; k < rd_count(doc); ++k) {     /* a float that goes on elsewhere is a pulled column */
+        if (k == i) k = e;
+        if (k < rd_count(doc) && rd_at(doc, k)->float_id >= 0 && defer_key_block(rd_at(doc, k)) == key) return i;
+    }
+    for (size_t k = i; k < j; ++k) {                 /* nor one that a later float is pulled over */
+        const rd_block *bk = rd_at(doc, k);
+        if (bk->float_id < 0 || block_leaves_flow(doc, bk)) continue;
+        int nest = bk->float_oid >= 0;
+        if ((nest ? bk->float_oml : bk->float_ml) < 0 || (nest ? bk->float_omr : bk->float_mr) < 0 ||
+            (nest ? bk->float_oml_pct : bk->float_ml_pct) < 0 || (nest ? bk->float_omr_pct : bk->float_mr_pct) < 0) return i;
+    }
+    const pv_box_def *d = rd_box_at(doc, (size_t)fbox);
+    rc_defer_col col;
+    memset(&col, 0, sizeof col);
+    col.key = key;
+    col.nr = 1;
+    col.rs[0] = i;
+    col.re[0] = e;
+    const rd_block *in = b;
+    for (size_t k = i; k < e && in->float_oid != key; ++k) in = rd_at(doc, k);
+    if (in->float_oid != key) return i;
+
+    flush_line(L, s, th);
+    reconcile_boxes(cr, w, L, s, th, doc, content_w, d->parent_id, i);
+    double ctx_left, ctx_w;
+    rc_box_context(s, content_w, &ctx_left, &ctx_w);
+    double grown = table_grown_w(cr, w, th, NULL, doc, fbox, ctx_w);
+    double cw = grown > 0.0 ? grown + float_founder_edges(doc, fbox, ctx_w)
+                            : float_declared_w(doc, fbox, in->float_ow, in->float_ow_pct, ctx_w);
+    double ml = bx_lp_px(in->float_oml, in->float_oml_pct, ctx_w), mr = bx_lp_px(in->float_omr, in->float_omr_pct, ctx_w);
+    if (cw <= 0.0) {
+        cw = defer_col_shrink_w(cr, w, th, doc, &col, ctx_w);
+        if (cw <= 0.0) return i;
+        if (cw > ctx_w - ml - mr) cw = ctx_w - ml - mr;
+    }
+    if (cw < 1.0) cw = 1.0;
+    double mt = (d->box_mt != PV_LEN_UNSET && d->box_mt != PV_LEN_AUTO) ? bx_lp_px(d->box_mt, d->box_mt_pct, ctx_w) : 0.0;
+
+    /* CSS 2.1 9.5.1: no higher than the flow it is met in or an earlier float, below those it clears,
+     * and at the first height where it fits beside the others. */
+    double y = s->cur_top + s->prev_bottom, fl, fr;
+    int right = in->float_oside == CSS_FLOAT_RIGHT, clear = d->clear;
+    for (size_t k = i; k < e && clear == 0; ++k)     /* its own runs carry it when its box does not */
+        if (rd_at(doc, k)->float_id == key && !block_leaves_flow(doc, rd_at(doc, k))) clear = rd_at(doc, k)->float_clear;
+    for (int f = s->float_base; f < s->nfloats; ++f) {
+        if (s->floats[f].top > y) y = s->floats[f].top;
+        if (clear == CSS_CLEAR_BOTH || clear == (s->floats[f].side == 1 ? CSS_CLEAR_RIGHT : CSS_CLEAR_LEFT))
+            if (s->floats[f].bottom > y) y = s->floats[f].bottom;
+    }
+    for (int guard = 0; ; ++guard) {
+        rc_float_band(s, y, RC_FLOAT_STRUT, ctx_left, ctx_w, &fl, &fr);
+        if (fl + fr <= 0.0 || fl + fr + ml + cw + mr <= ctx_w + 0.01 || guard > RC_FLOAT_MAX) break;
+        double next = rc_float_next(s, y);
+        if (next <= y) break;
+        y = next;
+    }
+    double x = right ? ctx_left + ctx_w - fr - mr - cw : ctx_left + fl + ml;
+    size_t row0 = L->nrow, box0 = L->nbox, oof0 = L->noof_log;
+    double h = layout_bfc(cr, w, L, doc, i, e, key, fbox, cw, y + mt, -1);
+    if (h < 0.0) return i;
+    for (size_t r = row0; r < L->nrow; ++r) L->rows[r].x_off += x;
+    for (size_t r = box0; r < L->nbox; ++r) L->boxes[r].x += x;
+    oof_static_shift(L, oof0, x, 0.0);
+    fx_float_rect *fe = &s->floats[s->nfloats++];
+    fe->top = y;
+    fe->bottom = y + mt + h;
+    fe->side = right;
+    fe->edge = right ? x - ml : x + cw + mr;
+    s->float_depth = s->box_depth;
+    s->float_avail = content_w;
+    return e;
+}
+
 /* The outermost inline-block around run i that the open boxes do not hold yet, or -1. */
 static int unopened_atom(const rc_state *s, const rd_doc *doc, const rd_block *b) {
     int atom = -1, id = b->block_id;

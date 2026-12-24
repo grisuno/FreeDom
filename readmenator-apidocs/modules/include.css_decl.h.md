@@ -1,13 +1,13 @@
 # `include/css_decl.h`
 
-> Source: [include/css_decl.h:1](../../include/css_decl.h#L1) | language `h` | coverage 13.3% | [API index](../index.md)
+> Source: [include/css_decl.h:1](../../include/css_decl.h#L1) | language `h` | coverage 15.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`css_decl`](#css_decl)
 - **Type Aliases:** [`prop`](#prop)
 - **Functions:** [`order`](#order), [`contiguous`](#contiguous), [`part`](#part)
-- **Macros:** [`CSS_POOL_INIT`](#css_pool_init), [`CSS_POOL_HEADROOM`](#css_pool_headroom), [`CSS_MAX_BG_URLS`](#css_max_bg_urls), [`CSS_MAX_CONTENT_URLS`](#css_max_content_urls), [`CSS_MAX_KEYFRAMES`](#css_max_keyframes), [`CSS_MAX_KEYFRAME_STOPS`](#css_max_keyframe_stops), [`CSS_MAX_KEYFRAME_DECLS`](#css_max_keyframe_decls), [`CSS_INLINE_BG_URLS`](#css_inline_bg_urls), [`CSS_WIDE_PROBE_DECLS`](#css_wide_probe_decls)
+- **Macros:** [`CSS_POOL_INIT`](#css_pool_init), [`CSS_POOL_HEADROOM`](#css_pool_headroom), [`CSS_MAX_BG_URLS`](#css_max_bg_urls), [`CSS_MAX_CONTENT_URLS`](#css_max_content_urls), [`CSS_MAX_KEYFRAME_DECLS`](#css_max_keyframe_decls), [`CSS_INLINE_BG_URLS`](#css_inline_bg_urls), [`CSS_WIDE_PROBE_DECLS`](#css_wide_probe_decls)
 
 ## Type Diagram
 
@@ -26,7 +26,7 @@ classDiagram
 
 ### `css_decl`
 
-`struct` | [include/css_decl.h:260](../../include/css_decl.h#L260)
+`struct` | [include/css_decl.h:261](../../include/css_decl.h#L261)
 
 ```c
 typedef struct css_decl
@@ -40,7 +40,7 @@ typedef struct css_decl
 
 ### `prop`
 
-`type_alias` | [include/css_decl.h:259](../../include/css_decl.h#L259)
+`type_alias` | [include/css_decl.h:260](../../include/css_decl.h#L260)
 
 ```c
 typedef struct css_decl { int prop;
@@ -54,7 +54,7 @@ typedef struct css_decl { int prop;
 
 ### `order`
 
-`function` | [include/css_decl.h:50](../../include/css_decl.h#L50)
+`function` | [include/css_decl.h:48](../../include/css_decl.h#L48)
 
 ```c
 * The four margin slots are contiguous in CSS shorthand order (top,right,bottom, * left);
@@ -74,7 +74,7 @@ typedef struct css_decl { int prop;
 
 ### `contiguous`
 
-`function` | [include/css_decl.h:65](../../include/css_decl.h#L65)
+`function` | [include/css_decl.h:63](../../include/css_decl.h#L63)
 
 ```c
 * contiguous (dx,dy,color) so expand_shadow writes them as a group. */ P_FONTFAMILY, P_TEXTTRANSFORM, P_LETTERSPACING, P_WORDSPACING, P_SHADOW_DX, P_SHADOW_DY, P_SHADOW_COLOR, P_OPACITY, P_VALIGN, P_T
@@ -88,7 +88,7 @@ typedef struct css_decl { int prop;
 
 ### `part`
 
-`function` | [include/css_decl.h:224](../../include/css_decl.h#L224)
+`function` | [include/css_decl.h:222](../../include/css_decl.h#L222)
 
 ```c
 * each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM, P_CLIP_RIGHT_PM, P_CLIP_BOTTOM_PM, P_CLIP_LEFT_PM, /* A valid property with no effect on a static,
@@ -158,35 +158,11 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ---
 
-<a id="css_max_keyframes"></a>
-
-### `CSS_MAX_KEYFRAMES`
-
-`macro` | [include/css_decl.h:25](../../include/css_decl.h#L25)
-
-```c
-#define CSS_MAX_KEYFRAMES
-```
-
----
-
-<a id="css_max_keyframe_stops"></a>
-
-### `CSS_MAX_KEYFRAME_STOPS`
-
-`macro` | [include/css_decl.h:26](../../include/css_decl.h#L26)
-
-```c
-#define CSS_MAX_KEYFRAME_STOPS
-```
-
----
-
 <a id="css_max_keyframe_decls"></a>
 
 ### `CSS_MAX_KEYFRAME_DECLS`
 
-`macro` | [include/css_decl.h:27](../../include/css_decl.h#L27)
+`macro` | [include/css_decl.h:25](../../include/css_decl.h#L25)
 
 ```c
 #define CSS_MAX_KEYFRAME_DECLS
@@ -198,7 +174,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_INLINE_BG_URLS`
 
-`macro` | [include/css_decl.h:28](../../include/css_decl.h#L28)
+`macro` | [include/css_decl.h:26](../../include/css_decl.h#L26)
 
 ```c
 #define CSS_INLINE_BG_URLS
@@ -210,7 +186,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_WIDE_PROBE_DECLS`
 
-`macro` | [include/css_decl.h:35](../../include/css_decl.h#L35)
+`macro` | [include/css_decl.h:33](../../include/css_decl.h#L33)
 
 ```c
 #define CSS_WIDE_PROBE_DECLS

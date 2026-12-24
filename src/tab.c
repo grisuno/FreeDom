@@ -7,6 +7,7 @@
 
 #define _GNU_SOURCE
 
+#include "file_grant.h"
 #include "tab_internal.h"
 #include "gpu_proc.h"
 
@@ -139,6 +140,24 @@ void tab_refresh_alive(tab *t) {
     /* r == 0: still running, liveness unchanged. */
 }
 
+/* The motion table (spec/motion.md 3): counts, then the three arrays as they are; nothing in them is a
+ * pointer, and cmo_table_ok judges every number before anyone reads one. */
+static int read_motion(int fd, cmo_table *t) {
+    uint32_t h[3];
+    if (tab_read_full(fd, h, sizeof h) != 0 || h[0] > CMO_MAX_SPECS || h[1] > CMO_MAX_KF || h[2] > CMO_MAX_NODES) return -1;
+    if (h[2] == 0) return h[0] == 0 && h[1] == 0 ? 0 : -1;
+    t->spec = (cmo_css *)calloc((size_t)h[0] + 1, sizeof *t->spec);
+    t->kf = (cmo_kf *)calloc((size_t)h[1] + 1, sizeof *t->kf);
+    t->node = (cmo_node *)calloc(h[2], sizeof *t->node);
+    if (t->spec == NULL || t->kf == NULL || t->node == NULL) return -1;
+    t->nspec = t->capspec = h[0];
+    t->nkf = t->capkf = h[1];
+    t->nnode = t->capnode = h[2];
+    if ((h[0] && tab_read_full(fd, t->spec, h[0] * sizeof *t->spec) != 0) || (h[1] && tab_read_full(fd, t->kf, h[1] * sizeof *t->kf) != 0)
+        || tab_read_full(fd, t->node, h[2] * sizeof *t->node) != 0) return -1;
+    return cmo_table_ok(t) ? 0 : -1;
+}
+
 /* The link table: [nhref][n][nblank], each href as a field, n (node, index) pairs, nblank indexes. */
 static int read_links(int fd, pv_links *l) {
     uint32_t h[3];
@@ -163,12 +182,16 @@ static int read_links(int fd, pv_links *l) {
     return 0;
 }
 
+static int read_field_max(int fd, char **out, size_t *out_len, size_t max);
+
 /* Read one length-prefixed owned field from the child, capped against
  * amplification. *out is NUL-terminated. */
-int read_field(int fd, char **out, size_t *out_len) {
+int read_field(int fd, char **out, size_t *out_len) { return read_field_max(fd, out, out_len, TAB_MAX_INPUT); }
+
+static int read_field_max(int fd, char **out, size_t *out_len, size_t max) {
     size_t n = 0;
     if (tab_read_full(fd, &n, sizeof n) != 0) return -1;
-    if (n > TAB_MAX_INPUT) return -1;
+    if (n > max) return -1;
     if (n == (size_t)-1) return -1;
     char *buf = (char *)malloc(n + 1);
     if (buf == NULL) return -1;
@@ -501,128 +524,110 @@ static int read_view_raw(int fd, pv_view **out) {
             .transform_sx = f[63], .transform_sy = f[64], .transform_rotate = f[65],
             /* background-image size/repeat, 2026-07-16. */
             .bg_size = f[66], .bg_repeat = f[67],
-            /* animation-duration, Phase R1. */
-            .anim_duration_ms = f[68],
+            /* spec/motion.md 3 */
+            .animated = f[68], .motion_key = f[69],
             /* filter, Phase R3 */
-            .filter_blur = f[69], .filter_grayscale = f[70],
+            .filter_blur = f[70], .filter_grayscale = f[71],
             /* background-position, R5a */
-            .bg_pos_x = f[71], .bg_pos_y = f[72],
+            .bg_pos_x = f[72], .bg_pos_y = f[73],
             /* radial gradient flag, R5c */
-            .bg_grad_radial = f[73],
-            /* animation iterations/timing, Phase R1b */
-            .anim_iterations = f[78], .anim_timing = f[79],
-            /* Phase R4: animation direction, fill-mode, delay */
-            .anim_direction = f[80], .anim_fill_mode = f[81],
-            .anim_delay_ms = f[82],
-            /* Phase R1c: resolved @keyframes data */
-            .anim_nkf = f[83],
-            .anim_kf_pct = { f[84], f[85], f[86], f[87], f[88], f[89], f[90], f[91] },
-            .anim_kf_val = { f[92], f[93], f[94], f[95], f[96], f[97], f[98], f[99] },
-            /* Phase R1d: transform keyframe values */
-            .anim_kf_tx = { f[100], f[101], f[102], f[103], f[104], f[105], f[106], f[107] },
-            .anim_kf_ty = { f[108], f[109], f[110], f[111], f[112], f[113], f[114], f[115] },
-            .anim_kf_sx = { f[116], f[117], f[118], f[119], f[120], f[121], f[122], f[123] },
-            .anim_kf_sy = { f[124], f[125], f[126], f[127], f[128], f[129], f[130], f[131] },
-            .anim_kf_rot = { f[132], f[133], f[134], f[135], f[136], f[137], f[138], f[139] },
-            /* Phase R1e: background/foreground color keyframes */
-            .anim_kf_bg = { f[140], f[141], f[142], f[143], f[144], f[145], f[146], f[147] },
-            .anim_kf_fg = { f[148], f[149], f[150], f[151], f[152], f[153], f[154], f[155] },
-            /* Phase R3b: expanded filter functions */
-            .filter_brightness = f[156], .filter_contrast = f[157],
-            .filter_sepia = f[158], .filter_invert = f[159],
-            .filter_saturate = f[160], .filter_hue_rotate = f[161],
+            .bg_grad_radial = f[74],
+            .filter_brightness = f[79], .filter_contrast = f[80],
+            .filter_sepia = f[81], .filter_invert = f[82],
+            .filter_saturate = f[83], .filter_hue_rotate = f[84],
             /* M1.2c: skew + transform-origin */
-            .transform_skx = f[162], .transform_sky = f[163],
-            .transform_ox = f[164], .transform_oy = f[165],
+            .transform_skx = f[85], .transform_sky = f[86],
+            .transform_ox = f[87], .transform_oy = f[88],
             /* backdrop-filter blur, 2026-07-19 */
-            .backdrop_blur = f[166],
+            .backdrop_blur = f[89],
             /* background alpha percent, 2026-07-19 */
-            .bg_alpha = f[167],
+            .bg_alpha = f[90],
             /* filter: drop-shadow, 2026-07-19 */
-            .filter_drop_dx = f[168], .filter_drop_dy = f[169],
-            .filter_drop_blur = f[170], .filter_drop_color = f[171],
+            .filter_drop_dx = f[91], .filter_drop_dy = f[92],
+            .filter_drop_blur = f[93], .filter_drop_color = f[94],
             /* clip: rect() (P3) + explicit-height flag (Stage 2c), 2026-07-30 */
-            .clip_top = f[172], .clip_right = f[173],
-            .clip_bottom = f[174], .clip_left = f[175],
-            .box_h_set = f[176],
+            .clip_top = f[95], .clip_right = f[96],
+            .clip_bottom = f[97], .clip_left = f[98],
+            .box_h_set = f[99],
             /* css display, 2026-07-30 */
-            .display = f[177],
+            .display = f[100],
             /* <length-percentage> halves, 2026-08-12 */
-            .box_l_pct = f[178], .box_r_pct = f[179],
-            .box_min_w_pct = f[180],
-            .pad_t_pct = f[181], .pad_r_pct = f[182],
-            .pad_b_pct = f[183], .pad_l_pct = f[184],
-            .inset_top_pct = f[185], .inset_right_pct = f[186],
-            .inset_bottom_pct = f[187], .inset_left_pct = f[188],
+            .box_l_pct = f[101], .box_r_pct = f[102],
+            .box_min_w_pct = f[103],
+            .pad_t_pct = f[104], .pad_r_pct = f[105],
+            .pad_b_pct = f[106], .pad_l_pct = f[107],
+            .inset_top_pct = f[108], .inset_right_pct = f[109],
+            .inset_bottom_pct = f[110], .inset_left_pct = f[111],
             /* Multi-column container params, 2026-08-12. */
-            .col_count = f[189], .col_width = f[190], .col_gap = f[191],
-            .col_fill = f[192], .col_span = f[193],
-            .col_rule_w = f[194], .col_rule_style = f[195],
-            .col_rule_color = f[196],
+            .col_count = f[112], .col_width = f[113], .col_gap = f[114],
+            .col_fill = f[115], .col_span = f[116],
+            .col_rule_w = f[117], .col_rule_style = f[118],
+            .col_rule_color = f[119],
             /* border-radius corners + percentage halves, 2026-08-12. */
-            .border_radius_tr = f[197], .border_radius_br = f[198],
-            .border_radius_bl = f[199],
-            .radius_tl_pct = f[200], .radius_tr_pct = f[201],
-            .radius_br_pct = f[202], .radius_bl_pct = f[203],
+            .border_radius_tr = f[120], .border_radius_br = f[121],
+            .border_radius_bl = f[122],
+            .radius_tl_pct = f[123], .radius_tr_pct = f[124],
+            .radius_br_pct = f[125], .radius_bl_pct = f[126],
             /* translate() percentage halves, 2026-08-12. */
-            .transform_tx_pct = f[204], .transform_ty_pct = f[205],
+            .transform_tx_pct = f[127], .transform_ty_pct = f[128],
             /* line-clamp, 2026-08-12. */
-            .line_clamp = f[206],
+            .line_clamp = f[129],
             /* The box's own vertical margins + UA identity, 2026-08-14. */
-            .box_mt = f[207], .box_mb = f[208],
-            .box_mt_pct = f[209], .box_mb_pct = f[210],
-            .ua_tag = f[211], .font_px = f[212],
+            .box_mt = f[130], .box_mb = f[131],
+            .box_mt_pct = f[132], .box_mb_pct = f[133],
+            .ua_tag = f[134], .font_px = f[135],
             /* background-position percentage halves + background-size pair. */
-            .bg_pos_x_pct = f[213], .bg_pos_y_pct = f[214],
-            .bg_size_w = f[215], .bg_size_h = f[216],
-            .bg_size_w_pct = f[217], .bg_size_h_pct = f[218],
-            .node_id = (dom_node_id)(uint32_t)f[219],
-            .box_mw = f[220], .box_mw_pct = f[221],
-            .box_min_w_set = (f[222] != 0),
-            .line_align = (f[223] >= 0 && f[223] <= 8) ? f[223] : 0,
-            .box_w_intrinsic = (f[224] == PV_W_MIN_CONTENT) ? PV_W_MIN_CONTENT : (f[224] != 0),
-            .col_grow = (f[225] > 0 && f[225] <= CSS_LEN_MAX) ? f[225] : 0,
-            .col_mauto = f[226] & (PV_MAUTO_TOP | PV_MAUTO_BOTTOM),
-            .bsh_n = (f[227] >= 0 && f[227] <= PV_BSHADOW_LAYERS) ? f[227] : 0,
-            .box_h_pct = (f[246] >= 0 && f[246] <= 100000) ? f[246] : 0,
+            .bg_pos_x_pct = f[136], .bg_pos_y_pct = f[137],
+            .bg_size_w = f[138], .bg_size_h = f[139],
+            .bg_size_w_pct = f[140], .bg_size_h_pct = f[141],
+            .node_id = (dom_node_id)(uint32_t)f[142],
+            .box_mw = f[143], .box_mw_pct = f[144],
+            .box_min_w_set = (f[145] != 0),
+            .line_align = (f[146] >= 0 && f[146] <= 8) ? f[146] : 0,
+            .box_w_intrinsic = (f[147] == PV_W_MIN_CONTENT) ? PV_W_MIN_CONTENT : (f[147] != 0),
+            .col_grow = (f[148] > 0 && f[148] <= CSS_LEN_MAX) ? f[148] : 0,
+            .col_mauto = f[149] & (PV_MAUTO_TOP | PV_MAUTO_BOTTOM),
+            .bsh_n = (f[150] >= 0 && f[150] <= PV_BSHADOW_LAYERS) ? f[150] : 0,
+            .box_h_pct = (f[169] >= 0 && f[169] <= 100000) ? f[169] : 0,
             /* radial geometry from the confined worker: every field re-validated */
-            .bg_rad_size = (f[247] >= 0 && f[247] <= 16 + 4) ? f[247] : 0,
-            .bg_rad_cx = rad_len_ok(f[248], 500),
-            .bg_rad_cy = rad_len_ok(f[249], 500),
-            .bg_rad_rx = rad_len_ok(f[250], CG_LEN_UNSET),
-            .bg_rad_ry = rad_len_ok(f[251], CG_LEN_UNSET),
-            .canvas_bg = (f[252] == 1) ? 1 : 0,
+            .bg_rad_size = (f[170] >= 0 && f[170] <= 16 + 4) ? f[170] : 0,
+            .bg_rad_cx = rad_len_ok(f[171], 500),
+            .bg_rad_cy = rad_len_ok(f[172], 500),
+            .bg_rad_rx = rad_len_ok(f[173], CG_LEN_UNSET),
+            .bg_rad_ry = rad_len_ok(f[174], CG_LEN_UNSET),
+            .canvas_bg = (f[175] == 1) ? 1 : 0,
             /* mask from the confined worker: counts and enums clamped, the layer words are
              * decoded defensively by cm_decode_layer */
-            .mask_n = (f[253] >= 0 && f[253] <= 2) ? f[253] : 0,
-            .mask_comp = (f[254] >= 0 && f[254] <= 3) ? f[254] : 0,
-            .mask_clip = (f[255] >= 0 && f[255] <= 15) ? f[255] : 0,
-            .mask_w = { f[256], f[257], f[258], f[259], f[260], f[261] },
-            .mask_ref1 = (f[262] >= 0 && f[262] <= 1024) ? f[262] : 0,
+            .mask_n = (f[176] >= 0 && f[176] <= 2) ? f[176] : 0,
+            .mask_comp = (f[177] >= 0 && f[177] <= 3) ? f[177] : 0,
+            .mask_clip = (f[178] >= 0 && f[178] <= 15) ? f[178] : 0,
+            .mask_w = { f[179], f[180], f[181], f[182], f[183], f[184] },
+            .mask_ref1 = (f[185] >= 0 && f[185] <= 1024) ? f[185] : 0,
             /* a percentage of the border box, saturated like every other per-mille half */
-            .clip_top_pm = clip_pm_ok(f[263]), .clip_right_pm = clip_pm_ok(f[264]),
-            .clip_bottom_pm = clip_pm_ok(f[265]), .clip_left_pm = clip_pm_ok(f[266]),
-            .bg_clip = (f[267] == CSS_BGC_PADDING_BOX || f[267] == CSS_BGC_CONTENT_BOX) ? f[267] : 0,
+            .clip_top_pm = clip_pm_ok(f[186]), .clip_right_pm = clip_pm_ok(f[187]),
+            .clip_bottom_pm = clip_pm_ok(f[188]), .clip_left_pm = clip_pm_ok(f[189]),
+            .bg_clip = (f[190] == CSS_BGC_PADDING_BOX || f[190] == CSS_BGC_CONTENT_BOX) ? f[190] : 0,
         };
         /* mask image geometry from the confined worker: the enums are clamped here, the
          * lengths are bounded by bx_background_layer exactly like the background's. */
-        for (int k = 0; k < PV_MASK_GEO_N; ++k) bd.mask_geo[k] = f[268 + k];
-        bd.oof_inline = (f[278] != 0);
-        bd.vcenter = (f[279] != 0);
-        bd.box_min_h_set = (f[282] != 0);
-        bd.box_max_h_zero = (f[283] != 0);
-        bd.legend = (f[284] >= 1 && f[284] <= PV_CAPTION_BOTTOM) ? f[284] : 0;
-        bd.valign = ((f[285] >= 0 && f[285] <= CSS_VA_BOTTOM) || PV_VALIGN_IS_LEN(f[285])) ? f[285] : 0;
-        bd.clear = (f[281] >= CSS_CLEAR_LEFT && f[281] <= CSS_CLEAR_BOTH) ? f[281] : 0;
-        bd.holds_floats = (f[280] == 2 || f[280] == 3) ? f[280] : (f[280] != 0);
+        for (int k = 0; k < PV_MASK_GEO_N; ++k) bd.mask_geo[k] = f[191 + k];
+        bd.oof_inline = (f[201] != 0);
+        bd.vcenter = (f[202] != 0);
+        bd.box_min_h_set = (f[205] != 0);
+        bd.box_max_h_zero = (f[206] != 0);
+        bd.legend = (f[207] >= 1 && f[207] <= PV_CAPTION_BOTTOM) ? f[207] : 0;
+        bd.valign = ((f[208] >= 0 && f[208] <= CSS_VA_BOTTOM) || PV_VALIGN_IS_LEN(f[208])) ? f[208] : 0;
+        bd.ua_flow = f[209] & PV_UA_FLOW_ALL;
+        bd.clear = (f[204] >= CSS_CLEAR_LEFT && f[204] <= CSS_CLEAR_BOTH) ? f[204] : 0;
+        bd.holds_floats = (f[203] == 2 || f[203] == 3) ? f[203] : (f[203] != 0);
         if (bd.mask_geo[CSS_MG_REPEAT] < CSS_BGR_UNSET || bd.mask_geo[CSS_MG_REPEAT] > CSS_BGR_ROUND)
             bd.mask_geo[CSS_MG_REPEAT] = CSS_BGR_UNSET;
         if (bd.mask_geo[CSS_MG_SIZE] < 0 || bd.mask_geo[CSS_MG_SIZE] > CSS_BGS_CONTAIN)
             bd.mask_geo[CSS_MG_SIZE] = 0;
         for (int k = 0; k < (PV_BSHADOW_LAYERS - 1) * 6; ++k)
-            bd.bsh_x[k / 6][k % 6] = f[228 + k];
+            bd.bsh_x[k / 6][k % 6] = f[151 + k];
         for (int k = 0; k < CSS_GRAD_STOPS_MAX; ++k)
-            bd.bg_grad_pos[k] = (k < 4) ? f[74 + k] : -1;
+            bd.bg_grad_pos[k] = (k < 4) ? f[75 + k] : -1;
         /* background-image url() text, 2026-07-16: length-prefixed like the run
          * string fields. Bounded against PV_BG_URL_MAX like every fixed box
          * buffer -- a hostile/corrupted stream that claims a longer string fails
@@ -665,13 +670,6 @@ static int read_view_raw(int fd, pv_view **out) {
         if (cafter_len >= sizeof bd.content_after_str) { free(cafter); pv_free(v); return -1; }
         memcpy(bd.content_after_str, cafter, cafter_len + 1);
         free(cafter);
-        /* Phase R4: @keyframes animation name. */
-        char *aname = NULL;
-        size_t aname_len = 0;
-        if (read_field(fd, &aname, &aname_len) != 0) { pv_free(v); return -1; }
-        if (aname_len >= sizeof bd.anim_name) { free(aname); pv_free(v); return -1; }
-        memcpy(bd.anim_name, aname, aname_len + 1);
-        free(aname);
         if (pv_add_box_def(v, &bd) != PV_OK) { pv_free(v); return -1; }
     }
 
@@ -681,7 +679,7 @@ static int read_view_raw(int fd, pv_view **out) {
         if (tab_read_full(fd, &nc, sizeof nc) != 0) { pv_free(v); return -1; }
         if (nc > PV_MAX_CONTAINERS_WIRE) { pv_free(v); return -1; }
         for (size_t ci = 0; ci < nc; ++ci) {
-            int32_t cf[33 + 3 * PV_GRID_TRACKS];
+            int32_t cf[34 + 3 * PV_GRID_TRACKS];
             if (tab_read_full(fd, cf, sizeof cf) != 0) { pv_free(v); return -1; }
             pv_cont_def cd;
             memset(&cd, 0, sizeof cd);
@@ -734,6 +732,8 @@ static int read_view_raw(int fd, pv_view **out) {
             }
             cd.auto_col = cf[k++];
             cd.auto_col_min = cf[k++];
+            cd.outer_box = cf[k++];
+            if (cd.outer_box < 0 || cd.outer_box > INT32_MAX / 2) cd.outer_box = 0;   /* the reader checks it against the boxes */
             if (cd.auto_col_min < 0 || cd.auto_col_min > CSS_TMIN_MAX) cd.auto_col_min = 0;
             /* A hostile worker cannot make the parent chain point outside the
              * table: an out-of-range parent degrades the container to top level
@@ -807,7 +807,7 @@ static int read_view_raw(int fd, pv_view **out) {
         }
     }
 
-    if (read_links(fd, &v->links) != 0) { pv_free(v); return -1; }
+    if (read_links(fd, &v->links) != 0 || read_motion(fd, &v->motion) != 0) { pv_free(v); return -1; }
 
     *out = v;
     return 0;
@@ -1076,6 +1076,10 @@ int tab_set_webgl(tab *t, int on, const char *exe) {
     return 0;
 }
 
+void tab_set_text(tab *t, tab_text_fn fn) {
+    if (t != NULL) t->text = fn;
+}
+
 void tab_set_media_decoder(tab *t, tab_media_fn fn) {
     if (t != NULL) t->media_dec = fn;
 }
@@ -1304,7 +1308,7 @@ int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_
     *method = *url = *body = *rawh = NULL;
     if (read_field(t->resp_fd, method, &mlen) != 0) return -1;
     if (read_field(t->resp_fd, url, &ulen) != 0) { free(*method); return -1; }
-    if (read_field(t->resp_fd, body, blen) != 0) { free(*method); free(*url); return -1; }
+    if (read_field_max(t->resp_fd, body, blen, TAB_MAX_UPLOAD) != 0) { free(*method); free(*url); return -1; }
     if (read_field(t->resp_fd, rawh, hlen) != 0) { free(*method); free(*url); free(*body); return -1; }
     return 0;
 }
@@ -1341,8 +1345,10 @@ int tab_serve_subreq(tab *t, int net_granted, int css_granted) {
     int over = t->in_op && t->op_net_us >= tab_op_budget_us(t);
     struct timespec f0, f1;
     clock_gettime(CLOCK_MONOTONIC, &f0);
-    if (!over && tab_subreq_permitted(net_granted, css_granted, method))
-    {
+    if (strncmp(url, FG_SCHEME, sizeof FG_SCHEME - 1) == 0) {      /* a file the user picked: no request */
+        ok = net_granted && fg_read(t->files, url, &rbody, &rlen) == 0;
+        status = ok ? 200 : 0;
+    } else if (!over && tab_subreq_permitted(net_granted, css_granted, method)) {
         rqm_ask ask = { RQM_FETCH, t->page_url, t->page_rpolicy };
         const char *lines = rqm_take_dest(hlen <= RP_HDR_MAX_BYTES ? rawh : NULL, &ask.dest);
         ok = tab_fetch_one(t, ask, method, url, body, blen, lines,

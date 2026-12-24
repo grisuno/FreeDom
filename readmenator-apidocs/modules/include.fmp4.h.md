@@ -30,17 +30,6 @@ classDiagram
     <<struct>> f4_seg
 ```
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_include_fmp4_h__F4_MAX_SEGMENT(["F4_MAX_SEGMENT"])
-    n_gui_bui_flow_c__time["bui_flow.time"]
-    n_include_fmp4_h__F4_MAX_SEGMENT -.-> n_gui_bui_flow_c__time
-```
-
 ## Structs
 
 <a id="f4_track"></a>
@@ -208,7 +197,5 @@ typedef struct f4_seg { size_t len;
 ```
 
 A box or segment larger than this is an error: nobody streams it, and it would never complete.
-
-*Calls:* [`time`](gui.bui_flow.c.md#time)
 
 ---

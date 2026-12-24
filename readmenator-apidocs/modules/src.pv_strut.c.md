@@ -50,7 +50,7 @@ pv_run.strut_* of the last run, printed by the text node [`text`](include.ext_pr
 | `sheet` | `css_sheet *` |  |  |
 | `cache` | `pv_style_cache *` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_strut`](#pv_set_strut) (src/page_view_internal.h:708).
+> **Inherited:** Documentation from [`pv_set_strut`](#pv_set_strut) (src/page_view_internal.h:719).
 
 *Calls:* [`cached_element_style_ref`](src.page_view_internal.h.md#cached_element_style_ref), [`is_mono_tag`](src.page_view_internal.h.md#is_mono_tag), [`node_tag`](src.page_view_internal.h.md#node_tag), [`pv_cached_font_px`](src.page_view_internal.h.md#pv_cached_font_px), [`pv_cached_line_scale`](src.page_view_internal.h.md#pv_cached_line_scale)
 

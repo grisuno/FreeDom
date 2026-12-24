@@ -604,7 +604,7 @@ double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double
 
 position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px + per-mille, the pair of a <length-percentage>; unset/auto px with no percentage = auto).
 
-[`start`](include.video_controls.h.md#start) (left/top) wins over `end`. basis is the containing block's size on that axis; <= 0 = indefinite, where a percentage computes to auto.
+`start` (left/top) wins over `end`. basis is the containing block's size on that axis; <= 0 = indefinite, where a percentage computes to auto.
 
 **Parameters**
 

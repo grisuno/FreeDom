@@ -7,6 +7,7 @@
 #define FREEDOM_TAB_INTERNAL_H
 
 
+#include "motion.h"
 #include "tab.h"
 #include "media_frames.h"
 #include "anchor.h"
@@ -39,6 +40,7 @@
 #include "js_dom.h"
 #include "js_trusted.h"
 #include "js_wasm.h"
+#include "js_web.h"
 #include "wamr_glue.h"
 #include "identity.h"
 #include "js_env.h"
@@ -103,7 +105,7 @@ typedef struct tab_iobuf {
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
 #define TAB_WIRE_B_N 81
-#define TAB_WIRE_BOX_F_N 286
+#define TAB_WIRE_BOX_F_N 210
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
 /* Anti-amplification cap on the number of display-list runs the parent will
@@ -160,7 +162,8 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
        /* [size_t len][media bytes] -> mf wire of decoded frames (spec/media_frames.md) */
        TAG_MEDIA = 5, TAG_PREVIEW = 6, TAG_GL = 7,
        TAG_MSE = 8,
-       TAG_COOKIE = 9 };   /* [set?:1][len][assignment] -> [len][document.cookie] (spec/cookie.md) */   /* mw_req -> mw_rep (spec/mse.md) */   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
+       TAG_COOKIE = 9,
+       TAG_TEXT = 10 };   /* [cvt_req][family][text] -> [ok:4][cvt_metrics][path] (spec/canvas_text.md) */   /* [set?:1][len][assignment] -> [len][document.cookie] (spec/cookie.md) */   /* mw_req -> mw_rep (spec/mse.md) */   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
 
 #define TAB_MAX_ASYNC_PENDING SQB_MAX_JOBS            /* deferred requests outstanding */
 #define TAB_MAX_NET_ROUNDS    32                      /* drain rounds per operation */
@@ -170,6 +173,7 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
 /* Per-page subresource caps (anti-DoS): a hostile script cannot drive unbounded fetches
  * or amplification through the parent. */
 #define TAB_MAX_SUBREQ        1024   /* an application ships its bundle in hundreds of files (discord.com: 311 scripts) */
+#define TAB_MAX_UPLOAD        ((size_t)(64u * 1024u * 1024u) + 65536u)   /* a request body: FM_MULTIPART_MAX and its action */
 #define TAB_MAX_SUBRESOURCE   ((size_t)(16u * 1024u * 1024u))  /* matches SF_DEFAULT_MAX_BODY; modern app bundles (e.g. youtube main) exceed 8 MiB */
 #define TAB_MAX_JS_JOBS       4096   /* pending-job pump bound (promise microtasks) */
 
@@ -200,6 +204,7 @@ typedef struct child_state {
     hp_document    *doc;
     dom_index      *idx;
     js_context     *js;
+    struct mo_state *motion;   /* what moves on the page, for its events (tab_child_motion.c) */
     int             repl_api;  /* Freebug command-line API installed for this page */
     jd_opaque       jd_op;  /* per-context binding state; lives with child_state */
     jd_click_state *click;  /* owned by child_state, freed on reset */
@@ -312,6 +317,7 @@ typedef struct net_reply {
 /* =========================== parent side ============================= */
 
 struct tab {
+    struct fg_set *files;   /* what the user let this document read (spec/js_blob.md), lazily made */
     pid_t pid;
     int   req_fd;   /* parent writes requests here */
     int   resp_fd;  /* parent reads responses here */
@@ -372,6 +378,7 @@ struct tab {
     sqb           *batch;        /* deferred subrequests in flight (spec/subreq_async.md), lazily made */
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */
     tab_fetch_fn   fetcher;
+    tab_text_fn    text;           /* canvas text (spec/canvas_text.md) */
     tab_media_fn   media_dec;      /* video frames for drawImage(video) (spec/media_frames.md) */
     int            live_frames;    /* the caller runs the iframes (tab_set_live_frames) */
     int            webgl;          /* WebGL served for trusted loads (spec/webgl.md) */
@@ -422,6 +429,7 @@ int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
                                 double *font_px, int *inherited, int *item);
 int child_elements_at(void *ctx, double x, double y, dom_node_id *out, size_t cap);   /* jd_point_fn */
 int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
+int child_rect(void *ctx, dom_node_id h, jg_rect *out, int client[2]);
 int child_fetch(void *vctx, const char *method, const char *url,
                        const char *body, size_t body_len, const char *req_headers,
                        int *out_status, char **out_body, size_t *out_body_len,
@@ -429,12 +437,16 @@ int child_fetch(void *vctx, const char *method, const char *url,
 const char *child_cookie(void *vctx, const char *set);
 void child_cookie_forget(child_state *cs);
 int fd_write_io(void *c, void *buf, size_t n);
+int child_text(void *vctx, const cvt_req *q, const char *family, const char *text, cvt_metrics *m, float **path);
 int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);
 int child_mse(void *vctx, const mw_req *q, mw_rep *rep);
 int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);
 void child_net_drain(child_state *cs, int settle_ms);
 int child_start_parser_async(child_state *cs, const char *src);
 double prof_now_ms(void);
+/* The view just derived starts or stops animations: their events (spec/motion.md 5). */
+void child_motion(child_state *cs, const pv_view *v);
+void child_motion_free(child_state *cs);
 int prof_on(void);
 void prof_lap(const char *what, double *t0);
 void child_prepare_js(child_state *cs);

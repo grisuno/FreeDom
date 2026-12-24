@@ -2562,8 +2562,10 @@ static void test_dump_console_shows_output_and_error(void **state) {
     fclose(o);
 
     assert_non_null(strstr(out, "Freebug console"));
-    assert_non_null(strstr(out, "[log] LOGMARK 2"));        /* console.log + computed arg */
-    assert_non_null(strstr(out, "[warn] WARNMARK"));         /* console.warn */
+    assert_non_null(strstr(out, "[log] "));
+    assert_non_null(strstr(out, "LOGMARK 2"));              /* console.log + computed arg */
+    assert_non_null(strstr(out, "[warn] "));
+    assert_non_null(strstr(out, "WARNMARK"));                /* console.warn */
     assert_non_null(strstr(out, "[error] "));               /* uncaught ReferenceError */
     assert_non_null(strstr(out, "boomUndefined"));           /* error names the missing fn */
 
@@ -3458,16 +3460,19 @@ static void test_dump_layout_nested_padded_item_opens_once(void **state) {
     assert_int_equal(run_freedom("--author-css --dump-layout __freedom_nestpad.html",
                                  out, sizeof out, &rc), 0);
     assert_int_equal(rc, 0);
-    int padded = 0;
+    int padded = 0, last = -1;
     for (char *q = strstr(out, "box["); q != NULL; q = strstr(q + 1, "box[")) {
         double x, top, w, h;
         int bid;
         size_t i;
         if (sscanf(q, "box[%zu] bid=%d x=%lf top=%lf w=%lf h=%lf", &i, &bid, &x, &top, &w, &h) == 6
-            && h == 38.0 && top < 40.0 && w < 200.0)
+            && h == 38.0 && top < 40.0 && w < 200.0) {
+            assert_int_not_equal(bid, last);                 /* the same box never twice in a row */
+            last = bid;
             ++padded;
+        }
     }
-    assert_int_equal(padded, 1);
+    assert_int_equal(padded, 2);                             /* the padded item, and the <li> around it */
     /* The overlay fills the padded box: 38px, not the 18px of its content. */
     char *p = strstr(out, "pos[0]");
     assert_non_null(p);
@@ -3896,6 +3901,86 @@ static void test_dump_layout_float_two_columns(void **state) {
 }
 
 /* --- nested holy-grail pull-up rail (spec/float.md §7d.6) --- */
+
+/* The box line `box[..] bid=N` of a --dump-layout, or 0. */
+static int layout_box(const char *out, int bid, double *x, double *top, double *w) {
+    for (const char *p = out; (p = strstr(p, "] bid=")) != NULL; p += 6) {
+        int id = -1;
+        if (sscanf(p, "] bid=%d x=%lf top=%lf w=%lf", &id, x, top, w) == 4 && id == bid) return 1;
+    }
+    return 0;
+}
+
+static void layout_flags(const char *html, const char *flags, char *out, size_t cap) {
+    char cmd[128];
+    int rc = -1;
+    FILE *f = fopen("__freedom_layout.html", "w");
+    assert_non_null(f);
+    assert_int_equal(fwrite(html, 1, strlen(html), f), strlen(html));
+    fclose(f);
+    snprintf(cmd, sizeof cmd, "%s --dump-layout __freedom_layout.html", flags);
+    assert_int_equal(run_freedom(cmd, out, cap, &rc), 0);
+    assert_int_equal(rc, 0);
+    unlink("__freedom_layout.html");
+}
+
+/* spec/table_layout.md "Ancho declarado": the declared width of a table is a minimum. */
+static void test_dump_layout_table_grows_to_its_columns(void **state) {
+    (void)state;
+    char out[16384];
+    double x, top, w;
+    layout_flags("<!DOCTYPE html><style>body{margin:0}table{width:100px;border-spacing:0}td{padding:0}"
+              "i{display:block;width:250px;height:9px}</style><table style=\"border:1px solid\"><tr><td id=c><i></i></table>",
+              "--author-css", out, sizeof out);
+    int grown = 0;
+    for (int b = 0; b < 4; ++b) if (layout_box(out, b, &x, &top, &w) && w > 251.0 && w < 253.0) grown = 1;
+    assert_true(grown);
+}
+
+/* spec/float.md 7e: a float that holds a float is still beside the text that follows, clears, and
+ * does not end the page's flow. */
+static void test_dump_layout_float_table_holding_a_float(void **state) {
+    (void)state;
+    char out[16384];
+    layout_flags("<!DOCTYPE html><style>body{margin:0}table{float:right;clear:right;width:200px;border:1px solid}</style>"
+              "<table><tr><td>k<td>v<tr><th colspan=2><span style=\"float:right\">E</span>Sci</table>"
+              "<p style=\"margin:0\">Beside it.</p>"
+              "<table><tr><td>k<td>v<tr><th colspan=2><span style=\"float:right\">E</span>Sci</table>",
+              "--author-css", out, sizeof out);
+    int beside = 0, tables = 0;
+    double low = 0.0;
+    for (const char *p = out; (p = strstr(p, "row[")) != NULL; ++p) {
+        double top, h, x;
+        if (sscanf(strchr(p, ']'), "] top=%lf h=%lf x_off=%lf", &top, &h, &x) == 3 && x < 1.0 && top < 1.0) beside = 1;
+    }
+    for (const char *p = out; (p = strstr(p, " w=200.0")) != NULL; ++p) {
+        const char *line = p;
+        while (line > out && line[-1] != '\n') --line;
+        double x, top;
+        if (strstr(line, "bid=") == NULL || sscanf(strstr(line, " x="), " x=%lf top=%lf", &x, &top) != 2) continue;
+        assert_true(x > 799.0 && x < 801.0);
+        assert_true(tables == 0 ? top < 1.0 : top > low + 50.0);
+        low = top;
+        ++tables;
+    }
+    assert_true(beside);
+    assert_int_equal(tables, 2);
+}
+
+/* spec/page_view.md "Controles sin CSS de autor": lists keep the indent that holds their markers. */
+static void test_dump_layout_list_indent_without_author_css(void **state) {
+    (void)state;
+    char out[16384];
+    layout_flags("<!DOCTYPE html><ul><li>one</ul><blockquote>q</blockquote><ul style=\"padding:0\"><li>bare</ul>", "", out, sizeof out);
+    int in = 0, flush = 0;
+    for (const char *p = out; (p = strstr(p, "x_off=")) != NULL; ++p) {
+        double x = atof(p + 6);
+        if (x > 39.0 && x < 41.0) ++in;
+        if (x < 1.0) ++flush;
+    }
+    assert_int_equal(in, 2);
+    assert_int_equal(flush, 1);
+}
 
 /* A pulled column spends its founder margin twice unless rows shift by the
  * packed OUTER x: the inner band pack applies every item's margin
@@ -5132,6 +5217,9 @@ int main(void) {
         cmocka_unit_test(test_dump_layout_root_box_survives_replaced_run),
         cmocka_unit_test(test_dump_layout_float_two_columns),
         cmocka_unit_test(test_dump_layout_pulled_rail_single_margin),
+        cmocka_unit_test(test_dump_layout_table_grows_to_its_columns),
+        cmocka_unit_test(test_dump_layout_float_table_holding_a_float),
+        cmocka_unit_test(test_dump_layout_list_indent_without_author_css),
         cmocka_unit_test(test_dump_layout_flex_badges_share_row),
         cmocka_unit_test(test_dump_layout_row_nested_in_column),
         cmocka_unit_test(test_dump_layout_flex_auto_margin_push_right),

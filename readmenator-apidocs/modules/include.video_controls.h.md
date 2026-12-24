@@ -213,8 +213,6 @@ Always finite.
 
 **Returns:** `* in *`
 
-*Called by:* [`main`](src.freedom.c.md#main)
-
 ---
 
 <a id="vcl_segment_start"></a>

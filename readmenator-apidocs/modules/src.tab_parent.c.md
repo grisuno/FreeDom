@@ -1,10 +1,10 @@
 # `src/tab_parent.c`
 
-> Source: [src/tab_parent.c:1](../../src/tab_parent.c#L1) | language `c` | coverage 23.1% | [API index](../index.md)
+> Source: [src/tab_parent.c:1](../../src/tab_parent.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`tab_load`](#tab_load), [`tab_set_preview`](#tab_set_preview), [`tab_set_cancel`](#tab_set_cancel), [`tab_load_ex`](#tab_load_ex), [`tab_load_full`](#tab_load_full), [`tab_click`](#tab_click), [`tab_click_at`](#tab_click_at), [`tab_tick`](#tab_tick), [`tab_submit`](#tab_submit), [`tab_dispatch_event`](#tab_dispatch_event), [`tab_dispatch_mouse`](#tab_dispatch_mouse), [`tab_read_view`](#tab_read_view), [`tab_eval`](#tab_eval), [`tab_decode_image`](#tab_decode_image), [`tab_decode_image_data_url`](#tab_decode_image_data_url), [`tab_alive`](#tab_alive), [`tab_child_pid`](#tab_child_pid), [`tab_close`](#tab_close), [`tab_dispose`](#tab_dispose), [`tab_page_free`](#tab_page_free), [`tab_eval_result_free`](#tab_eval_result_free), [`tab_image_free`](#tab_image_free), [`tab_write_full`](#tab_write_full), [`tab_set_geometry`](#tab_set_geometry), [`tab_async_fd`](#tab_async_fd), [`tab_async_busy`](#tab_async_busy), [`tab_async_done`](#tab_async_done), [`tab_tick_async`](#tab_tick_async), [`tab_input_async`](#tab_input_async), [`tab_geometry_async`](#tab_geometry_async), [`tab_async_finish`](#tab_async_finish), [`tab_popstate`](#tab_popstate), [`tab_ws_event`](#tab_ws_event), [`tab_set_storage`](#tab_set_storage), [`tab_anchor_free`](#tab_anchor_free), [`tab_anchor_query`](#tab_anchor_query), [`tab_anchor_query_ex`](#tab_anchor_query_ex)
+- **Functions:** [`tab_load`](#tab_load), [`tab_set_preview`](#tab_set_preview), [`tab_set_cancel`](#tab_set_cancel), [`tab_load_ex`](#tab_load_ex), [`tab_load_full`](#tab_load_full), [`tab_click`](#tab_click), [`tab_click_at`](#tab_click_at), [`tab_tick`](#tab_tick), [`tab_submit`](#tab_submit), [`tab_dispatch_event`](#tab_dispatch_event), [`tab_dispatch_mouse`](#tab_dispatch_mouse), [`tab_read_view`](#tab_read_view), [`tab_eval`](#tab_eval), [`tab_decode_image`](#tab_decode_image), [`tab_decode_image_data_url`](#tab_decode_image_data_url), [`tab_alive`](#tab_alive), [`tab_child_pid`](#tab_child_pid), [`tab_grant_file`](#tab_grant_file), [`tab_close`](#tab_close), [`tab_dispose`](#tab_dispose), [`tab_page_free`](#tab_page_free), [`tab_eval_result_free`](#tab_eval_result_free), [`tab_image_free`](#tab_image_free), [`tab_write_full`](#tab_write_full), [`tab_set_geometry`](#tab_set_geometry), [`tab_async_fd`](#tab_async_fd), [`tab_async_busy`](#tab_async_busy), [`tab_async_done`](#tab_async_done), [`tab_tick_async`](#tab_tick_async), [`tab_input_async`](#tab_input_async), [`tab_geometry_async`](#tab_geometry_async), [`tab_async_finish`](#tab_async_finish), [`tab_popstate`](#tab_popstate), [`tab_ws_event`](#tab_ws_event), [`tab_set_storage`](#tab_set_storage), [`tab_anchor_free`](#tab_anchor_free), [`tab_anchor_query`](#tab_anchor_query), [`tab_anchor_query_ex`](#tab_anchor_query_ex)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -28,6 +28,7 @@ flowchart LR
     n_src_tab_parent_c__tab_anchor_query(["tab_anchor_query"])
     n_src_tab_parent_c__tab_anchor_query_ex(["tab_anchor_query_ex"])
     n_src_tab_parent_c__tab_anchor_free(["tab_anchor_free"])
+    n_include_file_grant_h__fg_clear["file_grant.fg_clear"]
     n_include_gpu_proc_h__gpu_client_reset["gpu_proc.gpu_client_reset"]
     n_src_req_meta_c__rqm_rp_from_html["req_meta.rqm_rp_from_html"]
     n_src_tab_c__io_failure["tab.io_failure"]
@@ -49,6 +50,7 @@ flowchart LR
     n_src_tab_parent_c__tab_anchor_query --> n_src_tab_parent_c__tab_anchor_query_ex
     n_src_tab_parent_c__tab_anchor_query_ex --> n_src_tab_parent_c__tab_anchor_free
     n_src_tab_parent_c__tab_anchor_query_ex --> n_src_tab_parent_c__tab_write_full
+    n_src_tab_parent_c__tab_load_full -.-> n_include_file_grant_h__fg_clear
     n_src_tab_parent_c__tab_load_full -.-> n_include_gpu_proc_h__gpu_client_reset
     n_src_tab_parent_c__tab_load_full -.-> n_src_req_meta_c__rqm_rp_from_html
     n_src_tab_parent_c__tab_load_full -.-> n_src_tab_c__io_failure
@@ -61,7 +63,6 @@ flowchart LR
     n_src_tab_parent_c__tab_eval -.-> n_src_tab_c__send_request
     n_src_tab_parent_c__tab_eval -.-> n_src_tab_internal_h__read_console
     n_src_tab_parent_c__tab_eval -.-> n_src_tab_internal_h__read_field
-    n_src_tab_parent_c__tab_eval -.-> n_src_tab_internal_h__tab_read_full
 ```
 
 ## Functions
@@ -70,7 +71,7 @@ flowchart LR
 
 ### `tab_load`
 
-`function` | [src/tab_parent.c:503](../../src/tab_parent.c#L503)
+`function` | [src/tab_parent.c:526](../../src/tab_parent.c#L526)
 
 ```c
 tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)
@@ -95,7 +96,7 @@ tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)
 
 ### `tab_set_preview`
 
-`function` | [src/tab_parent.c:507](../../src/tab_parent.c#L507)
+`function` | [src/tab_parent.c:530](../../src/tab_parent.c#L530)
 
 ```c
 void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)
@@ -115,7 +116,7 @@ void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)
 
 ### `tab_set_cancel`
 
-`function` | [src/tab_parent.c:513](../../src/tab_parent.c#L513)
+`function` | [src/tab_parent.c:536](../../src/tab_parent.c#L536)
 
 ```c
 void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)
@@ -133,7 +134,7 @@ NULL disarms.
 | `ctx` | `int (*cancelled)(void * )` |  |  |
 | `ctx` | `void *` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_cancel`](#tab_set_cancel) (include/tab.h:580).
+> **Inherited:** Documentation from [`tab_set_cancel`](#tab_set_cancel) (include/tab.h:594).
 
 ---
 
@@ -141,7 +142,7 @@ NULL disarms.
 
 ### `tab_load_ex`
 
-`function` | [src/tab_parent.c:530](../../src/tab_parent.c#L530)
+`function` | [src/tab_parent.c:553](../../src/tab_parent.c#L553)
 
 ```c
 tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)
@@ -169,7 +170,7 @@ tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_pag
 
 ### `tab_load_full`
 
-`function` | [src/tab_parent.c:534](../../src/tab_parent.c#L534)
+`function` | [src/tab_parent.c:557](../../src/tab_parent.c#L557)
 
 ```c
 tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url, int run_js, int reader, int prefers_dark, tab_page *out)
@@ -190,7 +191,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
 
 **Returns:** `tab_status`
 
-*Calls:* [`gpu_client_reset`](include.gpu_proc.h.md#gpu_client_reset), [`rqm_rp_from_html`](src.req_meta.c.md#rqm_rp_from_html), [`io_failure`](src.tab.c.md#io_failure), [`read_console`](src.tab_internal.h.md#read_console), [`read_field`](src.tab_internal.h.md#read_field), [`read_view`](src.tab_internal.h.md#read_view), [`tab_read_full`](src.tab_internal.h.md#tab_read_full), [`tab_refresh_alive`](src.tab_internal.h.md#tab_refresh_alive), [`tab_write_full`](#tab_write_full)
+*Calls:* [`fg_clear`](include.file_grant.h.md#fg_clear), [`gpu_client_reset`](include.gpu_proc.h.md#gpu_client_reset), [`rqm_rp_from_html`](src.req_meta.c.md#rqm_rp_from_html), [`io_failure`](src.tab.c.md#io_failure), [`read_console`](src.tab_internal.h.md#read_console), [`read_field`](src.tab_internal.h.md#read_field), [`read_view`](src.tab_internal.h.md#read_view), [`tab_read_full`](src.tab_internal.h.md#tab_read_full), [`tab_refresh_alive`](src.tab_internal.h.md#tab_refresh_alive), [`tab_write_full`](#tab_write_full)
 
 *Called by:* [`pgl_run`](src.page_load.c.md#pgl_run), [`tab_load_ex`](#tab_load_ex)
 
@@ -200,7 +201,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
 
 ### `tab_click`
 
-`function` | [src/tab_parent.c:745](../../src/tab_parent.c#L745)
+`function` | [src/tab_parent.c:769](../../src/tab_parent.c#L769)
 
 ```c
 tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)
@@ -224,7 +225,7 @@ tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)
 
 ### `tab_click_at`
 
-`function` | [src/tab_parent.c:764](../../src/tab_parent.c#L764)
+`function` | [src/tab_parent.c:788](../../src/tab_parent.c#L788)
 
 ```c
 tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)
@@ -250,7 +251,7 @@ tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y,
 
 ### `tab_tick`
 
-`function` | [src/tab_parent.c:769](../../src/tab_parent.c#L769)
+`function` | [src/tab_parent.c:793](../../src/tab_parent.c#L793)
 
 ```c
 tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)
@@ -272,7 +273,7 @@ tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)
 
 ### `tab_submit`
 
-`function` | [src/tab_parent.c:807](../../src/tab_parent.c#L807)
+`function` | [src/tab_parent.c:831](../../src/tab_parent.c#L831)
 
 ```c
 tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)
@@ -294,7 +295,7 @@ tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)
 
 ### `tab_dispatch_event`
 
-`function` | [src/tab_parent.c:855](../../src/tab_parent.c#L855)
+`function` | [src/tab_parent.c:879](../../src/tab_parent.c#L879)
 
 ```c
 tab_status tab_dispatch_event(tab *t, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value, tab_page *out)
@@ -322,7 +323,7 @@ tab_status tab_dispatch_event(tab *t, dom_node_id node_id, const char *event_typ
 
 ### `tab_dispatch_mouse`
 
-`function` | [src/tab_parent.c:899](../../src/tab_parent.c#L899)
+`function` | [src/tab_parent.c:923](../../src/tab_parent.c#L923)
 
 ```c
 tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button, tab_page *out)
@@ -350,7 +351,7 @@ tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id, const char *event_typ
 
 ### `tab_read_view`
 
-`function` | [src/tab_parent.c:909](../../src/tab_parent.c#L909)
+`function` | [src/tab_parent.c:933](../../src/tab_parent.c#L933)
 
 ```c
 tab_status tab_read_view(tab *t, tab_page *out)
@@ -375,7 +376,7 @@ Used by tab_mutation_request, tab_subreq, tab_dispatch_event.
 
 ### `tab_eval`
 
-`function` | [src/tab_parent.c:1052](../../src/tab_parent.c#L1052)
+`function` | [src/tab_parent.c:1076](../../src/tab_parent.c#L1076)
 
 ```c
 tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)
@@ -400,7 +401,7 @@ tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)
 
 ### `tab_decode_image`
 
-`function` | [src/tab_parent.c:1140](../../src/tab_parent.c#L1140)
+`function` | [src/tab_parent.c:1165](../../src/tab_parent.c#L1165)
 
 ```c
 tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)
@@ -423,7 +424,7 @@ tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image 
 
 ### `tab_decode_image_data_url`
 
-`function` | [src/tab_parent.c:1147](../../src/tab_parent.c#L1147)
+`function` | [src/tab_parent.c:1172](../../src/tab_parent.c#L1172)
 
 ```c
 tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)
@@ -447,7 +448,7 @@ tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *ou
 
 ### `tab_alive`
 
-`function` | [src/tab_parent.c:1161](../../src/tab_parent.c#L1161)
+`function` | [src/tab_parent.c:1186](../../src/tab_parent.c#L1186)
 
 ```c
 int tab_alive(const tab *t)
@@ -463,7 +464,7 @@ Nonzero while the worker process is believed alive.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_alive`](#tab_alive) (include/tab.h:573).
+> **Inherited:** Documentation from [`tab_alive`](#tab_alive) (include/tab.h:587).
 
 *Calls:* [`tab_refresh_alive`](src.tab_internal.h.md#tab_refresh_alive)
 
@@ -473,7 +474,7 @@ Nonzero while the worker process is believed alive.
 
 ### `tab_child_pid`
 
-`function` | [src/tab_parent.c:1167](../../src/tab_parent.c#L1167)
+`function` | [src/tab_parent.c:1192](../../src/tab_parent.c#L1192)
 
 ```c
 pid_t tab_child_pid(const tab *t)
@@ -489,7 +490,38 @@ The worker's process id (for monitoring), or -1.
 
 **Returns:** `pid_t`
 
-> **Inherited:** Documentation from [`tab_child_pid`](#tab_child_pid) (include/tab.h:576).
+> **Inherited:** Documentation from [`tab_child_pid`](#tab_child_pid) (include/tab.h:590).
+
+---
+
+<a id="tab_grant_file"></a>
+
+### `tab_grant_file`
+
+`function` | [src/tab_parent.c:1196](../../src/tab_parent.c#L1196)
+
+```c
+size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap)
+```
+
+Lets the CURRENT document of the tab read one file the user picked (spec/js_blob.md): writes its line for TAB_WSE_FILES at out and returns its length, 0 when refused.
+
+The next load forgets it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `path` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`tab_grant_file`](#tab_grant_file) (include/tab.h:421).
+
+*Calls:* [`fg_new`](include.file_grant.h.md#fg_new), [`fg_add`](src.file_grant.c.md#fg_add)
 
 ---
 
@@ -497,7 +529,7 @@ The worker's process id (for monitoring), or -1.
 
 ### `tab_close`
 
-`function` | [src/tab_parent.c:1171](../../src/tab_parent.c#L1171)
+`function` | [src/tab_parent.c:1202](../../src/tab_parent.c#L1202)
 
 ```c
 void tab_close(tab *t)
@@ -513,9 +545,9 @@ Safe on NULL.
 |---|---|---|---|
 | `t` | `tab *` |  |  |
 
-> **Inherited:** Documentation from [`tab_close`](#tab_close) (include/tab.h:593).
+> **Inherited:** Documentation from [`tab_close`](#tab_close) (include/tab.h:607).
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`gpu_client_free`](include.gpu_proc.h.md#gpu_client_free), [`tab_retire_batch`](src.tab_internal.h.md#tab_retire_batch)
+*Calls:* [`fg_free`](include.file_grant.h.md#fg_free), [`gpu_client_free`](include.gpu_proc.h.md#gpu_client_free), [`tab_retire_batch`](src.tab_internal.h.md#tab_retire_batch)
 
 *Called by:* [`tab_dispose`](#tab_dispose)
 
@@ -525,7 +557,7 @@ Safe on NULL.
 
 ### `tab_dispose`
 
-`function` | [src/tab_parent.c:1195](../../src/tab_parent.c#L1195)
+`function` | [src/tab_parent.c:1227](../../src/tab_parent.c#L1227)
 
 ```c
 void tab_dispose(tab *t)
@@ -539,7 +571,7 @@ tab_close without waiting: the worker is killed now, and whatever a background j
 |---|---|---|---|
 | `t` | `tab *` |  |  |
 
-> **Inherited:** Documentation from [`tab_dispose`](#tab_dispose) (include/tab.h:589).
+> **Inherited:** Documentation from [`tab_dispose`](#tab_dispose) (include/tab.h:603).
 
 *Calls:* [`tab_close`](#tab_close)
 
@@ -549,7 +581,7 @@ tab_close without waiting: the worker is killed now, and whatever a background j
 
 ### `tab_page_free`
 
-`function` | [src/tab_parent.c:1203](../../src/tab_parent.c#L1203)
+`function` | [src/tab_parent.c:1235](../../src/tab_parent.c#L1235)
 
 ```c
 void tab_page_free(tab_page *p)
@@ -565,7 +597,7 @@ Safe on NULL / zeroed structs.
 |---|---|---|---|
 | `p` | `tab_page *` |  |  |
 
-> **Inherited:** Documentation from [`tab_page_free`](#tab_page_free) (include/tab.h:596).
+> **Inherited:** Documentation from [`tab_page_free`](#tab_page_free) (include/tab.h:610).
 
 ---
 
@@ -573,7 +605,7 @@ Safe on NULL / zeroed structs.
 
 ### `tab_eval_result_free`
 
-`function` | [src/tab_parent.c:1237](../../src/tab_parent.c#L1237)
+`function` | [src/tab_parent.c:1269](../../src/tab_parent.c#L1269)
 
 ```c
 void tab_eval_result_free(tab_eval_result *r)
@@ -591,7 +623,7 @@ void tab_eval_result_free(tab_eval_result *r)
 
 ### `tab_image_free`
 
-`function` | [src/tab_parent.c:1246](../../src/tab_parent.c#L1246)
+`function` | [src/tab_parent.c:1278](../../src/tab_parent.c#L1278)
 
 ```c
 void tab_image_free(tab_image *img)
@@ -609,7 +641,7 @@ void tab_image_free(tab_image *img)
 
 ### `tab_write_full`
 
-`function` | [src/tab_parent.c:1263](../../src/tab_parent.c#L1263)
+`function` | [src/tab_parent.c:1295](../../src/tab_parent.c#L1295)
 
 ```c
 && tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);
@@ -633,7 +665,7 @@ void tab_image_free(tab_image *img)
 
 ### `tab_set_geometry`
 
-`function` | [src/tab_parent.c:1286](../../src/tab_parent.c#L1286)
+`function` | [src/tab_parent.c:1318](../../src/tab_parent.c#L1318)
 
 ```c
 tab_status tab_set_geometry(tab *t, const jg_table *g)
@@ -654,7 +686,7 @@ tab_status tab_set_geometry(tab *t, const jg_table *g)
 
 ### `tab_async_fd`
 
-`function` | [src/tab_parent.c:1372](../../src/tab_parent.c#L1372)
+`function` | [src/tab_parent.c:1404](../../src/tab_parent.c#L1404)
 
 ```c
 int tab_async_fd(tab *t)
@@ -674,7 +706,7 @@ int tab_async_fd(tab *t)
 
 ### `tab_async_busy`
 
-`function` | [src/tab_parent.c:1381](../../src/tab_parent.c#L1381)
+`function` | [src/tab_parent.c:1413](../../src/tab_parent.c#L1413)
 
 ```c
 int tab_async_busy(const tab *t)
@@ -696,7 +728,7 @@ int tab_async_busy(const tab *t)
 
 ### `tab_async_done`
 
-`function` | [src/tab_parent.c:1385](../../src/tab_parent.c#L1385)
+`function` | [src/tab_parent.c:1417](../../src/tab_parent.c#L1417)
 
 ```c
 int tab_async_done(const tab *t)
@@ -712,7 +744,7 @@ running, or finished and not yet claimed
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tab_async_done`](#tab_async_done) (include/tab.h:343).
+> **Inherited:** Documentation from [`tab_async_done`](#tab_async_done) (include/tab.h:354).
 
 ---
 
@@ -720,7 +752,7 @@ running, or finished and not yet claimed
 
 ### `tab_tick_async`
 
-`function` | [src/tab_parent.c:1405](../../src/tab_parent.c#L1405)
+`function` | [src/tab_parent.c:1437](../../src/tab_parent.c#L1437)
 
 ```c
 tab_status tab_tick_async(tab *t, int elapsed_ms)
@@ -745,7 +777,7 @@ tab_status tab_tick_async(tab *t, int elapsed_ms)
 
 ### `tab_input_async`
 
-`function` | [src/tab_parent.c:1415](../../src/tab_parent.c#L1415)
+`function` | [src/tab_parent.c:1447](../../src/tab_parent.c#L1447)
 
 ```c
 tab_status tab_input_async(tab *t, iq_item *in)
@@ -770,7 +802,7 @@ tab_status tab_input_async(tab *t, iq_item *in)
 
 ### `tab_geometry_async`
 
-`function` | [src/tab_parent.c:1430](../../src/tab_parent.c#L1430)
+`function` | [src/tab_parent.c:1462](../../src/tab_parent.c#L1462)
 
 ```c
 tab_status tab_geometry_async(tab *t, const jg_table *g)
@@ -793,7 +825,7 @@ tab_status tab_geometry_async(tab *t, const jg_table *g)
 
 ### `tab_async_finish`
 
-`function` | [src/tab_parent.c:1445](../../src/tab_parent.c#L1445)
+`function` | [src/tab_parent.c:1477](../../src/tab_parent.c#L1477)
 
 ```c
 tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)
@@ -818,7 +850,7 @@ tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *
 
 ### `tab_popstate`
 
-`function` | [src/tab_parent.c:1467](../../src/tab_parent.c#L1467)
+`function` | [src/tab_parent.c:1499](../../src/tab_parent.c#L1499)
 
 ```c
 tab_status tab_popstate(tab *t, int index, tab_page *out)
@@ -842,7 +874,7 @@ tab_status tab_popstate(tab *t, int index, tab_page *out)
 
 ### `tab_ws_event`
 
-`function` | [src/tab_parent.c:1495](../../src/tab_parent.c#L1495)
+`function` | [src/tab_parent.c:1527](../../src/tab_parent.c#L1527)
 
 ```c
 tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len, tab_page *out)
@@ -870,7 +902,7 @@ tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, si
 
 ### `tab_set_storage`
 
-`function` | [src/tab_parent.c:1501](../../src/tab_parent.c#L1501)
+`function` | [src/tab_parent.c:1533](../../src/tab_parent.c#L1533)
 
 ```c
 void tab_set_storage(tab *t, const char *blob, size_t len)
@@ -888,7 +920,7 @@ Used only when the load is trusted (net granted); NULL/0 clears it. See spec/web
 | `blob` | `char *` |  |  |
 | `len` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`tab_set_storage`](#tab_set_storage) (include/tab.h:366).
+> **Inherited:** Documentation from [`tab_set_storage`](#tab_set_storage) (include/tab.h:377).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -898,7 +930,7 @@ Used only when the load is trusted (net granted); NULL/0 clears it. See spec/web
 
 ### `tab_anchor_free`
 
-`function` | [src/tab_parent.c:1514](../../src/tab_parent.c#L1514)
+`function` | [src/tab_parent.c:1546](../../src/tab_parent.c#L1546)
 
 ```c
 void tab_anchor_free(tab_anchor *a)
@@ -918,7 +950,7 @@ void tab_anchor_free(tab_anchor *a)
 
 ### `tab_anchor_query`
 
-`function` | [src/tab_parent.c:1520](../../src/tab_parent.c#L1520)
+`function` | [src/tab_parent.c:1552](../../src/tab_parent.c#L1552)
 
 ```c
 tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url, tab_anchor *out, tab_page *page)
@@ -944,7 +976,7 @@ tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url, 
 
 ### `tab_anchor_query_ex`
 
-`function` | [src/tab_parent.c:1525](../../src/tab_parent.c#L1525)
+`function` | [src/tab_parent.c:1557](../../src/tab_parent.c#L1557)
 
 ```c
 tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url, unsigned flags, tab_anchor *out, tab_page *page)

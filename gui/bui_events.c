@@ -415,15 +415,8 @@ void submit_form(browser_window *w, const rd_block *rep) {
     submit_form_now(w, rep);
 }
 
-void submit_form_now(browser_window *w, const rd_block *rep) {
-    if (w->doc == NULL || rep == NULL) return;
-    if (rep->form_id < 0) {
-        browser_set_status(&w->bs, "This control is not part of a form.", now_ms());
-        return;
-    }
-
-    fm_field fields[UI_FORM_FIELDS_MAX];
-    char *picked[UI_FORM_FIELDS_MAX] = { NULL };   /* the selects' values */
+/* See bui_shared.h. */
+size_t form_fields(browser_window *w, const rd_block *rep, fm_field *fields, char **picked, const rd_block **from) {
     size_t nf = 0;
     for (size_t i = 0; i < rd_count(w->doc) && nf < UI_FORM_FIELDS_MAX; ++i) {
         const rd_block *b = rd_at(w->doc, i);
@@ -446,18 +439,37 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
             if (!sm_current(b->select_opts, st != NULL ? st->choice : -1, &cur) || (cur.flags & SM_DISABLED)) continue;
             if ((picked[nf] = strndup(cur.value, cur.vlen)) == NULL) continue;
             value = picked[nf];
+        } else if (b->input_type == PV_IN_FILE) {
+            const ui_input_state *st = find_input_state(w, b);        /* outside multipart, its name (HTML 4.10.21.5) */
+            value = (st != NULL && st->nfiles > 0) ? strrchr(st->files[0], '/') + 1 : "";
         } else {
             continue; /* submit/button controls are not value fields (v1) */
         }
+        from[nf] = b;
         fields[nf].name = b->name;
         fields[nf].value = value;
         nf++;
     }
+    return nf;
+}
+
+void submit_form_now(browser_window *w, const rd_block *rep) {
+    if (w->doc == NULL || rep == NULL) return;
+    if (rep->form_id < 0) {
+        browser_set_status(&w->bs, "This control is not part of a form.", now_ms());
+        return;
+    }
+
+    fm_field fields[UI_FORM_FIELDS_MAX];
+    char *picked[UI_FORM_FIELDS_MAX] = { NULL };   /* the selects' values */
+    const rd_block *from[UI_FORM_FIELDS_MAX];
+    int multi = rep->form_method == PV_METHOD_POST_MULTIPART;
+    size_t nf = multi ? 0 : form_fields(w, rep, fields, picked, from);   /* the plan then only resolves the target */
 
     const char *base = browser_current_url(&w->bs);
     if (base == NULL) base = ""; /* "" => fm_build blocks (no https base, fail closed) */
     fm_plan plan;
-    int built = fm_build(base, rep->href, (fm_method)rep->form_method, fields, nf, &plan) == FM_OK;
+    int built = fm_build(base, rep->href, rep->form_method == PV_METHOD_GET ? FM_GET : FM_POST, fields, nf, &plan) == FM_OK;
     for (size_t i = 0; i < nf; ++i) free(picked[i]);
     if (!built) {
         browser_set_status(&w->bs, "Could not build the form submission.", now_ms());
@@ -472,6 +484,15 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
     }
     if (plan.kind == FM_NAVIGATE) {
         if (gui_navigate(w, plan.url) == BROWSER_OK) do_load_as(w, plan.url, NAV_LINK);
+        return;
+    }
+    if (plan.kind == FM_POST_REQUEST && multi) {
+        char *body = NULL, type[160];
+        size_t len = 0;
+        if (files_form_multipart(w, rep, &body, &len) != 0 || fm_multipart_type(body, len, type, sizeof type) != FM_OK)
+            browser_set_status(&w->bs, "Form not sent: a file could not be read or they are too large.", now_ms());
+        else do_submit_post(w, plan.url, body, len, type, NAV_LINK);
+        free(body);
         return;
     }
     if (plan.kind == FM_POST_REQUEST) {
@@ -535,6 +556,7 @@ void menu_activate(browser_window *w, int row, am_part part) {
     switch (it->action) {
         case AM_NEW_TAB:       tab_new(w, NULL); break;
         case AM_REOPEN_TAB:    reopen_closed_tab(w); break;
+        case AM_OPEN_FILE:     open_file_dialog(w); break;
         case AM_BOOKMARK_PAGE: bookmark_toggle_current(w); break;
         case AM_BOOKMARKS:     open_internal(w, "about:bookmarks"); break;
         case AM_FIND:          fip_open_bar(w); break;
@@ -881,6 +903,7 @@ static void paint(browser_window *w) {
     ext_panel_paint(cr, w);
     addons_paint(cr, w);
     select_paint(cr, w);
+    picker_paint(cr, w);
     draw_omnibox(cr, w);
     pagemenu_paint(cr, w);
     double hover_h = draw_hover_url(cr, w);
@@ -895,6 +918,7 @@ void redraw(browser_window *w) {
     if (ensure_buffer(w) != 0) return;
     double prof_p0 = gui_prof_now_ms();
     fonts_sync(w);
+    (void)motion_frame(w);
     paint(w);
     gui_prof_log("paint(total)", gui_prof_now_ms() - prof_p0);
     /* FREEDOM_GUI_SHOT=path: write what the window just painted (the real on-screen

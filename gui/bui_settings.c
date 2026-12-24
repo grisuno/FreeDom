@@ -197,7 +197,7 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
     s.engine = w->prefs.search_engine;
     s.engine_note = p->engine_note[0] != '\0' ? p->engine_note : NULL;
     s.ext_note = p->ext_note[0] != '\0' ? p->ext_note : NULL;
-    stp_build(&s, (double)w->width - UI_SCROLLBAR_W, w->scroll, measure, cr, &p->layout);
+    stp_build(&s, (double)w->width, w->scroll, measure, cr, &p->layout);
     w->content_total_h = p->layout.total_h;
     return &p->layout;
 }
@@ -386,6 +386,19 @@ static void open_ext_options(browser_window *w, size_t i) {
     if (n > 0 && (size_t)n < sizeof url) tab_new(w, url);
 }
 
+/* The package the user chose, asked about in the same panel as one of a store. */
+static void install_picked(browser_window *w, const picker_for *who, char **paths, size_t n) {
+    (void)who;
+    struct settings_panel *p = w->settings;
+    const char *why = NULL;
+    if (n == 0 || p == NULL) return;
+    p->ext_note[0] = '\0';
+    if (addons_offer_file(w, paths[0], &why)) return;
+    char name[FPK_LABEL_MAX];
+    (void)fpk_label(strrchr(paths[0], '/') + 1, name, sizeof name);
+    snprintf(p->ext_note, sizeof p->ext_note, "%s was not installed: %s", name, why);
+}
+
 /* Moves the keyboard to (act, arg). */
 static void set_focus(struct settings_panel *p, stp_act act, int arg, int ring) {
     p->focus = act;
@@ -440,6 +453,10 @@ static void activate(browser_window *w, stp_act act, int arg) {
         case STP_ACT_EXT:         toggle_ext(w, (size_t)arg); break;
         case STP_ACT_EXT_OPTIONS: open_ext_options(w, (size_t)arg); break;
         case STP_ACT_ENGINE:      choose_engine(w, arg); break;
+        case STP_ACT_EXT_FILE:
+            picker_open(w, "Install an extension", "Install", ".xpi,.crx,.zip", 0, install_picked, NULL);
+            break;
+        case STP_ACT_EXT_STORE:   if (stp_store_url(arg) != NULL) tab_new(w, stp_store_url(arg)); break;
         case STP_ACT_EXT_REMOVE:  remove_ext(w, (size_t)arg); break;
         default: break;
     }
@@ -792,12 +809,12 @@ static void paint_item(cairo_t *cr, browser_window *w, const stp_item *it) {
         case STP_K_SEGMENT:
         case STP_K_BUTTON: {
             int strong = it->kind == STP_K_BUTTON && it->on;
-            if (strong) ink(cr, th->accent, hot ? 0.85 : 1.0);
+            if (strong) ink(cr, (ui_rgb){ 0.0, 0.38, 0.88 }, hot ? 0.85 : 1.0);   /* white on it stays readable in every theme */
             else if (it->on) ink(cr, th->accent, 0.18);
             else ink(cr, th->text, hot ? 0.16 : 0.08);
             bui_round_rect(cr, r.x, r.y, r.w, r.h, SET_CTL_R);
             cairo_fill(cr);
-            set_rgb(cr, strong ? th->content_bg : th->text);
+            set_rgb(cr, strong ? (ui_rgb){ 1.0, 1.0, 1.0 } : th->text);
             draw_label(cr, it->label, r, STP_FONT_BODY, 1);
             break;
         }

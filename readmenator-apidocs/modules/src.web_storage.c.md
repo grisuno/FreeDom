@@ -26,12 +26,19 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_web_storage_c__wst_decode_check(["wst_decode_check"])
+    n_src_shims_top_layer_js__check["top_layer.check"]
     n_src_web_storage_c__wst_encode(["wst_encode"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_web_storage_c__wst_replace(["wst_replace"])
+    n_src_web_storage_c__wst_foreach(["wst_foreach"])
     n_src_web_storage_c__wst_pack(["wst_pack"])
+    n_src_web_storage_c__wst_decode_check -.-> n_src_shims_top_layer_js__check
     n_src_web_storage_c__wst_encode -.-> n_src_wamr_glue_c__memcpy
+    n_src_web_storage_c__wst_replace -.-> n_src_shims_top_layer_js__check
     n_src_web_storage_c__wst_replace -.-> n_src_wamr_glue_c__memcpy
+    n_src_web_storage_c__wst_foreach -.-> n_src_shims_top_layer_js__check
+    n_src_web_storage_c__wst_pack -.-> n_src_shims_top_layer_js__check
     n_src_web_storage_c__wst_pack -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -97,6 +104,8 @@ Pure validation of a snapshot: 0 when it is complete and well-formed (counts and
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`wst_decode_check`](#wst_decode_check) (include/web_storage.h:37).
+
+*Calls:* [`check`](src.shims.top_layer.js.md#check)
 
 ---
 
@@ -200,7 +209,7 @@ On any failure returns -1 and the database is unchanged. A full origin table evi
 
 > **Inherited:** Documentation from [`wst_replace`](#wst_replace) (include/web_storage.h:42).
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`check`](src.shims.top_layer.js.md#check), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -249,6 +258,8 @@ int wst_foreach(const char *blob, size_t len, void (*fn)(void *ctx, const char *
 
 **Returns:** `int`
 
+*Calls:* [`check`](src.shims.top_layer.js.md#check)
+
 *Called by:* [`jt_enable_storage`](src.js_trusted.c.md#jt_enable_storage)
 
 ---
@@ -277,7 +288,7 @@ int wst_pack(const char *const *keys, const size_t *klens, const char *const *va
 
 **Returns:** `int`
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`check`](src.shims.top_layer.js.md#check), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`jt_take_storage`](src.js_trusted.c.md#jt_take_storage)
 

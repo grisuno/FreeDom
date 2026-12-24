@@ -14,9 +14,9 @@ el IPC del worker, y sus campos se editan en la pagina interna `about:preference
 - **Coherencia**: el `User-Agent` del cable y `navigator.userAgent`/`appVersion` salen del MISMO
   valor efectivo (`idn_user_agent`); `Accept-Language` y `navigator.language(s)` del mismo
   (`idn_accept_language`/`idn_primary_language`).
-- **Geolocalizacion**: `navigator.geolocation` existe SOLO si el modo es `fixed` Y el host es de
-  confianza (allow.conf AND js.conf). Devuelve siempre las coordenadas fijadas por el usuario
-  (precision declarada), sin consulta de red ni sensor.
+- **Geolocalizacion**: `navigator.geolocation` existe siempre, como en Firefox; contesta el lugar fijado SOLO si el modo es
+  `fixed` Y el host es de confianza. Para los demas toda peticion se rechaza (`PERMISSION_DENIED`), como cuando el usuario
+  dice que no: una pagina no distingue 'sin lugar' de 'denegado'. No hay sensor ni consulta de red.
 - **WebGL, Service Workers**: el motor NO los implementa (no hay renderizador GL ni worker de
   fondo); la pagina los muestra como "no disponibles" y NO hay interruptor que finja lo
   contrario. Un interruptor sin motor detras seria una promesa falsa.

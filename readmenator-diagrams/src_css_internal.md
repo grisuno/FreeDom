@@ -1,6 +1,6 @@
 # src: css_internal
 
-src: css_internal groups 82 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
+src: css_internal groups 87 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
 ```mermaid
 graph LR
@@ -29,15 +29,15 @@ gui groups 1 files (c) around valign_note_frag, valign_extend_line, valign_place
 
 ## include (3.3)
 
-include groups 22 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
+include groups 23 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
 
 ## src (3.4)
 
-src groups 33 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. see border_collapse.h and spec/border_collapse.md.
+src groups 36 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. see border_collapse.h and spec/border_collapse.md.
 
 ## tests (3.5)
 
-tests groups 20 files (c) around line, cell, test_winner, test_shared_once, test_table_frame. spec/border_collapse.md.
+tests groups 21 files (c) around line, cell, test_winner, test_shared_once, test_table_frame. spec/border_collapse.md.
 
 **Files**:
 
@@ -56,6 +56,7 @@ tests groups 20 files (c) around line, cell, test_winner, test_shared_once, test
 - include/css_box.h
 - include/css_chain.h
 - include/css_color.h
+- include/css_computed.h
 - include/css_counter.h
 - include/css_decl.h
 - include/css_gradient.h
@@ -80,6 +81,8 @@ tests groups 20 files (c) around line, cell, test_winner, test_shared_once, test
 - src/css_cascade.c
 - src/css_chain.c
 - src/css_color.c
+- src/css_computed.c
+- src/css_computed_more.c
 - src/css_counter.c
 - src/css_dispatch.c
 - src/css_expand.c
@@ -88,6 +91,7 @@ tests groups 20 files (c) around line, cell, test_winner, test_shared_once, test
 - src/css_has.c
 - src/css_index.c
 - src/css_internal.h
+- src/css_keyframes.c
 - src/css_length.c
 - src/css_mask.c
 - src/css_mq.c
@@ -110,6 +114,7 @@ tests groups 20 files (c) around line, cell, test_winner, test_shared_once, test
 - tests/test_css_atrule.c
 - tests/test_css_box.c
 - tests/test_css_color.c
+- tests/test_css_computed.c
 - tests/test_css_counter.c
 - tests/test_css_drops.c
 - tests/test_css_gradient.c

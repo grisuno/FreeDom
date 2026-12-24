@@ -4,7 +4,7 @@
 
 ## Contents
 
-- **Functions:** [`ct_interp_fontfamily`](#ct_interp_fontfamily), [`ct_interp_texttransform`](#ct_interp_texttransform), [`ct_interp_opacity`](#ct_interp_opacity), [`ct_interp_valign`](#ct_interp_valign), [`ct_expand_valign`](#ct_expand_valign), [`ct_interp_transition_property`](#ct_interp_transition_property), [`ct_interp_whitespace`](#ct_interp_whitespace), [`ct_interp_tabsize`](#ct_interp_tabsize), [`ct_interp_textdeco_style`](#ct_interp_textdeco_style), [`ct_interp_textdeco_thickness`](#ct_interp_textdeco_thickness), [`ct_interp_aspect_ratio`](#ct_interp_aspect_ratio), [`ct_interp_direction`](#ct_interp_direction), [`ct_interp_liststyle`](#ct_interp_liststyle), [`ct_interp_spacing`](#ct_interp_spacing), [`ct_emit_spacing`](#ct_emit_spacing), [`ct_expand_shadow`](#ct_expand_shadow)
+- **Functions:** [`ct_interp_fontfamily`](#ct_interp_fontfamily), [`ct_interp_texttransform`](#ct_interp_texttransform), [`ct_interp_opacity`](#ct_interp_opacity), [`ct_interp_valign`](#ct_interp_valign), [`ct_expand_valign`](#ct_expand_valign), [`ct_interp_whitespace`](#ct_interp_whitespace), [`ct_interp_tabsize`](#ct_interp_tabsize), [`ct_interp_textdeco_style`](#ct_interp_textdeco_style), [`ct_interp_textdeco_thickness`](#ct_interp_textdeco_thickness), [`ct_interp_aspect_ratio`](#ct_interp_aspect_ratio), [`ct_interp_direction`](#ct_interp_direction), [`ct_interp_liststyle`](#ct_interp_liststyle), [`ct_interp_spacing`](#ct_interp_spacing), [`ct_emit_spacing`](#ct_emit_spacing), [`ct_expand_shadow`](#ct_expand_shadow)
 
 ## Functions
 
@@ -112,33 +112,11 @@ int ct_expand_valign(const char *val, css_decl *dst, int cap);
 
 ---
 
-<a id="ct_interp_transition_property"></a>
-
-### `ct_interp_transition_property`
-
-`function` | [include/css_text.h:15](../../include/css_text.h#L15)
-
-```c
-int ct_interp_transition_property(const char *v);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `v` | `char *` |  |  |
-
-**Returns:** `int`
-
-*Called by:* [`interp_transition_property`](src.css.c.md#interp_transition_property)
-
----
-
 <a id="ct_interp_whitespace"></a>
 
 ### `ct_interp_whitespace`
 
-`function` | [include/css_text.h:16](../../include/css_text.h#L16)
+`function` | [include/css_text.h:15](../../include/css_text.h#L15)
 
 ```c
 int ct_interp_whitespace(const char *v);
@@ -158,7 +136,7 @@ int ct_interp_whitespace(const char *v);
 
 ### `ct_interp_tabsize`
 
-`function` | [include/css_text.h:17](../../include/css_text.h#L17)
+`function` | [include/css_text.h:16](../../include/css_text.h#L16)
 
 ```c
 int ct_interp_tabsize(const char *v);
@@ -178,7 +156,7 @@ int ct_interp_tabsize(const char *v);
 
 ### `ct_interp_textdeco_style`
 
-`function` | [include/css_text.h:18](../../include/css_text.h#L18)
+`function` | [include/css_text.h:17](../../include/css_text.h#L17)
 
 ```c
 int ct_interp_textdeco_style(const char *v);
@@ -198,7 +176,7 @@ int ct_interp_textdeco_style(const char *v);
 
 ### `ct_interp_textdeco_thickness`
 
-`function` | [include/css_text.h:19](../../include/css_text.h#L19)
+`function` | [include/css_text.h:18](../../include/css_text.h#L18)
 
 ```c
 int ct_interp_textdeco_thickness(const char *v);
@@ -218,7 +196,7 @@ int ct_interp_textdeco_thickness(const char *v);
 
 ### `ct_interp_aspect_ratio`
 
-`function` | [include/css_text.h:20](../../include/css_text.h#L20)
+`function` | [include/css_text.h:19](../../include/css_text.h#L19)
 
 ```c
 int ct_interp_aspect_ratio(const char *v, int *num, int *den);
@@ -240,7 +218,7 @@ int ct_interp_aspect_ratio(const char *v, int *num, int *den);
 
 ### `ct_interp_direction`
 
-`function` | [include/css_text.h:21](../../include/css_text.h#L21)
+`function` | [include/css_text.h:20](../../include/css_text.h#L20)
 
 ```c
 int ct_interp_direction(const char *v);
@@ -260,7 +238,7 @@ int ct_interp_direction(const char *v);
 
 ### `ct_interp_liststyle`
 
-`function` | [include/css_text.h:22](../../include/css_text.h#L22)
+`function` | [include/css_text.h:21](../../include/css_text.h#L21)
 
 ```c
 int ct_interp_liststyle(const char *v);
@@ -280,7 +258,7 @@ int ct_interp_liststyle(const char *v);
 
 ### `ct_interp_spacing`
 
-`function` | [include/css_text.h:23](../../include/css_text.h#L23)
+`function` | [include/css_text.h:22](../../include/css_text.h#L22)
 
 ```c
 int ct_interp_spacing(const char *v, int *out);
@@ -303,7 +281,7 @@ int ct_interp_spacing(const char *v, int *out);
 
 ### `ct_emit_spacing`
 
-`function` | [include/css_text.h:24](../../include/css_text.h#L24)
+`function` | [include/css_text.h:23](../../include/css_text.h#L23)
 
 ```c
 int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);
@@ -326,7 +304,7 @@ int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);
 
 ### `ct_expand_shadow`
 
-`function` | [include/css_text.h:25](../../include/css_text.h#L25)
+`function` | [include/css_text.h:24](../../include/css_text.h#L24)
 
 ```c
 int ct_expand_shadow(const char *val, css_decl *dst, int cap);

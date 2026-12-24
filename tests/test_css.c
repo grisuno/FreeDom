@@ -3704,41 +3704,47 @@ static void test_cursor(void **state) {
 /* animation shorthand (2026-10-09): name/duration/iters/timing from one decl. */
 static void test_animation_shorthand_basic(void **state) {
     (void)state;
-    css_style s = css_parse_inline("animation: spin 2s infinite linear", 0);
-    assert_int_equal(s.anim_duration_ms, 2000);
-    assert_int_equal(s.anim_iterations, -1);
-    assert_int_equal(s.anim_timing, 0);   /* linear */
-    assert_int_equal(s.anim_name[0], 's');
+    cmo_css m = css_parse_inline("animation: spin 2s infinite linear", 0).motion;
+    assert_int_equal(m.dur[0], 2000);
+    assert_true(m.iters[0] < 0);
+    assert_int_equal(m.ease[0].kind, CMO_E_LINEAR);
+    assert_int_equal(m.name[0], cmo_hash("spin", 4));
 }
 
 static void test_animation_shorthand_order_free(void **state) {
     (void)state;
-    css_style s = css_parse_inline("animation: 1s progress-bar-stripes linear infinite", 0);
-    assert_int_equal(s.anim_duration_ms, 1000);
-    assert_int_equal(s.anim_iterations, -1);
-    assert_int_equal(s.anim_timing, 0);
-    assert_int_equal(s.anim_name[0], 'p');
+    cmo_css m = css_parse_inline("animation: 1s progress-bar-stripes linear infinite", 0).motion;
+    assert_int_equal(m.dur[0], 1000);
+    assert_true(m.iters[0] < 0);
+    assert_int_equal(m.ease[0].kind, CMO_E_LINEAR);
+    assert_string_equal(m.name_txt[0], "progress-bar-stripes");
 }
 
-static void test_animation_shorthand_ignores_bezier(void **state) {
+static void test_animation_shorthand_keeps_bezier(void **state) {
     (void)state;
-    css_style s = css_parse_inline("animation: x 1s cubic-bezier(0, 1, 1, 0)", 0);
-    assert_int_equal(s.anim_duration_ms, 1000);
-    assert_int_equal(s.anim_name[0], 'x');
+    cmo_css m = css_parse_inline("animation: x 1s cubic-bezier(0, 1, 1, 0)", 0).motion;
+    assert_int_equal(m.dur[0], 1000);
+    assert_int_equal(m.ease[0].kind, CMO_E_BEZIER);
+    assert_float_equal(m.ease[0].y1, 1.0, 1e-6);
 }
 
 static void test_animation_none_resets(void **state) {
     (void)state;
-    css_style s = css_parse_inline("animation: none", 0);
-    assert_int_equal(s.anim_name[0], '\0');
+    assert_false(cmo_has_anim(&(cmo_css){ 0 }));
+    cmo_css m = css_parse_inline("animation: x 1s; animation: none", 0).motion;
+    assert_false(cmo_has_anim(&m));
 }
 
-/* transition/animation longhands take the first top-level comma item. */
-static void test_transition_comma_takes_first(void **state) {
+/* Every item of a longhand's list is kept. */
+static void test_transition_lists_keep_every_item(void **state) {
     (void)state;
-    assert_int_equal(css_parse_inline("transition-duration: 0.125s, 0.5s", 0).transition_duration_ms, 125);
-    assert_int_equal(css_parse_inline("transition-delay: 0s, 0s", 0).transition_delay_ms, 0);
-    assert_int_equal(css_parse_inline("transition-timing-function: ease-out, ease-in", 0).transition_timing, 3);
+    cmo_css m = css_parse_inline("transition-duration: 0.125s, 0.5s; transition-delay: 0s, 0s; transition-timing-function: ease-out, ease-in", 0).motion;
+    assert_int_equal(m.n[CMO_TDUR], 2);
+    assert_int_equal(m.tdur[0], 125);
+    assert_int_equal(m.tdur[1], 500);
+    assert_int_equal(m.tdelay[1], 0);
+    assert_float_equal(m.tease[0].x2, .58, 1e-6);
+    assert_float_equal(m.tease[1].x1, .42, 1e-6);
 }
 
 /* 2012 tweener flexbox (2026-10-09): stripped -ms- names reuse modern slots. */
@@ -4090,23 +4096,19 @@ static void test_layer_lists_take_first(void **state) {
     assert_int_equal(s.bg_repeat, CSS_BGR_NO_REPEAT);
     assert_int_equal(css_parse_inline("background-repeat:repeat no-repeat", 0).bg_repeat, CSS_BGR_REPEAT_X);
     assert_int_equal(css_parse_inline("background-size:10px 20px,auto", 0).bg_size_w, 10);
-    assert_int_equal(css_parse_inline("transition-property:color,opacity", 0).transition_property, 2);
-    assert_int_equal(css_parse_inline("transition-property:color,background", 0).transition_property, 0);
-    assert_int_equal(css_parse_inline("transition-property:opacity,transform", 0).transition_property, 1);
+    assert_int_equal(css_parse_inline("transition-property:color,opacity", 0).motion.tprop[1], CMO_G_OPACITY);
 }
 
 static void test_easing_functions_map_to_kinds(void **state) {
     (void)state;
-    /* Material's standard curve sits nearest `ease` (L1 0.30 vs ease-in-out 0.40). */
-    assert_int_equal(css_parse_inline("transition-timing-function:cubic-bezier(.4,0,.2,1)", 0).transition_timing, 1);
-    assert_int_equal(css_parse_inline("transition-timing-function:cubic-bezier(.42,0,.58,1)", 0).transition_timing, 4);
-    assert_int_equal(css_parse_inline("animation-timing-function:cubic-bezier(0,0,1,1)", 0).anim_timing, 0);
-    assert_int_equal(css_parse_inline("animation-timing-function:step-end", 0).anim_timing, 6);
-    assert_int_equal(css_parse_inline("animation-timing-function:steps(1, start)", 0).anim_timing, 5);
-    /* x outside [0,1] is not a valid curve: the declaration drops, leaving the
-     * same value as declaring nothing. */
-    assert_int_equal(css_parse_inline("animation-timing-function:cubic-bezier(2,0,1,1)", 0).anim_timing,
-                     css_parse_inline("color:red", 0).anim_timing);
+    cmo_ease e = css_parse_inline("transition-timing-function:cubic-bezier(.4,0,.2,1)", 0).motion.tease[0];
+    assert_int_equal(e.kind, CMO_E_BEZIER);
+    assert_float_equal(e.x2, .2, 1e-6);
+    e = css_parse_inline("animation-timing-function:steps(1, start)", 0).motion.ease[0];
+    assert_int_equal(e.kind, CMO_E_STEPS);
+    assert_int_equal(e.jump, CMO_S_START);
+    /* x outside [0,1] is no curve: the declaration drops, as if nothing had been declared. */
+    assert_int_equal(css_parse_inline("animation-timing-function:cubic-bezier(2,0,1,1)", 0).motion.n[CMO_EASE], 0);
 }
 
 static void test_env_resolves_insets(void **state) {
@@ -5947,98 +5949,49 @@ static void test_filter_blur_and_grayscale(void **state) {
 static void test_anim_keyframes_resolved_from_sheet(void **state) {
     (void)state;
     css_sheet *sh = NULL;
-    /* Parse @keyframes + a rule that references it */
+    size_t n = 0;
     assert_int_equal(css_parse(
         "@keyframes fadeOut { 0% { opacity: 1; } 100% { opacity: 0; } }\n"
         "div { animation-name: fadeOut; animation-duration: 2000ms; "
         "animation-iteration-count: infinite; }",
         0, &sh), CSS_OK);
-
-    /* Resolve for <div>: should find @keyframes and populate anim_kf_* */
-    css_style s = css_resolve(sh, "div", NULL, NULL, 0, NULL, 0);
-    assert_string_equal(s.anim_name, "fadeOut");
-    assert_int_equal(s.anim_duration_ms, 2000);
-    assert_int_equal(s.anim_iterations, -1);  /* infinite */
-    assert_int_equal(s.anim_nkf, 2);
-    assert_int_equal(s.anim_kf_pct[0], 0);    /* 0% */
-    assert_int_equal(s.anim_kf_val[0], 100);  /* opacity: 1 → 100 */
-    assert_int_equal(s.anim_kf_pct[1], 10000);/* 100% * 100 = 10000 */
-    assert_int_equal(s.anim_kf_val[1], 0);    /* opacity: 0 → 0 */
-
-    /* Element without animation-name: no keyframes */
-    css_style s2 = css_resolve(sh, "p", NULL, NULL, 0, NULL, 0);
-    assert_int_equal(s2.anim_nkf, 0);
-    assert_int_equal(s2.anim_duration_ms, 0);
-
-    /* NULL sheet: no crash, no keyframes */
-    css_style s3 = css_resolve(NULL, "div", NULL, NULL, 0, NULL, 0);
-    assert_int_equal(s3.anim_nkf, 0);
-
+    cmo_css m = css_resolve(sh, "div", NULL, NULL, 0, NULL, 0).motion;
+    assert_int_equal(m.dur[0], 2000);
+    assert_true(m.iters[0] < 0);
+    const cmo_kf *k = css_keyframes(sh, &n);
+    assert_int_equal(n, 1);
+    assert_int_equal(k[0].name, m.name[0]);
+    assert_int_equal(k[0].n, 2);
+    assert_int_equal(k[0].stop[0].vals.mask, CMO_G_OPACITY);
+    assert_float_equal(k[0].stop[0].vals.v[CMO_V_OPACITY], 1, 1e-6);
+    assert_float_equal(k[0].stop[1].at, 1, 1e-6);
+    assert_float_equal(k[0].stop[1].vals.v[CMO_V_OPACITY], 0, 1e-6);
+    m = css_resolve(sh, "p", NULL, NULL, 0, NULL, 0).motion;
+    assert_false(cmo_has_anim(&m));
     css_free(sh);
+    assert_null(css_keyframes(NULL, &n));
+    assert_int_equal(n, 0);
 }
 
 static void test_anim_transform_keyframes_from_sheet(void **state) {
     (void)state;
     css_sheet *sh = NULL;
-    /* Parse @keyframes with transform + a rule that references it */
+    size_t n = 0;
     assert_int_equal(css_parse(
-        "@keyframes slideIn {"
-        "  from { transform: translateX(-100px); opacity: 0; }"
-        "  to   { transform: translateX(0); opacity: 1; }"
-        "}\n"
-        "div { animation-name: slideIn; animation-duration: 1000ms; }",
+        "@keyframes slideIn { from { transform: translateX(-100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }"
+        "@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }"
+        "@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }",
         0, &sh), CSS_OK);
-
-    /* Resolve for <div>: should find @keyframes and populate transform kf */
-    css_style s = css_resolve(sh, "div", NULL, NULL, 0, NULL, 0);
-    assert_string_equal(s.anim_name, "slideIn");
-    assert_int_equal(s.anim_nkf, 2);
-    assert_int_equal(s.anim_kf_pct[0], 0);
-    assert_int_equal(s.anim_kf_pct[1], 10000);
-    /* Opacity keyframes */
-    assert_int_equal(s.anim_kf_val[0], 0);    /* from opacity: 0 */
-    assert_int_equal(s.anim_kf_val[1], 100);  /* to opacity: 1 */
-    /* Transform keyframes (tx) values are in integer px */
-    assert_int_equal(s.anim_kf_tx[0], -100);  /* -100px */
-    assert_int_equal(s.anim_kf_tx[1], 0);     /* 0px */
-    /* ty should be CSS_LEN_UNSET (not specified) */
-    assert_int_equal(s.anim_kf_ty[0], CSS_LEN_UNSET);
-    assert_int_equal(s.anim_kf_ty[1], CSS_LEN_UNSET);
-    css_free(sh);
-
-    /* Test scale keyframes */
-    sh = NULL;
-    assert_int_equal(css_parse(
-        "@keyframes pulse {"
-        "  0%   { transform: scale(1); }"
-        "  50%  { transform: scale(1.2); }"
-        "  100% { transform: scale(1); }"
-        "}\n"
-        "div { animation-name: pulse; animation-duration: 500ms; }",
-        0, &sh), CSS_OK);
-    css_style s2 = css_resolve(sh, "div", NULL, NULL, 0, NULL, 0);
-    assert_int_equal(s2.anim_nkf, 3);
-    assert_int_equal(s2.anim_kf_sx[0], 100);   /* scale(1) = 100% */
-    assert_int_equal(s2.anim_kf_sx[1], 120);   /* scale(1.2) = 120% */
-    assert_int_equal(s2.anim_kf_sx[2], 100);   /* scale(1) = 100% */
-    assert_int_equal(s2.anim_kf_sy[0], 100);
-    assert_int_equal(s2.anim_kf_sy[1], 120);
-    assert_int_equal(s2.anim_kf_sy[2], 100);
-    css_free(sh);
-
-    /* Test rotate keyframes */
-    sh = NULL;
-    assert_int_equal(css_parse(
-        "@keyframes spin {"
-        "  from { transform: rotate(0deg); }"
-        "  to   { transform: rotate(360deg); }"
-        "}\n"
-        "div { animation-name: spin; animation-duration: 1s; }",
-        0, &sh), CSS_OK);
-    css_style s3 = css_resolve(sh, "div", NULL, NULL, 0, NULL, 0);
-    assert_int_equal(s3.anim_nkf, 2);
-    assert_int_equal(s3.anim_kf_rot[0], 0);
-    assert_int_equal(s3.anim_kf_rot[1], 360);
+    const cmo_kf *k = css_keyframes(sh, &n);
+    assert_int_equal(n, 3);
+    assert_int_equal(k[0].stop[0].vals.mask, CMO_G_OPACITY | CMO_G_TRANSFORM);
+    assert_float_equal(k[0].stop[0].vals.v[CMO_V_TX], -100, 1e-4);
+    assert_float_equal(k[0].stop[1].vals.v[CMO_V_TX], 0, 1e-4);
+    assert_int_equal(k[1].n, 3);
+    assert_float_equal(k[1].stop[1].at, .5, 1e-6);
+    assert_float_equal(k[1].stop[1].vals.v[CMO_V_SX], 1.2, 1e-4);
+    assert_float_equal(k[1].stop[1].vals.v[CMO_V_SY], 1.2, 1e-4);
+    assert_float_equal(k[2].stop[1].vals.v[CMO_V_ROT], 360, 1e-3);
     css_free(sh);
 }
 
@@ -6430,9 +6383,9 @@ static void test_inline_outline_auto(void **state) {
  * the shorthand share the conversion. */
 static void test_anim_iterations_huge_is_infinite(void **state) {
     (void)state;
-    assert_int_equal(css_parse_inline("animation-iteration-count:3e36", 0).anim_iterations, -1);
-    assert_int_equal(css_parse_inline("animation:spin 2s 3e36", 0).anim_iterations, -1);
-    assert_int_equal(css_parse_inline("animation-iteration-count:2.4", 0).anim_iterations, 2);
+    assert_true(css_parse_inline("animation-iteration-count:3e36", 0).motion.iters[0] < 0);
+    assert_true(css_parse_inline("animation:spin 2s 3e36", 0).motion.iters[0] < 0);
+    assert_float_equal(css_parse_inline("animation-iteration-count:2.4", 0).motion.iters[0], 2.4, 1e-5);
 }
 
 /* @container with a known container (spec/css_mq.md, tanda 90): the rule is kept in the
@@ -6602,9 +6555,9 @@ int main(void) {
         cmocka_unit_test(test_cursor),
         cmocka_unit_test(test_animation_shorthand_basic),
         cmocka_unit_test(test_animation_shorthand_order_free),
-        cmocka_unit_test(test_animation_shorthand_ignores_bezier),
+        cmocka_unit_test(test_animation_shorthand_keeps_bezier),
         cmocka_unit_test(test_animation_none_resets),
-        cmocka_unit_test(test_transition_comma_takes_first),
+        cmocka_unit_test(test_transition_lists_keep_every_item),
         cmocka_unit_test(test_tweener_flex_order),
         cmocka_unit_test(test_tweener_flex_factors),
         cmocka_unit_test(test_tweener_pack_vocab),

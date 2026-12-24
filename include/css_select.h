@@ -84,8 +84,15 @@ enum { PSEUDO_LINK = 0, PSEUDO_NEVER, PSEUDO_HOVER, PSEUDO_ROOT,
         /* ::placeholder (CSS Pseudo 4 4.5): styles a text control's placeholder,
          * never the control itself. */
         PSEUDO_PLACEHOLDER,
+        /* ::backdrop (CSS Position 4 5.2). */
+        PSEUDO_BACKDROP,
         /* :scope (Selectors 4 8.4), driven by CSEL_STATE_SCOPE. */
-        PSEUDO_SCOPE, PSEUDO_DEFINED };
+        PSEUDO_SCOPE, PSEUDO_DEFINED,
+        /* The top layer (HTML 6.12, 4.11.4), read off CSEL_TOP_ATTR; :open off `open`. */
+        PSEUDO_POPOVER_OPEN, PSEUDO_MODAL, PSEUDO_OPEN };
+
+/* Host mark of an element in the top layer: "p" an open popover, "m" a modal dialog. */
+#define CSEL_TOP_ATTR "data-fzt"
 
 /* Sub-selector for :not()/:is()/:where(): simple compounds with only
  * tag/.class/#id/[attr]/simple pseudo-classes, joined by descendant/child combinators. Bounded: CSS_MAX_SUB_SELS per selector, a functional pseudo-class inside an argument is one level deep. */
@@ -139,6 +146,7 @@ typedef struct css_pseudo_match {
     int sub_first; /* first sub-selector in parent sel->subs[], -1 = none */
     int sub_count; /* number of consecutive sub-selectors */
     int negated;   /* PSEUDO_HAS written as :not(:has(...)) */
+    int weightless; /* PSEUDO_HAS written as :where(:has(...)): no specificity */
     char lang[CSS_TOK_MAX]; /* :lang() value (lowercased) */
 } css_pseudo_match;
 

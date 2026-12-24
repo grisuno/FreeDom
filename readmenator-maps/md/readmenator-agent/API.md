@@ -1,5 +1,5 @@
-# API (page 1 of 26)
-Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md), [API_p21.md](API_p21.md), [API_p22.md](API_p22.md), [API_p23.md](API_p23.md), [API_p24.md](API_p24.md), [API_p25.md](API_p25.md), [API_p26.md](API_p26.md)
+# API (page 1 of 28)
+Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md), [API_p21.md](API_p21.md), [API_p22.md](API_p22.md), [API_p23.md](API_p23.md), [API_p24.md](API_p24.md), [API_p25.md](API_p25.md), [API_p26.md](API_p26.md), [API_p27.md](API_p27.md), [API_p28.md](API_p28.md)
 
 ## app.py
 - `read_fuzz_stats` (function) `app.py:30` `def read_fuzz_stats()` -- Reads the current status of the active AFL++ fuzzing session.
@@ -49,6 +49,11 @@ Depends on: `include/browser.h`
 Depends on: `include/canvas2d.h`
 - `num` (function) `fuzz/fuzz_canvas2d.c:13` `static double num(const uint8_t **p, const uint8_t *end)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_canvas2d.c:26` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_canvas_text.c
+Depends on: `include/canvas_text.h`
+- `slow_check` (function) `fuzz/fuzz_canvas_text.c:16` `static int slow_check(const float *p, size_t n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_canvas_text.c:31` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 
 ## fuzz/fuzz_chrome_layout.c
 Depends on: `include/chrome_layout.h`
@@ -167,6 +172,11 @@ Depends on: `include/addon_api.h`, `include/ext_prompt.h`, `include/load_status.
 ## fuzz/fuzz_fb_cmdline.c
 Depends on: `include/fb_cmdline.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_fb_cmdline.c:5` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` -- include <stdint.h> include <stdlib.h> include <string.h> include "fb_cmdline.h"
+
+## fuzz/fuzz_file_picker.c
+Depends on: `include/file_picker.h`
+- `sign` (function) `fuzz/fuzz_file_picker.c:9` `static int sign(int v)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_file_picker.c:11` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 
 ## fuzz/fuzz_find_text.c
 Depends on: `include/find_text.h`
@@ -287,6 +297,18 @@ Depends on: `include/media_frames.h`
 ## fuzz/fuzz_media_probe.c
 Depends on: `include/media_probe.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_media_probe.c:28` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_motion.c
+Depends on: `include/motion.h`
+- `longhand` (function) `fuzz/fuzz_motion.c:19` `static void longhand(const char *txt, int list)`
+- `shorthand` (function) `fuzz/fuzz_motion.c:37` `static void shorthand(const char *txt, int tr)`
+- `on_ev` (function) `fuzz/fuzz_motion.c:49` `static void on_ev(void *user, int32_t node, int ev, int anim, uint32_t what, double after, double...`
+- `within` (function) `fuzz/fuzz_motion.c:55` `static int within(const cmo_ease *e)`
+- `bound` (function) `fuzz/fuzz_motion.c:59` `static void bound(const cmo_table *t, const mo_state *s, const cmo_node *n, int first)`
+- `take` (function) `fuzz/fuzz_motion.c:81` `static size_t take(const uint8_t **p, size_t *n, void *dst, size_t want)`
+- `ease_of` (function) `fuzz/fuzz_motion.c:89` `static cmo_ease ease_of(uint8_t b)`
+- `wire` (function) `fuzz/fuzz_motion.c:96` `static void wire(const uint8_t *p, size_t n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_motion.c:156` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 
 ## fuzz/fuzz_mse_wire.c
 Depends on: `include/mse_wire.h`

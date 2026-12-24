@@ -89,8 +89,14 @@ typedef enum stp_act {
     STP_ACT_EXT,            /* arg: index in stp_state.exts: on/off */
     STP_ACT_EXT_OPTIONS,    /* arg: index in stp_state.ext_opts */
     STP_ACT_ENGINE,         /* arg: index in stp_state.engines (url_search_engine) */
-    STP_ACT_EXT_REMOVE      /* arg: index in stp_state.exts: uninstall */
+    STP_ACT_EXT_REMOVE,     /* arg: index in stp_state.exts: uninstall */
+    STP_ACT_EXT_FILE,       /* install a package of the disk */
+    STP_ACT_EXT_STORE       /* arg: stp_store: open that store in a new tab */
 } stp_act;
+
+/* The stores the extensions page links to. */
+typedef enum stp_store { STP_STORE_FIREFOX = 0, STP_STORE_CHROME, STP_STORE_COUNT } stp_store;
+const char *stp_store_url(int store);   /* NULL out of range */
 
 typedef enum stp_kind {
     STP_K_NAV = 0,          /* sidebar entry; arg is also its icon */

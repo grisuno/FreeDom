@@ -129,6 +129,19 @@ static int32_t jd_call_host(JSContext *jsctx, const char *name, int argc, JSValu
     return v;
 }
 
+void jd_fire_motion(js_context *ctx, dom_node_id node, int after, int ev, int anim, uint32_t what, double after_ms, double elapsed_ms) {
+    JSContext *jsctx = ctx != NULL ? (JSContext *)js_context_raw(ctx) : NULL;
+    if (jsctx == NULL) return;
+    JSValue a[7] = { JS_NewUint32(jsctx, node), JS_NewInt32(jsctx, after), JS_NewInt32(jsctx, ev), JS_NewInt32(jsctx, anim),
+                     JS_NewUint32(jsctx, what), JS_NewFloat64(jsctx, after_ms), JS_NewFloat64(jsctx, elapsed_ms) };
+    (void)jd_call_host(jsctx, "__hostMotion", 7, a, 0);
+}
+
+int jd_wants_motion(js_context *ctx) {
+    JSContext *jsctx = ctx != NULL ? (JSContext *)js_context_raw(ctx) : NULL;
+    return jsctx != NULL && jd_call_host(jsctx, "__hostMotionWanted", 0, NULL, 0) != 0;
+}
+
 /* One key of the window (spec/js_dom.md 7d). "hostkey": sent to document.activeElement, where
  * `value` is the character it types ("" for a named key) and a text control edits itself.
  * "hostedit": the window edits the control `node` and `value` is its text after the key (for

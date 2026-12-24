@@ -302,6 +302,18 @@ int addons_offer(browser_window *w, const char *url, char *bytes, size_t len, co
     return 1;
 }
 
+int addons_offer_file(browser_window *w, const char *path, const char **why) {
+    size_t len = 0;
+    char *b = (char *)read_file_bounded(path, PKG_MAX, &len);
+    *why = "It could not be read.";
+    if (b != NULL && addons_offer(w, NULL, b, len, why)) {
+        snprintf(w->addons->from, sizeof w->addons->from, "a file on this computer");
+        return 1;
+    }
+    free(b);
+    return 0;
+}
+
 static void install(browser_window *w) {
     struct addons_ui *u = w->addons;
     char m[ADDON_MSG_MAX];

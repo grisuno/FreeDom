@@ -50,6 +50,7 @@ char *jt_take_opens(js_context *ctx);
 
 #define JT_WS_MAX          8                               /* sockets per page */
 #define JT_WS_MAX_OPS      64                              /* ops per response */
+#define JT_WS_MAX_UPLOAD   ((size_t)(64u * 1024u * 1024u)) /* one JT_WS_FORM_MULTIPART, beside JT_WS_MAX_BYTES */
 #define JT_WS_MAX_BYTES    ((size_t)(4u * 1024u * 1024u))  /* op payload per response */
 
 typedef enum jt_ws_kind {
@@ -71,7 +72,9 @@ typedef enum jt_ws_kind {
     JT_WS_PORT_CLOSE = 13, /* data "gid:side" */
     JT_WS_FORM_POST = 14,  /* data "action\nurlencoded body" (spec/form.md) */
     JT_WS_CLIPBOARD = 16,  /* data: text for the clipboard (spec/js_clipboard.md); 15 is not a page's */
-    JT_WS_ADDONS = 17      /* data: one addon_api request (spec/ext_prompt.md) */
+    JT_WS_ADDONS = 17,     /* data: one addon_api request (spec/ext_prompt.md) */
+    JT_WS_FILES = 18,      /* id: an <input type=file>; data "?0|1\naccept": open the panel, "=label": what it shows (spec/js_blob.md) */
+    JT_WS_FORM_MULTIPART = 19 /* data "action\n" and a multipart/form-data body, bytes */
 } jt_ws_kind;
 
 typedef struct jt_ws_op {
@@ -87,7 +90,8 @@ typedef enum jt_ws_event_kind {
     JT_WSE_WIN_MSG = 7,   /* data "senderOrigin\nrelation\nports\nJSON"; relation o|w<token> */
     JT_WSE_WIN_CLOSED = 8, /* id: popup token that closed, or 0 when the opener is gone */
     JT_WSE_PORT_MSG = 9,  /* data "gid:side\nports\nJSON": side is the RECEIVING end */
-    JT_WSE_ADDONS = 11    /* data: an answer to a JT_WS_ADDONS request (spec/ext_prompt.md) */
+    JT_WSE_ADDONS = 11,   /* data: an answer to a JT_WS_ADDONS request (spec/ext_prompt.md) */
+    JT_WSE_FILES = 12     /* id: the control; data: file_grant lines, empty = the panel was cancelled */
 } jt_ws_event_kind;
 
 /* Installs the script-opened window surface for a TRUSTED page (spec/popup_link.md): window.open

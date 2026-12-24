@@ -501,7 +501,7 @@ decomposes. Pure arithmetic, no allocation, no I/O.
 
 **Returns:** `* * Contract: the`
 
-*Called by:* [`function`](#function)
+*Called by:* [`ccm_matrix`](src.css_computed_more.c.md#ccm_matrix), [`function`](#function), [`SVGTransform.type`](src.shims.svg_dom.js.md#svgtransform-type)
 
 ---
 
@@ -672,7 +672,7 @@ and documented as such in expand_transform_list. Returns 0 when singular
 
 *Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`copy_trim`](#copy_trim), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`tr_decompose`](#tr_decompose), [`translate3d`](#translate3d), [`expand_transform_functions`](src.css_internal.h.md#expand_transform_functions), [`interp_lp`](src.css_internal.h.md#interp_lp)
 
-*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows), [`SLIT`](src.webext.c.md#slit), [`SLIT`](src.webext.c.md#slit), [`SLIT`](src.webext.c.md#slit), [`SLIT`](src.webext.c.md#slit), [`SLIT`](src.webext.c.md#slit), [`wx_js_program_ch`](src.webext.c.md#wx_js_program_ch) and 2 more
+*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jds_install`](src.js_dynscript.c.md#jds_install), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows), [`jwb_install_page`](src.js_web.c.md#jwb_install_page), [`mix`](src.shims.kit.js.md#mix), [`nameOf`](src.shims.motion.js.md#nameof), [`iface0`](src.shims.svg_dom.js.md#iface0), [`mk`](src.shims.worker.js.md#mk) and 8 more
 
 ---
 
@@ -749,6 +749,8 @@ gap / grid-gap (2026-07-10): one value keeps the pre-existing semantics (both ax
 **Returns:** `* An uninterpretable token drops the whole`
 
 *Calls:* [`interp_align_kw`](#interp_align_kw), [`expand_place`](src.css_internal.h.md#expand_place), [`interp_justify`](src.css_internal.h.md#interp_justify), [`next_ws_token`](src.css_internal.h.md#next_ws_token)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_motion.c.md#llvmfuzzertestoneinput)
 
 ---
 

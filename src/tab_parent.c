@@ -5,6 +5,7 @@
 
 #define _GNU_SOURCE
 
+#include "file_grant.h"
 #include "tab_internal.h"
 #include "gl_wire.h"
 #include "gpu_proc.h"
@@ -142,6 +143,25 @@ static int tab_serve_media(tab *t, int net_granted) {
     return rc;
 }
 
+/* TAG_TEXT: shapes one canvas string, only on a load the parent granted network to: a font's
+ * measures are the page's to know under the same rule as its geometry (spec/js_geom.md). */
+static int tab_serve_text(tab *t, int net_granted) {
+    cvt_req q;
+    if (tab_read_full(t->resp_fd, &q, sizeof q) != 0 || !cvt_req_ok(&q)) return -1;
+    char fam[CVT_MAX_FAMILY + 1], *txt = (char *)malloc((size_t)q.text_len + 1);
+    if (txt == NULL || tab_read_full(t->resp_fd, fam, q.family_len) != 0 || tab_read_full(t->resp_fd, txt, q.text_len) != 0) { free(txt); return -1; }
+    fam[q.family_len] = '\0';
+    txt[q.text_len] = '\0';
+    cvt_metrics m;
+    float *path = NULL;
+    uint32_t ok = net_granted && t->text != NULL && t->text(&q, fam, txt, &m, &path) == 0;
+    free(txt);
+    int rc = tab_write_full(t->req_fd, &ok, sizeof ok) == 0 && (!ok || (tab_write_full(t->req_fd, &m, sizeof m) == 0 &&
+             (m.npath == 0 || tab_write_full(t->req_fd, path, m.npath * sizeof *path) == 0))) ? 0 : -1;
+    free(path);
+    return rc;
+}
+
 /* TAG_GL: a WebGL command stream, run in this tab's GPU process only on a load the parent granted
  * network to (allow∩js) and with WebGL on; otherwise "no GPU". The stream is validated here and
  * again in the GPU process; the reply is forwarded only if well formed (gpu_client_exec). */
@@ -224,6 +244,7 @@ static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) 
     if (tag == TAG_NETWAIT)      return tab_serve_netwait(t) == 0 ? 1 : -1;
     if (tag == TAG_PREVIEW)      return tab_take_preview(t) == 0 ? 1 : -1;
     if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted) == 0 ? 1 : -1;
+    if (tag == TAG_TEXT)         return tab_serve_text(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_MSE)          return tab_serve_mse(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_COOKIE)       return tab_serve_cookie(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_GL)           return tab_serve_gl(t, net_granted) == 0 ? 1 : -1;
@@ -389,13 +410,14 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
     tab_ws_op *ops = (tab_ws_op *)calloc((size_t)cnt, sizeof *ops);
     if (ops == NULL) return TAB_ERR_OOM;
     size_t bytes = 0, k = 0;
+    int upload = 0;
     for (int32_t i = 0; i < cnt; ++i) {
         int32_t kind = 0, id = 0;
         size_t len = 0;
         if (tab_read_full(t->resp_fd, &kind, sizeof kind) != 0
          || tab_read_full(t->resp_fd, &id, sizeof id) != 0
          || tab_read_full(t->resp_fd, &len, sizeof len) != 0
-         || len > JT_WS_MAX_BYTES + JX_MAX_QUEUE_BYTES - bytes) {
+         || len > (kind == TAB_WS_FORM_MULTIPART && !upload ? JT_WS_MAX_UPLOAD : JT_WS_MAX_BYTES + JX_MAX_QUEUE_BYTES - bytes)) {
             ws_ops_free(ops, k);
             return io_failure(t);
         }
@@ -406,9 +428,10 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
             return io_failure(t);
         }
         d[len] = '\0';
-        bytes += len;
+        if (kind == TAB_WS_FORM_MULTIPART) upload = 1;      /* one per reply, on its own bound */
+        else bytes += len;
         int ext_ok = kind == TAB_WS_EXT_MSG && id >= 0 && id < 64 && (((t->ext_mask | t->ext_injected) >> id) & 1u);
-        if (!ext_ok && (((kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST) && kind != TAB_WS_CLIPBOARD && kind != TAB_WS_ADDONS) || !t->last_net_granted)) {
+        if (!ext_ok && (((kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST) && (kind < TAB_WS_CLIPBOARD || kind > TAB_WS_FORM_MULTIPART)) || !t->last_net_granted)) {
             free(d);
             continue;
         }
@@ -587,6 +610,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
     t->ext_injected = 0;
+    fg_clear(t->files);                /* another document: what the user gave the last one is not its */
     t->ext_mask = wx_bundle_ext_mask(t->ext_in, t->ext_in_len);
     tab_set_extensions(t, NULL, 0);   /* one load only: never reaches another document */
 
@@ -1059,6 +1083,7 @@ tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out) {
     if (!t->alive) return TAB_ERR_DEAD;
 
     tab_status sr = send_request(t, OP_EVAL, js, len);
+    if (sr == TAB_OK) sr = tab_await_result(t);
     if (sr != TAB_OK) return sr;
 
     int32_t ok = 0;
@@ -1168,6 +1193,12 @@ pid_t tab_child_pid(const tab *t) {
     return (t != NULL) ? t->pid : -1;
 }
 
+size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap) {
+    if (t == NULL || !t->last_net_granted) return 0;
+    if (t->files == NULL) t->files = fg_new();
+    return fg_add(t->files, path, out, cap);
+}
+
 void tab_close(tab *t) {
     if (t == NULL) return;
     tab_async_sync(t);                      /* a running job must not outlive its pipes */
@@ -1187,6 +1218,7 @@ void tab_close(tab *t) {
     free(t->page_url);
     free(t->storage_in);
     free(t->ext_in);
+    fg_free(t->files);
     free(t);
 }
 

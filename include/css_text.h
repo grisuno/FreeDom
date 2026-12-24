@@ -12,7 +12,6 @@ int ct_interp_texttransform(const char *v);
 int ct_interp_opacity(const char *v);
 int ct_interp_valign(const char *v);
 int ct_expand_valign(const char *val, css_decl *dst, int cap);
-int ct_interp_transition_property(const char *v);
 int ct_interp_whitespace(const char *v);
 int ct_interp_tabsize(const char *v);
 int ct_interp_textdeco_style(const char *v);

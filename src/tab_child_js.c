@@ -557,10 +557,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                      (void)jt_enable_worker(cs->js); prof_lap("en-worker", &ph);
                      (void)jt_enable_observers(cs->js); prof_lap("en-observers", &ph);
                      (void)jd_set_computed(cs->js, child_computed, cs);
+                     (void)jd_set_rect(cs->js, child_rect, cs);
                      (void)jd_set_point(cs->js, child_elements_at, cs); }
         /* Last install step, before any page script: the host surface describes itself as a
          * native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */
-        (void)jc_install(cs->js, net);   /* 2D canvas; script images on a trusted page */
+        (void)jc_install(cs->js, net, net ? child_text : NULL, cs);   /* 2D canvas; script images on a trusted page */
         if (net) {
             jme_state_free(cs->mse);
             cs->mse = jme_state_new(child_mse, cs);
@@ -801,11 +802,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                 if (wn > 0 && (size_t)wn < sizeof why) fb_buffer_push(&cs->log, FB_ERROR, why, (size_t)wn);
             }
             js_result_free(&r);
+            /* The microtasks of the script run before the next one, still inside its "execute the script
+             * element": they see it as currentScript (HTML 4.12.1.1). */
+            (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
             js_set_current_script(cs->js, NULL, NULL);
             free(ext_body);
-            /* Drain promise microtasks queued by this script (e.g. fetch().then),
-             * so continuations run before the next script / view derivation. */
-            (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
             /* Custom elements: upgrade what this script defined, run the lifecycle. */
             child_js_flush(cs);
             (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
@@ -913,7 +914,8 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         if (pv_ok) { cs->view_gen = gen_at_build; cs->view_gen_ok = 1;
                      child_state_drawn(cs, prof_now_ms() - pt2);
                      if (cs->js != NULL) (void)jc_take_dirty(cs->js);
-                     child_attach_canvases(cs->js, view); }
+                     child_attach_canvases(cs->js, view);
+                     child_motion(cs, view); }
         prof_lap("pv-build-styled", &pt2);
         if (!pv_ok) {
             ok = 0;

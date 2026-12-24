@@ -20,7 +20,7 @@ bui_caption -- a <caption> is outside its table's borders and background (CSS 2.
 void caption_note(const rc_layout *L, rc_state *s, const rc_open_box *cap, double bottom)
 ```
 
-`clear` (css_clear) of an element whose collapsed top margin is [`margin`](gui.bui_docflow.c.md#margin): forgets the floats it clears and puts cur_top where the margin ends at their bottom, if that is lower (CSS 2.1 9.5.2).
+[`clear`](src.shims.perf.js.md#clear) (css_clear) of an element whose collapsed top margin is [`margin`](gui.bui_docflow.c.md#margin): forgets the floats it clears and puts cur_top where the margin ends at their bottom, if that is lower (CSS 2.1 9.5.2).
 
 1 when the clearance moved it.
 
@@ -33,7 +33,7 @@ void caption_note(const rc_layout *L, rc_state *s, const rc_open_box *cap, doubl
 | `cap` | `rc_open_box *` |  |  |
 | `bottom` | `double` |  |  |
 
-> **Inherited:** Documentation from [`caption_note`](#caption_note) (gui/bui_shared.h:300).
+> **Inherited:** Documentation from [`caption_note`](#caption_note) (gui/bui_shared.h:304).
 
 ---
 

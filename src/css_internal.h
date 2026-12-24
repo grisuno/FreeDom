@@ -15,7 +15,6 @@
 #include "css_box.h"
 #include "css_text.h"
 #include "webfont.h"
-#include "interp.h"       /* IP_EASE_*: the easing kinds the painter animates */
 #include "flex_layout.h"  /* fx_grid_area_hash: an area name reduces to one int */
 _Static_assert(FX_GL_SPAN_MAX == CSS_GRID_SPAN_MAX, "grid span caps must agree");
 #include "css_select.h"
@@ -150,23 +149,8 @@ struct css_sheet {
     size_t          nbg_urls, bg_cap;
     char          (*content_urls)[CSS_URL_MAX]; /* ::before/::after content strings (heap) */
     size_t          ncontent_urls, content_cap;
-    /* @keyframes animation blocks (R1b). Bounded anti-DoS. */
-    struct {
-        char name[CSS_TOK_MAX];
-        struct css_keyframe_stop {
-            double pct;
-            int opacity;       /* -1 = unset */
-            int bg_color;      /* -1 = unset, packed 0xRRGGBB */
-            int fg_color;      /* -1 = unset, packed 0xRRGGBB */
-            int transform_tx;  /* CSS_LEN_UNSET = unset */
-            int transform_ty;  /* CSS_LEN_UNSET = unset */
-            int transform_sx;  /* 0 = unset (meaning 100% = identity) */
-            int transform_sy;  /* 0 = unset */
-            int transform_rotate; /* 0 = unset */
-        } stops[CSS_MAX_KEYFRAME_STOPS];
-        int nstops;
-    } keyframes[CSS_MAX_KEYFRAMES];
-    size_t          nkeyframes;
+    cmo_kf         *kf;                         /* @keyframes, in order (css_keyframes.c) */
+    size_t          nkf, kfcap;
     /* @font-face declarations (v1: font-family name + src URL). No I/O, no
      * network — the caller resolves and downloads the URL against the page
      * origin, same as background-image. url() is the only source format that
@@ -304,7 +288,6 @@ int lp_can_be_nonneg(int px_val, int pct_pm);
 int next_ws_token(const char **p, char *tok, size_t cap);
 int interp_align(const char *v);
 int interp_fontsize_ex(const char *v, int *abs_out);
-int anim_iters(double d);
 int interp_lineheight(const char *v);
 int interp_weight(const char *v);
 int interp_style(const char *v);
@@ -317,7 +300,6 @@ int interp_fontfamily(const char *v);
 int interp_texttransform(const char *v);
 int interp_opacity(const char *v);
 int expand_valign(const char *val, css_decl *dst, int cap);
-int interp_transition_property(const char *v);
 int interp_whitespace(const char *v);
 int interp_tabsize(const char *v);
 int interp_textdeco_style(const char *v);
@@ -380,7 +362,6 @@ int interp_backface_visibility(const char *v);
 int interp_int(const char *v, int *out);
 int interp_border_style(const char *v);
 int interp_bwidth1(const char *v);
-int interp_time_ms(const char *v);
 int expand_border_radius(const char *val, css_decl *dst, int cap);
 int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);
 int interp_bw_tok(const char *t, int *o);
@@ -397,9 +378,6 @@ int expand_columns(const char *val, css_decl *dst, int cap);
 int expand_flex_flow(const char *val, css_decl *dst, int cap);
 int expand_column_rule(const char *val, css_decl *dst, int cap);
 void first_comma_item(const char *val, char *buf, size_t cap);
-int anim_easing_iv(const char *tok);
-int expand_animation(const char *val, css_decl *dst, int cap);
-int expand_transition(const char *val, css_decl *dst, int cap);
 int expand_filter(const char *val, css_decl *dst, int cap);
 int expand_backdrop_filter(const char *val, css_decl *dst, int cap);
 int expand_bg_position(const char *val, css_decl *dst, int cap);
@@ -493,5 +471,13 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
 
 /* The viewport the sheet was parsed for, in px (the normalized one without a sheet). */
 void sheet_viewport(const css_sheet *sheet, double *w, double *h);
+
+/* src/css_keyframes.c (spec/motion.md) */
+int  css_motion_list(int slot);      /* the CMO_* list of a P_ANIM_ or P_TRANSITION_ slot, -1 for another */
+int  expand_motion(const char *prop, const char *val, css_decl *dst, int cap,
+                   char (*tab)[CSS_URL_MAX], size_t *n, size_t tabcap);
+/* @keyframes whose prelude starts at name and whose block is (open, end). */
+void css_parse_keyframes(css_sheet *sh, const char *s, size_t name, size_t open, size_t end, css_drop_log *log);
+css_style css_style_of_decls(const css_decl *d, int n, const char (*urls)[CSS_URL_MAX], const char (*txt)[CSS_URL_MAX]);
 
 #endif /* FREEDOM_CSS_INTERNAL_H */

@@ -56,7 +56,7 @@ static int stub_fetch(void *ctx, const char *url,
     if (*out_body == NULL) return -1;
     memcpy(*out_body, s->bytes, s->nbytes);
     *out_len = s->nbytes;
-    *out_ctype = strdup("font/woff");
+    *out_ctype = strdup("text/html; charset=utf-8");   /* what fonts.gstatic.com says of some */
     if (*out_ctype == NULL) { free(*out_body); return -1; }
     return 0;
 }

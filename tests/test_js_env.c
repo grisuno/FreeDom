@@ -230,8 +230,6 @@ static void test_performance_timing_identity_safe(void **state) {
     EXPECT(f, "performance.timing.loadEventEnd - performance.timing.navigationStart", "0");
     EXPECT(f, "typeof performance.timeOrigin", "number");
     EXPECT(f, "performance.navigation.type", "0");
-    EXPECT(f, "performance.getEntriesByType('navigation').length", "0");
-    EXPECT(f, "typeof performance.mark", "function");
     /* Sealed: a script cannot add or replace fields. */
     EXPECT(f, "try{performance.timing.responseStart=5}catch(e){};"
               "performance.timing.responseStart === performance.timing.navigationStart", "true");

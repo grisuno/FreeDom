@@ -323,7 +323,7 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double
 | `row_h` | `double` |  |  |
 | `flexed` | `int` |  |  |
 
-*Calls:* [`blit_image_box`](#blit_image_box), [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`blit_video_frame`](gui.bui_shared.h.md#blit_video_frame), [`block_text_style`](gui.bui_shared.h.md#block_text_style), [`content_font`](gui.bui_shared.h.md#content_font), [`draw_slice`](gui.bui_shared.h.md#draw_slice), [`image_row_rect`](gui.bui_shared.h.md#image_row_rect), [`paint_replaced_frame`](gui.bui_shared.h.md#paint_replaced_frame), [`placeholder_display_size`](gui.bui_shared.h.md#placeholder_display_size), [`repl_avail`](gui.bui_shared.h.md#repl_avail), [`repl_edges_x`](gui.bui_shared.h.md#repl_edges_x), [`repl_fx_begin`](gui.bui_shared.h.md#repl_fx_begin) and 4 more
+*Calls:* [`blit_image_box`](#blit_image_box), [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`blit_video_frame`](gui.bui_shared.h.md#blit_video_frame), [`block_text_style`](gui.bui_shared.h.md#block_text_style), [`content_font`](gui.bui_shared.h.md#content_font), [`draw_slice`](gui.bui_shared.h.md#draw_slice), [`image_row_rect`](gui.bui_shared.h.md#image_row_rect), [`paint_replaced_frame`](gui.bui_shared.h.md#paint_replaced_frame), [`placeholder_display_size`](gui.bui_shared.h.md#placeholder_display_size), [`repl_avail`](gui.bui_shared.h.md#repl_avail), [`repl_edges_x`](gui.bui_shared.h.md#repl_edges_x), [`repl_fx_begin`](gui.bui_shared.h.md#repl_fx_begin) and 5 more
 
 ---
 

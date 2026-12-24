@@ -1,6 +1,94 @@
 # Subsystem: src (page 8 of 19)
 Previous: [KB_src_p7.md](KB_src_p7.md)
 
+## src/frame_host.c
+- Doc: fh_job: One frame load: fetch + confined worker + its first load.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fh_job` (struct, line 26)
+  - `fh_slot` (struct, line 51)
+  - `fh_host` (struct, line 74)
+  - `mu` (type_alias, line 26) `typedef struct fh_job { pthread_mutex_t mu;`
+  - `frame_wants` (function, line 106) `static void frame_wants(fh_slot *sl, const char *target, const char *body, size_t bl)`
+  - `frame_result` (function, line 137) `static void frame_result(fh_host *h, int id, tab_page *pg)`
+  - `settle_frame` (function, line 155) `static void settle_frame(fh_host *h, int id)`
+  - `fh_new` (function, line 166) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
+                fh_top_...`
+  - `fh_set_extensions` (function, line 179) `void fh_set_extensions(fh_host *h, const struct wxs_store *s)`
+  - `fh_set_cookie_jar` (function, line 183) `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn)`
+  - `fh_set_text` (function, line 185) `void fh_set_text(fh_host *h, tab_text_fn fn)`
+  - `fh_set_media_decoder` (function, line 189) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)`
+  - `fh_set_media_engine` (function, line 193) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)`
+  - `slot_close_engine` (function, line 200) `static void slot_close_engine(fh_host *h, fh_slot *sl)`
+  - `slot_release_view` (function, line 205) `static void slot_release_view(fh_slot *sl)`
+  - `job_destroy` (function, line 222) `static void job_destroy(fh_job *j)`
+  - `job_run` (function, line 237) `static void job_run(fh_job *j)`
+  - `job_main` (function, line 284) `static void *job_main(void *arg)`
+  - `job_abandon` (function, line 296) `static void job_abandon(fh_job *j)`
+  - `reap` (function, line 308) `static void reap(fh_host *h)`
+  - `fh_free` (function, line 328) `void fh_free(fh_host *h)`
+  - `fh_count` (function, line 344) `int fh_count(const fh_host *h)`
+  - `fh_window_uids` (function, line 351) `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap)`
+  - `frame_leaves` (function, line 374) `static void frame_leaves(fh_host *h, int id)`
+  - `integrate` (function, line 388) `static void integrate(fh_host *h, fh_job *j)`
+  - `frame_names` (function, line 429) `static char *frame_names(const fh_host *h, int id)`
+  - `names_changed` (function, line 456) `static void names_changed(fh_host *h)`
+  - `sync_names` (function, line 460) `static void sync_names(fh_host *h, int id)`
+  - `collect_jobs` (function, line 517) `static int collect_jobs(fh_host *h)`
+  - `fh_set_async` (function, line 533) `void fh_set_async(fh_host *h, int on)`
+  - `find_child` (function, line 537) `static int find_child(const fh_host *h, int parent, int token)`
+  - `token_seen_by` (function, line 545) `static int token_seen_by(const fh_host *h, int dest, int from)`
+  - `uid_of` (function, line 551) `static uint32_t uid_of(const fh_host *h, int id)`
+  - `post_op` (function, line 572) `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
+  - `apply_ops` (function, line 630) `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
+  - `fh_apply_top` (function, line 668) `void fh_apply_top(fh_host *h, const tab_page *page)`
+  - `tick_frame` (function, line 676) `static int tick_frame(fh_host *h, int i, int elapsed_ms)`
+  - `fh_set_geometry` (function, line 712) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
+  - `start_nav` (function, line 737) `static int start_nav(fh_host *h, int i)`
+  - `fh_tick` (function, line 749) `int fh_tick(fh_host *h, int elapsed_ms)`
+  - `fh_generation` (function, line 770) `unsigned fh_generation(const fh_host *h)`
+  - `fh_console` (function, line 772) `const fb_buffer *fh_console(const fh_host *h)`
+  - `fh_frame_view` (function, line 774) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
+  - `fh_engine_at` (function, line 788) `void *fh_engine_at(const fh_host *h, int i)`
+  - `fh_frame_engine` (function, line 792) `void *fh_frame_engine(const fh_host *h, const char *url)`
+  - `fh_frame_video` (function, line 800) `const char *fh_frame_video(const fh_host *h, const char *url)`
+  - `fh_set_window_hooks` (function, line 812) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
+  - `slot_of_uid` (function, line 819) `static int slot_of_uid(const fh_host *h, uint32_t uid)`
+  - `fh_frame_uid` (function, line 826) `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
+  - `fh_window_url` (function, line 834) `const char *fh_window_url(const fh_host *h, uint32_t uid)`
+  - `fh_window_tab` (function, line 839) `tab *fh_window_tab(const fh_host *h, uint32_t uid)`
+  - `fh_window_click` (function, line 844) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
+  - `fh_window_click_at` (function, line 848) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
+  - `fh_window_mouse` (function, line 861) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+              ...`
+  - `fh_window_key` (function, line 875) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
+  - `fh_set_port_hook` (function, line 890) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
+  - `fh_window_busy` (function, line 897) `int fh_window_busy(fh_host *h, uint32_t uid)`
+  - `fh_window_event` (function, line 902) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
+  - `thread` (function, line 24) `* thread (fh_set_async);`
+  - `deliver_to` (function, line 359) `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
+  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
+  - `FH_SERIAL_BASE` (macro, line 99) `#define FH_SERIAL_BASE`
+  - `FH_MAX_NAVS` (macro, line 101) `#define FH_MAX_NAVS`
+- Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h`, `include/link_nav.h`, `include/req_meta.h`, `include/url.h`, `include/video_scan.h`, `include/webext_store.h`
+
+## src/freebug.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fb_buffer_init` (function, line 15) `void fb_buffer_init(fb_buffer *b)`
+  - `fb_buffer_push` (function, line 19) `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)`
+  - `fb_buffer_push_loc` (function, line 23) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,
+                   ...`
+  - `fb_buffer_reset` (function, line 78) `void fb_buffer_reset(fb_buffer *b)`
+  - `fb_buffer_free` (function, line 91) `void fb_buffer_free(fb_buffer *b)`
+  - `fb_buffer_count` (function, line 101) `size_t fb_buffer_count(const fb_buffer *b)`
+  - `fb_buffer_at` (function, line 105) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)`
+  - `fb_level_name` (function, line 110) `const char *fb_level_name(int level)`
+  - `whole` (function, line 5) `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
+- Depends on: `include/freebug.h`
+
 ## src/freedom.c
 - Doc: hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the...
 - Layer: utility
@@ -375,124 +463,6 @@ Previous: [KB_src_p7.md](KB_src_p7.md)
   - `lxb_dom_element_has_attribute` (function, line 251) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
   - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
 - Depends on: `include/dom.h`, `include/html_parse.h`, `include/util.h`
-
-## src/http_cache.c
-- Doc: days_from_civil: #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY...
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `hc_store` (struct, line 146)
-  - `ent` (struct, line 397)
-  - `days_in_month` (function, line 39) `static int days_in_month(int y, int m)`
-  - `days_from_civil` (function, line 46) `static long days_from_civil(int y, int m, int d)`
-  - `hc_parse_http_date` (function, line 55) `time_t hc_parse_http_date(const char *s)`
-  - `cc_find` (function, line 74) `static int cc_find(const char *cc, const char *name, const char **val)`
-  - `cc_max_age` (function, line 92) `static int cc_max_age(const char *cc, long *out)`
-  - `hc_storable` (function, line 107) `int hc_storable(long http_code, const hc_meta *m, size_t body_len)`
-  - `hc_lifetime` (function, line 115) `long hc_lifetime(const hc_meta *m)`
-  - `hc_classify` (function, line 136) `hc_class hc_classify(const hc_meta *m, time_t now)`
-  - `hex_of` (function, line 155) `static void hex_of(const uint8_t *b, size_t n, char *out)`
-  - `entry_path` (function, line 162) `static int entry_path(const hc_store *s, char kind, const char *partition, const char *url,
-     ...`
-  - `remove_entries` (function, line 180) `static void remove_entries(const char *dir)`
-  - `write_atomic` (function, line 192) `static int write_atomic(const char *path, const uint8_t *data, size_t len)`
-  - `read_file` (function, line 208) `static uint8_t *read_file(const char *path, size_t max, size_t *len)`
-  - `hc_open` (function, line 230) `hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])`
-  - `hc_close` (function, line 279) `void hc_close(hc_store *s)`
-  - `hc_body_free` (function, line 287) `void hc_body_free(uint8_t *body, size_t len)`
-  - `has_nl` (function, line 293) `static int has_nl(const char *s)`
-  - `meta_ok` (function, line 295) `static int meta_ok(const hc_meta *m)`
-  - `store_entry` (function, line 302) `static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
-                   ...`
-  - `load_entry` (function, line 327) `static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,
-          ...`
-  - `get_locked` (function, line 385) `static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta,
- ...`
-  - `evict` (function, line 396) `static void evict(hc_store *s)`
-  - `put_locked` (function, line 434) `static hc_status put_locked(hc_store *s, const char *partition, const char *url, const hc_meta *m...`
-  - `redirect_put_locked` (function, line 446) `static hc_status redirect_put_locked(hc_store *s, const char *from, const char *to, time_t now)`
-  - `redirect_get_locked` (function, line 459) `static hc_status redirect_get_locked(hc_store *s, const char *from, time_t now, char *out, size_t...`
-  - `hc_clear` (function, line 473) `void hc_clear(hc_store *s)`
-  - `hc_get` (function, line 480) `hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,
-            ...`
-  - `hc_put` (function, line 489) `hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta,
-      ...`
-  - `hc_redirect_put` (function, line 498) `hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)`
-  - `hc_redirect_get` (function, line 506) `hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)`
-  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
-  - `HC_KEY_FILE` (macro, line 31) `#define HC_KEY_FILE`
-  - `HC_MAGIC` (macro, line 32) `#define HC_MAGIC`
-  - `HC_NAME_HEX` (macro, line 33) `#define HC_NAME_HEX`
-  - `HC_EVICT_EVERY` (macro, line 34) `#define HC_EVICT_EVERY`
-  - `HC_MAX_AGE_CAP` (macro, line 35) `#define HC_MAX_AGE_CAP`
-- Depends on: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`
-
-## src/identity.c
-- Doc: tag_valid: size_t n = strlen(ua); if (n >= IDN_UA_MAX) return -1; int printable = 0; for (size_t...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `is_alpha` (function, line 20) `static int is_alpha(char c)`
-  - `is_alnum` (function, line 21) `static int is_alnum(char c)`
-  - `idn_defaults` (function, line 23) `void idn_defaults(idn_config *c)`
-  - `idn_is_default` (function, line 29) `int idn_is_default(const idn_config *c)`
-  - `idn_set_user_agent` (function, line 35) `int idn_set_user_agent(idn_config *c, const char *ua)`
-  - `tag_valid` (function, line 51) `static int tag_valid(const char *s, size_t n)`
-  - `idn_set_languages` (function, line 64) `int idn_set_languages(idn_config *c, const char *list)`
-  - `idn_set_geo` (function, line 92) `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m)`
-  - `idn_clear_geo` (function, line 104) `void idn_clear_geo(idn_config *c)`
-  - `idn_user_agent` (function, line 110) `const char *idn_user_agent(const idn_config *c)`
-  - `idn_accept_language` (function, line 114) `size_t idn_accept_language(const idn_config *c, char *out, size_t cap)`
-  - `idn_primary_language` (function, line 144) `size_t idn_primary_language(const idn_config *c, char *out, size_t cap)`
-  - `hexval` (function, line 158) `static int hexval(int ch)`
-  - `pct_decode` (function, line 167) `static long pct_decode(const char *s, size_t n, char *out, size_t cap, int plus)`
-  - `append` (function, line 187) `static int append(char *buf, size_t *n, size_t cap, const char *fmt, ...)`
-  - `append_pct` (function, line 198) `static int append_pct(char *buf, size_t *n, size_t cap, const char *s)`
-  - `idn_serialize` (function, line 207) `size_t idn_serialize(const idn_config *c, char *out, size_t cap)`
-  - `parse_geo` (function, line 228) `static int parse_geo(const char *s, double *lat, double *lon, double *acc)`
-  - `idn_parse` (function, line 241) `void idn_parse(idn_config *c, const char *text)`
-  - `parse_number` (function, line 275) `static int parse_number(const char *s, double *out)`
-  - `idn_apply_query` (function, line 282) `unsigned idn_apply_query(idn_config *c, const char *query)`
-  - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
-  - `IDN_QUERY_FIELD_MAX` (macro, line 18) `#define IDN_QUERY_FIELD_MAX`
-- Depends on: `include/anti_fp.h`, `include/identity.h`
-
-## src/image_decode.c
-- Doc: jpeg_err_ctx: libjpeg error manager that longjmps instead of calling exit(), so a hostile JPEG *...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jpeg_err_ctx` (struct, line 154)
-  - `gif_reader` (struct, line 256)
-  - `gif_bits` (struct, line 291)
-  - `read_be32` (function, line 52) `static uint32_t read_be32(const uint8_t *p)`
-  - `img_png_dimensions` (function, line 57) `img_status img_png_dimensions(const uint8_t *bytes, size_t len,
-                              uin...`
-  - `img_dimensions_ok` (function, line 68) `int img_dimensions_ok(uint32_t w, uint32_t h)`
-  - `img_fit` (function, line 76) `void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h,
-             double *out_w, do...`
-  - `premultiply` (function, line 90) `static void premultiply(uint8_t *data, size_t pixels)`
-  - `img_decode_png` (function, line 102) `img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `jpeg_error_longjmp` (function, line 159) `static void jpeg_error_longjmp(j_common_ptr cinfo)`
-  - `jpeg_silence` (function, line 165) `static void jpeg_silence(j_common_ptr cinfo)`
-  - `img_decode_jpeg` (function, line 167) `img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `gr_u8` (function, line 261) `static int gr_u8(gif_reader *r, uint8_t *out)`
-  - `gr_u16le` (function, line 267) `static int gr_u16le(gif_reader *r, uint16_t *out)`
-  - `gr_skip` (function, line 274) `static int gr_skip(gif_reader *r, size_t n)`
-  - `gr_skip_subblocks` (function, line 281) `static int gr_skip_subblocks(gif_reader *r)`
-  - `gb_next_code` (function, line 299) `static int gb_next_code(gif_bits *b, unsigned width, unsigned *out)`
-  - `gif_deinterlace_row` (function, line 320) `static uint32_t gif_deinterlace_row(uint32_t r, uint32_t fh)`
-  - `gif_put_pixel` (function, line 335) `static void gif_put_pixel(uint32_t *canvas, uint32_t cw, uint32_t ch,
-                          u...`
-  - `img_decode_gif` (function, line 355) `img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode_webp` (function, line 521) `img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode` (function, line 554) `img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_pixels_free` (function, line 567) `void img_pixels_free(img_pixels *p)`
-  - `img_format_name` (function, line 576) `const char *img_format_name(img_format f)`
-  - `exit` (function, line 6) `* malformed stream fails closed instead of calling exit(). GIF uses an own pure-C * bounded LZW decoder (no giflib)....`
-  - `PNG_IHDR_MIN` (macro, line 34) `#define PNG_IHDR_MIN`
-  - `GIF_LZW_MAX_CODES` (macro, line 254) `#define GIF_LZW_MAX_CODES`
-- Depends on: `include/image_decode.h`
 
 
 Next: [KB_src_p9.md](KB_src_p9.md)

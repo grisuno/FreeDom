@@ -817,11 +817,11 @@ static void geometry_case(int async) {
     assert_int_equal(fh_set_geometry(h, "https://geom.test/f", &g), 0);   /* unchanged: not resent */
     assert_int_equal(fh_set_geometry(h, "https://other.test/", &g), -1);
     jg_free(&g);
-    for (int i = 0; i < 300 && count_text(fh_console(h), "iw=321 dw=77", NULL) == 0; ++i) {
+    for (int i = 0; i < 300 && count_text(fh_console(h), "iw=321 dw=305", NULL) == 0; ++i) {
         sleep_ms(5);
         (void)fh_tick(h, 20);
     }
-    assert_true(count_text(fh_console(h), "iw=321 dw=77", NULL) >= 1);
+    assert_true(count_text(fh_console(h), "iw=321 dw=305", NULL) >= 1);
     fh_free(h);
     tab_close(top);
 }

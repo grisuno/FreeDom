@@ -1941,6 +1941,10 @@ y `block_id`/`own_box_id`/`cont_box_id`/`float_box` pasan a apuntar a esa tabla 
 - El relleno, color o caja envolvente del autor no aparece. `size`/`cols`/`rows` sí: son marcado.
 - La caja del fundador de un flotante que contiene controles se conserva, desnuda: el flotante se
   maqueta dentro de ella y mide la suma de los controles de su línea.
+- Una lista, `blockquote`, `figure` o `dd` conserva la sangría y los márgenes que le da la hoja del navegador
+  (`pv_box_def.ua_flow`, `pv_ua_flow_def`): sin ella las viñetas caían fuera de la página. Si el autor declaró
+  esa sangría (`ul{padding:0}`), no hay caja: el valor suyo no se lee, tampoco se inventa el del navegador.
+- El margen del cuerpo es siempre el del navegador (8 px) y el fondo de la página, el del tema.
 
 ## Tandas 151–153: controles y color
 

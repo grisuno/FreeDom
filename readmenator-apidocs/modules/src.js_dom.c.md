@@ -5,7 +5,7 @@
 ## Contents
 
 - **Structs:** [`jd_method`](#jd_method)
-- **Functions:** [`jd_opaque_get`](#jd_opaque_get), [`jd_idx`](#jd_idx), [`jd_handle`](#jd_handle), [`jd_handle_or_null`](#jd_handle_or_null), [`table`](#table), [`attrNames`](#attrnames), [`scripts`](#scripts), [`context`](#context), [`line`](#line), [`enough`](#enough), [`ms`](#ms), [`cancels`](#cancels), [`empty`](#empty), [`geometry`](#geometry), [`size`](#size), [`js_env`](#js_env), [`jd_install`](#jd_install), [`jd_rebind`](#jd_rebind), [`jd_flush_custom_elements`](#jd_flush_custom_elements), [`fails`](#fails), [`jd_install_console`](#jd_install_console), [`jd_set_computed`](#jd_set_computed), [`jd_set_link_sheet`](#jd_set_link_sheet), [`jd_set_point`](#jd_set_point), [`jd_set_geometry`](#jd_set_geometry)
+- **Functions:** [`jd_opaque_get`](#jd_opaque_get), [`jd_idx`](#jd_idx), [`jd_handle`](#jd_handle), [`jd_handle_or_null`](#jd_handle_or_null), [`table`](#table), [`attrNames`](#attrnames), [`scripts`](#scripts), [`context`](#context), [`line`](#line), [`enough`](#enough), [`ms`](#ms), [`cancels`](#cancels), [`empty`](#empty), [`geometry`](#geometry), [`size`](#size), [`js_env`](#js_env), [`jd_install`](#jd_install), [`jd_rebind`](#jd_rebind), [`jd_flush_custom_elements`](#jd_flush_custom_elements), [`jd_install_console`](#jd_install_console), [`jd_set_computed`](#jd_set_computed), [`jd_set_rect`](#jd_set_rect), [`jd_set_link_sheet`](#jd_set_link_sheet), [`jd_set_point`](#jd_set_point), [`jd_set_geometry`](#jd_set_geometry)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`JD_COMPUTED_VALUE_MAX`](#jd_computed_value_max), [`JD_POINT_MAX`](#jd_point_max), [`JD_QSA_INLINE`](#jd_qsa_inline)
 
 ## Call Graph
@@ -31,7 +31,7 @@ flowchart LR
 
 ### `jd_method`
 
-`struct` | [src/js_dom.c:584](../../src/js_dom.c#L584)
+`struct` | [src/js_dom.c:613](../../src/js_dom.c#L613)
 
 ```c
 typedef struct jd_method
@@ -45,7 +45,7 @@ typedef struct jd_method
 
 ### `jd_opaque_get`
 
-`function` | [src/js_dom.c:29](../../src/js_dom.c#L29)
+`function` | [src/js_dom.c:30](../../src/js_dom.c#L30)
 
 ```c
 jd_opaque *jd_opaque_get(JSContext *ctx)
@@ -67,7 +67,7 @@ jd_opaque *jd_opaque_get(JSContext *ctx)
 
 ### `jd_idx`
 
-`function` | [src/js_dom.c:33](../../src/js_dom.c#L33)
+`function` | [src/js_dom.c:34](../../src/js_dom.c#L34)
 
 ```c
 dom_index *jd_idx(JSContext *ctx)
@@ -89,7 +89,7 @@ dom_index *jd_idx(JSContext *ctx)
 
 ### `jd_handle`
 
-`function` | [src/js_dom.c:42](../../src/js_dom.c#L42)
+`function` | [src/js_dom.c:43](../../src/js_dom.c#L43)
 
 ```c
 int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)
@@ -117,7 +117,7 @@ Returns -1 with a pending exception if coercion threw; otherwise stores the hand
 
 ### `jd_handle_or_null`
 
-`function` | [src/js_dom.c:49](../../src/js_dom.c#L49)
+`function` | [src/js_dom.c:50](../../src/js_dom.c#L50)
 
 ```c
 JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
@@ -138,7 +138,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `table`
 
-`function` | [src/js_dom.c:816](../../src/js_dom.c#L816)
+`function` | [src/js_dom.c:847](../../src/js_dom.c#L847)
 
 ```c
 * a table (__dom.viewport() non-null);
@@ -158,7 +158,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `attrNames`
 
-`function` | [src/js_dom.c:909](../../src/js_dom.c#L909)
+`function` | [src/js_dom.c:942](../../src/js_dom.c#L942)
 
 ```c
 * native attrNames(). jQuery's feature detection reads attrs[name].expando, so * a missing '...
@@ -172,7 +172,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `scripts`
 
-`function` | [src/js_dom.c:1119](../../src/js_dom.c#L1119)
+`function` | [src/js_dom.c:1154](../../src/js_dom.c#L1154)
 
 ```c
 * player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without throwing. No network, no real * playback in the worker -- actual decoding happens in
@@ -195,7 +195,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `context`
 
-`function` | [src/js_dom.c:1151](../../src/js_dom.c#L1151)
+`function` | [src/js_dom.c:1184](../../src/js_dom.c#L1184)
 
 ```c
 * gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area capped at 1 megapixel (worker memory). */ " if(tl==='img'&&__G.__imgWire) __G.__imgWire
@@ -216,7 +216,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `line`
 
-`function` | [src/js_dom.c:1187](../../src/js_dom.c#L1187)
+`function` | [src/js_dom.c:1220](../../src/js_dom.c#L1220)
 
 ```c
 * Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */ " var NLN=new WeakMap(), NC=new WeakMap();
@@ -238,7 +238,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `enough`
 
-`function` | [src/js_dom.c:1288](../../src/js_dom.c#L1288)
+`function` | [src/js_dom.c:1320](../../src/js_dom.c#L1320)
 
 ```c
 * enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery clones a fragment twice and reads .lastChild * (b.checkClone);
@@ -258,7 +258,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `ms`
 
-`function` `virtual` | [src/js_dom.c:1449](../../src/js_dom.c#L1449)
+`function` `virtual` | [src/js_dom.c:1481](../../src/js_dom.c#L1481)
 
 ```c
 * due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);
@@ -280,7 +280,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `cancels`
 
-`function` | [src/js_dom.c:1679](../../src/js_dom.c#L1679)
+`function` | [src/js_dom.c:1711](../../src/js_dom.c#L1711)
 
 ```c
 * cancels (HTML 4.10.5.4 legacy pre-activation);
@@ -300,7 +300,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `empty`
 
-`function` | [src/js_dom.c:1699](../../src/js_dom.c#L1699)
+`function` | [src/js_dom.c:1731](../../src/js_dom.c#L1731)
 
 ```c
 * inert: DOM interface constructors are empty (instanceof yields false, harmless);
@@ -320,7 +320,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `geometry`
 
-`function` | [src/js_dom.c:1701](../../src/js_dom.c#L1701)
+`function` | [src/js_dom.c:1733](../../src/js_dom.c#L1733)
 
 ```c
 * constant geometry (zero real leak);
@@ -340,7 +340,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `size`
 
-`function` | [src/js_dom.c:1704](../../src/js_dom.c#L1704)
+`function` | [src/js_dom.c:1736](../../src/js_dom.c#L1736)
 
 ```c
 * the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);
@@ -361,7 +361,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `js_env`
 
-`function` | [src/js_dom.c:1707](../../src/js_dom.c#L1707)
+`function` | [src/js_dom.c:1739](../../src/js_dom.c#L1739)
 
 ```c
 * are owned by js_env (anti_fp) and are NOT redefined here. Runs after the * document shim (uses...
@@ -375,7 +375,7 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 ### `jd_install`
 
-`function` | [src/js_dom.c:2143](../../src/js_dom.c#L2143)
+`function` | [src/js_dom.c:2147](../../src/js_dom.c#L2147)
 
 ```c
 jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)
@@ -399,7 +399,7 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)
 
 ### `jd_rebind`
 
-`function` | [src/js_dom.c:2233](../../src/js_dom.c#L2233)
+`function` | [src/js_dom.c:2238](../../src/js_dom.c#L2238)
 
 ```c
 jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)
@@ -424,7 +424,7 @@ jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque 
 
 ### `jd_flush_custom_elements`
 
-`function` | [src/js_dom.c:2243](../../src/js_dom.c#L2243)
+`function` | [src/js_dom.c:2248](../../src/js_dom.c#L2248)
 
 ```c
 void jd_flush_custom_elements(js_context *ctx)
@@ -440,27 +440,7 @@ The embedder calls it after each script, so the page sees the lifecycle a real b
 |---|---|---|---|
 | `ctx` | `js_context *` |  |  |
 
-> **Inherited:** Documentation from [`jd_flush_custom_elements`](#jd_flush_custom_elements) (include/js_dom.h:278).
-
----
-
-<a id="fails"></a>
-
-### `fails`
-
-`function` | [src/js_dom.c:2264](../../src/js_dom.c#L2264)
-
-```c
-* cap is reached or an allocation fails (caller stops), else 0. */ static int cb_append(char **bu...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `stops` | `caller` |  |  |
-
-**Returns:** `* cap is reached or an allocation`
+> **Inherited:** Documentation from [`jd_flush_custom_elements`](#jd_flush_custom_elements) (include/js_dom.h:292).
 
 ---
 
@@ -468,7 +448,7 @@ The embedder calls it after each script, so the page sees the lifecycle a real b
 
 ### `jd_install_console`
 
-`function` | [src/js_dom.c:2378](../../src/js_dom.c#L2378)
+`function` | [src/js_dom.c:2266](../../src/js_dom.c#L2266)
 
 ```c
 jd_status jd_install_console(js_context *ctx, fb_buffer *log)
@@ -491,7 +471,7 @@ jd_status jd_install_console(js_context *ctx, fb_buffer *log)
 
 ### `jd_set_computed`
 
-`function` | [src/js_dom.c:2415](../../src/js_dom.c#L2415)
+`function` | [src/js_dom.c:2275](../../src/js_dom.c#L2275)
 
 ```c
 jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)
@@ -511,11 +491,35 @@ jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)
 
 ---
 
+<a id="jd_set_rect"></a>
+
+### `jd_set_rect`
+
+`function` | [src/js_dom.c:2286](../../src/js_dom.c#L2286)
+
+```c
+jd_status jd_set_rect(js_context *ctx, jd_rect_fn fn, void *fn_ctx)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `fn` | `jd_rect_fn` |  |  |
+| `fn_ctx` | `void *` |  |  |
+
+**Returns:** `jd_status`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
 <a id="jd_set_link_sheet"></a>
 
 ### `jd_set_link_sheet`
 
-`function` | [src/js_dom.c:2426](../../src/js_dom.c#L2426)
+`function` | [src/js_dom.c:2296](../../src/js_dom.c#L2296)
 
 ```c
 jd_status jd_set_link_sheet(js_context *ctx, jd_link_sheet_fn fn, void *fn_ctx)
@@ -539,7 +543,7 @@ jd_status jd_set_link_sheet(js_context *ctx, jd_link_sheet_fn fn, void *fn_ctx)
 
 ### `jd_set_point`
 
-`function` | [src/js_dom.c:2436](../../src/js_dom.c#L2436)
+`function` | [src/js_dom.c:2306](../../src/js_dom.c#L2306)
 
 ```c
 jd_status jd_set_point(js_context *ctx, jd_point_fn fn, void *fn_ctx)
@@ -563,7 +567,7 @@ jd_status jd_set_point(js_context *ctx, jd_point_fn fn, void *fn_ctx)
 
 ### `jd_set_geometry`
 
-`function` | [src/js_dom.c:2446](../../src/js_dom.c#L2446)
+`function` | [src/js_dom.c:2316](../../src/js_dom.c#L2316)
 
 ```c
 jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)
@@ -600,7 +604,7 @@ jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)
 
 ### `JD_COMPUTED_VALUE_MAX`
 
-`macro` | [src/js_dom.c:459](../../src/js_dom.c#L459)
+`macro` | [src/js_dom.c:488](../../src/js_dom.c#L488)
 
 ```c
 #define JD_COMPUTED_VALUE_MAX
@@ -614,7 +618,7 @@ jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)
 
 ### `JD_POINT_MAX`
 
-`macro` | [src/js_dom.c:484](../../src/js_dom.c#L484)
+`macro` | [src/js_dom.c:513](../../src/js_dom.c#L513)
 
 ```c
 #define JD_POINT_MAX
@@ -628,7 +632,7 @@ jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)
 
 ### `JD_QSA_INLINE`
 
-`macro` | [src/js_dom.c:617](../../src/js_dom.c#L617)
+`macro` | [src/js_dom.c:646](../../src/js_dom.c#L646)
 
 ```c
 #define JD_QSA_INLINE

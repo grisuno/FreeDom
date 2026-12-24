@@ -12,7 +12,7 @@
 
 ### `jc_take_dirty`
 
-`function` | [include/js_canvas.h:23](../../include/js_canvas.h#L23)
+`function` | [include/js_canvas.h:28](../../include/js_canvas.h#L28)
 
 ```c
 int jc_take_dirty(js_context *ctx);
@@ -34,7 +34,7 @@ Nonzero when any canvas may have changed pixels since the last call.
 
 ### `jc_canvas_pixels`
 
-`function` `const` | [include/js_canvas.h:28](../../include/js_canvas.h#L28)
+`function` `const` | [include/js_canvas.h:33](../../include/js_canvas.h#L33)
 
 ```c
 const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);

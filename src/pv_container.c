@@ -432,6 +432,10 @@ int pv_mauto_of(const css_style *cs) {
          | ((cs->margin_bottom == CSS_LEN_AUTO) ? PV_MAUTO_BOTTOM : 0);
 }
 
+static int is_table_box(const css_style *cs) {
+    return cs->display == CSS_DISP_TABLE || (cs->table_box && (cs->display == CSS_DISP_UNSET || cs->display == CSS_DISP_TABLE));
+}
+
 void css_hbox_resolve(const css_style *cs, pv_box_info *out) {
     int ml = cs->margin_left, mr = cs->margin_right;
     int pl = (cs->pad_left  != CSS_LEN_UNSET) ? cs->pad_left  : 0;
@@ -490,7 +494,7 @@ void css_hbox_resolve(const css_style *cs, pv_box_info *out) {
     /* An intrinsic width (fit-content / max-content) is a definite shrink-wrapped
      * width once measured, so auto margins centre it like any other declared one. */
     out->center = (ml == CSS_LEN_AUTO && mr == CSS_LEN_AUTO &&
-                   (out->w > 0 || wp > 0 || out->mw > 0 || out->mw_pct > 0 ||
+                   (out->w > 0 || wp > 0 || out->mw > 0 || out->mw_pct > 0 || is_table_box(cs) ||
                     cs->width == CSS_LEN_FIT_CONTENT || cs->width == CSS_LEN_MAX_CONTENT)) ? 1 : 0;
 }
 
@@ -530,8 +534,12 @@ void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color) {
     if (framed) d->bg_rgb = ua_color;
 }
 
+static int css_moves(const css_style *cs) {
+    return cmo_has_anim(&cs->motion) || (cmo_trans_groups(&cs->motion) & (CMO_G_OPACITY | CMO_G_TRANSFORM)) != 0;
+}
+
 int css_has_boxdeco(const css_style *cs) {
-    if (cs->legend != 0) return 1;
+    if (cs->legend != 0 || cs->item_box != 0) return 1;
     /* A ZERO-valued edge is not decoration: `padding: 0` / `border: 0` (the
      * universal reset half the web ships) paints nothing and insets nothing, and
      * registering a box for it makes the painter flush lines at every element
@@ -641,9 +649,10 @@ int css_has_boxdeco(const css_style *cs) {
             * def to reach the painter's image path. */
             cs->bg_image_url[0] != '\0' ||
             cs->bg_image_url2[0] != '\0' ||
-            /* animation-duration (Phase R1): a box with an animation needs the box
-             * def for the painter's animation-tick path. */
-            cs->anim_duration_ms > 0 ||
+            /* What moves needs a box to move (spec/motion.md 3). */
+            css_moves(cs) ||
+            /* A table is as wide as its columns: auto margins place it (CSS 2.1 17.5.2). */
+            (is_table_box(cs) && (cs->margin_left == CSS_LEN_AUTO || cs->margin_right == CSS_LEN_AUTO)) ||
             /* filter (Phase R3): needs box def for group compositing path */
             cs->filter_blur > 0 || cs->filter_grayscale > 0 ||
             cs->filter_brightness > 0 || cs->filter_contrast > 0 ||
@@ -878,7 +887,7 @@ static int box_reg_grow(pv_box_reg *r) {
 }
 
 /* The id registered under key, or -1. An index that lost an entry to OOM is not trusted. */
-static int box_reg_find(const pv_box_reg *r, const lxb_dom_node_t *key) {
+int box_reg_find(const pv_box_reg *r, const lxb_dom_node_t *key) {
     int id = -1;
     if (r->index.n == r->count) return pv_ptrmap_get(&r->index, key, &id) ? id : -1;
     for (size_t i = 0; i < r->count; ++i)
@@ -1030,6 +1039,7 @@ void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->box_min_h_set = (cs->min_height >= 0 && !CSS_LEN_IS_INTRINSIC(cs->min_height)) ? 1 : 0;
     d->box_max_h = (cs->max_height > 0) ? cs->max_height : 0;
     d->legend = cs->legend;
+    d->ua_flow = cs->ua_flow;
     d->box_max_h_zero = cs->max_height == 0 && cs->pct[CSS_PCT_MAX_HEIGHT] == 0;
     d->box_min_w = (cs->min_width > 0) ? cs->min_width : 0;
     d->box_min_w_set = ((cs->min_width >= 0 && !CSS_LEN_IS_INTRINSIC(cs->min_width)) ||
@@ -1081,7 +1091,8 @@ void boxdef_from_style(pv_box_def *d, const css_style *cs) {
         d->bg_image_url[0] = '\0';
         d->bg_image_url2[0] = '\0';
     }
-    d->anim_duration_ms = cs->anim_duration_ms;
+    d->animated = css_moves(cs);
+    d->motion_key = -1;
     d->filter_blur = cs->filter_blur;
     d->filter_grayscale = cs->filter_grayscale;
     d->filter_brightness = cs->filter_brightness;
@@ -1111,33 +1122,6 @@ void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->clip_bottom_pm = cs->clip_bottom_pm;
     d->clip_left_pm = cs->clip_left_pm;
     d->bg_pos_y = cs->bg_pos_y;
-    d->anim_iterations = cs->anim_iterations;
-    d->anim_timing = cs->anim_timing;
-    /* Phase R4: animation direction, fill-mode, delay, and @keyframes name. */
-    d->anim_direction = cs->anim_direction;
-    d->anim_fill_mode = cs->anim_fill_mode;
-    d->anim_delay_ms = cs->anim_delay_ms;
-    if (cs->anim_name[0] != '\0') {
-        size_t nlen = strlen(cs->anim_name);
-        if (nlen >= sizeof d->anim_name) nlen = sizeof d->anim_name - 1;
-        memcpy(d->anim_name, cs->anim_name, nlen);
-        d->anim_name[nlen] = '\0';
-    } else {
-        d->anim_name[0] = '\0';
-    }
-    /* Phase R1c: resolved @keyframes data. */
-    d->anim_nkf = cs->anim_nkf;
-    for (int k = 0; k < cs->anim_nkf && k < 8; ++k) {
-        d->anim_kf_pct[k] = cs->anim_kf_pct[k];
-        d->anim_kf_val[k] = cs->anim_kf_val[k];
-        d->anim_kf_tx[k]  = cs->anim_kf_tx[k];
-        d->anim_kf_ty[k]  = cs->anim_kf_ty[k];
-        d->anim_kf_sx[k]  = cs->anim_kf_sx[k];
-        d->anim_kf_sy[k]  = cs->anim_kf_sy[k];
-        d->anim_kf_rot[k] = cs->anim_kf_rot[k];
-        d->anim_kf_bg[k]  = cs->anim_kf_bg[k];
-        d->anim_kf_fg[k]  = cs->anim_kf_fg[k];
-    }
     /* R8: ::before/::after generated content. Copy up to the field size. */
     if (cs->content_str[0] != '\0') {
         size_t clen = strlen(cs->content_str);
@@ -1218,6 +1202,18 @@ static void pseudo_text_to_run(pv_box_reg *r, const lxb_dom_node_t *el, int whic
     }
 }
 
+/* Adds an element that moves; 1 when it did. */
+static int motion_add(cmo_table *t, int32_t key, const css_style *cs, const css_sheet *sheet) {
+    if (!cmo_has_anim(&cs->motion) && cmo_trans_groups(&cs->motion) == 0) return 0;
+    cmo_vals base;
+    size_t nkf = 0;
+    const cmo_kf *kf = css_keyframes(sheet, &nkf);
+    int32_t x[CMO_NX];
+    css_motion_vals(cs, &base);
+    css_motion_x(cs, x);
+    return cmo_table_add(t, key, &cs->motion, &base, x, kf, nkf) == 0;
+}
+
 int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
                           const css_style *ps, int parent, double font_px) {
     uintptr_t k = (uintptr_t)el;
@@ -1235,7 +1231,20 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
     if (font_px > 0.0 && font_px < (double)CSS_LEN_MAX)
         r->def[id].font_px = (int)(font_px + 0.5);
     pseudo_text_to_run(r, el, which, id);
+    int32_t node = r->ids != NULL ? (int32_t)pv_node_map_id(r->ids, el) : -1;
+    if (node >= 0 && r->motion != NULL && motion_add(r->motion, pv_motion_key(node, which == CSS_PSEUDO_AFTER), ps, r->sheet))
+        r->def[id].motion_key = pv_motion_key(node, which == CSS_PSEUDO_AFTER);
     return (int)id;
+}
+
+/* The elements whose style was asked for, each with an animation or a transition (spec/motion.md 3). */
+void pv_motion_elements(pv_view *v, const pv_style_cache *cache, const pv_node_map *ids, const css_sheet *sheet) {
+    for (size_t i = 0; i < cache->count; ++i) {
+        const css_style *cs = &cache->style[i];
+        if (cs->display == CSS_DISP_NONE || cache->node[i]->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        int32_t node = (int32_t)pv_node_map_id(ids, cache->node[i]);
+        if (node >= 0) (void)motion_add(&v->motion, node, cs, sheet);
+    }
 }
 
 int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,

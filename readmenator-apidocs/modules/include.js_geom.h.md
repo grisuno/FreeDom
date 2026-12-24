@@ -51,7 +51,7 @@ typedef struct jg_rect
 
 ### `jg_table`
 
-`struct` | [include/js_geom.h:42](../../include/js_geom.h#L42)
+`struct` | [include/js_geom.h:43](../../include/js_geom.h#L43)
 
 ```c
 typedef struct jg_table
@@ -81,7 +81,7 @@ a scroll container: what overflows it is not its ancestors'
 
 ### `jg_init`
 
-`function` | [include/js_geom.h:51](../../include/js_geom.h#L51)
+`function` | [include/js_geom.h:52](../../include/js_geom.h#L52)
 
 ```c
 void jg_init(jg_table *t);
@@ -103,7 +103,7 @@ Empty table.
 
 ### `jg_free`
 
-`function` | [include/js_geom.h:54](../../include/js_geom.h#L54)
+`function` | [include/js_geom.h:55](../../include/js_geom.h#L55)
 
 ```c
 void jg_free(jg_table *t);
@@ -127,7 +127,7 @@ Idempotent; NULL is a no-op.
 
 ### `jg_add`
 
-`function` | [include/js_geom.h:59](../../include/js_geom.h#L59)
+`function` | [include/js_geom.h:60](../../include/js_geom.h#L60)
 
 ```c
 int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);
@@ -158,7 +158,7 @@ DOM_NODE_NONE or a non-finite value is ignored (returns 0); coordinates are clam
 
 ### `jg_add_box`
 
-`function` | [include/js_geom.h:62](../../include/js_geom.h#L62)
+`function` | [include/js_geom.h:63](../../include/js_geom.h#L63)
 
 ```c
 int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);
@@ -186,7 +186,7 @@ The same for the element's own box (border box), out of the flow when oof.
 
 ### `jg_scroller`
 
-`function` | [include/js_geom.h:66](../../include/js_geom.h#L66)
+`function` | [include/js_geom.h:67](../../include/js_geom.h#L67)
 
 ```c
 void jg_scroller(jg_table *t, size_t i, double top, double max);
@@ -213,7 +213,7 @@ No-op on NULL, a rect that is not there or a value out of range.
 
 ### `jg_finish`
 
-`function` | [include/js_geom.h:70](../../include/js_geom.h#L70)
+`function` | [include/js_geom.h:71](../../include/js_geom.h#L71)
 
 ```c
 int jg_finish(jg_table *t);
@@ -239,7 +239,7 @@ Returns 0, or -1 on NULL.
 
 ### `jg_find`
 
-`function` `const` | [include/js_geom.h:73](../../include/js_geom.h#L73)
+`function` `const` | [include/js_geom.h:74](../../include/js_geom.h#L74)
 
 ```c
 const jg_rect *jg_find(const jg_table *t, dom_node_id node);
@@ -264,7 +264,7 @@ The rect of node in a finished table, or NULL.
 
 ### `jg_aggregate`
 
-`function` | [include/js_geom.h:81](../../include/js_geom.h#L81)
+`function` | [include/js_geom.h:82](../../include/js_geom.h#L82)
 
 ```c
 int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);
@@ -294,7 +294,7 @@ A boxless element with nothing in flow measures zero height at its extent's corn
 
 ### `jg_wire_len`
 
-`function` | [include/js_geom.h:84](../../include/js_geom.h#L84)
+`function` | [include/js_geom.h:85](../../include/js_geom.h#L85)
 
 ```c
 size_t jg_wire_len(const jg_table *t);
@@ -318,7 +318,7 @@ Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N.
 
 ### `jg_encode`
 
-`function` | [include/js_geom.h:87](../../include/js_geom.h#L87)
+`function` | [include/js_geom.h:88](../../include/js_geom.h#L88)
 
 ```c
 int jg_encode(const jg_table *t, int32_t *out, size_t cap);
@@ -346,7 +346,7 @@ Returns 0, or -1 on NULL / too small.
 
 ### `jg_decode`
 
-`function` | [include/js_geom.h:93](../../include/js_geom.h#L93)
+`function` | [include/js_geom.h:94](../../include/js_geom.h#L94)
 
 ```c
 int jg_decode(const int32_t *in, size_t n, jg_table *out);
@@ -374,7 +374,7 @@ Validates the header, the count against n and JG_MAX_RECTS and every value's ran
 
 ### `jg_hash`
 
-`function` | [include/js_geom.h:96](../../include/js_geom.h#L96)
+`function` | [include/js_geom.h:97](../../include/js_geom.h#L97)
 
 ```c
 uint64_t jg_hash(const jg_table *t);

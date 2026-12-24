@@ -345,8 +345,11 @@ int forms_add(form_table *ft, const lxb_dom_node_t *node) {
     }
     lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)node);
     char *method = attr_dup(el, "method", 6);
-    int m = ascii_ieq(method, "post") ? PV_METHOD_POST : PV_METHOD_GET;
+    char *enc = attr_dup(el, "enctype", 7);
+    int m = !ascii_ieq(method, "post") ? PV_METHOD_GET
+          : ascii_ieq(enc, "multipart/form-data") ? PV_METHOD_POST_MULTIPART : PV_METHOD_POST;
     free(method);
+    free(enc);
 
     form_rec *r = &ft->recs[ft->count++];
     r->node = node;
@@ -420,6 +423,7 @@ pv_input_type classify_input(const char *type) {
     if (ascii_ieq(type, "checkbox")) return PV_IN_CHECKBOX;
     if (ascii_ieq(type, "radio"))    return PV_IN_RADIO;
     if (ascii_ieq(type, "range"))    return PV_IN_RANGE;
+    if (ascii_ieq(type, "file"))     return PV_IN_FILE;
     if (ascii_ieq(type, "color"))    return PV_IN_COLOR;
     return PV_IN_TEXT;
 }
@@ -553,7 +557,14 @@ int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag,
          * presence is the question (HTML 2.4.2), so ask for presence. */
         *out_checked = lxb_dom_element_has_attribute(el, (const lxb_char_t *)"checked", 7) ? 1 : 0;
     }
-    if (*out_type == PV_IN_RANGE) {
+    if (*out_type == PV_IN_FILE) {
+        /* Its value is only ever what the user picks: the attribute is ignored (HTML 4.10.5.1.17). */
+        free(*out_value);
+        *out_value = NULL;
+        *out_checked = has_attr(el, "multiple");
+        char *accept = attr_dup(el, "accept", 6);
+        *out_label = (accept != NULL) ? accept : dup_n("", 0);
+    } else if (*out_type == PV_IN_RANGE) {
         /* Encode "min,max" as the label for the painter */
         size_t minl = 0, maxl = 0;
         const lxb_char_t *minattr = lxb_dom_element_get_attribute(el,

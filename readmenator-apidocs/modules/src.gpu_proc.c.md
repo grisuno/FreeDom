@@ -24,7 +24,6 @@ flowchart LR
     n_src_gl_wire_c__glw_check["gl_wire.glw_check"]
     n_src_gpu_proc_c__gpu_client_new(["gpu_client_new"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_include_chrome_layout_h__close["chrome_layout.close"]
     n_include_gl_wire_h__glw_reply_next["gl_wire.glw_reply_next"]
     n_src_gpu_proc_c__gpu_client_free --> n_src_gpu_proc_c__gpu_client_reset
     n_src_gpu_proc_c__gpu_client_exec --> n_src_gpu_proc_c__gpu_client_reset
@@ -33,7 +32,6 @@ flowchart LR
     n_src_gpu_proc_c__gpu_proc_main -.-> n_include_gpu_proc_h__gpu_exec_run
     n_src_gpu_proc_c__gpu_proc_main -.-> n_src_gl_wire_c__glw_check
     n_src_gpu_proc_c__gpu_client_new -.-> n_src_wamr_glue_c__memcpy
-    n_src_gpu_proc_c__gpu_client_reset -.-> n_include_chrome_layout_h__close
     n_src_gpu_proc_c__gpu_client_exec -.-> n_include_gl_wire_h__glw_reply_next
     n_src_gpu_proc_c__gpu_client_exec -.-> n_src_gl_wire_c__glw_check
 ```
@@ -149,8 +147,6 @@ Kills the process (if any); the next exec starts clean.
 | `g` | `gpu_client *` |  |  |
 
 > **Inherited:** Documentation from [`gpu_client_reset`](#gpu_client_reset) (include/gpu_proc.h:45).
-
-*Calls:* [`close`](include.chrome_layout.h.md#close)
 
 *Called by:* [`gpu_client_exec`](#gpu_client_exec), [`gpu_client_free`](#gpu_client_free)
 

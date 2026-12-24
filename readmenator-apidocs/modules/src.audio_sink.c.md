@@ -15,9 +15,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_audio_sink_c__aus_play(["aus_play"])
     n_src_audio_sink_c__aus_stop(["aus_stop"])
-    n_include_chrome_layout_h__close["chrome_layout.close"]
     n_src_audio_sink_c__aus_play --> n_src_audio_sink_c__aus_stop
-    n_src_audio_sink_c__aus_stop -.-> n_include_chrome_layout_h__close
 ```
 
 ## Functions
@@ -60,8 +58,6 @@ Kills and reaps the player: sound stops now, and the device is free when this re
 | `s` | `aus_sink *` |  |  |
 
 > **Inherited:** Documentation from [`aus_stop`](#aus_stop) (include/audio_sink.h:35).
-
-*Calls:* [`close`](include.chrome_layout.h.md#close)
 
 *Called by:* [`aus_play`](#aus_play)
 
