@@ -275,3 +275,34 @@ fallback face.
   the 16 px advance equals 16/64 of nothing else (the default instance is untouched).
 - Still out of scope: numeric weights other than 400/700, `wdth`/`slnt` axes,
   `font-variation-settings`, `font-optical-sizing: none`, `unicode-range`, `size-adjust`.
+
+## 10. Faces a script brings in (tanda 160)
+
+The parent finds faces in the sheets it served and in the original HTML. A `<style>` a script writes,
+an adopted sheet and a `FontFace` are in neither.
+
+- `wf_new_faces(css, len, seen, &out)` (pure): the `@font-face` blocks of `css` that `seen` (hashes,
+  `WF_SEEN_MAX` 512) does not hold, at most `WF_NEW_MAX_BYTES`. It shares the block finder of `wf_scan`.
+- The worker calls it only when the sheet was parsed anew, only for a page with the network, and sends
+  the text as `TAB_WS_FACES` beside the page's other operations.
+- The parent acts only for a trusted page. `pgl_fonts_more(prev, css, ...)` copies what is already
+  downloaded and returns NULL when nothing is missing, so a face is never fetched twice; downloads go
+  through the same gated fetcher. The text is data: the parent scans it exactly as a served sheet.
+  At most `UI_FACES_MAX` bytes wait while a pass is running.
+- `FontFace` / `document.fonts` (`src/shims/font_face.js`): a face in the set is an `@font-face` rule
+  added after the page's adopted sheets. Descriptors that could end the rule are a `SyntaxError`. A
+  buffer source must carry a font magic and at most 1 MiB; it travels once as a `data:` URL. `local()`
+  is never probed, so the set says nothing about installed fonts.
+- Limit: relative URLs resolve against the page, not against a constructed sheet's `baseURL`.
+
+Given a page with the network, when a script appends `<style>@font-face{...}</style>`, then the next
+response carries that block once and never again. Given a face already downloaded, when the same rule
+comes again, then nothing is fetched.
+
+## Caras de hojas grandes (tanda 160)
+
+`wf_only_faces` deja de una hoja solo sus bloques `@font-face`; la carga guarda eso, no la hoja (`PGL_CSS_MAX_SHEETS` 64,
+`PGL_CSS_MAX_BYTES` 8 MiB). Dada una página con más de 16 hojas o de 2 MiB, entonces sus fuentes se cargan igual.
+- **A static face of a weight of its own** (500, 600, 800…): registered under `wf_weight_face(family, weight)`, the name a run of
+  that weight asks for, besides the 400/700 keys (`tsh_webfont_register_weight`). Fetched only when some rule of the document names
+  that weight (`wf_weights_used`: `font-weight`, `--*weight*`, `font:`), so a family listed in nine weights costs the ones in use.

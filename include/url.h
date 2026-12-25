@@ -223,6 +223,11 @@ url_status url_resolve_page(const char *base, const char *ref, char *out, size_t
  * outsz == 0 => URL_ERR_NULL_ARG; overflow => URL_ERR_OVERFLOW. */
 url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz);
 
+/* The serialized form of a hierarchical URL: with no path it has the path "/" (WHATWG URL 4.3), so
+ * "https://a.org?q" is "https://a.org/?q". What a page reads as its address, and a router compares.
+ * Any other URL is copied as it is. NULL args / cap == 0 => URL_ERR_NULL_ARG; no room => URL_ERR_OVERFLOW. */
+url_status url_serialize(const char *url, char *out, size_t cap);
+
 /* The URL a fetched document belongs to: where it finally came from, with the requested fragment when
  * that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not
  * fit (*out is ""). Pure. */

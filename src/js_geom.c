@@ -47,7 +47,7 @@ static int grow(jg_table *t) {
 static int push(jg_table *t, dom_node_id node, int32_t x, int32_t y, int32_t w, int32_t h,
                 int32_t flags) {
     if (grow(t) != 0) return -1;
-    t->r[t->n++] = (jg_rect){ node, x, y, w, h, flags, x, y, w, h, 0, 0, w, h };
+    t->r[t->n++] = (jg_rect){ node, x, y, w, h, flags, x, y, w, h, 0, 0, w, h, x, y, w, h, { 0 } };
     return 0;
 }
 
@@ -76,6 +76,73 @@ void jg_scroller(jg_table *t, size_t i, double top, double max) {
     r->scroll_top = clamp_coord(top < max ? top : max, 0.0);
 }
 
+typedef struct jg_span { double x0, y0, x1, y1; } jg_span;
+
+/* The bounding box of a rect through m. */
+static jg_span through(const double m[6], double x, double y, double w, double h) {
+    jg_span s = { 0, 0, 0, 0 };
+    for (int k = 0; k < 4; ++k) {
+        double cx = (k & 1) ? x + w : x, cy = (k & 2) ? y + h : y;
+        double tx = m[0] * cx + m[2] * cy + m[4], ty = m[1] * cx + m[3] * cy + m[5];
+        if (k == 0 || tx < s.x0) s.x0 = tx;
+        if (k == 0 || ty < s.y0) s.y0 = ty;
+        if (k == 0 || tx > s.x1) s.x1 = tx;
+        if (k == 0 || ty > s.y1) s.y1 = ty;
+    }
+    return s;
+}
+
+static int32_t coord(double v) { return clamp_coord(isfinite(v) ? v : 0.0, -(double)JG_COORD_MAX); }
+
+static int32_t sub_coord(double v) {
+    const double lim = (double)JG_COORD_MAX * JG_SUB;
+    if (!isfinite(v)) return 0;
+    return (int32_t)lround(fmax(-lim, fmin(v * JG_SUB, lim)));
+}
+
+void jg_move(jg_table *t, size_t i, const double m[6], const double around[6]) {
+    if (t == NULL || m == NULL || around == NULL || i >= t->n) return;
+    jg_rect *r = &t->r[i];
+    if ((r->flags & JG_MOVED) == 0) {
+        r->flags |= JG_MOVED;
+        r->q[0] = r->q[4] = sub_coord(r->x); r->q[1] = r->q[3] = sub_coord(r->y);
+        r->q[2] = sub_coord((double)r->x + r->w); r->q[5] = sub_coord((double)r->y + r->h);
+    }
+    double lox = 0, loy = 0, hix = 0, hiy = 0, c[8];
+    for (int k = 0; k < 3; ++k) {
+        double x = r->q[2 * k] / (double)JG_SUB, y = r->q[2 * k + 1] / (double)JG_SUB;
+        c[2 * k] = m[0] * x + m[2] * y + m[4];
+        c[2 * k + 1] = m[1] * x + m[3] * y + m[5];
+        r->q[2 * k] = sub_coord(c[2 * k]);
+        r->q[2 * k + 1] = sub_coord(c[2 * k + 1]);
+    }
+    c[6] = c[2] + c[4] - c[0]; c[7] = c[3] + c[5] - c[1];
+    for (int k = 0; k < 4; ++k) {
+        if (k == 0 || c[2 * k] < lox) lox = c[2 * k];
+        if (k == 0 || c[2 * k + 1] < loy) loy = c[2 * k + 1];
+        if (k == 0 || c[2 * k] > hix) hix = c[2 * k];
+        if (k == 0 || c[2 * k + 1] > hiy) hiy = c[2 * k + 1];
+    }
+    jg_span f = through(around, r->fx, r->fy, r->fw, r->fh);
+    r->x = coord(lox); r->y = coord(loy);
+    r->w = clamp_coord(isfinite(hix - lox) ? hix - lox : 0.0, 0.0); r->h = clamp_coord(isfinite(hiy - loy) ? hiy - loy : 0.0, 0.0);
+    r->fx = coord(f.x0); r->fy = coord(f.y0);
+    r->fw = clamp_coord(isfinite(f.x1 - f.x0) ? f.x1 - f.x0 : 0.0, 0.0); r->fh = clamp_coord(isfinite(f.y1 - f.y0) ? f.y1 - f.y0 : 0.0, 0.0);
+    r->ex = r->x; r->ey = r->y; r->ew = r->w; r->eh = r->h;
+}
+
+int jg_local(const jg_rect *r, double px, double py, double *lx, double *ly) {
+    if (r == NULL) return 0;
+    if ((r->flags & JG_MOVED) == 0) { *lx = px - r->x; *ly = py - r->y; return 1; }
+    double ax = (r->q[2] - (double)r->q[0]) / JG_SUB, ay = (r->q[3] - (double)r->q[1]) / JG_SUB;
+    double bx = (r->q[4] - (double)r->q[0]) / JG_SUB, by = (r->q[5] - (double)r->q[1]) / JG_SUB;
+    double dx = px - r->q[0] / (double)JG_SUB, dy = py - r->q[1] / (double)JG_SUB, det = ax * by - ay * bx;
+    if (fabs(det) < 1e-6) return 0;
+    *lx = (dx * by - dy * bx) / det * r->lw;
+    *ly = (ax * dy - ay * dx) / det * r->lh;
+    return 1;
+}
+
 /* Grows the rect at *x..*h to contain bx..bh; returns 1 if it changed. 64-bit so the sum of
  * two clamped values never overflows; the result is re-clamped. */
 static int unite(int32_t *x, int32_t *y, int32_t *w, int32_t *h,
@@ -96,16 +163,31 @@ static int unite_extent(jg_rect *a, const jg_rect *b) {
     return unite(&a->ex, &a->ey, &a->ew, &a->eh, b->ex, b->ey, b->ew, b->eh);
 }
 
-/* b's rect into a's, which is taken over whole when a has none yet. */
-static int unite_own(jg_rect *a, const jg_rect *b) {
-    if ((a->flags & JG_EMPTY) == 0)
-    {
-        int ch = unite(&a->x, &a->y, &a->w, &a->h, b->x, b->y, b->w, b->h);
-        if (ch) { a->lw = a->w; a->lh = a->h; }
-        return ch;
-    }
+/* b's own box over a's. */
+static void take_own(jg_rect *a, const jg_rect *b) {
     a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h; a->lw = b->lw; a->lh = b->lh;
-    a->flags &= ~JG_EMPTY;
+    a->fx = b->fx; a->fy = b->fy; a->fw = b->fw; a->fh = b->fh;
+    memcpy(a->q, b->q, sizeof a->q);
+    a->flags = (a->flags & ~JG_MOVED) | (b->flags & JG_MOVED);
+}
+
+/* A box laid around (bx..bh): a parallelogram no more, once it holds two of them. */
+static int unite_own(jg_rect *a, int32_t bx, int32_t by, int32_t bw, int32_t bh) {
+    int ch = unite(&a->x, &a->y, &a->w, &a->h, bx, by, bw, bh);
+    if (!ch) return 0;
+    a->lw = a->fw = a->w; a->lh = a->fh = a->h; a->fx = a->x; a->fy = a->y;
+    a->flags &= ~JG_MOVED;
+    memset(a->q, 0, sizeof a->q);
+    return 1;
+}
+
+/* A boxless ancestor grows by the room b takes in the flow; the first one is taken over whole. */
+static int unite_flow(jg_rect *a, const jg_rect *b) {
+    if ((a->flags & JG_EMPTY) == 0) return unite_own(a, b->fx, b->fy, b->fw, b->fh);
+    int still = (b->flags & JG_MOVED) == 0;
+    a->x = a->fx = b->fx; a->y = a->fy = b->fy; a->w = a->fw = b->fw; a->h = a->fh = b->fh;
+    a->lw = still ? b->lw : b->fw; a->lh = still ? b->lh : b->fh;
+    a->flags &= ~(JG_EMPTY | JG_MOVED);
     return 1;
 }
 
@@ -113,15 +195,15 @@ static int unite_own(jg_rect *a, const jg_rect *b) {
 static void merge_same_node(jg_rect *a, const jg_rect *b) {
     (void)unite_extent(a, b);
     if ((a->flags & JG_BOX) == 0 && (b->flags & JG_BOX) != 0) {
-        a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h; a->lw = b->lw; a->lh = b->lh;
+        take_own(a, b);
     } else if ((a->flags & JG_BOX) == (b->flags & JG_BOX)) {
-        (void)unite_own(a, b);
+        (void)unite_own(a, b->x, b->y, b->w, b->h);
     }
     if ((b->flags & JG_SCROLL) != 0 && b->scroll_max >= a->scroll_max) {
         a->scroll_top = b->scroll_top;
         a->scroll_max = b->scroll_max;
     }
-    a->flags |= b->flags;
+    a->flags |= b->flags & ~JG_MOVED;
 }
 
 static int cmp_node(const void *pa, const void *pb) {
@@ -204,7 +286,7 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
             if (k == SIZE_MAX) { rc = -1; break; }
             int changed = ins ? 1 : unite_extent(&t->r[k], &cur);
             if ((cur.flags & (JG_EMPTY | JG_OOF)) == 0 && (t->r[k].flags & JG_BOX) == 0)
-                changed |= unite_own(&t->r[k], &cur);
+                changed |= unite_flow(&t->r[k], &cur);
             int was_walked = walked[k];
             walked[k] = 1;
             if (!changed && was_walked) break;   /* chain above already holds it */
@@ -217,7 +299,7 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
     free(walked);
     for (size_t i = 0; i < t->n; ++i) {
         if ((t->r[i].flags & JG_EMPTY) == 0) continue;
-        t->r[i].h = t->r[i].lh = 0;                    /* a block around nothing: as wide as it is, no height */
+        t->r[i].h = t->r[i].lh = t->r[i].fh = 0;                    /* a block around nothing: as wide as it is, no height */
         t->r[i].flags &= ~JG_EMPTY;
     }
     (void)jg_finish(t);
@@ -225,7 +307,10 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
 }
 
 size_t jg_wire_len(const jg_table *t) {
-    return (t == NULL) ? 0 : JG_HEADER_N + 1u + t->n * JG_RECT_N;
+    if (t == NULL) return 0;
+    size_t n = JG_HEADER_N + 1u + t->n * JG_RECT_N;
+    for (size_t i = 0; i < t->n; ++i) n += (t->r[i].flags & JG_MOVED) ? JG_MOVED_N : 0u;
+    return n;
 }
 
 int jg_encode(const jg_table *t, int32_t *out, size_t cap) {
@@ -239,9 +324,12 @@ int jg_encode(const jg_table *t, int32_t *out, size_t cap) {
         out[k++] = (int32_t)t->r[i].node;
         out[k++] = t->r[i].x; out[k++] = t->r[i].y;
         out[k++] = t->r[i].w; out[k++] = t->r[i].h;
-        out[k++] = t->r[i].flags & (JG_BOX | JG_OOF | JG_SCROLL);
+        out[k++] = t->r[i].flags & (JG_BOX | JG_OOF | JG_SCROLL | JG_MOVED);
         out[k++] = t->r[i].scroll_top; out[k++] = t->r[i].scroll_max;
         out[k++] = t->r[i].lw; out[k++] = t->r[i].lh;
+        if ((t->r[i].flags & JG_MOVED) == 0) continue;
+        out[k++] = t->r[i].fx; out[k++] = t->r[i].fy; out[k++] = t->r[i].fw; out[k++] = t->r[i].fh;
+        for (int c = 0; c < 6; ++c) out[k++] = t->r[i].q[c];
     }
     return 0;
 }
@@ -258,25 +346,36 @@ int jg_decode(const int32_t *in, size_t n, jg_table *out) {
         if (!in_range(in[i], 0)) return -1;
     int32_t cnt = in[JG_HEADER_N];
     if (cnt < 0 || (uint32_t)cnt > JG_MAX_RECTS) return -1;
-    if (n != JG_HEADER_N + 1u + (size_t)cnt * JG_RECT_N) return -1;
-    const int32_t *p = in + JG_HEADER_N + 1u;
-    for (int32_t i = 0; i < cnt; ++i, p += JG_RECT_N) {
+    const int32_t *p = in + JG_HEADER_N + 1u, *const end = in + n;
+    for (int32_t i = 0; i < cnt; ++i) {
+        if ((size_t)(end - p) < JG_RECT_N) { jg_free(out); return -1; }
         dom_node_id node = (dom_node_id)(uint32_t)p[0];
         if (node == DOM_NODE_NONE
             || !in_range(p[1], -JG_COORD_MAX) || !in_range(p[2], -JG_COORD_MAX)
             || !in_range(p[3], 0) || !in_range(p[4], 0)
-            || (p[5] & ~(JG_BOX | JG_OOF | JG_SCROLL)) != 0
+            || (p[5] & ~(JG_BOX | JG_OOF | JG_SCROLL | JG_MOVED)) != 0
             || !in_range(p[7], (p[5] & JG_SCROLL) != 0) || ((p[5] & JG_SCROLL) == 0 && p[7] != 0)
             || p[6] < 0 || p[6] > p[7] || !in_range(p[8], 0) || !in_range(p[9], 0)
             || push(out, node, p[1], p[2], p[3], p[4], p[5]) != 0) {
             jg_free(out);
             return -1;
         }
-        out->r[out->n - 1].scroll_top = p[6];
-        out->r[out->n - 1].scroll_max = p[7];
-        out->r[out->n - 1].lw = p[8];
-        out->r[out->n - 1].lh = p[9];
+        jg_rect *r = &out->r[out->n - 1];
+        r->scroll_top = p[6];
+        r->scroll_max = p[7];
+        r->lw = p[8];
+        r->lh = p[9];
+        p += JG_RECT_N;
+        if ((r->flags & JG_MOVED) == 0) continue;
+        int ok = (size_t)(end - p) >= JG_MOVED_N && in_range(p[0], -JG_COORD_MAX) && in_range(p[1], -JG_COORD_MAX)
+              && in_range(p[2], 0) && in_range(p[3], 0);
+        for (int c = 0; ok && c < 6; ++c) ok = p[4 + c] >= -JG_COORD_MAX * JG_SUB && p[4 + c] <= JG_COORD_MAX * JG_SUB;
+        if (!ok) { jg_free(out); return -1; }
+        r->fx = p[0]; r->fy = p[1]; r->fw = p[2]; r->fh = p[3];
+        memcpy(r->q, p + 4, sizeof r->q);
+        p += JG_MOVED_N;
     }
+    if (p != end) { jg_free(out); return -1; }
     out->scroll_x = in[0]; out->scroll_y = in[1];
     out->view_w = in[2];   out->view_h = in[3];
     out->doc_w = in[4];    out->doc_h = in[5];
@@ -306,6 +405,7 @@ uint64_t jg_hash(const jg_table *t) {
         h = fnv(h, t->r[i].flags);
         h = fnv(h, t->r[i].scroll_top); h = fnv(h, t->r[i].scroll_max);
         h = fnv(h, t->r[i].lw); h = fnv(h, t->r[i].lh);
+        for (int c = 0; c < 6; ++c) h = fnv(h, t->r[i].q[c]);
     }
     return h;
 }

@@ -104,3 +104,9 @@ compilado el mismo día): parseo CSS 3772/3750 → 499/500 ms, CPU del navegador
 ## Alto del viewport
 
 `css_media.height_px` es parte de la clave (tanda 125): las longitudes `vh` quedan plegadas en la hoja.
+
+## Tiempo de parseo (2026-12-25)
+
+`shc_stats.parse_us` suma lo que tardan los parseos, con el reloj que ponga `shc_set_clock`: el módulo no
+lee ninguno. Un acierto no suma. Lo consume `--dump-timings` (`spec/perf_trace.md` §7), que así separa
+parsear la hoja de resolver el estilo.

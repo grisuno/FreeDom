@@ -126,136 +126,53 @@ char *dup_n(const char *s, size_t n) {
  * constructors DRY and guarantees every run starts from the same sentinel state
  * (including the Stage 0 node_id and the Step D block_id). */
 static void run_init_common(pv_run *r) {
+    memset(r, 0, sizeof *r);      /* the array grows by realloc: a member not named here is 0, never old heap */
     r->kind = PV_TEXT;
-    r->heading = 0;
-    r->block_break = 0;
-    r->text = NULL;
-    r->href = NULL;
-    r->src = NULL;
-    r->poster_src = NULL;
     r->img_w = -1;
     r->img_h = -1;
-    r->img_h_css = 0;
-    r->img_strut = 0;
-    r->img_inline = 0;
-    r->img_lazy = 0;
-    r->bold = 0;
-    r->italic = 0;
-    r->indent = 0;
     r->fg_rgb = -1;
     r->bg_rgb = -1;
-    r->text_align = 0;
-    r->font_scale = 0;
     r->text_underline_offset = CSS_LEN_UNSET;
-    r->font_abs = 0;
-    r->line_scale = 0;
     r->text_decoration = -1;
-    r->font_family = 0;
     r->fontface = 0u;
-    r->weight = 0;
-    r->text_transform = 0;
     r->letter_spacing = PV_LEN_UNSET;
     r->word_spacing = PV_LEN_UNSET;
     r->rel_dx = 0; r->rel_dy = 0;
-    r->shadow_dx = 0;
-    r->shadow_dy = 0;
     r->shadow_color = -1;
     r->opacity = -1;
-    r->valign = 0;
     r->text_indent = PV_LEN_UNSET;
-    r->white_space = 0;
-    r->text_balance = 0;
-    r->unselectable = 0;
-    r->tab_size = 0;
-    r->direction = 0;
-    r->font_variant = 0;
-    r->list_style_pos = 0;
-    r->marker_len = 0;
     r->marker_rgb = -1;
-    r->text_overflow = 0;
-    r->word_break = 0;
-    r->visibility = 0;
-    r->image_rendering = 0;
     r->caret_color = -1;
-    r->object_fit = 0;
-    r->object_pos = 0;
-    r->grad_text_n = 0;
-    r->grad_text_angle = 0;
     for (int gt = 0; gt < 4; ++gt) r->grad_text_c[gt] = -1;
     r->cont_id = -1;
-    r->cont_display = 0;
-    r->cont_gap = 0;
-    r->cont_justify = 0;
-    r->cont_cols = 0;
     r->cont_box_id = -1;
     for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) r->cont_col_w[gk] = 0;
-    r->grid_span = 0;
-    r->row_span = 0;
     r->grid_row_start = -1;
     r->grid_col_start = -1;
     r->flex_grow = -1;
     r->flex_shrink = -1;
     r->flex_basis = CSS_LEN_UNSET;
     r->flex_order = CSS_LEN_UNSET;
-    r->flex_direction = 0;
     r->cont_item = -1;
-    r->cont_wrap = 0;
     r->cont_row_gap = -1;
-    r->cont_align_items = 0;
-    r->flex_align_self = 0;
-    r->flex_mauto = 0;
-    r->float_side = 0;
     r->float_id = -1;
-    r->float_clear = 0;
-    r->clear_before = 0;
     r->strut_fs = 0; r->strut_lh = 0; r->strut_family = PV_STRUT_OWN_FONT; r->strut_face = 0u;
-    r->float_ml = 0;
-    r->float_ml_pct = 0;
     r->float_box = -1;
-    r->float_ow = 0;
-    r->float_ow_pct = 0;
     r->float_obox = -1;
-    r->float_mr = 0;
-    r->float_mr_pct = 0;
     r->float_oid = -1;
-    r->float_oside = 0;
-    r->float_oml = 0;
-    r->float_oml_pct = 0;
-    r->float_omr = 0;
-    r->float_omr_pct = 0;
-    r->box_l = 0;
-    r->box_r = 0;
-    r->box_w = 0;
-    r->box_center = 0;
     r->box_mt = PV_LEN_UNSET;
     r->box_mb = PV_LEN_UNSET;
-    r->box_w_pct = 0;
-    r->box_l_pct = 0;
-    r->box_r_pct = 0;
-    r->box_mt_pct = 0;
-    r->box_mb_pct = 0;
     r->ua_tag = BX_UA_NONE;
     r->node_id = DOM_NODE_NONE;
-    r->oof_subtree = 0;
-    r->br_line = 0;
     r->block_node = DOM_NODE_NONE;
     r->justify_self = CSS_AK_UNSET;
     r->block_id = -1;
     r->own_box_id = -1;
     r->ph_color = PV_PH_THEME;
     r->ctl_cols = 0; r->ctl_rows = 0;
-    r->ctl_bare = 0;
-    r->ctl_dark = 0;
-    r->ctl_lock = 0;
-    r->bg_inline = 0;
-    r->input_type = 0;
-    r->name = NULL;
-    r->value = NULL;
     r->form_id = -1;
     r->form_method = PV_METHOD_GET;
     r->checked = -1;
-    r->select_opts = NULL;
-    r->font_list = NULL;
 }
 
 static size_t pv_ptrmap_slot(const pv_ptrmap *m, const void *k) {
@@ -381,17 +298,21 @@ pv_view *pv_new(void) {
     return (pv_view *)calloc(1, sizeof(pv_view));
 }
 
+static int run_room(pv_view *v) {
+    if (v->count < v->cap) return 1;
+    size_t ncap = v->cap ? v->cap * 2 : 32;
+    pv_run *grown = (pv_run *)realloc(v->runs, ncap * sizeof *grown);
+    if (grown == NULL) return 0;
+    v->runs = grown;
+    v->cap = ncap;
+    return 1;
+}
+
 pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,
                     const char *text, const char *href) {
     if (v == NULL || text == NULL) return PV_ERR_NULL_ARG;
 
-    if (v->count == v->cap) {
-        size_t ncap = v->cap ? v->cap * 2 : 32;
-        pv_run *grown = (pv_run *)realloc(v->runs, ncap * sizeof *grown);
-        if (grown == NULL) return PV_ERR_OOM;
-        v->runs = grown;
-        v->cap = ncap;
-    }
+    if (!run_room(v)) return PV_ERR_OOM;
 
     char *t = utf8_sanitized_dup(text);
     if (t == NULL) return PV_ERR_OOM;
@@ -408,12 +329,6 @@ pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,
     r->block_break = block_break;
     r->text = t;
     r->href = h;
-    r->src = NULL;
-    r->poster_src = NULL;
-    r->img_w = -1;
-    r->img_h = -1;
-    r->img_h_css = 0;
-    r->img_strut = 0;
     return PV_OK;
 }
 
@@ -421,13 +336,7 @@ pv_status pv_append_image(pv_view *v, int heading, int block_break,
                           const char *alt, const char *src, int w, int h) {
     if (v == NULL || src == NULL) return PV_ERR_NULL_ARG;
 
-    if (v->count == v->cap) {
-        size_t ncap = v->cap ? v->cap * 2 : 32;
-        pv_run *grown = (pv_run *)realloc(v->runs, ncap * sizeof *grown);
-        if (grown == NULL) return PV_ERR_OOM;
-        v->runs = grown;
-        v->cap = ncap;
-    }
+    if (!run_room(v)) return PV_ERR_OOM;
 
     char *t = utf8_sanitized_dup(alt != NULL ? alt : "");
     if (t == NULL) return PV_ERR_OOM;
@@ -441,7 +350,6 @@ pv_status pv_append_image(pv_view *v, int heading, int block_break,
     r->block_break = block_break;
     r->text = t;
     r->src = s;
-    r->poster_src = NULL;
     r->img_w = w;
     r->img_h = h;
     return PV_OK;
@@ -453,13 +361,7 @@ pv_status pv_append_input(pv_view *v, int heading, int block_break,
                           const char *action, int form_id, int method) {
     if (v == NULL) return PV_ERR_NULL_ARG;
 
-    if (v->count == v->cap) {
-        size_t ncap = v->cap ? v->cap * 2 : 32;
-        pv_run *grown = (pv_run *)realloc(v->runs, ncap * sizeof *grown);
-        if (grown == NULL) return PV_ERR_OOM;
-        v->runs = grown;
-        v->cap = ncap;
-    }
+    if (!run_room(v)) return PV_ERR_OOM;
 
     /* text is display (placeholder/label) -> UTF-8 sanitised; name/value/action are
      * submitted/resolved bytes -> copied verbatim. */
@@ -492,13 +394,7 @@ pv_status pv_append_video(pv_view *v, int heading, int block_break,
                           const char *poster, int w, int h) {
     if (v == NULL || src == NULL) return PV_ERR_NULL_ARG;
 
-    if (v->count == v->cap) {
-        size_t ncap = v->cap ? v->cap * 2 : 32;
-        pv_run *grown = (pv_run *)realloc(v->runs, ncap * sizeof *grown);
-        if (grown == NULL) return PV_ERR_OOM;
-        v->runs = grown;
-        v->cap = ncap;
-    }
+    if (!run_room(v)) return PV_ERR_OOM;
 
     char *t = utf8_sanitized_dup(alt != NULL ? alt : "");
     if (t == NULL) return PV_ERR_OOM;
@@ -527,13 +423,7 @@ pv_status pv_append_svg(pv_view *v, int heading, int block_break,
                         const char *markup, int w, int h) {
     if (v == NULL || markup == NULL) return PV_ERR_NULL_ARG;
 
-    if (v->count == v->cap) {
-        size_t ncap = v->cap ? v->cap * 2 : 32;
-        pv_run *grown = (pv_run *)realloc(v->runs, ncap * sizeof *grown);
-        if (grown == NULL) return PV_ERR_OOM;
-        v->runs = grown;
-        v->cap = ncap;
-    }
+    if (!run_room(v)) return PV_ERR_OOM;
 
     /* The markup rides the run's text field, sanitised to well-formed UTF-8 like
      * every other run string. It is DATA: svg_render parses it under fixed bounds
@@ -841,7 +731,7 @@ void pv_set_block_node(pv_view *v, dom_node_id id) {
 
 void pv_set_br_line(pv_view *v, int br_line) {
     if (v == NULL || v->count == 0) return;
-    v->runs[v->count - 1].br_line = br_line & (PV_BR_EMPTY | PV_BR_CONT | PV_BR_ATOM_SPACE);
+    v->runs[v->count - 1].br_line = br_line & (PV_BR_EMPTY | PV_BR_CONT | PV_BR_ATOM_SPACE | PV_BR_FLOAT);
 }
 
 void pv_set_input_checked(pv_view *v, int checked) {
@@ -2033,7 +1923,7 @@ int pv_computed_pseudo(pv_computed *pc, const void *native_el, int which, css_st
     if (cache == NULL) return -1;
     const lxb_dom_node_t *node = (const lxb_dom_node_t *)native_el;
     *st = cch_pseudo_style(lxb_dom_interface_element((lxb_dom_node_t *)node), pc->sheet, which, (int)(f + 0.5),
-                           pv_cached_vars(cache, node));
+                           pv_cached_vars(cache, node), pv_cached_line_scale(cache, node));
     inherit_text(st, &own);
     if (font_px != NULL) *font_px = css_computed_font_size_for_tag(st, f, NULL);
     if (inherited_color != NULL) *inherited_color = own.color >= 0 ? own.color : inh;

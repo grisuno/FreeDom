@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<title>Flex shrink with a max-width item</title>
+<style>
+body{margin:20px;font:16px/24px sans-serif;background:#fff}
+.r{display:flex;gap:34px;width:760px;background:#eef;margin-bottom:16px}
+.pic{height:80px;background:#59c}
+.pic i{display:block;width:608px;height:80px;background:#59c}
+.t{max-width:276px;background:#fd8}
+</style>
+<!-- CSS Flexbox 9.7: the shrink starts from the unclamped base (the text on one line), so the item
+     stopped by its max-width freezes there and the other one takes the rest. -->
+<div class="r"><div class="pic"><i></i></div><div class="t">Use custom emoji, stickers, soundboard effects and more to add your personality to your voice, video, or text chat.</div></div>
+<div class="r"><div style="flex:0 1 608px" class="pic"></div><div class="t">Use custom emoji, stickers, soundboard effects and more to add your personality to your voice, video, or text chat.</div></div>
+<div class="r"><div style="flex:0 1 608px" class="pic"></div><div class="t" style="flex:0 1 500px">declared basis over its max-width</div></div>
+<div class="r"><div style="width:100%" class="pic"></div><div class="t" style="width:100%">two items of width 100%, one with a max-width</div></div>
+<div class="r"><div style="flex:1 1 100px" class="pic"></div><div class="t" style="flex:1 1 400px">grow, basis over the max-width</div></div>

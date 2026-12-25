@@ -729,8 +729,25 @@ static void test_rel_shift(void **state) {
     assert_true(bx_rel_shift(0, 0, 7, 0, 0.0) == 0.0);
 }
 
+/* Backgrounds 3 3.9: `auto auto` is the natural size, or `contain` for a picture that only has proportions. */
+static void test_background_auto_of_a_ratio(void **state) {
+    (void)state;
+    bx_bg_layer L = { .nat_w = 128, .nat_h = 64, .area_w = 38, .area_h = 38, .size_w = CSS_LEN_UNSET, .size_h = CSS_LEN_AUTO,
+                      .pos_x = CSS_LEN_UNSET, .pos_y = CSS_LEN_UNSET, .pos_y_pct = 500 };
+    double w, h, x, y;
+    assert_int_equal(bx_background_layer(&L, &w, &h, &x, &y), 1);
+    assert_true(w == 128 && h == 64);
+    L.ratio_only = 1;
+    assert_int_equal(bx_background_layer(&L, &w, &h, &x, &y), 1);
+    assert_true(w == 38 && h == 19 && x == 0 && y == 9.5);
+    L.size_w = 64;
+    assert_int_equal(bx_background_layer(&L, &w, &h, &x, &y), 1);
+    assert_true(w == 64 && h == 32);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_background_auto_of_a_ratio),
         cmocka_unit_test(test_flex_min_clamp),
         cmocka_unit_test(test_border_span),
         cmocka_unit_test(test_place_no_box_is_identity),

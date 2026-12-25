@@ -57,6 +57,21 @@ static void test_fr_never_below_its_content(void **state) {
     NEAR(w[0], 500);
 }
 
+/* An item across several tracks, one of them flexible, asks nothing by default (CSS Grid 1 6.6). */
+static void test_spanning_a_fr_asks_nothing(void **state) {
+    (void)state;
+    const int track[] = { 16, -100, 768, -100, 16 };
+    const int minv[] = { 0, 0, 1, 0, 0 };
+    const gtk_item it[] = { { 2, 3, 600, 900, 0 } };
+    gtk_columns(GTK_FIT, 1000, 5, 0, track, minv, 5, it, 1, 1, FX_JUSTIFY_NORMAL, x, w);
+    NEAR(w[1], 100);
+    NEAR(w[2], 768);
+    NEAR(w[3], 100);
+    const int keyword[] = { 0, 0, 1, CSS_TMIN_MIN_CONTENT, 0 };
+    gtk_columns(GTK_FIT, 1000, 5, 0, track, keyword, 5, it, 1, 1, FX_JUSTIFY_NORMAL, x, w);
+    assert_true(w[3] > 500);
+}
+
 static void test_bad_arguments(void **state) {
     (void)state;
     assert_true(gtk_columns(GTK_FIT, 10, 0, 0, NULL, NULL, 0, NULL, 0, 1, FX_JUSTIFY_NORMAL, x, w) < 0);
@@ -70,6 +85,7 @@ int main(void) {
         cmocka_unit_test(test_auto_tracks_share_what_is_left),
         cmocka_unit_test(test_calc_track),
         cmocka_unit_test(test_fr_never_below_its_content),
+        cmocka_unit_test(test_spanning_a_fr_asks_nothing),
         cmocka_unit_test(test_bad_arguments),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

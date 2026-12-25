@@ -577,6 +577,10 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
          * therefore no computed font-size). */
         if (wem != NULL) { wem[slot] = d->emil; wem[P_NSLOTS + slot] = d->lhil; }
         if (wv  != NULL) wv[slot]  = d->ival;
+        if (d->prop >= P_BG2_GEO0 && d->prop <= P_BG2_GEO9) {
+            o->bg2_geo[d->prop - P_BG2_GEO0] = d->ival;
+            return;
+        }
         switch (d->prop) {
             case P_COLOR:    o->color = d->ival; break;
             case P_SVG_FILL: o->svg_fill = d->ival; break;
@@ -613,6 +617,13 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                     o->bg_image_url[CSS_URL_MAX - 1] = '\0';
                 }
                 break;
+            case P_CLIP_SHAPE: {
+                size_t n = d->ival < 0 ? 0 : strlen(urltab[d->ival]);
+                if (n >= sizeof o->clip_shape) n = 0;
+                if (n > 0) memcpy(o->clip_shape, urltab[d->ival], n);
+                o->clip_shape[n] = '\0';
+                break;
+            }
             case P_MASK_URL:
                 if (d->ival < 0) {
                     o->mask_url[0] = '\0';
@@ -626,6 +637,12 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
             case P_MASK_GEO8: case P_MASK_GEO9:
                 o->mask_geo[d->prop - P_MASK_GEO0] = d->ival;
                 break;
+            case P_BG_GRAD_C4: case P_BG_GRAD_C4 + 1: case P_BG_GRAD_C4 + 2: case P_BG_GRAD_C7:
+                o->bg_grad_c[4 + d->prop - P_BG_GRAD_C4] = d->ival; break;
+            case P_BG_GRAD_POS4: case P_BG_GRAD_POS4 + 1: case P_BG_GRAD_POS4 + 2: case P_BG_GRAD_POS7:
+                o->bg_grad_pos[4 + d->prop - P_BG_GRAD_POS4] = d->ival; break;
+            case P_BG2_SIZE_N: o->bg2_size_n = d->ival; break;
+            case P_BG2_POS_N:  o->bg2_pos_n = d->ival; break;
             case P_BG_IMAGE_URL2:
                 if (d->ival < 0) {
                     o->bg_image_url2[0] = '\0';
@@ -976,6 +993,10 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                     memcpy(o->grid_areas, contenttab[d->ival], gl);
                     o->grid_areas[gl] = '\0';
                 }
+                break;
+            case P_GRID_COL_NAMES: case P_GRID_ROW_NAMES:
+                fx_line_names_parse(d->ival >= 0 && contenttab != NULL ? contenttab[d->ival] : NULL,
+                                    d->prop == P_GRID_COL_NAMES ? &o->grid_col_names : &o->grid_row_names);
                 break;
             case P_GRID_AREA_NAME: o->grid_area_name = (unsigned)d->ival; break;
             case P_COLUMN_COUNT: o->column_count = d->ival; break;

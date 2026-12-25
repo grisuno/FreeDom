@@ -122,8 +122,8 @@ js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
 
 /* --- ES modules (spec/js_sandbox.md 7b) --- */
 
-#define JS_MODULE_MAX       256                             /* modules per context */
-#define JS_MODULE_BYTES_MAX ((size_t)(16u * 1024u * 1024u)) /* module source per context */
+#define JS_MODULE_MAX       4096                            /* modules per context */
+#define JS_MODULE_BYTES_MAX ((size_t)(64u * 1024u * 1024u)) /* module source per context */
 
 /* Resolves specifier against the importing module's base URL into out (absolute URL).
  * Returns 0, or -1 when it cannot be resolved (e.g. a bare specifier). */
@@ -165,6 +165,16 @@ int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap,
  * its own -- a listener, a custom-element reaction, an observer callback -- is interrupted once
  * it outlives the context's time budget (never under JS_DEFAULT_TIME_BUDGET). */
 void js_task_begin(js_context *ctx);
+
+/* How many tasks have begun: tells code of one task from code of the next. */
+unsigned js_task_count(const js_context *ctx);
+
+/* The page was held for ms by the user's tools: every armed deadline moves that much. */
+void js_extend_deadline(js_context *ctx, unsigned long ms);
+
+/* Called with every script the page runs (classic, module, inline) before it is compiled. NULL = none. */
+typedef void (*js_source_fn)(void *opaque, const char *name, int line, const char *src, size_t len);
+void js_set_source_hook(js_context *ctx, js_source_fn fn, void *opaque);
 
 /* Adjusts the wall-clock budget armed on each subsequent js_eval. Used to enforce
  * a single page-wide budget across a sequence of evaluations (e.g. a page's inline

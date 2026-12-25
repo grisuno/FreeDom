@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><style>
+body{margin:0;font:16px sans-serif} x-card{display:block;width:300px;margin:20px} .r{display:flex}
+#ov{position:absolute;left:60px;top:300px;width:200px;height:80px;background:rgba(0,0,0,.2);pointer-events:none}
+</style></head><body><div class="r">
+<x-card id="a"><span slot="title">Slotted title</span><p>Light paragraph inside the default slot</p></x-card>
+<x-card id="b"><button>light button</button></x-card></div>
+<x-card id="c"><b slot="title">T</b></x-card><div id="ov"></div>
+<script>
+customElements.define('x-card',class extends HTMLElement{constructor(){super();var s=this.attachShadow({mode:'open'});
+s.innerHTML='<style>.box{border:2px solid #48c;padding:12px;background:#eef}.h{background:#cde;padding:6px}.act{display:flex;gap:10px;margin-top:10px}.act button{width:80px;height:30px}.t{transform:translateX(40px);width:100px;height:30px;background:#fc8}</style><div class="box"><div class="h"><slot name="title"></slot></div><slot></slot><div class="act"><button>One</button><button>Two</button></div><div class="t"></div></div>';}});
+</script></body></html>

@@ -399,9 +399,10 @@ void pv_text_ext_merge(pv_text_ext *e, const css_style *cs) {
     if (!e->bgclip_seen && cs->bg_clip == CSS_BGC_TEXT) {
         e->bgclip_seen = 1;
         if (cs->bg_grad_n >= 2) {
-            e->grad_text_n = cs->bg_grad_n;
+            e->grad_text_n = cs->bg_grad_n < 4 ? cs->bg_grad_n : 4;
             e->grad_text_angle = cs->bg_grad_angle;
             for (int gt = 0; gt < 4; ++gt) e->grad_text_c[gt] = cs->bg_grad_c[gt];
+            if (cs->bg_grad_n > 4) e->grad_text_c[3] = cs->bg_grad_c[cs->bg_grad_n - 1];   /* the run holds 4 */
         } else if (cs->background >= 0) {
             e->bgclip_src_bg = cs->background;
         }
@@ -942,6 +943,7 @@ void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->bg_alpha = cs->bg_alpha;
     d->bg_clip = (cs->bg_clip == CSS_BGC_PADDING_BOX || cs->bg_clip == CSS_BGC_CONTENT_BOX) ? cs->bg_clip : 0;
     d->oof_inline = 0;
+    d->oof_mauto = (cs->position == CSS_POS_ABSOLUTE || cs->position == CSS_POS_FIXED) ? pv_mauto_of(cs) : 0;
     d->vcenter = 0;
     d->valign = (cs->valign_shift == CSS_LEN_UNSET) ? (int)cs->valign
               : PV_VALIGN_LEN(css_round_clamp((double)cs->valign_shift, -PV_VALIGN_LEN_MAX, PV_VALIGN_LEN_MAX));
@@ -1036,13 +1038,16 @@ void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->box_h = (!h_intrinsic && cs->height > 0) ? cs->height : 0;
     d->box_h_set = (!h_intrinsic && cs->height != CSS_LEN_UNSET) ? 1 : 0;
     d->box_min_h = (cs->min_height > 0) ? cs->min_height : 0;
+    d->box_min_h_pct = (cs->pct[CSS_PCT_MIN_HEIGHT] > 0) ? cs->pct[CSS_PCT_MIN_HEIGHT] : 0;
     d->box_min_h_set = (cs->min_height >= 0 && !CSS_LEN_IS_INTRINSIC(cs->min_height)) ? 1 : 0;
     d->box_max_h = (cs->max_height > 0) ? cs->max_height : 0;
     d->legend = cs->legend;
     d->ua_flow = cs->ua_flow;
     d->box_max_h_zero = cs->max_height == 0 && cs->pct[CSS_PCT_MAX_HEIGHT] == 0;
     d->box_min_w = (cs->min_width > 0) ? cs->min_width : 0;
-    d->box_min_w_set = ((cs->min_width >= 0 && !CSS_LEN_IS_INTRINSIC(cs->min_width)) ||
+    d->box_min_w_set = (cs->min_width == CSS_LEN_MAX_CONTENT) ? PV_MINW_MAX_CONTENT
+                     : (cs->min_width == CSS_LEN_MIN_CONTENT) ? PV_MINW_MIN_CONTENT
+                     : ((cs->min_width >= 0 && !CSS_LEN_IS_INTRINSIC(cs->min_width)) ||
                         cs->pct[CSS_PCT_MIN_WIDTH] > 0) ? 1 : 0;
     /* width:max-content|fit-content (CSS Sizing 3 3.1): the box shrink-wraps its
      * content, exactly the inline-block measurement; fit-content is that clamped
@@ -1071,15 +1076,18 @@ void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->bg_image_url[PV_BG_URL_MAX - 1] = '\0';
     memcpy(d->bg_image_url2, cs->bg_image_url2, PV_BG_URL_MAX);
     d->bg_image_url2[PV_BG_URL_MAX - 1] = '\0';
-    for (int k = 0; k < 4; ++k) d->bg_grad_pos[k] = cs->bg_grad_pos[k];
+    for (int k = 0; k < CSS_GRAD_STOPS_MAX; ++k) d->bg_grad_pos[k] = cs->bg_grad_pos[k];
+    memcpy(d->grad_more, cs->bg_grad_c + 4, sizeof d->grad_more);
     d->bg_grad_radial = cs->bg_grad_radial;
     d->bg_rad_size = cs->bg_rad_size; d->bg_rad_cx = cs->bg_rad_cx; d->bg_rad_cy = cs->bg_rad_cy;
     d->bg_rad_rx = cs->bg_rad_rx; d->bg_rad_ry = cs->bg_rad_ry;
     d->mask_n = cs->mask_n; d->mask_comp = cs->mask_comp; d->mask_clip = cs->mask_clip;
     for (int mk = 0; mk < 6; ++mk) d->mask_w[mk] = cs->mask_w[mk];
+    memcpy(d->clip_shape, cs->clip_shape, sizeof d->clip_shape);
     memcpy(d->mask_url, cs->mask_url, PV_BG_URL_MAX);
     d->mask_url[PV_BG_URL_MAX - 1] = '\0';
     for (int mk = 0; mk < PV_MASK_GEO_N; ++mk) d->mask_geo[mk] = cs->mask_geo[mk];
+    cbl_resolve(cs, d->bg2_geo);
     d->bg_size = cs->bg_size;
     d->bg_repeat = cs->bg_repeat;
     /* background-clip:text (2026-07-19): the background lives INSIDE the
@@ -1228,6 +1236,7 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
     boxdef_from_style(&r->def[id], ps);
     r->def[id].parent_id = parent;
     r->def[id].ua_tag = (int)BX_UA_NONE;
+    r->def[id].oof_inline = pseudo_is_oof(ps) && (!pseudo_is_block(ps) || is_inline_container_style(ps));
     if (font_px > 0.0 && font_px < (double)CSS_LEN_MAX)
         r->def[id].font_px = (int)(font_px + 0.5);
     pseudo_text_to_run(r, el, which, id);

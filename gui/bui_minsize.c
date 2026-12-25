@@ -8,24 +8,26 @@ static double box_edges_x(const pv_box_def *d) {
          + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
 }
 
-/* The outermost box strictly between run `bk` and the item's root box that declares a px width,
- * or -1: whatever it holds, its contribution to the item is that width. */
+/* The outermost box strictly between run `bk` and the item's root box that declares a px width or
+ * `min-width: max-content`, or -1: whatever it holds, its contribution to the item is that width. */
 static int sized_box_below(const rd_doc *doc, const rd_block *bk, int root) {
     int found = -1, id = bk->block_id;
     for (size_t steps = 0; id >= 0 && id != root && steps <= rd_box_count(doc); ++steps) {
         const pv_box_def *d = rd_box_at(doc, (size_t)id);
         if (d == NULL) break;
-        if (box_declared_content_w(d) > 0.0) found = id;
+        if (box_declared_content_w(d) > 0.0 || d->box_min_w_set == PV_MINW_MAX_CONTENT) found = id;
         id = d->parent_id;
     }
     /* Without a root box the walk has no bound: an ancestor of the item could answer. */
     return (root >= 0 && id == root) ? found : -1;
 }
 
-/* A replaced element sized by a percentage is compressible: it contributes nothing to a
+/* A replaced element sized or capped by a percentage is compressible: it contributes nothing to a
  * min-content size (Sizing 3 section 5.2.2), its min-width aside. */
-static int run_compressible(const rd_block *bk) {
-    return (bk->kind == RD_SVG || bk->kind == RD_IMAGE) && bk->box_w_pct > 0;
+static int run_compressible(const rd_doc *doc, const rd_block *bk) {
+    if (!is_picture(bk)) return 0;
+    const pv_box_def *own = (bk->own_box_id >= 0) ? rd_box_at(doc, (size_t)bk->own_box_id) : NULL;
+    return bk->box_w_pct > 0 || bk->box_mw_pct > 0 || (own != NULL && own->box_mw_pct > 0);
 }
 
 /* Min-content width of runs [b0, b1) that belong to no nested container, root box edges out. */
@@ -43,7 +45,13 @@ static double flow_min_content_w(cairo_t *cr, const browser_window *w, const ui_
         double v = 0.0;
         size_t e = k + 1;
         if (sized >= 0) {
-            v = box_declared_content_w(rd_box_at(doc, (size_t)sized));
+            while (e < b1 && box_path_has(doc, rd_at(doc, e)->block_id, sized)) ++e;
+            const pv_box_def *sbd = rd_box_at(doc, (size_t)sized);
+            v = box_declared_content_w(sbd);
+            if (sbd->box_min_w_set == PV_MINW_MAX_CONTENT) {
+                double mx = measure_inner_w(cr, w, th, doc, k, e, FLEX_MEASURE_W, sized);
+                if (mx > v) v = mx;
+            }
             int id = sized;
             for (unsigned n = 0; id >= 0 && id != root && n < BT_MAX_DEPTH; ++n) {
                 const pv_box_def *d = rd_box_at(doc, (size_t)id);
@@ -51,13 +59,12 @@ static double flow_min_content_w(cairo_t *cr, const browser_window *w, const ui_
                 v += box_edges_x(d);
                 id = d->parent_id;
             }
-            while (e < b1 && box_path_has(doc, rd_at(doc, e)->block_id, sized)) ++e;
-        } else if (!run_compressible(bk) &&
+        } else if (!run_compressible(doc, bk) &&
                    /* the empty run that only carries the item's own box has no content */
                    !(root >= 0 && bk->block_id == root && bk->kind == RD_PARAGRAPH &&
                      (bk->text == NULL || bk->text[0] == '\0'))) {
             while (e < b1 && sized_box_below(doc, rd_at(doc, e), root) < 0 &&
-                   !run_compressible(rd_at(doc, e)))
+                   !run_compressible(doc, rd_at(doc, e)))
                 ++e;
             v = measure_inner_w(cr, w, th, doc, k, e, FLEX_MIN_MEASURE_W, root);
         } else {
@@ -72,6 +79,17 @@ static double flow_min_content_w(cairo_t *cr, const browser_window *w, const ui_
 static double item_min_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
                                  const rd_doc *doc, size_t b0, size_t b1, int cid, int root,
                                  int cont_box, double content_w, int depth);
+
+/* Outer max-content size of the CONTENT of item [k, e) of container cid: what `min-width:
+ * max-content` floors it at, whatever width it declares. */
+double item_max_content_outer(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                              const rd_doc *doc, size_t k, size_t e, int cid, int bound,
+                              const item_sides *sd, double content_w, int depth) {
+    double in = (item_child_cont(doc, k, e, cid) >= 0)
+              ? item_segments_basis(cr, w, th, doc, k, e, cid, sd->box, bound, content_w, depth + 1, 1)
+              : measure_inner_w(cr, w, th, doc, k, e, FLEX_MEASURE_W, sd->box);
+    return in + sd->pl + sd->pr + sd->bl + sd->br + sd->ml + sd->mr;
+}
 
 /* Outer min-content contribution of item [k, e) of container cid. */
 double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th,
@@ -89,6 +107,10 @@ double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_them
     if (d != NULL && d->box_min_w > 0)
         v = bx_flex_min_clamp(v, (double)d->box_min_w, d->box_sizing == CSS_BOXS_BORDER,
                               edges, isd.ml + isd.mr);
+    if (d != NULL && d->box_min_w_set == PV_MINW_MAX_CONTENT) {
+        double mx = item_max_content_outer(cr, w, th, doc, k, e, cid, bound, &isd, content_w, depth);
+        if (mx > v) v = mx;
+    }
     return v;
 }
 
@@ -178,10 +200,15 @@ double flex_item_min_main(cairo_t *cr, const browser_window *w,
                             sd->pl + sd->pr + sd->bl + sd->br, sd->ml + sd->mr)
         : -1.0;
     int scroll = (d != NULL) ? ov_box_clips(d) : 0;
+    int min_kw = (d != NULL && d->box_min_w_set > 1) ? d->box_min_w_set : 0;
+    if (min_kw == PV_MINW_MAX_CONTENT)
+        return item_max_content_outer(cr, w, th, doc, b0, b1, cid, cont_box, sd, content_w, 0);
+    if (min_kw != 0) author_min = -1.0;
     double mc = 0.0;
-    if (author_min < 0.0 && !scroll) {
+    if (author_min < 0.0 && (!scroll || min_kw != 0)) {
         mc = item_min_content_w(cr, w, th, doc, b0, b1, cid, sd->box, cont_box, content_w, 0)
            + sd->pl + sd->pr + sd->bl + sd->br + sd->ml + sd->mr;
+        if (min_kw != 0) return mc;
         mc = cap_outer_w(mc, d, sd->pl + sd->pr + sd->bl + sd->br, sd->ml + sd->mr);
     }
     /* A picture of definite height asks for the width its ratio gives (Flexbox 4.5, transferred
@@ -259,7 +286,7 @@ double grid_solve_columns(cairo_t *cr, const browser_window *w, const ui_theme *
         if (need & 1u) {
             item_sides sd = item_sides_at_level(cr, w, th, doc, b0[i], b1[i], cid, bound, avail);
             const pv_box_def *d = (sd.box >= 0) ? rd_box_at(doc, (size_t)sd.box) : NULL;
-            it->scrolls = d != NULL && (ov_box_clips(d) || (d->box_min_w_set && d->box_min_w == 0))
+            it->scrolls = d != NULL && (ov_box_clips(d) || (d->box_min_w_set == 1 && d->box_min_w == 0))
                         && item_declared_basis(doc, &sd, 0.0) <= 0.0;
             it->min_w = item_min_contribution(cr, w, th, doc, b0[i], b1[i], cid, bound, avail, depth);
         }

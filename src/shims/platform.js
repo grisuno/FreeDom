@@ -25,6 +25,11 @@
   }
   for (const k of ['title', 'body', 'dir', 'icon', 'lang', 'tag', 'data', 'silent', 'requireInteraction']) K.mix(Notification.prototype, { get [k]() { return V.get(this)[k]; } });
   K.handlers(Notification.prototype, 'click show error close'); K.expose(Notification);
+  class PermissionStatus extends g.EventTarget { constructor(k, n) { K.guard(k); super(); V.set(this, n); } get name() { return V.get(this); } get state() { return 'denied'; } }
+  K.handlers(PermissionStatus.prototype, 'change'); K.expose(PermissionStatus);
+  if (g.Permissions) K.mix(g.Permissions.prototype, { query(q) {
+    return !q || q.name === undefined ? Promise.reject(new TypeError("Missing required 'name' member of PermissionDescriptor.")) : Promise.resolve(new PermissionStatus(K.KEY, String(q.name)));
+  } });
   class ServiceWorkerContainer extends g.EventTarget {
     constructor(k) { K.guard(k); super(); }
     get controller() { return null; } get ready() { return new Promise(() => {}); } startMessages() {}

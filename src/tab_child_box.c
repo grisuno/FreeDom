@@ -81,6 +81,24 @@ static int below_siblings(child_state *cs, dom_node_id parent, dom_node_id h, in
     return top;
 }
 
+/* The margins of flex and grid items are inside their container (Flexbox 1 4.2): they never collapse
+ * through it. st is scratch, the container's again when it returns. */
+static void hold_item_margins(child_state *cs, dom_node_id h, css_style *st, jg_rect *out) {
+    char disp[32];
+    int seen = 0, y0 = out->y, y1 = out->y + out->h;
+    for (dom_node_id c = dom_first_child(cs->idx, h); c != DOM_NODE_NONE && seen < CB_SIBLINGS; c = dom_next_sibling(cs->idx, c), ++seen) {
+        const jg_rect *r = jg_find(&cs->geom, c);
+        if (r == NULL || (r->flags & (JG_OOF | JG_MOVED)) != 0 || !style_of(cs, c, st, disp)) continue;
+        int top = r->y - px_of(st->margin_top, st->pct[CSS_PCT_MARGIN_TOP], out->w);
+        int low = r->y + r->h + px_of(st->margin_bottom, st->pct[CSS_PCT_MARGIN_BOTTOM], out->w);
+        if (top < y0) y0 = top;
+        if (low > y1) y1 = low;
+    }
+    out->y = y0;
+    out->h = out->lh = y1 - y0;
+    (void)style_of(cs, h, st, disp);
+}
+
 static int resolve(child_state *cs, dom_node_id h, jg_rect *out, int depth) {
     const jg_rect *own = jg_find(&cs->geom, h);
     if (own != NULL && (own->flags & JG_BOX) != 0) { *out = *own; return 1; }
@@ -105,6 +123,7 @@ static int resolve(child_state *cs, dom_node_id h, jg_rect *out, int depth) {
         out->w += 2 * sp; out->h += 2 * sp;
         out->lw = out->w; out->lh = out->h;
     }
+    if (have && (strcmp(disp, "flex") == 0 || strcmp(disp, "grid") == 0)) hold_item_margins(cs, h, st, out);
     if (!block_level(disp) || moved) { free(st); return have; }
     if (!style_of(cs, p, st, pdisp) || strcmp(pdisp, "none") == 0) { free(st); return have; }
     int column = strcmp(pdisp, "flex") == 0 && (st->flex_direction == CSS_FD_COLUMN || st->flex_direction == CSS_FD_COLUMN_REVERSE)

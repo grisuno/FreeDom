@@ -19,6 +19,8 @@
 #define MW_MAX_SB       4          /* SourceBuffers of one MediaSource */
 #define MW_MAX_RANGES   64
 #define MW_MAX_PAYLOAD  ((size_t)(33u << 20))
+#define MW_MAX_FILE     ((size_t)(32u << 20))   /* MD_MAX_SEGMENT_BYTES */
+#define MW_MAX_PCM      ((size_t)1u << 18)
 #define MW_MAX_TIME_US  ((int64_t)1000000 * 86400 * 365 * 11)
 #define MW_RATE_ONE     1000       /* volume and rate travel per mille */
 #define MW_MAX_RATE     16000
@@ -36,6 +38,9 @@ typedef enum mw_op {
     MW_EOS,        /* a = 1 ended, 0 reopened */
     MW_LEVEL,      /* a = volume per mille (0 = muted), b = rate per mille */
     MW_STATUS,     /* sb (its ranges come back) */
+    MW_PCM,        /* player = Web Audio stream, a = rate, b = channels, bytes = S16 (spec/web_audio.md) */
+    MW_HUSH,       /* the stream stops now */
+    MW_FILE,       /* sb, a = duration, bytes: a whole file of any container, the track's only data */
     MW_OP_END
 } mw_op;
 

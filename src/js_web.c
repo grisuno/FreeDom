@@ -128,14 +128,20 @@ static JSValue m_is_proxy(JSContext *ctx, JSValueConst this_val, int argc, JSVal
 }
 
 /* Scripts that wait for what only a trusted page is given (jwb_install_workers). */
-static const char JWB_WORKERS[] = "worker.js";
+static const char JWB_WORKERS[] = "worker.js", JWB_INLINE[] = "inline_handler.js", JWB_AUDIO[] = "web_audio.js";
 
-int jwb_install_workers(js_context *jc) {
+static int run_named(js_context *jc, const char *file, const char *name) {
     JSContext *ctx = jc != NULL ? (JSContext *)js_context_raw(jc) : NULL;
     for (size_t i = 0; ctx != NULL && i < JWB_NSOURCES; ++i)
-        if (strcmp(JWB_SOURCES[i].name, JWB_WORKERS) == 0) return run(ctx, JWB_SOURCES[i].text, JWB_SOURCES[i].len, "<worker>");
+        if (strcmp(JWB_SOURCES[i].name, file) == 0) return run(ctx, JWB_SOURCES[i].text, JWB_SOURCES[i].len, name);
     return -1;
 }
+
+int jwb_install_workers(js_context *jc) { return run_named(jc, JWB_WORKERS, "<worker>"); }
+
+int jwb_install_inline(js_context *jc) { return run_named(jc, JWB_INLINE, "<inline-handlers>"); }
+
+int jwb_install_audio(js_context *jc) { return run_named(jc, JWB_AUDIO, "<web-audio>"); }
 
 int jwb_install(js_context *jc) {
     JSContext *ctx = jc != NULL ? (JSContext *)js_context_raw(jc) : NULL;
@@ -145,7 +151,8 @@ int jwb_install(js_context *jc) {
     if (JS_DefinePropertyValueStr(ctx, g, "__isProxy", JS_NewCFunction(ctx, m_is_proxy, "", 1), JS_PROP_CONFIGURABLE) < 0) rc = -1;
     JS_FreeValue(ctx, g);
     for (size_t i = 0; i < JWB_NSOURCES; ++i)
-        if (strcmp(JWB_SOURCES[i].name, JWB_WORKERS) != 0 && run(ctx, JWB_SOURCES[i].text, JWB_SOURCES[i].len, JWB_SOURCES[i].name) != 0) rc = -1;
+        if (strcmp(JWB_SOURCES[i].name, JWB_WORKERS) != 0 && strcmp(JWB_SOURCES[i].name, JWB_INLINE) != 0 && strcmp(JWB_SOURCES[i].name, JWB_AUDIO) != 0
+            && run(ctx, JWB_SOURCES[i].text, JWB_SOURCES[i].len, JWB_SOURCES[i].name) != 0) rc = -1;
     return rc;
 }
 

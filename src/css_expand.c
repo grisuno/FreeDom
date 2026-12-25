@@ -284,34 +284,28 @@ static const char *filter_paren_body(char *tok, const char *fn, size_t fnlen) {
     return ep + 1;
 }
 
-/* Copies val up to its first top-level comma (parens depth and quotes
- * respected, so cubic-bezier(0, 1) stays whole) into buf, trimmed of
- * surrounding blanks. v1 represents a single animation/transition, so every
- * timing list takes its first item (CSS Animations/Transitions 1: with one
- * transition/animation running, extra items have nothing to apply to). */
-void first_comma_item(const char *val, char *buf, size_t cap) {
-    size_t n = strlen(val);
+/* Bytes of val before its first top-level comma: one inside parentheses or quotes separates nothing. */
+size_t comma_item_len(const char *val) {
     int depth = 0;
     char quote = 0;
-    size_t end = n;
-    for (size_t i = 0; i < n; ++i) {
+    size_t i = 0;
+    for (; val[i] != '\0'; ++i) {
         char c = val[i];
-        if (quote != 0) {
-            if (c == '\\' && i + 1 < n) ++i;
-            else if (c == quote) quote = 0;
-        } else if (c == '\\' && i + 1 < n) {
-            ++i;
-        } else if (c == '"' || c == '\'') {
-            quote = c;
-        } else if (c == '(') {
-            ++depth;
-        } else if (c == ')') {
-            if (depth > 0) --depth;
-        } else if (c == ',' && depth == 0) {
-            end = i;
-            break;
-        }
+        if (c == '\\' && val[i + 1] != '\0') ++i;
+        else if (quote != 0) { if (c == quote) quote = 0; }
+        else if (c == '"' || c == '\'') quote = c;
+        else if (c == '(') ++depth;
+        else if (c == ')') { if (depth > 0) --depth; }
+        else if (c == ',' && depth == 0) break;
     }
+    return i;
+}
+
+/* Copies the first top-level comma item of val into buf, trimmed of surrounding blanks. v1 represents a
+ * single animation/transition, so every timing list takes its first item (CSS Animations/Transitions 1:
+ * with one transition/animation running, extra items have nothing to apply to). */
+void first_comma_item(const char *val, char *buf, size_t cap) {
+    size_t end = comma_item_len(val);
     while (end > 0 && (val[end - 1] == ' ' || val[end - 1] == '\t')) --end;
     size_t st = 0;
     while (st < end && (val[st] == ' ' || val[st] == '\t')) ++st;
@@ -850,13 +844,13 @@ int expand_grid_areas(const char *val, css_decl *dst, int cap,
  * placement is one int all the way to the painter), and up to four slash-separated
  * lines `row-start / column-start / row-end / column-end` (spec/grid_areas.md 6).
  * As a shorthand it writes ALL its longhands, so a name clears earlier lines and
- * lines clear an earlier name. A named LINE (`main-start / 2`) is not representable
- * and drops the whole declaration. */
+ * lines clear an earlier name. */
 static int expand_grid_area_lines(const char *val, css_decl *dst, int cap) {
     if (cap < 5) return 0;
     int side[4] = { FX_GL_AUTO, FX_GL_AUTO, FX_GL_AUTO, FX_GL_AUTO };
     char part[64];
     const char *p = val;
+    int given = 0;
     for (int k = 0; k < 4; ++k) {
         const char *slash = strchr(p, '/');
         size_t n = (slash != NULL) ? (size_t)(slash - p) : strlen(p);
@@ -864,9 +858,15 @@ static int expand_grid_area_lines(const char *val, css_decl *dst, int cap) {
         memcpy(part, p, n);
         part[n] = '\0';
         if (!fx_grid_line_side(part, &side[k])) return 0;
+        given = k + 1;
         if (slash == NULL) break;
         p = slash + 1;
         if (k == 3) return 0;          /* a fifth side */
+    }
+    /* 8.4: an omitted side repeats the name across from it. */
+    for (int k = given; k < 4; ++k) {
+        int from = (k == 3) ? side[1] : side[0];
+        if (from >= FX_GL_NAME_BASE) side[k] = from;
     }
     static const int slot[4] = { P_GRID_ROW_START, P_GRID_COL_START,
                                  P_GRID_ROW_END, P_GRID_COL_END };
@@ -892,7 +892,7 @@ int expand_grid_area(const char *val, css_decl *dst, int cap) {
     if (csel_ci_eq(val, "none")) return expand_grid_area_lines("auto", dst, cap);
     /* `auto`, a line number, `span n` or any slash form: the line shape. */
     int one;
-    if (strchr(val, '/') != NULL || fx_grid_line_side(val, &one))
+    if (strchr(val, '/') != NULL || (fx_grid_line_side(val, &one) && one < FX_GL_NAME_BASE))
         return expand_grid_area_lines(val, dst, cap);
     const char *p = val;
     while (*p == ' ' || *p == '\t') ++p;
@@ -908,6 +908,23 @@ int expand_grid_area(const char *val, css_decl *dst, int cap) {
     dst[4].prop = P_GRID_AREA_NAME;
     dst[4].ival = (int)h;
     return 5;
+}
+
+/* The line names of a track list ride the content pool as the text of the list, one more
+ * declaration after its tracks; a list without names says so, or an earlier rule's would
+ * stay. A full pool loses the names, not the tracks. */
+int expand_grid_names(const char *val, css_decl *dst, int cap, int n, int slot,
+                      char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap) {
+    if (n <= 0 || n >= cap) return n;
+    size_t len = strlen(val);
+    memset(&dst[n], 0, sizeof dst[n]);
+    dst[n].prop = slot;
+    dst[n].ival = -1;
+    if (strchr(val, '[') != NULL && len < CSS_URL_MAX && contenttab != NULL && *ncontent < contentcap) {
+        memcpy(contenttab[*ncontent], val, len + 1);
+        dst[n].ival = (int)(*ncontent)++;
+    }
+    return n + 1;
 }
 
 /* The `grid-template` shorthand (CSS Grid 1 7.4). Two forms reach a real page:
@@ -961,11 +978,15 @@ int expand_grid_template(const char *val, css_decl *dst, int cap,
 
     int n = 0;
     if (cols[0] != '\0' && cap - n >= 1 + 2 * CSS_GRID_TRACKS_MAX)
-        n += expand_grid_template_cols(cols, dst + n, cap - n);
+        n += expand_grid_names(cols, dst + n, cap - n, expand_grid_template_cols(cols, dst + n, cap - n),
+                               P_GRID_COL_NAMES, contenttab, ncontent, contentcap);
+    int strings = strchr(rows, '\'') != NULL || strchr(rows, '"') != NULL;
     if (rows[0] != '\0' && cap - n >= 1 + CSS_GRID_TRACKS_MAX)
-        n += cb_expand_grid_template_rows(rows, dst + n, cap - n);
+        n += expand_grid_names(strings ? "" : rows, dst + n, cap - n,
+                               cb_expand_grid_template_rows(rows, dst + n, cap - n),
+                               P_GRID_ROW_NAMES, contenttab, ncontent, contentcap);
     /* Quoted strings in the row half ARE the areas template (7.4). */
-    if ((strchr(rows, '\'') != NULL || strchr(rows, '"') != NULL) && cap - n >= 1)
+    if (strings && cap - n >= 1)
         n += expand_grid_areas(rows, dst + n, cap - n, contenttab, ncontent, contentcap);
     return n;
 }

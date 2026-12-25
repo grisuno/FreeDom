@@ -43,6 +43,8 @@ typedef struct jd_iframe_track {
     size_t      nprocessed;
 } jd_iframe_track;
 
+/* See jd_set_layout. */
+typedef void (*jd_layout_fn)(void *ctx);
 /* See jd_set_rect. */
 typedef int (*jd_rect_fn)(void *ctx, dom_node_id h, jg_rect *out, int client[2]);
 typedef struct jd_opaque {
@@ -51,11 +53,13 @@ typedef struct jd_opaque {
     int            (*computed)(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
     void            *computed_ctx; /* cascade provider (trusted host only), NULL = none */
     /* link sheet provider (jd_set_link_sheet), NULL = none */
-    int            (*link_sheet)(void *ctx, dom_node_id h, const char *set, size_t set_len,
+    int            (*link_sheet)(void *ctx, dom_node_id h, int who, const char *set, size_t set_len,
                                  const char **text, size_t *len);
     void            *link_sheet_ctx;
     int            (*point)(void *ctx, double x, double y, dom_node_id *out, size_t cap);
     void            *point_ctx;    /* elementsFromPoint provider (trusted host only), NULL = none */
+    jd_layout_fn layout;         /* jd_set_layout */
+    void *layout_ctx;
     jd_rect_fn rect;             /* jd_set_rect */
     void *rect_ctx;
     jd_click_state  *click;
@@ -134,12 +138,18 @@ jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx);
 /* The rect of h as a script reads it, with its padding box in client[2]; 0 when h has none. Without
  * a provider the installed table answers alone. */
 jd_status jd_set_rect(js_context *ctx, jd_rect_fn fn, void *fn_ctx);
+/* Called before a script measures an element or a point: fn may bring the installed geometry up to
+ * date (jd_set_geometry). */
+jd_status jd_set_layout(js_context *ctx, jd_layout_fn fn, void *fn_ctx);
 
 /* The sheet of <link> h behind dom.linkSheet (spec/js_cssrule.md): JD_LS_NONE = not loaded,
  * JD_LS_OPAQUE = another origin's, JD_LS_TEXT = *text[0,*len) is the author's text (borrowed until
- * the next call). set non-NULL replaces that text first, only where it could be read. */
+ * the next call). set non-NULL replaces that text first, only where it could be read. `who` asks: the
+ * page's script, or the user's tools, which read and edit any sheet as the engine composes it (urls
+ * absolute, imports in place). */
 enum { JD_LS_NONE = 0, JD_LS_OPAQUE, JD_LS_TEXT };
-typedef int (*jd_link_sheet_fn)(void *ctx, dom_node_id h, const char *set, size_t set_len,
+enum { JD_LS_PAGE = 0, JD_LS_TOOLS };
+typedef int (*jd_link_sheet_fn)(void *ctx, dom_node_id h, int who, const char *set, size_t set_len,
                                 const char **text, size_t *len);
 jd_status jd_set_link_sheet(js_context *ctx, jd_link_sheet_fn fn, void *fn_ctx);
 
@@ -290,5 +300,8 @@ size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts,
  * it after each script, so the page sees the lifecycle a real browser would have run. A context
  * without the facade, or NULL, is a no-op. */
 void jd_flush_custom_elements(js_context *ctx);
+
+/* The parser's own <script src> (not async) ran, or could not be had: its element gets load or error. */
+void jd_parser_script(js_context *ctx, const char *src, int ok);
 
 #endif /* FREEDOM_JS_DOM_H */

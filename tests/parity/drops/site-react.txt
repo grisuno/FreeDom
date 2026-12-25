@@ -1,5 +1,5 @@
 React
-CSS drops: 14 declaration(s) dropped, 8 distinct
+CSS drops: 15 declaration(s) dropped, 9 distinct
   count  cause         property                     first value
       3  unknown-prop  font-feature-settings        normal
       3  unknown-prop  font-variation-settings      normal
@@ -8,4 +8,5 @@ CSS drops: 14 declaration(s) dropped, 8 distinct
       1  bad-value     filter                               
       1  bad-value     overflow-y                   overlay
       1  bad-value     list-style-type              "» "
+      1  bad-value     content                      var(--tw-content)
       1  unknown-prop  transform-style              preserve-3d

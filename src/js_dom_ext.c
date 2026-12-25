@@ -30,10 +30,8 @@ static const char JDX_SHIM[] =
     "  EP.getRootNode=function(o){ var h=this._h, p=__dom.parent(h), n=0;"
     "    while(p!==null&&n++<100000){ var s=g.__shTop.get(h); if(s&&s.host._h===p) return (o&&o.composed)?d:s; h=p; p=__dom.parent(h); }"
     "    return isDocRoot(h)?d:W(h); };"
-    "  function prevOf(h){ var p=__dom.parent(h); if(p===null) return null;"
-    "    var c=__dom.firstChild(p), prev=null, n=0;"
-    "    while(c!==null&&c!==h&&n++<100000){ prev=c; c=__dom.nextSibling(c); }"
-    "    return (c===h)?prev:null; }"
+    "  function prevOf(h){ var x=__dom.siblingNode(h,true), n=0;"
+    "    while(x!==null&&__dom.nodeKind(x)!==1&&n++<100000) x=__dom.siblingNode(x,true); return x; }"
     "  Object.defineProperty(EP,'previousElementSibling',{configurable:true,get:function(){ var p=prevOf(this._h); return p===null?null:W(p); }});"
     "  Object.defineProperty(EP,'previousSibling',{configurable:true,get:function(){ var p=__dom.siblingNode(this._h,true); return p===null?null:W(p); }});"
     /* Text / Comment wrappers (spec/js_dom.md 7h): CharacterData over a real node
@@ -447,7 +445,7 @@ static const char JDX_DATA_SHIM[] =
     "      objUrls[u]=b; return u; };"
     "    g.URL.revokeObjectURL=function(u){ delete objUrls[u]; }; }"
     "  g.__objectUrl=function(u){ return objUrls[u]||null; };"
-    "  g.__blobText=function(u){ var b=objUrls[u]; return b&&b._b?new g.TextDecoder().decode(b._b):null; };"
+    "  g.__blobText=function(u){ var b=objUrls[u]; return b&&b.__b?new g.TextDecoder().decode(b.__b):null; };"
     /* MessageChannel / BroadcastChannel: in-page, async, cloned payloads. */
     /* A port whose other end lives in ANOTHER window (spec/msg_port.md) is remote: _gid/_side name
      * its end, its posts are ops the parent routes to the holder of the other end. */
@@ -649,156 +647,6 @@ static const char JDX_MUTATION_SHIM[] =
     "})()";
 
 
-/* Freebug command-line API (spec/freebug_repl.md). Defined non-enumerable on the global
- * only for the REPL worker; never replaces a page global (jQuery's `$`). */
-static const char JDX_REPL_SHIM[] =
-    "(function(){ var g=__G, d=g.document; if(!d) return;"
-    "  function def(n,f){ if(typeof g[n]!=='undefined') return;"
-    "    Object.defineProperty(g,n,{value:f,writable:true,configurable:true,enumerable:false}); }"
-    "  if(typeof g.$==='undefined') Object.defineProperty(g,'$',{value:function(sel,ctx){"
-    "    return (ctx||d).querySelector(String(sel)); },writable:true,configurable:true,enumerable:false});"
-    "  def('$$',function(sel,ctx){ return Array.prototype.slice.call((ctx||d).querySelectorAll(String(sel))); });"
-    "  def('keys',function(o){ return Object.keys(Object(o)); });"
-    "  def('values',function(o){ o=Object(o); return Object.keys(o).map(function(k){ return o[k]; }); });"
-    "  def('inspect',function(o){ if(!o||o._h===undefined) return o;"
-    "    var at={}, names=(typeof o.getAttributeNames==='function')?o.getAttributeNames():[];"
-    "    for(var i=0;i<names.length&&i<256;i++) at[names[i]]=o.getAttribute(names[i]);"
-    "    var r=null; try{ var q=__dom.rect(o._h); if(q) r={x:q[0],y:q[1],width:q[2],height:q[3]}; }catch(e){}"
-    "    var info={tag:String(__dom.tagName(o._h)||o.tagName||'').toLowerCase(),id:o.id||'',classes:String(o.className||'').split(/\\s+/).filter(Boolean),"
-    "      attributes:at,style:String(o.getAttribute('style')||''),rect:r,text:String(o.textContent||'').slice(0,120),"
-    "      children:o.children?o.children.length:0};"
-    "    try{ g.console.info('<'+info.tag+(info.id?'#'+info.id:'')+(info.classes.length?'.'+info.classes.join('.'):'')+'>'"
-    "      +(r?' '+r.width+'x'+r.height+' @'+r.x+','+r.y:'')); }catch(e){}"
-    "    return info; });"
-    "  def('getEventListeners',function(o){ if(!o) return {};"
-    "    if(o===d) return g.__evList('d'); if(o===g) return g.__evList('w');"
-    "    return o._h===undefined?{}:g.__evList('n'+o._h); });"
-    "  function lbl(o){ var t=String(__dom.tagName(o._h)||o.tagName||'').toLowerCase(), c=String(o.className||'').split(/\\s+/).filter(Boolean);"
-    "    return '<'+t+(o.id?'#'+o.id:'')+(c.length?'.'+c.join('.'):'')+'>'; }"
-    "  def('tree',function(o,depth){ o=o||d.documentElement; if(!o||o._h===undefined) return '';"
-    "    var max=(depth===undefined)?3:Math.max(0,Math.min(32,depth|0)), lines=[];"
-    "    (function walk(n,lv){ if(lines.length>=400) return; lines.push(new Array(lv+1).join('  ')+lbl(n));"
-    "      if(lv>=max||!n.children) return; for(var i=0;i<n.children.length;i++) walk(n.children[i],lv+1); })(o,0);"
-    "    var out=lines.join('\\n'); try{ g.console.log(out); }catch(e){} return out; });"
-    "  var INIT={'0px':1,'auto':1,'none':1,'normal':1,'visible':1,'static':1,'1':1,'0':1,'400':1,'rgba(0, 0, 0, 0)':1,"
-    "    'nowrap':1,'row':1,'stretch':1,'content-box':1,'start':1,'left':1,'both':0};"
-    "  def('styles',function(o,filter){ if(!o||o._h===undefined) return {};"
-    "    var cs=g.getComputedStyle(o), r={}, n=cs.length;"
-    "    for(var i=0;i<n;i++){ var k=cs.item(i), v=cs.getPropertyValue(k);"
-    "      if(filter&&String(k).indexOf(String(filter))<0) continue;"
-    "      if(!v||(INIT[v]===1&&k!=='display'&&k!=='font-size')) continue; r[k]=v; }"
-    "    try{ g.console.info(lbl(o)+' '+Object.keys(r).map(function(k){ return k+': '+r[k]; }).join('; ')); }catch(e){}"
-    "    return r; });"
-    "  def('box',function(o){ if(!o||o._h===undefined) return null; var cs=g.getComputedStyle(o);"
-    "    function side(p,s){ var o2={}; ['top','right','bottom','left'].forEach(function(k){"
-    "      o2[k]=parseFloat(cs.getPropertyValue(p+'-'+k+s))||0; }); return o2; }"
-    "    var r=null; try{ var q=__dom.rect(o._h); if(q) r={width:q[2],height:q[3]}; }catch(e){}"
-    "    return {margin:side('margin',''),border:side('border','-width'),padding:side('padding',''),content:r}; });"
-    "  var NL=g.__netLog; try{ delete g.__netLog; }catch(e){}"
-    "  var PF=g.__fbProfile, TH=g.__fbThrows; try{ delete g.__fbProfile; delete g.__fbThrows; }catch(e){}"
-    "  def('profile',function(n){ return (typeof PF==='function')?PF(n):''; });"
-    "  def('throws',function(n){ return (typeof TH==='function')?TH(n):''; });"
-    "  def('net',function(filter){ var l=(typeof NL==='function')?NL():[], out=[];"
-    "    for(var i=0;i<l.length;i++){ var e=l[i]; if(filter&&e.url.indexOf(String(filter))<0) continue; out.push(e); }"
-    "    try{ g.console.info(out.map(function(e){ return e.method+' '+e.status+' '+e.url+(e.size?' ('+e.size+'B)':''); }).join('\\n')||'(no requests)'); }catch(x){}"
-    "    return out; });"
-    "  var mon=[];"
-    "  def('monitorEvents',function(o,types){ if(!o||typeof o.addEventListener!=='function') return;"
-    "    var ts=(types===undefined)?['click','dblclick','keydown','keyup','input','change','submit','focus','blur','scroll','resize','mousedown','mouseup']"
-    "      :(Array.isArray(types)?types:[types]);"
-    "    ts.forEach(function(t){ t=String(t); for(var i=0;i<mon.length;i++) if(mon[i].o===o&&mon[i].t===t) return;"
-    "      if(mon.length>=256) return;"
-    "      var f=function(e){ try{ g.console.log(t,e); }catch(x){} }; mon.push({o:o,t:t,f:f}); o.addEventListener(t,f); }); });"
-    "  def('unmonitorEvents',function(o,types){ var ts=(types===undefined)?null:(Array.isArray(types)?types:[types]).map(String);"
-    "    mon=mon.filter(function(m){ if(m.o!==o||(ts&&ts.indexOf(m.t)<0)) return true;"
-    "      o.removeEventListener(m.t,m.f); return false; }); });"
-    "})()";
-
-/* rules(el): the rules that match an element, winning first (spec/freebug_repl.md). Parses the page's <style> text plus the parent-supplied external CSS (__replCss, read once and deleted) and asks the real selector engine (el.matches) which rules apply. */
-static const char JDX_RULES_SHIM[] =
-    "(function(){ var g=__G, d=g.document; if(!d) return;\n"
-    "  var EXT=(typeof g.__replCss==='string')?g.__replCss:''; try{ delete g.__replCss; }catch(e){}\n"
-    "  function def(n,f){ if(typeof g[n]!=='undefined') return;\n"
-    "    Object.defineProperty(g,n,{value:f,writable:true,configurable:true,enumerable:false}); }\n"
-    "  function split(text,sep){ var out=[],q=null,p=0,s=0,i=0;\n"
-    "    for(;i<text.length;i++){ var c=text.charAt(i);\n"
-    "      if(q){ if(c==='\\\\') i++; else if(c===q) q=null; continue; }\n"
-    "      if(c==='\"'||c===\"'\"){ q=c; continue; }\n"
-    "      if(c==='('||c==='[') p++; else if(c===')'||c===']') p--;\n"
-    "      else if(c===sep&&p<=0){ out.push(text.slice(s,i)); s=i+1; } }\n"
-    "    out.push(text.slice(s)); return out; }\n"
-    "  function parseBlock(text,out,ctx,src){ var i=0,n=text.length;\n"
-    "    while(i<n&&out.length<4000){ var j=i,q=null,p=0;\n"
-    "      for(;j<n;j++){ var c=text.charAt(j);\n"
-    "        if(q){ if(c==='\\\\') j++; else if(c===q) q=null; continue; }\n"
-    "        if(c==='\"'||c===\"'\"){ q=c; continue; }\n"
-    "        if(c==='(') p++; else if(c===')') p--;\n"
-    "        else if(p<=0&&(c==='{'||c===';')) break; }\n"
-    "      if(j>=n) break;\n"
-    "      var pre=text.slice(i,j).trim();\n"
-    "      if(text.charAt(j)===';'){ i=j+1; continue; }\n"
-    "      var depth=1,k=j+1,q2=null;\n"
-    "      for(;k<n&&depth>0;k++){ var c2=text.charAt(k);\n"
-    "        if(q2){ if(c2==='\\\\') k++; else if(c2===q2) q2=null; continue; }\n"
-    "        if(c2==='\"'||c2===\"'\"){ q2=c2; continue; }\n"
-    "        if(c2==='{') depth++; else if(c2==='}') depth--; }\n"
-    "      var body=text.slice(j+1,k-1); i=k;\n"
-    "      if(pre.charAt(0)==='@'){\n"
-    "        var m=/^@([\\w-]+)\\s*([\\s\\S]*)$/.exec(pre), nm=m?m[1].toLowerCase():'', rest=m?m[2].trim():'';\n"
-    "        if(nm==='media'){ var ok=true; try{ ok=g.matchMedia(rest).matches; }catch(e){}\n"
-    "          if(ok) parseBlock(body,out,ctx.concat('@media '+rest),src); }\n"
-    "        else if(nm==='supports'||nm==='layer') parseBlock(body,out,ctx.concat('@'+nm+(rest?' '+rest:'')),src);\n"
-    "      } else if(pre) out.push({sel:pre,body:body,ctx:ctx,src:src,order:out.length}); } }\n"
-    "  function cmp(a,b){ for(var i=0;i<3;i++){ if(a[i]!==b[i]) return a[i]>b[i]?1:-1; } return 0; }\n"
-    "  function spec(s){ var a=0,b=0,c=0;\n"
-    "    s=s.replace(/\"[^\"]*\"|'[^']*'/g,'\"\"');\n"
-    "    s=s.replace(/\\[[^\\]]*\\]/g,function(){ b++; return ' '; });\n"
-    "    s=s.replace(/::[\\w-]+(\\([^)]*\\))?/g,function(){ c++; return ' '; });\n"
-    "    s=s.replace(/:(before|after|first-line|first-letter)\\b/g,function(){ c++; return ' '; });\n"
-    "    s=s.replace(/:where\\([^)]*\\)/g,' ');\n"
-    "    s=s.replace(/:(not|is|has)\\(([^)]*)\\)/g,function(m,nm,inner){ var best=[0,0,0];\n"
-    "      split(inner,',').forEach(function(x){ var t=spec(x); if(cmp(t,best)>0) best=t; });\n"
-    "      a+=best[0]; b+=best[1]; c+=best[2]; return ' '; });\n"
-    "    s=s.replace(/#[\\w-]+/g,function(){ a++; return ' '; });\n"
-    "    s=s.replace(/\\.[\\w-]+/g,function(){ b++; return ' '; });\n"
-    "    s=s.replace(/:[\\w-]+(\\([^)]*\\))?/g,function(){ b++; return ' '; });\n"
-    "    s.replace(/(^|[\\s>+~(])([a-zA-Z][\\w-]*)/g,function(){ c++; return ' '; });\n"
-    "    return [a,b,c]; }\n"
-    "  function decls(body){ var out=[];\n"
-    "    split(body,';').forEach(function(x){ var i=x.indexOf(':'); if(i<1) return;\n"
-    "      var pr=x.slice(0,i).trim().toLowerCase(), v=x.slice(i+1).trim(), imp=false;\n"
-    "      var m=/\\s*!\\s*important\\s*$/i.exec(v); if(m){ imp=true; v=v.slice(0,m.index).trim(); }\n"
-    "      if(pr&&v&&!/[{}]/.test(pr)) out.push({property:pr,value:v,important:imp,overridden:false}); });\n"
-    "    return out; }\n"
-    "  def('rules',function(o){ if(!o||o._h===undefined||typeof o.matches!=='function') return [];\n"
-    "    var all=[], styles=d.querySelectorAll('style');\n"
-    "    if(EXT) parseBlock(EXT.replace(/\\/\\*[\\s\\S]*?\\*\\//g,''),all,[],'external');\n"
-    "    for(var si=0;si<styles.length&&si<256;si++)\n"
-    "      parseBlock(String(styles[si].textContent||'').replace(/\\/\\*[\\s\\S]*?\\*\\//g,''),all,[],'style#'+(si+1));\n"
-    "    var hits=[];\n"
-    "    all.forEach(function(r){ split(r.sel,',').forEach(function(sel){ sel=sel.trim();\n"
-    "      if(!sel||/::|:(before|after|first-line|first-letter)\\b/.test(sel)) return;\n"
-    "      var ok=false; try{ ok=o.matches(sel); }catch(e){}\n"
-    "      if(ok) hits.push({selector:sel,spec:spec(sel),source:r.src,media:r.ctx.join(' '),order:r.order,decl:decls(r.body),inline:false}); }); });\n"
-    "    var st=String(o.getAttribute('style')||'');\n"
-    "    if(st) hits.push({selector:'element.style',spec:[0,0,0],source:'inline',media:'',order:1e9,decl:decls(st),inline:true});\n"
-    "    var seq=0; hits.forEach(function(h){ h.seq=seq++; });\n"
-    "    function rank(h,dc){ return [dc.important?1:0,h.inline?1:0,h.spec[0],h.spec[1],h.spec[2],h.order,h.seq]; }\n"
-    "    function rcmp(a,b){ for(var i=0;i<a.length;i++){ if(a[i]!==b[i]) return a[i]>b[i]?1:-1; } return 0; }\n"
-    "    var won={};\n"
-    "    hits.forEach(function(h){ h.decl.forEach(function(dc){ var r=rank(h,dc), cur=won[dc.property];\n"
-    "      dc._rank=r; if(!cur||rcmp(r,cur)>0) won[dc.property]=r; }); });\n"
-    "    hits.forEach(function(h){ h.decl.forEach(function(dc){ dc.overridden=(rcmp(dc._rank,won[dc.property])<0); delete dc._rank; }); });\n"
-    "    hits.sort(function(a,b){ var A=a.inline?1:0,B=b.inline?1:0; if(A!==B) return B-A;\n"
-    "      var c=cmp(b.spec,a.spec); if(c) return c; return b.order-a.order||b.seq-a.seq; });\n"
-    "    var res=hits.map(function(h){ return {selector:h.selector,specificity:h.spec.join(','),source:h.source,media:h.media,declarations:h.decl}; });\n"
-    "    try{ g.console.info(lbl(o)+'\\n'+res.map(function(r){ return r.selector+' ['+r.source+(r.media?' '+r.media:'')+'] {'+\n"
-    "      r.declarations.map(function(x){ return (x.overridden?'~':'')+x.property+': '+x.value+(x.important?' !important':''); }).join('; ')+'}'; }).join('\\n')||'(no rules)'); }catch(e){}\n"
-    "    return res; });\n"
-    "  function lbl(o){ var t=String(__dom.tagName(o._h)||o.tagName||'').toLowerCase(), c=String(o.className||'').split(/\\s+/).filter(Boolean);\n"
-    "    return '<'+t+(o.id?'#'+o.id:'')+(c.length?'.'+c.join('.'):'')+'>'; }\n"
-    "})()\n";
-
 /* Web-platform surface a modern page feature-detects or calls without a guard (Firefox has all of it, none opens a capability): events, form validity/selection, element animate/scroll, document.styleSheets, DOMParser, DOMMatrix, streams, ... Every definition is guarded so a native or earlier shim wins. spec/js_platform.md. */
 static const char JDX_PLATFORM_SHIM[] =
     "(function(){ var g=(typeof __G!=='undefined')?__G:globalThis, d=g.document; if(!d) return;\n"
@@ -911,14 +759,6 @@ static const char JDX_PLATFORM_SHIM[] =
     "        this.data=a; this.width=b|0; this.height=(c===undefined)?(a.length/4/this.width)|0:c|0; }\n"
     "      this.colorSpace='srgb'; };\n"
     "    defv(g,'ImageData',ID); }\n"
-    "  if(typeof g.FontFace!=='function'){\n"
-    "    var FF=function(family,source,desc){ this.family=String(family); this.source=source; desc=desc||{};\n"
-    "      this.style=desc.style||'normal'; this.weight=desc.weight||'normal'; this.stretch=desc.stretch||'normal';\n"
-    "      this.display=desc.display||'auto'; this.unicodeRange=desc.unicodeRange||'U+0-10FFFF'; this.status='unloaded';\n"
-    "      var self=this; this.loaded=new Promise(function(res,rej){ self.__res=res; self.__rej=rej; }); this.loaded.catch(function(){}); };\n"
-    "    FF.prototype.load=function(){ this.status='error';\n"
-    "      var e=domex('Font data is loaded from the page stylesheet, not from script.','NetworkError'); this.__rej(e); return Promise.reject(e); };\n"
-    "    defv(g,'FontFace',FF); }\n"
     "\n"
     "  if(HP){\n"
     "    var VOID={area:1,base:1,br:1,col:1,embed:1,hr:1,img:1,input:1,link:1,meta:1,param:1,source:1,track:1,wbr:1};\n"
@@ -974,7 +814,22 @@ static const char JDX_PLATFORM_SHIM[] =
     "        getElementById:function(i){ return html.querySelector('[id=\\\"'+String(i).replace(/[\\\"\\\\]/g,'\\\\$&')+'\\\"]'); },\n"
     "        createElement:function(n){ return d.createElement(n); }, createTextNode:function(x){ return d.createTextNode(x); },\n"
     "        createDocumentFragment:function(){ return d.createDocumentFragment(); }, implementation:impl,\n"
-    "        getRootNode:function(){ return doc; }, ownerDocument:null };\n"
+    "        getRootNode:function(){ return doc; }, ownerDocument:null,\n"
+    /* the page document's own would insert into the PAGE */
+    "        appendChild:function(n){ put(n,null); return n; }, insertBefore:function(n,r){ put(n,r||null); return n; },\n"
+    "        removeChild:function(n){ var i=kids.indexOf(n); if(i<0) throw new g.DOMException('The node to be removed is not a child of this node','NotFoundError'); kids.splice(i,1); sync(); return n; },\n"
+    "        replaceChild:function(n,o){ var i=kids.indexOf(o); if(i<0) throw new g.DOMException('Node.replaceChild: Child to be replaced is not a child of this node','NotFoundError');\n"
+    "          kids.splice(i,1); try{ put(n,kids[i]||null); }catch(e){ kids.splice(i,0,o); throw e; } sync(); return o; },\n"
+    "        append:function(){ for(var i=0;i<arguments.length;i++) put(arguments[i],null); }, prepend:function(){ var f=kids[0]||null; for(var i=0;i<arguments.length;i++) put(arguments[i],f); },\n"
+    "        replaceChildren:function(){ kids.length=0; sync(); for(var i=0;i<arguments.length;i++) put(arguments[i],null); }, moveBefore:function(n,r){ put(n,r||null); } };\n"
+    "      var kids=[html];\n"
+    "      function sync(){ var el=kids.filter(function(k){ return k.nodeType===1; }), r=el[0]||null, by=function(t){ return r?Array.prototype.find.call(r.children,function(c){ return t.indexOf(String(c.localName).toLowerCase())>=0; })||null:null; };\n"
+    "        html=r||d.createElement('html'); doc.childNodes=kids.slice(); doc.children=el; doc.firstChild=kids[0]||null; doc.documentElement=r; doc.head=by(['head']); doc.body=by(['body','frameset']); }\n"
+    "      function put(n,ref){ if(n&&n.nodeType===11){ Array.from(n.childNodes).forEach(function(c){ put(c,ref); }); return; }\n"
+    "        if(!n||(n.nodeType!==1&&n.nodeType!==8&&n.nodeType!==7&&n.nodeType!==10)||(n.nodeType===1&&kids.some(function(k){ return k.nodeType===1&&k!==n; })))\n"
+    "          throw new g.DOMException('Cannot insert this node into a document','HierarchyRequestError');\n"
+    "        var i=kids.indexOf(n); if(i>=0) kids.splice(i,1); else if(n.parentNode) n.parentNode.removeChild(n);\n"
+    "        i=ref===null?kids.length:kids.indexOf(ref); if(i<0) throw new g.DOMException('Child to insert before is not a child of this node','NotFoundError'); kids.splice(i,0,n); sync(); }\n"
     "      Object.keys(own).forEach(function(k){ Object.defineProperty(doc,k,{value:own[k],writable:true,enumerable:true,configurable:true}); });\n"
     "      return doc; }; })();\n"
     "  if(typeof g.XMLSerializer!=='function'){\n"
@@ -1122,7 +977,7 @@ static const char JDX_PLATFORM_SHIM[] =
     "      function add(k,v){ p.append(k,String(v).replace(/\\r\\n|\\r|\\n/g,'\\r\\n')); }\n"
     "      var fd=new g.FormData(f); if(sub&&sub.getAttribute('name')) fd.append(sub.getAttribute('name'),sub.getAttribute('value')||'');\n"
     "      if(m==='post'&&String(at('enctype')||'').toLowerCase()==='multipart/form-data'&&g.__multipart&&Array.isArray(g.__wsOps)&&g.__wsOps.length<256){\n"
-    "        a=(a===null||a==='')?String(g.location.href):a; if(a.indexOf('\\n')<0) g.__wsOps.push([19,0,new g.Blob([a+'\\n',g.__multipart(fd)[0]])._b]); return; }\n"
+    "        a=(a===null||a==='')?String(g.location.href):a; if(a.indexOf('\\n')<0) g.__wsOps.push([19,0,new g.Blob([a+'\\n',g.__multipart(fd)[0]]).__b]); return; }\n"
     "      fd._e.forEach(function(e){ add(e[0],typeof e[1]==='string'?e[1]:e[1].name); });\n"
     "      a=(a===null||a==='')?String(g.location.href):a; var q=p.toString();\n"
     "      var tg=at('target');\n"
@@ -1328,11 +1183,11 @@ static const char JDX_PLATFORM_SHIM[] =
     "        else if(this._raw||(this._body!==null&&this._body!==undefined)){ var u8;\n"
     "          if(this._raw) u8=new Uint8Array(this._raw);\n"
     "          else if(typeof this._body==='string') u8=new g.TextEncoder().encode(this._body);\n"
-    "          else if(this._body&&this._body._b) u8=new Uint8Array(this._body._b);\n"
+    "          else if(this._body&&this._body.__b) u8=new Uint8Array(this._body.__b);\n"
     "          else u8=new g.TextEncoder().encode(String(this._body)); b=bytesStream(u8); }\n"
     "        Object.defineProperty(this,'__bs',{value:b,writable:true,configurable:true,enumerable:false}); return b; }}); }\n"
     "    defv(g,'__streamBody',bodyInstall); bodyInstall(g.Response);\n"
-    "    if(g.Blob&&g.Blob.prototype) Object.defineProperty(g.Blob.prototype,'stream',{value:function(){ return bytesStream(new Uint8Array(this._b||[])); },writable:true,configurable:true,enumerable:false});\n"
+    "    if(g.Blob&&g.Blob.prototype) Object.defineProperty(g.Blob.prototype,'stream',{value:function(){ return bytesStream(new Uint8Array(this.__b||[])); },writable:true,configurable:true,enumerable:true});\n"
     "  }\n"
     "})()\n";
 
@@ -1594,6 +1449,11 @@ static const char JDX_FOCUS_SHIM[] =
     "    if(op==='select'){ if(n===null||String(el.tagName).toLowerCase()!=='select') return 1; var o=el.options[c]; if(!o) return 1;"
     "      if(el.hasAttribute('multiple')) o.selected=!o.selected; else { if(el.selectedIndex===c) return 1; el.selectedIndex=c; }"
     "      g.__dispatchEvent(n,'input',{}); g.__dispatchEvent(n,'change',{}); return 1; }"
+    /* The browser's own media controls (spec/video_controls.md): c -1 = the button, else the place on
+     * the track in 1/10000. */
+    "    if(op==='media'){ if(n===null||typeof el.play!=='function') return 1; if(c===-2){ el.muted=!el.muted; if(!el.muted&&!el.volume) el.volume=1; return 1; } if(c>=20000){ el.volume=Math.min(1,(c-20000)/10000); el.muted=false; return 1; }"
+    "      if(c===-3){ (d.fullscreenElement===el?d.exitFullscreen():el.requestFullscreen()).catch(function(){}); return 1; } if(c<0){ if(el.paused||el.ended) Promise.resolve(el.play()).catch(function(){}); else el.pause(); }"
+    "      else if(isFinite(el.duration)) el.currentTime=el.duration*c/10000; return 1; }"
     "    if(!el||el._h===undefined) return 1; var shift=(k==='Shift+Tab'); if(shift) k='Tab';"
     "    var h=el._h, D=g.__dispatchEvent, code=codeOf(k), CMD={Paste:'insertFromPaste',Cut:'deleteByCut',Undo:'historyUndo',Redo:'historyRedo'}, paste=(k==='Paste');"
     "    function mark(){ if(sel&&el.setSelectionRange) try{ var s0=el.selectionStart, s1=el.selectionEnd; el.setSelectionRange(+sel[1],+sel[2]);"
@@ -1640,27 +1500,6 @@ int jdx_install(JSContext *ctx) {
     return 0;
 }
 
-jd_status jd_install_repl_api(js_context *ctx) {
-    if (ctx == NULL) return JD_ERR_NULL_ARG;
-    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
-    if (jsctx == NULL) return JD_ERR_INTERNAL;
-    if (run(jsctx, JDX_REPL_SHIM, sizeof JDX_REPL_SHIM - 1, "<repl-api>") != 0) return JD_ERR_INTERNAL;
-    return (run(jsctx, JDX_RULES_SHIM, sizeof JDX_RULES_SHIM - 1, "<repl-rules>") == 0) ? JD_OK : JD_ERR_INTERNAL;
-}
-
-jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len) {
-    if (ctx == NULL) return JD_ERR_NULL_ARG;
-    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
-    if (jsctx == NULL) return JD_ERR_INTERNAL;
-    if (css == NULL) len = 0;
-    if (len > JD_REPL_CSS_MAX) len = JD_REPL_CSS_MAX;
-    JSValue global = JS_GetGlobalObject(jsctx);
-    JSValue str = JS_NewStringLen(jsctx, (css != NULL) ? css : "", len);
-    int rc = JS_SetPropertyStr(jsctx, global, "__replCss", str);
-    JS_FreeValue(jsctx, global);
-    return (rc >= 0) ? JD_OK : JD_ERR_INTERNAL;
-}
-
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;
     if (!isfinite(lat) || !isfinite(lon) || !isfinite(accuracy_m)
@@ -1683,4 +1522,8 @@ jd_status jd_install_indexeddb(js_context *ctx) {
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
     return (run(jsctx, JDX_IDB_SHIM, sizeof JDX_IDB_SHIM - 1, "<indexeddb>") == 0) ? JD_OK : JD_ERR_INTERNAL;
+}
+
+void jd_parser_script(js_context *ctx, const char *src, int ok) {
+    if (ctx != NULL) jds_parser_done((JSContext *)js_context_raw(ctx), src, ok);
 }

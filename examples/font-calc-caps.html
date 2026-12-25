@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><title>font-size and line-height with calc, small capitals</title>
+<style>
+body{margin:20px;font:20px/1.3 sans-serif}
+div{background:#eee;margin:0 0 8px}
+.a{font-size:calc(.75em + 1px)}
+.b{line-height:calc(1.5em + 2px)}
+.c{font-size:30px;line-height:calc(100% + 10px)}
+.d{font-variant:small-caps}
+.e{font-variant:all-petite-caps}
+.f{font-variant:petite-caps;text-transform:lowercase}
+.g{display:flex;width:300px}
+.g p{margin:0;word-break:break-word;border:1px solid #888}
+.m{min-width:max-content}
+.n{white-space:nowrap}
+</style>
+<div class="a">Three quarters and a pixel <span class="a">twice</span></div>
+<div class="b">Line of one and a half and two <span style="font-size:12px">inherited</span></div>
+<div class="c">Percent and pixels</div>
+<div class="d">Small Caps 12</div>
+<div class="e">All Small Caps 12</div>
+<div class="f">DEC 22, 2026</div>
+<div class="g"><p class="n">Never broken text</p><p>Broken anywhere</p><p class="m">Not narrower</p></div>

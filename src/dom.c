@@ -364,6 +364,8 @@ void dom_set_focus(dom_index *idx, dom_node_id node, int visible) {
     ++s->serial;
 }
 
+int dom_is_shadow_top(const dom_index *idx, dom_node_id node) { return valid(idx, node) && ft_is_top(idx->nodes[node]); }
+
 void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on) {
     if (!valid(idx, node) || ft_is_top(idx->nodes[node]) == (on != 0)) return;
     ft_mark_top(idx->nodes[node], on);
@@ -775,6 +777,25 @@ const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
     return NULL;
 }
 
+/* The engine keeps notes about shadow scopes in attributes of this prefix (spec/js_dom.md 7k.1). The
+ * page did not write them and is never shown them. */
+static const char HOST_MARK[] = "data-fz";
+
+/* Takes ` data-fz?="..."` out of serialized markup, in place; the new length. */
+static size_t drop_host_marks(char *s, size_t n) {
+    const size_t ml = sizeof HOST_MARK - 1;
+    size_t w = 0;
+    for (size_t i = 0; i < n;) {
+        if (s[i] == ' ' && n - i > ml + 4 && memcmp(s + i + 1, HOST_MARK, ml) == 0 && s[i + ml + 2] == '=' && s[i + ml + 3] == '"') {
+            const char *q = memchr(s + i + ml + 4, '"', n - i - ml - 4);
+            if (q != NULL) { i = (size_t)(q - s) + 1; continue; }
+        }
+        s[w++] = s[i++];
+    }
+    s[w] = '\0';
+    return w;
+}
+
 size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
                            const char **names, size_t *lens, size_t cap) {
     if (!valid_el(idx, node)) return 0;
@@ -784,6 +805,7 @@ size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
          attr != NULL; attr = lxb_dom_element_next_attribute(attr)) {
         size_t nlen = 0;
         const lxb_char_t *nm = lxb_dom_attr_qualified_name(attr, &nlen);
+        if (nm != NULL && nlen >= sizeof HOST_MARK - 1 && memcmp(nm, HOST_MARK, sizeof HOST_MARK - 1) == 0) continue;
         if (nm != NULL && count < cap) {
             names[count] = (const char *)nm;
             if (lens != NULL) lens[count] = nlen;
@@ -1204,7 +1226,7 @@ dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
     ih_free(&a);
     if (buf == NULL) return DOM_ERR_OOM;
     *out = buf;
-    *out_len = total;
+    *out_len = drop_host_marks(buf, total);
     return DOM_OK;
 }
 

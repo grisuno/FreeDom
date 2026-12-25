@@ -44,6 +44,10 @@
  * external one is not worth a second derivation, and a page complete within the hold never flashes. */
 #define FC_PREVIEW_SCRIPT_BYTES (64u * 1024u)
 #define FC_PREVIEW_HOLD_MS 120
+/* A load script that measures (spec/js_geom.md 11): how long it waits for the window to lay out, and
+ * how many times the last layout's cost must pass before a changed page is laid out again. */
+#define FC_LAYOUT_WAIT_MS 3000
+#define FC_LAYOUT_SPACING 4
 /* A fragment jump under `scroll-behavior: smooth` crosses a whole page, not a wheel
  * notch: longer, like Firefox's smooth scrollIntoView (spec/anchor.md). */
 #define FC_SMOOTH_SCROLL_ANCHOR_MS 320.0
@@ -56,7 +60,7 @@
 
 /* Viewport height (px) the headless render reports to a trusted page's JS
  * (window.innerHeight, spec/js_geom.md); the parity harness's reference height. */
-#define FC_HEADLESS_VIEW_H 768
+#define FC_HEADLESS_VIEW_H 1080
 
 /* Page-wide script time budget (ms) for a TRUSTED page (allow.conf AND js.conf): a
  * modern app (github's React bundle) needs well over the untrusted 1 s budget in an
@@ -140,6 +144,10 @@
 #define FC_MASK_CACHE_BYTES   ((size_t)48u * 1024u * 1024u)
 #define FC_MASK_CACHE_ENTRIES 256u
 
+/* The largest picture, in device pixels, whose resampled copy the window retains (spec/scaled_picture.md):
+ * one copy per decoded picture, freed with it. */
+#define FC_SCALED_MAX_PIXELS (4u * 1024u * 1024u)
+
 /* Blurs of `filter`/`backdrop-filter` the window retains across frames (spec/blur_cache.md). */
 #define FC_BLUR_CACHE_BYTES   ((size_t)48u * 1024u * 1024u)
 #define FC_BLUR_CACHE_ENTRIES 32u
@@ -192,6 +200,7 @@
 #define FC_LINK_HREF_MAX         8192u                            /* bytes of one href in it */
 #define FC_CANVAS_VIEW_BYTES     ((size_t)64u * 1024u * 1024u)    /* canvas pixels carried by one view */
 #define FC_FRAME_IMG_MEMO_ENTRIES 256u                            /* decoded frame images kept per page */
+#define FC_IMAGE_PNG_MAX         ((size_t)64u * 1024u * 1024u)    /* "Copy Image": the PNG made of it */
 #define FC_CLIPBOARD_MAX         ((size_t)4u * 1024u * 1024u)   /* text a page may copy (spec/js_clipboard.md) */
 #define FC_FRAME_IMG_MEMO_BYTES  ((size_t)128u * 1024u * 1024u)
 #define FC_JS_IMAGE_BYTES        ((size_t)256u * 1024u * 1024u)   /* decoded script images per worker */
@@ -201,6 +210,7 @@
 /* How long a request waits for an extension that may block it (spec/web_request.md): a live
  * background that does not answer cancels it; one still starting up lets it go. */
 #define FC_WEBREQUEST_TIMEOUT_MS 30000u
+#define FC_WEBREQUEST_LATE_MS    250u     /* and for one that already let a request run out of time */
 #define FC_WEBREQUEST_WINDOW_MS  1000u    /* the same on the window's own thread, which must not stall */
 /* An extension's action popup panel (spec/ext_pages.md 7): fixed width, height = its content. */
 #define FC_EXT_POPUP_W     380.0

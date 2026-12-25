@@ -103,6 +103,9 @@ static void test_stage_name(void **state) {
     assert_string_equal(pt_stage_name(PT_FETCH), "fetch");
     assert_string_equal(pt_stage_name(PT_PARSE), "parse");
     assert_string_equal(pt_stage_name(PT_STYLE), "style");
+    assert_string_equal(pt_stage_name(PT_SCRIPT), "script");
+    assert_string_equal(pt_stage_name(PT_VIEW), "view");
+    assert_string_equal(pt_stage_name(PT_SUBREQ), "subreq");
     assert_string_equal(pt_stage_name(PT_IPC), "ipc");
     assert_string_equal(pt_stage_name(PT_RD_BUILD), "rd_build");
     assert_string_equal(pt_stage_name(PT_LAYOUT), "layout");

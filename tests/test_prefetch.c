@@ -49,6 +49,16 @@ static void test_scan_basic_stylesheet_and_script(void **state) {
 
 /* A classic async script never goes through the pool (spec/prefetch.md): the worker fetches it
  * on the deferred path, and a hung one would hold pf_pool_finish. An async MODULE still does. */
+static void test_scan_decodes_the_ampersand(void **state) {
+    (void)state;
+    const char *html = "<link rel=stylesheet href='https://f.test/css?a=1&amp;b=2&#38;c=3&#x26;d&e&amp'>";
+    pf_list l;
+    assert_int_equal(pf_scan(html, strlen(html), &l), 0);
+    assert_int_equal(l.count, 1);
+    assert_string_equal(l.refs[0].url, "https://f.test/css?a=1&b=2&c=3&d&e&amp");
+    pf_list_free(&l);
+}
+
 static void test_scan_skips_classic_async_scripts(void **state) {
     (void)state;
     const char *html =
@@ -418,6 +428,7 @@ int main(void) {
         cmocka_unit_test(test_scan_null_args),
         cmocka_unit_test(test_scan_basic_stylesheet_and_script),
         cmocka_unit_test(test_scan_skips_classic_async_scripts),
+        cmocka_unit_test(test_scan_decodes_the_ampersand),
         cmocka_unit_test(test_scan_attr_order_quotes_case),
         cmocka_unit_test(test_scan_rel_gate_and_inline_script),
         cmocka_unit_test(test_scan_opaque_regions),

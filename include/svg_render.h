@@ -82,6 +82,7 @@ typedef struct sv_seg {
  * <g> chain, and `m` the flattened affine transform of that chain (a,b,c,d,e,f in
  * Cairo order). Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) =
  * currentColor (the painter substitutes the inherited text colour). */
+#define SV_MAX_DASHES 8   /* lengths of a stroke-dasharray; a longer list draws a solid line */
 typedef struct sv_shape {
     int    kind;             /* sv_shape_kind */
     int    fill;             /* 0xRRGGBB, -1 none, -2 currentColor */
@@ -93,6 +94,8 @@ typedef struct sv_shape {
     int    fill_even_odd;    /* nonzero: fill-rule: evenodd */
     int    linecap;          /* 0 butt, 1 round, 2 square */
     int    linejoin;         /* 0 miter, 1 round, 2 bevel */
+    int    ndash;            /* lengths in dash, 0 = a solid line; their sum is positive */
+    double dash[SV_MAX_DASHES], dash_offset;
     /* Geometry by kind:
      *   RECT     a=x  b=y  c=width  d=height  (rx/ry rounded corners)
      *   CIRCLE   a=cx b=cy c=r
@@ -138,6 +141,7 @@ typedef struct sv_image {
     double   vb_x, vb_y, vb_w, vb_h;
     double   box_w, box_h;   /* the used box it paints into (sv_parse_box), 0 = not known */
     int      has_viewbox;
+    int      ratio_only;          /* the viewBox gives proportions; the root gives no size */
     int      fit;                 /* preserveAspectRatio of the root: SV_FIT_* */
     int      align_x, align_y;    /* -1 Min, 0 Mid (the default), 1 Max */
     size_t   nshape;

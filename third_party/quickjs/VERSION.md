@@ -87,3 +87,19 @@ hardened build. quickjs-ng requires `_GNU_SOURCE` for `alloca`, `localtime_r`, `
   more, so its main bundle never ran. `save_start`, `save_end`, `save_reset`, both back references and the
   header's capture count are 16 bits wide; `CAPTURE_COUNT_MAX` is 4096. Covered by
   `test_regexp_with_many_groups` in `tests/test_js_dom.c`.
+- **2026-12-25 — `Function()` compiles one function and nothing else (`JS_EVAL_FLAG_ONE_FUNCTION`).** The
+  constructor pastes its arguments into `(function anonymous(...) {...})` and evaluated the result, so
+  `Function("}); code(); ({")` ran `code()` instead of throwing (ECMA-262 20.2.1.1.1 parses parameters and
+  body on their own). The parser now refuses a source whose first function ends before its last byte.
+  Covered by `tests/test_js_native.c`.
+- **2026-12-25 — stopping a script (`JS_SetDebugHandler`, `JS_GetDebugFrame`, `JS_DebugVars`).** The engine
+  had no debugger. With a handler set, `js_parse_statement_or_decl` emits `OP_debug` (line, is-`debugger`)
+  before each statement of page code and the interpreter calls the handler there; the handler may read the
+  frames and their variables. It takes the number of `OP_invalid` (never emitted): the precompiled
+  `builtin-*.h` hold opcode numbers, so none may move. Without a handler the bytecode is the same as before. Contract in `spec/debugger.md`;
+  covered by `tests/test_js_debug.c`.
+- **2026-12-25 — a realm that may not compile strings (`JS_SetCodeGeneration`, `JS_GetCodeGeneration`).** A page whose
+  Content-Security-Policy lacks `'unsafe-eval'` must get an `EvalError` from `eval("...")`, `Function()` and the
+  generator/async constructors, however they are reached. One test in `JS_EvalObject2`, which all of them cross; code the
+  host compiles with `JS_Eval` does not. Everything is allowed until the host says otherwise. Contract in `spec/csp.md`;
+  covered by `tests/test_js_csp.c`.

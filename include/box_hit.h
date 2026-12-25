@@ -32,8 +32,10 @@ dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py);
 dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
                          const int *parent, size_t nparent);
 
-/* The rect itself (NULL: none). */
+/* The rect itself (NULL: none). With `level` (one per box: 0 in flow, its z-index otherwise, one up from 0
+ * when it is not negative) the answer is the box painted last, not the smallest: a descendant over its
+ * ancestor, then the level the two branches have below their common ancestor, then the later box. */
 const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
-                            const int *parent, size_t nparent);
+                            const int *parent, const int *level, size_t nparent);
 
 #endif /* FREEDOM_BOX_HIT_H */

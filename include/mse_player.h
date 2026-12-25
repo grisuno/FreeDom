@@ -44,6 +44,10 @@ const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px);
 void msp_unlock_frame(msp_hub *h);
 /* The size of that picture: 1 and *w, *h_px, or 0. */
 int msp_video_size(msp_hub *h, int node, int *w, int *h_px);
+/* What the browser's own controls show of an element; known = the page plays it here, playing = it
+ * does so now or waits for data to go on. Seconds; total 0 = unknown. */
+typedef struct msp_state { int known, playing, volume; /* per mille, 0 when muted */ double pos_s, total_s; } msp_state;
+msp_state msp_get_state(msp_hub *h, int node);
 /* Advances whenever an answer of msp_video_size may have changed. */
 unsigned msp_size_serial(msp_hub *h);
 

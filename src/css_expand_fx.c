@@ -4,6 +4,7 @@
  */
 
 #include "css_internal.h"
+#include "clip_shape.h"
 
 
 /* One box-shadow layer: up to four lengths in order dx, dy, blur, spread, an
@@ -654,6 +655,7 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
     double m[6] = { 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 };
     int txp = 0, typ = 0;
     int acc_skx = 0, acc_sky = 0;
+    double rel[2][2] = { { 0.0, 0.0 }, { 0.0, 0.0 } };    /* the offset's em and lh parts, thousandths */
     unsigned spec = 0u;
     int any2d = 0, seentr = 0, seenz = 0;
     const char *p = val;
@@ -686,6 +688,8 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
         double f[6] = { 1.0, 0.0, 0.0, 1.0, 0.0, 0.0 };
         size_t starts[3], stops[3];
         char a[CSS_VAL_TOK_MAX], b[CSS_VAL_TOK_MAX], c[CSS_VAL_TOK_MAX];
+        const char *fx = NULL, *fy = NULL;
+        b[0] = '\0';
         /* 3D functions whose projection onto the z=0 plane under the identity
          * camera is exactly a 2D function (Transforms 2 section 12): rotateZ is
          * rotate, scale3d drops its z factor, rotate3d about the z axis is rotate,
@@ -741,6 +745,8 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
                 return 0;
             int px, pm;
             if (!interp_lp(a, 0, 1, &px, &pm)) return 0;
+            if (name[9] == 'x') fx = a;
+            else fy = a;
             if (name[9] == 'x') { f[4] = (double)px; txp += pm; spec |= SPEC_TX; }
             else { f[5] = (double)px; typ += pm; spec |= SPEC_TY; }
             seentr = 1;
@@ -761,6 +767,8 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
             }
             f[4] = (double)px;
             f[5] = (double)qx;
+            fx = a;
+            if (b[0] != '\0') fy = b;
             txp += pm;
             typ += qm;
             spec |= SPEC_TX | SPEC_TY;
@@ -783,6 +791,8 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
             if (!interp_lp(c, 0, 0, &zd, &zm)) return 0;
             f[4] = (double)px;
             f[5] = (double)qx;
+            fx = a;
+            if (b[0] != '\0') fy = b;
             txp += pm;
             typ += qm;
             spec |= SPEC_TX | SPEC_TY;
@@ -892,6 +902,12 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
         } else {
             return 0;
         }
+        double d[2][2] = { { fx ? cb_value_em_milli(fx) : 0, fy ? cb_value_em_milli(fy) : 0 },
+                           { fx ? cb_value_lh_milli(fx) : 0, fy ? cb_value_lh_milli(fy) : 0 } };
+        for (int k = 0; k < 2; ++k) {      /* a later translate moves along the axes made so far */
+            rel[k][0] += m[0] * d[k][0] + m[2] * d[k][1];
+            rel[k][1] += m[1] * d[k][0] + m[3] * d[k][1];
+        }
         double acc[6];
         tr_mul(acc, m, f);
         m[0] = acc[0]; m[1] = acc[1]; m[2] = acc[2];
@@ -936,11 +952,15 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
     if (spec & SPEC_TX) {
         dst[n].prop = P_TRANSFORM_TX;
         dst[n].ival = (txp != 0 && tx == 0) ? CSS_LEN_UNSET : tx;
+        dst[n].emil = css_round_clamp(rel[0][0], -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX);
+        dst[n].lhil = css_round_clamp(rel[1][0], -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX);
         ++n;
     }
     if (spec & SPEC_TY) {
         dst[n].prop = P_TRANSFORM_TY;
         dst[n].ival = (typ != 0 && ty == 0) ? CSS_LEN_UNSET : ty;
+        dst[n].emil = css_round_clamp(rel[0][1], -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX);
+        dst[n].lhil = css_round_clamp(rel[1][1], -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX);
         ++n;
     }
     if (spec & SPEC_ROT) { dst[n].prop = P_TRANSFORM_ROTATE; dst[n].ival = rot; ++n; }
@@ -953,6 +973,12 @@ static int expand_transform_list(const char *val, css_decl *dst, int cap) {
         dst[n].prop = P_PCT_FIRST + CSS_PCT_TRANSLATE_Y; dst[n].ival = typ; ++n;
     }
     return n;
+}
+
+/* The part of an offset that follows the element's font-size and line-height, for the cascade. */
+static void font_part(css_decl *d, const char *v) {
+    d->emil = cb_value_em_milli(v);
+    d->lhil = cb_value_lh_milli(v);
 }
 
 /* transform (M1.2 translate; M1.2b adds scale/rotate): translate()/
@@ -1125,6 +1151,7 @@ int expand_transform_functions(const char *val, css_decl *dst, int cap) {
         if (has_second || !interp_lp(a, 0, 1, &tx, &txp)) return 0;
         if (cap < 2) return 0;
         dst[0].prop = P_TRANSFORM_TX; dst[0].ival = (txp != 0 && tx == 0) ? CSS_LEN_UNSET : tx;
+        font_part(&dst[0], a);
         dst[1].prop = P_PCT_FIRST + CSS_PCT_TRANSLATE_X; dst[1].ival = txp;
         return 2;
     }
@@ -1132,6 +1159,7 @@ int expand_transform_functions(const char *val, css_decl *dst, int cap) {
         if (has_second || !interp_lp(a, 0, 1, &ty, &typ)) return 0;
         if (cap < 2) return 0;
         dst[0].prop = P_TRANSFORM_TY; dst[0].ival = (typ != 0 && ty == 0) ? CSS_LEN_UNSET : ty;
+        font_part(&dst[0], a);
         dst[1].prop = P_PCT_FIRST + CSS_PCT_TRANSLATE_Y; dst[1].ival = typ;
         return 2;
     }
@@ -1141,6 +1169,8 @@ int expand_transform_functions(const char *val, css_decl *dst, int cap) {
     if (cap < 4) return 0;
     dst[0].prop = P_TRANSFORM_TX; dst[0].ival = (txp != 0 && tx == 0) ? CSS_LEN_UNSET : tx;
     dst[1].prop = P_TRANSFORM_TY; dst[1].ival = (typ != 0 && ty == 0) ? CSS_LEN_UNSET : ty;
+    font_part(&dst[0], a);
+    if (has_second) font_part(&dst[1], b);
     dst[2].prop = P_PCT_FIRST + CSS_PCT_TRANSLATE_X; dst[2].ival = txp;
     dst[3].prop = P_PCT_FIRST + CSS_PCT_TRANSLATE_Y; dst[3].ival = typ;
     return 4;
@@ -1309,38 +1339,34 @@ int expand_clip(const char *val, css_decl *dst, int cap) {
 /* clip-path (CSS Masking 1 3). Every basic shape or url() makes the element a STACKING CONTEXT,
  * carried by the isolation channel (same effect on paint order, no new wire field), so a
  * negative-z glow inside `.hero{clip-path:inset(0)}` stays above the hero's own background.
- * `inset()` is also honoured as a clip rectangle on the clip edges (cb_clip_inset); the other
- * shapes are not modelled and clip nothing. `none` releases both. The legacy `rect()`
- * idiom of visually-hidden text clips nothing the engine models: accepted, no effect. */
-int expand_clip_path(const char *val, css_decl *dst, int cap) {
+ * What clip_shape.h models travels as text; an inset() it cannot read is a clip rectangle on the
+ * clip edges (cb_clip_inset); path() and url() clip nothing. `none` releases all three. */
+int expand_clip_path(const char *val, css_decl *dst, int cap,
+                     char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap) {
     const char *v = val;
     while (*v == ' ') ++v;
-    int px[4], pm[4];
-    if (strncmp(v, "inset(", 6) == 0 && cb_clip_inset(v, px, pm) && cap >= 9) {
-        dst[0].prop = P_ISOLATION; dst[0].ival = CSS_ISO_ISOLATE;
-        for (int i = 0; i < 4; ++i) {
-            dst[1 + i].prop = P_CLIP_TOP + i;    dst[1 + i].ival = px[i];
-            dst[5 + i].prop = P_CLIP_TOP_PM + i; dst[5 + i].ival = pm[i];
-        }
-        return 9;
+    if (cap < 10) return 0;
+    int none = strncmp(v, "none", 4) == 0, inset = strncmp(v, "inset(", 6) == 0;
+    int context = inset || strncmp(v, "circle(", 7) == 0 || strncmp(v, "ellipse(", 8) == 0 ||
+                  strncmp(v, "polygon(", 8) == 0 || strncmp(v, "path(", 5) == 0 || strncmp(v, "url(", 4) == 0 ||
+                  strncmp(v, "rect(", 5) == 0 || strncmp(v, "xywh(", 5) == 0;
+    if (!none && !context) return 0;
+    int px[4] = { CSS_LEN_UNSET, CSS_LEN_UNSET, CSS_LEN_UNSET, CSS_LEN_UNSET }, pm[4] = { 0 };
+    csh_shape shape;
+    int text = -1;
+    if (csh_parse(v, &shape) && urltab != NULL && *nurl < urlcap) {
+        text = (int)(*nurl)++;
+        memcpy(urltab[text], v, strlen(v) + 1);
+    } else if (inset) {
+        (void)cb_clip_inset(v, px, pm);
     }
-    if (strncmp(v, "inset(", 6) == 0 || strncmp(v, "circle(", 7) == 0 ||
-        strncmp(v, "ellipse(", 8) == 0 || strncmp(v, "polygon(", 8) == 0 ||
-        strncmp(v, "path(", 5) == 0 || strncmp(v, "url(", 4) == 0) {
-        if (cap < 1) return 0;
-        dst[0].prop = P_ISOLATION; dst[0].ival = CSS_ISO_ISOLATE;
-        return 1;
+    dst[0].prop = P_ISOLATION;  dst[0].ival = context ? CSS_ISO_ISOLATE : 0;
+    dst[1].prop = P_CLIP_SHAPE; dst[1].ival = text;
+    for (int i = 0; i < 4; ++i) {
+        dst[2 + i].prop = P_CLIP_TOP + i;    dst[2 + i].ival = px[i];
+        dst[6 + i].prop = P_CLIP_TOP_PM + i; dst[6 + i].ival = pm[i];
     }
-    if (strncmp(v, "none", 4) == 0 && cap >= 5) {
-        dst[0].prop = P_ISOLATION; dst[0].ival = 0;
-        for (int i = 0; i < 4; ++i) { dst[1 + i].prop = P_CLIP_TOP + i; dst[1 + i].ival = CSS_LEN_UNSET; }
-        return 5;
-    }
-    if (strncmp(v, "rect(", 5) == 0 && cap >= 1) {
-        dst[0].prop = P_ISOLATION; dst[0].ival = 0;
-        return 1;
-    }
-    return 0;
+    return 10;
 }
 
 /* First family name of a font-family/font value: up to the first comma,
@@ -1528,7 +1554,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     if (slash != NULL) {
         line = interp_lineheight(slash + 1);
         if (line == -1) return 0;   /* a present but invalid line-height: all invalid */
-        line_len = cb_lineheight_is_length(slash + 1, line);
+        line_len = cb_lineheight_em_milli(slash + 1, line);
     }
 
     while (*p == ' ' || *p == '\t') ++p;
@@ -1540,7 +1566,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     dst[n].prop = P_STYLE;    dst[n].ival = style;    ++n;
     dst[n].prop = P_WEIGHT;   dst[n].ival = weight;   ++n;
     if (variant >= 0) { dst[n].prop = P_FONT_VARIANT; dst[n].ival = variant; ++n; }
-    dst[n].prop = P_FONTSIZE; dst[n].ival = size;     ++n;
+    dst[n].prop = P_FONTSIZE; dst[n].ival = size;     dst[n].emil = cb_fontsize_px_milli(tok); ++n;
     dst[n].prop = P_FONTABS;  dst[n].ival = size_abs; ++n;
     if (line != 0)    { dst[n].prop = P_LINEHEIGHT;   dst[n].ival = line;    dst[n].emil = line_len; ++n; }
     if (fam > 0)      { dst[n].prop = P_FONTFAMILY;   dst[n].ival = fam;     ++n; }

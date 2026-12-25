@@ -5,6 +5,8 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "utf8_step.h"
+
 #define DT_REPLACEMENT 0xFFFDu
 #define DT_MAX_CP      0x10FFFFu
 #define DT_REF_DIGITS  8   /* longer numeric references are clamped past U+10FFFF anyway */
@@ -20,11 +22,6 @@ static int is_ascii_space(unsigned c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
 }
 
-static int is_bidi_control(uint32_t cp) {
-    return (cp >= 0x202Au && cp <= 0x202Eu) || (cp >= 0x2066u && cp <= 0x2069u) ||
-           cp == 0x200Eu || cp == 0x200Fu;
-}
-
 static unsigned lower(unsigned c) { return (c >= 'A' && c <= 'Z') ? c + 32u : c; }
 
 /* Appends one code point; whitespace and controls collapse, bidi controls vanish, and a
@@ -32,7 +29,7 @@ static unsigned lower(unsigned c) { return (c >= 'A' && c <= 'Z') ? c + 32u : c;
 static void put_cp(dt_writer *w, uint32_t cp) {
     if (w->full) return;
     if (cp == 0 || (cp >= 0xD800u && cp <= 0xDFFFu) || cp > DT_MAX_CP) cp = DT_REPLACEMENT;
-    if (is_bidi_control(cp)) return;
+    if (u8_is_bidi(cp)) return;
     if (cp < 0x20u || cp == 0x7Fu || (cp >= 0x80u && cp <= 0x9Fu)) {
         if (w->n > 0) w->pending_space = 1;
         return;
@@ -60,22 +57,10 @@ static void put_cp(dt_writer *w, uint32_t cp) {
 
 /* Decodes one UTF-8 sequence at s[0..n); an invalid one is U+FFFD over one byte. */
 static size_t utf8_next(const unsigned char *s, size_t n, uint32_t *cp) {
-    unsigned c = s[0];
-    if (c < 0x80u) { *cp = c; return 1; }
-    size_t k;
-    uint32_t v, min;
-    if (c >= 0xC2u && c <= 0xDFu)      { k = 2; v = c & 0x1Fu; min = 0x80u; }
-    else if (c >= 0xE0u && c <= 0xEFu) { k = 3; v = c & 0x0Fu; min = 0x800u; }
-    else if (c >= 0xF0u && c <= 0xF4u) { k = 4; v = c & 0x07u; min = 0x10000u; }
-    else { *cp = DT_REPLACEMENT; return 1; }
-    if (k > n) { *cp = DT_REPLACEMENT; return 1; }
-    for (size_t i = 1; i < k; ++i) {
-        if ((s[i] & 0xC0u) != 0x80u) { *cp = DT_REPLACEMENT; return 1; }
-        v = (v << 6) | (s[i] & 0x3Fu);
-    }
-    if (v < min || v > DT_MAX_CP || (v >= 0xD800u && v <= 0xDFFFu)) { *cp = DT_REPLACEMENT; return 1; }
-    *cp = v;
-    return k;
+    size_t k = u8_decode((const char *)s, n, cp);
+    if (k > 0) return k;
+    *cp = DT_REPLACEMENT;
+    return 1;
 }
 
 /* A character reference at s[0] == '&'. Returns the bytes consumed (0 = not a

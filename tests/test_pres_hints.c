@@ -45,6 +45,24 @@ static void test_dimension(void **state) {
     assert_int_equal(ph_parse_dimension(NULL, 3, &px, &pm), 0);
 }
 
+static void test_br_clear(void **state) {
+    (void)state;
+    static const struct { const char *v; int want; } CASES[] = { { "both", CSS_CLEAR_BOTH }, { "ALL", CSS_CLEAR_BOTH },
+        { "left", CSS_CLEAR_LEFT }, { "right", CSS_CLEAR_RIGHT }, { "none", CSS_CLEAR_UNSET }, { "", CSS_CLEAR_UNSET } };
+    for (size_t k = 0; k < sizeof CASES / sizeof *CASES; ++k) {
+        kv a[] = { { "clear", CASES[k].v }, { NULL, NULL } };
+        css_style cs = fresh();
+        ph_apply("br", get, a, 0, &cs);
+        assert_int_equal(cs.clear, CASES[k].want);
+        cs.clear = CSS_CLEAR_NONE;                       /* the author's CSS wins */
+        ph_apply("br", get, a, 0, &cs);
+        assert_int_equal(cs.clear, CSS_CLEAR_NONE);
+        cs = fresh();
+        ph_apply("div", get, a, 0, &cs);
+        assert_int_equal(cs.clear, CSS_CLEAR_UNSET);
+    }
+}
+
 /* Given <table width="85%"> inside <center>, the table is 85% wide and centred. */
 static void test_table_width_and_centering(void **state) {
     (void)state;
@@ -279,6 +297,7 @@ int main(void) {
         cmocka_unit_test(test_cellspacing),
         cmocka_unit_test(test_table_border),
         cmocka_unit_test(test_cellpadding),
+        cmocka_unit_test(test_br_clear),
         cmocka_unit_test(test_dimension),
         cmocka_unit_test(test_table_width_and_centering),
         cmocka_unit_test(test_css_wins),

@@ -72,3 +72,10 @@ void pv_clear_gap_enter(pv_clear_gap *g, const pv_view *v, const lxb_dom_node_t 
     g->value = clear;
     g->at = v->count;
 }
+
+void pv_clear_gap_before(pv_clear_gap *g, const pv_view *v, const lxb_dom_node_t *host, int clear) {
+    if (clear == 0) return;
+    g->owed = (g->owed == 0 || g->owed == clear) ? clear : CSS_CLEAR_BOTH;
+    g->at = v->count;
+    g->parent = host->parent;
+}

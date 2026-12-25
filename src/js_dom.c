@@ -433,6 +433,7 @@ static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
 #include "js_text.h"
 #include "js_url.h"
 #include "js_custom_elements.h"
+#include "js_named.h"
 #include "js_native_internal.h"
 #include "js_intl.h"
 
@@ -463,6 +464,7 @@ static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueCo
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
     jd_opaque *o = jd_opaque_get(ctx);
+    if (o != NULL && o->layout != NULL) o->layout(o->layout_ctx);
     if (o == NULL || o->geom == NULL) return JS_NULL;
     jg_rect rc;
     int cl[2];
@@ -519,6 +521,7 @@ static JSValue m_at(JSContext *ctx, JSValueConst this_val, int argc, JSValueCons
     if (argc < 2 || JS_ToFloat64(ctx, &x, argv[0]) != 0 || JS_ToFloat64(ctx, &y, argv[1]) != 0) return JS_EXCEPTION;
     jd_opaque *o = jd_opaque_get(ctx);
     dom_node_id h[JD_POINT_MAX];
+    if (o != NULL && o->layout != NULL) o->layout(o->layout_ctx);
     int n = (o != NULL && o->point != NULL) ? o->point(o->point_ctx, x, y, h, JD_POINT_MAX) : -1;
     if (n < 0) return JS_NULL;
     JSValue a = JS_NewArray(ctx);
@@ -547,7 +550,7 @@ static JSValue m_link_sheet(JSContext *ctx, JSValueConst this_val, int argc, JSV
     const char *set = NULL, *text = NULL;
     size_t sl = 0, len = 0;
     if (op == 2 && (argc < 3 || (set = JS_ToCStringLen(ctx, &sl, argv[2])) == NULL)) return JS_EXCEPTION;
-    int st = (o != NULL && o->link_sheet != NULL) ? o->link_sheet(o->link_sheet_ctx, h, set, sl, &text, &len)
+    int st = (o != NULL && o->link_sheet != NULL) ? o->link_sheet(o->link_sheet_ctx, h, JD_LS_PAGE, set, sl, &text, &len)
                                                   : JD_LS_OPAQUE;
     if (set != NULL) JS_FreeCString(ctx, set);
     if (op != 1) return JS_NewInt32(ctx, st);
@@ -938,14 +941,13 @@ static const char JD_DOCUMENT_SHIM[] =
     "      hasAttributes: function(){ var h=this._h; return __dom.attrNames(h).length>0; },"
     /* attributes: a NamedNodeMap-ish view backed by the sealed dom methods.
      * Named access (attrs['onsubmit']) and indexed access (attrs[0]) both return
-     * a minimal attr node {name,value,specified}; length/enumeration come from the
+     * the element's Attr (getAttributeNode); length/enumeration come from the
      * native attrNames(). jQuery's feature detection reads attrs[name].expando, so
      * a missing 'attributes' aborted the whole library bundle. Identity-safe: only
      * this element's own attributes, never anything else. */
     "      get attributes(){ var h=this._h, el=this;"
-    "        function node(nm){ var v=__dom.getAttribute(h,nm); if(v===null) return undefined;"
-    "          return {name:nm,nodeName:nm,localName:nm,value:v,nodeValue:v,specified:true,expando:undefined}; }"
-    "        return new Proxy({}, {"
+    "        function node(nm){ var a=el.getAttributeNode(nm); return a===null?undefined:a; }"
+    "        return new Proxy(typeof __G.NamedNodeMap==='function'?Object.create(__G.NamedNodeMap.prototype):{}, {"
     "          get:function(t,p){ if(p==='length') return __dom.attrNames(h).length;"
     "            if(p==='getNamedItem') return function(nm){ var r=node(String(nm)); return r===undefined?null:r; };"
     "            if(p==='getNamedItemNS') return function(ns,nm){ return el.getAttributeNodeNS(ns,nm); };"
@@ -1105,7 +1107,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      click: function(){ if(typeof __G.__elClick==='function') __G.__elClick(this); },"
      "      scrollIntoView: function(a){ var h=this._h; if(this.checkVisibility&&!this.checkVisibility()) return; if(typeof __G.__scrollIntoView==='function') __G.__scrollIntoView(h,a); },"
      "      getBoundingClientRect: function(){ var h=this._h; return gBox(h); },"
-     "      getClientRects: function(){ var h=this._h; return __dom.rect(h)?[gBox(h)]:[]; },"
+     "      getClientRects: function(){ var h=this._h; var l=__dom.rect(h)?[gBox(h)]:[]; return globalThis.__rectList?__rectList(l):l; },"
       "      get offsetWidth(){ var h=this._h; return gRect(h)[10]; }, get offsetHeight(){ var h=this._h; return gRect(h)[11]; },"
       "      get offsetLeft(){ return gOffset(this,0); }, get offsetTop(){ return gOffset(this,1); },"
       "      get offsetParent(){ return gOffParent(this); },"
@@ -1142,6 +1144,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "      get style(){ if(this._style) return this._style; var px=__G.__cssInline(this);"
     "        Object.defineProperty(this,'_style',{value:px,configurable:true}); return px; }"
     "  };"
+    /* A form and the document answer the names of their fields and forms (js_named, spec/js_named.md). */
+    "  function namedObj(form,o){ if(!__G.__namedObj) return o; var x=__G.__namedObj(form,Object.getPrototypeOf(o));"
+    "    Object.defineProperties(x,Object.getOwnPropertyDescriptors(o)); return x; }"
     "  function wrap(h){"
     "    if (h===null||h===undefined) return null;"
     "    if (h in __wc) return __wc[h];"
@@ -1149,7 +1154,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    var kd=__dom.nodeKind(h);"
     "    if ((kd===3||kd===8)&&typeof __G.__wrapChar==='function') return (__wc[h]=__G.__wrapChar(h,kd));"
     "    var tn0=__dom.tagName(h), tl=tn0?String(tn0).toLowerCase():'';"
-    "    var el={_h:h, nodeType:1, ELEMENT_NODE:1, nodeValue:null};"
+    "    var el={_h:h, nodeType:1, ELEMENT_NODE:1, nodeValue:null}; if(tl==='form') el=namedObj(1,el);"
     /* HTMLMediaElement facade for <video>/<audio>: identity-safe stubs so
      * player scripts (canPlayType feature-detection, play/pause, muted/loop
      * reflection, buffered ranges) run without throwing. No network, no real
@@ -1161,7 +1166,17 @@ static const char JD_DOCUMENT_SHIM[] =
     "      el.pause=function(){ el.paused=true; };"
     "      el.load=function(){};"
     "      el.paused=true; el.ended=false; el.seeking=false; el.currentTime=0;"
-    "      el.duration=NaN; el.volume=1; el.playbackRate=1; el.defaultPlaybackRate=1;"
+    "      el.duration=NaN;"
+    /* volume, muted, the rates (HTML 4.8.11.13, .8): a change is told in a task; `muted` starts as the attribute. */
+    "      var lv={volume:1,muted:__dom.getAttribute(h,'muted')!==null,playbackRate:1,defaultPlaybackRate:1};"
+    "      function tell(t){ __G.setTimeout(function(){ el.dispatchEvent(new __G.Event(t)); },0); }"
+    "      function level(nm,ev,check){ Object.defineProperty(el,nm,{configurable:true,get:function(){ return lv[nm]; },"
+    "        set:function(v){ v=check(v); if(v===lv[nm]) return; lv[nm]=v; tell(ev); }}); }"
+    "      function num(v){ v=+v; if(!isFinite(v)) throw new TypeError('Value being assigned is not a finite floating-point value.'); return v; }"
+    "      level('volume','volumechange',function(v){ v=num(v); if(v<0||v>1) throw new __G.DOMException('Volume '+v+' is outside the range [0, 1]','IndexSizeError'); return v; });"
+    "      level('muted','volumechange',function(v){ return !!v; });"
+    "      ['playbackRate','defaultPlaybackRate'].forEach(function(nm){ level(nm,'ratechange',function(v){ v=num(v);"
+    "        if(v<0) throw new __G.DOMException('Operation is not supported','NotSupportedError'); return v; }); });"
     "      el.readyState=0; el.networkState=0; el.error=null; el.videoWidth=0; el.videoHeight=0;"
     "      el.HAVE_NOTHING=0; el.HAVE_METADATA=1; el.HAVE_CURRENT_DATA=2; el.HAVE_FUTURE_DATA=3; el.HAVE_ENOUGH_DATA=4;"
     "      el.NETWORK_EMPTY=0; el.NETWORK_IDLE=1; el.NETWORK_LOADING=2; el.NETWORK_NO_SOURCE=3;"
@@ -1169,7 +1184,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      el.buffered=tr; el.played=tr; el.seekable=tr;"
     "      function battr(nm){ Object.defineProperty(el,nm,{get:function(){return __dom.getAttribute(h,nm)!==null;},"
     "        set:function(v){ if(v) __dom.setAttribute(h,nm,nm); else __dom.removeAttribute(h,nm); }}); }"
-    "      battr('muted'); battr('autoplay'); battr('loop'); battr('controls'); battr('playsinline');"
+    "      battr('autoplay'); battr('loop'); battr('controls'); battr('playsinline');"
     "      Object.defineProperty(el,'currentSrc',{configurable:true,get:function(){ var v=__dom.getAttribute(h,'src');"
     "        if(v!==null) return v; var s=__dom.querySelector(h,'source');"
     "        if(s!==null){ var sv=__dom.getAttribute(s,'src'); if(sv!==null) return sv; } return ''; }});"
@@ -1251,16 +1266,6 @@ static const char JD_DOCUMENT_SHIM[] =
     "    getElementsByTagName: function(t){ t=String(t); return collOf(-1,'t',t,function(){ return wrapList(t==='*'?__dom.querySelectorAll(-1,t):__dom.getByTag(t)); }); },"
     "    getElementsByClassName: function(c){ c=__clsSel(c); return collOf(-1,'c',c,function(){ return c?wrapList(__dom.querySelectorAll(-1,c)):[]; }); },"
     "    createElement: function(t){ return wrap(__dom.createElement(String(t))); },"
-    "    createElementCustom: function(t){ var el=wrap(__dom.createElement(String(t)));"
-    "      var ce=g.customElements; if(ce && ce._defs && ce._defs[t]){"
-    "        try{ var ctor=ce._defs[t]; if(typeof ctor==='function'){"
-    "          var inst=Object.create(ctor.prototype); ctor.call(inst);"
-    "          if(typeof inst.connectedCallback==='function'){"
-    "            if(!ce._pending) ce._pending=[]; ce._pending.push(inst);"
-    "          }"
-    "        }}catch(e){}"
-    "      } return el;"
-    "    },"
     "    createTextNode: function(t){ return wrap(__dom.createChar(3,String(t))); },"
     "    addEventListener: function(type,fn,o){ if(!addL(String(type),fn,'d')) __G.__evAdd('d',type,fn,o); },"
     /* Node identity of the document itself: Sizzle/jQuery's setDocument gates on
@@ -1283,6 +1288,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      removeChild:function(c){return c;}, replaceChild:function(n,o){return o;},"
     "      insertBefore:function(n,ref){return n;}, hasChildNodes:function(){return false;} } },"
     "  };"
+    "  d=namedObj(0,d);"
     "  Object.defineProperty(d,'defaultView',{get:function(){return __G;},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'title',{get:function(){return __dom.getTitle();},"
     "    set:function(v){__dom.setTitle(String(v));},enumerable:true,configurable:true});"
@@ -1530,7 +1536,7 @@ static const char JD_DOCUMENT_SHIM[] =
     /* Over the per-tick cap: not fired, not lost -- back in the queue for the next tick. */
     "        if (fired>=256){ timers.push(t); continue; }"
     "        fired++;"
-    "        try{ if(t.a) t.f.apply(__G,t.a); else t.f.call(__G); }catch(ex){ __G.__reportError(ex); }"
+    "        try{ if(t.a) t.f.apply(__G,t.a); else t.f.call(__G); }catch(ex){ __G.__reportError(ex); } __G.__checkpoint();"
     "        if (t.iv>0 && !t.dead){ t.due=t.iv; timers.push(t); }"
     "      }"
     "      firing=[];"
@@ -1578,10 +1584,11 @@ static const char JD_DOCUMENT_SHIM[] =
     "    function fireType(type){ var list=loadCbs.slice();"
     "      for (var i=0;i<list.length;i++){ var c=list[i]; if(c.t!==type) continue;"
     "        var cur=c.tg==='w'?__G:d, ev=lcEvent(type,cur);"
-    "        try{ if(typeof c.f==='function') c.f.call(cur,ev); else c.f.handleEvent(ev); }catch(e){fbLogErr(e);}"
+    "        try{ if(typeof c.f==='function') c.f.call(cur,ev); else c.f.handleEvent(ev); }catch(e){fbLogErr(e);} __G.__checkpoint();"
     "        if(__G.__evState(ev).si) break; } }"
     "    function rsc(state){ d.readyState=state; fireType('readystatechange');"
     "      if (typeof d.onreadystatechange==='function'){ try{ d.onreadystatechange.call(d,lcEvent('readystatechange',d)); }catch(e){fbLogErr(e);} } }"
+    "    if(__G.__inlineBegin) try{ __G.__inlineBegin(); }catch(e){ fbLogErr(e); }"
     "    rsc('interactive'); fireType('DOMContentLoaded'); rsc('complete'); fireType('load');"
     "    if (typeof __G.onload==='function'){ try{ __G.onload.call(__G,lcEvent('load',__G)); }catch(e){fbLogErr(e);} }"
     "    if (typeof d.onload==='function'){ try{ d.onload.call(d,lcEvent('load',d)); }catch(e){fbLogErr(e);} }"
@@ -1632,10 +1639,15 @@ static const char JD_DOCUMENT_SHIM[] =
     "    var c=capOf(o);"
     "    for(var i=0;i<a.length;i++) if(!a[i].on&&a[i].f===fn&&a[i].c===c){ drop(a,i); return; } };"
     /* on<type> handler property: one slot, kept at the position of its first set. */
+    /* A content attribute (js_web inline_handler.js, trusted pages) is the slot's first value. */
+    "  function sync(k,t){ if(__G.__attrSync) __G.__attrSync(k,t); }"
+    "  __G.__evSlot=function(k,t,f){ var a=lsArr(k,t,true);"
+    "    for(var i=0;i<a.length;i++) if(a[i].on){ if(f) a[i].f=f; else drop(a,i); return; }"
+    "    if(f) a.unshift({f:f,c:false,o:false,rm:false,on:true}); };"
     "  __G.__evHandlerProps=function(obj,k,types){ types.forEach(function(t){"
     "    Object.defineProperty(obj,'on'+t,{configurable:true,"
-    "      get:function(){ var a=lsArr(k,t,false); if(a) for(var i=0;i<a.length;i++) if(a[i].on) return a[i].f; return null; },"
-    "      set:function(fn){ var a=lsArr(k,t,true);"
+    "      get:function(){ sync(k,t); var a=lsArr(k,t,false); if(a) for(var i=0;i<a.length;i++) if(a[i].on) return a[i].f; return null; },"
+    "      set:function(fn){ sync(k,t); var a=lsArr(k,t,true);"
     "        for(var i=0;i<a.length;i++) if(a[i].on){ if(typeof fn==='function') a[i].f=fn; else drop(a,i); return; }"
     "        if(typeof fn==='function') a.push({f:fn,c:false,o:false,rm:false,on:true}); }}); }); };"
     "  __G.__evHandlerProps(__G,'w',['popstate','hashchange','message']);"
@@ -1643,8 +1655,8 @@ static const char JD_DOCUMENT_SHIM[] =
      * every wrapper), keyed by the receiver's own handle. */
     "  __G.__evHandlerPropsP=function(obj,types){ types.forEach(function(t){"
     "    Object.defineProperty(obj,'on'+t,{configurable:true,"
-    "      get:function(){ var a=lsArr('n'+this._h,t,false); if(a) for(var i=0;i<a.length;i++) if(a[i].on) return a[i].f; return null; },"
-    "      set:function(fn){ var a=lsArr('n'+this._h,t,true);"
+    "      get:function(){ sync('n'+this._h,t); var a=lsArr('n'+this._h,t,false); if(a) for(var i=0;i<a.length;i++) if(a[i].on) return a[i].f; return null; },"
+    "      set:function(fn){ sync('n'+this._h,t); var a=lsArr('n'+this._h,t,true);"
     "        for(var i=0;i<a.length;i++) if(a[i].on){ if(typeof fn==='function') a[i].f=fn; else drop(a,i); return; }"
     "        if(typeof fn==='function') a.push({f:fn,c:false,o:false,rm:false,on:true}); }}); }); };"
     /* GlobalEventHandlers (HTML 8.1.8.2): the same on<type> slots on every element, the document and
@@ -1661,14 +1673,14 @@ static const char JD_DOCUMENT_SHIM[] =
     "    'offline','online','pagehide','pageshow','popstate','rejectionhandled','storage','unhandledrejection','unload'])"
     "    .filter(function(t){ return !('on'+t in __G); }));"
     "  __G.__elBase=EB;"
-    "  function invoke(k,ev,phase){ var a=lsArr(k,ev.type,false); if(!a||!a.length) return;"
+    "  function invoke(k,ev,phase){ if(phase!==1) sync(k,ev.type); var a=lsArr(k,ev.type,false); if(!a||!a.length) return;"
     "    var snap=a.slice(), cur=lsObj(k), s=__G.__evState(ev), was=__G.__evCur(ev); s.currentTarget=cur; s.eventPhase=phase;"
     "    for(var i=0;i<snap.length;i++){ var l=snap[i]; if(l.rm) continue;"
     "      if((phase===1&&!l.c)||(phase===3&&l.c)) continue;"
     "      if(l.o){ var j=a.indexOf(l); if(j>=0) drop(a,j); }"
-    "      try{ if(typeof l.f==='function') l.f.call(cur,ev); else l.f.handleEvent(ev); }"
+    "      try{ if(typeof l.f!=='function') l.f.handleEvent(ev); else if(l.f.call(cur,ev)===false&&l.on) ev.preventDefault(); }"
     "      catch(ex){ if(__G.__reportError) __G.__reportError(ex); else try{ console.error(ex); }catch(e2){} }"
-    "      if(s.si) break; } __G.__evCur(was); }"
+    "      if(s.top) __G.__checkpoint(); if(s.si) break; } __G.__evCur(was); }"
     "  function evPath(k){ var p=[k];"
     "    if(k.charAt(0)==='o') return p;"
     "    if(k.charAt(0)==='n'){ var t=Number(k.slice(1)), n=__dom.parent(t);"
@@ -1698,7 +1710,10 @@ static const char JD_DOCUMENT_SHIM[] =
     "      var d=Object.getOwnPropertyDescriptor(p,'value');"
     "      if(d){ if(d.set){ try{ d.set.call(el,v); }catch(e){} return; } break; } }"
     "    try{ el.value=v; }catch(e){} };"
-    "  __G.__dispatchEvent=function(n,type,props){"
+    /* The user's own action: nothing of the page is on the stack, so each listener ends in a microtask
+     * checkpoint (HTML 8.1.7.3). */
+    "  var fromHost=false; __G.__topEvent=function(n,type,props){ fromHost=true; return __G.__dispatchEvent(n,type,props); };"
+    "  __G.__dispatchEvent=function(n,type,props){ var top=fromHost; fromHost=false;"
     "    if(!type) return 1; type=String(type);"
     "    var init={bubbles:!NOBUB[type],cancelable:!NOCANCEL[type]};"
     "    var ev=evSet(__G.__hostEvent(type,init),props||{});"
@@ -1706,7 +1721,7 @@ static const char JD_DOCUMENT_SHIM[] =
     /* The user's text IS the control's value when its input/change listeners run. */
     "    if(props&&typeof props.value==='string'&&(type==='input'||type==='change')){"
     "      var tg=lsObj('n'+n); if(tg&&('value' in tg)) __G.__hostSetValue(tg,props.value); }"
-    "    evSet(ev,{trusted:true});"
+    "    evSet(ev,{trusted:true}); __G.__evState(ev).top=top;"
     /* A user's click on a checkbox/radio changes it BEFORE the listeners run and is undone when one
      * cancels (HTML 4.10.5.4 legacy pre-activation); then input and change fire. */
     "    var cb=(type==='click')?lsObj('n'+n):null, ty=(cb&&String(cb.tagName).toUpperCase()==='INPUT')?String(cb.getAttribute('type')||'').toLowerCase():'';"
@@ -1716,11 +1731,12 @@ static const char JD_DOCUMENT_SHIM[] =
     "          if(o!==cb&&o.checked&&String(o.getAttribute('type')).toLowerCase()==='radio'&&o.getAttribute('name')===nm){ grp.push(o); o.checked=false; } }); }"
     "      cb.checked=(ty==='radio')?true:!was;"
     "      if(!__G.__evDispatch('n'+n,ev)){ cb.checked=was; grp.forEach(function(o){ o.checked=true; }); return 0; }"
-    "      if(cb.checked!==was) ['input','change'].forEach(function(t){ __G.__evDispatch('n'+n,evSet(mkEvent(t,{bubbles:true,cancelable:false}),{trusted:true})); });"
+    "      if(cb.checked!==was) ['input','change'].forEach(function(t){ var e2=evSet(mkEvent(t,{bubbles:true,cancelable:false}),{trusted:true}); __G.__evState(e2).top=top; __G.__evDispatch('n'+n,e2); });"
     "      return 1; }"
     "    if(!__G.__evDispatch('n'+n,ev)) return 0;"
     "    if(type==='click'&&__G.__labelActivate) __G.__labelActivate(lsObj('n'+n),true);"
     "    if(type==='click'&&__G.__followTarget&&__G.__followTarget(lsObj('n'+n))) return 0;"
+    "    if(type==='click'&&__G.__navClick&&__G.__navClick(lsObj('n'+n))) return 0;"
     "    return 1;"
     "  };"
     "})();";
@@ -2169,6 +2185,8 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
         if (drc < 0) return JD_ERR_INTERNAL;
     }
 
+    if (jnm_prepare(ctx) != 0) return JD_ERR_INTERNAL;
+
     JSValue dom = JS_NewObject(jsctx);
     if (JS_IsException(dom)) return JD_ERR_OOM;
 
@@ -2290,6 +2308,16 @@ jd_status jd_set_rect(js_context *ctx, jd_rect_fn fn, void *fn_ctx) {
     if (o == NULL) return JD_ERR_INTERNAL;
     o->rect = fn;
     o->rect_ctx = fn_ctx;
+    return JD_OK;
+}
+
+jd_status jd_set_layout(js_context *ctx, jd_layout_fn fn, void *fn_ctx) {
+    if (ctx == NULL) return JD_ERR_NULL_ARG;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    jd_opaque *o = jsctx != NULL ? jd_opaque_get(jsctx) : NULL;
+    if (o == NULL) return JD_ERR_INTERNAL;
+    o->layout = fn;
+    o->layout_ctx = fn_ctx;
     return JD_OK;
 }
 

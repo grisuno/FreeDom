@@ -20,6 +20,7 @@
 #include <cmocka.h>
 
 #include "css.h"
+#include "css_gradient.h"
 #include "flex_layout.h"
 #include "css_select.h"
 #include "css_vars.h"
@@ -588,14 +589,29 @@ static void test_linear_gradient_stops(void **state) {
     assert_int_equal(s.bg_grad_n, 2);
     assert_int_equal(s.bg_grad_c[0], 0x111111);
     assert_int_equal(s.bg_grad_c[1], 0x222222);
-    /* three stops resolve; more than CSS_GRAD_STOPS_MAX keep the first four */
+    /* three stops resolve; more than CSS_GRAD_STOPS_MAX keep the first ones */
     s = css_parse_inline(
         "background-image: linear-gradient(red, #00ff00, blue)", 0);
     assert_int_equal(s.bg_grad_n, 3);
     assert_int_equal(s.bg_grad_c[1], 0x00ff00);
     s = css_parse_inline(
         "background: linear-gradient(red, blue, green, yellow, white)", 0);
+    assert_int_equal(s.bg_grad_n, 5);
+    assert_int_equal(s.bg_grad_c[4], 0xffffff);
+    s = css_parse_inline("background: linear-gradient(red,red,red,red,red,red,red,red,red)", 0);
     assert_int_equal(s.bg_grad_n, CSS_GRAD_STOPS_MAX);
+    /* A position left out is halfway between its neighbours, and none goes back (CSS Images 3 3.4.3). */
+    s = css_parse_inline("background: linear-gradient(red, blue 40%, lime, white 20%, black)", 0);
+    static const int want[5] = { 0, 400, 400, 400, 1000 };
+    for (int k = 0; k < 5; ++k) assert_int_equal(s.bg_grad_pos[k], want[k]);
+    s = css_parse_inline("background: conic-gradient(from .25turn at -10% 100%, red 0deg 90deg, blue 1turn)", 0);
+    assert_int_equal(s.bg_grad_angle, 90);
+    cg_radial at = { CG_RAD_ELLIPSE, CG_RS_FARTHEST_CORNER, CG_LEN_UNSET, CG_LEN_UNSET, s.bg_rad_cx, s.bg_rad_cy };
+    double cx, cy, rx, ry;
+    cg_radial_geometry(&at, 200, 100, &cx, &cy, &rx, &ry);
+    assert_true(cx == -20 && cy == 100);
+    assert_int_equal(s.bg_grad_pos[1], 250);
+    assert_int_equal(s.bg_grad_pos[2], 1000);
 }
 
 static void test_linear_gradient_fail_closed(void **state) {
@@ -684,10 +700,6 @@ static void test_bg_image_url_none_and_junk_reset(void **state) {
     /* malformed url(...) (unbalanced paren) resets rather than half-capturing */
     assert_string_equal(css_parse_inline(
         "background-image: url(hero.jpg", 0).bg_image_url, "");
-    /* multi-layer (comma-separated) is out of v1 scope: fails closed to unset,
-     * never silently keeps just the first layer */
-    assert_string_equal(css_parse_inline(
-        "background-image: url(a.png), url(b.png)", 0).bg_image_url, "");
 }
 
 static void test_bg_image_url_overlong_fails_closed(void **state) {
@@ -3884,6 +3896,28 @@ static void test_fontface_icon_only_family(void **state) {
     css_free(sh);
 }
 
+/* The family names share the pool of `content` strings: after the 6000 glyphs of Tabler's sheet
+ * every later rule lost its font (jkanime). */
+static void test_font_family_after_a_whole_icon_font(void **state) {
+    (void)state;
+    size_t cap = 512 * 1024, o = 0;
+    char *css = (char *)malloc(cap);
+    assert_non_null(css);
+    o += (size_t)snprintf(css, cap, "@font-face{font-family:'Os';src:url(o.woff2)}");
+    for (int i = 0; i < 6000; ++i) {
+        o += (size_t)snprintf(css + o, cap - o, ".i%d:before{content:\"g%d\"}", i, i);
+        assert_true(o + 128 < cap);
+    }
+    o += (size_t)snprintf(css + o, cap - o, "h4{font-family:'Os',sans-serif}");
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(css, o, &sh), CSS_OK);
+    css_element el = el_node("h4", NULL, NULL, 0, NULL);
+    css_style out = css_resolve_el(sh, &el, NULL, 0);
+    assert_int_equal(out.fontface, wf_name_hash("Os", 2));
+    css_free(sh);
+    free(css);
+}
+
 static void test_fontface_data_url_family_matches(void **state) {
     (void)state;
     /* A data: src exceeds the captured-URL cap, so no src bytes are kept --
@@ -3987,7 +4021,7 @@ static void test_placeholder_pseudo_element(void **state) {
 /* font-size through calc()/min(): Bootstrap 5's responsive headings are
  * `calc(1.375rem + 1.5vw)`, which the vw rewrite turns into rem + px. A purely
  * absolute result is an absolute size, a purely font-relative one a multiple of the
- * inherited size; a mix of the two is not representable and stays dropped. */
+ * inherited size; a mix is resolved to a length by the cascade. */
 static void test_font_size_math_functions(void **state) {
     (void)state;
     css_style a = css_parse_inline("font-size:calc(1.375rem + 15px)", 0);
@@ -4000,7 +4034,8 @@ static void test_font_size_math_functions(void **state) {
     assert_int_equal(c.font_scale, 150 * CSS_FONT_PCT);
     assert_int_equal(c.font_abs, 0);
     css_style d = css_parse_inline("font-size:calc(1em + 2px)", 0);
-    assert_int_equal(d.font_scale, 0);     /* mixed: dropped, fail closed */
+    assert_int_equal(d.font_scale, 11250);   /* 18px over the initial 16 */
+    assert_int_equal(d.font_abs, 1);
 }
 
 /* filter: none / unset / grayscale() are valid (Filter Effects 1 section 5: a
@@ -4183,6 +4218,43 @@ static void test_background_shorthand_multi_layer_takes_first(void **state) {
     /* Single layer with commas only inside the function: unchanged. */
     css_style d = css_parse_inline("background: rgba(1, 2, 3, 0.5)", 0);
     assert_int_equal(d.background, 0x010203);
+}
+
+/* spec/css_bg_layers.md: two layers are painted, each with its own geometry. */
+static void test_background_second_layer(void **state) {
+    (void)state;
+    int g[CSS_MASK_GEO_N];
+    css_style a = css_parse_inline("background-image:url(a\\(1\\).png),url(b.png);background-size:67px,contain;"
+                                   "background-position:91.5% 90%,0 3px;background-repeat:no-repeat", 0);
+    assert_string_equal(a.bg_image_url, "a(1).png");
+    assert_string_equal(a.bg_image_url2, "b.png");
+    assert_int_equal(a.bg_size_w, 67);
+    cbl_resolve(&a, g);
+    assert_int_equal(g[CSS_MG_SIZE], CSS_BGS_CONTAIN);
+    assert_int_equal(g[CSS_MG_SIZE_W], CSS_LEN_UNSET);
+    assert_int_equal(g[CSS_MG_POS_Y], 3);
+    assert_int_equal(g[CSS_MG_REPEAT], CSS_BGR_NO_REPEAT);            /* one item: it is for every layer */
+    css_style b = css_parse_inline("background:linear-gradient(red,blue),url(b.png) 5px 6px/20px no-repeat #0f0", 0);
+    assert_int_equal(b.bg_grad_n, 2);
+    assert_string_equal(b.bg_image_url, "");
+    assert_string_equal(b.bg_image_url2, "b.png");
+    assert_int_equal(b.background, 0x00ff00);
+    cbl_resolve(&b, g);
+    assert_int_equal(g[CSS_MG_POS_X], 5);
+    assert_int_equal(g[CSS_MG_SIZE_W], 20);
+    assert_int_equal(b.bg_size_w, CSS_LEN_AUTO == b.bg_size_w ? CSS_LEN_AUTO : CSS_LEN_UNSET);
+    css_style c = css_parse_inline("background-image:url(a.png),linear-gradient(red,blue)", 0);
+    assert_string_equal(c.bg_image_url, "a.png");
+    assert_int_equal(c.bg_grad_n, 2);
+    css_style d = css_parse_inline("background-image:none,url(b.png)", 0);
+    assert_string_equal(d.bg_image_url, "");
+    assert_string_equal(d.bg_image_url2, "b.png");
+    /* A later single layer leaves nothing of the second one. */
+    css_style e = css_parse_inline("background-image:url(a.png),url(b.png);background-size:1px,2px;"
+                                   "background-image:url(c.png);background-size:3px", 0);
+    assert_string_equal(e.bg_image_url2, "");
+    cbl_resolve(&e, g);
+    assert_int_equal(g[CSS_MG_SIZE_W], 3);
 }
 
 static void test_mask_image_url_and_geometry(void **state) {
@@ -4611,9 +4683,9 @@ static void test_grid_extras(void **state) {
     assert_int_equal(gs.grid_col_start, 2);
     assert_int_equal(gs.grid_row_end, 3);
     assert_int_equal(gs.grid_col_end, FX_GL_SPAN_BASE + 2);
-    /* A named line is not representable: dropped, nothing written. */
-    assert_int_equal(css_parse_inline("grid-column:main-start/2", 0).grid_col_start, FX_GL_AUTO);
-    assert_int_equal(css_parse_inline("grid-column:main-start/2", 0).grid_col_end, FX_GL_AUTO);
+    /* A named line travels as its hash until its grid resolves it (spec/grid_areas.md section 7). */
+    assert_true(css_parse_inline("grid-column:main-start/2", 0).grid_col_start >= FX_GL_NAME_BASE);
+    assert_int_equal(css_parse_inline("grid-column:main-start/2", 0).grid_col_end, 2);
     assert_int_equal(css_parse_inline("color:red", 0).grid_col_start, FX_GL_AUTO);
     /* The shorthand writes BOTH longhands: a later `span 2` clears an earlier end. */
     {
@@ -4750,7 +4822,11 @@ static void test_inline_font_variant(void **state) {
     (void)state;
     assert_int_equal(css_parse_inline("font-variant:small-caps", 0).font_variant, CSS_FV_SMALL_CAPS);
     assert_int_equal(css_parse_inline("font-variant:normal", 0).font_variant, CSS_FV_NORMAL);
-    assert_int_equal(css_parse_inline("font-variant:all-small-caps", 0).font_variant, CSS_FV_UNSET); /* out of scope */
+    assert_int_equal(css_parse_inline("font-variant:all-small-caps", 0).font_variant, CSS_FV_ALL_SMALL_CAPS);
+    assert_int_equal(css_parse_inline("font-variant-caps:petite-caps", 0).font_variant, CSS_FV_SMALL_CAPS);
+    assert_int_equal(css_parse_inline("font-variant:tabular-nums small-caps", 0).font_variant, CSS_FV_SMALL_CAPS);
+    assert_int_equal(css_parse_inline("font-variant:tabular-nums", 0).font_variant, CSS_FV_NORMAL);
+    assert_int_equal(css_parse_inline("font-variant:bogus", 0).font_variant, CSS_FV_UNSET);
     assert_int_equal(css_parse_inline("color:red", 0).font_variant, CSS_FV_UNSET);
 }
 
@@ -4867,27 +4943,19 @@ static void test_inline_bg_clip_origin_attachment(void **state) {
 /* A basic-shape clip-path makes the element a stacking context (CSS Masking 1 3); the engine
  * carries that through the isolation channel. `none` and the legacy visually-hidden rect()
  * clip nothing and leave the channel unset. */
-/* clip-path: inset() is honoured as a clip rectangle, carried on the clip edges (px + per-mille of
- * the border box); `none` and a later `clip: auto` release it. GitHub's hero glow is
- * `inset(135% 0 -100%)`: without the clip the whole blurred blob paints over the video. */
-static void test_inline_clip_path_inset_sets_clip_edges(void **state) {
+/* What clip_shape.h models travels as its text; `none` and a later shape replace it. */
+static void test_inline_clip_path_travels_as_text(void **state) {
     (void)state;
     css_style st = css_parse_inline("clip-path:inset(135% 0 -100%)", 0);
     assert_int_equal(st.isolation, CSS_ISO_ISOLATE);
-    assert_int_equal(st.clip_top, 0);
-    assert_int_equal(st.clip_top_pm, 1350);
-    assert_int_equal(st.clip_right_pm, 1000);
-    assert_int_equal(st.clip_bottom_pm, 2000);
-    assert_int_equal(st.clip_left_pm, 0);
-    st = css_parse_inline("clip-path:inset(10px 20px)", 0);
-    assert_int_equal(st.clip_top, 10);
-    assert_int_equal(st.clip_right, -20);
-    assert_int_equal(st.clip_right_pm, 1000);
+    assert_string_equal(st.clip_shape, "inset(135% 0 -100%)");
+    assert_int_equal(st.clip_top, CSS_LEN_UNSET);
     st = css_parse_inline("clip-path:inset(0);clip-path:none", 0);
-    assert_int_equal(st.clip_top, CSS_LEN_UNSET);
-    assert_int_equal(st.clip_right, CSS_LEN_UNSET);
-    st = css_parse_inline("clip-path:circle(50%)", 0);   /* shape not modelled: no clip */
-    assert_int_equal(st.clip_top, CSS_LEN_UNSET);
+    assert_string_equal(st.clip_shape, "");
+    st = css_parse_inline("clip-path:inset(0);clip-path:circle(50%)", 0);
+    assert_string_equal(st.clip_shape, "circle(50%)");
+    st = css_parse_inline("clip-path:polygon(0 0, 1px)", 0);
+    assert_string_equal(st.clip_shape, "");
 }
 
 static void test_inline_clip_path_forms_stacking_context(void **state) {
@@ -4895,7 +4963,7 @@ static void test_inline_clip_path_forms_stacking_context(void **state) {
     assert_int_equal(css_parse_inline("clip-path:inset(0)", 0).isolation, CSS_ISO_ISOLATE);
     assert_int_equal(css_parse_inline("clip-path: circle(50%)", 0).isolation, CSS_ISO_ISOLATE);
     assert_int_equal(css_parse_inline("clip-path:none", 0).isolation, CSS_ISO_UNSET);
-    assert_int_equal(css_parse_inline("clip-path:rect(0 0 0 0)", 0).isolation, CSS_ISO_UNSET);
+    assert_int_equal(css_parse_inline("clip-path:rect(0 0 0 0)", 0).isolation, CSS_ISO_ISOLATE);
 }
 
 static void test_inline_isolation(void **state) {
@@ -6361,7 +6429,9 @@ static void test_inline_line_height_calc(void **state) {
     assert_int_equal(css_parse_inline("line-height:calc(1.5em)", 0).line_scale, CSS_LINE_ABS_BASE + 240);
     assert_int_equal(css_parse_inline("line-height:max(20px, 1rem)", 0).line_scale,
                      CSS_LINE_ABS_BASE + 200);
-    assert_int_equal(css_parse_inline("line-height:calc(1em + 4px)", 0).line_scale, 0);
+    assert_int_equal(css_parse_inline("line-height:calc(1em + 4px)", 0).line_scale, CSS_LINE_ABS_BASE + 200);
+    assert_int_equal(css_parse_inline("font-size:32px;line-height:calc(1em + 4px)", 0).line_scale,
+                     CSS_LINE_ABS_BASE + 360);
     assert_int_equal(css_parse_inline("line-height:calc(-2px)", 0).line_scale, 0);
 }
 
@@ -6542,6 +6612,40 @@ static void test_long_selector_list(void **state) {
     css_free(sh);
 }
 
+/* White space is optional between tokens that cannot run together (CSS Syntax 3 9.2). */
+static void test_glued_tokens_are_separate(void **state) {
+    (void)state;
+    css_style s = css_parse_inline("grid-template-columns:min-content minmax(140px,2fr)0 minmax(100px,350px)", 0);
+    assert_int_equal(s.grid_cols, 4);
+    assert_int_equal(s.grid_col_w[1], -200);
+    assert_int_equal(s.grid_col_w[2], CSS_TRACK_ZERO);
+    s = css_parse_inline("margin:calc(10px + 5px)0", 0);
+    assert_int_equal(s.margin_top, 15);
+    assert_int_equal(s.margin_left, 0);
+    s = css_parse_inline("border:solid 3px#d33", 0);
+    assert_int_equal(s.border_top_width, 3);
+    assert_int_equal(s.border_top_color, 0xdd3333);
+    s = css_parse_inline("background-image:url(https://a.test/x)y#z)", 0);   /* junk after a url() */
+    assert_true(strstr(s.bg_image_url, " ") == NULL);
+    s = css_parse_inline("background-image:url(https://a.test/a#b)", 0);     /* its own '#' stays */
+    assert_string_equal(s.bg_image_url, "https://a.test/a#b");
+    char list[CSS_FONT_LIST_MAX];
+    s = css_parse_inline("font-family:\"a)b#c\"", 0);
+    memcpy(list, s.font_list, sizeof list);
+    s = css_parse_inline("font-family:'a)b#c'", 0);
+    assert_string_equal(s.font_list, list);
+    assert_null(strchr(list, ' '));
+}
+
+static void test_zero_track_is_a_length(void **state) {
+    (void)state;
+    css_style s = css_parse_inline("grid-template-columns:0 0px auto 1fr", 0);
+    assert_int_equal(s.grid_cols, 4);
+    assert_int_equal(s.grid_col_w[0], CSS_TRACK_ZERO);
+    assert_int_equal(s.grid_col_w[1], CSS_TRACK_ZERO);
+    assert_int_equal(s.grid_col_w[2], 0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_long_value_components),
@@ -6567,6 +6671,7 @@ int main(void) {
         cmocka_unit_test(test_fontface_no_match_is_zero),
         cmocka_unit_test(test_fontface_case_insensitive),
         cmocka_unit_test(test_fontface_icon_only_family),
+        cmocka_unit_test(test_font_family_after_a_whole_icon_font),
         cmocka_unit_test(test_fontface_data_url_family_matches),
         cmocka_unit_test(test_fontface_inline_has_no_sheet),
         cmocka_unit_test(test_fontface_later_rule_clears),
@@ -6598,6 +6703,7 @@ int main(void) {
         cmocka_unit_test(test_color_calc_and_angle_hue),
         cmocka_unit_test(test_background_shorthand_sets_layer_longhands),
         cmocka_unit_test(test_background_shorthand_multi_layer_takes_first),
+        cmocka_unit_test(test_background_second_layer),
         cmocka_unit_test(test_mask_image_url_and_geometry),
         cmocka_unit_test(test_container_query_surely_true_applies),
         cmocka_unit_test(test_calc_shape_mismatch_drops),
@@ -6838,7 +6944,7 @@ int main(void) {
         cmocka_unit_test(test_inline_bg_clip_origin_attachment),
         cmocka_unit_test(test_inline_isolation),
         cmocka_unit_test(test_inline_clip_path_forms_stacking_context),
-        cmocka_unit_test(test_inline_clip_path_inset_sets_clip_edges),
+        cmocka_unit_test(test_inline_clip_path_travels_as_text),
         cmocka_unit_test(test_inline_contain),
         cmocka_unit_test(test_inline_content_visibility),
         cmocka_unit_test(test_inline_image_rendering),
@@ -6920,6 +7026,8 @@ int main(void) {
         cmocka_unit_test(test_lh_unit_is_the_computed_line_height),
         cmocka_unit_test(test_webkit_box_line_clamp_is_block),
         cmocka_unit_test(test_long_selector_list),
+        cmocka_unit_test(test_glued_tokens_are_separate),
+        cmocka_unit_test(test_zero_track_is_a_length),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -503,9 +503,12 @@ unsigned tsh_face_generation(void) {
     return (g_webs->gen > g_gen_local) ? g_webs->gen : g_gen_local;
 }
 
-int tsh_webfont_register(const char *name,
-                         const unsigned char *bytes, size_t nbytes,
-                         int bold, int italic) {
+int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic) {
+    return tsh_webfont_register_weight(name, bytes, nbytes, bold, italic, 0);
+}
+
+int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes,
+                                int bold, int italic, int weight) {
     if (name == NULL || name[0] == '\0') return -1;
     if (bytes == NULL || nbytes == 0 || nbytes > WF_MAX_FACE_BYTES) return -1;
     if (!web_magic_ok(bytes, nbytes)) return -1;
@@ -513,6 +516,8 @@ int tsh_webfont_register(const char *name,
     g_webs->gen = next_gen();
     unsigned h = wf_name_hash(name, strlen(name));
     if (h == 0) return -1;
+    const unsigned family = h;
+    if (weight > 0) h = wf_weight_face(h, weight);
     int bb = bold ? 1 : 0;
     int it = italic ? 1 : 0;
     tsh_web *slot = NULL;
@@ -530,7 +535,7 @@ int tsh_webfont_register(const char *name,
     if (slot->used) web_entry_free(slot);
     memset(slot, 0, sizeof *slot);
     int variable = 0;
-    if (!web_make_entry(&slot->e, bytes, nbytes, key_weight(bb), &variable)) {
+    if (!web_make_entry(&slot->e, bytes, nbytes, h != family ? (double)weight : key_weight(bb), &variable)) {
         memset(slot, 0, sizeof *slot);
         return -1;
     }
@@ -540,7 +545,7 @@ int tsh_webfont_register(const char *name,
     slot->italic = it;
     /* One file of a variable family covers both weights: fill the other key while it
      * is empty (an explicit registration of that key replaces it later). Best effort. */
-    if (variable) {
+    if (variable && h == family) {
         tsh_web *other = NULL;
         for (int i = 0; i < TSH_WEB_SLOTS; ++i) {
             if (g_webs->slot[i].used && g_webs->slot[i].hash == h && g_webs->slot[i].bold == !bb &&

@@ -202,3 +202,16 @@ cortado). Un tamaño no finito, ≤ 0 o > `SV_MAX_BOX` deja el resultado de `sv_
 
 `sv_image` es una estructura **grande** (pools fijos): se asigna en heap (`calloc`), nunca
 en la pila. `sv_parse` la deja completamente inicializada antes de escribir.
+
+## Dashes (tanda 160)
+
+`stroke-dasharray` (`none`, or up to `SV_MAX_DASHES` lengths) and `stroke-dashoffset`, as attributes, in
+`style=""` or in the SVG's own `<style>`; both inherit. A negative length, a percentage, a longer list or
+one that adds up to zero draws a solid line. The painter also draws solid when the path would need more
+than `SVP_MAX_DASHES` dashes. Out of scope: `pathLength`, and both properties in the page's CSS.
+Example compared with Firefox: `examples/svg-dashes.html`.
+
+## Filtro de capa de color (2026-12-25)
+`feFlood` + `feComposite operator=in` (y `feBlend normal` opcional), que es como los editores exportan una capa de color,
+se reduce a un tinte (`sv_overlay_of`): el dibujo se pinta con ese color y su propia cobertura. Cualquier otro filtro
+sigue sin aplicarse.

@@ -147,7 +147,7 @@
       else if (t === 'ArrayBuffer') n = ['f', b64(new Uint8Array(s))]; else if (t === 'View') n = ['v', viewName(s), ref(s.buffer), s.byteOffset, viewName(s) === 'DataView' ? s.byteLength : s.length];
       else if (t === 'Boolean' || t === 'Number' || t === 'String' || t === 'BigInt') n = ['w', ref(s.valueOf())];
       else if (t === 'Error') n = ['e', String(s.name), String(s.message)];
-      else if (g.Blob && s instanceof g.Blob) n = ['l', s.type, s.name === undefined ? null : s.name, b64(s._b)];
+      else if (g.Blob && s instanceof g.Blob) n = ['l', s.type, s.name === undefined ? null : s.name, b64(s.__b)];
       else if (g.DOMException && s instanceof g.DOMException) n = ['q', s.name, s.message];
       else { if (!plain(gpo(s))) fail(); n = ['o', O.keys(s).map(k => [k, ref(s[k])])]; }
       nodes[i] = n;

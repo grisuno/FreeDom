@@ -91,8 +91,8 @@ descartarse: el ítem se ve en el borde, que es preferible a que desaparezca.
 
 ## 4. Fuera de alcance (v1)
 
-- Colocación por **nombre de línea** (`[main-start]`, `<integer> <ident>`): falla
-  cerrado a auto-colocación (§6). La colocación por **número** ya está (§6).
+- `<integer> <ident>` y `span <ident>` (la n-ésima línea con un nombre): la declaración se
+  descarta. La colocación por número está en §6 y la colocación por nombre de línea en §7.
 - `grid-auto-flow: column` y `dense`.
 - Filas implícitas creadas por un área que excede la plantilla (se recorta, §3).
 - Alineación por ítem dentro de su área (`justify-self`/`align-self` en grid).
@@ -150,8 +150,36 @@ cursor de columna a su columna, si eso retrocede se baja una fila, y se baja has
 que no se superponga. Fila fija + columna auto: primera columna libre de esa fila.
 Con ambos fijos, comportamiento previo (byte-idéntico para `grid-area: <nombre>`).
 
-**Abierto:** una línea con nombre inexistente (`8 / 1 / last-line / 5`) anula la declaración entera; en
-CSS Grid 1 §8.3 es la primera línea implícita (selfawaresoup.com: su menú cae sobre el autor).
+## 7. Nombres de línea (2026-12-25, CSS Grid 1 §7.2 y §8.3)
+
+**Por qué:** la portada de MDN declara `grid-template-columns: [extended-full-start] … [content-start]
+minmax(0,48rem) [content-end] …` y `grid-column: content`; la declaración se descartaba y todo el
+cuerpo caía en la columna lateral de 16 px.
+
+- Un lado puede ser un `<custom-ident>` (nunca `auto`, `span` ni una palabra CSS-wide; con escapes no se
+  acepta): `FX_GL_NAME_BASE + ` los 30 bits bajos de la FNV-1a de su texto. Esos bits se pueden
+  **continuar**, así que el hash de `content-start` sale del de `content` sin guardar el texto.
+- Un fin omitido repite el nombre del inicio (§8.4), también en `grid-area: a / b`.
+- El contenedor guarda la tabla `(nombre, línea)` de cada eje (`fx_line_names`, ≤ 24). `repeat(N, …)` se
+  recorre; `auto-fill`, una lista malformada o más nombres de los que caben la dejan **vacía**, nunca a
+  medias. En la cascada viaja como el texto de la lista (`P_GRID_COL_NAMES`), y una lista sin nombres lo
+  dice: si no, quedarían los de una regla anterior.
+- `fx_grid_names_resolve(nombres, áreas, eje, pistas, &inicio, &fin)`: primero `<nombre>-start`/`-end`,
+  después el borde del área con ese nombre, después la línea `<nombre>`, después la línea implícita
+  `<área>-start`/`-end`. Un nombre que no existe es la primera línea implícita (`pistas + 2`).
+- `grid-area: <nombre>` sin área en la plantilla usa las líneas `<nombre>-start`/`-end` si existen.
+- Se resuelve **en el worker**: por el códec solo cruzan números.
+
+| pistas | lugar | columna | span |
+| :-- | :-- | :-- | :-- |
+| `[full-start] A [content-start] B [content-end] C [full-end]` | `content` | 1 | 1 |
+| idem | `full` | 0 | 3 |
+| idem | `full-start / content-end` | 0 | 2 |
+| `repeat(3, [c] 1fr [d]) [z] 2fr` | `d / z` | 1 | 2 |
+| áreas `'h h h' 'n m m'` | `n-end / m-end` | 1 | 2 |
+
+Verificación: `test_flex_layout`, `test_page_view`, `make fuzz-gln` (oráculos: tabla acotada y ordenada,
+ningún lado con nombre sobrevive, área y nombre dan las mismas líneas).
 
 ## 5. Seguridad
 

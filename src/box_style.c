@@ -449,7 +449,11 @@ int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
     } else {
         double cw = bg_size_component(in->size_w, in->size_w_pct, in->area_w);
         double ch = bg_size_component(in->size_h, in->size_h_pct, in->area_h);
-        if (cw < 0.0 && ch < 0.0)      { iw = in->nat_w; ih = in->nat_h; }
+        if (cw < 0.0 && ch < 0.0) {
+            double rx = in->area_w / in->nat_w, ry = in->area_h / in->nat_h;
+            double s = !in->ratio_only ? 1.0 : (rx < ry) ? rx : ry;
+            iw = in->nat_w * s; ih = in->nat_h * s;
+        }
         /* One auto keeps the intrinsic ratio -- that is what makes a one-value
          * `background-size: 44px` a scaled icon and not a squashed one. */
         else if (ch < 0.0)             { iw = cw; ih = cw * in->nat_h / in->nat_w; }

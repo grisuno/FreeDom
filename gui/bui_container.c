@@ -134,6 +134,22 @@ static double container_inner_h(const rd_doc *doc, const pv_cont_def *cdv, doubl
                        ? rd_box_at(doc, (size_t)cdv->box_id) : NULL, content_w);
 }
 
+/* The same of the container being laid out, whose content width is known: with no height, its aspect-ratio
+ * gives one (Sizing 4 5.1), which its alignment shares out like a declared one. */
+static double laid_inner_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w) {
+    double h = container_inner_h(doc, cdv, content_w);
+    const pv_box_def *d = (cdv->box_id >= 0 && cdv->box_own) ? rd_box_at(doc, (size_t)cdv->box_id) : NULL;
+    if (d == NULL || d->aspect_num <= 0 || d->aspect_den <= 0 || d->box_h > 0 || d->box_h_set) return h;
+    double ex = 0.0, ey = 0.0, k = (double)d->aspect_den / (double)d->aspect_num;
+    if (d->box_sizing == CSS_BOXS_BORDER) {
+        ex = box_pad_px(d->pad_l, d->pad_l_pct, content_w) + box_pad_px(d->pad_r, d->pad_r_pct, content_w)
+           + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+        ey = box_pad_px(d->pad_t, d->pad_t_pct, content_w) + box_pad_px(d->pad_b, d->pad_b_pct, content_w)
+           + box_edge_px(d->bord_tw) + box_edge_px(d->bord_bw);
+    }
+    return fmax(h, (content_w + ex) * k - ey);
+}
+
 /* The content height the container's own box holds its content to: the declared one, or the
  * max-height that content passes; 0 = none. */
 static double container_fixed_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w, double natural) {
@@ -746,7 +762,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
      * (Facebook's login card sat at the top of a 590px centring column). */
     if (is_col && cdv.box_id >= 0 && cdv.box_own &&
         (cdv.justify == FX_JUSTIFY_CENTER || cdv.justify == FX_JUSTIFY_END) &&
-        container_inner_h(doc, &cdv, content_w) <= 0.0) {
+        laid_inner_h(doc, &cdv, content_w) <= 0.0) {
         for (int d = s->box_depth - 1; d >= 0; --d) {
             if (s->box_stack[d].block_id != cdv.box_id) continue;
             if (s->box_stack[d].box_idx < L->nbox)
@@ -857,6 +873,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             int it_mauto = (ncd != NULL) ? ncd->item_mauto : bk->flex_mauto;
             kid->mauto = ((it_mauto & PV_MAUTO_LEFT) ? BT_MAUTO_LEFT : 0)
                        | ((it_mauto & PV_MAUTO_RIGHT) ? BT_MAUTO_RIGHT : 0);
+            if (!cdv.anon_row)
+                kid->mauto |= ((it_mauto & PV_MAUTO_TOP) ? BT_MAUTO_TOP : 0)
+                            | ((it_mauto & PV_MAUTO_BOTTOM) ? BT_MAUTO_BOTTOM : 0);
             if (nb_child >= 0) {
                 /* An explicit item flex-basis/width (col-lg-9's 75%, `.col`'s 0) wins;
                  * otherwise the nested container's OWN max-content width (items+gaps),
@@ -869,7 +888,8 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 else if (ib <= -1000000 && ib > -2000000)
                     ib_px = content_w * (double)(-ib - 1000000) / 1000.0;
                 double b;
-                double decl_w = item_declared_basis(doc, &sd, content_w);
+                double decl_w = is_col ? item_declared_basis(doc, &sd, content_w)
+                                       : item_row_base(doc, &sd, content_w);
 
                 if (ib_px >= 0.0) {
                     b = ib_px + sd.ml + sd.mr;
@@ -912,6 +932,8 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             int akw = (it_align != CSS_AK_UNSET && it_align != CSS_AK_AUTO)
                       ? it_align : cdv.align_items;
             kid->align = css_align_to_bt(akw);
+            /* An inline-block keeps the width it declares: its line overflows (CSS 2.1 10.3.9). */
+            if (cdv.anon_row && item_declared_basis(doc, &sd, content_w) > 0.0) kid->shrink = 0.0;
             /* The initial `normal` behaves as `stretch` (Box Alignment 6.1): an
              * unset alignment fills the line, in a row as in a column. */
             if (akw == CSS_AK_UNSET || akw == CSS_AK_AUTO || akw == CSS_AK_STRETCH)
@@ -919,7 +941,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         }
         /* A single-line row's line is the container's definite inner height (Flexbox 9.4
          * step 15); a wrapping row's lines share it out by align-content. */
-        if (!is_col) root.inner_h = container_inner_h(doc, &cdv, content_w);
+        if (!is_col) root.inner_h = laid_inner_h(doc, &cdv, content_w);
         root.align_content = cdv.align_content;
     } else {
         root.display = BX_DISPLAY_GRID;   /* flex row == grid with g columns, one row */
@@ -938,9 +960,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 root.grid_row_track = cdv.row_h;
                 root.grid_nrow_track = PV_GRID_TRACKS;
             }
-            root.inner_h = cdv.is_table ? 0.0 : container_inner_h(doc, &cdv, content_w);
+            root.inner_h = cdv.is_table ? 0.0 : laid_inner_h(doc, &cdv, content_w);
             root.align_content = cdv.align_content;
             root.grid_align = 1;
+            root.grid_table = cdv.is_table;
         }
         for (size_t j = 0; j < g; ++j) {
             kids[j].display = BX_DISPLAY_BLOCK;
@@ -1193,8 +1216,6 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     if (bj->float_clear != 0 && bj->float_id != fk->float_id) break;
                     ++mj;
                 }
-                flush_line(L, &si, th);
-                rc_float_clear(&si);
                 int shared = band_shared_box(doc, &si, k, mj);
                 int fstop = (rb >= 0) ? rb : nested_stop(s, doc, fk->block_id, item_cbox);
                 /* Only a box INSIDE the item can be the band's shared context here:
@@ -1203,13 +1224,22 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                  * pushed everything after the band a whole viewport down. */
                 if (shared >= 0 && (shared == fstop || fstop < 0 || !box_under(doc, shared, fstop)))
                     shared = -1;
+                size_t band_r0 = L->nrow;
+                int beside = !fk->block_break || (fk->br_line & PV_BR_FLOAT) != 0;
+                if (beside && float_beside_line(cr, w, L, &si, th, inner_w, doc, k, mj,
+                                                (shared >= 0) ? shared : fstop)) {
+                    for (size_t r = band_r0; r < L->nrow; ++r) L->rows[r].x_local = 1;
+                    k = mj;
+                    continue;
+                }
+                flush_line(L, &si, th);
+                int under = float_band_begin(&si, doc, k, mj);
                 if (shared >= 0)
                     reconcile_boxes_below(cr, w, L, &si, th, doc, inner_w, shared, k, fstop);
                 /* The columns reconcile below the shared box, or below the item's
                  * own top: never re-open the boxes the container level owns. */
-                size_t band_r0 = L->nrow;
-                layout_float_band(cr, w, L, &si, th, inner_w, doc, k, mj,
-                                  (shared >= 0) ? shared : fstop, -1, 0, 0, 0, 0);
+                float_band_place(cr, w, L, &si, th, inner_w, doc, k, mj,
+                                 (shared >= 0) ? shared : fstop, under);
                 for (size_t r = band_r0; r < L->nrow; ++r) L->rows[r].x_local = 1;
                 k = mj;
                 continue;
@@ -1274,14 +1304,15 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (block_leaves_flow(doc, bk)) {   /* positioned separately */
                     int oroot = bt_oof_root(doc->boxes, rd_box_count(doc), bk->block_id);
                     const pv_box_def *od = (oroot >= 0) ? rd_box_at(doc, (size_t)oroot) : NULL;
-                    if (od != NULL && rb >= 0 && box_under(doc, od->parent_id, rb)) {
+                    if (od != NULL && ((rb >= 0 && box_under(doc, od->parent_id, rb)) || inline_box_is_open(&si, od->parent_id))) {
                         double ox, oy;
+                        if (od->oof_inline) leave_inline_box(L, &si, doc, od->parent_id);
                         oof_static_xy(doc, &si, th, inner_w, od, &ox, &oy);
                         oof_static_note(L, (size_t)oroot, ox, oy);
                     }
                     continue;
                 }
-                if (m > gstart[j] && bk->block_break) flush_line(L, &si, th);
+                if (m > gstart[j] && bk->block_break) end_line_before(L, &si, th, doc, bk);
                 /* A flex/grid item is a block formatting context: the blocks inside
                  * it collapse their vertical margins with each other exactly as in
                  * the main flow (CSS 2.1 8.3.1), and none escapes the item. A run of
@@ -1387,7 +1418,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         flush_line(L, &si, th);
         /* The last block's bottom margin stays inside the item (its own
          * formatting context). */
-        if (si.prev_bottom > 0.0) si.cur_top += si.prev_bottom;
+        spend_last_margin(&si, 0.0);
         rc_float_clear(&si);   /* and so do its floats (CSS 2.1 10.6.7) */
         if (rbd != NULL) clamp_lines(L, &si, sr, sb, rbd->line_clamp, inner_w);
         item_oof_start[j] = so;
@@ -1415,6 +1446,14 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             if (rbd->box_h > 0 || rbd->box_h_set) {
                 double dh = bx_border_box_h((double)rbd->box_h, bbox, pt, pb, bt, bb);
                 if (!cdv.is_table || dh > ih) ih = dh;   /* a cell's height is a minimum (17.5.3) */
+            }
+            /* The used width gives an auto height through aspect-ratio (Sizing 4 5.1), as in close_top_box. */
+            const int ratio = rbd->aspect_num > 0 && rbd->aspect_den > 0 && !rbd->box_h_set && rbd->box_h <= 0;
+            if (ratio) {
+                double k = (double)rbd->aspect_den / (double)rbd->aspect_num;
+                double ah = bbox ? (inner_w + pl + pr + bl + br) * k : inner_w * k + pt + pb + bt + bb;
+                if (ah > ih) ih = ah;
+                if (is_grid && !cdv.is_table && kid->align == BT_ALIGN_STRETCH) kid->align = BT_ALIGN_START;
             }
             if (rbd->box_min_h > 0) {
                 double mn = bx_border_box_h((double)rbd->box_min_h, bbox, pt, pb, bt, bb);
@@ -1457,7 +1496,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         /* The container's definite inner height, when it has one: a declared (or,
          * for an out-of-flow box between two insets, forced) height, or a
          * min-height floor -- that is what justify-content and grow distribute. */
-        double inner_h = container_inner_h(doc, &cdv, content_w);
+        double inner_h = laid_inner_h(doc, &cdv, content_w);
         int ma[BT_MAX_CHILDREN];
         for (size_t j = 0; j < g; ++j) {
             const rd_block *bk0 = rd_at(doc, gstart[j]);
@@ -1535,6 +1574,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             double shift = 0.0;               /* growth of the lines above */
             size_t done[BT_MAX_CHILDREN];
             size_t ndone = 0;
+            double bottom = 0.0;
             for (size_t guard = 0; guard < g && ndone < g; ++guard) {
                 double ly = 1e30;
                 for (size_t j = 0; j < g; ++j) {
@@ -1555,6 +1595,12 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     if (va_of[j] != 0) { if (out_h[j] > tall) tall = out_h[j]; continue; }
                     if (base_of[j] > above) above = base_of[j];
                     if (out_h[j] - base_of[j] > below) below = out_h[j] - base_of[j];
+                    double up = 0.0, down = 0.0;
+                    if (rd_at(doc, gstart[j])->kind == RD_PARAGRAPH &&
+                        strut_extents(cr, th, rd_at(doc, gstart[j]), &up, &down)) {
+                        above = fmax(above, up);
+                        below = fmax(below, down);
+                    }
                 }
                 double line_h = above + below;
                 if (tall > line_h) line_h = tall;
@@ -1567,9 +1613,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     kd->y = ly + shift + dy + item_mt[j];
                     done[ndone++] = j;
                 }
+                bottom = fmax(bottom, ly + shift + line_h);
                 shift += line_h - old_h;
             }
-            double bottom = 0.0;
             for (size_t j = 0; j < g; ++j) {
                 const bt_node *kd = &kids[pos_of[j]];
                 if (kd->y + kd->h + item_mb[j] > bottom) bottom = kd->y + kd->h + item_mb[j];

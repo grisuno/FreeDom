@@ -434,7 +434,7 @@ una causa raíz, no un parche por sitio.
 | El JS no veía **nodos de texto**: `childNodes`/`firstChild`/`nextSibling` saltaban el texto y `createTextNode` devolvía un objeto plano no insertable | React no hidrataba (`#418`, crash de Next.js en DuckDuckGo: 17 errores) | Handles perezosos de texto/comentario (`spec/dom.md` §9) + wrapper `Text`/`Comment` (`__wrapChar`): `data`/`nodeValue`/`textContent` escriben al nodo real, `splitText`, `*Data`, `before`/`after`/`replaceWith`, eventos. `append('str')` crea texto. `TreeWalker`/`NodeIterator` respetan `whatToShow` (`1 << (nodeType-1)`). |
 | Los listeners de `load`/`DOMContentLoaded` se llamaban **sin evento** | Bootstrap hace `Object.defineProperty(event, …)` → "not an object" (OSM) | Evento real (`target` = document, `currentTarget` = window/document), orden de ciclo de vida (readystatechange, DOMContentLoaded, load), objetos `{handleEvent}`. |
 | `console.error(err)` imprimía `{}` (JSON de un Error) | Todo error reportado por un framework era ilegible | Un `Error` se imprime como `Name: message` + stack; un elemento como `<tag#id>`. |
-| Faltaban `Blob`/`File`/`FileReader`/`URL.createObjectURL`/`structuredClone`/`MessageChannel`/`BroadcastChannel` | `Blob is not defined` (OSM) | Implementados en página: object URLs opacos (sin fetch de `blob:` todavía), canales asíncronos dentro del propio realm, `structuredClone` con ciclos y `DataCloneError`. |
+| Faltaban `Blob`/`File`/`FileReader`/`URL.createObjectURL`/`structuredClone`/`MessageChannel`/`BroadcastChannel` | `Blob is not defined` (OSM) | Implementados en página: object URLs opacos, canales asíncronos dentro del propio realm, `structuredClone` con ciclos y `DataCloneError`. |
 | `insertAdjacent*` eran no-ops | Contenido que el sitio inserta no aparecía | Nativo `dom_move_children` con las cuatro posiciones; posición inválida ⇒ `SyntaxError`. |
 | Los prototipos de interfaz no tenían métodos | Polyfills de Shadow DOM capturan `Node.prototype.appendChild` y obtenían `undefined` (YouTube `webcomponents-sd`) | Métodos/accesores en `EventTarget`/`Node`/`Element`/`HTMLElement.prototype` que delegan al wrapper (`Illegal invocation` si no hay nada que delegar). |
 | Interfaces ausentes (`DocumentType`, `CDATASection`, `ProcessingInstruction`, `Window`, `Range`, `Selection`, …) y `window instanceof Window` falso | `ReferenceError` al arrancar Next.js, `CDATASection.prototype` en webcomponents | Constructores con cadena de prototipos real; el global hereda de `Window.prototype`. `Image` sigue indefinido (candado SOP). |
@@ -573,7 +573,7 @@ acotar, asi que `:host{...}` no casaba con nada y las reglas `.x` fugaban a toda
   coincidian: tooltips y textos de lector de pantalla visibles). Limite: un cambio de viewport sin
   mutacion no re-evalua los slots.
 - Limites conocidos: el CSS del documento sigue alcanzando nodos shadow; los atributos `data-fz*` (con
-  `data-fzl`, abajo) son visibles al JS de la pagina. Abierto: el hidratado SSR de
+  `data-fzl`, abajo) no se enseñan a la página (`getAttributeNames`, `innerHTML`; tanda 160). Abierto: el hidratado SSR de
   Lit (reddit) deja marcadores `$lit$` y no aplica `class`.
 - **`::slotted(x)`** (CSS Scoping 1 §3.2.2): `selScope` lo reescribe a `x:where([data-fzl~="TOKEN"])` y
   `shSlots` escribe en `data-fzl` de cada hijo light los tokens de los slots a los que está asignado, slots
@@ -845,3 +845,41 @@ Nombres en minúscula, iteración ordenada por nombre, valores repetidos unidos 
 - `TextEncoder`/`TextDecoder` son nativos: `spec/text_codec.md`.
 
 Medido, 4000 operaciones: `createTextNode` 197 → 46 ms, fragmentos 552 → 58, `classList.add` 106 → 25; 20 000 oyentes 13 356 → 78.
+
+## Tanda 160 — `element.attributes`
+
+Es un `NamedNodeMap` cuyas entradas son LOS `Attr` del elemento (`attributes[0] === getAttributeNode(…)`), así que
+`removeAttributeNode(attributes[0])` lo quita. La hidratación de React lo hace en bucle y no terminaba.
+
+## Manejadores en línea (`on<tipo>="…"`, 2026-12-25)
+
+Una página allow∩js cuya CSP los admite (`spec/csp.md`) ejecuta sus atributos `on*` como Firefox. En todo otro
+host se quitan al analizar, como siempre. `src/shims/inline_handler.js`.
+
+- El atributo es el **primer valor de la ranura** `el.on<tipo>`: se compila la primera vez que hace falta (evento,
+  lectura o escritura de la propiedad) y se recompila si el atributo cambió. Quitar el atributo vacía la ranura;
+  escribir la propiedad la sustituye sin tocar el atributo.
+- El cuerpo ve, por este orden: `event`, el elemento, su formulario, el documento y los globales; `this` es el elemento.
+- Un cuerpo que no compila (o que intenta cerrar la función en la que vive) no se ejecuta: su `SyntaxError` va a la
+  consola y la ranura vale `null`.
+- Los `on*` de `<body>` que son de la ventana (`load`, `resize`, `hashchange`…) se ponen en la ventana; `onerror` recibe
+  cinco argumentos.
+- **`return false`** cancela la acción por defecto en toda ranura `on<tipo>`, también en las puestas por script (antes
+  se ignoraba); en un listener de `addEventListener` no significa nada.
+- Lo que el propio analizador cargó avisa antes de `DOMContentLoaded`: `<link onload>` (el patrón
+  `media=print onload="this.media='all'"`) y `<img onload|onerror>`. Un `<script src>` del analizador dispara `load` o
+  `error` al terminar, con o sin atributo (`jd_parser_script`).
+
+**Dado** `<form><input name=q value=5 onclick="go(value, q.id); return false">`, **cuando** se pulsa, **entonces** corre
+con el valor del campo y el campo del formulario, y el clic queda cancelado. **Dado** `script-src 'self'` en la
+respuesta o en un `<meta>`, **entonces** no corre nada.
+
+
+## Punto de control de microtareas entre tareas (2026-12-25)
+HTML §8.1.7.3: tras cada callback de temporizador, cada listener de `DOMContentLoaded`/`load` y cada listener de un
+evento que lanza el usuario, corren las microtareas pendientes (`__checkpoint`, solo del host). Un `dispatchEvent` de la
+página NO lo hace: su pila no está vacía. Antes dos `setTimeout` vencidos a la vez corrían sus `then` al final (`t1,t2,m1`).
+
+## `blob:` y `data:` en `fetch`/XHR (2026-12-25)
+Los responde el worker (`local()` en `js_fetch.c`): estado 200, el tipo del `Blob` o del `data:`, bytes intactos. Un
+`blob:` revocado, un método distinto de GET sobre él o un base64 inválido son error de red. Nunca cruzan al padre.

@@ -38,8 +38,41 @@ pinta lo que este módulo describe y reenvía la expresión al worker del REPL; 
 
 ## Fuera de alcance (honesto)
 Depurador con puntos de ruptura/paso a paso (QuickJS-ng embebido no expone un depurador al worker
-confinado), edición en vivo de CSS desde el panel (el REPL ya permite `insertRule`), tiempos de red de
-peticiones **síncronas** (`ms = -1`; las asíncronas sí se miden, `spec/subreq_async.md`) y selección de elemento con el ratón sobre la página.
+confinado), editar el selector de una regla o crear reglas desde el panel (el REPL permite `insertRule`), tiempos de red de
+peticiones **síncronas** (`ms = -1`; las asíncronas sí se miden, `spec/subreq_async.md`).
+
+## Elemento elegido (`$0`)
+
+- **Dado** la página, **cuando** se elige «Inspect Element» en el menú contextual, o se pulsa `Ctrl+Shift+C` (o
+  «Pick» en Freebug) y se hace clic, **entonces** `$0` es ese elemento, se abre la pestaña HTML con el camino desde
+  `<html>` y su contenido, su línea queda marcada y la página lo recuadra con su etiqueta y su tamaño. El clic no
+  llega a la página; `Esc` cancela.
+- **Cuando** se pulsa una línea del árbol, `$0` pasa a ser ese elemento. CSS y DOM siguen a `$0` (es un argumento
+  válido en las tres pestañas y una variable en la consola).
+- El elemento lo nombra el worker por el punto (`elementFromPoint`), como en los eventos; el identificador de la
+  ventana es el respaldo. `fbp_pick_expr` solo mete números en la expresión y `fbp_pick_reply` valida la respuesta
+  entera (viene del worker: hostil). Un documento nuevo olvida la elección: un identificador es de un documento.
+- El recuadro sale del layout de la ventana; el rectángulo del worker solo se usa si el elemento no tiene caja ahí.
+  Elegir pregunta al worker en cada movimiento: es la herramienta de quien inspecciona, no el camino normal.
+
+## Editar CSS en vivo (tanda 160)
+
+La pestaña CSS lista las reglas del elemento (y `element.style`, aunque esté vacío), leídas del texto vivo de cada
+hoja: `<link>` de cualquier origen, `<style>` y hojas adoptadas. El usuario edita lo que ya ve; el script de la página
+sigue sin leer una hoja de otro origen (`JD_LS_PAGE`/`JD_LS_TOOLS`).
+
+- **Dado** el panel CSS, **cuando** se pulsa una declaración, **entonces** pasa al editor; `Enter` la sustituye en su
+  sitio del texto del autor, vacío la borra y `Esc` cancela (no cierra Freebug). La página se repinta y el panel se
+  relee sin perder el desplazamiento.
+- **Cuando** se pulsa la cabecera de una regla, `Enter` le añade lo escrito al final.
+- **Cuando** se pulsa la marca a la izquierda de una declaración, se apaga (queda como comentario, `- prop: valor`) o
+  se vuelve a encender en el mismo sitio, como en Firefox.
+- **Fallar cerrado:** lo escrito tiene que ser declaraciones completas (`fuera`: llaves, comentarios, comillas o
+  paréntesis sin cerrar), o podría tragarse el resto de la hoja. Si la página cambió la hoja desde que se leyó, no
+  se toca: los desplazamientos ya no valen. Un `@import` de un `<style>` es de solo lectura.
+- `fbp_css_line` (puro) dice qué es una línea del panel; `fbp_css_edit_expr` cita el texto como literal
+  (≤ `FBP_EDIT_MAX`) y pasa la línea como número.
+- La edición vive en la página cargada: recargar la olvida.
 
 ## Pestañas DOM y Storage
 

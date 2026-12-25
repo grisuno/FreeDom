@@ -95,6 +95,22 @@ mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offse
     return MST_OK;
 }
 
+mst_status mst_set_file(mst_store *s, int64_t end_us, const uint8_t *d, size_t len) {
+    if (s == NULL || d == NULL || len == 0 || end_us <= 0) return MST_ERR_ARG;
+    if (len > s->max_bytes) return MST_ERR_QUOTA;
+    mst_seg *g = (mst_seg *)calloc(1, sizeof *g);
+    uint8_t *c = copy(d, len);
+    if (g == NULL || c == NULL) { free(g); free(c); return MST_ERR_OOM; }
+    size_t max = s->max_bytes;
+    mst_close(s);
+    mst_open(s, max);
+    *g = (mst_seg){ 0, end_us, 0, MST_NO_INIT, c, len };
+    s->seg = g;
+    s->n = s->cap = 1;
+    s->bytes = len;
+    return MST_OK;
+}
+
 void mst_remove(mst_store *s, int64_t a_us, int64_t b_us) {
     if (s == NULL || b_us <= a_us) return;
     size_t from = lower(s, a_us), to = from;

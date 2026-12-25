@@ -43,3 +43,12 @@ exclude), de la capa 0 sobre la capa 1.
 - Dado `mask-image: url(data:image/svg+xml;base64,...)` + `mask-size:contain` sobre un `span`
   con `background-color`, entonces se pinta el icono con ese color (sonda `mask-icons`, 0.32 = Firefox).
 - Dado `mask-image: none`, entonces 0 capas (reinicia lo anterior).
+
+## Máscara y `transform` (tanda 160)
+
+- La máscara se dibuja en las coordenadas de la caja que la declara: el `transform` de esa caja y los de las que
+  la rodean mueven las dos cosas (CSS Transforms 1 §3). Un descendiente ve la misma máscara ya movida.
+  `bui_mask_ctx.stop` dice qué transformaciones lleva ya el destino. Candado:
+  `test_png_mask_moves_with_transform`; `examples/mask-transform.html`.
+- Un degradado con más paradas que las de una capa conserva las primeras y la última; el parser escribe hasta
+  `CSS_GRAD_STOPS_MAX` y todo receptor tiene ese tamaño (`test_more_stops_than_the_layer_holds`, hallado por ASan).

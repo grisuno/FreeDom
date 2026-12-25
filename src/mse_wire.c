@@ -10,7 +10,7 @@ static int time_ok(int64_t t) { return t >= 0 && t <= MW_MAX_TIME_US; }
 
 int mw_req_ok(const mw_req *q) {
     if (q == NULL || q->op == 0 || q->op >= MW_OP_END || q->player >= MW_MAX_PLAYERS || q->sb >= MW_MAX_SB) return 0;
-    int carries = q->op == MW_INIT || q->op == MW_MEDIA;
+    int carries = q->op == MW_INIT || q->op == MW_MEDIA || q->op == MW_PCM || q->op == MW_FILE;
     if (carries != (q->len > 0) || q->len > MW_MAX_PAYLOAD) return 0;
     switch (q->op) {
         case MW_OPEN:   return q->a >= 0 && q->a <= INT32_MAX;
@@ -19,6 +19,9 @@ int mw_req_ok(const mw_req *q) {
         case MW_INIT:   return q->len <= MST_MAX_INIT_BYTES;
         case MW_MEDIA:  return time_ok(q->a) && time_ok(q->b) && q->b > q->a
                             && q->c >= -MW_MAX_TIME_US && q->c <= MW_MAX_TIME_US;
+        case MW_FILE:   return q->a > 0 && q->a <= MW_MAX_TIME_US && q->len <= MW_MAX_FILE;
+        case MW_PCM:    return q->a >= 8000 && q->a <= 192000 && q->b >= 1 && q->b <= 2
+                            && q->len <= MW_MAX_PCM && q->len % (2 * (uint32_t)q->b) == 0;
         case MW_REMOVE: return time_ok(q->a) && time_ok(q->b);
         case MW_SEEK:   return time_ok(q->a);
         case MW_LEVEL:  return q->a >= 0 && q->a <= MW_RATE_ONE && q->b > 0 && q->b <= MW_MAX_RATE;

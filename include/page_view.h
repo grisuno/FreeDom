@@ -184,8 +184,12 @@ typedef struct pv_run {
     char   *poster_src;   /* PV_VIDEO only: poster image URL; NULL otherwise */
     int     img_w;        /* PV_IMAGE/PV_VIDEO declared width in px, or -1 if unknown */
     int     img_h;        /* PV_IMAGE/PV_VIDEO declared height in px, or -1 if unknown */
+    int     media;        /* PV_VIDEO: PV_MEDIA_* bits */
     int     img_h_css;    /* 1 when img_h is the element's CSS px height (not an
                            * attribute): with a % width it is kept, not scaled */
+#define PV_MEDIA_CONTROLS 1   /* pv_run.media: the page asks for the browser's controls */
+#define PV_MEDIA_AUDIO    2   /* it is an <audio>: a bar, no picture */
+#define PV_STRUT_BLOCK 2   /* pv_run.img_strut of a block-level one, whose vertical margins collapse (CSS 2.1 8.3.1) */
     int     img_strut;    /* an inline-level <img>/<svg> of a standards-mode page, not a flex/grid item:
                            * its line also holds the strut of its block (CSS 2.1 10.8.1) */
     int     img_lazy;     /* 1 when the <img> says loading="lazy": the front end defers its
@@ -541,6 +545,8 @@ typedef struct pv_run {
  * sentinels exactly (border widths/radius/outline width PV_LEN_UNSET, colors -1,
  * the rest 0). The whole list is author presentation: render_doc copies it only with
  * caps.css (empty otherwise -> default render byte-identical). */
+#define PV_MINW_MIN_CONTENT 2   /* pv_box_def.box_min_w_set: min-width:min-content */
+#define PV_MINW_MAX_CONTENT 3   /* ... max-content */
 #define PV_W_MIN_CONTENT 2   /* pv_box_def.box_w_intrinsic: width:min-content (Sizing 3 5.1) */
 
 typedef struct pv_box_def {
@@ -562,6 +568,7 @@ typedef struct pv_box_def {
     int ua_flow;        /* PV_UA_FLOW_* */
     int legend;         /* 1 for the rendered <legend> of a fieldset: its border is drawn through the
                          * middle of this box (HTML 15.3.13); PV_CAPTION_* for a table's <caption> */
+    int box_min_h_pct;  /* min-height in per-mille of a height only the layout knows (an absolute box) */
     int box_max_h_zero; /* `max-height:0`: box_max_h 0 alone means none */
     int box_min_h_set;  /* 1 when the author declared it, 0 included (a flex item may then shrink) */
     int box_max_h;      /* max-height (px > 0), or 0 unset */
@@ -580,7 +587,8 @@ typedef struct pv_box_def {
     int col_mauto;
     int box_min_w_set;  /* 1 when the author DECLARED min-width (incl. 0): `0` above
                          * cannot tell `min-width:0` (no automatic minimum, Flexbox
-                         * 4.5) from no declaration at all */
+                         * 4.5) from no declaration at all. PV_MINW_*: an intrinsic
+                         * keyword, which only the layout can measure */
     /* Percentage halves (per-mille of the containing block WIDTH, 0 = none),
      * one per px field. See the pv_run block for why even the vertical padding
      * resolves against the width (CSS 2.1 8.4). */
@@ -623,6 +631,7 @@ typedef struct pv_box_def {
      * position (CSS 2.1 10.3.7) is on the current line, at the pen. A block-level one starts
      * a new line at the containing block's left edge even when it follows inline text. */
     int oof_inline;
+    int oof_mauto;       /* PV_MAUTO_LEFT/RIGHT/TOP/BOTTOM of an absolute box (CSS 2.1 10.3.7, 10.6.4) */
     /* A <button> that is not itself a flex/grid container: its contents are centred in the
      * block direction whenever the box is taller than them (HTML Rendering 15.5.3). */
     int vcenter;
@@ -766,7 +775,9 @@ typedef struct pv_box_def {
     char bg_image_url[PV_BG_URL_MAX];
     /* R5b: second background-image layer (behind the first). "" = none. */
     char bg_image_url2[PV_BG_URL_MAX];
-    int bg_grad_pos[4];  /* R5d */
+    int bg2_geo[PV_MASK_GEO_N];          /* CSS_MG_*: the second layer's geometry, settled (cbl_resolve) */
+    int bg_grad_pos[CSS_GRAD_STOPS_MAX];  /* R5d */
+    int grad_more[CSS_GRAD_STOPS_MAX - 4];   /* the colours after grad_c3 */
     int bg_grad_radial;
     /* radial geometry (css.h bg_rad_*): shape*16+size, centre, explicit radii */
     int bg_rad_size, bg_rad_cx, bg_rad_cy, bg_rad_rx, bg_rad_ry;
@@ -781,6 +792,7 @@ typedef struct pv_box_def {
      * resolves and gates it like bg_image_url) and its geometry (css.h CSS_MG_*). */
     char mask_url[PV_BG_URL_MAX];
     int mask_geo[PV_MASK_GEO_N];
+    char clip_shape[CSH_TEXT_MAX];   /* css.h clip_shape: the author's text, parsed by whoever clips */
     /* 1 + the id of the box that DECLARED the mask when this one only inherits it through the
      * box tree (a mask covers its whole subtree); 0 = declared here (or none). The painter
      * measures the mask against that box's rect, not this one's. */
@@ -1413,6 +1425,8 @@ void pv_set_block_node(pv_view *v, dom_node_id id);
 /* pv_run.br_line flags. */
 #define PV_BR_EMPTY 1
 #define PV_BR_CONT  2
+/* This run opens a block-level float met after text of the line around it: it goes beside that line. */
+#define PV_BR_FLOAT 8
 /* The run opens an atom of an anonymous inline-block row that collapsible white space
  * separates from the atom before it, in a row where not every pair is separated
  * (spec/page_view.md "El espacio entre atomos"). Set by pv_build only. */
@@ -1505,6 +1519,12 @@ int         pv_links_blank_add(pv_links *l, int32_t href);
 int         pv_links_is_blank(const pv_links *l, const char *href);
 int         pv_links_copy(pv_links *dst, const pv_links *src);
 void        pv_links_clear(pv_links *l);
+
+/* Makes every relative address the view carries (links, form actions, pictures, posters, backgrounds,
+ * masks) absolute against base, for a document whose <base> is not its own address. resolve returns 0
+ * and fills out; an address with a scheme, or one it refuses, stays as written. */
+typedef int (*pv_resolve_fn)(void *ctx, const char *base, const char *ref, char *out, size_t cap);
+void        pv_rebase(pv_view *v, const char *base, pv_resolve_fn resolve, void *ctx);
 
 /* Internal scheme of a scripted <canvas> run (a PV_IMAGE): "freedom-canvas:<node id>". Its pixels
  * are the pv_canvas of that node in the same view, never a fetched image (spec/js_canvas.md 4). */

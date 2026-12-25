@@ -103,12 +103,29 @@ static int find_gradient_call(const char *v, const char *fn, size_t *start,
     return 0;
 }
 
-/* conic-gradient prelude: `from <int>deg`, optionally followed by `at <pos>`
- * (position accepted and ignored -- always center, v1), or `at <pos>` alone.
+/* An <angle> (or a bare 0) at p, in turns; *end past it. */
+static int angle_turn(const char *p, double *turn, const char **end) {
+    static const struct { const char *u; double per; } U[] = {
+        { "deg", 360.0 }, { "grad", 400.0 }, { "rad", 6.283185307179586 }, { "turn", 1.0 } };
+    double v;
+    const char *e;
+    if (!cg_parse_num(p, &v, &e)) return 0;
+    for (size_t k = 0; k < sizeof U / sizeof U[0]; ++k) {
+        size_t n = strlen(U[k].u), m = 0;
+        while (m < n && csel_lower_ch(e[m]) == U[k].u[m]) ++m;
+        if (m == n && !isalnum((unsigned char)e[n])) { *turn = v / U[k].per; *end = e + n; return isfinite(*turn); }
+    }
+    if (v != 0.0 || (*e != '\0' && *e != ' ' && *e != '\t')) return 0;
+    *turn = 0.0;
+    *end = e;
+    return 1;
+}
+
+/* conic-gradient prelude: `from <angle>`, optionally followed by `at <pos>` (into *at), or `at <pos>` alone.
  * Returns 1 = consumed (angle possibly set), 0 = not a prelude (it is the
  * first color stop), -1 = prelude syntax but malformed (poisons the gradient,
  * mirrors grad_direction's -2). */
-static int conic_prelude(const char *seg, int *angle) {
+static int conic_prelude(const char *seg, int *angle, cg_radial *at) {
     const char *p = seg;
     int saw = 0;
     if (csel_lower_ch(p[0]) == 'f' && csel_lower_ch(p[1]) == 'r' &&
@@ -116,20 +133,23 @@ static int conic_prelude(const char *seg, int *angle) {
         (p[4] == ' ' || p[4] == '\t')) {
         p += 5;
         while (*p == ' ' || *p == '\t') ++p;
-        char *end = NULL;
-        long a = strtol(p, &end, 10);
-        if (end == p ||
-            !(csel_lower_ch(end[0]) == 'd' && csel_lower_ch(end[1]) == 'e' &&
-              csel_lower_ch(end[2]) == 'g'))
-            return -1;
-        *angle = (int)(((a % 360) + 360) % 360);
-        p = end + 3;
+        double turn;
+        const char *end = NULL;
+        if (!angle_turn(p, &turn, &end)) return -1;
+        turn -= floor(turn);
+        *angle = (int)(turn * 360.0 + 0.5) % 360;
+        p = end;
         saw = 1;
         while (*p == ' ' || *p == '\t') ++p;
     }
     if (csel_lower_ch(p[0]) == 'a' && csel_lower_ch(p[1]) == 't' &&
-        (p[2] == ' ' || p[2] == '\t'))
+        (p[2] == ' ' || p[2] == '\t')) {
+        cg_radial r;
+        if (at == NULL) return 1;
+        if (cg_parse_radial_prelude(p, &r) != 1) return -1;
+        *at = r;
         return 1;
+    }
     if (saw) return (*p == '\0') ? 1 : -1;
     return 0;
 }
@@ -216,11 +236,10 @@ static int grad_stop_pos(const char *pp, int conic, const char **endp) {
         *endp = ee + 1;
         return (int)(dd * 10.0 + 0.5);
     }
-    if (conic && csel_lower_ch(ee[0]) == 'd' && csel_lower_ch(ee[1]) == 'e' &&
-        csel_lower_ch(ee[2]) == 'g') {
-        if (dd < 0.0 || dd > 360.0) return -1;
-        *endp = ee + 3;
-        return (int)(dd / 360.0 * 1000.0 + 0.5);
+    if (conic && isalpha((unsigned char)*ee)) {
+        if (!angle_turn(pp, &dd, &ee) || dd < 0.0 || dd > 1.0) return -1;
+        *endp = ee;
+        return (int)(dd * 1000.0 + 0.5);
     }
     if (*ee == '\0' || *ee == ' ' || *ee == '\t') {
         if (dd < 0.0 || dd > 100.0) return -1;
@@ -228,6 +247,28 @@ static int grad_stop_pos(const char *pp, int conic, const char **endp) {
         return (int)(dd * 10.0 + 0.5);
     }
     return -1;
+}
+
+/* The stops without a position spread evenly between their neighbours that have one, and none goes back
+ * (CSS Images 3 3.4.3). All of them without: left as -1, evenly spaced. */
+static void settle_positions(int *pos, int n) {
+    int any = 0;
+    for (int k = 0; k < n; ++k) any |= pos[k] >= 0;
+    if (!any) return;
+    if (pos[0] < 0) pos[0] = 0;
+    if (pos[n - 1] < 0) pos[n - 1] = 1000;
+    for (int k = 1, top = pos[0]; k < n; ++k) {
+        if (pos[k] < 0) continue;
+        if (pos[k] < top) pos[k] = top;
+        top = pos[k];
+    }
+    for (int k = 1; k < n; ++k) {
+        if (pos[k] >= 0) continue;
+        int e = k;
+        while (pos[e] < 0) ++e;
+        for (int i = k, lo = pos[k - 1]; i < e; ++i)
+            pos[i] = lo + (pos[e] - lo) * (i - k + 1) / (e - k + 1);
+    }
 }
 
 /* Parses the argument list shared by linear-/radial-/conic-gradient (s[0,n) is
@@ -241,7 +282,7 @@ static int grad_stop_pos(const char *pp, int conic, const char **endp) {
  * CSS_GRAD_STOPS_MAX (stops past the cap are kept out unvalidated), or 0 when
  * the gradient fails closed. */
 static int parse_gradient_args(const char *s, size_t n, int kind, int *angle,
-                               int *colors, int *positions, cg_radial *rad) {
+                               int colors[CSS_GRAD_STOPS_MAX], int positions[CSS_GRAD_STOPS_MAX], cg_radial *rad) {
     *angle = (kind == 2) ? 0 : 180;
     if (rad != NULL) {
         rad->shape = CG_RAD_ELLIPSE; rad->size = CG_RS_FARTHEST_CORNER;
@@ -273,7 +314,7 @@ static int parse_gradient_args(const char *s, size_t n, int kind, int *angle,
             if (interp < 0) return 0;
             if (interp == 1 && seg[0] == '\0') { i = j + 1; continue; }
             if (kind == 2) {
-                int c = conic_prelude(seg, angle);
+                int c = conic_prelude(seg, angle, rad);
                 if (c == 1) { i = j + 1; continue; }
                 if (c == -1) return 0;
             } else if (kind == 1 && rad != NULL) {
@@ -344,6 +385,7 @@ static int parse_gradient_args(const char *s, size_t n, int kind, int *angle,
         i = j + 1;
     }
     if (nstops < 2) return 0;
+    if (positions != NULL) settle_positions(positions, nstops > CSS_GRAD_STOPS_MAX ? CSS_GRAD_STOPS_MAX : nstops);
     return nstops > CSS_GRAD_STOPS_MAX ? CSS_GRAD_STOPS_MAX : nstops;
 }
 
@@ -362,12 +404,12 @@ static int emit_gradient(css_decl *dst, int cap, int angle, int nstops,
     dst[0].prop = P_BG_GRAD_ANGLE; dst[0].ival = angle;
     dst[1].prop = P_BG_GRAD_N;     dst[1].ival = nstops;
     for (int k = 0; k < nstops; ++k) {
-        dst[2 + k].prop = P_BG_GRAD_C0 + k;
+        dst[2 + k].prop = k < 4 ? P_BG_GRAD_C0 + k : P_BG_GRAD_C4 + k - 4;
         dst[2 + k].ival = colors[k];
     }
     if (positions != NULL)
         for (int k = 0; k < nstops; ++k) {
-            dst[2 + nstops + k].prop = P_BG_GRAD_POS0 + k;
+            dst[2 + nstops + k].prop = k < 4 ? P_BG_GRAD_POS0 + k : P_BG_GRAD_POS4 + k - 4;
             dst[2 + nstops + k].ival = positions[k];
         }
     return 2 + nstops + pos_extra;
@@ -397,7 +439,9 @@ static int find_url_token(const char *val, size_t *us, size_t *ue,
             if (*e == '\0') return -1;
             close = strchr(e + 1, ')');
         } else {
-            close = strchr(inner, ')');
+            close = inner;
+            while (*close != '\0' && *close != ')') close += (close[0] == '\\' && close[1] != '\0') ? 2 : 1;
+            if (*close == '\0') close = NULL;
         }
         if (close == NULL) return -1;
         size_t ilen = (size_t)(close - inner);
@@ -407,8 +451,13 @@ static int find_url_token(const char *val, size_t *us, size_t *ue,
             ++inner; ilen -= 2;
         }
         if (ilen == 0 || ilen >= outcap) return -1;
-        memcpy(out, inner, ilen);
-        out[ilen] = '\0';
+        /* An escaped `(` or space is that character (CSS Syntax 3 4.3.7); a hex escape stays as it is. */
+        size_t w = 0;
+        for (size_t k = 0; k < ilen; ++k) {
+            if (inner[k] == '\\' && k + 1 < ilen && !isxdigit((unsigned char)inner[k + 1])) ++k;
+            out[w++] = inner[k];
+        }
+        out[w] = '\0';
         *us = (size_t)(p - val);
         *ue = (size_t)(close - val) + 1;
         return 1;
@@ -484,14 +533,14 @@ static int emit_radial_geom(css_decl *dst, int cap, const cg_radial *r) {
 int cg_expand_bg_image(const char *val, css_decl *dst, int cap,
                            char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap) {
     size_t gs, ge, as, an;
-    int colors[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1 };
-    int grad_pos[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1 };
+    int colors[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    int grad_pos[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     int angle = 180, nst = 0, kind = 0;
     cg_radial rad = { CG_RAD_ELLIPSE, CG_RS_FARTHEST_CORNER, CG_LEN_UNSET, CG_LEN_UNSET, 500, 500 };
     if (find_gradient_call(val, "linear-gradient(", &gs, &ge, &as, &an) == 1)
         nst = parse_gradient_args(val + as, an, 0, &angle, colors, grad_pos, NULL);
     if (nst == 0 && find_gradient_call(val, "conic-gradient(", &gs, &ge, &as, &an) == 1) {
-        nst = parse_gradient_args(val + as, an, 2, &angle, colors, grad_pos, NULL);
+        nst = parse_gradient_args(val + as, an, 2, &angle, colors, grad_pos, &rad);
         if (nst > 0) kind = 2;
     }
     if (nst == 0 && find_radial_gradient(val, &gs, &ge, &as, &an) == 1) {
@@ -503,7 +552,7 @@ int cg_expand_bg_image(const char *val, css_decl *dst, int cap,
         /* the kind rides every gradient emission so a higher-tier linear fully
          * overrides a lower-tier radial/conic (independent cascade slots). */
         if (cap - n >= 1) { dst[n].prop = P_BG_GRAD_RADIAL; dst[n].ival = kind; ++n; }
-        if (kind == 1) n += emit_radial_geom(dst + n, cap - n, &rad);
+        if (kind != 0) n += emit_radial_geom(dst + n, cap - n, &rad);
         if (cap - n >= 1) n += emit_bg_image_url(dst + n, cap - n, NULL, urltab, nurl, urlcap);
         return n;
     }
@@ -520,21 +569,6 @@ int cg_expand_bg_image(const char *val, css_decl *dst, int cap,
         if (clean) use_url = urlbuf;
     }
     if (cap - n >= 1) n += emit_bg_image_url(dst + n, cap - n, use_url, urltab, nurl, urlcap);
-
-    /* R5b: second comma-separated url (layer behind the first). */
-    if (use_url != NULL && cap - n >= 1) {
-        const char *comma = val + ue;
-        while (*comma != '\0' && *comma != ',') ++comma;
-        if (*comma == ',') {
-            char urlbuf2[CSS_URL_MAX];
-            size_t us2, ue2;
-            int uf2 = find_url_token(comma + 1, &us2, &ue2, urlbuf2, sizeof urlbuf2);
-            if (uf2 == 1 && *nurl < urlcap) {
-                memcpy(urltab[*nurl], urlbuf2, strlen(urlbuf2) + 1);
-                dst[n].prop = P_BG_IMAGE_URL2; dst[n].ival = (int)*nurl; ++*nurl; ++n;
-            }
-        }
-    }
     return n;
 }
 
@@ -591,8 +625,8 @@ static int bg_layer_tokens_ok(const char *s) {
 int cg_expand_background(const char *val, css_decl *dst, int cap,
                              char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap) {
     size_t gs = 0, ge = 0, as = 0, an = 0;
-    int colors[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1 };
-    int grad_pos[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1 };
+    int colors[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    int grad_pos[CSS_GRAD_STOPS_MAX] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     int angle = 180, nst = 0, kind = 0;
     cg_radial rad = { CG_RAD_ELLIPSE, CG_RS_FARTHEST_CORNER, CG_LEN_UNSET, CG_LEN_UNSET, 500, 500 };
     int f = find_gradient_call(val, "linear-gradient(", &gs, &ge, &as, &an);
@@ -605,7 +639,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap,
         f = find_gradient_call(val, "conic-gradient(", &gs, &ge, &as, &an);
         if (f < 0) return 0;
         if (f == 1) {
-            nst = parse_gradient_args(val + as, an, 2, &angle, colors, grad_pos, NULL);
+            nst = parse_gradient_args(val + as, an, 2, &angle, colors, grad_pos, &rad);
             if (nst == 0) return 0;
             kind = 2;
         }
@@ -663,7 +697,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap,
     w += emit_gradient(dst + w, cap - w, angle, nst, colors, nst > 0 ? grad_pos : NULL);
     if (nst > 0 && cap - w >= 1) {
         dst[w].prop = P_BG_GRAD_RADIAL; dst[w].ival = kind; ++w;
-        if (kind == 1) w += emit_radial_geom(dst + w, cap - w, &rad);
+        if (kind != 0) w += emit_radial_geom(dst + w, cap - w, &rad);
     }
     if (cap - w >= 1) w += emit_bg_image_url(dst + w, cap - w, uf == 1 ? urlbuf : NULL,
                                              urltab, nurl, urlcap);
@@ -884,7 +918,7 @@ void cg_radial_geometry(const cg_radial *r, double w, double h,
     *cx = x; *cy = y; *rx = ex; *ry = ey;
 }
 
-int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions) {
+int cg_parse_linear(const char *fn, int *angle, int colors[CSS_GRAD_STOPS_MAX], int positions[CSS_GRAD_STOPS_MAX]) {
     size_t gs, ge, as, an;
     if (fn == NULL || find_gradient_call(fn, "linear-gradient(", &gs, &ge, &as, &an) != 1) return 0;
     if (gs != 0 || fn[ge] != '\0') return 0;   /* the whole text is the function, nothing else */

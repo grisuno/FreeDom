@@ -17,6 +17,7 @@ const char *ab_canonical(ab_page p);
 | `about:blank` | `AB_BLANK` | `about:blank` |
 | `about:preferences`, `about:settings`, `about:config` | `AB_PREFERENCES` | `about:preferences` |
 | `about:bookmarks`, `about:history` | `AB_BOOKMARKS` | `about:bookmarks` |
+| `about:addons` | `AB_ADDONS` (los ajustes, abiertos en Extensions) | `about:addons` |
 | cualquier otra cosa (incluido `about:foo`, `ABOUT:x` sin match, `about:preferencesX`) | `AB_NONE` | — |
 
 - El nombre se compara sin distinguir mayúsculas (`About:Preferences` = Firefox).

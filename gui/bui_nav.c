@@ -179,7 +179,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
     if (w->live.frames == NULL) {
         w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
         fh_set_text(w->live.frames, cvt_layout);
-        fh_set_media_decoder(w->live.frames, mf_decode_media);
+        fh_set_media_decoder(w->live.frames, mf_decode_media, mpc_decode_media);
         fh_set_cookie_jar(w->live.frames, sf_document_cookie);
         fh_set_extensions(w->live.frames, w->webext);
         fh_set_media_engine(w->live.frames, mse_for_frame, mse_close_frame);
@@ -512,6 +512,8 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
     if (self == w->live.uid || frame_owner_tab(w, self) == w->active_tab) {
         clipboard_from_page(w, page);
         files_from_page(w, self, page);
+        fullscreen_from_page(w, self, self_url, page);
+        if (self == w->live.uid) fonts_from_page(w, page);
     }
     addons_from_page(w, self, self_url, page);
     for (size_t i = 0; i < page->nws; ++i) {
@@ -998,16 +1000,19 @@ void dispatch_click(browser_window *w, double px, double py, int submit_node) {
         vcl_geom g;
         int has_bar = w->video_rect_ok
             && vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);
+        if (has_bar) vcl_add_buttons(&g, 0, 1);
         double frac = 0.0;
         vcl_hit_kind k = w->video_rect_ok
             ? vcl_hit(has_bar ? &g : NULL, &w->video_rect, px, py, &frac) : VCL_HIT_NONE;
         if (k == VCL_HIT_TOGGLE) video_toggle_pause(w);
         else if (k == VCL_HIT_SEEK) video_seek_to(w, frac * w->video_total_s);
+        else if (k == VCL_HIT_FULL) toggle_fullscreen(w, 1);
         if (k != VCL_HIT_NONE) {
             redraw(w);
             return;
         }
     }
+    if (media_bar_press(w, px, py)) return;
     const char *video_host = NULL;
     const char *video_url = w->video_active ? NULL : video_at_point(w, px, py, &video_host);
     if (video_url != NULL) {
@@ -1018,13 +1023,14 @@ void dispatch_click(browser_window *w, double px, double py, int submit_node) {
         if (url != NULL && video_play(w, url) == 0) {
             w->video_host_href = host;
             host = NULL;
+            if (w->video_host_href == NULL) { w->video_row_href = url; url = NULL; }
         }
         free(host);
         free(url);
         return;
     }
 
-    dom_node_id nid = node_at_point(w, px, py);
+    dom_node_id nid = event_node_at(w, px, py);
     const char *href = link_at_point(w, px, py);
     if (!w->caps.js || w->live.tab_worker == NULL || nid == DOM_NODE_NONE) {
         if (href != NULL) { char *own = strdup(href); if (own != NULL) follow_link(w, own); free(own); }

@@ -56,6 +56,8 @@ static const char JDS_SHIM[] =
     /* An inline module that throws still fires load; one whose graph cannot be loaded fires error. */
     "  function settle(el,go,inline){ var p; try{ p=go(); }catch(e){ if(inline) g.__reportError(e); fire(el,'error'); return; }"
     "    Promise.resolve(p).then(function(){ fire(el,'load'); },function(e){ if(inline||(e&&e.name!=='TypeError')) g.__reportError(e); fire(el,inline?'load':'error'); }); }"
+    "  function nonceOf(el){ var n=el.nonce; return typeof n==='string'&&n!==''?n:Str(__dom.getAttribute(el._h,'nonce')||''); }"
+    "  function refused(what,where){ if(g.console) g.console.error('Content-Security-Policy: The page\u2019s settings blocked '+what+' (script-src-elem) from being executed: '+where); }"
     "  function start(el){ var h=el._h; if(started[h]||nstarted>=MAXS||!connected(h)) return;"
     "    var type=__dom.getAttribute(h,'type'), mod=(type!==null&&lc(type)==='module');"
     "    if(!mod&&type!==null&&!jsType(type)) return;"
@@ -65,10 +67,12 @@ static const char JDS_SHIM[] =
     "    if(src===null||src===''){ if(src===''&&__dom.getAttribute(h,'src')!==null) return;"
     "      var code=(typeof el.text==='string'&&el.text!=='')?el.text:Str(__dom.textContent(h)||'');"
     "      if(code==='') return; started[h]=1; nstarted++;"
+      "      if(g.__cspInline&&!g.__cspInline(code,nonceOf(el),!blocking)){ refused('an inline script','unsafe-inline'); return; }"
     "      if(mod){ g.__later(function(){ settle(el,function(){ return R.module(code,inlineName()); },true); },0); return; }"
     "      exec(code,el,inlineName(),false); return; }"
     "    started[h]=1; nstarted++;"
     "    var url; try{ url=new g.URL(src,g.location.href).href; }catch(e){ url=Str(src); }"
+    "    if(g.__cspScript&&!g.__cspScript(url,nonceOf(el),!blocking)){ refused('a script',url); g.__later(function(){ fire(el,'error'); },0); return; }"
     /* HTML's "force async": a script created by script is async unless the page wrote async=false.
      * The written value lives in __async (js_reflect); the getter then keeps answering true. */
     "    if(el.__async===undefined) Object.defineProperty(el,'__async',{value:true,writable:true,configurable:true});"
@@ -82,8 +86,11 @@ static const char JDS_SHIM[] =
     "    if(body===null){ fire(el,'error'); return; } exec(body,el,url,true); fire(el,'load'); }); }"
     /* A parser-inserted <script async src> (tab.c): fetched without blocking the scripts after it,
      * run when it lands, its load/error fired on its own element. */
-    "  g.__startParserAsync=function(src){ src=Str(src); var el=null, L=g.document.getElementsByTagName('script');"
-    "    for(var i=0;i<L.length&&i<4096;i++){ var h=L[i]._h; if(!started[h]&&__dom.getAttribute(h,'src')===src){ el=L[i]; started[h]=1; nstarted++; break; } }"
+    "  function claim(src){ var L=g.document.getElementsByTagName('script');"
+    "    for(var i=0;i<L.length&&i<4096;i++){ var h=L[i]._h; if(!started[h]&&__dom.getAttribute(h,'src')===src){ started[h]=1; nstarted++; return L[i]; } } return null; }"
+    /* A parser-inserted blocking or deferred <script src> ran, or could not be had. */
+    "  g.__parserScript=function(src,ok){ fire(claim(Str(src)),ok?'load':'error'); };"
+    "  g.__startParserAsync=function(src){ src=Str(src); var el=claim(src);"
     "    var url; try{ url=new g.URL(src,g.location.href).href; }catch(e){ url=src; }"
     "    runSrc(el,url,null); };"
     "  function scan(n,depth){ if(!n||depth>64) return;"
@@ -153,6 +160,19 @@ static JSValue m_checkpoint(JSContext *ctx, JSValueConst self, int argc, JSValue
     return JS_UNDEFINED;
 }
 
+void jds_parser_done(JSContext *ctx, const char *src, int ok) {
+    if (ctx == NULL || src == NULL) return;
+    JSValue g = JS_GetGlobalObject(ctx), f = JS_GetPropertyStr(ctx, g, "__parserScript");
+    if (JS_IsFunction(ctx, f)) {
+        JSValue a[2] = { JS_NewString(ctx, src), JS_NewBool(ctx, ok) }, r = JS_Call(ctx, f, JS_UNDEFINED, 2, a);
+        if (JS_IsException(r)) JS_FreeValue(ctx, JS_GetException(ctx));
+        JS_FreeValue(ctx, r);
+        JS_FreeValue(ctx, a[0]);
+    }
+    JS_FreeValue(ctx, f);
+    JS_FreeValue(ctx, g);
+}
+
 int jds_install(JSContext *ctx) {
     static const JSCFunctionListEntry FN[] = {
         JS_CFUNC_DEF("run", 2, m_run), JS_CFUNC_DEF("module", 2, m_module), JS_CFUNC_DEF("checkpoint", 0, m_checkpoint),
@@ -161,7 +181,8 @@ int jds_install(JSContext *ctx) {
     static const char load[] = "(function(u){ return import(u); })";
     int ok = !JS_IsException(o) && JS_SetPropertyFunctionList(ctx, o, FN, (int)(sizeof FN / sizeof FN[0])) >= 0
           && JS_SetPropertyStr(ctx, o, "load", jn_host_eval(ctx, load, sizeof load - 1, "<dyn-script>")) >= 0;
-    if (JS_SetPropertyStr(ctx, g, "__scriptRun", o) < 0) ok = 0;
+    if (JS_SetPropertyStr(ctx, g, "__scriptRun", o) < 0
+        || JS_DefinePropertyValueStr(ctx, g, "__checkpoint", JS_NewCFunction(ctx, m_checkpoint, "", 0), JS_PROP_CONFIGURABLE) < 0) ok = 0;
     JS_FreeValue(ctx, g);
     JSValue r = ok ? jn_host_eval(ctx, JDS_SHIM, sizeof JDS_SHIM - 1, "<dyn-script>") : JS_EXCEPTION;
     if (JS_IsException(r)) { JS_FreeValue(ctx, JS_GetException(ctx)); return -1; }

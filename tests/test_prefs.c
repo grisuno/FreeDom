@@ -40,6 +40,7 @@ static void test_init_defaults(void **state) {
     assert_int_equal(p.smooth, 1);
     assert_int_equal(p.disk_cache, 1);
     assert_int_equal(p.impersonate, 0);
+    assert_int_equal(p.refuse_google, 0);
     assert_int_equal(p.search_engine, 0);    /* DuckDuckGo */
     assert_int_equal(p.bookmarks_len, 0);
     assert_int_equal(p.history_len, 0);
@@ -99,6 +100,7 @@ static void test_roundtrip(void **state) {
     p.smooth = 0;
     p.disk_cache = 0;
     p.impersonate = 1;
+    p.refuse_google = 1;
     p.search_engine = 3;
     int added = -1;
     assert_int_equal(prefs_bookmark_toggle(&p, "https://example.com/a",
@@ -132,6 +134,7 @@ static void test_roundtrip(void **state) {
     assert_int_equal(q.smooth, 0);
     assert_int_equal(q.disk_cache, 0);
     assert_int_equal(q.impersonate, 1);
+    assert_int_equal(q.refuse_google, 1);
     assert_int_equal(q.search_engine, 3);
     assert_int_equal(q.bookmarks_len, 2);
     assert_string_equal(q.bookmarks[0].url, "https://example.com/a");

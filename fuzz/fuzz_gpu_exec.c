@@ -19,9 +19,9 @@ static void add(uint8_t **b, size_t *n, size_t *cap, uint16_t op, const uint32_t
     if (glw_append(b, n, cap, op, a, na, (const uint8_t *)blob, bl) != GLW_OK) abort();
 }
 
-static void write_seed(const char *dir) {
+static void write_seed(const char *dir, int feedback) {
     char path[256];
-    snprintf(path, sizeof path, "%s/triangle", dir);
+    snprintf(path, sizeof path, "%s/%s", dir, feedback ? "feedback" : "triangle");
     struct stat sb;
     if (stat(path, &sb) == 0) return;
     (void)mkdir(dir, 0700);
@@ -44,6 +44,7 @@ static void write_seed(const char *dir) {
     add(&b, &n, &cap, GLW_ATTACH_SHADER, A(1, 1), NULL, 0);
     add(&b, &n, &cap, GLW_ATTACH_SHADER, A(1, 2), NULL, 0);
     add(&b, &n, &cap, GLW_BIND_ATTRIB_LOCATION, A(1, 0), "p", 1);
+    if (feedback) add(&b, &n, &cap, GLW_TFB_VARYINGS, A(1, 0x8C8C, 1), "gl_Position", sizeof "gl_Position");
     add(&b, &n, &cap, GLW_LINK_PROGRAM, A(1), NULL, 0);
     add(&b, &n, &cap, GLW_USE_PROGRAM, A(1), NULL, 0);
     add(&b, &n, &cap, GLW_GET_UNIFORM_LOCATION, A(1, 7), "col", 3);
@@ -53,7 +54,26 @@ static void write_seed(const char *dir) {
     add(&b, &n, &cap, GLW_VERTEX_ATTRIB_POINTER, A(0, 2, 0x1406, 0, 0, 0), NULL, 0);
     add(&b, &n, &cap, GLW_ENABLE_VAA, A(0), NULL, 0);
     add(&b, &n, &cap, GLW_UNIFORM, A(7, GLW_U4F, 1, 0), red, sizeof red);
+    if (feedback) {
+        add(&b, &n, &cap, GLW_CREATE_BUFFER, A(2), NULL, 0);
+        add(&b, &n, &cap, GLW_CREATE_TFB, A(1), NULL, 0);
+        add(&b, &n, &cap, GLW_BIND_TFB, A(1), NULL, 0);
+        add(&b, &n, &cap, GLW_BIND_BUFFER_BASE, A(0x8C8E, 0, 2), NULL, 0);
+        add(&b, &n, &cap, GLW_BUFFER_DATA, A(0x8C8E, 0x88E9, 48), NULL, 0);
+        add(&b, &n, &cap, GLW_CREATE_QUERY, A(1), NULL, 0);
+        add(&b, &n, &cap, GLW_BEGIN_QUERY, A(0x8C88, 1), NULL, 0);
+        add(&b, &n, &cap, GLW_BEGIN_TFB, A(4), NULL, 0);
+    }
     add(&b, &n, &cap, GLW_DRAW_ARRAYS, A(4, 0, 3), NULL, 0);
+    if (feedback) {
+        add(&b, &n, &cap, GLW_PAUSE_TFB, NULL, 0, NULL, 0);
+        add(&b, &n, &cap, GLW_RESUME_TFB, NULL, 0, NULL, 0);
+        add(&b, &n, &cap, GLW_END_TFB, NULL, 0, NULL, 0);
+        add(&b, &n, &cap, GLW_END_QUERY, A(0x8C88), NULL, 0);
+        add(&b, &n, &cap, GLW_GET_QUERY_RESULT, A(1), NULL, 0);
+        add(&b, &n, &cap, GLW_GET_BUFFER_SUB_DATA, A(0x8C8E, 0, 48), NULL, 0);
+        add(&b, &n, &cap, GLW_GET_TFB_VARYING, A(1, 0), NULL, 0);
+    }
     add(&b, &n, &cap, GLW_GET_ERROR, NULL, 0, NULL, 0);
     add(&b, &n, &cap, GLW_READ_PIXELS, A(0, 0, 8, 8), NULL, 0);
     add(&b, &n, &cap, GLW_PRESENT, NULL, 0, NULL, 0);
@@ -66,7 +86,7 @@ static void write_seed(const char *dir) {
 int LLVMFuzzerInitialize(int *argc, char ***argv) {
     (void)argc; (void)argv;
     const char *dir = getenv("GPU_FUZZ_CORPUS");
-    write_seed(dir != NULL ? dir : "build/corpus_gpu");
+    for (int k = 0; k < 2; ++k) write_seed(dir != NULL ? dir : "build/corpus_gpu", k);
     g_x = gpu_exec_open();
     if (g_x == NULL) fprintf(stderr, "fuzz_gpu_exec: no GPU on this host; inputs only checked\n");
     return 0;

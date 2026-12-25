@@ -492,7 +492,7 @@ static JSValue n_from_rgba(JSContext *ctx, JSValueConst this_val, int argc, JSVa
     (void)c2d_put_image_data(tmp, d, (uint32_t)w, (uint32_t)h, 0, 0, 0, 0, (int32_t)w, (int32_t)h);
     uint32_t pw = 0, ph = 0, st = 0;
     const uint8_t *p = c2d_pixels(tmp, &pw, &ph, &st);
-    img_pixels px = { pw, ph, st, NULL, 1 };
+    img_pixels px = { pw, ph, st, NULL, 1, 0 };
     px.data = p ? (uint8_t *)malloc((size_t)st * ph) : NULL;
     if (px.data != NULL) memcpy(px.data, p, (size_t)st * ph);
     c2d_free(tmp);
@@ -509,7 +509,7 @@ static JSValue n_from_argb(JSContext *ctx, JSValueConst this_val, int argc, JSVa
     double w = arg_num(ctx, argc, argv, 1), h = arg_num(ctx, argc, argv, 2);
     if (!isfinite(w) || !isfinite(h) || w < 1 || h < 1 || w > C2D_MAX_SIDE || h > C2D_MAX_SIDE
         || w * h > (double)C2D_MAX_PIXELS || (size_t)w * (size_t)h * 4u != len) return JS_NULL;
-    img_pixels px = { (uint32_t)w, (uint32_t)h, (uint32_t)w * 4u, (uint8_t *)malloc(len), 1 };
+    img_pixels px = { (uint32_t)w, (uint32_t)h, (uint32_t)w * 4u, (uint8_t *)malloc(len), 1, 0 };
     if (px.data == NULL) return JS_NULL;
     memcpy(px.data, d, len);
     return new_image(ctx, s, &px);
@@ -522,7 +522,7 @@ static JSValue n_snap(JSContext *ctx, JSValueConst this_val, int argc, JSValueCo
     uint32_t w = 0, h = 0, st = 0;
     const uint8_t *p = c2d_pixels(cv->c, &w, &h, &st);
     if (p == NULL) return JS_NULL;
-    img_pixels px = { w, h, st, (uint8_t *)malloc((size_t)st * h), 1 };
+    img_pixels px = { w, h, st, (uint8_t *)malloc((size_t)st * h), 1, 0 };
     if (px.data != NULL) memcpy(px.data, p, (size_t)st * h);
     return new_image(ctx, s, &px);
 }
@@ -828,7 +828,7 @@ static const char JC_SHIM[] =
     "    if(src===null||src===undefined||typeof src!=='object') throw new TypeError('createImageBitmap: argument is not an image source');"
     "    if(IM.has(src)&&!(src instanceof g.HTMLElement)){ ok(bitmap(IM.get(src))); return; }"
     "    var cv=CV.get(src); if(cv){ ok(bitmap(surf(cv)?N.snap(surf(cv)):null)); return; }"
-    "    if(typeof g.Blob==='function'&&src instanceof g.Blob){ ok(bitmap(N.decode(src._b))); return; }"
+    "    if(typeof g.Blob==='function'&&src instanceof g.Blob){ ok(bitmap(N.decode(src.__b))); return; }"
     "    if(src.data&&src.width!==undefined&&src.height!==undefined&&!(src instanceof g.HTMLElement)){"
     "      ok(bitmap(N.fromRGBA(new Uint8Array(src.data.buffer,src.data.byteOffset,src.data.length),src.width|0,src.height|0))); return; }"
     "    if(typeof src.decode==='function'){ src.decode().then(function(){ ok(bitmap(IM.get(src)||null)); },"
@@ -913,7 +913,7 @@ static const char JC_SHIM[] =
     "      function done(img){ if(gen===s.gen) settle(el,s,img||null); }"
     "      if(/^data:/i.test(abs)){ Promise.resolve().then(function(){ done(N.decodeData(abs)); }); return; }"
     "      if(/^blob:/i.test(abs)){ var b=g.__objectUrl&&g.__objectUrl(abs);"
-    "        Promise.resolve().then(function(){ done(b&&b._b?N.decode(b._b):null); }); return; }"
+    "        Promise.resolve().then(function(){ done(b&&b.__b?N.decode(b.__b):null); }); return; }"
     "      if(!/^https?:/i.test(abs)){ Promise.resolve().then(function(){ done(null); }); return; }"
     "      g.__netGet('image',abs,function(r){"
     "        done(r&&r.status>=200&&r.status<300&&r.bodyRaw?N.decode(new Uint8Array(r.bodyRaw)):null); }); }"

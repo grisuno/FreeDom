@@ -20,7 +20,7 @@ static void test_model_is_firefox_like(void **state) {
     /* Every action the spec lists is reachable, Settings and Quit at the end. */
     static const am_action need[] = { AM_NEW_TAB, AM_REOPEN_TAB, AM_OPEN_FILE, AM_BOOKMARK_PAGE, AM_BOOKMARKS,
         AM_ZOOM, AM_FIND, AM_READER, AM_SAVE_PDF, AM_SAVE_PNG, AM_SITE_INFO, AM_FREEBUG,
-        AM_SETTINGS, AM_QUIT };
+        AM_EXTENSIONS, AM_SETTINGS, AM_QUIT };
     for (size_t i = 0; i < sizeof need / sizeof need[0]; ++i) assert_true(am_row_of(need[i]) >= 0);
     assert_int_equal(am_item_at(n - 1)->action, AM_QUIT);
     assert_true(am_row_of(AM_SETTINGS) > am_row_of(AM_FREEBUG));

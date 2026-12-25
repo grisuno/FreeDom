@@ -65,12 +65,11 @@ size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_ro
         add(&b, PM_COPY_LINK, "Copy Link", "", 1);
     }
     b.line = 1;
-    if (c->image && !c->action) {
-        if (c->image_fetchable) {
-            add(&b, PM_OPEN_IMAGE, "Open Image in New Tab", "", 1);
-            add(&b, PM_SAVE_IMAGE, "Save Image As\xE2\x80\xA6", "", 1);
-        }
-        add(&b, PM_COPY_IMAGE, "Copy Image Link", "", 1);
+    if ((c->image || c->image_pixels) && !c->action) {
+        if (c->image_fetchable) add(&b, PM_OPEN_IMAGE, "Open Image in New Tab", "", 1);
+        if (c->image_fetchable || c->image_pixels) add(&b, PM_SAVE_IMAGE, "Save Image As\xE2\x80\xA6", "", 1);
+        if (c->image_pixels) add(&b, PM_COPY_PIXELS, "Copy Image", "", 1);
+        if (c->image) add(&b, PM_COPY_IMAGE, "Copy Image Link", "", 1);
     }
     b.line = 1;
     if (c->editable && !c->action) {
@@ -87,7 +86,7 @@ size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_ro
             add(&b, PM_SEARCH, l, "", 1);
         }
     }
-    int page = !c->link && !c->image && !c->editable && !c->action && sel == NULL;
+    int page = !c->link && !c->image && !c->image_pixels && !c->editable && !c->action && sel == NULL;
     if (page) {
         add(&b, PM_BACK, "Back", "Alt+Left", c->can_back);
         add(&b, PM_FORWARD, "Forward", "Alt+Right", c->can_forward);
@@ -105,6 +104,7 @@ size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_ro
     b.cap = cap;
     b.line = 1;
     if (c->action) add(&b, PM_MANAGE_EXTENSIONS, "Manage Extensions", "", 1);
+    else if (c->element) add(&b, PM_INSPECT, "Inspect Element", "Ctrl+Shift+C", 1);
     else if (!c->editable) add(&b, PM_CONSOLE, "Developer Console", "F12", 1);
     return b.n;
 }

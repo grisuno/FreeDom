@@ -81,6 +81,26 @@ static void test_descendant_beats_smaller_ancestor(void **state) {
     (void)bh_pick_tree(r, 4, 50, 10, loop, 4);
 }
 
+/* make hitparity, stacking.html: a grid item pulled over its narrower neighbour is on top of it. */
+static void test_painted_last_wins(void **state) {
+    (void)state;
+    static const int parent[] = { -1, 0, 0, 0, 3 }, flat[5] = { 0 }, raised[] = { 0, 1, 0, 0, 0 }, sunk[] = { 0, 0, 0, -1, 7 };
+    const bh_rect r[] = {
+        { 0, 0, 400, 100, 10, 0, 0 },
+        { 0, 0, 200, 60, 11, 0, 1 },
+        { 0, 0, 50, 60, 12, 0, 2 },
+        { 0, 0, 260, 60, 13, 0, 3 },
+        { 0, 0, 260, 30, 14, 0, 4 },
+    };
+#define PICK(level, x, y) bh_pick_rect(r, 5, x, y, parent, level, 5)->node
+    assert_int_equal(PICK(flat, 10, 50), 13);        /* later than both, though wider */
+    assert_int_equal(PICK(flat, 10, 10), 14);        /* its child */
+    assert_int_equal(PICK(raised, 10, 10), 11);      /* positioned: over the later branch, child included */
+    assert_int_equal(PICK(sunk, 10, 10), 12);        /* z 7 inside a branch at -1 stays under */
+    assert_int_equal(PICK(flat, 300, 10), 10);
+#undef PICK
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_innermost_wins),
@@ -88,6 +108,7 @@ int main(void) {
         cmocka_unit_test(test_ties_layer_then_order),
         cmocka_unit_test(test_degenerate_skipped),
         cmocka_unit_test(test_descendant_beats_smaller_ancestor),
+        cmocka_unit_test(test_painted_last_wins),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

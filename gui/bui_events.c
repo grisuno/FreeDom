@@ -89,6 +89,46 @@ static void save_download(browser_window *w, const char *url, const char *bytes,
     redraw(w);
 }
 
+typedef struct png_buf { char *b; size_t n, cap; } png_buf;
+
+static cairo_status_t png_grow(void *closure, const unsigned char *data, unsigned len) {
+    png_buf *p = (png_buf *)closure;
+    if (len > FC_IMAGE_PNG_MAX - p->n) return CAIRO_STATUS_WRITE_ERROR;
+    if (p->n + len > p->cap) {
+        size_t cap = p->cap != 0 ? p->cap : 64u * 1024u;
+        while (cap < p->n + len) cap *= 2;
+        char *b = (char *)realloc(p->b, cap);
+        if (b == NULL) return CAIRO_STATUS_NO_MEMORY;
+        p->b = b;
+        p->cap = cap;
+    }
+    memcpy(p->b + p->n, data, len);
+    p->n += len;
+    return CAIRO_STATUS_SUCCESS;
+}
+
+/* The picture as the page shows it: decoded in the worker and written again here, so what the file
+ * carried besides its pixels (EXIF, a camera's position) does not travel. 0 on failure. */
+int png_encode(cairo_surface_t *s, char **out, size_t *len) {
+    png_buf p = { NULL, 0, 0 };
+    if (s == NULL || cairo_surface_write_to_png_stream(s, png_grow, &p) != CAIRO_STATUS_SUCCESS) {
+        free(p.b);
+        return 0;
+    }
+    *out = p.b;
+    *len = p.n;
+    return 1;
+}
+
+/* Saves a picture that has no address to ask again: a data: URL, a local file, a canvas. */
+void image_save_png(browser_window *w, cairo_surface_t *s) {
+    char *png = NULL;
+    size_t n = 0;
+    if (png_encode(s, &png, &n)) save_download(w, "image.png", png, n, "image/png", NULL);
+    else { browser_set_status(&w->bs, "Could not save the image.", now_ms()); redraw(w); }
+    free(png);
+}
+
 /* Ctrl+S: save the current page's cached source to ~/Downloads/freedom. No network
  * round-trip -- the bytes already in the page cache are written. */
 void save_current_page(browser_window *w) {
@@ -119,6 +159,9 @@ static void adopt_document(browser_window *w, fetch_job *j) {
 
     /* Image policy resolves srcs against this origin (the requested URL, as before). */
     set_cache(w, html, len, j->url);
+    w->cur_inline = j->inline_ok;
+    w->cur_csp = j->csp;             /* set_cache dropped the previous one */
+    j->csp = NULL;
     w->conn_known = 1;               /* this document is exactly what this fetch delivered */
     w->conn_downgrade = j->downgraded;
     memcpy(w->conn_tls, j->tls, sizeof w->conn_tls);
@@ -227,6 +270,7 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
         fonts_drop(w->live.fonts);
         w->live.fonts = j->fonts;
         j->fonts = NULL;
+        fonts_grow(w);
         redraw(w);
         return;
     }
@@ -337,6 +381,11 @@ static int save_deliver(browser_window *w, const fetch_job *j) {
 void drain_fetch_results(browser_window *w) {
     fetch_job *j;
     while (read(w->fetch_pipe[0], &j, sizeof j) == (ssize_t)sizeof j) {
+        if (j->ask != NULL) {              /* its script is waiting; a navigation given up needs none */
+            if (!nt_cancelled(j->nav)) measure_answer(w, j->ask);
+            fetch_job_free(j);
+            continue;
+        }
         if (ext_panel_deliver(w, j) || addons_deliver(w, j) || save_deliver(w, j)) { fetch_job_free(j); continue; }
         /* Route by token identity, not tab position (tabs are reordered by drag). */
         nt_token *parked[UI_MAX_TABS];
@@ -565,6 +614,7 @@ void menu_activate(browser_window *w, int row, am_part part) {
         case AM_SAVE_PNG:      export_png(w); break;
         case AM_SITE_INFO:     open_site_panel(w); break;
         case AM_FREEBUG:       freebug_toggle(w); break;
+        case AM_EXTENSIONS:    open_internal(w, "about:addons"); break;
         case AM_SETTINGS:      open_internal(w, "about:preferences"); break;
         case AM_QUIT:          w->running = 0; break;
         default:               break;
@@ -635,7 +685,7 @@ static double draw_hover_url(cairo_t *cr, browser_window *w) {
 /* Draws the transient status toast (a banner near the bottom of the window),
  * raised by bottom_offset so it stacks above the hover-URL strip when both show. */
 static void draw_toast(cairo_t *cr, browser_window *w, double bottom_offset) {
-    const char *msg = browser_status_text(&w->bs, now_ms());
+    const char *msg = debug_stopped(w) != NULL ? "Paused in the debugger: F8 resumes, F10 steps" : browser_status_text(&w->bs, now_ms());
     if (msg == NULL) return;
     const ui_theme *th = &w->theme;
 
@@ -807,7 +857,8 @@ static void paint(browser_window *w) {
     set_rgb(cr, th->window_bg);
     cairo_paint(cr);
 
-    paint_chrome(cr, w);
+    const int revealed = w->fullscreen && !chrome_hidden(w);   /* over the page, which keeps the whole window */
+    if (!w->fullscreen) paint_chrome(cr, w);
 
     /* The plain-text viewer (start and error pages) keeps a monospace cell grid. */
     cairo_select_font_face(cr, "monospace", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
@@ -892,8 +943,10 @@ static void paint(browser_window *w) {
     }
 
     cairo_restore(cr);  /* end content-viewport clip */
+    if (revealed) paint_chrome(cr, w);
 
     /* Scrollbar over the content's right gutter, then overlays on top. */
+    inspect_paint(cr, w);
     iscroll_paint_thumb(cr, w);
     draw_scrollbar(cr, w);
     draw_findbar(cr, w);
@@ -994,15 +1047,16 @@ static void toplevel_configure(void *data, struct xdg_toplevel *t,
         if (w->reader) apply_theme(w);
     }
     /* Track the maximized state so the titlebar button toggles correctly. */
+    int full = 0;
     w->maximized = 0;
-    w->fullscreen = 0;
     if (states != NULL) {
         const uint32_t *st;
         wl_array_for_each(st, states) {
             if (*st == XDG_TOPLEVEL_STATE_MAXIMIZED) w->maximized = 1;
-            if (*st == XDG_TOPLEVEL_STATE_FULLSCREEN) w->fullscreen = 1;
+            if (*st == XDG_TOPLEVEL_STATE_FULLSCREEN) full = 1;
         }
     }
+    fullscreen_configured(w, width, height, full);
 }
 static void toplevel_close(void *data, struct xdg_toplevel *t) {
     (void)t;

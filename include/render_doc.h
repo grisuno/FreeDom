@@ -239,6 +239,7 @@ typedef struct rd_block {
      * are the vertical margins, which CSS 2.1 8.3 also resolves against the
      * containing WIDTH. Gated by caps.css like their px halves. */
     int              box_w_pct;
+    int              media;       /* pv_run.media */
     int              img_h_css;   /* pv_run.img_h_css: video_h is a CSS px height */
     int              img_inline;  /* pv_run.img_inline */
     int              img_strut;   /* pv_run.img_strut */

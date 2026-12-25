@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<title>Grid: named lines and rows shared by a spanning item</title>
+<style>
+body { margin: 0; font: 16px/20px Arial, sans-serif; }
+.page { display: grid; grid-template-columns: [full-start] 16px [wide-start] 1fr [content-start] minmax(0, 480px) [content-end] 1fr [wide-end] 16px [full-end]; margin-bottom: 10px; }
+.page > * { grid-column: content; background: #def; }
+.page > .full { grid-column: full; background: #fde; }
+.page > .wide { grid-column: wide-start / content-end; background: #dfd; }
+.rows { display: grid; grid-template-columns: 100px 100px; margin-bottom: 10px; }
+.tall { grid-row: span 2; height: 120px; background: #ccf; }
+td { padding: 0; }
+</style>
+<div class="page"><div class="full">full</div><div>content</div><div class="wide">wide-start / content-end</div></div>
+<div class="rows"><i>a</i><div class="tall">two rows</div><i>b</i></div>
+<div class="rows" style="grid-template-rows: 1fr 1fr"><i>c</i><div style="height: 50px">d</div><i>e</i><i>f</i></div>
+<table border="1"><tr><td rowspan="2"><div style="height: 120px">two rows</div></td><td>b</td></tr><tr><td><div style="height: 40px">c</div></td></tr></table>

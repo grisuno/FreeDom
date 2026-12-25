@@ -1019,7 +1019,48 @@ void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, co
 #define BUI_VKNOB_R      6.0
 #define BUI_VTEXT_SIZE   12.0
 
-void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total) {
+/* A loudspeaker, with waves or crossed out. */
+static void paint_speaker(cairo_t *cr, const vcl_rect *r, double volume) {
+    const double cx = r->x + r->w / 2.0, cy = r->y + r->h / 2.0, s = r->h * 0.3;
+    cairo_move_to(cr, cx - s * 1.2, cy - s * 0.4);
+    cairo_line_to(cr, cx - s * 0.6, cy - s * 0.4);
+    cairo_line_to(cr, cx, cy - s);
+    cairo_line_to(cr, cx, cy + s);
+    cairo_line_to(cr, cx - s * 0.6, cy + s * 0.4);
+    cairo_line_to(cr, cx - s * 1.2, cy + s * 0.4);
+    cairo_close_path(cr);
+    cairo_fill(cr);
+    cairo_set_line_width(cr, 1.6);
+    if (volume <= 0.0) {
+        cairo_move_to(cr, cx + s * 0.4, cy - s * 0.45);
+        cairo_line_to(cr, cx + s * 1.3, cy + s * 0.45);
+        cairo_move_to(cr, cx + s * 1.3, cy - s * 0.45);
+        cairo_line_to(cr, cx + s * 0.4, cy + s * 0.45);
+        cairo_stroke(cr);
+        return;
+    }
+    for (int i = 0; i < (volume > 0.5 ? 2 : 1); ++i) {
+        cairo_new_sub_path(cr);
+        cairo_arc(cr, cx, cy, s * (0.6 + 0.5 * i), -0.8, 0.8);
+        cairo_stroke(cr);
+    }
+}
+
+/* Four corners: outwards to fill the screen, inwards to leave it. */
+static void paint_corners(cairo_t *cr, const vcl_rect *r, int inwards) {
+    const double cx = r->x + r->w / 2.0, cy = r->y + r->h / 2.0, out = r->h * 0.27, in = out * 0.4;
+    const double tip = inwards ? in : out, end = inwards ? out : in;
+    cairo_set_line_width(cr, 2.0);
+    for (int i = 0; i < 4; ++i) {
+        const double sx = (i & 1) ? 1.0 : -1.0, sy = (i & 2) ? 1.0 : -1.0;
+        cairo_move_to(cr, cx + sx * end, cy + sy * tip);
+        cairo_line_to(cr, cx + sx * tip, cy + sy * tip);
+        cairo_line_to(cr, cx + sx * tip, cy + sy * end);
+    }
+    cairo_stroke(cr);
+}
+
+void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total, double volume, int full) {
     if (cr == NULL || g == NULL || g->bar.w <= 0.0) return;
     cairo_save(cr);
     cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, BUI_VBAR_ALPHA);
@@ -1041,6 +1082,19 @@ void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos,
     }
     cairo_fill(cr);
 
+    if (g->sound.w > 0.0) paint_speaker(cr, &g->sound, volume);
+    if (g->full.w > 0.0) paint_corners(cr, &g->full, full);
+    if (g->volume.w > 0.0) {
+        const double vx = g->volume.w * vcl_clamp_frac(volume), r = g->volume.h / 2.0;
+        cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, BUI_VTRACK_ALPHA);
+        bui_round_rect(cr, g->volume.x, g->volume.y, g->volume.w, g->volume.h, r);
+        cairo_fill(cr);
+        cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+        if (vx > 0.0) { bui_round_rect(cr, g->volume.x, g->volume.y, vx, g->volume.h, r); cairo_fill(cr); }
+        cairo_arc(cr, g->volume.x + vx, g->volume.y + r, BUI_VKNOB_R - 1.0, 0.0, BUI_TWO_PI);
+        cairo_fill(cr);
+    }
+
     double frac = (total > 0.0) ? vcl_clamp_frac(pos / total) : 0.0;
     cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, BUI_VTRACK_ALPHA);
     bui_round_rect(cr, g->track.x, g->track.y, g->track.w, g->track.h, g->track.h / 2.0);
@@ -1054,7 +1108,7 @@ void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos,
         cairo_fill(cr);
     }
 
-    if (g->text_x + VCL_TEXT_W <= g->bar.x + g->bar.w + 0.5) {
+    if (g->text_x >= g->track.x + g->track.w && g->text_x + VCL_TEXT_W <= g->bar.x + g->bar.w + 0.5) {
         char a[16], b[16], line[40];
         vcl_format_time(pos, a, sizeof a);
         vcl_format_time(total, b, sizeof b);

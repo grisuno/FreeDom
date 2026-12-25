@@ -1,0 +1,3 @@
+# page	score accepted	why it is farther by pixels and nearer by geometry (make geom)
+lobsters	1.56	the avatar keeps its vertical-align: a byline is 24 px (Firefox 23.2, before 25); the offline reference draws the missing avatars as text
+site-discord	12.42	its hero <video> is a click-to-play placeholder here (no page starts media by itself), Firefox paints the poster frame

@@ -185,6 +185,11 @@ static bt_status layout_flex_ltr(bt_node *node, bt_node *const *kids, size_t nk,
             double extra = line_h[L] - c->h, dy = 0.0;
             /* stretch fills the line (9.4 step 11); the caller downgrades it
              * to start for an item with a definite height. */
+            const int at_top = (c->mauto & BT_MAUTO_TOP) != 0, at_bot = (c->mauto & BT_MAUTO_BOTTOM) != 0;
+            if ((at_top || at_bot) && extra > 0.0) {      /* 8.1: they take the free space, no alignment left */
+                c->y = ytop + (at_top ? extra / (at_bot ? 2.0 : 1.0) : 0.0);
+                continue;
+            }
             if (c->align == BT_ALIGN_STRETCH && extra > 0.0) { c->h = line_h[L]; extra = 0.0; }
             if (c->align == BT_ALIGN_CENTER) dy = extra / 2.0;
             else if (c->align == BT_ALIGN_END) dy = extra;
@@ -233,6 +238,12 @@ static int row_track(const bt_node *node, size_t r) {
     return (node->grid_row_track != NULL && r < node->grid_nrow_track) ? node->grid_row_track[r] : 0;
 }
 
+/* Flex factor x100 of a row, 0 when it takes no share (`0fr` travels as -1). */
+static double row_flex(const bt_node *node, size_t r) {
+    int t = row_track(node, r);
+    return t < -1 ? (double)-t : 0.0;
+}
+
 /* align-content packs the rows where it says instead of letting the auto ones stretch. */
 static int rows_packed(const bt_node *node) {
     return node->align_content != CSS_AK_UNSET && node->align_content != CSS_AK_AUTO
@@ -245,7 +256,7 @@ static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, doub
     for (size_t r = 0; r < nrows; ++r) {
         int t = row_track(node, r);
         if (t > 0) { rowh[r] = (double)t; fixed += rowh[r]; }
-        else if (t < 0) frsum += (double)(-t);
+        else if (t < 0) frsum += row_flex(node, r);
         else { fixed += rowh[r]; ++nauto; }
     }
     double inner = node->inner_h;
@@ -261,9 +272,9 @@ static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, doub
             for (size_t r = 0; r < nrows; ++r) {
                 int t = row_track(node, r);
                 if (t >= 0 || rowh[r] < 0.0) continue;
-                if (rowh[r] > unit * (double)(-t)) {
+                if (rowh[r] > unit * row_flex(node, r)) {
                     pool -= rowh[r];
-                    fs -= (double)(-t);
+                    fs -= row_flex(node, r);
                     rowh[r] = -rowh[r] - 1.0;   /* mark inflexible (restored below) */
                     changed = 1;
                 }
@@ -275,7 +286,7 @@ static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, doub
             int t = row_track(node, r);
             if (t >= 0) continue;
             if (rowh[r] < 0.0) rowh[r] = -rowh[r] - 1.0;
-            else rowh[r] = unit * (double)(-t);
+            else rowh[r] = unit * row_flex(node, r);
         }
     } else if (nauto > 0 && free_px > 0.0 && !rows_packed(node)) {
         double each = free_px / (double)nauto;
@@ -284,6 +295,79 @@ static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, doub
             if (t == 0) rowh[r] += each;
         }
     }
+}
+
+/* Items that span rows, once the rows their neighbours alone ask for are known (CSS Grid 1 11.5
+ * steps 3 and 4), the shorter spans first. What the spanned rows do not hold already goes to the
+ * content-sized ones in equal parts, or in a table to every row by its height (the last one when
+ * all are empty: Gecko's rule); an item crossing a fr row asks nothing of them. */
+static void grid_span_rows(const bt_node *node, bt_node *const *kids, size_t nk, const size_t *prow,
+                           const int *row_span, double *rowh, size_t nrows, double rgap) {
+    for (size_t r = 0; r < nrows; ++r)
+        if (row_track(node, r) > 0) rowh[r] = (double)row_track(node, r);
+    for (size_t sp = 2, more = 1; more && sp <= nrows; ++sp) {
+        double need[BT_MAX_CHILDREN] = { 0.0 };
+        more = 0;
+        for (size_t i = 0; i < nk; ++i) {
+            if (row_span[i] < 2 || (size_t)row_span[i] < sp) continue;
+            if ((size_t)row_span[i] > sp) { more = 1; continue; }
+            double have = rgap * (double)(sp - 1);
+            size_t autos = 0, fr = 0;
+            for (size_t r = prow[i]; r < prow[i] + sp && r < nrows; ++r) {
+                have += rowh[r];
+                autos += row_track(node, r) == 0;
+                fr += row_track(node, r) < 0;
+            }
+            if (node->grid_table) {
+                double rows = have - rgap * (double)(sp - 1), more_h = kids[i]->h - have;
+                size_t last = prow[i] + sp - 1;
+                for (size_t r = prow[i]; more_h > 0.0 && r <= last && r < nrows; ++r) {
+                    double add = (rows > 0.0) ? more_h * rowh[r] / rows : (r == last) ? more_h : 0.0;
+                    if (add > need[r]) need[r] = add;
+                }
+                continue;
+            }
+            double each = (autos > 0 && fr == 0) ? (kids[i]->h - have) / (double)autos : 0.0;
+            for (size_t r = prow[i]; each > 0.0 && r < prow[i] + sp && r < nrows; ++r)
+                if (row_track(node, r) == 0 && each > need[r]) need[r] = each;
+        }
+        for (size_t r = 0; r < nrows; ++r) rowh[r] += need[r];
+    }
+}
+
+/* 11.7.1 with no definite height: 1fr is what the most demanding fr row, or item across fr rows,
+ * needs, and every fr row takes its share of it. */
+static void grid_fr_rows(const bt_node *node, bt_node *const *kids, size_t nk, const size_t *prow,
+                         const int *row_span, double *rowh, size_t nrows, double rgap) {
+    double fr = 0.0;
+    for (size_t r = 0; r < nrows; ++r) {
+        double f = row_flex(node, r) / 100.0;
+        if (f > 0.0 && rowh[r] / (f > 1.0 ? f : 1.0) > fr) fr = rowh[r] / (f > 1.0 ? f : 1.0);
+    }
+    for (size_t i = 0; i < nk; ++i) {
+        if (row_span[i] < 2) {      /* one that gives counted for nothing in its row, and for all here */
+            double f = prow[i] < nrows ? row_flex(node, prow[i]) / 100.0 : 0.0;
+            if (f > 0.0 && kids[i]->h / (f > 1.0 ? f : 1.0) > fr) fr = kids[i]->h / (f > 1.0 ? f : 1.0);
+            continue;
+        }
+        size_t end = prow[i] + (size_t)row_span[i];
+        double f = 0.0, left = kids[i]->h - rgap * (double)(row_span[i] - 1);
+        for (size_t r = prow[i]; r < end && r < nrows; ++r) {
+            int t = row_track(node, r);
+            if (t < 0) f += row_flex(node, r) / 100.0;
+            else left -= rowh[r];
+        }
+        if (f > 0.0 && left / (f > 1.0 ? f : 1.0) > fr) fr = left / (f > 1.0 ? f : 1.0);
+    }
+    for (size_t r = 0; r < nrows; ++r) {
+        double h = fr * row_flex(node, r) / 100.0;
+        if (h > rowh[r]) rowh[r] = h;
+    }
+}
+
+static int rows_are_px(const bt_node *node, size_t r0, size_t r1) {
+    for (size_t r = r0; r <= r1; ++r) if (row_track(node, r) <= 0) return 0;
+    return 1;
 }
 
 static double size_px(const bt_size *z, double area) { return z->px + (double)z->pm * area / 1000.0; }
@@ -375,49 +459,22 @@ static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
         jx[i] = grid_item_shift(kids[i], area - iw);
         bt_status r = layout_node(kids[i], iw, depth + 1);
         if (r != BT_OK) return r;
-        /* With sized row tracks a SPANNING item contributes to its rows only after
-         * the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come
-         * last); without them it keeps the historical first-row contribution. */
-        if (tracked && row_span[i] > 1) continue;
+        /* Items spanning several rows come last (CSS Grid 1 11.5): grid_span_rows. */
+        if (row_span[i] > 1) continue;
         double least = kids[i]->h;
-        if (kids[i]->gives && node->inner_h > 0.0) {
+        if (kids[i]->gives) {
             int t = row_track(node, prow[i]);
             if (t < 0) least = 0.0;
-            else if (t == 0 && nrows == 1 && least > node->inner_h) least = node->inner_h;
+            else if (node->inner_h > 0.0 && t == 0 && nrows == 1 && least > node->inner_h) least = node->inner_h;
         }
         if (least > rowh[prow[i]]) rowh[prow[i]] = least;
     }
+    grid_span_rows(node, kids, nk, prow, row_span, rowh, nrows, rgap);
     if (tracked || node->inner_h > 0.0) grid_size_rows(node, rowh, nrows, rgap);
+    if (!(node->inner_h > 0.0)) grid_fr_rows(node, kids, nk, prow, row_span, rowh, nrows, rgap);
 
     double rowy[BT_MAX_CHILDREN];
     double yy = pt;
-    for (size_t r = 0; r < nrows; ++r) {
-        rowy[r] = yy;
-        yy += rowh[r] + rgap;
-    }
-    /* Rowspan height redistribution: for each cell spanning multiple rows,
-     * ensure the cumulative height of the spanned rows is at least the cell's
-     * content height. Add the deficit to the last spanned row so the spanning
-     * cell's paint rect covers the full area. */
-    for (size_t i = 0; i < nk; ++i) {
-        int rsp = row_span[i];
-        if (rsp <= 1) continue;
-        size_t r0 = prow[i], r1 = r0 + (size_t)rsp - 1;
-        if (r1 >= nrows) r1 = nrows > 0 ? nrows - 1 : 0;
-        if (r1 <= r0) continue;
-        double sum_h = 0.0;
-        for (size_t r = r0; r <= r1; ++r) sum_h += rowh[r];
-        if (tracked) sum_h += rgap * (double)(r1 - r0);
-        double cell_h = kids[i]->h;
-        /* The deficit goes to the last spanned FLEXIBLE row when there is one. */
-        size_t grow_r = r1;
-        if (tracked)
-            for (size_t r = r0; r <= r1; ++r)
-                if (r < node->grid_nrow_track && node->grid_row_track[r] < 0) grow_r = r;
-        if (cell_h > sum_h) rowh[grow_r] += cell_h - sum_h;
-    }
-    /* Recompute row y-positions after the height adjustments above. */
-    yy = pt;
     for (size_t r = 0; r < nrows; ++r) {
         rowy[r] = yy;
         yy += rowh[r] + rgap;
@@ -433,7 +490,8 @@ static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
             if (r1 >= nrows) r1 = nrows - 1;
             double area = rowy[r1] + rowh[r1] - rowy[prow[i]];
             double slack = area - kids[i]->h;
-            if (kids[i]->align == BT_ALIGN_STRETCH && (slack > 0.0 || kids[i]->gives)) kids[i]->h = area;
+            if (kids[i]->align == BT_ALIGN_STRETCH && (slack > 0.0 || kids[i]->gives || (rows_are_px(node, prow[i], r1) && !node->grid_table)))
+                kids[i]->h = area;
             else if (kids[i]->align == BT_ALIGN_CENTER && slack > 0.0) kids[i]->y += slack / 2.0;
             else if (kids[i]->align == BT_ALIGN_END && slack > 0.0) kids[i]->y += slack;
         }
@@ -775,6 +833,11 @@ double bt_abs_auto_shift(double avail, double size, int horizontal) {
     return (room < 0.0 && horizontal) ? 0.0 : room / 2.0;
 }
 
+double bt_abs_auto_offset(double room, int before, int after, int horizontal) {
+    if (!before) return 0.0;
+    return after ? bt_abs_auto_shift(room, 0.0, horizontal) : room;
+}
+
 /* Where box i goes once it is out of (or offset in) the flow: its border-box origin. 0 when it is not
  * positioned. Reads only i's own insets and its containing block. */
 int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
@@ -1023,6 +1086,25 @@ int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i) {
 
 static int own_z(const pv_box_def *b) { return (b->z_index == PV_LEN_UNSET) ? 0 : b->z_index; }
 
+int bt_behind_root(const pv_box_def *boxes, size_t nbox, size_t i) {
+    if (boxes == NULL || i >= nbox) return -1;
+    int id = (int)i;
+    for (size_t hop = 0; id >= 0 && (size_t)id < nbox && hop < nbox; ++hop) {
+        int oof = boxes[id].position == BT_POS_ABSOLUTE || boxes[id].position == BT_POS_FIXED;
+        if (oof && own_z(&boxes[id]) < 0) return id;
+        /* Inside a context of its own that is not behind: it paints there. */
+        if (oof && (size_t)id != i && sc_forms(&boxes[id])) return -1;
+        id = boxes[id].parent_id;
+    }
+    return -1;
+}
+
+size_t bt_behind_count(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos) {
+    size_t n = 0;
+    while (pos != NULL && n < npos && (pos[n].z_index < 0 || bt_behind_root(boxes, nbox, pos[n].box_index) >= 0)) ++n;
+    return n;
+}
+
 int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root) {
     if (boxes == NULL || root_of == NULL || root >= nbox) return 0;
     int z = own_z(&boxes[root]);
@@ -1073,6 +1155,15 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
     if (order_of != NULL)
         for (size_t i = 0; i < nbox; ++i) order_of[i] = order[i];
 
+    size_t by_order[BT_MAX_POSITIONED];
+    for (size_t i = 0; i < nbox; ++i) by_order[order[i]] = i;
+    size_t last[BT_MAX_POSITIONED];
+    for (size_t i = 0; i < nbox; ++i) last[i] = order[i];
+    for (size_t k = nbox; k-- > 0; ) {      /* children come after their parent in the walk */
+        size_t i = by_order[k];
+        int par = boxes[i].parent_id;
+        if (par >= 0 && (size_t)par < nbox && order[par] < order[i] && last[i] > last[par]) last[par] = last[i];
+    }
     size_t nroots = 0;
     for (size_t s = 0; s < nbox; ++s) {
         int position = boxes[s].position;
@@ -1080,19 +1171,26 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
         if (!in_flow[s] || (!fades && position != BT_POS_RELATIVE && position != BT_POS_STICKY))
             continue;
         if (bt_oof_root(boxes, nbox, (int)s) >= 0) continue;   /* inside an OOF subtree */
-        int zs = (boxes[s].z_index == PV_LEN_UNSET) ? 0 : boxes[s].z_index;
-        /* Some out-of-flow box that paints in the positioned layer UNDER s: it comes
-         * earlier in the tree, at a z no higher than s, is not nested in another
-         * out-of-flow box (that one is painted inside its own anchor's subtree) and
-         * does not sit inside s itself. */
+        int zs = own_z(&boxes[s]);
+        /* Something painted after the flow belongs UNDER s: an out-of-flow box of lower z, or of its
+         * own z and earlier in the tree (not one nested in another out-of-flow box: that one is painted
+         * inside its own anchor's subtree), or the in-flow context a negative box paints in. A box
+         * that stacks above s then has that same box under it, so the order among them holds. */
         int under = 0;
         for (size_t k = 0; k < npos && !under && !fades; ++k) {
             size_t p = pos[k].box_index;
-            if (p >= nbox || order[p] >= order[s]) continue;
-            int zp = (boxes[p].z_index == PV_LEN_UNSET) ? 0 : boxes[p].z_index;
-            if (zp < 0 || zp > zs) continue;
-            if (bt_oof_root(boxes, nbox, (int)p) != (int)p) continue;
-            under = 1;
+            if (p >= nbox || (order[p] >= order[s] && order[p] <= last[s])) continue;
+            int zp = own_z(&boxes[p]);
+            if (zp < 0) {
+                int o = boxes[p].parent_id;
+                for (size_t hop = 0; o >= 0 && (size_t)o < nbox && hop < nbox && !(in_flow[o] && sc_forms(&boxes[o])); ++hop)
+                    o = boxes[o].parent_id;
+                if (o < 0 || (size_t)o >= nbox || (order[o] <= order[s] && last[o] >= order[s])) continue;
+                under = own_z(&boxes[o]) < zs && order[o] > order[s];
+                continue;
+            }
+            if (zp > zs || (zp == zs && order[p] > order[s])) continue;
+            under = bt_oof_root(boxes, nbox, (int)p) == (int)p;
         }
         /* What scrolls under a sticky box may come anywhere after it in the tree. */
         if (!under && !fades && (position != BT_POS_STICKY || zs < 0)) continue;
@@ -1106,15 +1204,6 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
      * (after the earlier boxes of the outer root's z), so riding inside the outer root
      * would paint it under a later sibling of lower z. Walking in TREE order settles
      * every ancestor before its descendants. */
-    size_t by_order[BT_MAX_POSITIONED];
-    for (size_t i = 0; i < nbox; ++i) by_order[order[i]] = i;
-    size_t last[BT_MAX_POSITIONED];
-    for (size_t i = 0; i < nbox; ++i) last[i] = order[i];
-    for (size_t k = nbox; k-- > 0; ) {      /* children come after their parent in the walk */
-        size_t i = by_order[k];
-        int par = boxes[i].parent_id;
-        if (par >= 0 && (size_t)par < nbox && order[par] < order[i] && last[i] > last[par]) last[par] = last[i];
-    }
     for (size_t k = 0; k < nbox; ++k) {
         size_t s = by_order[k];
         if (root_of[s] != (int)s) continue;

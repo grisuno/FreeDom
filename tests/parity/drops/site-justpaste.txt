@@ -1,7 +1,6 @@
 JustPaste.it - paste text and share with your friends
-CSS drops: 8 declaration(s) dropped, 4 distinct
+CSS drops: 4 declaration(s) dropped, 3 distinct
   count  cause         property                     first value
-      4  unknown-prop  animation-play-state         paused
       2  bad-value     filter                       
       1  bad-value     text-align                   -webkit-match-parent
       1  unknown-prop  text-decoration-skip-ink     none

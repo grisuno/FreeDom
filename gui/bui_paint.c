@@ -298,7 +298,7 @@ cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h,
     double cx = x + w / 2.0, cy = y + h / 2.0;
     cairo_pattern_t *pat = cairo_pattern_create_linear(
         cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half);
-    if (nst > 4) nst = 4;
+    if (nst > CSS_GRAD_STOPS_MAX) nst = CSS_GRAD_STOPS_MAX;
     for (int k = 0; k < nst; ++k) {
         double sa;
         ui_rgb sc = grad_stop(cols, nst, k, &sa);
@@ -332,8 +332,8 @@ static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha) {
  * hard edge. */
 static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
                                 double t, double *alpha) {
-    double p[4] = { 0.0, 0.0, 0.0, 0.0 };
-    if (nst > 4) nst = 4;
+    double p[CSS_GRAD_STOPS_MAX] = { 0.0 };
+    if (nst > CSS_GRAD_STOPS_MAX) nst = CSS_GRAD_STOPS_MAX;
     for (int k = 0; k < nst; ++k) {
         p[k] = (pos1000 != NULL && pos1000[k] >= 0)
              ? (double)pos1000[k] / 1000.0
@@ -357,36 +357,68 @@ static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
     return grad_stop(cols, nst, nst - 1, alpha);
 }
 
-/* conic-gradient fill (2026-07-19): Cairo has no native conic pattern, so the
- * rect is filled with BUI_CONIC_SLICES pie sectors interpolating the stops by
- * turn fraction, starting at `from` (CSS: 0deg = 12 o'clock, clockwise),
- * clipped by the border-radius path. Stops at 0-1000 turn-fraction positions
- * or evenly spaced (bui_grad_color_at). */
+/* The angle of (dx, dy) in turns, clockwise from 12 o'clock. A polynomial arctangent, off by less than
+ * a thousandth of a degree: one per pixel. */
+static double conic_turn(double dx, double dy) {
+    double ax = fabs(dx), ay = fabs(dy), hi = ax > ay ? ax : ay, lo = ax > ay ? ay : ax;
+    if (!(hi > 0.0)) return 0.0;
+    double q = lo / hi, z = q * q;
+    double a = q * (0.9999993329 + z * (-0.3332985605 + z * (0.1994653599 + z * (-0.1390853351 +
+               z * (0.0964200441 + z * (-0.0559098861 + z * (0.0218612288 - z * 0.0040540580)))))));
+    double t = (ax > ay ? a : M_PI / 2.0 - a) / (2.0 * M_PI);      /* from the x axis, first quadrant */
+    t = 0.25 - t;                                                  /* from the vertical */
+    if (dy > 0.0) t = 0.5 - t;
+    return dx < 0.0 ? 1.0 - t : t;
+}
+
+/* conic-gradient fill: Cairo has no conic pattern (and a fan of sectors shows their antialiased seams),
+ * so the pixels of the visible part are written one by one from a table of colours round the turn. */
 static void bui_paint_conic(cairo_t *cr, double x, double y, double w, double h,
-                            double rad_px, int from_deg, const int *cols,
-                            const int *pos1000, int nst) {
-    double cx = x + w / 2.0, cy = y + h / 2.0;
-    double R = sqrt(w * w + h * h) / 2.0 + 1.0;
+                            double rad_px, const rc_box *bx) {
+    cg_radial at = { CG_RAD_ELLIPSE, CG_RS_FARTHEST_CORNER, CG_LEN_UNSET, CG_LEN_UNSET, bx->rad_cx, bx->rad_cy };
+    double cx, cy, rx, ry, x0, y0, x1, y1;
+    cg_radial_geometry(&at, w, h, &cx, &cy, &rx, &ry);
     cairo_save(cr);
     box_path(cr, x, y, w, h, rad_px);
     cairo_clip(cr);
-    for (int s = 0; s < BUI_CONIC_SLICES; ++s) {
-        double t0 = (double)s / BUI_CONIC_SLICES;
-        double t1 = (double)(s + 1) / BUI_CONIC_SLICES;
-        double sa;
-        ui_rgb sc = bui_grad_color_at(cols, pos1000, nst, (t0 + t1) / 2.0, &sa);
-        /* CSS 0deg points up and runs clockwise; Cairo's y-down arc runs
-         * clockwise from the +x axis, so shift by -90deg. A hair of overlap on
-         * the closing edge hides antialiasing seams between sectors. */
-        double a0 = ((double)from_deg + t0 * 360.0 - 90.0) * M_PI / 180.0;
-        double a1 = ((double)from_deg + t1 * 360.0 - 90.0) * M_PI / 180.0 + 0.004;
-        cairo_move_to(cr, cx, cy);
-        cairo_arc(cr, cx, cy, R, a0, a1);
-        cairo_close_path(cr);
-        cairo_set_source_rgba(cr, sc.r, sc.g, sc.b, sa);
-        cairo_fill(cr);
+    cairo_clip_extents(cr, &x0, &y0, &x1, &y1);
+    x0 = floor(x0); y0 = floor(y0);
+    int iw = (int)(ceil(x1) - x0), ih = (int)(ceil(y1) - y0);
+    cairo_surface_t *sf = (iw > 0 && ih > 0 && iw <= 16384 && ih <= 16384)
+                          ? cairo_image_surface_create(CAIRO_FORMAT_ARGB32, iw, ih) : NULL;
+    uint32_t *lut = (uint32_t *)malloc(BUI_CONIC_LUT * sizeof *lut);
+    if (sf != NULL && lut != NULL && cairo_surface_status(sf) == CAIRO_STATUS_SUCCESS) {
+        for (int k = 0; k < BUI_CONIC_LUT; ++k) {
+            double a;
+            ui_rgb c = bui_grad_color_at(bx->grad_c, bx->grad_pos, bx->grad_n, (k + 0.5) / BUI_CONIC_LUT, &a);
+            lut[k] = ((uint32_t)(a * 255.0 + 0.5) << 24) | ((uint32_t)(c.r * a * 255.0 + 0.5) << 16) |
+                     ((uint32_t)(c.g * a * 255.0 + 0.5) << 8) | (uint32_t)(c.b * a * 255.0 + 0.5);
+        }
+        unsigned char *px = cairo_image_surface_get_data(sf);
+        int stride = cairo_image_surface_get_stride(sf);
+        const double from = 1.0 - (double)bx->grad_angle / 360.0;
+        for (int j = 0; j < ih; ++j) {
+            uint32_t *row = (uint32_t *)(void *)(px + (size_t)j * (size_t)stride);
+            double dy = y0 + j + 0.5 - (y + cy);
+            for (int i = 0; i < iw; ++i) {
+                double t = conic_turn(x0 + i + 0.5 - (x + cx), dy) + from;
+                row[i] = lut[(unsigned)(t * BUI_CONIC_LUT) % BUI_CONIC_LUT];
+            }
+        }
+        cairo_surface_mark_dirty(sf);
+        cairo_set_source_surface(cr, sf, x0, y0);
+        cairo_paint(cr);
     }
+    free(lut);
+    if (sf != NULL) cairo_surface_destroy(sf);
     cairo_restore(cr);
+}
+
+/* The CSS_MG_* geometry of the first background layer. */
+static void first_layer_geo(const rc_box *bx, int geo[CSS_MASK_GEO_N]) {
+    const int g[CSS_MASK_GEO_N] = { bx->bg_repeat, bx->bg_size, bx->bg_size_w, bx->bg_size_h, bx->bg_size_w_pct,
+                                    bx->bg_size_h_pct, bx->bg_pos_x, bx->bg_pos_y, bx->bg_pos_x_pct, bx->bg_pos_y_pct };
+    memcpy(geo, g, sizeof g);
 }
 
 /* Paints one background-image layer into the box rect (x,y,w,h) with `radius_c`
@@ -394,7 +426,7 @@ static void bui_paint_conic(cairo_t *cr, double x, double y, double w, double h,
  * background-position -- is bx_background_layer, so this function only clips,
  * translates and tiles. Both layers go through it: they differ in nothing but the
  * surface, and the two hand-written copies had already drifted apart. */
-static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img,
+static void paint_bg_layer(cairo_t *cr, const int geo[CSS_MASK_GEO_N], const ui_bg_image *img,
                            double x, double y, double w, double h,
                            const double radius_c[4]) {
     if (img == NULL || img->surface == NULL || img->nat_w <= 0 || img->nat_h <= 0)
@@ -403,12 +435,12 @@ static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img
 
     bx_bg_layer L = {
         .nat_w = (double)img->nat_w, .nat_h = (double)img->nat_h,
-        .area_w = w, .area_h = h,
-        .size_kw = bx->bg_size,
-        .size_w = bx->bg_size_w, .size_h = bx->bg_size_h,
-        .size_w_pct = bx->bg_size_w_pct, .size_h_pct = bx->bg_size_h_pct,
-        .pos_x = bx->bg_pos_x, .pos_y = bx->bg_pos_y,
-        .pos_x_pct = bx->bg_pos_x_pct, .pos_y_pct = bx->bg_pos_y_pct,
+        .area_w = w, .area_h = h, .ratio_only = bui_picture_ratio_only(img->surface),
+        .size_kw = geo[CSS_MG_SIZE],
+        .size_w = geo[CSS_MG_SIZE_W], .size_h = geo[CSS_MG_SIZE_H],
+        .size_w_pct = geo[CSS_MG_SIZE_WP], .size_h_pct = geo[CSS_MG_SIZE_HP],
+        .pos_x = geo[CSS_MG_POS_X], .pos_y = geo[CSS_MG_POS_Y],
+        .pos_x_pct = geo[CSS_MG_POS_XP], .pos_y_pct = geo[CSS_MG_POS_YP],
     };
     double iw = 0.0, ih = 0.0, ox = 0.0, oy = 0.0;
     if (!bx_background_layer(&L, &iw, &ih, &ox, &oy)) return;
@@ -419,17 +451,17 @@ static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img
     /* Cairo's EXTEND_REPEAT tiles BOTH axes, so repeat-x/repeat-y are expressed by
      * clipping to a one-tile-tall/-wide strip. space/round fall back to plain
      * repeat (their tile-count math is a separate refinement, see spec/css.md). */
-    if (bx->bg_repeat == CSS_BGR_REPEAT_X) {
+    if (geo[CSS_MG_REPEAT] == CSS_BGR_REPEAT_X) {
         cairo_rectangle(cr, x, y + oy, w, ih);
         cairo_clip(cr);
-    } else if (bx->bg_repeat == CSS_BGR_REPEAT_Y) {
+    } else if (geo[CSS_MG_REPEAT] == CSS_BGR_REPEAT_Y) {
         cairo_rectangle(cr, x + ox, y, iw, h);
         cairo_clip(cr);
     }
     cairo_translate(cr, x + ox, y + oy);
     cairo_scale(cr, iw / (double)img->nat_w, ih / (double)img->nat_h);
     cairo_pattern_t *ipat = cairo_pattern_create_for_surface(img->surface);
-    cairo_pattern_set_extend(ipat, bx->bg_repeat == CSS_BGR_NO_REPEAT
+    cairo_pattern_set_extend(ipat, geo[CSS_MG_REPEAT] == CSS_BGR_NO_REPEAT
                                    ? CAIRO_EXTEND_NONE : CAIRO_EXTEND_REPEAT);
     cairo_pattern_set_filter(ipat, CAIRO_FILTER_GOOD);
     cairo_set_source(cr, ipat);
@@ -443,9 +475,7 @@ static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img
 static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double y,
                                 double w, double h, const double radius_c[4], double rad) {
         if (bx->grad_radial == 2) {
-        /* conic-gradient (2026-07-19): pie-sector fan around the center. */
-        bui_paint_conic(cr, x, y, w, h, rad, bx->grad_angle,
-                        bx->grad_c, bx->grad_pos, bx->grad_n);
+        bui_paint_conic(cr, x, y, w, h, rad, bx);
     } else if (bx->grad_radial == 1) {
         /* Radial gradient (CSS Images 3 3.2): shape, size and position from the box's
          * own geometry (cg_radial_geometry, pure and tested). Cairo's radial pattern is
@@ -460,7 +490,7 @@ static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double 
                           -(x + rcx) / rrx, -(y + rcy) / rry);
         cairo_pattern_set_matrix(pat, &pm);
         cairo_pattern_set_extend(pat, CAIRO_EXTEND_PAD);
-        int nst = bx->grad_n <= 4 ? bx->grad_n : 4;
+        int nst = bx->grad_n <= CSS_GRAD_STOPS_MAX ? bx->grad_n : CSS_GRAD_STOPS_MAX;
         for (int k = 0; k < nst; ++k) {
             double sa;
             ui_rgb sc = grad_stop(bx->grad_c, nst, k, &sa);
@@ -487,14 +517,14 @@ static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double 
  * #8a8a934d .8px, #0000 1.1px) 0 0/4px 4px`, the dot-grid idiom). The tile is painted once
  * into its own surface and tiled over the box; position is the tile origin at the box's
  * top-left, the initial value. */
-static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double y,
+static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, const int geo[CSS_MASK_GEO_N], double x, double y,
                                  double w, double h, const double radius_c[4], double rad) {
-    double tw = (double)bx->bg_size_w, th = (double)bx->bg_size_h;
-    if (bx->bg_size_w_pct != 0) tw = w * (double)bx->bg_size_w_pct / 1000.0;
-    if (bx->bg_size_h_pct != 0) th = h * (double)bx->bg_size_h_pct / 1000.0;
-    int tiled = bx->bg_repeat != CSS_BGR_NO_REPEAT && tw >= 1.0 && th >= 1.0
+    double tw = (double)geo[CSS_MG_SIZE_W], th = (double)geo[CSS_MG_SIZE_H];
+    if (geo[CSS_MG_SIZE_WP] != 0) tw = w * (double)geo[CSS_MG_SIZE_WP] / 1000.0;
+    if (geo[CSS_MG_SIZE_HP] != 0) th = h * (double)geo[CSS_MG_SIZE_HP] / 1000.0;
+    int tiled = geo[CSS_MG_REPEAT] != CSS_BGR_NO_REPEAT && tw >= 1.0 && th >= 1.0
              && tw <= w && th <= h && (tw < w || th < h)
-             && bx->bg_size != CSS_BGS_COVER && bx->bg_size != CSS_BGS_CONTAIN
+             && geo[CSS_MG_SIZE] != CSS_BGS_COVER && geo[CSS_MG_SIZE] != CSS_BGS_CONTAIN
              && (w / tw) * (h / th) <= 4.0e6;
     if (!tiled) { paint_gradient_fill(cr, bx, x, y, w, h, radius_c, rad); return; }
     cairo_surface_t *tile = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, (int)ceil(tw), (int)ceil(th));
@@ -593,29 +623,15 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
             cairo_fill(cr);
         }
     }
-    if (bx->grad_n >= 2) paint_gradient_tiled(cr, bx, x, y, w, h, radius_c, rad);
-
-    /* R5b: second background-image layer (bg_image_url2): paints UNDER the
-     * first layer (CSS multi-background: the first declared URL is the topmost)
-     * and OVER bg_rgb/gradient, UNDER the border. Same sizing/repeat/position
-     * as the first layer, using the SAME rc_box fields (bg_size, bg_repeat,
-     * and bg_pos are shared across layers in v1 -- see spec/css.md). */
-    paint_bg_layer(cr, bx, bgimg2, x, y, w, h, radius_c);
-
-    /* CSS background-image (first layer): paints OVER bg_rgb/gradient (and over the
-     * second layer, if any), UNDER the border (CSS background layering: color, then
-     * image layers from back to front, then border box edge) -- an image with
-     * transparency lets the layers underneath show through. background-size chooses
-     * the scale: cover/contain both preserve aspect ratio (cover fills the box,
-     * possibly cropping; contain fits inside, possibly letterboxing); unset/auto uses
-     * the natural pixel size. background-position is not resolved in v1 (see spec/
-     * css.md) so tiling/placement always starts at the top-left corner, which matches
-     * the CSS initial value 0% 0% -- the common case, not a compromise. repeat-x/
-     * repeat-y clip to a one-tile-tall/-wide strip so Cairo's single EXTEND_REPEAT
-     * (which tiles both axes) only shows through on the axis that should repeat;
-     * space/round fall back to plain repeat (their exact tile-count/spacing math is a
-     * v2 refinement, see spec/css.md). */
-    paint_bg_layer(cr, bx, bgimg, x, y, w, h, radius_c);
+    /* The image layers over the colour, back to front: the second url, the gradient (over it when it is
+     * the first layer, under the first url when it is the second) and the first url. Each with the
+     * geometry of its own layer (spec/css_bg_layers.md). */
+    int geo1[CSS_MASK_GEO_N];
+    first_layer_geo(bx, geo1);
+    paint_bg_layer(cr, bx->bg2_geo, bgimg2, x, y, w, h, radius_c);
+    if (bx->grad_n >= 2)
+        paint_gradient_tiled(cr, bx, bx->grad_behind ? bx->bg2_geo : geo1, x, y, w, h, radius_c, rad);
+    paint_bg_layer(cr, geo1, bgimg, x, y, w, h, radius_c);
     if (bgclip_on) cairo_restore(cr);
 
     paint_box_borders(cr, bx, x, y, w, h, rad, radius_c, th);
@@ -725,7 +741,7 @@ static void paint_inline_replaced(cairo_t *cr, browser_window *w,
         paint_svg_box(cr, w, blk, x, y, f->repl_w, f->repl_h, 0.0);
         return;
     }
-    if (blk->kind == RD_IMAGE) {
+    if (blk->kind == RD_IMAGE || blk->kind == RD_VIDEO) {
         /* The frag carries the layout-resolved MARGIN box: the picture sits
          * inside its own edges, framed by them (place_inline_replaced). Blit
          * the resolved size exactly (like the SVG path above): routing through
@@ -738,7 +754,8 @@ static void paint_inline_replaced(cairo_t *cr, browser_window *w,
         if (!repl_fx_begin(cr, w, blk, &ed, cx, cy, cw, ch, &fx)) return;
         paint_replaced_frame(cr, w, blk, &ed, cx, cy, cw, ch);
         repl_picture_clip(cr, w->doc, blk, &ed, cx, cy, cw, ch);
-        blit_image_box(cr, w, blk, cx, cy, cw, ch);
+        if (blk->kind == RD_VIDEO) paint_video_row(cr, w, blk, cx, cy, cw, ch);
+        else blit_image_box(cr, w, blk, cx, cy, cw, ch);
         cairo_restore(cr);
         repl_fx_end(cr, w, &fx);
         return;
@@ -993,6 +1010,10 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
         cairo_matrix_t fm;
         if (turned) cairo_restore(cr);
         turned = 0;
+        if (!frag_in_pass(w, L, f)) {
+            for (size_t i = 0; jgap > 0.0 && i < f->len; ++i) if (f->text[i] == ' ') jdx += jgap;
+            continue;
+        }
         int moved = frag_matrix(w, L, r, f, left, ry - r->top, &fm);
         if (moved == FLOW_NOT_RENDERED) continue;
         if (moved == FLOW_MOVED) { cairo_save(cr); cairo_transform(cr, &fm); turned = 1; }

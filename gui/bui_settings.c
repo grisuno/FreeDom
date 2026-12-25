@@ -8,6 +8,7 @@
 #define _GNU_SOURCE
 
 #include "bui_shared.h"
+#include "freedom_build.h"
 
 #include "utf8_step.h"
 
@@ -175,7 +176,8 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
          | bit(STP_OPT_HISTORY, w->prefs.remember_history) | bit(STP_OPT_CACHE, w->prefs.disk_cache)
          | bit(STP_OPT_AA_CSS, (id->auto_allow & IDN_AA_CSS) != 0) | bit(STP_OPT_AA_JS, (id->auto_allow & IDN_AA_JS) != 0)
          | bit(STP_OPT_AA_RES, (id->auto_allow & IDN_AA_RES) != 0) | bit(STP_OPT_TOR, w->net_cfg.tor_enabled)
-         | bit(STP_OPT_I2P, w->net_cfg.i2p_enabled) | bit(STP_OPT_IMPERSONATE, w->impersonate_optin);
+         | bit(STP_OPT_I2P, w->net_cfg.i2p_enabled) | bit(STP_OPT_IMPERSONATE, w->impersonate_optin)
+         | bit(STP_OPT_NO_GOOGLE, w->prefs.refuse_google);
     s.theme = (stp_theme)w->theme_mode;
     s.js = (stp_js)w->js_mode;
     s.zoom = p->zoom;
@@ -184,6 +186,7 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
     s.hosts = (const char *const *)p->hosts;
     s.n_hosts = p->n_hosts;
     s.hosts_more = p->more[0] != '\0' ? p->more : NULL;
+    s.build = freedom_build;
     s.exts = p->ext_name; s.ext_on = p->ext_on; s.n_exts = p->n_exts;
     s.ext_opts = p->opt_name; s.n_ext_opts = p->n_opts;
     s.ua_now = idn_user_agent(id);
@@ -242,6 +245,12 @@ static void toggle_option(browser_window *w, stp_opt o) {
             w->net_cfg.torify_clearnet = w->net_cfg.tor_enabled;
             break;
         case STP_OPT_I2P:          w->net_cfg.i2p_enabled = !w->net_cfg.i2p_enabled; break;
+        case STP_OPT_NO_GOOGLE:
+            w->prefs.refuse_google = !w->prefs.refuse_google;
+            net_ctx_lock(w);
+            hb_refuse_google(w->hosts, w->prefs.refuse_google);
+            net_ctx_unlock(w);
+            break;
         case STP_OPT_IMPERSONATE:
             w->impersonate_optin = !w->impersonate_optin;
             w->prefs.impersonate = w->impersonate_optin;

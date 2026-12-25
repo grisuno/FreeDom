@@ -102,10 +102,35 @@ static void test_nothing_is_hidden(void **s) {
         }
         assert_int_equal(shown + more, 40);
     }
-    xpr_in in = ask("tabs, bookmarks...");             /* xi_check cut the list */
+    xpr_in in = ask("tabs, bookmarks");
+    in.perms_more = 7;                                 /* xi_check had no room for these */
     assert_int_equal(xpr_build(&in, 900, 700, 100, 78, px, NULL, &P), 0);
     assert_true(has("Read and modify bookmarks"));
-    assert_true(has("more permissions than fit"));
+    assert_true(has("And 7 more permissions"));
+}
+
+static void test_hash_and_warning(void **s) {
+    (void)s;
+    xpr_in in = ask("tabs");
+    in.update = 1;
+    in.sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    in.warn = "Warning: it is older than the one you have (2.0).";
+    assert_int_equal(xpr_build(&in, 1000, 700, 120, 78, px, NULL, &P), 0);
+    assert_true(has("SHA-256"));
+    char all[256] = "";
+    int warn = 0;
+    for (int i = 0; i < P.n_rows; ++i) {
+        warn |= P.rows[i].font == XPR_FONT_WARN;
+        if (P.rows[i].font == XPR_FONT_DIM) strcat(all, P.rows[i].text);
+    }
+    assert_true(warn);
+    assert_non_null(strstr(all, "cdef0123456789abcdef"));
+    assert_int_equal(P.n_buttons, 2);
+    inside();
+    assert_int_equal(xpr_build(&in, 1000, 240, 120, 78, px, NULL, &P), 0);
+    int shown = 0;
+    for (int i = 0; i < P.n_rows; ++i) shown |= P.rows[i].font == XPR_FONT_WARN;
+    if (!shown) assert_int_equal(P.n_buttons, 1);      /* no Add without having said it */
 }
 
 static void test_hostile_name(void **s) {
@@ -188,7 +213,7 @@ static void test_api_requests(void **s) {
 int main(void) {
     const struct CMUnitTest t[] = {
         cmocka_unit_test(test_ask_says_what_firefox_says), cmocka_unit_test(test_hosts),
-        cmocka_unit_test(test_nothing_is_hidden), cmocka_unit_test(test_hostile_name),
+        cmocka_unit_test(test_nothing_is_hidden), cmocka_unit_test(test_hash_and_warning), cmocka_unit_test(test_hostile_name),
         cmocka_unit_test(test_other_stages), cmocka_unit_test(test_api_origin), cmocka_unit_test(test_api_requests),
     };
     return cmocka_run_group_tests(t, NULL, NULL);

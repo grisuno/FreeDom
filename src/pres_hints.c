@@ -171,8 +171,33 @@ static int ph_t7(int rgb, int percent) {
     return (rgb & 0xffffff) | (((100 - percent) * 127 / 100) << 24);
 }
 
+/* The UA sheet's `:fullscreen:not(:root)`, all of it !important: the author styles what is inside. */
+static void ph_fullscreen(css_style *cs) {
+    int *zero[] = { &cs->inset_left, &cs->inset_top, &cs->inset_right, &cs->inset_bottom,
+                    &cs->margin_top, &cs->margin_right, &cs->margin_bottom, &cs->margin_left };
+    static const int zpct[] = { CSS_PCT_INSET_LEFT, CSS_PCT_INSET_TOP, CSS_PCT_INSET_RIGHT, CSS_PCT_INSET_BOTTOM,
+                                CSS_PCT_MARGIN_TOP, CSS_PCT_MARGIN_RIGHT, CSS_PCT_MARGIN_BOTTOM, CSS_PCT_MARGIN_LEFT };
+    for (size_t i = 0; i < sizeof zpct / sizeof *zpct; ++i) { *zero[i] = 0; cs->pct[zpct[i]] = 0; }
+    cs->position = CSS_POS_FIXED;
+    cs->z_index = PH_TOP_Z;
+    cs->float_side = CSS_FLOAT_NONE;
+    cs->box_sizing = CSS_BOXS_BORDER;
+    cs->width = cs->height = 0;
+    cs->pct[CSS_PCT_WIDTH] = cs->pct[CSS_PCT_HEIGHT] = 1000;
+    cs->width_auto = cs->height_auto = 0;
+    int *none[] = { &cs->max_width, &cs->min_width, &cs->min_height, &cs->max_height };
+    static const int npct[] = { CSS_PCT_MAX_WIDTH, CSS_PCT_MIN_WIDTH, CSS_PCT_MIN_HEIGHT, CSS_PCT_MAX_HEIGHT };
+    for (size_t i = 0; i < sizeof npct / sizeof *npct; ++i) { *none[i] = CSS_LEN_UNSET; cs->pct[npct[i]] = 0; }
+    if (cs->object_fit == 0) cs->object_fit = CSS_OFI_CONTAIN;
+    cs->transform_tx = cs->transform_ty = cs->transform_sx = cs->transform_sy = CSS_LEN_UNSET;
+    cs->transform_rotate = cs->transform_skx = cs->transform_sky = CSS_LEN_UNSET;
+    cs->pct[CSS_PCT_TRANSLATE_X] = cs->pct[CSS_PCT_TRANSLATE_Y] = 0;
+    ph_backdrop(cs, 0);
+}
+
 void ph_top_layer(css_style *cs, ph_top kind, int em, const css_style *backdrop) {
     if (cs == NULL || kind == PH_TOP_NONE) return;
+    if (kind == PH_TOP_FULLSCREEN) { ph_fullscreen(cs); return; }
     int fixed = kind != PH_TOP_DIALOG, dark = cs->color_scheme == CSS_CSH_DARK;
     if (kind == PH_TOP_MODAL || cs->position == CSS_POS_UNSET) {
         /* A modal dialog stays out of flow whatever the author says (CSS Position 4 5.1). */
@@ -255,6 +280,15 @@ void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_st
     }
     if (strcmp(tag, "iframe") == 0) { ph_iframe(get, ctx, cs); return; }
     if (strcmp(tag, "hr") == 0) { ph_hr(get, ctx, cs); return; }
+    if (strcmp(tag, "br") == 0) {                /* <br clear=...> (HTML 15.3.4) */
+        size_t len = 0;
+        const char *v = cs->clear == CSS_CLEAR_UNSET ? get(ctx, "clear", &len) : NULL;
+        if (v == NULL) return;
+        if (ph_ci_eq(v, len, "left")) cs->clear = CSS_CLEAR_LEFT;
+        else if (ph_ci_eq(v, len, "right")) cs->clear = CSS_CLEAR_RIGHT;
+        else if (ph_ci_eq(v, len, "all") || ph_ci_eq(v, len, "both")) cs->clear = CSS_CLEAR_BOTH;
+        return;
+    }
     if (strcmp(tag, "center") == 0) {
         if (cs->text_align == CSS_ALIGN_UNSET) cs->text_align = CSS_ALIGN_CENTER;
         return;

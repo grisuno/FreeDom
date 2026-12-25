@@ -94,7 +94,26 @@ superficie 2D **oculta** del mismo lienzo (`__c2dGLPut`). Pintado, PNG, `toDataU
 Verificado en la ventana real (weston): un triángulo con color por vértice rota a ritmo de rAF;
 headless (`--download-png`) da el mismo cuadro.
 
-## Fuera de alcance (esta tanda)
+## WebGL 2 (tanda 160)
 
-WebGPU, `OffscreenCanvas`, transform feedback, queries de oclusión, sincronización (`fenceSync`),
-texturas 3D/arrays, compresión de texturas, `WEBGL_multi_draw`, contexto perdido/restaurado.
+`webgl2` ofrece VAO, samplers, instanciado, `drawBuffers`/`readBuffer`/`blitFramebuffer`, renderbuffers con
+multimuestra, bloques uniformes (`uniformBlockBinding`, `bindBufferRange`), `clearBuffer*`, `copyBufferSubData`,
+`invalidateFramebuffer`, `fenceSync` y texturas 3D y de arrays (`texImage3D`, `texStorage3D`). Cada comando nuevo
+tiene su fila en la tabla de `gl_wire` (aridad, enumeraciones, topes) y lo vuelve a validar el proceso GPU.
+
+**Transform feedback y consultas.** Objetos `WebGLTransformFeedback` y `WebGLQuery`, `transformFeedbackVaryings`
+(≤ 64 nombres), pausa y reanudación, `getBufferSubData`, `getIndexedParameter`, `getSamplerParameter`, `vertexAttribI4*`.
+
+- **Dado** un buffer que transform feedback está escribiendo, **cuando** el mismo dibujo lo lee (atributo, índices o
+  bloque uniforme) o la página lo redefine, lo copia o lo lee, **entonces** `INVALID_OPERATION`: GL lo deja indefinido.
+- **Dada** una consulta, **entonces** solo puede ser de oclusión o de primitivas escritas: `TIME_ELAPSED` no está en la
+  tabla (sería un reloj de la GPU). La respuesta es exacta y la de oclusión es 0 o 1.
+- **Superficie conocida:** lo que vuelve por `getBufferSubData` es la aritmética de coma flotante de la GPU real, sin
+  alterar; solo lo ven los hosts allow∩js.
+
+Demostración: `examples/webgl2-feedback.html` (2000 partículas, comparadas con el mismo movimiento en JavaScript).
+
+## Fuera de alcance
+
+WebGPU, texturas comprimidas (la lista de formatos está vacía), `WEBGL_multi_draw`, `readPixels` en formatos que no sean `RGBA`/`UNSIGNED_BYTE`;
+`getUniform` y `getVertexAttrib` devuelven `null`.

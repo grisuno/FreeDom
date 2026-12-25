@@ -160,7 +160,7 @@ and why it sees nothing but GL commands from one tab.
 ## What is not there yet
 
 - WebGPU (the owner's order was WebGL2 first, on the same base).
-- `texImage3D`, transform feedback, queries and `fenceSync`.
+- Compressed textures, `WEBGL_multi_draw`, and `readPixels` in anything but `RGBA`/`UNSIGNED_BYTE`.
 - MSAA: `antialias` is always `false`.
 - `getParameter` returns fixed limits rather than the driver's.
 - GitHub, once WebGL is available, takes a different branch in its testimonials

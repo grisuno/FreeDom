@@ -276,7 +276,7 @@ static int links_scan(child_state *cs) {
             if (kind == LKS_NONE) continue;
             char abs[CI_URL_MAX];
             if (cs->page_url != NULL && !du_is_data_url(href)
-                && tab_url_resolve(NULL, cs->page_url, href, abs, sizeof abs) == 0
+                && tab_url_resolve(NULL, child_base(cs), href, abs, sizeof abs) == 0
                 && (own[k] = strdup(abs)) != NULL) href = own[k];
             it[k++] = (lks_item){ h[i], kind, href, dom_get_attribute(cs->idx, h[i], "media", NULL),
                                   dom_get_attribute(cs->idx, h[i], "disabled", NULL) != NULL || dom_sheet_off(cs->idx, h[i]) };
@@ -307,7 +307,7 @@ static void inline_imports_fetch(child_state *cs) {
         const char *media = dom_get_attribute(cs->idx, st[i], "media", NULL);
         int lm = ci_link_media(media, media != NULL ? strlen(media) : 0, cond.media, sizeof cond.media);
         if (lm == CI_LM_SKIP) continue;   /* its own text is dropped too (page_view) */
-        if (sheet_expand(cs, cs->page_url, txt, tl, 0, 0, &left, &t) == 0
+        if (sheet_expand(cs, child_base(cs), txt, tl, 0, 0, &left, &t) == 0
             && (lm != CI_LM_WRAP || t.n == 0 || css_text_wrap(&t, &cond) == 0)
             && css_text_put(&cs->inline_imports, t.p, t.n) == 0 && t.n > 0)
             (void)css_text_put(&cs->inline_imports, "\n", 1);
@@ -331,12 +331,23 @@ static void sheet_keep_source(child_state *cs, uint32_t id, const char *url, con
 }
 
 /* jd_link_sheet_fn. */
-static int link_sheet(void *vctx, dom_node_id h, const char *set, size_t set_len, const char **text, size_t *len) {
+static int link_sheet(void *vctx, dom_node_id h, int who, const char *set, size_t set_len, const char **text, size_t *len) {
     child_state *cs = (child_state *)vctx;
     const lks_entry *e = NULL;
     for (size_t i = 0; i < lks_count(cs->links) && e == NULL; ++i)
         if (lks_at(cs->links, i)->node == h && lks_at(cs->links, i)->kind == LKS_SHEET) e = lks_at(cs->links, i);
     if (e == NULL || e->state == LKS_NEW || e->state == LKS_PENDING) return JD_LS_NONE;
+    if (who == JD_LS_TOOLS) {
+        if (!lks_applies(e)) return JD_LS_NONE;
+        if (set != NULL && lks_replace(cs->links, e->id, set, set_len) == 0) {
+            /* What script of the same origin reads from now on. */
+            if (e->src != NULL) (void)lks_keep_source(cs->links, e->id, set, set_len);
+            links_compose(cs);
+        }
+        *text = e->text;
+        *len = e->len;
+        return JD_LS_TEXT;
+    }
     if (e->src == NULL) return JD_LS_OPAQUE;
     if (set != NULL) {
         css_text t = { NULL, 0, 0 };
@@ -363,8 +374,10 @@ void child_fetch_stylesheets(child_state *cs) {
         css_text t = { NULL, 0, 0 };
         size_t blen = 0;
         uint32_t id = e->id;
+        cs->csp_who.nonce = dom_get_attribute(cs->idx, e->node, "nonce", NULL);
         char *body = (e->kind == LKS_SHEET) ? child_get_sheet(cs, "stylesheet", e->url, &blen) : NULL;
         int ok = body != NULL && sheet_text(cs, e->url, body, blen, &t) == 0;
+        cs->csp_who.nonce = NULL;
         if (lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n) == 0 && ok)
             sheet_keep_source(cs, id, e->url, body, blen);
         free(t.p);
@@ -424,8 +437,9 @@ void child_links_sync(child_state *cs) {
     if (gen == cs->links_gen) return;
     cs->links_gen = gen;
     if (links_scan(cs) == 1) links_compose(cs);
-    for (const lks_entry *e; (e = lks_take_new(cs->links)) != NULL;) {
+    for (const lks_entry *e; (e = lks_take_new(cs->links)) != NULL; cs->csp_who.nonce = NULL) {
         uint32_t id = e->id, node = e->node;
+        cs->csp_who.nonce = dom_get_attribute(cs->idx, node, "nonce", NULL);
         if (du_is_data_url(e->url)) {          /* the sheet is in the URL: no request */
             size_t blen = 0;
             char *body = child_get_sheet(cs, "stylesheet", e->url, &blen);

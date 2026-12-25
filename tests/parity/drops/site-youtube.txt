@@ -1,5 +1,5 @@
 YouTube
-CSS drops: 5450 declaration(s) dropped, 54 distinct
+CSS drops: 5462 declaration(s) dropped, 58 distinct
   count  cause         property                     first value
    2207  unknown-prop  -moz-box-direction           normal
    1529  bad-value     display                      box
@@ -10,35 +10,40 @@ CSS drops: 5450 declaration(s) dropped, 54 distinct
      10  unknown-prop  -moz-margin-end              8px
      10  unknown-prop  -moz-box-ordinal-group       2
       9  bad-value     -moz-box-pack                left
+      9  bad-value     mask-image                   linear-gradient(90deg,transparent 51px,#000 77px,#000 calc(100% - 77px),transparent calc(100...
       7  unknown-prop  -webkit-box-flex             1
       7  unknown-prop  -moz-margin-start            4px
       6  bad-value     grid-auto-flow               dense
-      5  bad-value     animation-delay              0
-      5  bad-value     outline                      5px auto -webkit-focus-ring-color
       5  unknown-prop  -moz-padding-end             4px
-      5  bad-value     mask-image                   linear-gradient(90deg,transparent 51px,#000 77px,#000 calc(100% - 77px),transparent calc(100...
+      5  bad-value     outline                      5px auto -webkit-focus-ring-color
       5  bad-value     mask                         linear-gradient(90deg,rgba(0,0,0,0) 0,90px,rgb(0,0,0) 100px) left/50%,linear-gradient(270deg...
-      3  bad-value     width                        round(up,100%,1px)
+      4  bad-value     animation-delay              0
+      4  bad-value     mask-position                var(--ytm-paid-content-overlay-mask-position)
       3  unknown-prop  view-transition-class        ytd-playlist-voting-animation-group
-      3  bad-value     grid-template-columns        repeat(auto-fit,minmax(0,1fr))
-      3  bad-value     margin                       10 0 -6
+      3  bad-value     width                        round(up,100%,1px)
       3  bad-value     background                   linear-gradient(rgba(0,0,0,0),90%,rgba(0,0,0,.6))
-      2  unknown-prop  -webkit-text-stroke          .5px #000
-      2  unknown-prop  stop-color                   #fff
-      2  unknown-prop  overflow-clip-margin         content-box
-      2  unknown-prop  fill-opacity                 .5
+      3  bad-value     margin                       10 0 -6
+      3  bad-value     grid-template-columns        repeat(auto-fit,minmax(0,1fr))
       2  bad-value     flex-basis                   calc(50% - 6px)
+      2  unknown-prop  stop-color                   #fff
+      2  unknown-prop  fill-opacity                 .5
+      2  unknown-prop  overflow-clip-margin         content-box
+      2  bad-value     translate                    var(--target-translate-x) var(--target-translate-y)
+      2  bad-value     clip-path                    var(--ytm-paid-content-overlay-nub-clip)
+      2  unknown-prop  -webkit-text-stroke          .5px #000
       2  unknown-prop  unicode-bidi                 -moz-plaintext
-      1  bad-value     outline-color                transparent
-      1  bad-value     padding-right                -20px
-      1  unknown-prop  overscroll-behavior-y        contain
+      1  bad-value     white-space                  wrap
+      1  unknown-prop  overflow-anchor              none
       1  bad-value     word-wrap                    none
       1  bad-value     word-break                   none
       1  bad-value     border-radius                none
+      1  bad-value     height                       calc(0 - 56px)
       1  unknown-prop  border-image                 linear-gradient(to bottom,transparent 0,rgba(0,0,0,0.1) 5%,rgba(0,0,0,0.1) 95%,transparent 1...
-      1  bad-value     white-space                  wrap
+      1  bad-value     min-height                   calc(0 - 56px)
+      1  unknown-prop  overscroll-behavior-y        contain
+      1  bad-value     outline-color                transparent
       1  unknown-prop  writing-mode                 vertical-rl
-      1  unknown-prop  overflow-anchor              none
+      1  bad-value     padding-left                 -20px
       1  unknown-prop  stroke-linecap               square
       1  unknown-prop  stroke-dasharray             62.8318
       1  unknown-prop  transition-behavior          allow-discrete
@@ -48,10 +53,9 @@ CSS drops: 5450 declaration(s) dropped, 54 distinct
       1  bad-value     min-width                    --ytd-rich-grid-item-min-width
       1  bad-value     max-width                    calc(402px - 2)
       1  bad-value     padding-bottom               -4px
-      1  unknown-prop  animation-play-state         paused
       1  bad-value     cursor                       hand
       1  unknown-prop  all                          unset
       1  bad-value     color                        rgba(from #0f0f0f r g b/.7)
       1  unknown-prop  overscroll-behavior-x        contain
-      1  bad-value     padding-left                 -20px
+      1  bad-value     padding-right                -20px
       1  unknown-prop  transform-style              preserve-3d

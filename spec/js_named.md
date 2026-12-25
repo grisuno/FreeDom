@@ -12,5 +12,21 @@ por los `id` de los elementos CONECTADOS. No es una capacidad: es `getElementByI
 | `x` borrado del documento | `x` | `ReferenceError` |
 | `x = 5` | `x` | `5` (propiedad nueva de la ventana) |
 
-Fuera de alcance: el atributo `name` (iframe, form, img) y la colección cuando un `id` se repite
-(se entrega el primero).
+Un `id` repetido entrega el primero.
+
+## Nombres del documento y de los formularios (2026-12-25)
+
+| Dado | Cuando | Entonces |
+| :-- | :-- | :-- |
+| `<form name=login><input name=user>` | `document.login.user`, `login.user` | el campo |
+| dos campos con el mismo `name` | `form.r` | una `RadioNodeList` viva |
+| `<iframe name=f>` | `f`, `document.f` | su ventana |
+| `<img name=pic>`, `<embed>`, `<object id>` | `document.pic` | el elemento |
+| un campo `name=action` | `form.action` | **la dirección, no el campo** |
+
+La última fila se aparta del estándar a propósito (`[LegacyOverrideBuiltIns]`): el marcado nunca sustituye un miembro
+de la plataforma, así que no hay *DOM clobbering* de `form.action` ni de `document.cookie`.
+
+`document` y cada `<form>` son objetos de una clase nativa con propiedades exóticas (`jnm_prepare`, antes del shim del
+documento): la cadena de prototipos es la de Firefox. Los nombres resuelven desde `jnm_install`, con el árbol de la
+página ya puesto, y el mapa se relee solo cuando el DOM mutó.

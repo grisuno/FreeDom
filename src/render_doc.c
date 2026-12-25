@@ -186,6 +186,7 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->box_mt = PV_LEN_UNSET;
     b->box_mb = PV_LEN_UNSET;
     b->box_w_pct = 0;
+    b->media = 0;
     b->img_h_css = 0;
     b->img_inline = 0;
     b->img_lazy = 0;
@@ -590,6 +591,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                     vb->video_w = r->img_w;
                     vb->video_h = r->img_h;
                     vb->img_h_css = r->img_h_css;
+                    vb->media = r->media;
                     if (poster_url != NULL) {
                         vb->poster_src = utf8_sanitized_dup(poster_url);
                         if (vb->poster_src == NULL) {
@@ -678,7 +680,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             rd_block *nb = &d->blocks[d->count - 1];
             nb->bg_inline = (bg >= 0) ? r->bg_inline : 0;
             if (r->kind == PV_IMAGE) nb->image_rendering = r->image_rendering;
-            if (r->kind == PV_IMAGE) { nb->object_fit = r->object_fit; nb->object_pos = r->object_pos; }
+            if (r->kind == PV_IMAGE || r->kind == PV_VIDEO) { nb->object_fit = r->object_fit; nb->object_pos = r->object_pos; }
             /* The element's own width % (used width, CSS 2.1 §10.3.2 -- not a
              * cap, so only this half travels, never box_w). Without it a
              * responsive `img{width:50%}` keeps its intrinsic size. */
@@ -686,6 +688,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             /* An unavailable image shows its alt as text: it needs the font size,
              * family and decoration of its context like any text run. */
             if (r->kind == PV_IMAGE) {
+                nb->box_mw_pct = r->box_mw_pct;      /* a percentage cap: compressible (Sizing 3 5.2.2) */
                 nb->font_scale = (r->font_scale > 0) ? r->font_scale : 0;
                 nb->font_abs = (r->font_scale > 0) ? r->font_abs : 0;
                 nb->text_decoration = r->text_decoration;
@@ -707,7 +710,14 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
              * collapsed to a text-height bar and let its `alt` reflow the page. */
             if (r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG)
                 nb->own_box_id = r->own_box_id;
-            if (r->kind == PV_IMAGE || r->kind == PV_SVG) { nb->valign = r->valign; nb->img_strut = r->img_strut; }
+            if (r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG) { nb->valign = r->valign; nb->img_strut = r->img_strut; }
+            if (nb->img_strut) {     /* the line it stands on is as tall as its block's font makes it */
+                nb->font_scale = (r->font_scale > 0) ? r->font_scale : 0;
+                nb->font_abs = (r->font_scale > 0) ? r->font_abs : 0;
+                nb->line_scale = (r->line_scale > 0) ? r->line_scale : 0;
+                nb->font_family = r->font_family;
+                nb->fontface = r->fontface;
+            }
         }
 
         /* The element of a replaced run (<img>, <canvas>, inline <svg>) is structure like a text
@@ -738,6 +748,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             if (caps.css || r->white_space != CSS_WS_NOWRAP) lb->white_space = r->white_space;
             if (r->font_family == CSS_FF_MONO) lb->font_family = CSS_FF_MONO;
             lb->line_scale = (caps.css && r->line_scale > 0) ? r->line_scale : 0;
+            lb->img_strut = r->img_strut;
             lb->text_decoration = caps.css ? r->text_decoration : -1;
             /* Author text-decoration sub-properties: same caps.css gate as above. */
             if (caps.css) {

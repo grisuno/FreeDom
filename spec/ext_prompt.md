@@ -20,6 +20,9 @@ de la página pasa a «Remove» sin recargar (`navigator.mozAddonManager`).
 - `xpr_armed(shown_ms, now_ms)`: **Add** no responde hasta `XPR_ARM_MS` después de aparecer (el retardo de
   seguridad de Firefox): una página no puede hacer coincidir un clic del usuario con el botón.
 
+Filas nuevas (tanda 160): `sha256` (hex del paquete, en monoespaciada), `warn` (frase del navegador, nunca del
+paquete, antes de los botones) y «+N more» tras los permisos (`perms_more`). `spec/ext_install.md` «Procedencia».
+
 ## `addon_api` — puro: quién puede pedir y qué
 
 `navigator.mozAddonManager` existe solo en un documento de nivel superior de `https://addons.mozilla.org`.

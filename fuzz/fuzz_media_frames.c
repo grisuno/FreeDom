@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "media_frames.h"
+#include "media_pcm.h"
 
 typedef struct src { const uint8_t *d; size_t len, pos; } src;
 static int rd(void *c, void *buf, size_t n) {
@@ -31,7 +32,22 @@ static int wr(void *c, void *buf, size_t n) {
     return 0;
 }
 
+static void sound(const uint8_t *data, size_t size) {
+    src s = { data, size, 0 };
+    mpc_set a, b;
+    if (mpc_read(rd, &s, &a) != 0) { if (a.pcm != NULL || a.bytes != 0) abort(); return; }
+    if (a.bytes > MPC_MAX_BYTES || (a.bytes > 0 && (a.ch == 0 || a.ch > MPC_MAX_CH || a.bytes % (2 * a.ch) != 0))) abort();
+    sink k = { 0 };
+    if (mpc_write(wr, &k, &a) != 0) abort();
+    src s2 = { k.b, k.len, 0 };
+    if (mpc_read(rd, &s2, &b) != 0 || b.bytes != a.bytes || (a.bytes > 0 && memcmp(a.pcm, b.pcm, a.bytes) != 0)) abort();
+    free(k.b);
+    mpc_free(&a);
+    mpc_free(&b);
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
+    sound(data, size);
     src s = { data, size, 0 };
     mf_set a;
     if (mf_read(rd, &s, &a) != 0) {

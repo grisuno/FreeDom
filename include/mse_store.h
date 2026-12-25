@@ -24,10 +24,12 @@
 
 typedef struct mst_init { uint8_t *d; size_t len; } mst_init;
 
+#define MST_NO_INIT UINT32_MAX          /* the segment opens by itself */
+
 typedef struct mst_seg {
     int64_t  start_us, end_us;   /* on the presentation timeline (offset applied) */
     int64_t  offset_us;          /* what the decoder adds to the container's own times */
-    uint32_t init;               /* index into mst_store.init */
+    uint32_t init;               /* index into mst_store.init, or MST_NO_INIT */
     uint8_t *d;
     size_t   len;
 } mst_seg;
@@ -55,6 +57,8 @@ mst_status mst_set_init(mst_store *s, const uint8_t *d, size_t len);
  * ends inside it stays, cut to the new start. */
 mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offset_us,
                    const uint8_t *d, size_t len);
+/* A whole file of any container as the one segment, [0, end_us): what was stored goes. */
+mst_status mst_set_file(mst_store *s, int64_t end_us, const uint8_t *d, size_t len);
 /* Drops every segment wholly inside [a, b). */
 void mst_remove(mst_store *s, int64_t a_us, int64_t b_us);
 

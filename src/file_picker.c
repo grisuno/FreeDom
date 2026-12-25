@@ -143,38 +143,22 @@ int fpk_parent(const char *path, char *out, size_t cap) {
     return 0;
 }
 
-/* The code point of the well-formed sequence s[0..n), or -1. */
-static long decode(const char *s, size_t n) {
-    static const long least[5] = { 0, 0, 0x80, 0x800, 0x10000 };
-    const unsigned char *u = (const unsigned char *)s;
-    if (n == 1) return u[0] < 0x80 ? u[0] : -1;
-    if (n > 4 || (u[0] & (0xFFu << (7 - n) & 0xFFu)) != (0xFFu << (8 - n) & 0xFFu)) return -1;
-    long c = u[0] & (0x7F >> n);
-    for (size_t i = 1; i < n; ++i) c = c << 6 | (u[i] & 0x3F);
-    return (c < least[n] || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) ? -1 : c;
-}
-
-static int unshowable(long c) {
-    return c < 0x20 || (c >= 0x7F && c < 0xA0) || c == 0x061C || (c >= 0x200B && c <= 0x200F)
-        || (c >= 0x2028 && c <= 0x202E) || (c >= 0x2060 && c <= 0x206F) || c == 0xFEFF;
-}
-
 size_t fpk_label(const char *name, char *out, size_t cap) {
     size_t o = 0, len = name != NULL ? strlen(name) : 0;
     if (out == NULL || cap == 0) return 0;
     for (size_t i = 0; i < len;) {
-        size_t nx = u8_next(name, len, i), n = nx - i;
-        long c = decode(name + i, n);
-        if (c < 0 || unshowable(c)) {
+        uint32_t c = 0;
+        size_t n = u8_decode(name + i, len - i, &c);
+        if (n == 0 || u8_is_hidden(c)) {
             if (o + 1 >= cap) break;
             out[o++] = '_';
-            i += c < 0 ? 1 : n;
+            i += n ? n : 1;
             continue;
         }
         if (o + n >= cap) break;
         memcpy(out + o, name + i, n);
         o += n;
-        i = nx;
+        i += n;
     }
     out[o] = '\0';
     return o;

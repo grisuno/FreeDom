@@ -86,8 +86,8 @@ int pf_pooled_fetch(void *vctx, const char *method, const char *url, ...);
 
 - **Dado** un HTML con `<link rel="stylesheet" href="a.css">` (atributos en cualquier
   orden, comillas dobles/simples/sin comillas, mayúsculas/minúsculas), **cuando** se
-  escanea, **entonces** aparece `{PF_STYLESHEET, "a.css"}` con el valor **crudo** del
-  atributo (la resolución/validación la hace el fetcher gateado, igual que con la
+  escanea, **entonces** aparece `{PF_STYLESHEET, "a.css"}` con el valor del
+  atributo, `&amp;` ya como `&` (la resolución/validación la hace el fetcher gateado, igual que con la
   petición del worker).
 - **Dado** un `<script src="b.js">`, **entonces** `{PF_SCRIPT, "b.js"}`; un `<script>`
   inline no emite nada.

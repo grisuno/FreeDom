@@ -5,6 +5,8 @@
  * frame_broker has decided the addressee and the origin match.
  */
 #include "frame_host.h"
+#include "csp.h"
+#include "csp_match.h"
 #include "webext_store.h"
 #include "url.h"
 #include "link_nav.h"
@@ -29,6 +31,7 @@ typedef struct fh_job {
     int          threaded, done, orphan;
     tab_fetch_fn fetch;
     tab_media_fn media;
+    tab_pcm_fn   pcm;
     tab_text_fn  text;
     tab_cookie_fn cookie;
     const wxs_store *wx;  /* the user's extensions (spec/webext.md); NULL = none */
@@ -79,6 +82,7 @@ struct fh_host {
     tab_cookie_fn cookie;  /* the jar behind each frame's document.cookie (spec/cookie.md) */
     tab_text_fn   text;    /* canvas text (spec/canvas_text.md) */
     tab_media_fn  media;   /* video frames for drawImage(video) (spec/media_frames.md) */
+    tab_pcm_fn    pcm;     /* decodeAudioData (spec/web_audio.md) */
     const wxs_store *wx;   /* the user's extensions (spec/webext.md) */
     fh_engine_open  engine_open;   /* MediaSource per frame (spec/mse.md) */
     fh_engine_close engine_close;
@@ -186,8 +190,10 @@ void fh_set_text(fh_host *h, tab_text_fn fn) {
     if (h != NULL) h->text = fn;
 }
 
-void fh_set_media_decoder(fh_host *h, tab_media_fn fn) {
-    if (h != NULL) h->media = fn;
+void fh_set_media_decoder(fh_host *h, tab_media_fn fn, tab_pcm_fn pcm) {
+    if (h == NULL) return;
+    h->media = fn;
+    h->pcm = pcm;
 }
 
 void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close) {
@@ -241,12 +247,18 @@ static void job_run(fh_job *j) {
     j->ok = 0;
     free(tab_take_final_url());      /* a stale report of an earlier fetch on this thread */
     rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_IFRAME, NULL, 0 });
+    tab_watch_response_headers();
     int frc = j->fetch(j->fetch_ctx, j->body != NULL ? "POST" : "GET", j->url,
                        j->body, j->body != NULL ? strlen(j->body) : 0, &status, &body, &blen, &ctype);
     (void)rqm_set_ask(outer);
-    if (frc != 0
+    char *hdrs = tab_take_response_headers();
+    int handlers = csp_headers_inline_attr_ok(hdrs);
+    int no_mem = 0;
+    char *csp = cspm_from_headers(hdrs, &no_mem);
+    free(hdrs);
+    if (frc != 0 || no_mem
         || status < 200 || status >= 300 || body == NULL || blen == 0 || blen > TAB_MAX_INPUT) {
-        free(body); free(ctype);
+        free(body); free(ctype); free(csp);
         return;
     }
     free(ctype);
@@ -257,14 +269,18 @@ static void job_run(fh_job *j) {
         if (own != NULL) { free(j->final); j->final = own; }
     }
     const char *doc_url = (j->final != NULL) ? j->final : j->url;
-    if (tab_open(&j->t) != TAB_OK) { j->t = NULL; free(body); return; }
+    if (tab_open(&j->t) != TAB_OK) { j->t = NULL; free(body); free(csp); return; }
+    int held = tab_set_csp(j->t, csp);
+    free(csp);
+    if (held != 0) { free(body); return; }
     tab_set_lazy_ticks(j->t, 1);   /* fh_tick keeps the frame's last view when a tick sends none */
     tab_set_net_allowed(j->t, 1);
+    tab_set_inline_handlers(j->t, handlers);
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
     tab_set_cookie_jar(j->t, j->cookie);
     tab_set_text(j->t, j->text);
-    tab_set_media_decoder(j->t, j->media);
+    tab_set_media_decoder(j->t, j->media, j->pcm);
     if (j->engine_open != NULL) j->engine = j->engine_open(j->t);
     if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
     tab_set_frame_id(j->t, j->id);
@@ -496,6 +512,7 @@ static void load_frame(fh_host *h, int id, const char *url, const char *body, co
     }
     j->fetch = h->fetch;
     j->media = h->media;
+    j->pcm = h->pcm;
     j->text = h->text;
     j->cookie = h->cookie;
     j->wx = h->wx;

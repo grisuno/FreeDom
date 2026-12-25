@@ -90,8 +90,8 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
     /* calc()/min()/max()/clamp() (CSS Values 4 section 10): Bootstrap 5's
      * responsive headings are `calc(1.375rem + 1.5vw)`. A purely absolute result
      * (px/rem/vw...) is an absolute size; a purely font-relative one (em/%) is a
-     * multiple of the inherited size. A mix of both is not representable by the
-     * (scale, absolute) pair this property travels as, so it fails closed. */
+     * multiple of the inherited size. In a mix this is the relative share, and the
+     * absolute part travels beside it (cb_fontsize_px_milli). */
     {
         double mpx, mem, mpct;
         int m = math_eval_whole(v, &mpx, &mem, &mpct);
@@ -105,12 +105,9 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
                 *abs_out = 1;
                 return font_units(mpx / CL_INITIAL_FONT_SIZE);
             }
-            if (abs_px == 0.0) {
-                *abs_out = 0;
-                return font_units(mem + mpct / 100.0);
-            }
             *abs_out = 0;
-            return -1;
+            if (abs_px != 0.0 && mem + mpct / 100.0 <= 0.0) return -1;
+            return font_units(mem + mpct / 100.0);
         }
     }
 
@@ -142,6 +139,13 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
     return font_units(px / CL_INITIAL_FONT_SIZE);
 }
 
+int cb_fontsize_px_milli(const char *v) {
+    double px, em, pct;
+    if (math_eval_whole(v, &px, &em, &pct) != 1 || (em == 0.0 && pct == 0.0)) return 0;
+    double part = px - em * CL_INITIAL_FONT_SIZE;
+    if (part > -1e-9 && part < 1e-9) return 0;
+    return css_round_clamp(part * 1000.0, -CSS_FONT_SIZE_MAX * 1000, CSS_FONT_SIZE_MAX * 1000);
+}
 
 /* line-height as a percent of the natural line box. A unitless multiplier ("1.5" ->
  * 150) or a percent ("160%" -> 160); "normal" is CSS_LINE_NORMAL. Absolute px/em
@@ -152,20 +156,21 @@ int cb_interp_lineheight(const char *v) {
     /* calc()/min()/max()/clamp() (Values 4 section 10; Tailwind 4 writes every
      * leading as `calc(.25rem * 7)`): an absolute result is that many px, a purely
      * font-relative one (em, %) a multiple of the font-size, exactly like the plain
-     * forms below. A mix of both is not representable in this slot: fail closed. */
+     * forms below. A mix is the length it makes at 16px, refitted to the real
+     * font-size by the cascade (cb_lineheight_em_milli). */
     {
         double mpx, mem, mpct;
         int m = math_eval_whole(v, &mpx, &mem, &mpct);
         if (m == 0) return -1;
         if (m == 1) {
             if (mpx < 0.0 || mpct < 0.0) return -1;
-            if (mem == 0.0 && mpct == 0.0) {
-                double tenths = mpx * 10.0;
+            double abs_px = mpx - mem * CL_INITIAL_FONT_SIZE;
+            int mixed = abs_px > 1e-9 || abs_px < -1e-9;
+            if (mixed || (mem == 0.0 && mpct == 0.0)) {
+                double tenths = (mpx + mpct / 100.0 * CL_INITIAL_FONT_SIZE) * 10.0;
                 if (tenths > (double)CSS_LINE_ABS_MAX_PX * 10.0) tenths = (double)CSS_LINE_ABS_MAX_PX * 10.0;
                 return CSS_LINE_ABS_BASE + (int)lround(tenths);
             }
-            double abs_px = mpx - mem * CL_INITIAL_FONT_SIZE;
-            if (abs_px > 1e-9 || abs_px < -1e-9) return -1;
             return css_round_clamp(mem * 100.0 + mpct, CSS_LINE_MIN, CSS_LINE_MAX);
         }
     }
@@ -196,10 +201,15 @@ int cb_interp_lineheight(const char *v) {
     return css_round_clamp(pct, CSS_LINE_MIN, CSS_LINE_MAX);
 }
 
-int cb_lineheight_is_length(const char *v, int line) {
+int cb_lineheight_em_milli(const char *v, int line) {
     double num;
     const char *end;
-    if (line <= 0 || line >= CSS_LINE_ABS_BASE) return 0;
+    if (line <= 0) return 0;
+    if (line >= CSS_LINE_ABS_BASE) {
+        double px, em, pct;
+        if (math_eval_whole(v, &px, &em, &pct) != 1) return 0;
+        return css_round_clamp(em * 1000.0 + pct * 10.0, -CSS_LINE_MAX * 10, CSS_LINE_MAX * 10);
+    }
     if (!cb_parse_num(v, &num, &end)) return 1;      /* a math function: em or % */
     while (*end == ' ' || *end == '\t') ++end;
     return *end != '\0';
@@ -439,6 +449,8 @@ static int col_size_of(const char *tok) {
     double px, em, pct;
     if (math_eval_whole(tok, &px, &em, &pct) == 1 && pct > 0.0)
         return CSS_TRACK_PCT + css_round_clamp(pct * 10.0, 0, CSS_TRACK_PCT_MAX);
+    int zero;
+    if (cb_interp_len(tok, 0, &zero) && zero == 0) return CSS_TRACK_ZERO;
     return track_size_of(tok);
 }
 
@@ -468,8 +480,8 @@ static int track_size_of(const char *tok) {
     }
     double num;
     const char *end;
-    if (cb_parse_num(tok, &num, &end) && csel_ci_eq(end, "fr") && num > 0.0)
-        return -css_round_clamp(num * 100.0, 1, CSS_FLEX_FACTOR_MAX);
+    if (cb_parse_num(tok, &num, &end) && csel_ci_eq(end, "fr") && num >= 0.0)
+        return -css_round_clamp(num * 100.0, 1, CSS_FLEX_FACTOR_MAX);   /* 0fr is -1: bt reads it as no share */
     int px;
     if (cb_interp_len(tok, 0, &px) && px > 0) return px;
     return 0;
@@ -836,7 +848,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap) {
 /* bare0: the token was a unitless 0. Under +/- it may stand for a length (lenient,
  * like every engine's legacy path); under * and / it is the NUMBER zero, or the
  * Tailwind idiom calc(<length> * var(--reverse)) with --reverse:0 fails as length*length. */
-typedef struct calc_val { double px; double em; double pct; int is_length; int bare0; } calc_val;
+typedef struct calc_val { double px; double em; double lh; double pct; int is_length; int bare0; } calc_val;
 /* basis > 0: what a percentage is compared against inside min()/max()/clamp(); 0 = unknown, and
  * then a percentage there fails the function. */
 typedef struct calc_parser { const char *s; size_t n, i; double basis; } calc_parser;
@@ -874,15 +886,17 @@ static int calc_match_fn(calc_parser *p, const char *name) {
 /* Shared by BOTH symbolic components: the percentage is piecewise for exactly the
  * same reason the em derivative is -- which operand min()/max()/clamp() selects
  * depends on the containing block, which is unknown here -- so it obeys the same
- * rule instead of a second copy of it. want_pct selects the component. */
-static double calc_piecewise(const calc_val *args, int nargs, int want_pct) {
-    if (nargs <= 0) return 0.0;
-    double first = want_pct ? args[0].pct : args[0].em;
+ * rule instead of a second copy of it. The `lh` count is the third of them. */
+static void calc_piecewise(const calc_val *args, int nargs, calc_val *out) {
+    calc_val a = args[0];
+    out->em = a.em;
+    out->lh = a.lh;
+    out->pct = a.pct;
     for (int k = 1; k < nargs; ++k) {
-        double v = want_pct ? args[k].pct : args[k].em;
-        if (v != first) return 0.0;
+        if (args[k].em != a.em) out->em = 0.0;
+        if (args[k].lh != a.lh) out->lh = 0.0;
+        if (args[k].pct != a.pct) out->pct = 0.0;
     }
-    return first;
 }
 
 /* The operand min (kind 0), max (1) or clamp (2, lo/mid/hi) selects when 100% is `basis` px. */
@@ -935,8 +949,7 @@ static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind) {
         if (nargs != 3) return 0;
         double m = (args[1].px < args[2].px) ? args[1].px : args[2].px;
         out->px = (args[0].px > m) ? args[0].px : m;
-        out->em  = calc_piecewise(args, nargs, 0);
-        out->pct = calc_piecewise(args, nargs, 1);
+        calc_piecewise(args, nargs, out);
         out->is_length = args[0].is_length;
         return 1;
     }
@@ -946,8 +959,7 @@ static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind) {
         else           { if (args[k].px > best) best = args[k].px; }
     }
     out->px = best;
-    out->em  = calc_piecewise(args, nargs, 0);
-    out->pct = calc_piecewise(args, nargs, 1);
+    calc_piecewise(args, nargs, out);
     out->is_length = args[0].is_length;
     return 1;
 }
@@ -956,6 +968,7 @@ static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind) {
  * or a math function call (min/max/clamp). */
 static int calc_factor(calc_parser *p, calc_val *out, int depth) {
     out->bare0 = 0;
+    out->lh = 0.0;
     calc_skip_ws(p);
     if (calc_match_fn(p, "min"))   return calc_mathfn(p, out, depth, 0);
     if (calc_match_fn(p, "max"))   return calc_mathfn(p, out, depth, 1);
@@ -1006,7 +1019,9 @@ static int calc_factor(calc_parser *p, calc_val *out, int depth) {
         double per;
         if (cl_unit_scale(p->s + p->i, un, &ctx, &per) == CL_OK) {
             out->px = num * per;
-            out->em = num * cl_unit_font_ratio(p->s + p->i, un);
+            int lines = un == 2 && csel_lower_ch(p->s[p->i]) == 'l' && csel_lower_ch(p->s[p->i + 1]) == 'h';
+            out->em = lines ? 0.0 : num * cl_unit_font_ratio(p->s + p->i, un);   /* lines, not ems */
+            out->lh = lines ? num : 0.0;
             out->pct = 0.0;
             out->is_length = 1; p->i += un; return 1;
         }
@@ -1042,6 +1057,7 @@ static int calc_term(calc_parser *p, calc_val *out, int depth) {
         if (op == '*') {
             if (out->is_length && rhs.is_length) return 0;   /* length*length: invalid */
             out->em = out->em * rhs.px + rhs.em * out->px;
+            out->lh = out->lh * rhs.px + rhs.lh * out->px;
             out->pct = out->pct * rhs.px + rhs.pct * out->px;
             out->px = out->px * rhs.px;
             out->is_length = out->is_length || rhs.is_length;
@@ -1049,6 +1065,7 @@ static int calc_term(calc_parser *p, calc_val *out, int depth) {
             if (rhs.is_length || rhs.px == 0.0) return 0;    /* divisor must be a nonzero number */
             out->px = out->px / rhs.px;
             out->em = out->em / rhs.px;
+            out->lh = out->lh / rhs.px;
             out->pct = out->pct / rhs.px;
         }
     }
@@ -1069,6 +1086,7 @@ static int calc_expr(calc_parser *p, calc_val *out, int depth) {
         if (out->is_length != rhs.is_length) return 0;       /* length +/- number: invalid */
         out->px = (op == '+') ? out->px + rhs.px : out->px - rhs.px;
         out->em = (op == '+') ? out->em + rhs.em : out->em - rhs.em;
+        out->lh = (op == '+') ? out->lh + rhs.lh : out->lh - rhs.lh;
         out->pct = (op == '+') ? out->pct + rhs.pct : out->pct - rhs.pct;
     }
     return 1;
@@ -1077,13 +1095,17 @@ static int calc_expr(calc_parser *p, calc_val *out, int depth) {
 /* Evaluates the inside of a calc(...) (v[0,vlen), the "calc(" prefix and matching
  * ")" already stripped by the caller). Fails closed on any leftover/unparsed input,
  * mismatched parens, a dimensionless result, or a dimensional error. */
+static int calc_eval_val(const char *v, size_t vlen, calc_val *r) {
+    calc_parser p = { v, vlen, 0, 0.0 };
+    if (!calc_expr(&p, r, 0)) return 0;
+    calc_skip_ws(&p);
+    return p.i == vlen && r->is_length;
+}
+
 static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,
                           double *out_pct) {
-    calc_parser p = { v, vlen, 0, 0.0 };
     calc_val r;
-    if (!calc_expr(&p, &r, 0)) return 0;
-    calc_skip_ws(&p);
-    if (p.i != vlen || !r.is_length) return 0;
+    if (!calc_eval_val(v, vlen, &r)) return 0;
     *out_px = r.px;
     if (out_em != NULL) *out_em = r.em;
     if (out_pct != NULL) *out_pct = r.pct;
@@ -1162,7 +1184,8 @@ static cb_lp3 lp3_of(const calc_val *c) {
     double pm = c->pct * 10.0;
     cb_lp3 r = { css_round_clamp(c->px, -CSS_LEN_MAX, CSS_LEN_MAX),
                  css_round_clamp(pm, -CSS_PCT_MAX, CSS_PCT_MAX),
-                 css_round_clamp(c->em * 1000.0, -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX) };
+                 css_round_clamp(c->em * 1000.0, -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX),
+                 css_round_clamp(c->lh * 1000.0, -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX) };
     return r;
 }
 
@@ -1375,18 +1398,23 @@ int cb_value_em_milli(const char *v) {
 }
 
 /* The `lh` count of `v` in thousandths, for the cascade to re-resolve against the
- * element's computed line-height (spec/css_length.md section 8.6). A bare token
- * only: inside calc() an `lh` keeps its initial-context value, as before. */
+ * element's computed line-height (spec/css_length.md section 8.6). */
 int cb_value_lh_milli(const char *v) {
+    if (v == NULL) return 0;
     size_t cs, cl;
-    if (v == NULL || calc_unwrap(v, &cs, &cl)) return 0;
-    cl_ctx ctx = cl_ctx_initial();
-    cl_lp lp;
-    if (cl_resolve_lp(v, &ctx, &lp) != CL_OK || !isfinite(lp.lh) || lp.lh == 0.0) return 0;
-    double milli = lp.lh * 1000.0;
-    if (milli >  (double)CSS_EM_MILLI_MAX) milli =  (double)CSS_EM_MILLI_MAX;
-    if (milli < -(double)CSS_EM_MILLI_MAX) milli = -(double)CSS_EM_MILLI_MAX;
-    return (int)(milli < 0.0 ? milli - 0.5 : milli + 0.5);
+    double lh;
+    if (calc_unwrap(v, &cs, &cl)) {
+        calc_val r;
+        if (!calc_eval_val(v + cs, cl, &r)) return 0;
+        lh = r.lh;
+    } else {
+        cl_ctx ctx = cl_ctx_initial();
+        cl_lp lp;
+        if (cl_resolve_lp(v, &ctx, &lp) != CL_OK) return 0;
+        lh = lp.lh;
+    }
+    if (!isfinite(lh)) return 0;
+    return css_round_clamp(lh * 1000.0, -CSS_EM_MILLI_MAX, CSS_EM_MILLI_MAX);
 }
 
 int cb_clip_inset(const char *val, int px[4], int pm[4]) {
@@ -1513,15 +1541,15 @@ static int emit_bounded(css_decl *dst, int cap, int slot, int ps, const char *va
     if (have == 0 || !cb_lp_can_be_nonneg(mid.px, mid.pm)) return 0;
     const int base = (slot == P_WIDTH) ? P_WIDTH_LO : P_HEIGHT_LO;
     int n = 0;
-    dst[n++] = (css_decl){ .prop = slot, .emil = mid.em,
+    dst[n++] = (css_decl){ .prop = slot, .emil = mid.em, .lhil = mid.lh,
                            .ival = (mid.pm != 0 && mid.px == 0) ? CSS_LEN_UNSET : mid.px };
     dst[n++] = (css_decl){ .prop = P_PCT_FIRST + ps, .ival = mid.pm };
     if (have & CB_BOUND_LO) {
-        dst[n++] = (css_decl){ .prop = base, .ival = lo.px, .emil = lo.em };
+        dst[n++] = (css_decl){ .prop = base, .ival = lo.px, .emil = lo.em, .lhil = lo.lh };
         dst[n++] = (css_decl){ .prop = base + 1, .ival = lo.pm };
     }
     if (have & CB_BOUND_HI) {
-        dst[n++] = (css_decl){ .prop = base + 2, .ival = hi.px, .emil = hi.em };
+        dst[n++] = (css_decl){ .prop = base + 2, .ival = hi.px, .emil = hi.em, .lhil = hi.lh };
         dst[n++] = (css_decl){ .prop = base + 3, .ival = hi.pm };
     }
     return n;

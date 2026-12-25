@@ -149,11 +149,122 @@ static void test_draw_work_bounded(void **state) {
     gpu_client_free(g);
 }
 
+/* Memory the page asked for and never wrote reads as zeros: a texture, a renderbuffer the page's own masks
+ * would have kept from being cleared, and a copy that reaches past the framebuffer. */
+static void test_storage_starts_empty(void **state) {
+    (void)state;
+    gpu_client *g = gpu_client_new(NULL);
+    sbuf s;
+    glw_reply rp[7];
+    begin(&s, 2, 4, 4);
+    OP(&s, GLW_CLEAR_COLOR, fb(1), fb(1), fb(1), fb(1)); OP(&s, GLW_CLEAR, 0x4000);
+    OP(&s, GLW_COLOR_MASK, 0, 0, 0, 0); OP(&s, GLW_ENABLE, 0x0C11);
+    OP(&s, GLW_CREATE_FRAMEBUFFER, 1); OP(&s, GLW_CREATE_RENDERBUFFER, 1); OP(&s, GLW_CREATE_TEXTURE, 1);
+    OP(&s, GLW_BIND_RENDERBUFFER, 0x8D41, 1); OP(&s, GLW_RENDERBUFFER_STORAGE, 0x8D41, 0x8058, 64, 64);
+    OP(&s, GLW_BIND_TEXTURE, 0x0DE1, 1);
+    OP(&s, GLW_COPY_TEX_IMAGE_2D, 0x0DE1, 0, 0x1908, 3, 3, 64, 64);
+    OP(&s, GLW_BIND_FRAMEBUFFER, 0x8D40, 1);
+    OP(&s, GLW_FRAMEBUFFER_RENDERBUFFER, 0x8D40, 0x8CE0, 0x8D41, 1);
+    OP(&s, GLW_CHECK_FRAMEBUFFER, 0x8D40);
+    OP(&s, GLW_READ_PIXELS, 0, 0, 64, 64);
+    OP(&s, GLW_FRAMEBUFFER_TEXTURE_2D, 0x8D40, 0x8CE0, 0x0DE1, 1, 0);
+    OP(&s, GLW_READ_PIXELS, 0, 0, 1, 1);
+    OP(&s, GLW_READ_PIXELS, 1, 0, 63, 64);
+    OP(&s, GLW_CREATE_TEXTURE, 2); OP(&s, GLW_BIND_TEXTURE, 0x8C1A, 2);
+    OP(&s, GLW_TEX_STORAGE_3D, 0x8C1A, 2, 0x8058, 32, 32, 3);
+    OP(&s, GLW_FRAMEBUFFER_TEXTURE_LAYER, 0x8D40, 0x8CE0, 2, 1, 2);
+    OP(&s, GLW_READ_PIXELS, 0, 0, 16, 16);
+    OP(&s, GLW_TEX_STORAGE_3D, 0x8C1A, 1, 0x8058, 32, 32, 3);      /* it is immutable now */
+    OP0(&s, GLW_GET_ERROR);
+    OP0(&s, GLW_GET_ERROR);
+    gpu_status st = run(g, &s, rp, 7);
+    if (st == GPU_NO_GPU) { gpu_client_free(g); skip(); }
+    assert_int_equal(st, GPU_OK);
+    assert_int_equal(rp[0].value, 0x8CD5);
+    static const uint8_t white[4] = { 255, 255, 255, 255 };
+    for (uint32_t i = 0; i < rp[1].blob_len; ++i) assert_int_equal(rp[1].blob[i], 0);
+    assert_memory_equal(rp[2].blob, white, 4);                   /* the one pixel inside the canvas */
+    for (uint32_t i = 0; i < rp[3].blob_len; ++i) assert_int_equal(rp[3].blob[i], 0);
+    for (uint32_t i = 0; i < rp[4].blob_len; ++i) assert_int_equal(rp[4].blob[i], 0);
+    assert_int_equal(rp[5].value, 0x0502);
+    assert_int_equal(rp[6].value, 0);
+    gpu_client_free(g);
+}
+
+/* A vertex shader doubles two numbers into a buffer; the page reads them back. What feedback writes
+ * cannot be read, replaced or fed to the same draw while it runs. */
+static void test_transform_feedback(void **state) {
+    (void)state;
+    static const char VS[] = "#version 300 es\nin float a; out float b; void main(){ b=a*2.0; gl_Position=vec4(0.0,0.0,0.0,1.0); gl_PointSize=1.0; }";
+    static const char FS[] = "#version 300 es\nprecision mediump float; out vec4 o; void main(){ o=vec4(1.0); }";
+    static const float in[2] = { 3, 5 };
+    gpu_client *g = gpu_client_new(NULL);
+    assert_non_null(g);
+    sbuf s;
+    glw_reply rp[8];
+    begin(&s, 2, 4, 4);
+    OP(&s, GLW_CREATE_SHADER, 1, 0x8B31); OPB(&s, GLW_SHADER_SOURCE, VS, sizeof VS - 1, 1); OP(&s, GLW_COMPILE_SHADER, 1);
+    OP(&s, GLW_CREATE_SHADER, 2, 0x8B30); OPB(&s, GLW_SHADER_SOURCE, FS, sizeof FS - 1, 2); OP(&s, GLW_COMPILE_SHADER, 2);
+    OP(&s, GLW_CREATE_PROGRAM, 1); OP(&s, GLW_ATTACH_SHADER, 1, 1); OP(&s, GLW_ATTACH_SHADER, 1, 2);
+    OPB(&s, GLW_BIND_ATTRIB_LOCATION, "a", 1, 1, 0);
+    OPB(&s, GLW_TFB_VARYINGS, "b", 2, 1, 0x8C8C, 1);
+    OP(&s, GLW_LINK_PROGRAM, 1); OP(&s, GLW_USE_PROGRAM, 1);
+    OP(&s, GLW_GET_TFB_VARYING, 1, 0);
+    OP(&s, GLW_CREATE_BUFFER, 1); OP(&s, GLW_BIND_BUFFER, 0x8892, 1);
+    OPB(&s, GLW_BUFFER_DATA, in, sizeof in, 0x8892, 0x88E4, sizeof in);
+    OP(&s, GLW_VERTEX_ATTRIB_POINTER, 0, 1, 0x1406, 0, 0, 0); OP(&s, GLW_ENABLE_VAA, 0);
+    OP(&s, GLW_CREATE_BUFFER, 2); OP(&s, GLW_CREATE_TFB, 1); OP(&s, GLW_BIND_TFB, 1);
+    OP(&s, GLW_BIND_BUFFER_BASE, 0x8C8E, 0, 2);
+    OP(&s, GLW_BUFFER_DATA, 0x8C8E, 0x88E9, 8);
+    OP(&s, GLW_CREATE_QUERY, 1); OP(&s, GLW_BEGIN_QUERY, 0x8C88, 1);
+    OP(&s, GLW_BEGIN_TFB, 0);
+    OP(&s, GLW_DRAW_ARRAYS, 0, 0, 2);
+    OP0(&s, GLW_GET_ERROR);
+    OP(&s, GLW_BUFFER_DATA, 0x8C8E, 0x88E9, 4);        /* the buffer being written */
+    OP0(&s, GLW_GET_ERROR);
+    OP(&s, GLW_GET_BUFFER_SUB_DATA, 0x8C8E, 0, 8);
+    OP0(&s, GLW_GET_ERROR);
+    OP0(&s, GLW_END_TFB); OP(&s, GLW_END_QUERY, 0x8C88);
+    OP(&s, GLW_GET_QUERY_RESULT, 1);
+    OP(&s, GLW_GET_BUFFER_SUB_DATA, 0x8C8E, 0, 8);
+    OP(&s, GLW_GET_BUFFER_SUB_DATA, 0x8C8E, 4, 8);     /* past its end */
+    gpu_status st = run(g, &s, rp, 8);
+    if (st == GPU_NO_GPU) { gpu_client_free(g); skip(); }
+    assert_int_equal(st, GPU_OK);
+    assert_int_equal(rp[0].value, 1);
+    assert_int_equal(rp[0].blob_len, 5);
+    assert_int_equal(rp[0].blob[4], 'b');
+    assert_int_equal(rp[1].value, 0);
+    assert_int_equal(rp[2].value, 0x0502);
+    assert_int_equal(rp[3].blob_len, 0);
+    assert_int_equal(rp[4].value, 0x0502);
+    assert_int_equal(rp[5].value, 2);
+    assert_int_equal(rp[6].blob_len, 8);
+    float out[2];
+    memcpy(out, rp[6].blob, sizeof out);
+    assert_true(out[0] == 6.0f && out[1] == 10.0f);
+    assert_int_equal(rp[7].value, -1);
+    /* the source of the draw is also where feedback writes */
+    begin(&s, 2, 4, 4);
+    OP0(&s, GLW_GET_ERROR);
+    OP(&s, GLW_BIND_BUFFER_BASE, 0x8C8E, 0, 1);
+    OP(&s, GLW_BEGIN_TFB, 0);
+    OP(&s, GLW_DRAW_ARRAYS, 0, 0, 2);
+    OP0(&s, GLW_GET_ERROR);
+    OP0(&s, GLW_END_TFB);
+    assert_int_equal(run(g, &s, rp, 2), GPU_OK);
+    assert_int_equal(rp[0].value, 0x0501);
+    assert_int_equal(rp[1].value, 0x0502);
+    gpu_client_free(g);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_transform_feedback),
         cmocka_unit_test(test_triangle_pixels),
         cmocka_unit_test(test_client_memory_paths_refused),
         cmocka_unit_test(test_draw_work_bounded),
+        cmocka_unit_test(test_storage_starts_empty),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -402,12 +402,71 @@ static int align_declared_above(lxb_dom_element_t *el, const pv_style_cache *cac
 static ph_top pv_top_of(lxb_dom_element_t *el) {
     size_t n = 0;
     const lxb_char_t *v = lxb_dom_element_get_attribute(el, (const lxb_char_t *)CSEL_TOP_ATTR, sizeof CSEL_TOP_ATTR - 1, &n);
+    if (v != NULL && n == 1 && v[0] == 'f') {
+        const lxb_dom_node_t *up = lxb_dom_interface_node(el)->parent;     /* the root only answers :fullscreen */
+        return up != NULL && up->type == LXB_DOM_NODE_TYPE_DOCUMENT ? PH_TOP_NONE : PH_TOP_FULLSCREEN;
+    }
     if (v != NULL && n == 1) return v[0] == 'm' ? PH_TOP_MODAL : PH_TOP_POPOVER;
     return lxb_dom_element_tag_id(el) == LXB_TAG_DIALOG ? PH_TOP_DIALOG : PH_TOP_NONE;
 }
 
+/* HTML Rendering 15.3.1: the elements the UA sheet hides, unless the author displays them.
+ * <rp> stays: without ruby layout its parentheses are what keeps the annotation readable. */
+static int ua_hidden_tag(lxb_tag_id_t t) {
+    static const lxb_tag_id_t hidden[] = {
+        LXB_TAG_TEMPLATE, LXB_TAG_DATALIST, LXB_TAG_SCRIPT, LXB_TAG_STYLE, LXB_TAG_LINK, LXB_TAG_META,
+        LXB_TAG_AREA, LXB_TAG_PARAM, LXB_TAG_NOEMBED, LXB_TAG_NOFRAMES,
+    };
+    for (size_t i = 0; i < sizeof hidden / sizeof hidden[0]; ++i)
+        if (hidden[i] == t) return 1;
+    return 0;
+}
+
+/* An element the UA style sheet gives vertical margins (HTML 15.3.10). */
+static int ua_margin_tag(lxb_tag_id_t t) {
+    static const lxb_tag_id_t with[] = {
+        LXB_TAG_P, LXB_TAG_H1, LXB_TAG_H2, LXB_TAG_H3, LXB_TAG_H4, LXB_TAG_H5, LXB_TAG_H6, LXB_TAG_UL, LXB_TAG_OL,
+        LXB_TAG_DL, LXB_TAG_PRE, LXB_TAG_BLOCKQUOTE, LXB_TAG_MENU, LXB_TAG_DIR, LXB_TAG_LISTING, LXB_TAG_XMP, LXB_TAG_PLAINTEXT
+    };
+    for (size_t i = 0; i < sizeof with / sizeof with[0]; ++i)
+        if (with[i] == t) return 1;
+    return 0;
+}
+
+/* Nothing but blank text and comments beside n on that side. */
+static int edge_child(const lxb_dom_node_t *n, int last) {
+    for (const lxb_dom_node_t *s = last ? n->next : n->prev; s != NULL; s = last ? s->next : s->prev) {
+        if (s->type == LXB_DOM_NODE_TYPE_ELEMENT) return 0;
+        if (s->type != LXB_DOM_NODE_TYPE_TEXT) continue;
+        const lexbor_str_t *t = &((const lxb_dom_character_data_t *)s)->data;
+        for (size_t i = 0; i < t->length; ++i)
+            if (strchr(" \t\n\r\f", t->data[i]) == NULL || t->data[i] == '\0') return 0;
+    }
+    return 1;
+}
+
+/* Quirks mode (HTML 15.3.10): the UA margin that opens <body> or a cell, or closes a cell, is not there. */
+static void ph_quirk_margins(const lxb_dom_element_t *el, lxb_tag_id_t t, css_style *cs) {
+    const lxb_dom_node_t *n = (const lxb_dom_node_t *)el, *p = n->parent;
+    if (p == NULL || !ua_margin_tag(t) || p->type != LXB_DOM_NODE_TYPE_ELEMENT) return;
+    if (n->owner_document == NULL || n->owner_document->compat_mode != LXB_DOM_DOCUMENT_CMODE_QUIRKS) return;
+    lxb_tag_id_t pt = node_tag(p);
+    int cell = pt == LXB_TAG_TD || pt == LXB_TAG_TH;
+    if (!cell && pt != LXB_TAG_BODY) return;
+    if (cs->margin_top == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_TOP] == 0 && edge_child(n, 0)) cs->margin_top = 0;
+    if (cell && cs->margin_bottom == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_BOTTOM] == 0 && edge_child(n, 1)) cs->margin_bottom = 0;
+}
+
 /* HTML presentational attributes, as zero-specificity style (spec/pres_hints.md). */
 static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs, const pv_style_cache *cache) {
+    lxb_tag_id_t t = lxb_dom_element_tag_id(el);
+    /* 15.4.1: `audio:not([controls]) { display: none !important }`, whatever size its page gives it. */
+    if ((cs->display == CSS_DISP_UNSET && ua_hidden_tag(t)) ||
+        (t == LXB_TAG_AUDIO && !lxb_dom_element_has_attribute(el, (const lxb_char_t *)"controls", 8))) {
+        cs->display = CSS_DISP_NONE;
+        return;
+    }
+    ph_quirk_margins(el, t, cs);
     size_t tl = 0;
     const lxb_char_t *tn = lxb_dom_element_local_name(el, &tl);
     char tag[8];
@@ -803,6 +862,20 @@ static void ua_fieldset(css_style *cs, double font) {
     if (cs->margin_right == CSS_LEN_UNSET && cs->pct[CSS_PCT_MARGIN_RIGHT] == 0) cs->margin_right = UA_FIELDSET_MARGIN;
 }
 
+/* An auto width with a preferred aspect ratio and a definite height is the height through the ratio
+ * (CSS Sizing 4 5.1), measured on the box that box-sizing names; so are its content sizes. A column
+ * item that stretches across its container has that width instead (Flexbox 9.8). */
+static void pv_width_from_ratio(css_style *cs, pv_def_h in, double content_h, double edges) {
+    int own = cs->align_self != CSS_AK_UNSET && cs->align_self != CSS_AK_AUTO;
+    if ((own ? in.column && cs->align_self == CSS_AK_STRETCH : in.column && in.line_stretch) &&
+        cs->margin_left != CSS_LEN_AUTO && cs->margin_right != CSS_LEN_AUTO &&
+        cs->position != CSS_POS_ABSOLUTE && cs->position != CSS_POS_FIXED) return;
+    if (cs->aspect_num <= 0 || cs->aspect_den <= 0 || content_h <= 0.0 || cs->pct[CSS_PCT_WIDTH] != 0) return;
+    if (cs->width != CSS_LEN_UNSET && cs->width != CSS_LEN_AUTO && !CSS_LEN_IS_INTRINSIC(cs->width)) return;
+    double h = content_h + (cs->box_sizing == CSS_BOXS_BORDER ? edges : 0.0);
+    cs->width = css_round_clamp(h * (double)cs->aspect_num / (double)cs->aspect_den, 0, CSS_LEN_MAX);
+}
+
 static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
     /* No box of its own: its children's containing block is its parent's. */
     if (cs->display == CSS_DISP_CONTENTS) return in;
@@ -820,6 +893,7 @@ static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
         /* Against an indefinite block it computes to auto: undeclared here
          * (the cascade is done), so no height box is armed at zero. */
         cs->height = (v < 0.0) ? CSS_LEN_UNSET : css_round_clamp(v, 0, CSS_LEN_MAX);
+        if (v < 0.0) cs->height_auto = 1;   /* declared, so the height attribute stays out of it */
         cs->pct[CSS_PCT_HEIGHT] = 0;
     }
     if (!keep && cs->pct[CSS_PCT_MIN_HEIGHT] != 0) {
@@ -849,11 +923,14 @@ static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
                                             cs->min_height > 0 ? (double)cs->min_height : -1.0,
                                             cs->max_height > 0 ? (double)cs->max_height : -1.0,
                                             1, edges);
+    pv_width_from_ratio(cs, in, out.content, edges);
     int row = (cs->display == CSS_DISP_FLEX &&
                cs->flex_direction != CSS_FD_COLUMN &&
                cs->flex_direction != CSS_FD_COLUMN_REVERSE &&
                cs->flex_wrap != CSS_FW_WRAP && cs->flex_wrap != CSS_FW_WRAP_REVERSE);
     out.line = row ? out.content : -1.0;
+    out.column = (cs->display == CSS_DISP_FLEX && (cs->flex_direction == CSS_FD_COLUMN ||
+                                                   cs->flex_direction == CSS_FD_COLUMN_REVERSE));
     out.line_stretch = (cs->align_items == CSS_AK_UNSET || cs->align_items == CSS_AK_AUTO ||
                         cs->align_items == CSS_AK_STRETCH);
     /* A positioned element is the containing block of the absolutes below it;
@@ -963,13 +1040,23 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
         if (top != PH_TOP_NONE) {
             css_style bd;
             int em = css_computed_font_size_for_tag(&cs, inherited, NULL) + 0.5;
-            if (top != PH_TOP_DIALOG) bd = cch_pseudo_style(stack[k], sheet, CSS_PSEUDO_BACKDROP, em, vars);
+            if (top != PH_TOP_DIALOG) bd = cch_pseudo_style(stack[k], sheet, CSS_PSEUDO_BACKDROP, em, vars, cs.line_scale);
             ph_top_layer(&cs, top, em, top != PH_TOP_DIALOG ? &bd : NULL);
+            /* A replaced element has no box around it to hang the black backdrop on: it is its own ground. */
+            if (top == PH_TOP_FULLSCREEN && cs.background == -1 && is_replaced_tag(lxb_dom_element_tag_id(stack[k]))) cs.background = 0;
         }
         /* UA sheet: `slot { display: contents }` (HTML 15.3.10) -- what it holds is laid out as its
          * parent's own children. */
         if (cs.display == CSS_DISP_UNSET && lxb_dom_element_tag_id(stack[k]) == LXB_TAG_SLOT)
             cs.display = CSS_DISP_CONTENTS;
+        /* The inner display of a replaced element does not apply (Display 3 2.4): it holds no items. */
+        if (pv_generates_items(&cs) && lxb_dom_element_tag_id(stack[k]) != LXB_TAG_BUTTON
+            && is_replaced_tag(lxb_dom_element_tag_id(stack[k]))) {
+            cs.replaced_items = cs.display == CSS_DISP_GRID ? 2 : 1;
+            cs.display = cs.display_inline ? CSS_DISP_INLINE_BLOCK : CSS_DISP_BLOCK;
+            if (cs.display_inline) cs.replaced_items += 2;
+            cs.display_inline = 0;
+        }
         ua_flow_box(stack[k], &cs, css_computed_font_size_for_tag(&cs, inherited, NULL));
         /* A flex/grid item is blockified (Display 3 2.7). */
         if (cs.display == CSS_DISP_TABLE_CELL && (parent_disp == CSS_DISP_FLEX || parent_disp == CSS_DISP_GRID))
@@ -1314,8 +1401,14 @@ css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet,
     long h = pv_cache_find(cache, (const lxb_dom_node_t *)el);
     double fs = (h >= 0) ? cache->font_size[h] : CL_INITIAL_FONT_SIZE;
     const cvr_chain *vars = (h >= 0) ? cache->vars[h] : NULL;
-    css_style ps = cch_pseudo_style(el, sheet, which, fs, vars);
+    css_style ps = cch_pseudo_style(el, sheet, which, fs, vars, pv_cached_line_scale(cache, (const lxb_dom_node_t *)el));
     css_inherit_from(&ps, h >= 0 ? &cache->style[h] : NULL);
+    /* currentColor of the generated box, resolved here for every caller: read as "no background" it
+     * hid the masked icons that buttons are drawn with. */
+    if (ps.background == CC_COLOR_CURRENT) {
+        int cur = ps.color >= 0 ? ps.color : inherited_text_color((const lxb_dom_node_t *)el, sheet, cache);
+        ps.background = cur >= 0 ? cur : 0x000000;
+    }
     return ps;
 }
 

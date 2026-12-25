@@ -13,6 +13,7 @@
 
 #include "media_decoder.h"
 #include "media_frames.h"
+#include "media_pcm.h"
 #include "tiny_mp4.h"
 #include "tiny_ts.h"
 
@@ -113,6 +114,52 @@ static void test_wire_roundtrip_and_hostile(void **state) {
     assert_int_equal(r.n, 0);
     free(m.b);
     mf_free(&s);
+}
+
+/* The sound of a whole file: its wire refuses what the decoder could not have said. */
+static void test_pcm_wire(void **state) {
+    (void)state;
+    static const uint8_t b[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    mpc_set s, r;
+    mpc_init(&s);
+    assert_int_equal(mpc_push(&s, 48000, 2, b, 7), -1);            /* half a frame */
+    assert_int_equal(mpc_push(&s, 48000, 2, b, 8), 0);
+    assert_int_equal(mpc_push(&s, 44100, 2, b, 8), -1);            /* another format */
+    assert_int_equal(mpc_push(&s, 48000, 2, b, 8), 0);
+    mem m = { 0 };
+    assert_int_equal(mpc_write(mem_wr, &m, &s), 0);
+    assert_int_equal(mpc_read(mem_rd, &m, &r), 0);
+    assert_int_equal(r.bytes, 16);
+    assert_memory_equal(r.pcm, s.pcm, 16);
+    mpc_free(&r);
+    uint64_t big = MPC_MAX_BYTES + 4;
+    memcpy(m.b + 8, &big, 8); m.pos = 0;
+    assert_int_equal(mpc_read(mem_rd, &m, &r), -1);
+    assert_null(r.pcm);
+    mpc_free(&s);
+    m.len = m.pos = 0;
+    assert_int_equal(mpc_write(mem_wr, &m, &s), 0);                /* nothing decoded */
+    assert_int_equal(mpc_read(mem_rd, &m, &r), 0);
+    assert_int_equal(r.bytes, 0);
+    free(m.b);
+}
+
+/* A WAV through the confined decoder: its samples, not silence. */
+static void test_decode_real_wav(void **state) {
+    (void)state;
+    enum { N = 4000 };
+    static uint8_t w[44 + 2 * N] = "RIFF\0\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x22\x56\0\0\x44\xac\0\0\x02\0\x10\0data";
+    uint32_t n = 2 * N, all = 36 + n;
+    memcpy(w + 4, &all, 4);
+    memcpy(w + 40, &n, 4);
+    for (int i = 0; i < N; ++i) { int16_t v = (int16_t)(i * 7 - 14000); memcpy(w + 44 + 2 * i, &v, 2); }
+    mpc_set s;
+    assert_int_equal(mpc_decode_media(w, sizeof w, &s), 0);
+    assert_int_equal(s.rate, 22050);
+    assert_int_equal(s.ch, 1);
+    assert_int_equal(s.bytes, 2 * N);
+    assert_int_equal(s.pcm[3000], 7000);
+    mpc_free(&s);
 }
 
 static void test_decode_real_mp4(void **state) {
@@ -239,6 +286,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_byte_budget_and_count),
         cmocka_unit_test(test_wire_roundtrip_and_hostile),
         cmocka_unit_test(test_decode_real_mp4),
+        cmocka_unit_test(test_pcm_wire), cmocka_unit_test(test_decode_real_wav),
         cmocka_unit_test(test_decoder_process_is_confined),
         cmocka_unit_test(test_confined_decoder_decodes_ts),
     };

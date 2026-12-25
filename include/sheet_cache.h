@@ -14,6 +14,7 @@
 #define FREEDOM_SHEET_CACHE_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include "css.h"
 
@@ -45,11 +46,15 @@ typedef struct shc_stats {
     unsigned long misses;    /* parsed and retained */
     unsigned long bypasses;  /* parsed, not retained (oversized, too many matcher
                               * questions, OOM) */
+    uint64_t      parse_us;  /* spent parsing, by the clock of shc_set_clock (0 without one) */
 } shc_stats;
 
 /* max_text_bytes: texts longer than this are parsed but never retained; 0 selects
  * FC_SHC_MAX_TEXT_BYTES. NULL on OOM. */
 shc_cache *shc_new(size_t max_text_bytes);
+
+/* A monotonic microsecond clock to time the parses with; the module reads none of its own. */
+void shc_set_clock(shc_cache *c, uint64_t (*now_us)(void));
 
 /* Drops the cache's own reference to its entry. NULL-safe. */
 void shc_free(shc_cache *c);
@@ -68,6 +73,9 @@ void shc_release(shc_sheet *s);
 
 /* The retained sheet, or NULL when none is (borrowed until the next acquire). */
 const css_sheet *shc_current(const shc_cache *c);
+
+/* The text that sheet was parsed from (borrowed likewise), its length in *len; NULL when none. */
+const char *shc_current_text(const shc_cache *c, size_t *len);
 
 /* Counters since shc_new; zeroes *out on a NULL cache. */
 void shc_stats_get(const shc_cache *c, shc_stats *out);

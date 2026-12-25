@@ -186,11 +186,11 @@ static wxs_file *read_list(const wxs_src *src, const wx_list *l, uint32_t code) 
 
 /* messages.json of the default locale (or "en"), canonical; "{}" when absent or broken. */
 static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len) {
-    const char *loc = (m->default_locale != NULL && m->default_locale[0] != '\0') ? m->default_locale : "en";
+    const char *loc = wx_locale_ok(m->default_locale) ? m->default_locale : "en";
     char rel[160];
     int r = snprintf(rel, sizeof rel, "_locales/%s/messages.json", loc);
     char *out = NULL;
-    if (r > 0 && (size_t)r < sizeof rel && strchr(loc, '/') == NULL) {
+    if (r > 0 && (size_t)r < sizeof rel) {
         size_t n = 0;
         char *raw = src_read(src, rel, WX_MAX_MANIFEST, &n);
         jsl_doc *d = raw ? jsl_parse(raw, n, JSL_COMMENTS) : NULL;

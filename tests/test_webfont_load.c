@@ -114,13 +114,13 @@ static void test_null_args(void **state) {
     (void)state;
     stub s;
     memset(&s, 0, sizeof s);
-    assert_int_equal(wf_load_document(NULL, &s, "https://x/", NULL, 0, "", 0), -1);
+    assert_int_equal(wf_load_document(NULL, &s, "https://x/", NULL, 0, "", 0, 0), -1);
     /* No page URL (local file): data:-only mode, empty input registers none. */
     assert_int_equal(
-        wf_load_document(stub_fetch, &s, NULL, NULL, 0, "", 0), 0);
+        wf_load_document(stub_fetch, &s, NULL, NULL, 0, "", 0, 0), 0);
     /* Untrusted pages pass no fetcher: nothing happens, nothing registered. */
     assert_int_equal(
-        wf_load_document(NULL, NULL, "https://x/", NULL, 0, "", 0), -1);
+        wf_load_document(NULL, NULL, "https://x/", NULL, 0, "", 0, 0), -1);
 }
 
 static void test_https_stub_registers(void **state) {
@@ -137,7 +137,7 @@ static void test_https_stub_registers(void **state) {
         "@font-face{font-family:'Stub';src:url(https://cdn.example/f.woff) format('woff');}"
         "</style></head><body><p>hi</p></body></html>";
     int rc = wf_load_document(stub_fetch, &s, "https://site.example/",
-                              NULL, 0, html, strlen(html));
+                              NULL, 0, html, strlen(html), 0);
     assert_int_equal(rc, 1);
     assert_int_equal(s.calls, 1);
     assert_string_equal(s.last_url, "https://cdn.example/f.woff");
@@ -165,7 +165,7 @@ static void test_woff2_fetched_and_validated(void **state) {
         "url(https://cdn.example/f.woff2)format(\"woff2-variations\");font-weight:200 900}"
         "</style></head><body></body></html>";
     assert_int_equal(wf_load_document(stub_fetch, &s, "https://site.example/",
-                                      NULL, 0, html, strlen(html)),
+                                      NULL, 0, html, strlen(html), 0),
                      0);
     assert_true(s.calls >= 1);
     assert_string_equal(s.last_url, "https://cdn.example/f.woff2");
@@ -181,7 +181,7 @@ static void test_woff2_fetched_and_validated(void **state) {
     s.bytes = real;
     s.nbytes = n;
     int rc = wf_load_document(stub_fetch, &s, "https://site.example/",
-                              NULL, 0, html, strlen(html));
+                              NULL, 0, html, strlen(html), 0);
     if (tsh_ready()) {
         assert_int_equal(rc, 1);
         assert_int_equal(s.calls, 1);
@@ -208,7 +208,7 @@ static void test_fallback_second_url(void **state) {
         "url(https://cdn.example/b.woff) format('woff');}"
         "</style></head><body></body></html>";
     int rc = wf_load_document(stub_fetch, &s, "https://site.example/",
-                              NULL, 0, html, strlen(html));
+                              NULL, 0, html, strlen(html), 0);
     assert_int_equal(rc, 1);
     assert_int_equal(s.calls, 2);
     assert_string_equal(s.last_url, "https://cdn.example/b.woff");
@@ -231,7 +231,7 @@ static void test_first_wins(void **state) {
         "@font-face{font-family:'Fw';src:url(https://cdn.example/2.woff);}"
         "</style></head><body></body></html>";
     assert_int_equal(wf_load_document(stub_fetch, &s, "https://site.example/",
-                                      NULL, 0, html, strlen(html)),
+                                      NULL, 0, html, strlen(html), 0),
                      1);
     assert_int_equal(s.calls, 1);
     assert_string_equal(s.last_url, "https://cdn.example/1.woff");
@@ -255,10 +255,31 @@ static void test_extern_sheet_relative_url(void **state) {
     sheets[0].len = sizeof css - 1;
     sheets[0].url = "https://cdn.example/assets/a.css";
     int rc = wf_load_document(stub_fetch, &s, "https://site.example/",
-                              sheets, 1, "", 0);
+                              sheets, 1, "", 0, 0);
     assert_int_equal(rc, 1);
     assert_string_equal(s.last_url, "https://cdn.example/assets/fonts/e.woff");
     tsh_webfont_clear();
+    free(bytes);
+}
+
+/* The face of a weight of its own is fetched when a rule, kept or not, uses that weight. */
+static void test_weight_faces(void **state) {
+    (void)state;
+    size_t n = 0;
+    unsigned char *bytes = read_host_font(&n);
+    if (bytes == NULL) { skip(); }
+    static const char H[] = "<style>@font-face{font-family:W;src:url(r.woff)}"
+                            "@font-face{font-family:W;font-weight:500;src:url(m.woff)}</style>";
+    for (int used = 0; used < 2; ++used) {
+        stub s;
+        memset(&s, 0, sizeof s);
+        s.bytes = bytes;
+        s.nbytes = n;
+        assert_int_equal(wf_load_document(stub_fetch, &s, "https://a.example/", NULL, 0, H, sizeof H - 1,
+                                          used ? 1u << 5 : 0), 1 + used);
+        assert_int_equal(s.calls, 1 + used);
+        tsh_webfont_clear();
+    }
     free(bytes);
 }
 
@@ -271,7 +292,7 @@ static void test_data_url_bad_bytes_skipped(void **state) {
     stub s;
     memset(&s, 0, sizeof s);
     assert_int_equal(wf_load_document(stub_fetch, &s, "https://site.example/",
-                                      NULL, 0, html, strlen(html)),
+                                      NULL, 0, html, strlen(html), 0),
                      0);
     assert_int_equal(s.calls, 0);
     tsh_webfont_clear();
@@ -295,7 +316,7 @@ static void test_data_url_registers(void **state) {
     stub s;
     memset(&s, 0, sizeof s);
     int rc = wf_load_document(stub_fetch, &s, "https://site.example/",
-                              NULL, 0, html, strlen(html));
+                              NULL, 0, html, strlen(html), 0);
     assert_int_equal(rc, 1);
     assert_int_equal(s.calls, 0);   /* local decode, no fetch */
     tsh_font wf = { .family = CSS_FF_SERIF, .bold = 0, .italic = 0,
@@ -330,7 +351,7 @@ static void test_null_page_data_only(void **state) {
     free(b64);
     stub s;
     memset(&s, 0, sizeof s);
-    int rc = wf_load_document(stub_fetch, &s, NULL, NULL, 0, html, strlen(html));
+    int rc = wf_load_document(stub_fetch, &s, NULL, NULL, 0, html, strlen(html), 0);
     assert_int_equal(rc, 1);
     assert_int_equal(s.calls, 0);   /* local decode only; relative never fetched */
     tsh_font wf = { .family = CSS_FF_SERIF, .bold = 0, .italic = 0,
@@ -355,6 +376,7 @@ int main(void) {
         cmocka_unit_test(test_fallback_second_url),
         cmocka_unit_test(test_first_wins),
         cmocka_unit_test(test_extern_sheet_relative_url),
+        cmocka_unit_test(test_weight_faces),
         cmocka_unit_test(test_data_url_bad_bytes_skipped),
         cmocka_unit_test(test_data_url_registers),
         cmocka_unit_test(test_null_page_data_only),

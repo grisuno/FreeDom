@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<title>Natural size and negative margins of replaced elements</title>
+<style>
+body { margin: 0; font: 16px/20px Arial, sans-serif; }
+.clip { overflow: hidden; max-height: 200px; width: 300px; }
+.tall svg { --h: 400px; display: block; height: var(--h); margin-top: calc(var(--h) * -1 / 4); }
+.auto svg { width: auto; height: auto; }
+.row { display: flex; margin: 10px 0 30px; background: #eee; }
+</style>
+<div class="clip tall"><div><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="teal"/></svg></div></div>
+<div class="auto"><svg width="24" height="24" viewBox="0 0 10 10"><rect width="10" height="10" fill="orange"/></svg> icon</div>
+<div class="row"><a href="#a">one</a> <a href="#b">two</a></div>
+<p>after the row</p>

@@ -133,7 +133,7 @@ static void test_accepts_https_and_file(void **state) {
     assert_int_equal(browser_init(&bs), BROWSER_OK);
 
     assert_int_equal(nav(&bs, "https://example.com"), BROWSER_OK);
-    assert_string_equal(browser_current_url(&bs), "https://example.com");
+    assert_string_equal(browser_current_url(&bs), "https://example.com/");
     assert_int_equal(nav(&bs, "/tmp/page.html"), BROWSER_OK);
     assert_int_equal(nav(&bs, "./page.html"), BROWSER_OK);
     assert_int_equal(nav(&bs, "moz-extension://a@b/popup.html"), BROWSER_OK);   /* spec/ext_pages.md */

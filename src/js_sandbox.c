@@ -45,6 +45,9 @@ struct js_context {
     struct timespec guard;     /* bound of JS entered without a deadline (js_task_begin) */
     int             has_guard;
     int             interrupted; /* set by the interrupt handler on timeout */
+    unsigned        tasks;       /* js_task_count */
+    js_source_fn    src_hook;    /* js_set_source_hook */
+    void           *src_opaque;
     /* ES module host (spec/js_sandbox.md 7b): the caller's resolver and loader, and
      * the per-context caps every load is counted against. */
     js_module_resolve_fn mod_resolve;
@@ -709,15 +712,16 @@ void js_context_free(js_context *ctx) {
 
 /* --- public: evaluation --- */
 
+static void later(struct timespec *t, unsigned long ms) {
+    t->tv_sec += (time_t)(ms / 1000u);
+    t->tv_nsec += (long)(ms % 1000u) * 1000000L;
+    if (t->tv_nsec >= 1000000000L) { t->tv_sec += 1; t->tv_nsec -= 1000000000L; }
+}
+
 static struct timespec deadline_in(uint64_t ms) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
-    t.tv_sec += (time_t)(ms / 1000u);
-    t.tv_nsec += (long)(ms % 1000u) * 1000000L;
-    if (t.tv_nsec >= 1000000000L) {
-        t.tv_sec += 1;
-        t.tv_nsec -= 1000000000L;
-    }
+    later(&t, (unsigned long)ms);
     return t;
 }
 
@@ -733,6 +737,21 @@ void js_task_begin(js_context *ctx) {
     ctx->guard = deadline_in(ms > JS_DEFAULT_TIME_BUDGET ? ms : JS_DEFAULT_TIME_BUDGET);
     ctx->has_guard = 1;
     ctx->interrupted = 0;
+    ++ctx->tasks;
+}
+
+unsigned js_task_count(const js_context *ctx) { return ctx != NULL ? ctx->tasks : 0; }
+
+void js_extend_deadline(js_context *ctx, unsigned long ms) {
+    if (ctx == NULL) return;
+    if (ctx->has_deadline) later(&ctx->deadline, ms);
+    if (ctx->has_guard) later(&ctx->guard, ms);
+}
+
+void js_set_source_hook(js_context *ctx, js_source_fn fn, void *opaque) {
+    if (ctx == NULL) return;
+    ctx->src_hook = fn;
+    ctx->src_opaque = opaque;
 }
 
 /* Ends a deadlined run. What the same operation still runs without one starts a fresh guard. */
@@ -776,6 +795,7 @@ static js_status eval_in(js_context *ctx, JSContext *jc, const char *src, size_t
     js_status status;
 
     ctx->mem.hit = 0;
+    if (ctx->src_hook != NULL) ctx->src_hook(ctx->src_opaque, filename, line, src, len);
     arm_deadline(ctx, ctx->limits.time_budget_ms);
 
     /* Phase 1: compile only, so syntax errors are distinct from runtime ones. */
@@ -1112,6 +1132,7 @@ static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque) {
     if (code == NULL) { JS_ThrowOutOfMemory(jc); return NULL; }
     c->mod_count++;
     c->mod_bytes += len;
+    if (c->src_hook != NULL) c->src_hook(c->src_opaque, name, 1, code, len);
     JSValue compiled = JS_Eval(jc, code, len, name,
                                JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
     free(code);
@@ -1169,6 +1190,7 @@ js_status js_eval_module(js_context *ctx, const char *src, size_t len, const cha
      * evaluates a module exactly as it was. */
     JS_SetModuleLoaderFunc(ctx->rt, mod_normalize, mod_loader, ctx);
     ctx->mem.hit = 0;
+    if (ctx->src_hook != NULL) ctx->src_hook(ctx->src_opaque, name, 1, src, len);
     arm_deadline(ctx, ctx->limits.time_budget_ms);
 
     JSValue compiled = JS_Eval(ctx->ctx, code, len, name,

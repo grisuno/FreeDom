@@ -13,6 +13,8 @@
 #include <openssl/evp.h>
 
 #include "addon_api.h"
+#include "ext_persist.h"
+#include "ext_pin.h"
 #include "ext_prompt.h"
 #include "web_store.h"
 #include "zip_read.h"
@@ -32,7 +34,9 @@ struct addons_ui {
     size_t    len;
     xi_info   xi;
     nt_token *nav;                 /* its download, NULL when none is running */
-    char      sha256[AAP_HASH_HEX + 1];
+    char      sha256[AAP_HASH_HEX + 1];  /* what the site announced, or "" */
+    char      hash[AAP_HASH_HEX + 1];    /* of the package waiting */
+    char      warn[XPN_SAY_MAX];         /* why it is not an ordinary update, or "" */
     char      store[CWS_ID_LEN + 1]; /* the extension of the store page it was asked on, or "" */
     uint32_t  uid;                 /* who asked through mozAddonManager, 0 = a plain link */
     uint64_t  doc;                 /* the document it was: its ids mean nothing to the next one */
@@ -138,6 +142,61 @@ static int find_id(browser_window *w, const char *id, ext_entry *out, xi_info *i
     return found;
 }
 
+/* --- what was installed under each id --- */
+
+#define PINS_ID "freedom:pins"     /* ':' is outside the alphabet of an extension's id */
+
+static int hash_hex(const uint8_t *b, size_t n, char hex[AAP_HASH_HEX + 1]) {
+    unsigned char d[EVP_MAX_MD_SIZE];
+    unsigned int dl = 0;
+    hex[0] = '\0';
+    if (EVP_Digest(b, n, d, &dl, EVP_sha256(), NULL) != 1 || dl * 2u != AAP_HASH_HEX) return 0;
+    for (unsigned int i = 0; i < dl; ++i) snprintf(hex + 2u * i, 3, "%02x", d[i]);
+    return 1;
+}
+
+static xpn_list *pins(browser_window *w) {
+    if (w->ext_pins != NULL) return w->ext_pins;
+    w->ext_pins = (xpn_list *)calloc(1, sizeof *w->ext_pins);
+    if (w->ext_pins == NULL || !w->profile_rw) return w->ext_pins;
+    uint8_t *b = NULL;
+    size_t n = 0;
+    xp_status st = xp_load(w->profile.dir, w->profile.key, PINS_ID, &b, &n);
+    w->ext_pins_ro = st != XP_ABSENT && (st != XP_OK || xpn_read((const char *)b, n, w->ext_pins) != 0);
+    if (b != NULL) xp_free(b, n);
+    return w->ext_pins;
+}
+
+static void pins_save(browser_window *w) {
+    if (w->ext_pins == NULL || w->ext_pins_ro || !w->profile_rw) return;
+    char *t = (char *)malloc(XPN_TEXT_MAX);
+    size_t n = t != NULL ? xpn_write(w->ext_pins, t, XPN_TEXT_MAX) : (size_t)-1;
+    if (n == (size_t)-1 || xp_save(w->profile.dir, w->profile.key, PINS_ID, (const uint8_t *)t, n) != XP_OK)
+        fprintf(stderr, "freedom: the record of installed extensions was not saved\n");
+    free(t);
+}
+
+static xpn_rec rec_of(const xi_info *in, const char *hash, const char *from) {
+    xpn_rec r;
+    memset(&r, 0, sizeof r);
+    snprintf(r.id, sizeof r.id, "%s", in->id);
+    snprintf(r.version, sizeof r.version, "%s", in->version);
+    snprintf(r.sha256, sizeof r.sha256, "%s", hash);
+    snprintf(r.from, sizeof r.from, "%s", from);
+    return r;
+}
+
+/* What is installed as e: what its file is now, and where it came from if that was recorded. */
+static xpn_rec installed_rec(browser_window *w, const ext_entry *e, const xi_info *in) {
+    char path[PATH_MAX + 300], hash[AAP_HASH_HEX + 1] = "";
+    size_t n = 0;
+    uint8_t *b = entry_path(e, path, sizeof path) ? read_file_bounded(path, PKG_MAX, &n) : NULL;
+    if (b != NULL) (void)hash_hex(b, n, hash);
+    free(b);
+    const xpn_rec *p = xpn_find(pins(w), in->id);
+    return rec_of(in, hash, p != NULL ? p->from : "");
+}
+
 /* --- telling addons.mozilla.org --- */
 
 static const page_live *tab_live(const browser_window *w, int i, const char **top) {
@@ -195,7 +254,11 @@ addons_removed addons_remove(browser_window *w, const ext_entry *e) {
     if (S_ISDIR(st.st_mode)) return ADDONS_IS_FOLDER;   /* the user's own development copy */
     if (!S_ISREG(st.st_mode) || unlink(path) != 0) return ADDONS_NOT_REMOVED;
     (void)ext_reload(w);
-    if (known) tell_changed(w, "onUninstalled", in.id);
+    if (known) {
+        xpn_drop(pins(w), in.id);      /* what the user removed leaves no trace */
+        pins_save(w);
+        tell_changed(w, "onUninstalled", in.id);
+    }
     return ADDONS_REMOVED;
 }
 
@@ -256,6 +319,8 @@ void addons_free(browser_window *w) {
     drop(w);
     free(w->addons);
     w->addons = NULL;
+    free(w->ext_pins);
+    w->ext_pins = NULL;
 }
 
 static void show(browser_window *w, xpr_stage s) {
@@ -277,8 +342,8 @@ static void host_of(const char *url, char *out, size_t cap) {
     if (url == NULL || rp_host_of(url, out, cap) != 0) out[0] = '\0';
 }
 
-/* Shows the package bytes (taken) for the user to decide. */
-static void ask(browser_window *w, const char *url, char *bytes, size_t len, const xi_info *in) {
+/* Shows the package bytes (taken), fetched from url or from the place named from, for the user to decide. */
+static void ask(browser_window *w, const char *url, const char *from, char *bytes, size_t len, const xi_info *in) {
     struct addons_ui *u = w->addons;
     ext_entry e;
     xi_info old;
@@ -286,30 +351,43 @@ static void ask(browser_window *w, const char *url, char *bytes, size_t len, con
     u->len = len;
     u->xi = *in;
     u->update = find_id(w, in->id, &e, &old);
-    if (u->store[0] != '\0') snprintf(u->from, sizeof u->from, "the Chrome Web Store");
+    if (u->store[0] != '\0') from = "the Chrome Web Store";
+    if (from != NULL) snprintf(u->from, sizeof u->from, "%s", from);
     else host_of(url, u->from, sizeof u->from);
+    (void)hash_hex(u->pkg, len, u->hash);
+    u->warn[0] = '\0';
+    if (u->update) {
+        char id[CWS_ID_LEN + 1];
+        xpn_rec had = installed_rec(w, &e, &old), next = rec_of(in, u->hash, u->from);
+        int proven = cws_crx_verify(u->pkg, len, id) == CWS_OK && strcmp(id, in->id) == 0;
+        (void)xpn_say(xpn_judge(&had, &next, proven, old.perms, in->perms), &had, &next, u->warn);
+    }
+    if (u->warn[0] == '\0' && in->holds_requests)
+        snprintf(u->warn, sizeof u->warn, "It asks to run its own code on every request before it leaves: pages wait for "
+                 "it, up to a limit. Extensions that hand over rules instead do not slow them down.");
     show(w, XPR_ASK);
 }
 
-int addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why) {
+static int offer(browser_window *w, const char *url, const char *from, char *bytes, size_t len, const char **why) {
     xi_info in;
     *why = package_refused((const uint8_t *)bytes, len, "", &in);
     if (*why == NULL && ui(w) == NULL) *why = "Out of memory.";
     if (*why != NULL) return 0;
     if (w->addons->stage == XPR_ASK || w->addons->stage == XPR_DOWNLOADING) tell_asker(w, "cancelled");
     drop(w);
-    ask(w, url, bytes, len, &in);
+    ask(w, url, from, bytes, len, &in);
     return 1;
+}
+
+int addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why) {
+    return offer(w, url, NULL, bytes, len, why);
 }
 
 int addons_offer_file(browser_window *w, const char *path, const char **why) {
     size_t len = 0;
     char *b = (char *)read_file_bounded(path, PKG_MAX, &len);
     *why = "It could not be read.";
-    if (b != NULL && addons_offer(w, NULL, b, len, why)) {
-        snprintf(w->addons->from, sizeof w->addons->from, "a file on this computer");
-        return 1;
-    }
+    if (b != NULL && offer(w, NULL, "a file on this computer", b, len, why)) return 1;
     free(b);
     return 0;
 }
@@ -321,6 +399,8 @@ static void install(browser_window *w) {
         fail(w, "ERROR_FILE_ACCESS", "Its file could not be written: the extensions directory is not writable.");
         return;
     }
+    xpn_rec now = rec_of(&u->xi, u->hash, u->from);
+    if (pins(w) != NULL && xpn_put(w->ext_pins, &now) == 0) pins_save(w);
     (void)ext_reload(w);
     int r = snprintf(m, sizeof m, "installed\n%s", u->xi.id);
     if (r > 0 && (size_t)r < sizeof m) tell_asker(w, m);
@@ -337,7 +417,8 @@ static int panel_now(browser_window *w, cairo_t *cr, xpr_panel *p) {
     const struct addons_ui *u = w->addons;
     if (u == NULL || u->stage == XPR_NONE) return 0;
     xpr_in in = { .stage = u->stage, .update = u->update, .name = u->xi.name[0] != '\0' ? u->xi.name : u->xi.id,
-                  .version = u->xi.version, .perms = u->xi.perms, .from = u->from, .why = u->why };
+                  .version = u->xi.version, .perms = u->xi.perms, .perms_more = u->xi.perms_more, .sha256 = u->hash,
+                  .warn = u->warn, .from = u->from, .why = u->why };
     (void)nt_progress(u->nav, &in.now, &in.total);
     chl_layout l = chrome_of(w);
     return xpr_build(&in, (double)w->width, (double)w->height, l.url.x, l.content_top, measure, cr, p) == 0;
@@ -390,13 +471,8 @@ int addons_escape(browser_window *w) {
 /* --- requests of the page --- */
 
 static int digest_is(const uint8_t *b, size_t n, const char *want) {
-    unsigned char d[EVP_MAX_MD_SIZE];
-    unsigned int dl = 0;
     char hex[AAP_HASH_HEX + 1];
-    if (want[0] == '\0') return 1;
-    if (EVP_Digest(b, n, d, &dl, EVP_sha256(), NULL) != 1 || dl * 2u != AAP_HASH_HEX) return 0;
-    for (unsigned int i = 0; i < dl; ++i) snprintf(hex + 2u * i, 3, "%02x", d[i]);
-    return CRYPTO_memcmp(hex, want, AAP_HASH_HEX) == 0;
+    return want[0] == '\0' || (hash_hex(b, n, hex) && CRYPTO_memcmp(hex, want, AAP_HASH_HEX) == 0);
 }
 
 int addons_deliver(browser_window *w, fetch_job *j) {
@@ -417,7 +493,7 @@ int addons_deliver(browser_window *w, fetch_job *j) {
             tell_asker(w, "downloaded");
             char *bytes = j->html;
             j->html = NULL;
-            ask(w, j->url, bytes, j->html_len, &in);
+            ask(w, j->url, NULL, bytes, j->html_len, &in);
         }
     }
     return 1;
@@ -569,6 +645,10 @@ void addons_paint(cairo_t *cr, browser_window *w) {
         use_font(cr, r->font);
         cairo_font_extents(cr, &fe);
         cairo_set_source_rgba(cr, th->menu_text.r, th->menu_text.g, th->menu_text.b, r->font == XPR_FONT_DIM ? 0.65 : 1.0);
+        if (r->font == XPR_FONT_WARN) {      /* amber that reads on the light and the dark menu */
+            int light = th->menu_text.r + th->menu_text.g + th->menu_text.b > 1.5;
+            cairo_set_source_rgb(cr, light ? 1.0 : 0.62, light ? 0.76 : 0.30, light ? 0.29 : 0.0);
+        }
         if (r->bullet) {
             cairo_new_sub_path(cr);
             cairo_arc(cr, r->x - 10.0, r->y + r->h / 2.0, 2.2, 0.0, 6.283185307179586);

@@ -773,3 +773,10 @@ limpia, a la primera altura donde cabe, y el flujo sigue donde estaba, con las l
   de la página, o una banda con márgenes negativos (el raíl «santo grial»).
 - Un contenedor flex/grid/tabla cuyos ítems contienen flotantes está dentro del flotante exterior si su caja
   lo está (`cont_in_outer_float`); antes se maquetaba como si no flotara.
+
+## Tanda 160
+
+- Un `::before` en bloque (o `table`) que limpia y no muestra nada pone `clear_before` en el primer run que le sigue
+  (`pv_clear_gap_before`). Uno en línea, fuera de flujo o ítem flex/grid no limpia.
+- La caja compartida de una banda nunca es la de uno de sus flotantes (`band_shared_box`): dado `<img float>` sin caja y
+  un `<div float>` de varias líneas, entonces la imagen no se maqueta dentro del `<div>` (cabecera de sqlite.org).

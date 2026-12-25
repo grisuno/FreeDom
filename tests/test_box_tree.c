@@ -112,6 +112,56 @@ static void test_flex_auto_margin_pushes_item(void **state) {
     assert_rect(&kids[2], 250, 0, 50, 20);
 }
 
+/* `grid-template-rows: 0fr` closes an accordion: an item that may give takes no height, one with an
+ * automatic minimum keeps its content, and 1fr opens both. */
+static void test_grid_zero_fr_row(void **state) {
+    (void)state;
+    int track[1] = { -1 };
+    bt_node kid = { .display = BX_DISPLAY_BLOCK, .content_h = 40, .gives = 1, .align = BT_ALIGN_STRETCH };
+    bt_node root = { .display = BX_DISPLAY_GRID, .grid_cols = 1, .grid_rows = 1, .grid_row_track = track,
+                     .grid_nrow_track = 1, .children = &kid, .child_count = 1 };
+    assert_int_equal(bt_layout(&root, 100), BT_OK);
+    assert_true(dbl_eq(root.h, 0));
+    assert_true(dbl_eq(kid.h, 0));
+    kid.gives = 0;
+    assert_int_equal(bt_layout(&root, 100), BT_OK);
+    assert_true(dbl_eq(root.h, 40));
+    kid.gives = 1;
+    track[0] = -100;
+    assert_int_equal(bt_layout(&root, 100), BT_OK);
+    assert_true(dbl_eq(root.h, 40));
+    track[0] = -1;
+    root.inner_h = 60;
+    assert_int_equal(bt_layout(&root, 100), BT_OK);
+    assert_true(dbl_eq(kid.h, 0));
+}
+
+static void test_abs_auto_offset(void **state) {
+    (void)state;
+    assert_true(bt_abs_auto_offset(40, 1, 1, 0) == 20);
+    assert_true(bt_abs_auto_offset(40, 1, 0, 0) == 40);
+    assert_true(bt_abs_auto_offset(40, 0, 1, 0) == 0);
+    assert_true(bt_abs_auto_offset(-40, 1, 1, 1) == 0);     /* 10.3.7: start-aligned when it overflows */
+    assert_true(bt_abs_auto_offset(-40, 1, 1, 0) == -20);
+}
+
+/* On the cross axis of a row they take the free space whatever the alignment says (Flexbox 8.1). */
+static void test_flex_cross_auto_margins(void **state) {
+    (void)state;
+    static const struct { int mauto, align; double y, h; } want[] = {
+        { BT_MAUTO_BOTTOM, BT_ALIGN_CENTER, 0, 20 }, { BT_MAUTO_TOP, BT_ALIGN_START, 80, 20 },
+        { BT_MAUTO_TOP | BT_MAUTO_BOTTOM, BT_ALIGN_END, 40, 20 }, { BT_MAUTO_TOP, BT_ALIGN_STRETCH, 80, 20 },
+        { 0, BT_ALIGN_STRETCH, 0, 100 },
+    };
+    for (size_t k = 0; k < sizeof want / sizeof *want; ++k) {
+        bt_node kid = { .display = BX_DISPLAY_BLOCK, .content_h = 20, .basis = 50, .shrink = 1,
+                        .mauto = want[k].mauto, .align = want[k].align };
+        bt_node root = { .display = BX_DISPLAY_FLEX, .inner_h = 100, .children = &kid, .child_count = 1 };
+        assert_int_equal(bt_layout(&root, 300), BT_OK);
+        assert_rect(&kid, 0, want[k].y, 50, want[k].h);
+    }
+}
+
 static void test_flex_gap_and_justify_center(void **state) {
     (void)state;
     bt_node kids[2] = {
@@ -1226,6 +1276,37 @@ static void test_grid_justify_self(void **state) {
     assert_rect(&kids[0], 0, 0, 200, 20);
 }
 
+/* What a spanning item adds to its rows: a grid shares it between the content rows, a table by their
+ * heights; fr rows of a grid with no height are all as tall as the most demanding asks. Rects measured
+ * in Firefox. */
+static void test_grid_row_span_shares(void **state) {
+    (void)state;
+    static const int none[3] = { 0, 0, 0 }, px[3] = { 30, 0, 0 }, fr[3] = { -100, -200, 0 };
+    static const struct { const int *track; int table; double a, b, span, y2, h; } T[] = {
+        { none, 0, 20, 20, 90, 45, 90 },
+        { none, 0, 20, 60, 180, 70, 180 },
+        { px,   0, 20, 20, 90, 30, 90 },
+        { fr,   0, 20, 20, 90, 30, 90 },
+        { none, 1, 20, 60, 180, 45, 180 },
+        { none, 1, 0, 0, 90, 0, 90 },
+        { none, 0, 50, 60, 20, 50, 110 },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof T[0]; ++i) {
+        bt_node kids[3] = {
+            { .display = BX_DISPLAY_BLOCK, .content_h = T[i].a, .align = BT_ALIGN_START },
+            { .display = BX_DISPLAY_BLOCK, .content_h = T[i].span, .align = BT_ALIGN_STRETCH, .grid_row_span = 2 },
+            { .display = BX_DISPLAY_BLOCK, .content_h = T[i].b, .align = BT_ALIGN_START },
+        };
+        bt_node root = { .display = BX_DISPLAY_GRID, .grid_cols = 2, .grid_align = 1, .grid_table = T[i].table,
+                         .grid_rows = 2, .grid_row_track = T[i].track, .grid_nrow_track = 3,
+                         .children = kids, .child_count = 3 };
+        assert_int_equal(bt_layout(&root, 200), BT_OK);
+        assert_true(dbl_eq(kids[2].y, T[i].y2));
+        assert_true(dbl_eq(kids[1].h, T[i].h));
+        assert_true(dbl_eq(root.h, T[i].h));
+    }
+}
+
 /* An item that spans rows fills them only when it stretches. */
 static void test_grid_row_span_alignment(void **state) {
     (void)state;
@@ -1350,6 +1431,33 @@ static void test_child_of_negative_context_follows_it(void **state) {
                                                800, 600, out, 3, &cnt), BT_OK);
     const size_t want[3] = { 2, 0, 1 };
     for (size_t i = 0; i < 3; ++i) assert_int_equal(out[i].box_index, want[i]);
+    /* ...and paints behind the flow with it, whatever its own z-index (anime.js's canvas). */
+    assert_int_equal(bt_behind_count(bx, 3, out, cnt), 3);
+    assert_int_equal(bt_behind_root(bx, 3, 1), 0);
+    bx[2] = dbox(-1, BT_POS_ABSOLUTE, 3);      /* a negative context inside a positive one stays in it */
+    bx[2].opacity = bx[0].opacity;
+    assert_int_equal(bt_behind_root(bx, 3, 2), -1);
+}
+
+/* CSS 2.1 App E: a header of z-index 10 covers a LATER box of z-index 1, out of flow or painted in a
+ * later context of z-index 1; at its own z only an earlier one is under it. */
+static void test_defers_above_a_later_lower_box(void **state) {
+    (void)state;
+    pv_box_def bx[3] = { dbox(-1, BT_POS_RELATIVE, 10), dbox(-1, BT_POS_ABSOLUTE, 1), dbox(1, BT_POS_ABSOLUTE, -1) };
+    for (size_t i = 0; i < 3; ++i) bx[i].opacity = -1;
+    char flow[3] = { 1, 0, 0 };
+    int root[3];
+    bt_positioned pos[1] = { { .box_index = 1, .z_index = 1 } };
+    assert_int_equal(bt_defer_roots(bx, 3, pos, 1, flow, root, NULL), 1);
+    bx[1].z_index = 10;
+    assert_int_equal(bt_defer_roots(bx, 3, pos, 1, flow, root, NULL), 0);
+    bx[1] = dbox(-1, BT_POS_RELATIVE, 1);      /* the negative box 2 paints inside in-flow context 1 */
+    bx[1].opacity = -1;
+    flow[1] = 1;
+    pos[0] = (bt_positioned){ .box_index = 2, .z_index = -1 };
+    assert_int_equal(bt_defer_roots(bx, 3, pos, 1, flow, root, NULL), 1);
+    assert_int_equal(root[0], 0);
+    assert_int_equal(root[1], -1);
 }
 
 /* A relative (in-flow) context does not capture: its subtree is deferred by the painter. */
@@ -1592,6 +1700,7 @@ int main(void) {
         cmocka_unit_test(test_grid_justify_self),
         cmocka_unit_test(test_grid_item_own_size),
         cmocka_unit_test(test_grid_row_span_alignment),
+        cmocka_unit_test(test_grid_row_span_shares),
         cmocka_unit_test(test_flex_single_line_definite_height),
         cmocka_unit_test(test_flex_align_content),
         cmocka_unit_test(test_null_root),
@@ -1599,6 +1708,9 @@ int main(void) {
         cmocka_unit_test(test_leaf_with_padding),
         cmocka_unit_test(test_block_stacking_with_collapse),
         cmocka_unit_test(test_flex_row_grow),
+        cmocka_unit_test(test_grid_zero_fr_row),
+        cmocka_unit_test(test_abs_auto_offset),
+        cmocka_unit_test(test_flex_cross_auto_margins),
         cmocka_unit_test(test_flex_gap_and_justify_center),
         cmocka_unit_test(test_flex_wrap_two_lines),
         cmocka_unit_test(test_flex_wrap_reverse_two_lines),
@@ -1665,6 +1777,7 @@ int main(void) {
         cmocka_unit_test(test_nested_context_orders_its_children),
         cmocka_unit_test(test_relative_context_does_not_capture),
         cmocka_unit_test(test_child_of_negative_context_follows_it),
+        cmocka_unit_test(test_defers_above_a_later_lower_box),
         cmocka_unit_test(test_fixed_pinned_self_and_subtree),
         cmocka_unit_test(test_fixed_pinned_absolute_is_not),
         cmocka_unit_test(test_fixed_pinned_captured_by_transform_or_filter),

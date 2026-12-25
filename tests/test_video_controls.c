@@ -21,6 +21,33 @@ static hls_playlist *pl_of(const double *d, size_t n, hls_segment *segs) {
     return &pl;
 }
 
+static void test_buttons(void **st) {
+    (void)st;
+    vcl_geom g, plain;
+    vcl_rect v = { 100, 50, 640, 360 };
+    double f = -1.0;
+    assert_int_equal(vcl_layout(v.x, v.y, v.w, v.h, &plain), 1);
+    assert_int_equal(vcl_hit(&plain, &v, v.x + v.w - 20, plain.bar.y + 20, NULL), VCL_HIT_BAR);
+    g = plain;
+    vcl_add_buttons(&g, 1, 1);
+    assert_true(g.track.w < plain.track.w && g.text_x < plain.text_x && g.text_x >= g.track.x + g.track.w);
+    assert_true(g.sound.x >= g.text_x + VCL_TEXT_W - 0.5 && g.volume.x >= g.sound.x + g.sound.w && g.full.x >= g.volume.x + g.volume.w);
+    assert_true(g.full.x + g.full.w <= g.bar.x + g.bar.w);
+    const double my = g.bar.y + g.bar.h / 2.0;
+    assert_int_equal(vcl_hit(&g, &v, g.full.x + 5, my, &f), VCL_HIT_FULL);
+    assert_int_equal(vcl_hit(&g, &v, g.sound.x + 5, my, &f), VCL_HIT_MUTE);
+    assert_int_equal(vcl_hit(&g, &v, g.volume.x + g.volume.w / 2.0, my, &f), VCL_HIT_VOLUME);
+    assert_float_equal(f, 0.5, 1e-9);
+    assert_int_equal(vcl_hit(&g, &v, g.volume.x + g.volume.w + 3, my, &f), VCL_HIT_VOLUME);
+    assert_float_equal(f, 1.0, 1e-9);
+    assert_int_equal(vcl_hit(&g, &v, g.track.x + g.track.w, my, &f), VCL_HIT_SEEK);
+    assert_float_equal(f, 1.0, 1e-9);
+    assert_int_equal(vcl_layout(0, 0, VCL_MIN_W, 200, &g), 1);      /* no room: the track keeps it */
+    vcl_add_buttons(&g, 1, 1);
+    assert_true(g.track.w >= VCL_TRACK_MIN);
+    vcl_add_buttons(NULL, 1, 1);
+}
+
 static void layout_puts_bar_at_bottom_and_rejects_tiny(void **st) {
     (void)st;
     vcl_geom g;
@@ -35,6 +62,23 @@ static void layout_puts_bar_at_bottom_and_rejects_tiny(void **st) {
     assert_int_equal(vcl_layout(NAN, 0, 640, 360, &g), 0);
     assert_int_equal(vcl_layout(0, 0, INFINITY, 360, &g), 0);
     assert_int_equal(vcl_layout(0, 0, 640, 360, NULL), 0);
+}
+
+/* An <audio> is its bar: all of its rect, however low, down to VCL_AUDIO_MIN_H. */
+static void test_audio_bar(void **state) {
+    (void)state;
+    vcl_geom g;
+    vcl_rect r = { 10, 20, 300, 40 };
+    double f = 0.0;
+    assert_int_equal(vcl_layout_audio(r.x, r.y, r.w, r.h, &g), 1);
+    assert_true(g.bar.x == 10 && g.bar.y == 20 && g.bar.w == 300 && g.bar.h == 40);
+    assert_int_equal(vcl_hit(&g, &r, g.play.x + 2, g.play.y + 2, &f), VCL_HIT_TOGGLE);
+    assert_int_equal(vcl_hit(&g, &r, g.track.x + g.track.w / 2, 40, &f), VCL_HIT_SEEK);
+    assert_true(f > 0.49 && f < 0.51);
+    assert_int_equal(vcl_layout_audio(0, 0, 300, 24, &g), 1);
+    assert_true(g.play.y >= 0 && g.play.y + g.play.h <= 24);
+    assert_int_equal(vcl_layout_audio(0, 0, 300, 10, &g), 0);
+    assert_int_equal(vcl_layout_audio(0, 0, NAN, 40, &g), 0);
 }
 
 static void hit_classifies_button_track_bar_surface(void **st) {
@@ -130,6 +174,8 @@ static void frac_and_time_format(void **st) {
 
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_audio_bar),
+        cmocka_unit_test(test_buttons),
         cmocka_unit_test(layout_puts_bar_at_bottom_and_rejects_tiny),
         cmocka_unit_test(hit_classifies_button_track_bar_surface),
         cmocka_unit_test(hostile_durations_stay_finite),

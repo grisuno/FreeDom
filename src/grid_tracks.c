@@ -32,6 +32,8 @@ static gtk_track track_of(gtk_mode mode, double avail, const int *track, const i
         r.lo = r.hi = SK_MIN;
     } else if (t == CSS_TRACK_MAX_CONTENT) {
         r.lo = r.hi = SK_MAX;
+    } else if (t == CSS_TRACK_ZERO) {
+        r.lo = r.hi = SK_PX;
     } else if (t > 0 && t <= CSS_LEN_MAX) {
         r.lo = r.hi = SK_PX;
         r.lo_px = r.hi_px = (double)t;
@@ -73,7 +75,8 @@ static size_t span_of(const gtk_item *it, size_t ncols) {
 }
 
 /* An item across several tracks (11.5 steps 3 and 4): what its tracks do not already hold goes to the
- * intrinsic ones, in equal parts, or to the flexible ones by their factor when it crosses any. */
+ * intrinsic ones, in equal parts, or to the flexible ones by their factor when it crosses any that
+ * asks for content by keyword. */
 static void spanning_item(const gtk_track *t, const gtk_item *it, size_t sp, double gap,
                           double *base, double *limit) {
     double have = gap * (double)(sp - 1), have_hi = have, flex = 0.0;
@@ -86,7 +89,8 @@ static void spanning_item(const gtk_track *t, const gtk_item *it, size_t sp, dou
         if (t[i].hi == SK_FR) nhi = (size_t)-1;
         if (t[i].lo != SK_PX) { ++nlo; if (t[i].lo != SK_AUTO) lo = t[i].lo; }
     }
-    double extra = min_ask(it, lo) - have;
+    /* Grid 1 6.6: the automatic minimum of an item across several tracks, one of them flexible, is 0. */
+    double extra = (lo == SK_AUTO && nhi == (size_t)-1) ? 0.0 : min_ask(it, lo) - have;
     if (extra > 0.0 && nlo > 0) {
         for (size_t i = it->col; i < it->col + sp; ++i) {
             if (t[i].lo == SK_PX) continue;

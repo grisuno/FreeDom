@@ -32,10 +32,12 @@ typedef enum xi_status {
 
 typedef struct xi_info {
     char id[XI_ID_MAX];          /* gecko id, or the sanitized name */
-    char name[XI_NAME_MAX];      /* display name, __MSG_x__ resolved, no control characters */
+    char name[XI_NAME_MAX];      /* display name, __MSG_x__ resolved, no hidden characters (u8_is_hidden) */
     char version[XI_VER_MAX];
     char file[XI_FILE_MAX];      /* <stem>.xpi or <stem>.crx, stem in [A-Za-z0-9._@-] */
-    char perms[XI_PERMS_MAX];    /* "storage, tabs, <all_urls>", the content scripts' sites included (truncated with "...") */
+    char perms[XI_PERMS_MAX];    /* "storage, tabs, <all_urls>", the content scripts' sites included; whole entries only */
+    size_t perms_more;           /* entries perms has no room for */
+    int  holds_requests;         /* it asks to decide on requests while they wait (webRequestBlocking) */
     int  manifest_version;
 } xi_info;
 

@@ -148,3 +148,16 @@ Entonces la lista negra NO lo frena: `hb_check_subresource(s, host, 1)` devuelve
 - `page_trusted == 0` => identico a `hb_check` (el resto de paginas conserva el filtro).
 - Motivo: reCAPTCHA/BotGuard y los CDN de una SPA viven en terceros; sin ellos el sitio sirve el muro de bot.
 - No relaja autenticidad: VERIFYPEER, realm y politica TLS no pasan por aqui. Puro, sin estado.
+
+## Veto sobre Google (tanda 160)
+
+«Freedom veta a Google» era una frase del README; ahora es una opción (*Settings → Privacy → Refuse every Google
+server*, `prefs.refuse_google`, apagada por defecto porque `config/allow.conf` trae `google.com` y YouTube a pedido del
+dueño).
+
+- `hb_refuse_google(s, 1)`: todo host de Google es `HB_BLOCK`, nunca está en la lista blanca y tampoco pasa como
+  subrecurso de una página de confianza. Ninguna lista lo revierte. Vale en la ventana (documento, subrecursos,
+  saltos de redirección, descargas); el modo headless no lee el perfil y no lo aplica.
+- `hb_is_google(host)`: `google.<TLD>`, `google.co.<cc>`, `google.com.<cc>`, el TLD `.google` y la tabla de sus dominios
+  de servicio. `google.com.evil.org` y `notgoogle.com` no lo son. Un dominio nuevo de Google que falte en la tabla pasa.
+- Con el veto puesto no funcionan reCAPTCHA, «Sign in with Google», YouTube ni la Chrome Web Store.

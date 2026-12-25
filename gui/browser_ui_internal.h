@@ -187,7 +187,7 @@ void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double 
 #include "video_controls.h"
 /* The browser's player bar over a playing video (spec/video_controls.md), drawn in the
  * geometry g the pointer hit-tests; pos/total in seconds (total 0 = no seek track fill). */
-void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total);
+void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total, double volume, int full);
 
 #include "site_panel.h"
 /* Shadow, background and border of a panel under the toolbar; clips to its inside. */
@@ -224,6 +224,8 @@ void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);
 
 /* --- bui_mask_img.c: a mask-image url() layer into a mask surface --- */
 
+/* 1 for the surface of an image with proportions but no size of its own (bui_load.c). */
+int bui_picture_ratio_only(cairo_surface_t *s);
 /* Paints the decoded image `img` (nat_w x nat_h) as an alpha source into `c`, placed and
  * tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*,
  * resolved by bx_background_layer). 1 = painted, 0 = nothing usable. */

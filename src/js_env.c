@@ -269,49 +269,57 @@ static JSValue build_languages(JSContext *ctx, const char *langs) {
     return arr;
 }
 
-/* An object with a prototype of its own. jn_seal turns that private prototype into the
- * interface prototype (Screen.prototype, Performance.prototype...), which is how a frozen
- * singleton still becomes an instance of its interface (spec/js_native.md). */
-static JSValue new_iface_obj(JSContext *ctx) {
-    JSValue proto = JS_NewObject(ctx);
-    if (JS_IsException(proto)) return proto;
-    JSValue obj = JS_NewObjectProto(ctx, proto);
-    JS_FreeValue(ctx, proto);
-    return obj;
+/* data: the value, the singleton it belongs to, the interface's name and the member's. */
+static JSValue m_branded(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+                         int magic, JSValueConst *data) {
+    (void)argc; (void)argv; (void)magic;
+    if (JS_IsStrictEqual(ctx, this_val, data[1])) return JS_DupValue(ctx, data[0]);
+    const char *iface = JS_ToCString(ctx, data[2]), *key = JS_ToCString(ctx, data[3]);
+    JSValue e = JS_ThrowTypeError(ctx, "'get %s' called on an object that does not implement interface %s.",
+                                  key != NULL ? key : "", iface != NULL ? iface : "");
+    JS_FreeCString(ctx, iface);
+    JS_FreeCString(ctx, key);
+    return e;
 }
 
-/* A getter that returns the value captured at install time. */
-static JSValue m_captured(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
-                          int magic, JSValueConst *data) {
-    (void)this_val; (void)argc; (void)argv; (void)magic;
-    return JS_DupValue(ctx, data[0]);
-}
-
-/* Moves every own property of `vals` onto `proto` as an enumerable, configurable getter
- * named "get <key>" with no setter -- the WebIDL attribute shape. */
-static int promote_to_getters(JSContext *ctx, JSValueConst vals, JSValueConst proto) {
+/* Turns `members` (taken) into a singleton of the interface: an empty object whose own private prototype holds
+ * them, methods as functions and the rest as getters without a setter. jn_seal makes that prototype the
+ * interface's (Screen.prototype, Performance.prototype...), so nothing is the object's own, as in every
+ * browser, and assigning to a member changes nothing (spec/js_native.md). */
+static JSValue iface_obj(JSContext *ctx, JSValue members, const char *iface) {
     JSPropertyEnum *tab = NULL;
     uint32_t n = 0;
-    if (JS_GetOwnPropertyNames(ctx, &tab, &n, vals, JS_GPN_STRING_MASK) < 0) return -1;
-    int rc = 0;
+    JSValue proto = JS_NewObject(ctx);
+    JSValue obj = JS_IsException(proto) ? JS_EXCEPTION : JS_NewObjectProto(ctx, proto);
+    JSValue name = JS_NewString(ctx, iface);
+    int rc = (JS_IsException(obj) || JS_IsException(name)
+              || JS_GetOwnPropertyNames(ctx, &tab, &n, members, JS_GPN_STRING_MASK) < 0) ? -1 : 0;
     for (uint32_t i = 0; i < n && rc == 0; ++i) {
-        JSValue v = JS_GetProperty(ctx, vals, tab[i].atom);
-        JSValue getter = JS_NewCFunctionData(ctx, m_captured, 0, 0, 1, &v);
-        JS_FreeValue(ctx, v);
-        const char *key = JS_AtomToCString(ctx, tab[i].atom);
-        if (JS_IsException(getter) || key == NULL) {
-            JS_FreeValue(ctx, getter); JS_FreeCString(ctx, key); rc = -1; break;
+        const int flags = JS_PROP_CONFIGURABLE | JS_PROP_ENUMERABLE;
+        JSValue v = JS_GetProperty(ctx, members, tab[i].atom);
+        if (JS_IsFunction(ctx, v)) {
+            if (JS_DefinePropertyValue(ctx, proto, tab[i].atom, v, flags | JS_PROP_WRITABLE) < 0) rc = -1;
+            continue;
         }
-        char name[96];
-        int w = snprintf(name, sizeof name, "get %s", key);
-        JS_FreeCString(ctx, key);
-        if (w < 0 || (size_t)w >= sizeof name) { JS_FreeValue(ctx, getter); rc = -1; break; }
-        JS_DefinePropertyValueStr(ctx, getter, "name", JS_NewString(ctx, name), JS_PROP_CONFIGURABLE);
-        if (JS_DefinePropertyGetSet(ctx, proto, tab[i].atom, getter, JS_UNDEFINED,
-                                    JS_PROP_CONFIGURABLE | JS_PROP_ENUMERABLE) < 0) rc = -1;
+        JSValue key = JS_AtomToString(ctx, tab[i].atom);
+        JSValueConst data[4] = { v, obj, name, key };
+        JSValue getter = JS_NewCFunctionData(ctx, m_branded, 0, 0, 4, data);
+        const char *k = JS_ToCString(ctx, key);
+        char label[96];
+        int w = snprintf(label, sizeof label, "get %s", k != NULL ? k : "");
+        JS_FreeCString(ctx, k);
+        JS_FreeValue(ctx, key);
+        JS_FreeValue(ctx, v);
+        if (JS_IsException(getter) || w < 0 || (size_t)w >= sizeof label) { JS_FreeValue(ctx, getter); rc = -1; break; }
+        JS_DefinePropertyValueStr(ctx, getter, "name", JS_NewString(ctx, label), JS_PROP_CONFIGURABLE);
+        if (JS_DefinePropertyGetSet(ctx, proto, tab[i].atom, getter, JS_UNDEFINED, flags) < 0) rc = -1;
     }
     JS_FreePropertyEnum(ctx, tab, n);
-    return rc;
+    JS_FreeValue(ctx, name);
+    JS_FreeValue(ctx, proto);
+    JS_FreeValue(ctx, members);
+    if (rc != 0) { JS_FreeValue(ctx, obj); return JS_EXCEPTION; }
+    return obj;
 }
 
 static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_override,
@@ -321,14 +329,8 @@ static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_o
      * Navigator.prototype (spec/js_native.md). The values are collected on `vals` first and
      * promoted in one place. A trusted page's runtime adds capability methods (sendBeacon,
      * spec/js_dom.md 7h) to the same prototype. */
-    JSValue proto = JS_NewObject(ctx);
-    if (JS_IsException(proto)) return -1;
-    JSValue nav = JS_NewObjectProto(ctx, proto);
     JSValue vals = JS_NewObject(ctx);
-    if (JS_IsException(nav) || JS_IsException(vals)) {
-        JS_FreeValue(ctx, nav); JS_FreeValue(ctx, vals); JS_FreeValue(ctx, proto);
-        return -1;
-    }
+    if (JS_IsException(vals)) return -1;
 
     const char *ua = (ua_override != NULL && ua_override[0] != '\0') ? ua_override : fp_user_agent();
     const char *csv = (lang_csv != NULL && lang_csv[0] != '\0') ? lang_csv : fp_accept_language();
@@ -338,7 +340,7 @@ static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_o
     memcpy(primary, csv, pl);
     primary[pl] = '\0';
     JSValue languages = build_languages(ctx, csv);
-    if (JS_IsException(languages)) { JS_FreeValue(ctx, nav); JS_FreeValue(ctx, vals); JS_FreeValue(ctx, proto); return -1; }
+    if (JS_IsException(languages)) { JS_FreeValue(ctx, vals); return -1; }
 
     /* The plugin and MIME lists the claimed browser reports (Firefox 99+: five PDF viewer
      * names, two MIME types). Built by host script: array-likes with item/namedItem and an
@@ -372,7 +374,7 @@ static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_o
         " Object.freeze(Object.getPrototypeOf(pl)); Object.freeze(Object.getPrototypeOf(mt));"
         " return [Object.freeze(pl),Object.freeze(mt)]; })()";
     JSValue lists = jn_host_eval(ctx, JE_PLUGINS, sizeof JE_PLUGINS - 1, "<plugins>");
-    if (JS_IsException(lists)) { JS_FreeValue(ctx, languages); JS_FreeValue(ctx, nav); JS_FreeValue(ctx, vals); JS_FreeValue(ctx, proto); return -1; }
+    if (JS_IsException(lists)) { JS_FreeValue(ctx, languages); JS_FreeValue(ctx, vals); return -1; }
     JSValue plugins = JS_GetPropertyUint32(ctx, lists, 0);
     JSValue mime_types = JS_GetPropertyUint32(ctx, lists, 1);
     JS_FreeValue(ctx, lists);
@@ -399,10 +401,9 @@ static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_o
           && def_val(ctx, vals, "plugins", plugins) == 0
           && def_val(ctx, vals, "mimeTypes", mime_types) == 0
           && def_val(ctx, vals, "pdfViewerEnabled", JS_TRUE) == 0;
-    ok = ok && promote_to_getters(ctx, vals, proto) == 0;
-    JS_FreeValue(ctx, vals);
-    JS_FreeValue(ctx, proto);
-    if (!ok) { JS_FreeValue(ctx, nav); return -1; }
+    if (!ok) { JS_FreeValue(ctx, vals); return -1; }
+    JSValue nav = iface_obj(ctx, vals, "Navigator");
+    if (JS_IsException(nav)) return -1;
     return (JS_DefinePropertyValueStr(ctx, global, "navigator", nav,
                                       JS_PROP_ENUMERABLE) < 0) ? -1 : 0;
 }
@@ -411,10 +412,10 @@ static int build_screen(JSContext *ctx, JSValueConst global, int w, int h) {
     int bw = 0, bh = 0;
     fp_bucket_screen(w, h, &bw, &bh);
 
-    JSValue scr = new_iface_obj(ctx);
+    JSValue scr = JS_NewObject(ctx);
     if (JS_IsException(scr)) return -1;
 
-    JSValue ori = new_iface_obj(ctx);
+    JSValue ori = JS_NewObject(ctx);
     if (JS_IsException(ori)) { JS_FreeValue(ctx, scr); return -1; }
 
     int ok_ori = def_str(ctx, ori, "type", "landscape-primary") == 0
@@ -423,7 +424,8 @@ static int build_screen(JSContext *ctx, JSValueConst global, int w, int h) {
               && def_fn(ctx, ori, "removeEventListener", m_noop) == 0
               && def_fn(ctx, ori, "dispatchEvent", m_noop) == 0;
     if (!ok_ori) { JS_FreeValue(ctx, ori); JS_FreeValue(ctx, scr); return -1; }
-    JS_PreventExtensions(ctx, ori);
+    ori = iface_obj(ctx, ori, "ScreenOrientation");
+    if (JS_IsException(ori)) { JS_FreeValue(ctx, scr); return -1; }
 
     int ok = def_int(ctx, scr, "width", bw) == 0
           && def_int(ctx, scr, "height", bh) == 0
@@ -433,7 +435,8 @@ static int build_screen(JSContext *ctx, JSValueConst global, int w, int h) {
           && def_int(ctx, scr, "pixelDepth", 24) == 0
           && def_val(ctx, scr, "orientation", ori) == 0;
     if (!ok) { JS_FreeValue(ctx, scr); return -1; }
-    JS_PreventExtensions(ctx, scr);
+    scr = iface_obj(ctx, scr, "Screen");
+    if (JS_IsException(scr)) return -1;
     return (JS_DefinePropertyValueStr(ctx, global, "screen", scr,
                                       JS_PROP_ENUMERABLE) < 0) ? -1 : 0;
 }
@@ -452,7 +455,7 @@ static const char *const PERF_TIMING_FIELDS[] = {
 #define PERF_ORIGIN_EPOCH 1700000000000.0
 
 static int build_crypto(JSContext *ctx, JSValueConst global) {
-    JSValue crypto = new_iface_obj(ctx);
+    JSValue crypto = JS_NewObject(ctx);
     if (JS_IsException(crypto)) return -1;
     JSValue digest = JS_NewCFunction(ctx, m_subtle_digest, "digest", 2);
     int ok = def_fn(ctx, crypto, "getRandomValues", m_get_random_values) == 0
@@ -460,13 +463,14 @@ static int build_crypto(JSContext *ctx, JSValueConst global) {
           && jcr_install(ctx, crypto, digest) == 0;
     JS_FreeValue(ctx, digest);
     if (!ok) { JS_FreeValue(ctx, crypto); return -1; }
-    JS_PreventExtensions(ctx, crypto);
+    crypto = iface_obj(ctx, crypto, "Crypto");
+    if (JS_IsException(crypto)) return -1;
     return (JS_DefinePropertyValueStr(ctx, global, "crypto", crypto,
                                       JS_PROP_ENUMERABLE) < 0) ? -1 : 0;
 }
 
 static int build_perf_timing(JSContext *ctx, JSValueConst perf) {
-    JSValue timing = new_iface_obj(ctx);
+    JSValue timing = JS_NewObject(ctx);
     if (JS_IsException(timing)) return -1;
     for (size_t i = 0; i < sizeof PERF_TIMING_FIELDS / sizeof PERF_TIMING_FIELDS[0]; ++i) {
         if (def_val(ctx, timing, PERF_TIMING_FIELDS[i],
@@ -475,7 +479,8 @@ static int build_perf_timing(JSContext *ctx, JSValueConst perf) {
             return -1;
         }
     }
-    JS_PreventExtensions(ctx, timing);
+    timing = iface_obj(ctx, timing, "PerformanceTiming");
+    if (JS_IsException(timing)) return -1;
     return def_val(ctx, perf, "timing", timing);
 }
 
@@ -492,7 +497,7 @@ static int build_perf_navigation(JSContext *ctx, JSValueConst perf) {
 }
 
 static int build_performance(JSContext *ctx, JSValueConst global, int exact) {
-    JSValue perf = new_iface_obj(ctx);
+    JSValue perf = JS_NewObject(ctx);
     if (JS_IsException(perf)) return -1;
 
     JSValue origin = JS_NewFloat64(ctx, monotonic_ms());
@@ -508,7 +513,8 @@ static int build_performance(JSContext *ctx, JSValueConst global, int exact) {
           && build_perf_navigation(ctx, perf) == 0;
     if (!ok) { JS_FreeValue(ctx, perf); return -1; }
     /* Its methods come from the prototype (src/shims/perf.js), as in Firefox. */
-    JS_PreventExtensions(ctx, perf);
+    perf = iface_obj(ctx, perf, "Performance");
+    if (JS_IsException(perf)) return -1;
     return (JS_DefinePropertyValueStr(ctx, global, "performance", perf,
                                       JS_PROP_ENUMERABLE) < 0) ? -1 : 0;
 }

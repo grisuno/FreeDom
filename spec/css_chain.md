@@ -54,3 +54,9 @@ es equivalente al subjeto-primero de `build_chain`). Reglas:
   ser ancestro del siguiente.
 - Cadena más profunda que `CCH_CHAIN_MAX` o sin memoria: ruta sin caché (resultado idéntico).
 - Prueba: `test_style_path_matches_uncached_chain` (orden de árbol y orden inverso; mutante verificado).
+
+## Listas de clases largas (tanda 160)
+
+**Dado** un `class` de 256 bytes o más, o de más de 16 clases, que termina en espacio **cuando** se construye la
+cadena **entonces** la última clase cuenta como las demás: cada ficha se termina a sí misma. Candado:
+`test_build_long_class_list_trailing_space`.

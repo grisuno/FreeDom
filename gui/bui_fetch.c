@@ -5,6 +5,8 @@
 
 #define _GNU_SOURCE
 
+#include "csp.h"
+#include "csp_match.h"
 #include "bui_shared.h"
 
 static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch,
@@ -31,6 +33,7 @@ void fetch_job_free(fetch_job *j) {
     free(j->ext_block);
     free(j->ext_to);
     free(j->location);
+    free(j->csp);
     free(j->nav_from);
     free(j->accept_language);
     free(j->resp_ctype);
@@ -39,6 +42,7 @@ void fetch_job_free(fetch_job *j) {
     pgl_fonts_free(j->fonts);
     gui_net_ctx_free(j->font_ctx);
     pv_free(j->preview);
+    measure_drop(j->ask);
     free(j->preview_title);
     free(j);
 }
@@ -143,6 +147,10 @@ static void *fetch_thread(void *arg) {
         j->html_len = resp.body_len;
         j->http_code = resp.http_code;
         j->location = (resp.location != NULL) ? strdup(resp.location) : NULL;
+        j->inline_ok = csp_headers_inline_attr_ok(resp.headers);
+        int no_mem = 0;
+        j->csp = cspm_from_headers(resp.headers, &no_mem);
+        if (no_mem) j->status = SF_ERR_OOM;
         /* Move the headers that drive the render-vs-download decision (no extra copy). */
         j->resp_ctype = resp.content_type; resp.content_type = NULL;
         j->resp_disp  = resp.content_disposition; resp.content_disposition = NULL;
@@ -712,6 +720,9 @@ static void live_close(page_live *l) {
     iq_item_free(&l->input_now);
     fonts_drop(l->fonts);
     l->fonts = NULL;
+    free(l->faces);
+    l->faces = NULL;
+    l->faces_len = 0;
     il_close(l->imgs);
     l->imgs = NULL;
     l->imgs_pending = 0;
@@ -759,7 +770,7 @@ int gui_viewport_w(const browser_window *w) {
 /* The height a laid-out document gets: content_geometry's, without the margin only the text viewer
  * keeps (at load time there is no document yet and that margin would be counted). */
 int gui_viewport_h(const browser_window *w) {
-    double h = (double)w->height - toolbar_top(w) - UI_TOOLBAR_H - (w->fip_open ? CHL_FIND_H : 0.0);
+    double h = (double)w->height - (w->fullscreen ? 0.0 : toolbar_top(w) + UI_TOOLBAR_H) - (w->fip_open ? CHL_FIND_H : 0.0);
     return (h >= 1.0) ? (int)lround(h) : 0;
 }
 
@@ -791,12 +802,13 @@ void gui_load_free(gui_load *g) {
 
 /* Spawns and configures the worker for `html` as the document of `top`. html stays the caller's
  * until the load ran. NULL when no worker could be had. */
-static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top) {
+static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top, int inline_ok, const char *csp) {
     gui_load *g = (gui_load *)calloc(1, sizeof *g);
     if (g == NULL) return NULL;
     if (top != NULL && (g->url = strdup(top)) == NULL) { free(g); return NULL; }
     if (tab_open(&g->l.t) != TAB_OK) { free(g->url); free(g); return NULL; }
     tab *t = g->l.t;
+    if (tab_set_csp(t, csp) != 0) { tab_close(t); free(g->url); free(g); return NULL; }
     /* Every policy question is asked for THIS document, which is not yet the page on screen. */
     char *shown = w->cur_top, *shown_html = w->cur_html;
     size_t shown_len = w->cur_html_len;
@@ -815,13 +827,14 @@ static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const c
      * author-styles opt-in or the trusted-host doctrine (webcaps). */
     g->wc = page_wc(w);
     tab_set_net_allowed(t, g->wc.net);
+    tab_set_inline_handlers(t, inline_ok);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, g->wc.css);
     gui_seed_extensions(w, t, w->cur_top, 0);
     tab_set_cookie_jar(t, g->wc.cookies ? sf_document_cookie : NULL);
     seed_local_storage(w, t, g->wc.cookies);
     tab_set_text(t, cvt_layout);
-    tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
+    tab_set_media_decoder(t, mf_decode_media, mpc_decode_media);   /* drawImage(video) (spec/media_frames.md) */
     g->mse = mse_for_tab(t);
     tab_set_live_frames(t, 1);                   /* frame_host runs them */
     (void)tab_set_webgl(t, 1, "/proc/self/exe");  /* served only on allow∩js loads (spec/webgl.md) */
@@ -875,7 +888,7 @@ int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, 
     j->html = html;
     j->html_len = len;
     j->url = strdup(url);
-    if (j->url != NULL) j->load = gui_load_new(w, j->html, len, j->url);
+    if (j->url != NULL) j->load = gui_load_new(w, j->html, len, j->url, j->inline_ok, j->csp);
     if (j->load != NULL && j->load->nctx != NULL) {
         tab *t = j->load->l.t;
         j->load->nctx->uid = 0;              /* a window, never a tab */
@@ -911,6 +924,46 @@ void fonts_sync(browser_window *w) {
     g_fonts_in = w->live.fonts;
 }
 
+/* Sends f to its download thread; it comes back through deliver_fetch_result. 0 = it could not. */
+static int fonts_launch(browser_window *w, pgl_fonts *f) {
+    fetch_job *j = (w->nav != NULL) ? (fetch_job *)calloc(1, sizeof *j) : NULL;
+    if (j == NULL) return 0;
+    j->nav = nt_ref(w->nav);
+    j->fonts = f;
+    w->fonts_pending = 1;
+    if (stage_launch(w, j)) return 1;
+    w->fonts_pending = 0;
+    j->fonts = NULL;
+    fetch_job_free(j);
+    return 0;
+}
+
+/* Faces a script brought in (a <style> it wrote, an adopted sheet, a FontFace): downloaded once the
+ * pass before them is back, on top of what it got (spec/webfont.md). */
+void fonts_grow(browser_window *w) {
+    if (w->fonts_pending || w->live.faces == NULL || w->nav == NULL) return;
+    pgl_fonts *f = pgl_fonts_more(w->live.fonts, w->live.faces, w->live.faces_len, w->cur_top,
+                                  gui_async_fetch, gui_net_ctx_new(w), gui_net_ctx_free);
+    free(w->live.faces);
+    w->live.faces = NULL;
+    w->live.faces_len = 0;
+    if (f != NULL && !fonts_launch(w, f)) pgl_fonts_free(f);
+}
+
+void fonts_from_page(browser_window *w, const tab_page *page) {
+    if (!page_trusted(w)) return;
+    for (size_t i = 0; i < page->nws; ++i) {
+        const tab_ws_op *op = &page->ws[i];
+        if (op->kind != TAB_WS_FACES || op->len == 0 || op->len > UI_FACES_MAX - w->live.faces_len) continue;
+        char *g = (char *)realloc(w->live.faces, w->live.faces_len + op->len);
+        if (g == NULL) return;
+        memcpy(g + w->live.faces_len, op->data, op->len);
+        w->live.faces = g;
+        w->live.faces_len += op->len;
+    }
+    fonts_grow(w);
+}
+
 /* Downloads the page's web fonts behind the first paint (font-display: swap, spec/page_load.md).
  * A page with no navigation (a local file) has data: faces only, and runs here. */
 static void start_fonts(browser_window *w, gui_load *g) {
@@ -921,16 +974,7 @@ static void start_fonts(browser_window *w, gui_load *g) {
     pgl_fonts *f = pgl_fonts_new(&g->l.css, w->cur_html, w->cur_html_len, w->cur_top,
                                  gui_async_fetch, gui_net_ctx_new(w), gui_net_ctx_free);
     if (f == NULL) return;
-    fetch_job *j = (w->nav != NULL) ? (fetch_job *)calloc(1, sizeof *j) : NULL;
-    if (j != NULL) {
-        j->nav = nt_ref(w->nav);
-        j->fonts = f;
-        w->fonts_pending = 1;
-        if (stage_launch(w, j)) return;
-        w->fonts_pending = 0;
-        j->fonts = NULL;
-        fetch_job_free(j);
-    }
+    if (fonts_launch(w, f)) return;
     pgl_fonts_run(f);
     w->live.fonts = f;
 }
@@ -1050,6 +1094,7 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
     w->live.js_ticks_left = wc_tick_quota(&wc);   /* trusted: as long as the page lives */
     schedule_js_tick(w, page.next_timer_ms);
 
+    tab_set_layout(g->l.t, NULL, NULL);   /* the load it measured for is over */
     w->live.tab_worker = g->l.t;
     w->live.net_ctx = g->nctx;
     w->live.mse = g->mse;
@@ -1072,12 +1117,15 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
  * lands before the call returns. */
 void render_current_ex(browser_window *w, int allow_js_nav) {
     if (w->cur_html == NULL) { clear_doc(w); return; }
-    gui_load *g = gui_load_new(w, w->cur_html, w->cur_html_len, w->cur_top);
+    gui_load *g = gui_load_new(w, w->cur_html, w->cur_html_len, w->cur_top, w->cur_inline, w->cur_csp);
     if (g == NULL) {
         clear_doc(w);
         browser_set_page(&w->bs, NULL, "Failed to spawn sandboxed tab.", 1);
         return;
     }
+    debug_arm(w, g->l.t);
+    measure_local here = { w, g };
+    tab_set_layout(g->l.t, measure_here, &here);
     pgl_run(&g->l);
     render_apply(w, g, allow_js_nav, 0);
 }
@@ -1111,13 +1159,15 @@ static void post_preview(void *ctx, char *title, pv_view *view) {
 int load_launch(browser_window *w, fetch_job *j) {
     if (j->html == NULL || j->nav == NULL) return 0;
     fetch_job *lj = (fetch_job *)calloc(1, sizeof *lj);
-    gui_load *g = (lj != NULL) ? gui_load_new(w, j->html, j->html_len, j->url) : NULL;
+    gui_load *g = (lj != NULL) ? gui_load_new(w, j->html, j->html_len, j->url, j->inline_ok, j->csp) : NULL;
     if (g == NULL) { free(lj); return 0; }
     *lj = *j;
     lj->load = g;
+    debug_arm(w, g->l.t);
     g->l.cancelled = fetch_job_cancelled;
     g->l.cancel_ctx = lj;
     nt_set_progress(lj->nav, LDS_RENDER, 0, 0);
+    tab_set_layout(g->l.t, measure_page, lj);
     if (!lj->rerender) {              /* a re-render has the page on screen already */
         g->l.preview = post_preview;
         g->l.preview_ctx = lj;

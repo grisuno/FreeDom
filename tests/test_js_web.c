@@ -188,6 +188,31 @@ static void test_refusals(void **state) {
            "0,false,undefined");
 }
 
+static void test_scheduler(void **state) {
+    tab *t = *state;
+    expect(t, "var o=[]; scheduler.postTask(()=>o.push('bg'),{priority:'background'}); scheduler.postTask(()=>o.push('uv'));"
+              "scheduler.postTask(()=>o.push('ub'),{priority:'user-blocking'}); var c=new TaskController({priority:'background'});"
+              "scheduler.postTask(()=>o.push('up'),{signal:c.signal}); c.signal.onprioritychange=e=>o.push(e.previousPriority);"
+              "c.setPriority('user-blocking'); var x=new AbortController(); scheduler.postTask(()=>o.push('no'),{signal:x.signal}).catch(e=>o.push(e.name));"
+              "x.abort(); [c.signal.priority,c.signal instanceof AbortSignal].join()", "user-blocking,true");
+    ticks(t, 8);
+    expect(t, "o.join()", "background,AbortError,ub,up,uv,bg");
+    expect(t, "try{ new TaskController({priority:'x'}); }catch(e){ e.name }", "TypeError");
+}
+
+static void test_dom_members(void **state) {
+    tab *t = *state;
+    expect(t, "var m=document.createElement('meter'); m.innerHTML=''; m.setAttribute('max','10'); m.setAttribute('value','70');"
+              "[m.min,m.max,m.value,m.low,m.high,m.optimum].join()", "0,10,10,0,10,5");
+    expect(t, "var p=document.createElement('progress'); var a=[p.position]; p.max=4; p.value=1; a.push(p.position); a.join()", "-1,0.25");
+    expect(t, "['module','importmap','x'].map(k=>HTMLScriptElement.supports(k)).join()", "true,true,false");
+    expect(t, "var l=document.body.getClientRects(); [l instanceof DOMRectList,l.length===[...l].length,l.item(99)].join()", "true,true,");
+    expect(t, "var b=document.createElement('button'),i=document.createElement('i'); b.ariaControlsElements=[i];"
+              "[b.ariaControlsElements[0]===i,b.getAttribute('aria-controls')===''].join()", "true,true");
+    expect(t, "var v=document.createElement('video'); [v.getVideoPlaybackQuality().droppedVideoFrames,v.preservesPitch,v.defaultMuted].join()", "0,true,false");
+    expect(t, "var w=document.createElement('a'); w.href='https://u:p@h.example/'; [w.username,w.password,'__b' in Object.keys(new Blob([]))].join()", "u,p,false");
+}
+
 static void test_set_html(void **state) {
     expect(*state, "var d=document.createElement('div'); d.setHTML('<b onclick=x>a</b><script>1</script><a href=\"javascript:1\">l</a><!--c-->');"
                    "d.innerHTML", "<b>a</b><a>l</a>");
@@ -198,7 +223,8 @@ int main(int argc, char **argv) {
 #define T(f) cmocka_unit_test_setup_teardown(f, setup, teardown)
     const struct CMUnitTest tests[] = {
         T(test_no_leftovers), T(test_popover), T(test_dialog), T(test_animation), T(test_performance), T(test_svg),
-        T(test_xpath), T(test_compression), T(test_body), T(test_url_pattern), T(test_event_source), T(test_refusals), T(test_set_html),
+        T(test_xpath), T(test_compression), T(test_body), T(test_url_pattern), T(test_event_source), T(test_refusals), T(test_set_html), T(test_scheduler),
+        T(test_dom_members),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

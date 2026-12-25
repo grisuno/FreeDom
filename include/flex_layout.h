@@ -137,11 +137,15 @@ fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,
 #define FX_GL_SPAN_BASE (1 << 20)
 #define FX_GL_SPAN_MAX  1000   /* == CSS_GRID_SPAN_MAX (checked in css.c) */
 #define FX_GL_LINE_MAX  1000
+/* A <custom-ident>: FX_GL_NAME_BASE + fx_gl_name(ident). Means nothing until
+ * fx_grid_names_resolve turns it into a number against its container. */
+#define FX_GL_NAME_BASE (1 << 30)
+#define FX_GL_NAME_MASK 0x3fffffffu
 
-/* `auto` | <integer> | span <integer>. 1 + *out written, or 0 with *out untouched. */
+/* `auto` | <integer> | span <integer> | <custom-ident>. 1 + *out written, or 0 with *out untouched. */
 int fx_grid_line_side(const char *s, int *out);
 
-/* The shorthand `<side> [ / <side> ]` (no slash => end is auto). 1 or 0 (both
+/* The shorthand `<side> [ / <side> ]` (no slash => end is auto, or the same name). 1 or 0 (both
  * outputs untouched on 0). */
 int fx_grid_line_parse(const char *v, int *start, int *end);
 
@@ -202,6 +206,31 @@ fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out);
  * which is what a browser does with a grid-area that names nothing. */
 fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name,
                             int *row, int *col, int *row_span, int *col_span);
+
+/* --- line names (CSS Grid 1 7.2 + 8.3): spec/grid_areas.md section 7 ---------- */
+#define FX_LINE_NAMES_MAX 24
+
+typedef struct fx_line_names {
+    int      n;
+    unsigned name[FX_LINE_NAMES_MAX];   /* fx_gl_name */
+    int      line[FX_LINE_NAMES_MAX];   /* 1-based */
+} fx_line_names;
+
+/* The `[a b]` groups of a track list, with the line each one names. Fixed repeat()
+ * counts are walked; auto-fill, a malformed list or more names than fit leave the
+ * table empty (no names: the side falls to auto), never half a table. */
+void fx_line_names_parse(const char *tracks, fx_line_names *out);
+
+/* `grid-area: <name>` where only line names define the area ([name-start] ... [name-end]):
+ * both sides, written only when the table names one of them. */
+void fx_grid_area_side(const fx_line_names *names, unsigned area, int *start, int *end);
+
+/* Turns the named sides of one axis into line numbers. col != 0: the column axis of
+ * `areas` (NULL = none), whose names also name lines. ntracks < 0 = count unknown.
+ * Sides that are not names stay as they are. */
+void fx_grid_names_resolve(const fx_line_names *names, const fx_area_map *areas, int col,
+                           int ntracks, int *start, int *end);
+
 
 /* Float packing (one band; spec/float.md). Packs n float items along one axis:
  * side[i] == 0 (left) items advance a cursor from the content start (0) rightward in

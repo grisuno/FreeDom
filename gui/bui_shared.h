@@ -27,6 +27,9 @@ int host_list_edit(browser_window *w, int sel, const char *host, int add);
 void http_cache_enable(browser_window *w, int on);
 
 void clipboard_set(browser_window *w, const char *text);
+void clipboard_set_image(browser_window *w, cairo_surface_t *s);
+void image_save_png(browser_window *w, cairo_surface_t *s);
+int png_encode(cairo_surface_t *s, char **out, size_t *len);
 void clipboard_from_page(browser_window *w, const tab_page *page);   /* bui_keys.c */
 
 /* bui_textsel.c: selecting the page's text (spec/text_select.md). */
@@ -91,7 +94,15 @@ void init_net_config(browser_window *w);
 int is_https_url(const char *s);
 int is_overlay_http_url(const char *s);
 int host_from_url(const char *url, char *out, size_t outsz);
-void toggle_fullscreen(browser_window *w);
+/* bui_fullscreen.c (spec/fullscreen.md) */
+void toggle_fullscreen(browser_window *w, int video);
+int  fullscreen_escape(browser_window *w);              /* 1: Esc was for the window */
+void fullscreen_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page);
+void fullscreen_configured(browser_window *w, int width, int height, int on);
+int  fullscreen_step(browser_window *w);                /* ms until it wants to run again, -1 = no */
+int  viewport_step(browser_window *w);                  /* tells the page its window's size; same answer */
+void fullscreen_pointer(browser_window *w);
+int  chrome_hidden(const browser_window *w);
 int input_is_editable(int input_type);
 void free_images(browser_window *w);
 const ui_image *find_image(const browser_window *w, const char *href);
@@ -254,6 +265,8 @@ int gui_viewport_w(const browser_window *w);
 int gui_viewport_h(const browser_window *w);
 void schedule_js_tick(browser_window *w, int next_ms);
 void fonts_drop(pgl_fonts *f);
+void fonts_from_page(browser_window *w, const tab_page *page);  /* TAB_WS_FACES of the page on screen */
+void fonts_grow(browser_window *w);
 void fonts_sync(browser_window *w);
 void page_leave(browser_window *w);
 void show_images(browser_window *w);
@@ -312,6 +325,7 @@ void rc_clear_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
  * inside it. Only meaningful with doc->html_max_width > 0. */
 double root_cap(const rd_doc *doc);
 double line_limit(const rc_state *s, double content_w);
+void spend_last_margin(rc_state *s, double top);
 void rc_free(rc_layout *L);
 void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h);
 void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w);
@@ -339,7 +353,18 @@ void block_margins(const ui_theme *th, const rd_block *b,
                           double cb_w, double *top_px, double *bottom_px);
 /* flush_line at a soft wrap: the inline boxes still open go on in the line it opens. */
 void break_line(rc_layout *L, rc_state *s, const ui_theme *th);
+/* Ends the open line where run b, which carries a break, begins: after a <br> an inline box that
+ * holds both sides continues on the next line. */
+void end_line_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, const rd_block *b);
 void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id);
+void line_note_box(rc_state *s, double asc, double desc, double lead);
+/* How far the strut of the line of b (img_strut) reaches over and under its baseline; 0 = it has none.
+ * Leaves the font of that line set. */
+/* An <img>, <svg>, <video> or <audio>. */
+int is_picture(const rd_block *b);
+int strut_extents(cairo_t *cr, const ui_theme *th, const rd_block *b, double *up, double *down);
+/* The strut of the line an EMPTY inline-block (b, its placeholder run) stands on: its block's font. */
+void line_note_strut(cairo_t *cr, rc_state *s, const ui_theme *th, const rd_block *b);
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th);
 double open_line_height(const rc_state *s, const ui_theme *th);
 void open_line(rc_layout *L, rc_state *s);
@@ -407,6 +432,7 @@ double def_declared_width(const pv_box_def *d, double avail_w);
 double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th,
                           const rd_doc *doc, const pv_cont_def *cd, size_t first_run);
 double item_least_w(const item_sides *sd);
+double item_row_base(const rd_doc *doc, const item_sides *sd, double content_w);
 double item_declared_basis(const rd_doc *doc, const item_sides *sd,
                                   double content_w);
 int cont_bound_box(const rd_doc *doc, const pv_cont_def *cd, size_t b0, size_t b1);
@@ -479,6 +505,9 @@ int box_inside_item(const rd_doc *doc, int bid, int cbox);
 int root_cont_in(const rd_doc *doc, int cid, int float_box);
 int item_order_at(const rd_doc *doc, size_t b0, int cid);
 int block_leaves_flow(const rd_doc *doc, const rd_block *bk);
+double item_max_content_outer(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                              const rd_doc *doc, size_t k, size_t e, int cid, int bound,
+                              const item_sides *sd, double content_w, int depth);
 double item_segments_basis(cairo_t *cr, const browser_window *w,
                                   const ui_theme *th, const rd_doc *doc,
                                   size_t b0, size_t b1, int cid, int item_box,
@@ -548,7 +577,10 @@ double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *
 /* Places the float [start, end), met in the middle of a line, at the top of that line when it fits
  * beside what the line already holds (CSS 2.1 9.5.1). 0 with nothing changed when it does not. */
 int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
-                      const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end);
+                      const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end, int band_box);
+int float_band_begin(rc_state *s, const rd_doc *doc, size_t i, size_t j);
+void float_band_place(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th,
+                      double content_w, const rd_doc *doc, size_t i, size_t j, int band_box, int under);
 int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at);
 double box_shrink_width(cairo_t *cr, const browser_window *w,
                                const ui_theme *th, const rd_doc *doc,
@@ -571,6 +603,7 @@ void oof_static_note(rc_layout *L, size_t bid, double x, double y);
 const pv_cont_def *flex_container_of(const rd_doc *doc, int box);
 /* Moves every static position recorded since the log held `from` entries. */
 void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);
+int inline_box_is_open(const rc_state *s, int bid);
 void oof_static_xy(const rd_doc *doc, const rc_state *s, const ui_theme *th, double content_w,
                           const pv_box_def *root, double *x, double *y);
 int band_common_box(const rd_doc *doc, size_t start, size_t end);
@@ -605,6 +638,10 @@ double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
 void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
                            double left, double content_w, double ry,
                            double ascent, double height);
+/* Paints a picture of nat_w x nat_h under the current matrix, inside the clip already set: the box of
+ * dw x dh whose matrix was `box`. On screen the resampled pixels are retained (spec/scaled_picture.md). */
+void bui_draw_picture(cairo_t *cr, cairo_surface_t *img, double nat_w, double nat_h, const cairo_matrix_t *box,
+                      double dw, double dh, int nearest);
 void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                            double x, double y, double dw, double dh);
 int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
@@ -628,8 +665,12 @@ int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk,
                     double x, double y, double wd, double h);
 int mse_timeout(browser_window *w, uint64_t now);
 void mse_step(browser_window *w);
+void paint_media_bar(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double wd, double h);
+int media_bar_press(browser_window *w, double px, double py);
+int media_bars_stale(browser_window *w);
 int blit_video_frame(cairo_t *cr, browser_window *w,
                             double x, double y, double wd, double h);
+void place_object(cairo_t *cr, const rd_block *blk, int unset, double nw, double nh, double dw, double dh);
 void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk,
                                 double left, double ry, double content_w, double row_h);
 double row_line_slack(const rc_layout *L, const rc_row *r, double content_w);
@@ -727,6 +768,9 @@ void iscroll_paint_thumb(cairo_t *cr, browser_window *w);
 /* The innermost box under the point (pv_box_def index), or -1. */
 int box_at_point(browser_window *w, double px, double py);
 int row_owner_block_id(const rc_layout *L, const rc_row *r);
+/* The same for the decoration of box block_id: its own clip-path counts, its overflow does not. */
+void ov_reconcile_box(cairo_t *cr, int *clip_stack, int *clip_depth, const browser_window *w, int block_id,
+                      int stop, const rc_layout *L, double origin, double left);
 void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth,
                          const browser_window *w, int block_id, int stop,
                          const rc_layout *L, double origin, double left);
@@ -775,6 +819,8 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
                                       double content_w, double page_w,
                                       double content_top, double content_h,
                                       int stop, char *row_done);
+/* Positioned boxes painted before the flow (bt_behind_count): the first ones of the list. */
+size_t behind_count(const browser_window *w, const rc_layout *L);
 int negz_owner_box(const browser_window *w, const rc_layout *L, const bt_positioned *pb);
 double pinned_dy_at(const browser_window *w, int box_index, double pin);
 /* The painter's transform of positioned box pb, layout space -> window; *any = 0 when identity. */
@@ -784,6 +830,9 @@ int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_posi
  * painter applies to it; 0 when it renders nothing. */
 int positioned_unproject(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
                          double left, double origin, double *px, double *py);
+/* Whether fragment f (any of line r) belongs to the pass that is painting L (browser_window.frag_pass). */
+int frag_in_pass(const browser_window *w, const rc_layout *L, const rc_frag *f);
+int row_in_pass(const browser_window *w, const rc_layout *L, const rc_row *r);
 int box_within(const rd_doc *doc, int box, int root);
 void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
                           int anchor, double left, double origin, double page_w,
@@ -837,6 +886,7 @@ const char *video_at_point(browser_window *w, double px, double py,
                                   const char **host_out);
 int cursor_at_point(browser_window *w, double px, double py);
 dom_node_id node_at_point(browser_window *w, double px, double py);
+dom_node_id event_node_at(browser_window *w, double px, double py);
 const rd_block *submit_proxy_for_box(const rd_doc *doc, int bid);
 dom_node_id frag_at_point(browser_window *w, double px, double py,
                                  int *out_block_id);
@@ -965,6 +1015,14 @@ void save_current_page(browser_window *w);
 void preview_drop(browser_window *w);
 int preview_step(browser_window *w, uint64_t now);
 void deliver_fetch_result(browser_window *w, fetch_job *j);
+/* gui/bui_measure.c: the page as a load script finds it, laid out (spec/js_geom.md 11). measure_page
+ * is the load thread's tab_layout_fn over its fetch_job, measure_here the window's own over a
+ * measure_local, for a load it runs itself; the other two answer the former. */
+typedef struct measure_local { browser_window *w; const gui_load *load; } measure_local;
+int measure_here(void *ctx, const pv_view *view, jg_table *out);
+int measure_page(void *ctx, const pv_view *view, jg_table *out);
+void measure_answer(browser_window *w, struct layout_ask *a);
+void measure_drop(struct layout_ask *a);
 void drain_fetch_results(browser_window *w);
 void click_control(browser_window *w, const rd_block *ctl);
 void toggle_choice(browser_window *w, const rd_block *ctl);
@@ -994,6 +1052,38 @@ void freebug_destroy(browser_window *w);
 int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf);
 int freebug_is_open(const browser_window *w);
 void freebug_panes_invalidate(browser_window *w);
+void freebug_geometry_sent(browser_window *w);
+void freebug_idle(browser_window *w);
+void freebug_touch_page(browser_window *w);
+/* The debugger (bui_debug.c, spec/debugger.md). */
+int  debug_fd(const browser_window *w);            /* poll it, then debug_wake; -1 = none */
+void debug_wake(browser_window *w);
+void debug_idle(browser_window *w);                /* once per turn of the loop */
+void debug_reload(browser_window *w);              /* the page again, stoppable from its first script */
+void debug_watch(browser_window *w, int open);     /* Freebug opened or closed: with it closed nothing stops */
+int  debug_is_on(const browser_window *w);
+void debug_arm(browser_window *w, tab *t);         /* before t loads */
+void debug_on_screen(browser_window *w, const tab *t);   /* only this page stops; any other goes on */
+const char *debug_stopped(const browser_window *w);   /* what a stopped script shows, NULL = none is */
+void debug_answer(browser_window *w, int cmd, const char *text, size_t n);   /* DBG_CMD_* */
+int  debug_key(browser_window *w, xkb_keysym_t sym, int shift);              /* 1 = it was one of its keys */
+int  debug_has_break(const browser_window *w, const char *file, size_t flen, int line);
+int  debug_toggle_break(browser_window *w, const char *file, size_t flen, int line);   /* 0, or -1: refused */
+void freebug_debug_changed(browser_window *w, int was_stopped);
+/* Opens the HTML panel on the element of a page handle and outlines it. */
+void freebug_inspect(browser_window *w, dom_node_id node, double x, double y);
+/* The element at (x, y) without picking it. 0 = done. */
+int  freebug_peek(browser_window *w, dom_node_id node, double x, double y);
+
+/* The picked element on the page (bui_inspect.c). motion/press: 1 = the pointer was the picker's. */
+void set_cursor(browser_window *w, int kind);
+void inspect_reset(browser_window *w);
+void inspect_node(browser_window *w, dom_node_id node, const int box[4], const char *label);
+void inspect_over(browser_window *w, dom_node_id node, const int box[4], const char *label);
+void inspect_pick_mode(browser_window *w, int on);
+int  inspect_motion(browser_window *w, double x, double y);
+int  inspect_press(browser_window *w, double x, double y);
+void inspect_paint(cairo_t *cr, browser_window *w);
 void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
                                const char *utf8, int n, int ctrl, int shift);
 void freebug_pointer_button(browser_window *w, uint32_t serial,

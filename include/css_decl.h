@@ -14,13 +14,14 @@
  * for what it holds. They were fixed at 256 slots, and a page reaches that: an
  * icon font ships hundreds of one-glyph `content` rules (slashdot ~350), and
  * every rule past the cap lost its string in silence. The hard caps below are
- * the anti-DoS bound (4096 x CSS_URL_MAX = 4 MiB per pool at worst).
+ * the anti-DoS bound (4 and 16 MiB at worst). An icon font alone ships 6000 strings (Tabler), and
+ * the pool being full cost every later rule its font-family.
  * CSS_POOL_HEADROOM free slots are guaranteed before each rule's declarations
  * are interpreted, more than one declaration block can consume. */
 #define CSS_POOL_INIT        64u
 #define CSS_POOL_HEADROOM    32u
 #define CSS_MAX_BG_URLS      4096u
-#define CSS_MAX_CONTENT_URLS 4096u
+#define CSS_MAX_CONTENT_URLS 16384u
 
 #define CSS_MAX_KEYFRAME_DECLS 64
 #define CSS_INLINE_BG_URLS 8u
@@ -256,6 +257,16 @@ enum { P_COLOR = 0, P_BG, P_ALIGN, P_FONTSIZE, P_FONTABS, P_LINEHEIGHT, P_WEIGHT
         /* animation-play-state; like the other P_ANIM_ and P_TRANSITION_ slots, an index into the content pool
          * of the longhand's text (spec/motion.md; APPENDED). */
         P_ANIM_PLAY,
+        /* clip-path circle()/ellipse()/polygon(): url pool index of the text, -1 none (APPENDED). */
+        P_CLIP_SHAPE,
+        /* The track lists of grid-template-columns/-rows when they name lines: content pool
+         * index of the text, -1 none. Emitted with the tracks (spec/grid_areas.md 7; APPENDED). */
+        P_GRID_COL_NAMES, P_GRID_ROW_NAMES,
+        /* The second background layer (spec/css_bg_layers.md; APPENDED): its geometry like P_MASK_GEO, and
+         * how many layers the winning background-size and -position name (1: the second repeats the first). */
+        P_BG2_GEO0, P_BG2_GEO9 = P_BG2_GEO0 + 9, P_BG2_SIZE_N, P_BG2_POS_N,
+        /* Gradient stops 4..7: colours, then positions (P_BG_GRAD_C0 / _POS0 hold 0..3). */
+        P_BG_GRAD_C4, P_BG_GRAD_C7 = P_BG_GRAD_C4 + 3, P_BG_GRAD_POS4, P_BG_GRAD_POS7 = P_BG_GRAD_POS4 + 3,
         P_NSLOTS };
 
 typedef struct css_decl {

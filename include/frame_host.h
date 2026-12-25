@@ -43,7 +43,7 @@ void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);
  * first fh_apply_top. */
 /* Who shapes each frame's canvas text (tab_set_text); NULL = nobody. */
 void fh_set_text(fh_host *h, tab_text_fn fn);
-void fh_set_media_decoder(fh_host *h, tab_media_fn fn);
+void fh_set_media_decoder(fh_host *h, tab_media_fn fn, tab_pcm_fn pcm);
 
 /* The user's WebExtensions (spec/webext.md): each frame document gets the content scripts whose
  * entry says all_frames. s must outlive the host; NULL = none. Set before the first fh_apply_top. */

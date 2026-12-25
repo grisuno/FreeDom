@@ -56,6 +56,14 @@ tabla mide lo mismo que sin la regla.
 del color de `bordercolor` o, sin él, del texto (`PH_FRAME_COLOR`). Un atributo presente sin número vale 1; 0 no
 pinta nada. Dado `border=5` y `style="border:none"`, entonces gana el CSS.
 
+**`<br clear=left|right|all|both>`** es `clear` (HTML §15.3.4). Dado `<br clear=both>` tras un flotante, entonces lo que
+sigue baja bajo él; otro valor no hace nada.
+
 Fuera de alcance: `height`, `valign` (y el alineado vertical de celdas, que pide estirar
 la caja de la celda al alto de la fila en el pintor: abierto), `hspace`/`vspace`,
 `bgcolor`/`color` (ya los resuelve `page_view` como respaldo de color), `<font size>`.
+
+
+## Márgenes en modo quirks (2026-12-25)
+HTML §15.3.10: en un documento sin `<!doctype>`, el margen UA (el que el autor no declaró) del primer hijo de `<body>`,
+`<td>` o `<th>`, y el inferior del último hijo de una celda, es 0 (`ph_quirk_margins`). = Firefox.

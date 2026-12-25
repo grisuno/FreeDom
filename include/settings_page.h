@@ -55,6 +55,7 @@ typedef enum stp_opt {
     STP_OPT_TOR,
     STP_OPT_I2P,
     STP_OPT_IMPERSONATE,
+    STP_OPT_NO_GOOGLE,
     STP_OPT_COUNT
 } stp_opt;
 
@@ -158,6 +159,7 @@ typedef struct stp_state {
     size_t             n_engines;
     int                engine;       /* the one in use; out of range selects none */
     const char        *engine_note;  /* result of the last engine choice, or NULL */
+    const char        *build;        /* what the running program was built from, or NULL */
     const char        *ext_note;     /* result of the last install/remove, or NULL */
 } stp_state;
 

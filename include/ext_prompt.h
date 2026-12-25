@@ -26,13 +26,16 @@ typedef enum xpr_stage { XPR_NONE = 0, XPR_DOWNLOADING, XPR_ASK, XPR_DONE, XPR_F
 
 typedef enum xpr_act { XPR_ACT_NONE = 0, XPR_ACT_ADD, XPR_ACT_CANCEL, XPR_ACT_OK } xpr_act;
 
-typedef enum xpr_font { XPR_FONT_TITLE = 0, XPR_FONT_BODY, XPR_FONT_DIM, XPR_FONT_COUNT } xpr_font;
+typedef enum xpr_font { XPR_FONT_TITLE = 0, XPR_FONT_BODY, XPR_FONT_DIM, XPR_FONT_WARN, XPR_FONT_COUNT } xpr_font;
 
 typedef struct xpr_in {
     xpr_stage   stage;
     int         update;           /* the same extension is installed already */
     const char *name, *version;   /* hostile; may be NULL */
     const char *perms;            /* xi_info.perms: "storage, tabs, <all_urls>" */
+    size_t      perms_more;       /* how many perms had no room for */
+    const char *sha256;           /* hex of the package, or NULL */
+    const char *warn;             /* a sentence of ours the user must read before Add, or NULL */
     const char *from;             /* host the package came from, or NULL */
     const char *why;              /* XPR_FAILED: a sentence of ours */
     int64_t     now, total;       /* XPR_DOWNLOADING: bytes; total <= 0 unknown */

@@ -552,6 +552,11 @@ static void test_attributes_are_iterable(void **state) {
     EXPECT(f, "var e=document.createElement('div'); e.setAttribute('a','1'); e.setAttribute('b','2');"
               "[[...e.attributes].map(function(x){return x.name+'='+x.value;}).join('&'),"
               "Array.from(e.attributes).length].join()", "a=1&b=2,2");
+    /* each entry is THE Attr of the element, so removing what the list gave removes it (React's hydration) */
+    EXPECT(f, "var q=document.createElement('p');q.setAttribute('a','1');q.setAttribute('b','2');"
+              "var l=q.attributes;[l[0]===q.getAttributeNode('a'),l[0] instanceof Attr,l instanceof NamedNodeMap,"
+              "(function(){while(q.attributes.length)q.removeAttributeNode(q.attributes[0]);"
+              "return q.attributes.length;})()].join()", "true,true,true,0");
 }
 
 /* An element's nodeValue is null (DOM 4.4); only character data carries a string. */
@@ -2564,6 +2569,27 @@ static void test_repl_api_is_repl_only_and_nondestructive(void **state) {
     EXPECT(f, "Object.keys(globalThis).indexOf('$$')", "-1");
 }
 
+/* $0 and the picks behind it (spec/fb_panes.md): one element, named by handle or by line of the tree. */
+static void test_repl_picked_element(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "typeof $0+typeof pickNode+typeof pickLine", "undefinedundefinedundefined");
+    assert_int_equal(jd_install_repl_api(f->ctx), JD_OK);
+    EXPECT(f, "String($0)+pickedLine()", "null-1");
+    char expr[FBP_EXPR_MAX], pick[96];
+    EXPECT(f, "pickNode(document.getElementById('go')._h,-1,-1); $0.id", "go");
+    assert_true(fbp_expr(FBP_HTML, FBP_PICKED, 2, expr, sizeof expr) > 0);
+    js_result r;
+    assert_int_equal(js_eval(f->ctx, expr, strlen(expr), &r), JS_OK);
+    assert_non_null(r.value);
+    assert_int_equal(strncmp(r.value, "<html", 5), 0);          /* the way down to it comes first */
+    js_result_free(&r);
+    assert_true(fbp_pick_expr(FBP_PICK_LINE, 0, 0, 0, pick, sizeof pick) > 0);
+    EXPECT(f, "pickLine(0).split('\\t').length+$0.localName+pickedLine()", "3html0");
+    EXPECT(f, "pickNode(document.getElementById('go')._h,-1,-1,1).split('\\t')[2]+$0.localName", "<button#go.btn>html");   /* a peek picks nothing */
+    EXPECT(f, "pickNode(9999999,-1,-1)+pickLine(9999)+$0.localName", "html");
+    EXPECT(f, "Object.keys(globalThis).indexOf('$0')", "-1");
+}
+
 /* rules(el) (spec/freebug_repl.md): the rules that match an element, winning first, with
  * source, specificity, media context and which declarations a stronger rule overrides.
  * External sheet text (the parent's fetched <link> bodies) arrives through jd_set_repl_css. */
@@ -2590,6 +2616,21 @@ static void test_platform_interfaces_and_events(void **state) {
               "any.aborted+','+any.reason", "true,why");
     EXPECT(f, "typeof AbortSignal.timeout(50)+','+typeof reportError+','+typeof scheduler.postTask+','+visualViewport.scale",
            "object,function,function,1");
+}
+
+static void test_platform_points_permissions_document(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var p=new DOMPoint(1,2); p.x=5; [JSON.stringify(p),p instanceof DOMPointReadOnly,Object.keys(p).length,DOMPoint.fromPoint({y:3}).y,new DOMPointReadOnly().w].join()",
+              "{\"x\":5,\"y\":2,\"z\":0,\"w\":1},true,0,3,1");
+    EXPECT(f, "var q=new DOMPoint(1,2).matrixTransform(new DOMMatrix([2,0,0,2,10,20])); q.x+','+q.y", "12,24");
+    EXPECT(f, "document.bgColor='red'; document.body.getAttribute('bgcolor')+typeof document.moveBefore", "redfunction");
+    EXPECT(f, "var o=document.implementation.createHTMLDocument('x'); o.replaceChildren(); [o.childNodes.length,document.body!==null].join()", "0,true");
+    /* a document of the page's own is a tree of its own: none of this may land in the live one */
+    EXPECT(f, "var n=document.documentElement.childNodes.length, h=o.createElement('html'), b=o.createElement('body'); h.appendChild(b); o.appendChild(h); b.id='zz';"
+              "var e; try{ o.appendChild(o.createElement('p')); }catch(x){ e=x.name; }"
+              "[o.documentElement===h,o.body===b,o.querySelector('#zz')===b,document.querySelector('#zz'),document.documentElement.childNodes.length===n,e].join()",
+              "true,true,true,,true,HierarchyRequestError");
+    EXPECT(f, "o.removeChild(h)===h&&o.documentElement===null&&document.documentElement!==null", "true");
 }
 
 static void test_platform_dommatrix_and_imagedata(void **state) {
@@ -2646,6 +2687,20 @@ static void test_timers_cancel_while_firing(void **state) {
     EXPECT(f, "var got=''; setTimeout(function(x,y){ got=x+y; },5,'p','q'); __tickTimers(5); got", "pq");
     EXPECT(f, "var c=0; var i2=setInterval(function(k){ c+=k; if(c>=6) clearInterval(i2); },16,2);"
               "for(var i=0;i<8;i++) __tickTimers(16); c", "6");
+}
+
+/* HTML 8.1.7.3: the promise jobs of a task run before the next task, and those of a listener the user's
+ * action called before the next listener; a dispatchEvent of the page's own stays synchronous. */
+static void test_microtasks_run_between_tasks(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "globalThis.o=[]; setTimeout(function(){ Promise.resolve().then(function(){ o.push('m1'); }); o.push('t1'); },0);"
+              "setTimeout(function(){ o.push('t2'); },0); __tickTimers(0); o.join()", "t1,m1,t2");
+    EXPECT(f, "o=[]; document.addEventListener('DOMContentLoaded',function(){ Promise.resolve().then(function(){ o.push('m'); }); });"
+              "window.addEventListener('load',function(){ o.push('l'); }); __fireDeferred(); o.join()", "m,l");
+    EXPECT(f, "o=[]; globalThis.bt=document.createElement('button'); document.body.appendChild(bt);"
+              "['a','b'].forEach(function(k){ bt.addEventListener('click',function(){ o.push(k); Promise.resolve().then(function(){ o.push('m'+k); }); }); });"
+              "__topEvent(bt._h,'click',{}); o.join()", "a,ma,b,mb");
+    EXPECT(f, "o=[]; bt.dispatchEvent(new Event('click')); o.push('end'); o.join()", "a,b,end");
 }
 
 static void test_platform_form_controls(void **state) {
@@ -3270,6 +3325,55 @@ static void test_freebug_css_pane_lists_rules_computed_and_box(void **state) {
     js_result_free(&r);
 }
 
+/* cssEdit() over the lines of the CSS panel (spec/fb_panes.md, "Editar CSS en vivo"): the author's text
+ * changes in place and nothing else of the sheet moves. */
+static void css_edit(fixture *f, const char *starts, const char *text, int toggle, const char *want, const char *sheet) {
+    js_result r;
+    run_pane(f, FBP_CSS, "#go", &r);
+    long line = 0, hit = -1;
+    for (const char *p = r.value; p != NULL && hit < 0; ++line) {
+        if (strncmp(p, starts, strlen(starts)) == 0) hit = line;
+        if ((p = strchr(p, '\n')) != NULL) ++p;
+    }
+    if (hit < 0) fail_msg("no line \"%s\" in\n%s", starts, r.value);
+    js_result_free(&r);
+    char expr[FBP_EDIT_EXPR_MAX];
+    assert_true(fbp_css_edit_expr(hit, text, strlen(text), toggle, expr, sizeof expr) > 0);
+    EXPECT(f, expr, want);
+    EXPECT(f, "document.getElementById('S').textContent", sheet);
+}
+
+static void test_freebug_css_pane_edits_in_place(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jd_install_repl_api(f->ctx), JD_OK);
+    EXPECT(f, "var s=document.createElement('style');s.id='S';s.textContent='/*{*/#go{color:red;margin:0 /*x*/} p{top:0}';"
+              "document.head.appendChild(s); 1", "1");
+    css_edit(f, "    color: red", "color: blue", 0, "", "/*{*/#go{color: blue;margin:0 /*x*/} p{top:0}");
+    css_edit(f, "    color: blue", "", 1, "", "/*{*/#go{/* color: blue; */margin:0 /*x*/} p{top:0}");
+    css_edit(f, "  - color: blue", "", 1, "", "/*{*/#go{color: blue;margin:0 /*x*/} p{top:0}");
+    css_edit(f, "    color: blue", "", 0, "", "/*{*/#go{margin:0 /*x*/} p{top:0}");
+    css_edit(f, "#go  [style#1]", "left: 2px;", 0, "", "/*{*/#go{margin:0 /*x*/; left: 2px;} p{top:0}");
+    css_edit(f, "    margin: 0", "", 1, "", "/*{*/#go{/* margin:0; */ /*x*/; left: 2px;} p{top:0}");
+    static const char END[] = "/*{*/#go{/* margin:0; */ /*x*/; left: 2px;} p{top:0}";
+    EXPECT(f, "var T=document.getElementById('S'),K=T.textContent;"
+              "T.textContent='button{background-color:red;margin-top:1px;border-radius:2px;color:red}#go{background:blue;margin:0;border:0;color:var(--x)}';"
+              "var o=rules(document.getElementById('go'))[1].declarations.map(function(d){return +d.overridden}).join('');T.textContent=K;o", "1101");
+    static const char *const BAD[] = { "x", "color:", "a:b}c{d:e", "a:url(", "a:'", "a:b;c", "a:/*", "a:b\\", ":b" };
+    for (size_t i = 0; i < sizeof BAD / sizeof *BAD; ++i)
+        css_edit(f, "    left: 2px", BAD[i], 0, "not a declaration (property: value)", END);
+    css_edit(f, "== matched", "a:b", 0, "there is no rule or declaration on that line", END);
+    css_edit(f, "element.style", "color: green", 0, "", END);
+    EXPECT(f, "document.getElementById('go').getAttribute('style')", "color: green;");
+    css_edit(f, "    color: green", "", 0, "", END);
+    EXPECT(f, "document.getElementById('go').hasAttribute('style')", "false");
+    js_result r;                                            /* the page wrote the sheet meanwhile */
+    run_pane(f, FBP_CSS, "#go", &r);
+    js_result_free(&r);
+    EXPECT(f, "document.getElementById('S').textContent='#go{top:1px}';"
+              "cssEdit(2,'a:b',0)+'|'+document.getElementById('S').textContent",
+           "the page changed this sheet: press Enter to read it again|#go{top:1px}");
+}
+
 static void test_freebug_script_pane_lists_and_numbers_source(void **state) {
     fixture *f = (fixture *)*state;
     assert_int_equal(jd_install_repl_api(f->ctx), JD_OK);
@@ -3280,7 +3384,7 @@ static void test_freebug_script_pane_lists_and_numbers_source(void **state) {
     assert_non_null(strstr(r.value, "1. inline, 17 chars"));
     js_result_free(&r);
     run_pane(f, FBP_SCRIPT, "1", &r);
-    assert_non_null(strstr(r.value, "    1  var x=1;\n    2  var y=2;"));
+    assert_non_null(strstr(r.value, "     1  var x=1;\n      2  var y=2;"));
     js_result_free(&r);
     run_pane(f, FBP_SCRIPT, "9", &r);
     assert_string_equal(r.value, "(no script #9)");
@@ -4428,6 +4532,63 @@ static void test_trusted_fetch_request_response(void **state) {
     assert_string_equal(net.body, "p=1");
 }
 
+/* The browser's own media controls: the button toggles, a press on the track goes there. */
+static void test_host_media_controls(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "globalThis.m=document.createElement('audio'); document.body.appendChild(m); m.log=[]; "
+              "Object.defineProperty(m,'paused',{value:true,writable:true}); Object.defineProperty(m,'duration',{value:8}); Object.defineProperty(m,'ended',{value:false});"
+              "Object.defineProperty(m,'currentTime',{set:function(v){ m.log.push(v); }}); m.play=function(){ m.log.push('play'); m.paused=false; }; m.pause=function(){ m.log.push('pause'); m.paused=true; }; 0", "0");
+    js_result r;
+    assert_int_equal(run(f, "m._h", &r), JS_OK);
+    dom_node_id id = (dom_node_id)atoi(r.value);
+    js_result_free(&r);
+    (void)jd_fire_event(f->ctx, id, "hostmedia", "", -1, NULL);
+    (void)jd_fire_event(f->ctx, id, "hostmedia", "", -1, NULL);
+    (void)jd_fire_event(f->ctx, id, "hostmedia", "", 2500, NULL);
+    EXPECT(f, "m.log.join()", "play,pause,2");
+    EXPECT(f, "m.volume=0.5; m.muted=false; 0", "0");
+    (void)jd_fire_event(f->ctx, id, "hostmedia", "", -2, NULL);
+    EXPECT(f, "m.muted+','+m.volume", "true,0.5");
+    (void)jd_fire_event(f->ctx, id, "hostmedia", "", 27500, NULL);
+    EXPECT(f, "m.muted+','+m.volume", "false,0.75");
+    EXPECT(f, "m.volume=0; m.muted=true; 0", "0");
+    (void)jd_fire_event(f->ctx, id, "hostmedia", "", -2, NULL);
+    EXPECT(f, "m.muted+','+m.volume", "false,1");
+    EXPECT(f, "m.log.length", "3");
+}
+
+/* HTML 4.8.11.13, .8: levels are state, not attributes; a change is told once, later, and a bad one throws. */
+static void test_media_levels(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "globalThis.v=document.createElement('video'); v.n=[]; ['volumechange','ratechange'].forEach(function(t){ v.addEventListener(t,function(){ v.n.push(t); }); });"
+              "v.muted=true; v.muted=true; v.volume=0.25; v.playbackRate=2; v.n.length+','+v.hasAttribute('muted')+','+v.volume", "0,false,0.25");
+    EXPECT(f, "__tickTimers(5); v.n.join()", "volumechange,volumechange,ratechange");
+    EXPECT(f, "var o=[]; [function(){ v.volume=2; },function(){ v.volume=NaN; },function(){ v.playbackRate=-1; }].forEach(function(q){ try{ q(); }catch(e){ o.push(e.name); } }); o.join()+v.volume",
+           "IndexSizeError,TypeError,NotSupportedError0.25");
+    EXPECT(f, "document.body.innerHTML='<video muted></video>'; document.querySelector('video').muted", "true");
+}
+
+/* Fetch 4.3: a blob: or data: URL is answered here, never by the network; a revoked one is an error. */
+static void test_fetch_of_blob_and_data_urls(void **state) {
+    fixture *f = (fixture *)*state;
+    fake_net net; memset(&net, 0, sizeof net);
+    assert_int_equal(jd_install_xhr(f->ctx, fake_fetch, &net), JD_OK);
+    EXPECT(f, "globalThis.o=[]; var u=URL.createObjectURL(new Blob([new Uint8Array([1,0,255])],{type:'a/b'}));"
+              "fetch(u).then(function(r){ o.push(r.status+r.headers.get('content-type')); return r.arrayBuffer(); }).then(function(b){ o.push(new Uint8Array(b).join('.')); });"
+              "fetch('data:text/html;base64,aMOp').then(function(r){ return r.text(); }).then(function(t){ o.push(t); });"
+              "fetch('data:,a%20b%ff').then(function(r){ o.push(r.headers.get('content-type')); return r.arrayBuffer(); }).then(function(b){ o.push(new Uint8Array(b).join('.')); });"
+              "var v=URL.createObjectURL(new Blob(['x'])); URL.revokeObjectURL(v); fetch(v).catch(function(e){ o.push(e.name); });"
+              "fetch('data:text/plain;base64,*').catch(function(e){ o.push('bad '+e.name); });"
+              "fetch(u,{method:'POST',body:'q'}).catch(function(e){ o.push('post '+e.name); }); 0", "0");
+    pump_ticks(f, 3);
+    EXPECT(f, "o.sort().join('|')", "1.0.255|200a/b|97.32.98.255|TypeError|bad TypeError|h\xc3\xa9|post TypeError|text/plain;charset=US-ASCII");
+    EXPECT(f, "var x=new XMLHttpRequest(); x.open('GET',u,false); x.send(); var y=new XMLHttpRequest(); y.open('GET',u); y.responseType='arraybuffer';"
+              "y.onload=function(){ o=[y.status,y.response instanceof ArrayBuffer,y.response.byteLength,y.getResponseHeader('content-type')]; }; y.send(); x.status", "200");
+    pump_ticks(f, 3);
+    EXPECT(f, "o.join()", "200,true,3,a/b");
+    assert_int_equal(net.calls, 0);
+}
+
 /* Fetch 2.2.5 "extract a body": bytes cross untouched (a protobuf POST was decoded as UTF-8 text and
  * reCAPTCHA answered "Invalid API parameter(s)"), FormData is multipart, and each kind has its type. */
 static void test_trusted_request_bodies(void **state) {
@@ -5216,18 +5377,25 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_viewport_change_fires_resize, setup, teardown),
         cmocka_unit_test_setup_teardown(test_io_real_follows_scroll, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ro_real_reports_size_changes, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_repl_picked_element, setup, teardown),
         cmocka_unit_test_setup_teardown(test_repl_api_is_repl_only_and_nondestructive, setup, teardown),
         cmocka_unit_test_setup_teardown(test_freebug_html_pane_outlines_the_dom, setup, teardown),
         cmocka_unit_test_setup_teardown(test_freebug_css_pane_lists_rules_computed_and_box, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_freebug_css_pane_edits_in_place, setup, teardown),
         cmocka_unit_test_setup_teardown(test_freebug_script_pane_lists_and_numbers_source, setup, teardown),
         cmocka_unit_test_setup_teardown(test_freebug_net_pane_empty_and_selector_is_data, setup, teardown),
         cmocka_unit_test_setup_teardown(test_freebug_dom_and_storage_panes, setup, teardown),
         cmocka_unit_test_setup_teardown(test_freebug_completion_follows_typed_accessors_only, setup, teardown),
         cmocka_unit_test_setup_teardown(test_repl_api_inspect_and_event_listeners, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_interfaces_and_events, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_platform_points_permissions_document, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_dommatrix_and_imagedata, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_click_method, setup, teardown),
         cmocka_unit_test_setup_teardown(test_timers_cancel_while_firing, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_media_levels, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_host_media_controls, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_fetch_of_blob_and_data_urls, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_microtasks_run_between_tasks, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_form_controls, setup, teardown),
         cmocka_unit_test_setup_teardown(test_form_elements_collection, setup, teardown),
         cmocka_unit_test_setup_teardown(test_form_entries_face_not_shadow_input, setup, teardown),

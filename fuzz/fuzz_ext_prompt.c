@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "addon_api.h"
+#include "ext_pin.h"
 #include "ext_prompt.h"
 #include "load_status.h"
 
@@ -39,7 +40,26 @@ static void readable(const char *s) {
     }
 }
 
+/* A stored list either reads back whole and writes the same, or leaves nothing. */
+static void pins(const char *s, size_t n) {
+    static xpn_list a, b;
+    static char t[XPN_TEXT_MAX];
+    char say[XPN_SAY_MAX];
+    if (xpn_read(s, n, &a) != 0) {
+        if (a.n != 0) abort();
+        return;
+    }
+    size_t k = xpn_write(&a, t, sizeof t);
+    if (k == (size_t)-1 || xpn_read(t, k, &b) != 0 || a.n != b.n) abort();
+    for (size_t i = 0; i + 1 < a.n; ++i) {
+        unsigned f = xpn_judge(&a.v[i], &a.v[i + 1], (int)(i & 1), a.v[i].from, a.v[i + 1].from);
+        if (xpn_say(f, &a.v[i], &a.v[i + 1], say) != strlen(say)) abort();
+        if (xpn_version_cmp(a.v[i].version, a.v[i + 1].version) != -xpn_version_cmp(a.v[i + 1].version, a.v[i].version)) abort();
+    }
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
+    pins((const char *)data, size);
     aap_req r;
     if (aap_parse((const char *)data, size, &r) == 0) {
         if (r.verb == AAP_NONE) abort();
@@ -63,6 +83,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     size -= 12;
     char *name = take(&data, &size), *ver = take(&data, &size), *from = take(&data, &size), *perms = take(&data, &size);
     in.name = name; in.version = ver; in.from = from; in.perms = perms; in.why = name;
+    in.perms_more = (size_t)(in.now & 3); in.sha256 = "00";
     char line[LDS_TEXT_MAX];
     if (lds_text((lds_phase)(in.stage & 3), from, in.now, line, sizeof line) >= sizeof line) abort();
     readable(line);

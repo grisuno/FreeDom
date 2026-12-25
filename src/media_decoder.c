@@ -136,6 +136,7 @@ typedef struct decoder_ctx {
     AVFrame         *audio_frame; /* decoded audio frame */
     struct SwsContext *sws;  /* colour converter */
     AVPacket        *pkt;
+    uint8_t          only;          /* MD_ONLY: 0 both */
     int64_t          pts_offset_us; /* running sum of segment durations */
     int              eos_sent;      /* have we sent MD_EOS after MD_FLUSH? */
     AVRational       vtb, atb;      /* time bases of the last segment (what a drain rescales by) */
@@ -200,10 +201,10 @@ static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len) {
     dc->audio_stream_idx = -1;
     for (unsigned int i = 0; i < dc->fmt_ctx->nb_streams; ++i) {
         if (dc->fmt_ctx->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_VIDEO
-            && dc->stream_idx < 0)
+            && dc->stream_idx < 0 && dc->only != 2)
             dc->stream_idx = (int)i;
         if (dc->fmt_ctx->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_AUDIO
-            && dc->audio_stream_idx < 0)
+            && dc->audio_stream_idx < 0 && dc->only != 1)
             dc->audio_stream_idx = (int)i;
     }
     if (dc->stream_idx < 0 && dc->audio_stream_idx < 0) {
@@ -417,9 +418,11 @@ static void drain(decoder_ctx *dc) {
 static void restart(decoder_ctx *dc) {
     int fd = dc->out_fd;
     int64_t shift = dc->shift_us;
+    uint8_t only = dc->only;
     decoder_close(dc);
     dc->out_fd = fd;
     dc->shift_us = shift;
+    dc->only = only;
 }
 
 /* --- main decoder loop --- */
@@ -484,6 +487,11 @@ void media_decoder_run(int out_fd, int cmd_fd) {
 
         if (cmd == MD_OFFSET) {
             if (read_full(cmd_fd, &dc.shift_us, sizeof dc.shift_us) != 0) break;
+            continue;
+        }
+
+        if (cmd == MD_ONLY) {
+            if (read_full(cmd_fd, &dc.only, 1) != 0) break;
             continue;
         }
 

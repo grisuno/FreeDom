@@ -70,5 +70,20 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         if (!valid_in(&r[i], px, py)) continue;
         for (int a = parent[i]; a >= 0; a = parent[a]) if ((dom_node_id)a == t) abort();
     }
+    /* By paint order: same two promises, and with every level 0 nothing later than the pick holds the point. */
+    int level[MAXR], zero[MAXR] = { 0 };
+    for (size_t i = 0; i < n; ++i) level[i] = r[i].layer * (int)(i % 5);
+    const bh_rect *flat = bh_pick_rect(r, n, px, py, parent, zero, n), *top = bh_pick_rect(r, n, px, py, parent, level, n);
+    if (flat == NULL || top == NULL || !valid_in(top, px, py) || !valid_in(flat, px, py)) abort();
+    for (size_t i = 0; i < n; ++i) {
+        if (!valid_in(&r[i], px, py)) continue;
+        int child = 0;
+        for (int a = parent[i]; a >= 0; a = parent[a]) {
+            if (a == flat->box) abort();
+            if (a == top->box) abort();
+        }
+        for (int a = parent[flat->box]; a >= 0; a = parent[a]) child |= a == (int)i;
+        if ((int)i > flat->box && !child) abort();
+    }
     return 0;
 }

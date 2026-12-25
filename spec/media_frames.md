@@ -23,6 +23,7 @@ pero el lienzo quedaba gris. Firefox pinta el fotograma de `currentTime`.
 - Worker: `TAG_MEDIA` (5) `[size_t len][bytes]`, servido solo si el padre concedió red y tiene
   decodificador (`tab_set_media_decoder`); si no, `n = 0`. Cuenta en el cupo de subpeticiones y en
   el presupuesto de red de la operación.
+- Los fotogramas se piden la primera vez que la página dibuja el vídeo, no al cargarlo.
 - JS: `drawImage(video)` dibuja `mf_at(currentTime)`; sin fotogramas no dibuja nada (como antes).
 
 ## Dado-Cuando-Entonces

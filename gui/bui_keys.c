@@ -11,6 +11,7 @@ static void fip_type(browser_window *w, const char *s, size_t n);
 
 
 /* --- clipboard (wl_data_device) --- */
+#define COPY_PNG "image/png"
 
 /* True for a mime type that carries plain UTF-8/Latin text we can paste. */
 static int mime_is_text(const char *mime) {
@@ -101,19 +102,39 @@ static void data_source_cancelled(void *data, struct wl_data_source *src) {
     if (src == w->copy_source) w->copy_source = NULL;
     wl_data_source_destroy(src);
 }
-/* A paster asked for our copied text: write it to the pipe and close. */
-static void data_source_send(void *data, struct wl_data_source *src,
-                             const char *mime, int32_t fd) {
-    (void)src; (void)mime;
-    browser_window *w = (browser_window *)data;
-    const char *t = (w->copy_text != NULL) ? w->copy_text : "";
-    size_t len = strlen(t), off = 0;
-    while (off < len) {
-        ssize_t n = write(fd, t + off, len - off);
+typedef struct paste_job { int fd; size_t len; char bytes[]; } paste_job;
+
+static void *paste_write(void *arg) {
+    paste_job *j = (paste_job *)arg;
+    for (size_t off = 0; off < j->len; ) {
+        ssize_t n = write(j->fd, j->bytes + off, j->len - off);
+        if (n < 0 && errno == EINTR) continue;
         if (n <= 0) break;       /* SIGPIPE is ignored process-wide; a closed reader ends it */
         off += (size_t)n;
     }
+    close(j->fd);
+    free(j);
+    return NULL;
+}
+
+/* A paster asked for what was copied. It reads at its own pace, so the pipe is filled from a thread
+ * with its own copy: a program that asks and never reads cannot stop the window. */
+static void data_source_send(void *data, struct wl_data_source *src,
+                             const char *mime, int32_t fd) {
+    (void)src;
+    browser_window *w = (browser_window *)data;
+    int png = mime != NULL && strcmp(mime, COPY_PNG) == 0;
+    const char *t = png ? w->copy_png : w->copy_text;
+    size_t len = t == NULL ? 0 : png ? w->copy_png_len : strlen(t);
+    paste_job *j = len <= SIZE_MAX - sizeof *j ? (paste_job *)malloc(sizeof *j + len) : NULL;
+    if (j == NULL) { close(fd); return; }
+    j->fd = fd;
+    j->len = len;
+    if (len > 0) memcpy(j->bytes, t, len);
+    pthread_t th;
+    if (pthread_create(&th, NULL, paste_write, j) == 0) { pthread_detach(th); return; }
     close(fd);
+    free(j);
 }
 static void data_source_target(void *d, struct wl_data_source *s, const char *m) {
     (void)d; (void)s; (void)m;
@@ -123,6 +144,26 @@ static const struct wl_data_source_listener data_source_listener = {
     .send = data_source_send,
     .cancelled = data_source_cancelled,
 };
+
+static void drop_copied_image(browser_window *w) {
+    free(w->copy_png);
+    w->copy_png = NULL;
+    w->copy_png_len = 0;
+}
+
+/* Offers what copy_text or copy_png holds as the clipboard's content. */
+static void offer_copy(browser_window *w) {
+    if (w->copy_source != NULL) wl_data_source_destroy(w->copy_source);
+    w->copy_source = wl_data_device_manager_create_data_source(w->data_device_manager);
+    if (w->copy_source == NULL) return;
+    wl_data_source_add_listener(w->copy_source, &data_source_listener, w);
+    if (w->copy_png != NULL) wl_data_source_offer(w->copy_source, COPY_PNG);
+    if (w->copy_text != NULL) {
+        wl_data_source_offer(w->copy_source, "text/plain;charset=utf-8");
+        wl_data_source_offer(w->copy_source, "text/plain");
+    }
+    wl_data_device_set_selection(w->data_device, w->copy_source, w->last_serial);
+}
 
 /* Formats the entire Freebug console buffer and places it on the Wayland clipboard,
  * so the user can paste the developer console output elsewhere. The format matches
@@ -143,6 +184,7 @@ void freebug_copy_console(browser_window *w) {
         if (pbuf == NULL) return;
         free(w->copy_text);
         w->copy_text = pbuf;
+        drop_copied_image(w);
         goto offer;
     }
     size_t n = con_count(w);
@@ -177,14 +219,9 @@ void freebug_copy_console(browser_window *w) {
     }
     free(w->copy_text);
     w->copy_text = buf;
+    drop_copied_image(w);
 offer:
-    if (w->copy_source != NULL) wl_data_source_destroy(w->copy_source);
-    w->copy_source = wl_data_device_manager_create_data_source(w->data_device_manager);
-    if (w->copy_source == NULL) return;
-    wl_data_source_add_listener(w->copy_source, &data_source_listener, w);
-    wl_data_source_offer(w->copy_source, "text/plain;charset=utf-8");
-    wl_data_source_offer(w->copy_source, "text/plain");
-    wl_data_device_set_selection(w->data_device, w->copy_source, w->last_serial);
+    offer_copy(w);
     /* Roundtrip to ensure the compositor has processed the selection request before
      * we return to the event loop (without this, the clipboard offer stays queued
      * and a paste that follows immediately might miss it). */
@@ -338,13 +375,26 @@ void clipboard_set(browser_window *w, const char *text) {
     if (dup == NULL) return;
     free(w->copy_text);
     w->copy_text = dup;
-    if (w->copy_source != NULL) wl_data_source_destroy(w->copy_source);
-    w->copy_source = wl_data_device_manager_create_data_source(w->data_device_manager);
-    if (w->copy_source == NULL) return;
-    wl_data_source_add_listener(w->copy_source, &data_source_listener, w);
-    wl_data_source_offer(w->copy_source, "text/plain;charset=utf-8");
-    wl_data_source_offer(w->copy_source, "text/plain");
-    wl_data_device_set_selection(w->data_device, w->copy_source, w->last_serial);
+    drop_copied_image(w);
+    offer_copy(w);
+}
+
+/* Owns the clipboard with the picture, as every program takes one: image/png. */
+void clipboard_set_image(browser_window *w, cairo_surface_t *img) {
+    if (w->data_device == NULL || w->data_device_manager == NULL) return;
+    char *png = NULL;
+    size_t n = 0;
+    int ok = png_encode(img, &png, &n);
+    if (ok) {
+        drop_copied_image(w);
+        w->copy_png = png;
+        w->copy_png_len = n;
+        free(w->copy_text);
+        w->copy_text = NULL;
+        offer_copy(w);
+    }
+    browser_set_status(&w->bs, ok ? "Image copied." : "Could not copy the image.", now_ms());
+    redraw(w);
 }
 
 /* What a page (or a frame, or an extension popup) on screen asked to copy: only right after the user
@@ -735,7 +785,10 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
     /* F12 opens / closes the Freebug developer console (second window). Works from the
      * main window regardless of which field is focused; closing it from inside is handled
      * in freebug_handle_key. */
-     if (sym == XKB_KEY_F12) { freebug_toggle(w); return; }
+    if (sym == XKB_KEY_F12) { freebug_toggle(w); return; }
+    if (debug_key(w, sym, shift)) return;
+    if (sym == XKB_KEY_Escape && w->insp_picking) { inspect_pick_mode(w, 0); return; }
+    if (ctrl && shift && (sym == XKB_KEY_C || sym == XKB_KEY_c)) { inspect_pick_mode(w, !w->insp_picking); return; }
     if (!w->url_bar_focused && picker_key(w, sym, utf8, n, ctrl, shift)) return;
     if (sym == XKB_KEY_Escape && ext_panel_action(w) >= 0) { ext_panel_close(w); return; }
 
@@ -758,22 +811,14 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
     if (ctrl && (sym == XKB_KEY_g || sym == XKB_KEY_G)) { fip_step(w, shift ? -1 : 1); return; }
     if (fip_key(w, sym, utf8, n, ctrl, shift)) return;
 
-      /* Alt+Enter toggles compositor-managed fullscreen. While a video is
-       * playing the frame fills the viewport; otherwise it is a no-op on
-       * the page layout but still toggles the window state. */
-      if (!ctrl && !shift && (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter)
-          && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_ALT,
-                                         XKB_STATE_MODS_EFFECTIVE)) {
-          toggle_fullscreen(w);
-          return;
-      }
-
-      /* Escape exits fullscreen if active, regardless of which field
-       * has focus (standard browser behaviour: Esc is a global escape). */
-      if (w->fullscreen && sym == XKB_KEY_Escape) {
-          toggle_fullscreen(w);
-          return;
-      }
+    /* The window's own keys (spec/fullscreen.md): Esc leaves a page's fullscreen before the page hears it. */
+    if (sym == XKB_KEY_F11) { toggle_fullscreen(w, 0); return; }
+    if (!ctrl && !shift && (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter)
+        && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_ALT, XKB_STATE_MODS_EFFECTIVE)) {
+        toggle_fullscreen(w, w->video_active);
+        return;
+    }
+    if (sym == XKB_KEY_Escape && fullscreen_escape(w)) return;
 
       /* Ctrl+L focuses and clears the URL bar. */
     if (ctrl && !shift && (sym == XKB_KEY_l || sym == XKB_KEY_L)) {

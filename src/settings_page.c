@@ -365,6 +365,12 @@ static void cat_privacy(builder *b) {
     flow_close(b);
     close_group(b);
 
+    open_group(b, "Google", NULL);
+    opt(b, STP_OPT_NO_GOOGLE, "Refuse every Google server",
+        "Search, YouTube, fonts, reCAPTCHA, analytics, the Chrome Web Store: nothing connects to them, not even from "
+        "a trusted site. Sites that need them, some sign-ins among them, stop working.");
+    close_group(b);
+
     open_group(b, "Always on", "Guarantees that no setting turns off.");
     fact(b, "TLS 1.3 with hybrid post-quantum key exchange preferred; older encryption only on trusted sites.");
     fact(b, "Certificates are always verified, also on trusted sites.");
@@ -466,6 +472,12 @@ static void cat_about(builder *b) {
     fact(b, "JavaScript: QuickJS-ng in a seccomp sandbox.");
     fact(b, "Text: HarfBuzz and FreeType, drawn with Cairo on Wayland.");
     close_group(b);
+    if (b->s->build != NULL) {
+        open_group(b, "Version", "The commit this program was built from. An older one than the source tree means it was "
+                                 "not installed again.");
+        text_row(b, STP_K_TEXT, STP_FONT_BODY, b->s->build);
+        close_group(b);
+    }
     open_group(b, "Keyboard shortcuts", NULL);
     shortcut(b, "Ctrl+L", "Address bar");
     shortcut(b, "Ctrl+T / Ctrl+W", "New tab / close tab");
@@ -473,6 +485,7 @@ static void cat_about(builder *b) {
     shortcut(b, "Ctrl+Tab, Ctrl+1\xE2\x80\xA6" "9", "Switch tab");
     shortcut(b, "Alt+Left / Alt+Right", "Back / forward");
     shortcut(b, "Ctrl+R, F5", "Reload");
+    shortcut(b, "F11", "Full screen");
     shortcut(b, "Ctrl+F, F3", "Find in page");
     shortcut(b, "Ctrl+B", "Bookmark this page");
     shortcut(b, "Ctrl+Shift+A / J / B", "Trust / allow JavaScript / block this site");

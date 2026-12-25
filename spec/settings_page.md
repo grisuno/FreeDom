@@ -72,3 +72,10 @@ atómica (temporal + `rename`, 0600) y conserva comentarios y las demás líneas
 ## Fuera de alcance
 
 Selección de texto con el ratón en los campos, reordenar listas, atajos configurables.
+
+## Veto a Google y versión (tanda 160)
+
+- «Refuse every Google server» (`STP_OPT_NO_GOOGLE`, `prefs.refuse_google`, apagado por defecto): el
+  veto es código (`hb_refuse_google`), se juzga antes que la lista blanca y vale también para páginas de
+  confianza. Solo lo aplica la ventana; la línea de comandos no lee preferencias.
+- «Version»: el commit con el que se compiló el programa en marcha, para reconocer un binario instalado viejo.

@@ -279,6 +279,8 @@ static browser_status append_entry(browser_state *bs, const char *url, int doc, 
         bs->history_scroll = nsc;
         bs->history_cap = new_cap;
     }
+    char address[URL_MAX_LEN + 2];
+    if (url_serialize(url, address, sizeof address) == URL_OK) url = address;
     char *copy = xstrdup(url);
     if (copy == NULL) return BROWSER_ERR_OOM;
     bs->history[bs->history_len] = copy;
@@ -341,6 +343,8 @@ browser_status browser_redirect_entry(browser_state *bs, const char *url) {
     if (bs == NULL || url == NULL) return BROWSER_ERR_NULL;
     if (bs->history_len == 0) return BROWSER_ERR_NO_BACK;
     if (!url_is_allowed(url)) return BROWSER_ERR_INVALID_URL;
+    char address[URL_MAX_LEN + 2];
+    if (url_serialize(url, address, sizeof address) == URL_OK) url = address;
     char *copy = xstrdup(url);
     if (copy == NULL) return BROWSER_ERR_OOM;
     free(bs->history[bs->history_pos]);

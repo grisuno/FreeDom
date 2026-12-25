@@ -75,6 +75,11 @@ static void test_xpi_with_gecko_id(void **state) {
     assert_string_equal(in.file, "a@b.xpi");
     assert_string_equal(in.perms, "storage, <all_urls>");
     assert_int_equal(in.manifest_version, 3);
+    assert_int_equal(in.holds_requests, 0);
+    free(z.p);
+    z = pkg1("{\"manifest_version\":2,\"name\":\"B\",\"version\":\"1\",\"permissions\":[\"webRequest\",\"webRequestBlocking\"]}");
+    assert_int_equal(xi_check(z.p, z.n, &in), XI_OK);
+    assert_int_equal(in.holds_requests, 1);
     free(z.p);
 }
 
@@ -156,10 +161,43 @@ static void test_long_permissions_truncate(void **state) {
     zb z = pkg1(m);
     xi_info in;
     assert_int_equal(xi_check(z.p, z.n, &in), XI_OK);
-    size_t pl = strlen(in.perms);
-    assert_true(pl < XI_PERMS_MAX);
-    assert_string_equal(in.perms + pl - 3, "...");
+    size_t whole = 0;                         /* no entry is ever cut: the rest is counted */
+    for (char *t = strtok(in.perms, ", "); t != NULL; t = strtok(NULL, ", "), ++whole) {
+        char want[64];
+        snprintf(want, sizeof want, "https://host%02zu.example/*", whole);
+        assert_string_equal(t, want);
+    }
+    assert_true(whole > 0 && in.perms_more > 0);
+    assert_int_equal(whole + in.perms_more, 400);
     free(z.p);
+}
+
+/* U+202E and the isolates reorder the dialog, zero-width characters forge a known name. */
+static void test_deceptive_characters_leave_the_name(void **state) {
+    (void)state;
+    zb z = pkg1("{\"manifest_version\":2,\"name\":\"u\\u202eB\\u2066l\\u2069o\\u200b\\u00adc\\ufeffk \\u00f1\",\"version\":\"1\\u202e2\"}");
+    xi_info in;
+    assert_int_equal(xi_check(z.p, z.n, &in), XI_OK);
+    assert_string_equal(in.name, "uBlock \xc3\xb1");
+    assert_string_equal(in.version, "12");
+    free(z.p);
+}
+
+static void test_locale_is_a_name_not_a_path(void **state) {
+    (void)state;
+    static const char *const bad[] = { "..", ".", "a\\\\b", "a/b", "e\\u0001n" };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        char m[256], path[64];
+        snprintf(m, sizeof m, "{\"manifest_version\":2,\"name\":\"__MSG_n__\",\"version\":\"1\",\"default_locale\":\"%s\"}", bad[i]);
+        snprintf(path, sizeof path, "_locales/%s/messages.json", i == 2 ? "a\\b" : i == 4 ? "e\1n" : bad[i]);
+        zb z = {0};
+        add(&z, "manifest.json", m);
+        add(&z, path, "{\"n\":{\"message\":\"Forged\"}}");
+        finish(&z);
+        xi_info in;
+        if (xi_check(z.p, z.n, &in) == XI_OK) assert_string_not_equal(in.name, "Forged");
+        free(z.p);
+    }
 }
 
 /* A content script reads the sites it runs on: they are asked for, each once. */
@@ -193,6 +231,8 @@ int main(void) {
         cmocka_unit_test(test_truncated_crx_and_garbage),
         cmocka_unit_test(test_hostile_id_cannot_choose_a_path),
         cmocka_unit_test(test_control_characters_stripped_from_name),
+        cmocka_unit_test(test_deceptive_characters_leave_the_name),
+        cmocka_unit_test(test_locale_is_a_name_not_a_path),
         cmocka_unit_test(test_long_permissions_truncate),
         cmocka_unit_test(test_content_script_sites_are_asked_for),
         cmocka_unit_test(test_offer),

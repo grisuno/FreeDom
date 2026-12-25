@@ -178,6 +178,51 @@ static void test_kept_sheets_carry_their_url(void **state) {
     }
 }
 
+static int big_css_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *status,
+                         char **body, size_t *len, char **ct) {
+    static const char FACE[] = "@font-face{font-family:x;src:url(x.woff2)}";
+    (void)ctx;
+    (void)m;
+    (void)url;
+    (void)b;
+    (void)bl;
+    const size_t pad = (size_t)200 * 1024;
+    *status = 200;
+    *body = (char *)malloc(pad + sizeof FACE);
+    if (*body == NULL) return -1;
+    memset(*body, ' ', pad);
+    memcpy(*body + pad, FACE, sizeof FACE);
+    *len = pad + sizeof FACE - 1;
+    *ct = strdup("text/css");
+    return 0;
+}
+
+/* Discord serves its faces in a 2.6 MB sheet and MDN links eighteen: neither size nor number loses one. */
+static void test_faces_of_many_big_sheets_are_kept(void **state) {
+    (void)state;
+    enum { N = 20 };
+    char h[N * 64];
+    size_t n = 0;
+    for (int i = 0; i < N; ++i) n += (size_t)snprintf(h + n, sizeof h - n, "<link rel=stylesheet href='/%d.css'>", i);
+    pgl_load l;
+    memset(&l, 0, sizeof l);
+    assert_int_equal(tab_open(&l.t), TAB_OK);
+    tab_set_net_allowed(l.t, 1);
+    tab_set_css_allowed(l.t, 1);
+    l.html = h;
+    l.html_len = n;
+    l.url = "https://h.example/";
+    l.keep_css = 1;
+    l.css_grant = 1;
+    l.fetch = big_css_fetch;
+    pgl_run(&l);
+    assert_int_equal(l.css.n, N);
+    assert_true(l.css.bytes < N * 64);
+    pgl_css_free(&l.css);
+    tab_page_free(&l.page);
+    tab_close(l.t);
+}
+
 static void on_preview(void *ctx, char *title, pv_view *v) {
     seen *s = (seen *)ctx;
     s->n++;
@@ -266,6 +311,39 @@ static void test_input_job_and_dispose(void **state) {
     usleep(200000);                          /* its thread reaps the worker */
 }
 
+static int font_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st,
+                      char **body, size_t *len, char **ct) {
+    (void)m; (void)b; (void)bl;
+    char *log = (char *)ctx;
+    strcat(log, url);
+    strcat(log, " ");
+    *st = 200;
+    *body = strdup("wOF2");
+    *len = 4;
+    *ct = strdup("font/woff2");
+    return 0;
+}
+
+/* A face a script brings in joins the ones the document had; what is at hand is not asked for again. */
+static void test_fonts_grow_without_asking_twice(void **state) {
+    (void)state;
+    char log[256] = "";
+    static const char U[] = "https://h.example/d/";
+    static const char A[] = "@font-face{font-family:a;src:url(a.woff2)}", B[] = "@font-face{font-family:b;src:url(/b.woff2)}";
+    pgl_fonts *f = pgl_fonts_more(NULL, A, sizeof A - 1, U, font_fetch, log, NULL);
+    assert_non_null(f);
+    pgl_fonts_run(f);
+    assert_string_equal(log, "https://h.example/d/a.woff2 ");
+    assert_null(pgl_fonts_more(f, A, sizeof A - 1, U, font_fetch, log, NULL));   /* nothing new */
+    pgl_fonts *g = pgl_fonts_more(f, B, sizeof B - 1, U, font_fetch, log, NULL);
+    assert_non_null(g);
+    log[0] = '\0';
+    pgl_fonts_run(g);
+    assert_string_equal(log, "https://h.example/b.woff2 ");
+    pgl_fonts_free(f);
+    pgl_fonts_free(g);
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);   /* the worker re-execs this binary */
     signal(SIGPIPE, SIG_IGN);
@@ -275,8 +353,10 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_a_load_is_cancelled_while_its_script_runs),
         cmocka_unit_test(test_a_load_returns_the_page),
         cmocka_unit_test(test_kept_sheets_carry_their_url),
+        cmocka_unit_test(test_faces_of_many_big_sheets_are_kept),
         cmocka_unit_test(test_preview_comes_before_the_scripts),
         cmocka_unit_test(test_input_job_and_dispose),
+        cmocka_unit_test(test_fonts_grow_without_asking_twice),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

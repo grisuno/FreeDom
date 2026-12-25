@@ -56,6 +56,6 @@ void cg_radial_geometry(const cg_radial *r, double w, double h,
  * clear) and stop positions (per-mille, -1 = evenly spaced); both arrays hold CSS_GRAD_STOPS_MAX
  * entries and the caller initialises positions to -1. Returns the stop count, 0 when the text is
  * not a valid linear gradient. Used by the mask parser, which wants the alpha of each stop. */
-int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions);
+int cg_parse_linear(const char *fn, int *angle, int colors[CSS_GRAD_STOPS_MAX], int positions[CSS_GRAD_STOPS_MAX]);
 
 #endif

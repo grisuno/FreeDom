@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "bui_shared.h"
+#include "dbg_core.h"
 
 
 /* y of the divider between the log pane and the editor. */
@@ -99,8 +100,8 @@ static size_t fbw_text_lines(const char *t) {
 static const char *fbw_arg_hint(int which) {
     switch (which) {
     case FBP_HTML:   return "CSS selector (empty = whole page), Enter to inspect";
-    case FBP_CSS:    return "CSS selector (empty = body), Enter to inspect";
-    case FBP_SCRIPT: return "script number (empty = list), Enter to show";
+    case FBP_CSS:    return "CSS selector (empty = body), Enter to inspect; click a rule or a declaration to edit it";
+    case FBP_SCRIPT: return "script number (empty = list, 3:120 = from line 120), Enter; F5 debugs the page";
     case FBP_NET:    return "URL filter (empty = all requests), Enter to refresh";
     default:         return "";
     }
@@ -139,17 +140,42 @@ static void fbw_paint_tabs(cairo_t *cr, const freebug_window *fb) {
     }
 }
 
+/* The "pick an element" button, left of the copy one. */
+#define FBW_PICK_W 44.0
+static double fbw_pick_x(const freebug_window *fb) { return fb->width - FBW_PAD - FBW_COPY_BTN_W - 6.0 - FBW_PICK_W; }
+
+static void fbw_paint_pick(cairo_t *cr, const freebug_window *fb) {
+    double x = fbw_pick_x(fb), y = (FBW_HEADER - FBW_COPY_BTN_H) / 2.0;
+    if (fb->owner->insp_picking) cairo_set_source_rgb(cr, 0.16, 0.45, 0.90);
+    else cairo_set_source_rgb(cr, 0.25, 0.27, 0.30);
+    cairo_rectangle(cr, x, y, FBW_PICK_W, FBW_COPY_BTN_H);
+    cairo_fill(cr);
+    cairo_set_source_rgb(cr, 0.86, 0.88, 0.92);
+    cairo_set_font_size(cr, 10.0);
+    cairo_move_to(cr, x + 10.0, y + 12.0);
+    cairo_show_text(cr, "Pick");
+    cairo_set_font_size(cr, 13.0);
+}
+
+/* What the active panel shows: a stopped script takes the Script one. NULL = nothing yet. */
+static const char *fbw_shown(const freebug_window *fb) {
+    const char *stop = fb->tab == FBP_SCRIPT ? debug_stopped(fb->owner) : NULL;
+    const char *nl = stop != NULL ? strchr(stop, '\n') : NULL;      /* the first line is for programs */
+    return nl != NULL ? nl + 1 : fb->pane_text[fb->tab];
+}
+
 /* A panel's text, one monospace line per source line, from `y` (already scrolled). */
 static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, double split_y) {
-    const char *t = fb->pane_text[fb->tab];
+    const char *t = fbw_shown(fb);
     if (t == NULL) {
         cairo_set_source_rgb(cr, 0.55, 0.58, 0.64);
         cairo_move_to(cr, FBW_PAD, y);
-        cairo_show_text(cr, "(nothing yet: press Enter in the box below to inspect)");
+        cairo_show_text(cr, debug_stopped(fb->owner) != NULL ? "(a script is stopped: see Script, or F8 to let it go on)"
+                                                       : "(nothing yet: press Enter in the box below to inspect)");
         return;
     }
     const char *p = t;
-    for (;;) {
+    for (long line = 0;; ++line) {
         const char *nl = strchr(p, '\n');
         size_t len = nl ? (size_t)(nl - p) : strlen(p);
         if (y > FBW_TOP && y < split_y + FBW_LINE) {
@@ -157,10 +183,29 @@ static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, doub
             size_t cpy = (len < sizeof buf - 1) ? len : sizeof buf - 1;
             memcpy(buf, p, cpy);
             buf[cpy] = '\0';
+            if ((fb->tab == FBP_HTML && line == fb->mark) || (fb->tab == FBP_CSS && line == fb->css_line)) {
+                cairo_set_source_rgb(cr, 0.16, 0.33, 0.58);
+                cairo_rectangle(cr, 0, y - FBW_LINE + 4.0, fb->width, FBW_LINE);
+                cairo_fill(cr);
+            }
+            if (fb->tab == FBP_SCRIPT) {
+                size_t at = 0, nl_ = 0;
+                int num = fbp_src_line(t, line, &at, &nl_);
+                if (num > 0 && buf[0] == '>') {
+                    cairo_set_source_rgb(cr, 0.32, 0.30, 0.10);
+                    cairo_rectangle(cr, 0, y - FBW_LINE + 4.0, fb->width, FBW_LINE);
+                    cairo_fill(cr);
+                }
+                if (num > 0 && debug_has_break(fb->owner, t + at, nl_, num)) {
+                    cairo_set_source_rgb(cr, 0.90, 0.26, 0.26);
+                    cairo_arc(cr, FBW_PAD / 2.0 + 2.0, y - 4.0, 4.0, 0.0, 6.2832);
+                    cairo_fill(cr);
+                }
+            }
             int dim = (buf[0] == '=' && buf[1] == '=');
-            int lost = (buf[0] == ' ' && buf[1] == ' ' && buf[2] == '~');
+            int lost = (buf[0] == ' ' && buf[1] == ' ' && (buf[2] == '~' || (buf[2] == '-' && fb->tab == FBP_CSS)));
             if (dim) cairo_set_source_rgb(cr, 0.45, 0.70, 0.95);
-            else if (lost) cairo_set_source_rgb(cr, 0.50, 0.52, 0.56);   /* overridden declaration */
+            else if (lost) cairo_set_source_rgb(cr, 0.50, 0.52, 0.56);   /* overridden or turned off */
             else cairo_set_source_rgb(cr, 0.86, 0.88, 0.91);
             cairo_move_to(cr, FBW_PAD, y);
             cairo_show_text(cr, buf);
@@ -191,6 +236,7 @@ static void freebug_paint(freebug_window *fb) {
     cairo_show_text(cr, hdr);
     cairo_set_font_size(cr, 13.0);
 
+    fbw_paint_pick(cr, fb);
     /* copy button (right side of header) */
     double cbx = fb->width - FBW_PAD - FBW_COPY_BTN_W;
     double cby = (FBW_HEADER - FBW_COPY_BTN_H) / 2.0;
@@ -231,7 +277,7 @@ static void freebug_paint(freebug_window *fb) {
 
     /* clamp the scroll against the content height */
     double total = (double)((fb->tab == FBP_CONSOLE) ? fbw_console_lines(w, fb->filter)
-                                                     : fbw_text_lines(fb->pane_text[fb->tab])) * FBW_LINE;
+                                                     : fbw_text_lines(fbw_shown(fb))) * FBW_LINE;
     double view = logh - 2 * FBW_PAD;
     double maxs = (total > view) ? (total - view) : 0.0;
     if (fb->scroll > maxs) fb->scroll = maxs;
@@ -327,7 +373,9 @@ divider:
     if (elen == 0) {
         cairo_set_source_rgb(cr, 0.45, 0.47, 0.50);
         cairo_move_to(cr, FBW_PAD + FBW_GUTTER, ey0 + FBW_PAD + FBW_LINE);
-        cairo_show_text(cr, fb->tab == FBP_CONSOLE ? "type JS here, Ctrl+Enter to run" : fbw_arg_hint(fb->tab));
+        cairo_show_text(cr, fb->css_line >= 0 ? "property: value, Enter to apply (empty removes), Esc to cancel"
+                            : fb->tab == FBP_SCRIPT && debug_stopped(w) != NULL ? "an expression over these variables, Enter to evaluate"
+                            : fb->tab == FBP_CONSOLE ? "type JS here, Ctrl+Enter to run" : fbw_arg_hint(fb->tab));
         /* still draw the prompt + caret at the start */
         cairo_set_source_rgb(cr, 0.55, 0.85, 0.55);
         cairo_move_to(cr, FBW_PAD, ey0 + FBW_PAD + FBW_LINE);
@@ -378,6 +426,11 @@ divider:
         }
     }
     cairo_restore(cr);
+    if (fb->tab == FBP_CSS && fb->css_note[0] != '\0') {
+        cairo_set_source_rgb(cr, 0.95, 0.55, 0.45);
+        cairo_move_to(cr, FBW_PAD, fb->height - 6.0);
+        cairo_show_text(cr, fb->css_note);
+    }
 
     cairo_surface_flush(fb->cairo_surface);
     cairo_destroy(cr);
@@ -410,6 +463,8 @@ static void freebug_hide(browser_window *w) {
     if (fb->surface) { wl_surface_destroy(fb->surface); fb->surface = NULL; }
     fb->visible = 0;
     fb->configured = 0;
+    w->insp_picking = 0;
+    debug_watch(w, 0);
 }
 
 static void fbw_xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial) {
@@ -448,10 +503,13 @@ void freebug_show(browser_window *w) {
         w->freebug->width = FBW_W;
         w->freebug->height = FBW_H;
         w->freebug->split = 0.68;
+        w->freebug->mark = -1;
+        w->freebug->css_line = -1;
         tf_init(&w->freebug->editor);
     }
     freebug_window *fb = w->freebug;
     if (fb->visible) return;
+    debug_watch(w, 1);
     fb->surface = wl_compositor_create_surface(w->compositor);
     if (fb->surface == NULL) return;
     fb->xdg_surface = xdg_wm_base_get_xdg_surface(w->wm_base, fb->surface);
@@ -480,6 +538,7 @@ void freebug_destroy(browser_window *w) {
     for (int t = 0; t < FBP_COUNT; ++t) { free(w->freebug->pane_text[t]); free(w->freebug->saved_arg[t]); }
     fbc_history_free(&w->freebug->hist);
     tf_free(&w->freebug->editor);
+    free(w->freebug->css_arg);
     free(w->freebug);
     w->freebug = NULL;
 }
@@ -496,6 +555,7 @@ int freebug_is_open(const browser_window *w) {
  * active page's cache if none is kept alive (e.g. just after a tab switch). NULL if
  * there is no page to bind to. */
 static tab *freebug_repl_worker(browser_window *w) {
+    if (debug_stopped(w) != NULL) return NULL;          /* its worker is waiting for the user */
     if (w->live.tab_worker != NULL) return w->live.tab_worker;
     if (w->cur_html == NULL) return NULL;
     tab *t = NULL;
@@ -506,8 +566,10 @@ static tab *freebug_repl_worker(browser_window *w) {
     wc_caps wc = page_wc(w);
     tab_set_fetcher(t, gui_subresource_fetch, w);
     tab_set_text(t, cvt_layout);
-    tab_set_media_decoder(t, mf_decode_media);
+    tab_set_media_decoder(t, mf_decode_media, mpc_decode_media);
     (void)tab_set_webgl(t, 1, "/proc/self/exe");
+    tab_set_inline_handlers(t, w->cur_inline);
+    if (tab_set_csp(t, w->cur_csp) != 0) wc.net = 0;
     tab_set_net_allowed(t, wc.net);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, wc.css);
@@ -531,12 +593,30 @@ static tab *freebug_repl_worker(browser_window *w) {
     return t;
 }
 
+/* What the tools ran may have changed the page, set a timer or asked to navigate: tick on the next turn of
+ * the loop, with the page's clock moved by the time that really passed. */
+void freebug_touch_page(browser_window *w) {
+    if (w->live.tab_worker == NULL) return;
+    if (w->live.js_ticks_left < 1) w->live.js_ticks_left = 1;
+    uint64_t now = now_ms(), due = w->live.js_tick_due_ms;
+    uint64_t left = due > now ? due - now : 0;
+    if (due == 0) w->live.js_tick_elapsed = 0;
+    else if (left > 0) w->live.js_tick_elapsed -= left < (uint64_t)w->live.js_tick_elapsed ? (int)left : w->live.js_tick_elapsed;
+    w->live.js_tick_due_ms = now;
+}
+
 /* Runs the active panel's expression (fb_panes) in the page's REPL worker and stores the text it
  * returns. The editor holds the panel's argument (selector / script number / URL filter). The
  * expression is built from the argument as a string LITERAL, never as code (fbp_js_quote). */
 static void freebug_pane_refresh(browser_window *w) {
     freebug_window *fb = w->freebug;
     if (fb == NULL || !fbp_is_pane(fb->tab)) return;
+    if (debug_stopped(w) != NULL) {                     /* it is read when the script goes on */
+        free(fb->pane_text[fb->tab]);
+        fb->pane_text[fb->tab] = NULL;
+        freebug_redraw_fb(fb);
+        return;
+    }
     char expr[FBP_EXPR_MAX];
     const char *arg = tf_text(&fb->editor);
     size_t alen = tf_len(&fb->editor);
@@ -565,8 +645,149 @@ static void freebug_pane_refresh(browser_window *w) {
     if (text == NULL) text = strdup(msg != NULL ? msg : "");
     free(fb->pane_text[fb->tab]);
     fb->pane_text[fb->tab] = text;
+    if (fb->tab == FBP_HTML) fb->mark = -1;
     fb->scroll = 0;
     freebug_redraw_fb(fb);
+}
+
+/* Replaces the editor text (history navigation). */
+static void freebug_set_editor(freebug_window *fb, const char *s) {
+    tf_clear(&fb->editor);
+    for (const char *p = s; p != NULL && *p != '\0'; ++p) tf_insert(&fb->editor, *p);
+}
+
+/* Runs a pick in the page's worker. Its reply, or NULL (free it). */
+static char *freebug_pick_eval(browser_window *w, fbp_pick what, long n, double px, double py) {
+    char expr[64];
+    double top, h;
+    content_geometry(w, &top, &h);
+    if (fbp_pick_expr(what, n, (int)px, (int)(py - top), expr, sizeof expr) == 0) return NULL;
+    tab *t = freebug_repl_worker(w);
+    if (t == NULL) return NULL;
+    tab_eval_result r;
+    if (tab_eval(t, expr, strlen(expr), &r) != TAB_OK) {
+        if (w->live.tab_worker == t) close_page_worker(w);
+        return NULL;
+    }
+    char *s = (r.value != NULL && !r.is_exception) ? strdup(r.value) : NULL;
+    tab_eval_result_free(&r);
+    return s;
+}
+
+/* $0 becomes that element, the page outlines it and the panels about one element follow it. */
+static int freebug_pick(browser_window *w, fbp_pick what, long n, double px, double py) {
+    freebug_window *fb = w->freebug;
+    char label[sizeof w->insp_label];
+    long node = -1;
+    int box[4];
+    char *s = freebug_pick_eval(w, what, n, px, py);
+    int ok = fbp_pick_reply(s, &node, box, label, sizeof label) == 0;
+    free(s);
+    if (!ok) return -1;
+    if (what == FBP_PICK_PEEK) { inspect_over(w, (dom_node_id)node, box, label); return 0; }
+    static const int FOLLOW[] = { FBP_CSS, FBP_DOM };
+    for (size_t i = 0; i < sizeof FOLLOW / sizeof *FOLLOW; ++i) {
+        free(fb->saved_arg[FOLLOW[i]]);
+        fb->saved_arg[FOLLOW[i]] = strdup(FBP_PICKED);
+        free(fb->pane_text[FOLLOW[i]]);
+        fb->pane_text[FOLLOW[i]] = NULL;
+    }
+    inspect_node(w, (dom_node_id)node, box, label);
+    return 0;
+}
+
+/* Leaves the edit of a declaration: the editor holds the panel's argument again. */
+static void freebug_css_cancel(freebug_window *fb) {
+    fb->css_note[0] = '\0';
+    if (fb->css_line < 0) return;
+    fb->css_line = -1;
+    freebug_set_editor(fb, fb->css_arg);
+    free(fb->css_arg);
+    fb->css_arg = NULL;
+}
+
+/* Reads the CSS panel again where the user was. */
+static void freebug_css_reload(browser_window *w) {
+    double at = w->freebug->scroll;
+    freebug_pane_refresh(w);
+    w->freebug->scroll = at;
+    freebug_redraw_fb(w->freebug);
+}
+
+/* Applies the editor's text to the line being edited (or turns `line` on or off) in the live page. */
+static void freebug_css_apply(browser_window *w, long line, int toggle) {
+    freebug_window *fb = w->freebug;
+    static char expr[FBP_EDIT_EXPR_MAX];
+    const char *why = "too long";
+    tab_eval_result r;
+    memset(&r, 0, sizeof r);
+    if (fbp_css_edit_expr(line, toggle ? "" : tf_text(&fb->editor), toggle ? 0 : tf_len(&fb->editor), toggle,
+                          expr, sizeof expr) > 0) {
+        tab *t = freebug_repl_worker(w);
+        why = "no live page: reload it first";
+        if (t != NULL && tab_eval(t, expr, strlen(expr), &r) == TAB_OK) why = r.value != NULL ? r.value : "";
+        else if (t != NULL && w->live.tab_worker == t) close_page_worker(w);
+    }
+    int ok = why[0] == '\0';
+    if (ok) {
+        freebug_css_cancel(fb);
+        freebug_touch_page(w);
+        fb->css_stale = 1;                 /* the box comes with the next layout */
+        freebug_css_reload(w);
+    } else {
+        (void)snprintf(fb->css_note, sizeof fb->css_note, "%.90s", why);
+        freebug_redraw_fb(fb);
+    }
+    tab_eval_result_free(&r);
+}
+
+void freebug_geometry_sent(browser_window *w) {
+    if (w->freebug != NULL && w->freebug->css_stale == 1) w->freebug->css_stale = 2;
+}
+
+void freebug_idle(browser_window *w) {
+    freebug_window *fb = w->freebug;
+    if (fb == NULL || fb->css_stale != 2 || w->live.tab_worker == NULL || w->loading) return;
+    fb->css_stale = 0;
+    if (fb->visible && fb->tab == FBP_CSS && fb->css_line < 0) freebug_css_reload(w);
+}
+
+/* A press on a line of the CSS panel: its mark turns a declaration on or off, the rest edits it. */
+static void freebug_css_press(browser_window *w, long line, double col) {
+    freebug_window *fb = w->freebug;
+    size_t at = 0, len = 0;
+    fbp_css_kind k = fbp_css_line(fb->pane_text[FBP_CSS], line, &at, &len);
+    if (k == FBP_CSS_NONE) { freebug_css_cancel(fb); freebug_redraw_fb(fb); return; }
+    if (k == FBP_CSS_DECL && col < FBP_CSS_MARK_COLS) { freebug_css_cancel(fb); freebug_css_apply(w, line, 1); return; }
+    char *text = strndup(fb->pane_text[FBP_CSS] + at, len);
+    if (text == NULL) return;
+    freebug_css_cancel(fb);
+    fb->css_arg = strndup(tf_text(&fb->editor), tf_len(&fb->editor));
+    fb->css_line = line;
+    freebug_set_editor(fb, text);
+    free(text);
+    freebug_redraw_fb(fb);
+}
+
+/* A press on the Script panel: a source line takes or loses its breakpoint, a listed script opens. */
+static void freebug_script_press(browser_window *w, long line) {
+    freebug_window *fb = w->freebug;
+    const char *t = fbw_shown(fb);
+    size_t at = 0, len = 0;
+    int num = fbp_src_line(t, line, &at, &len), script = num > 0 ? 0 : fbp_src_pick(t, line);
+    if (num > 0 && debug_is_on(w)) {
+        /* Where no statement begins, the breakpoint goes to the next one that does. */
+        long code = debug_has_break(w, t + at, len, num) ? line : fbp_src_code(t, line);
+        num = code >= 0 ? fbp_src_line(t, code, &at, &len) : 0;
+        if (num == 0 || (code != line && debug_has_break(w, t + at, len, num))) return;
+        (void)debug_toggle_break(w, t + at, len, num);
+        freebug_redraw_fb(fb);
+    } else if (script > 0 && debug_stopped(w) == NULL) {
+        char arg[16];
+        (void)snprintf(arg, sizeof arg, "%d", script);
+        freebug_set_editor(fb, arg);
+        freebug_pane_refresh(w);
+    }
 }
 
 /* Activates `tab`: each tab keeps its own editor text and scroll, so switching back finds the
@@ -574,6 +795,7 @@ static void freebug_pane_refresh(browser_window *w) {
 static void freebug_set_tab(browser_window *w, int which) {
     freebug_window *fb = w->freebug;
     if (fb == NULL || which < 0 || which >= FBP_COUNT || which == fb->tab) return;
+    freebug_css_cancel(fb);
     int old = fb->tab;
     free(fb->saved_arg[old]);
     fb->saved_arg[old] = strndup(tf_text(&fb->editor), tf_len(&fb->editor));
@@ -590,15 +812,78 @@ static void freebug_set_tab(browser_window *w, int which) {
 /* A new page (or a dropped worker) makes every fetched panel stale: forget them and, when the
  * window shows one, fetch it again. */
 void freebug_panes_invalidate(browser_window *w) {
+    inspect_reset(w);                 /* a handle means nothing in another document */
     freebug_window *fb = w->freebug;
     if (fb == NULL) return;
+    fb->mark = -1;
+    freebug_css_cancel(fb);
+    fb->css_stale = 0;
     for (int t = 0; t < FBP_COUNT; ++t) { free(fb->pane_text[t]); fb->pane_text[t] = NULL; }
     if (fb->visible && fbp_is_pane(fb->tab) && w->live.tab_worker != NULL) freebug_pane_refresh(w);
+}
+
+/* A script stopped, shows something else, or went on. */
+void freebug_debug_changed(browser_window *w, int was_stopped) {
+    freebug_window *fb = w->freebug;
+    if (fb == NULL || !fb->visible) return;
+    int stopped = debug_stopped(w) != NULL;
+    if (stopped && fb->tab != FBP_SCRIPT) freebug_set_tab(w, FBP_SCRIPT);
+    if (stopped != was_stopped) {                       /* the box holds an expression, or a script's number */
+        tf_clear(&fb->editor);
+        fb->scroll = 0;
+    }
+    if (!stopped && fbp_is_pane(fb->tab) && fb->pane_text[fb->tab] == NULL && w->live.tab_worker != NULL && !w->loading)
+        freebug_pane_refresh(w);
+    else freebug_redraw_fb(fb);
+}
+
+int freebug_peek(browser_window *w, dom_node_id node, double x, double y) {
+    if (w->freebug == NULL || node > (dom_node_id)INT32_MAX) return -1;
+    return freebug_pick(w, FBP_PICK_PEEK, (long)node, x, y);
+}
+
+void freebug_inspect(browser_window *w, dom_node_id node, double x, double y) {
+    freebug_show(w);
+    freebug_window *fb = w->freebug;
+    if (fb == NULL || node > (dom_node_id)INT32_MAX || freebug_pick(w, FBP_PICK_NODE, (long)node, x, y) != 0) return;
+    freebug_set_tab(w, FBP_HTML);
+    freebug_set_editor(fb, FBP_PICKED);
+    freebug_pane_refresh(w);
+    char *at = freebug_pick_eval(w, FBP_PICK_WHERE, 0, 0.0, 0.0);
+    fb->mark = at != NULL ? strtol(at, NULL, 10) : -1;
+    free(at);
+    freebug_redraw_fb(fb);
+}
+
+/* A press on a line of the HTML panel picks the element it stands for; on the CSS one, it edits. */
+static void freebug_press_line(browser_window *w) {
+    freebug_window *fb = w->freebug;
+    if ((fb->tab != FBP_HTML && fb->tab != FBP_CSS && fb->tab != FBP_SCRIPT) || fbw_shown(fb) == NULL) return;
+    double line = floor((w->ptr_y - FBW_TOP - FBW_PAD + fb->scroll - 4.0) / FBW_LINE);
+    if (line < 0.0 || line >= (double)fbw_text_lines(fbw_shown(fb))) return;
+    if (fb->tab == FBP_SCRIPT) { freebug_script_press(w, (long)line); return; }
+    if (fb->tab == FBP_CSS) {
+        cairo_t *cr = cairo_create(fb->cairo_surface);
+        cairo_select_font_face(cr, "monospace", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+        cairo_set_font_size(cr, 13.0);
+        double cw = fbw_cell_w(cr);
+        cairo_destroy(cr);
+        freebug_css_press(w, (long)line, cw > 0.0 ? (w->ptr_x - FBW_PAD) / cw : 0.0);
+        return;
+    }
+    if (freebug_pick(w, FBP_PICK_LINE, (long)line, 0.0, 0.0) != 0) return;
+    fb->mark = (long)line;
+    freebug_redraw_fb(fb);
 }
 
 static void freebug_eval(browser_window *w) {
     freebug_window *fb = w->freebug;
     if (fb == NULL) return;
+    if (fb->css_line >= 0) { freebug_css_apply(w, fb->css_line, 0); return; }
+    if (fb->tab == FBP_SCRIPT && debug_stopped(w) != NULL) {
+        if (tf_len(&fb->editor) > 0) debug_answer(w, DBG_CMD_EVAL, tf_text(&fb->editor), tf_len(&fb->editor));
+        return;
+    }
     if (fbp_is_pane(fb->tab)) { freebug_pane_refresh(w); return; }
     const char *code = tf_text(&fb->editor);
     size_t clen = tf_len(&fb->editor);
@@ -612,7 +897,8 @@ static void freebug_eval(browser_window *w) {
     tab *t = freebug_repl_worker(w);
     if (t == NULL) {
         fb_buffer_push(&w->live.console, FB_ERROR,
-                       "Freebug: no live page to evaluate (reload the page first).", 56);
+                       debug_stopped(w) != NULL ? "Freebug: a script is stopped; its variables are in Script." :
+                       "Freebug: no live page to evaluate (reload the page first).", 58);
     } else {
         tab_eval_result r;
         if (tab_eval(t, code, clen, &r) != TAB_OK) {
@@ -631,17 +917,12 @@ static void freebug_eval(browser_window *w) {
             if (m > 0) fb_buffer_push(&w->live.console, r.is_exception ? FB_ERROR : FB_INFO,
                                       out, strlen(out));
             tab_eval_result_free(&r);
+            freebug_touch_page(w);
         }
     }
     tf_clear(&fb->editor);
     fb->scroll = 1e9; /* jump to the bottom; paint clamps it */
     freebug_redraw_fb(fb);
-}
-
-/* Replaces the editor text (history navigation). */
-static void freebug_set_editor(freebug_window *fb, const char *s) {
-    tf_clear(&fb->editor);
-    for (const char *p = s; p != NULL && *p != '\0'; ++p) tf_insert(&fb->editor, *p);
 }
 
 /* Tab in the console: completes the property path before the cursor. The names come from the
@@ -681,6 +962,9 @@ void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
                                const char *utf8, int n, int ctrl, int shift) {
     freebug_window *fb = w->freebug;
     if (fb == NULL) return;
+    if (sym == XKB_KEY_Escape && fb->css_line >= 0) { freebug_css_cancel(fb); freebug_redraw_fb(fb); return; }
+    if (debug_key(w, sym, shift)) return;
+    if (sym == XKB_KEY_F5) { freebug_set_tab(w, FBP_SCRIPT); debug_reload(w); return; }
     if (sym == XKB_KEY_F12 || sym == XKB_KEY_Escape) { freebug_hide(w); redraw(w); return; }
     if (ctrl && (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter)) { freebug_eval(w); return; }
     if (ctrl && (sym == XKB_KEY_Tab || sym == XKB_KEY_ISO_Left_Tab)) {
@@ -691,6 +975,7 @@ void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
         freebug_set_tab(w, (int)(sym - XKB_KEY_1));
         return;
     }
+    if (ctrl && shift && (sym == XKB_KEY_c || sym == XKB_KEY_C)) { inspect_pick_mode(w, !w->insp_picking); return; }
     if (ctrl && (sym == XKB_KEY_c || sym == XKB_KEY_C)) {
         freebug_copy_console(w); freebug_redraw_fb(fb); return;
     }
@@ -708,7 +993,7 @@ void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
         return;
     }
     if (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter) {
-        if (fbp_is_pane(fb->tab)) { freebug_pane_refresh(w); return; }  /* one-line argument */
+        if (fbp_is_pane(fb->tab)) { freebug_eval(w); return; }  /* one-line argument */
         tf_insert(&fb->editor, '\n'); freebug_redraw_fb(fb); return;
     }
     if (sym == XKB_KEY_BackSpace) { tf_backspace(&fb->editor); freebug_redraw_fb(fb); return; }
@@ -757,6 +1042,12 @@ void freebug_pointer_button(browser_window *w, uint32_t serial,
         freebug_copy_console(w);
         return;
     }
+    if (w->ptr_x >= fbw_pick_x(fb) && w->ptr_x < fbw_pick_x(fb) + FBW_PICK_W && w->ptr_y < FBW_HEADER) {
+        inspect_pick_mode(w, !w->insp_picking);
+        freebug_redraw_fb(fb);
+        return;
+    }
+    if (w->ptr_y >= FBW_TOP && w->ptr_y < sy) freebug_press_line(w);
 }
 
 void freebug_pointer_motion(browser_window *w) {

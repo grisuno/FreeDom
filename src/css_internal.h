@@ -65,7 +65,7 @@ _Static_assert(FX_GL_SPAN_MAX == CSS_GRID_SPAN_MAX, "grid span caps must agree")
  * It must exceed the most slots ANY single declaration can emit (the widest today
  * is the `background` shorthand at 12), so that finishing with this much slack
  * proves no declaration in the rule was refused for lack of room. */
-#define CSS_DECL_SLOTS_MIN         32u
+#define CSS_DECL_SLOTS_MIN         48u
 #define CSS_INIT_RULES           256u
 #define CSS_INLINE_DECLS        64u
 
@@ -378,6 +378,19 @@ int expand_columns(const char *val, css_decl *dst, int cap);
 int expand_flex_flow(const char *val, css_decl *dst, int cap);
 int expand_column_rule(const char *val, css_decl *dst, int cap);
 void first_comma_item(const char *val, char *buf, size_t cap);
+size_t comma_item_len(const char *val);
+
+/* css_bg_layers.c (spec/css_bg_layers.md). A background longhand slot as the same component of the group
+ * of CSS_MG_* slots at `base` (-1: it has none), and the same over n declarations (0: one had none). */
+int css_layer_slot(int prop, int base);
+int css_remap_layer(css_decl *dst, int n, int base);
+/* background-repeat/-size/-position with the geometry of the second layer too. */
+int cbl_geometry(const char *prop, const char *val, css_decl *dst, int cap);
+/* background-image: the two painted layers. */
+int cbl_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);
+/* The second painted layer of the `background` list val, after the n declarations of its first item. */
+int cbl_second_of_shorthand(const char *val, css_decl *dst, int n, int cap,
+                            char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);
 int expand_filter(const char *val, css_decl *dst, int cap);
 int expand_backdrop_filter(const char *val, css_decl *dst, int cap);
 int expand_bg_position(const char *val, css_decl *dst, int cap);
@@ -392,6 +405,8 @@ int expand_grid_areas(const char *val, css_decl *dst, int cap,
                              size_t contentcap);
 int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end);
 int expand_grid_area(const char *val, css_decl *dst, int cap);
+int expand_grid_names(const char *val, css_decl *dst, int cap, int n, int slot,
+                      char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
 int expand_grid_template(const char *val, css_decl *dst, int cap,
                                 char (*contenttab)[CSS_URL_MAX], size_t *ncontent,
                                 size_t contentcap);
@@ -425,7 +440,8 @@ int expand_transform_origin(const char *val, css_decl *dst, int cap);
 int expand_gap(const char *val, css_decl *dst, int cap);
 int expand_place(const char *prop, const char *val, css_decl *dst, int cap);
 int expand_clip(const char *val, css_decl *dst, int cap);
-int expand_clip_path(const char *val, css_decl *dst, int cap);
+int expand_clip_path(const char *val, css_decl *dst, int cap,
+                     char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);
 void font_list_alias(const css_sheet *sheet, const char *ls, char *out, size_t cap);
 int expand_fontfamily(const char *val, css_decl *dst, int cap,
                              char (*contenttab)[CSS_URL_MAX], size_t *ncontent,

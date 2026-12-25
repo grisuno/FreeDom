@@ -63,7 +63,8 @@ FMT(label_u16)
 #define def(id, size, n_pop, n_push, f) DEF(id, size, n_pop, n_push, f)
 #endif
 
-DEF(invalid, 1, 0, 0, none) /* never emitted */
+DEF(  debug, 5, 0, 0, u32) /* Freedom patch: was `invalid`, never emitted. A statement begins: line << 1 | is
+                              debugger statement. In its place because builtin-*.h hold opcode numbers. */
 
 /* push values */
 DEF(       push_i32, 5, 0, 1, i32)

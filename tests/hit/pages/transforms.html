@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><style>
+body{margin:0;font:16px sans-serif}
+.row{display:flex;gap:40px;padding:40px}
+.b{width:140px;height:90px;background:#cde}
+.b a{display:block;width:70px;height:45px;background:#fa0}
+#rot{transform:rotate(30deg)} #sc{transform:scale(1.4)} #sk{transform:skewX(20deg)} #tr{transform:translate(30px,40px)}
+#nest{transform:rotate(-20deg)} #nest .in{transform:scale(.6) translate(40px,20px);width:100px;height:60px;background:#8c8}
+#mod{position:absolute;left:50%;top:420px;width:320px;height:120px;transform:translate(-50%,-50%);background:#eee;z-index:3}
+#mod button{position:absolute;right:10px;bottom:10px;width:90px;height:30px}
+#under{position:absolute;left:400px;top:380px;width:300px;height:140px;background:#cbf}
+#org{transform-origin:0 0;transform:rotate(45deg);width:120px;height:60px;background:#f88;margin:120px 0 0 120px}
+#ind{rotate:15deg;scale:1.2;width:120px;height:60px;background:#88f;margin:-60px 0 0 700px}
+</style></head><body>
+<div class="row"><div class="b" id="rot"><a></a></div><div class="b" id="sc"><a></a></div><div class="b" id="sk"><a></a></div><div class="b" id="tr"><a></a></div></div>
+<div class="row"><div class="b" id="nest"><div class="in"></div></div><div class="b"></div></div>
+<div id="under"></div><div id="mod">Modal<button>OK</button></div>
+<div id="org"></div><div id="ind"></div>
+</body></html>

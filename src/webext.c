@@ -53,6 +53,16 @@ static int star_match(const char *p, size_t pl, const char *s, size_t sl, int qm
 
 /* --- paths --- */
 
+int wx_locale_ok(const char *s) {
+    size_t n = 0;
+    for (; s != NULL && s[n] != '\0'; ++n) {
+        unsigned char c = (unsigned char)s[n];
+        int ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+        if (!ok || n >= WX_LOCALE_MAX) return 0;
+    }
+    return n > 0;
+}
+
 int wx_path_ok(const char *rel) {
     if (rel == NULL) return 0;
     if (rel[0] == '.' && rel[1] == '/') rel += 2;

@@ -443,6 +443,17 @@ static void test_document_shape(void **state) {
     EXPECT(f, "document.foo=1; Object.prototype.hasOwnProperty.call(document,'foo')", "true");
 }
 
+/* Function() parses its body on its own (ECMA-262 20.2.1.1.1): it cannot be closed from inside. */
+static void test_function_constructor_is_one_function(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var ran=0, r=['}); ran=1; ({', '}, ran=1, function(){', '})(ran=1), (function(){'].map(function(b){"
+           "try{ Function('e',b); return 'made'; }catch(x){ return x.name; } }).join(); r+ran",
+           "SyntaxError,SyntaxError,SyntaxError0");
+    EXPECT(f, "try{ Function('a){}); ran=2; (function(b',''); }catch(x){} String(ran)", "0");
+    EXPECT(f, "[Function('a','b','return a+b')(1,2),Function('a=function(){return 7}','return a()')(),Function()(),"
+           "Function('return function(){ return 5 } // x')()(),new Function('return {a:1}')().a].join()", "3,7,,5,1");
+}
+
 /* The legacy statics of RegExp, as Firefox answers; a match of a host shim is not the page's. */
 static void test_regexp_statics(void **state) {
     fixture *f = (fixture *)*state;
@@ -482,6 +493,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_engine_tells, setup, teardown),
         cmocka_unit_test_setup_teardown(test_interface_inheritance_is_firefox, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_target_is_shared, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_function_constructor_is_one_function, setup, teardown),
         cmocka_unit_test_setup_teardown(test_element_interfaces_exist, setup, teardown),
         cmocka_unit_test_setup_teardown(test_document_members_dispatch_on_receiver, setup, teardown),
     };

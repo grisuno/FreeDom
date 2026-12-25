@@ -879,8 +879,29 @@ static void test_resolve_extension(void **state) {
     assert_int_not_equal(url_resolve_extension(b, "a.js", o, 20), URL_OK);   /* overflow */
 }
 
+static void test_serialize_gives_an_empty_path_its_slash(void **state) {
+    (void)state;
+    static const char *const T[][2] = {
+        { "https://react.dev", "https://react.dev/" },     { "https://a.org?q=1/2", "https://a.org/?q=1/2" },
+        { "https://a.org#x", "https://a.org/#x" },         { "https://a.org/", "https://a.org/" },
+        { "https://a.org/b?c", "https://a.org/b?c" },      { "http://x.i2p", "http://x.i2p/" },
+        { "https://a.org:8443", "https://a.org:8443/" },   { "about:preferences", "about:preferences" },
+        { "file:///tmp/a.html", "file:///tmp/a.html" },    { "https://", "https://" },
+    };
+    char out[64];
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        assert_int_equal(url_serialize(T[i][0], out, sizeof out), URL_OK);
+        assert_string_equal(out, T[i][1]);
+    }
+    char tight[14];                                   /* "https://a.org" fits, its slash does not */
+    assert_int_equal(url_serialize("https://a.org", tight, sizeof tight), URL_ERR_OVERFLOW);
+    assert_int_equal(url_serialize(NULL, out, sizeof out), URL_ERR_NULL_ARG);
+    assert_int_equal(url_serialize("x", out, 0), URL_ERR_NULL_ARG);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_serialize_gives_an_empty_path_its_slash),
         cmocka_unit_test(test_is_https),
         cmocka_unit_test(test_validate_https),
         cmocka_unit_test(test_validate_long_bundle_url),

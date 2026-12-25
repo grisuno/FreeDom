@@ -63,44 +63,11 @@ static size_t put(char *out, size_t cap, const char *s, size_t n) {
     return n;
 }
 
-/* U+200E/F, U+202A-E, U+2066-9 and U+061C: marks that change what the user reads. */
-static int bidi_mark(const unsigned char *p, size_t left) {
-    if (left >= 2 && p[0] == 0xd8 && p[1] == 0x9c) return 2;
-    if (left < 3 || p[0] != 0xe2) return 0;
-    if (p[1] == 0x80 && (p[2] == 0x8e || p[2] == 0x8f || (p[2] >= 0xaa && p[2] <= 0xae))) return 3;
-    return (p[1] == 0x81 && p[2] >= 0xa6 && p[2] <= 0xa9) ? 3 : 0;
-}
-
-/* Bytes of the well-formed character at s[0..left), 0 when there is none: a broken sequence left in
- * place could join the byte after a removed one and become a mark again. */
-static size_t whole_char(const char *s, size_t left) {
-    unsigned char c = (unsigned char)s[0];
-    size_t want = c < 0x80 ? 1 : c >= 0xf0 && c < 0xf8 ? 4 : c >= 0xe0 && c < 0xf0 ? 3 : c >= 0xc2 && c < 0xe0 ? 2 : 0;
-    if (want == 0 || want > left) return 0;
-    for (size_t i = 1; i < want; ++i)
-        if (!u8_cont(s[i])) return 0;
-    return want;
-}
-
-/* s without control characters, bidi marks or broken bytes, cut at a character with "..." when it does not fit. */
+/* s as a label, with "..." when it does not fit. */
 static void clean(const char *s, char *out, size_t cap) {
-    size_t n = 0, l = s != NULL ? strlen(s) : 0;
-    for (size_t i = 0; i < l;) {
-        const unsigned char *p = (const unsigned char *)s + i;
-        int skip = bidi_mark(p, l - i);
-        size_t k = whole_char(s + i, l - i);
-        if (skip == 0 && (k == 0 || *p < 0x20 || *p == 0x7f)) skip = 1;
-        if (skip > 0) { i += (size_t)skip; continue; }
-        if (n + k + 4 > cap) {
-            memcpy(out + n, "...", 3);
-            n += 3;
-            break;
-        }
-        memcpy(out + n, p, k);
-        n += k;
-        i += k;
-    }
-    out[n] = '\0';
+    int cut = 0;
+    size_t n = u8_label(s, out, cap - 3, &cut);
+    if (cut) memcpy(out + n, "...", 4);
 }
 
 static int host_byte(unsigned char c) {
@@ -212,32 +179,32 @@ static int must(build *b, const char *s) {
     return 1;
 }
 
-/* The announced permissions, each once. 0 when there is no room even to say how many they are. */
-static int permissions(build *b, const char *perms) {
+static int more_row(build *b, size_t n) {
+    char t[64];
+    snprintf(t, sizeof t, "And %zu more permission%s", n, n == 1 ? "" : "s");
+    return must(b, t);
+}
+
+/* The announced permissions, each once; left_out: how many the list has no room for. 0 when there is no room even to say how many they are. */
+static int permissions(build *b, const char *perms, size_t left_out) {
     char said[MAX_PERMS][XPR_ROW_MAX];
     size_t n = 0;
-    int cut = 0;
     for (const char *p = perms != NULL ? perms : ""; *p != '\0';) {
         while (*p == ',' || *p == ' ') ++p;
         size_t l = strcspn(p, ",");
         while (l > 0 && p[l - 1] == ' ') --l;
         if (l == 0) break;
-        size_t whole = l;
-        if (l >= 3 && memcmp(p + l - 3, "...", 3) == 0) {   /* xi_check cut the list after this one */
-            cut = 1;
-            whole = l - 3;
-        }
         if (n < MAX_PERMS) {
-            size_t t = xpr_permission_text(p, whole, said[n], sizeof said[n]);
+            size_t t = xpr_permission_text(p, l, said[n], sizeof said[n]);
             for (size_t i = 0; t > 0 && i < n; ++i)
                 if (strcmp(said[i], said[n]) == 0) t = 0;
             if (t > 0) ++n;
         } else {
-            cut = 1;
+            ++left_out;
         }
         p += strcspn(p, ",");
     }
-    if (n == 0 && !cut) {
+    if (n == 0 && left_out == 0) {
         (void)text(b, XPR_FONT_DIM, "It asks for no special permissions.", 0);
         return 1;
     }
@@ -256,7 +223,7 @@ static int permissions(build *b, const char *perms) {
     (void)text(b, XPR_FONT_BODY, "Required permissions:", 0);
     double end = b->max_y;
     for (size_t i = 0; i < n; ++i) {
-        int last = i + 1 == n && !cut;
+        int last = i + 1 == n && left_out == 0;
         b->max_y = last ? end : end - LINE_H - ROW_GAP;   /* room for "And N more" */
         int slots = b->o->n_rows + (last ? 0 : 1) < XPR_MAX_ROWS;
         b->y += ROW_GAP;
@@ -264,12 +231,10 @@ static int permissions(build *b, const char *perms) {
         b->y -= ROW_GAP;
         b->max_y = end;
         if (b->o->n_rows >= XPR_MAX_ROWS) b->o->n_rows = XPR_MAX_ROWS - 1;   /* the count matters more */
-        char more[64];
-        snprintf(more, sizeof more, "And %zu more permissions", n - i);
-        return must(b, more);
+        return more_row(b, n - i + left_out);
     }
     b->max_y = end;
-    return !cut || must(b, "And more permissions than fit here");
+    return left_out == 0 || more_row(b, left_out);
 }
 
 static double clampd(double v, double lo, double hi) {
@@ -316,9 +281,15 @@ int xpr_build(const xpr_in *in, double win_w, double win_h, double anchor_x, dou
             clean(in->from, name, sizeof name);
             snprintf(buf, sizeof buf, "Version %s%s%s", ver[0] != '\0' ? ver : "?", name[0] != '\0' ? ", from " : "", name);
             (void)text(&b, XPR_FONT_DIM, buf, 0);
+            if (in->sha256 != NULL && in->sha256[0] != '\0') {
+                snprintf(buf, sizeof buf, "SHA-256 %.64s", in->sha256);
+                (void)text(&b, XPR_FONT_DIM, buf, 0);
+            }
             b.y += ROW_GAP;
             button(out, XPR_ACT_CANCEL, "Cancel", 0);
-            if (permissions(&b, in->perms)) button(out, XPR_ACT_ADD, in->update ? "Update" : "Add", 1);
+            /* A warning that does not fit takes Add with it: nothing is agreed to unread. */
+            if (in->warn != NULL && in->warn[0] != '\0' && !text(&b, XPR_FONT_WARN, in->warn, 0)) break;
+            if (permissions(&b, in->perms, in->perms_more)) button(out, XPR_ACT_ADD, in->update ? "Update" : "Add", 1);
             break;
         case XPR_DONE:
             snprintf(buf, sizeof buf, in->update ? "\"%s\" was updated" : "\"%s\" was added", name);

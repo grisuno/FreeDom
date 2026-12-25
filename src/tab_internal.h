@@ -21,6 +21,7 @@
 #include "css.h"
 #include "css_computed.h"
 #include "sheet_cache.h"
+#include "webfont.h"
 #include "css_import.h"
 #include "data_url.h"
 #include "dom.h"
@@ -33,11 +34,15 @@
 #include "js_canvas.h"
 #include "js_addons.h"
 #include "cookie.h"
+#include "csp_match.h"
 #include "js_clipboard.h"
 #include "js_cookie.h"
 #include "js_media.h"
 #include "js_mse.h"
+#include "js_webaudio.h"
 #include "js_dom.h"
+#include "dbg_core.h"
+#include "js_debug.h"
 #include "js_trusted.h"
 #include "js_wasm.h"
 #include "js_web.h"
@@ -45,6 +50,7 @@
 #include "identity.h"
 #include "js_env.h"
 #include "js_named.h"
+#include "js_navigation.h"
 #include "js_native.h"
 #include "js_reflect.h"
 #include "js_sandbox.h"
@@ -105,7 +111,7 @@ typedef struct tab_iobuf {
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
 #define TAB_WIRE_B_N 81
-#define TAB_WIRE_BOX_F_N 210
+#define TAB_WIRE_BOX_F_N 230
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
 /* Anti-amplification cap on the number of display-list runs the parent will
@@ -124,7 +130,9 @@ enum { OP_LOAD = 1, OP_EVAL = 2, OP_QUIT = 3, OP_DECODE_IMAGE = 4, OP_CLICK = 5,
        OP_TICK = 6, OP_SUBMIT = 7, OP_EVENT = 8, OP_MOUSE = 9,
        OP_DECODE_IMAGE_DATA = 10, OP_GEOM = 11, OP_POPSTATE = 12, OP_WS_EVENT = 13,
        /* OP_TICK whose reply may omit the view when the document is untouched (spec/tab.md). */
-       OP_LAZY = 14, OP_ANCHOR = 15 };
+       OP_LAZY = 14, OP_ANCHOR = 15,
+       OP_DEBUG = 16,    /* [on:1][len][breakpoints], no reply: spec/debugger.md */
+       OP_RESIZE = 17 }; /* [viewport:int32], no reply; the next tick carries the view (spec/tab.md) */
 
 /* The ok word of a view reply: 0 failed, 1 a full view follows, 2 unchanged (lazy tick). */
 enum { VIEW_REPLY_FAIL = 0, VIEW_REPLY_FULL = 1, VIEW_REPLY_UNCHANGED = 2 };
@@ -144,11 +152,12 @@ enum { VIEW_REPLY_FAIL = 0, VIEW_REPLY_FULL = 1, VIEW_REPLY_UNCHANGED = 2 };
 /* window.open targets one response may carry (the shim records at most 4). */
 #define TAB_FRAME_OPENER_BIT 0x40u   /* OP_LOAD frame byte: the load has a live opener */
 #define TAB_NET_FRAMES_BIT   0x04u   /* OP_LOAD net byte: the parent runs the iframes */
+#define TAB_NET_INLINE_BIT   0x08u   /* OP_LOAD net byte: inline event handlers may run (spec/csp.md) */
 #define TAB_NET_WEBGL_BIT    0x02u   /* OP_LOAD net byte: WebGL is served (spec/webgl.md) */
 #define TAB_MAX_OPEN_BYTES (TAB_MAX_OPENS * (URL_MAX_LEN + 8u))
 
 /* OP_GEOM payload bound in int32 words: a full js_geom table. */
-#define TAB_MAX_GEOM_WORDS (JG_HEADER_N + 1u + (size_t)JG_MAX_RECTS * JG_RECT_N)
+#define TAB_MAX_GEOM_WORDS (JG_HEADER_N + 1u + (size_t)JG_MAX_RECTS * (JG_RECT_N + JG_MOVED_N))
 
 /* OP_LOAD response tags (child -> parent). While running the page's scripts the child
  * may issue zero or more TAG_SUBREQ subresource requests (XMLHttpRequest/fetch), which
@@ -163,6 +172,9 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
        TAG_MEDIA = 5, TAG_PREVIEW = 6, TAG_GL = 7,
        TAG_MSE = 8,
        TAG_COOKIE = 9,
+       TAG_PAUSE = 13,    /* [len][state] -> [len][command], blocks until the user decides (spec/debugger.md) */
+       TAG_PCM = 12,      /* [len][media bytes] -> mpc_set (spec/web_audio.md) */
+       TAG_LAYOUT = 11,   /* [view] -> [words:size_t][int32 x words] (0 = refused), spec/js_geom.md 11 */
        TAG_TEXT = 10 };   /* [cvt_req][family][text] -> [ok:4][cvt_metrics][path] (spec/canvas_text.md) */   /* [set?:1][len][assignment] -> [len][document.cookie] (spec/cookie.md) */   /* mw_req -> mw_rep (spec/mse.md) */   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
 
 #define TAB_MAX_ASYNC_PENDING SQB_MAX_JOBS            /* deferred requests outstanding */
@@ -205,6 +217,9 @@ typedef struct child_state {
     dom_index      *idx;
     js_context     *js;
     struct mo_state *motion;   /* what moves on the page, for its events (tab_child_motion.c) */
+    int             dbg_on;    /* OP_DEBUG: the next page can be stopped */
+    char           *dbg_breaks;
+    struct js_debug *dbg;
     int             repl_api;  /* Freebug command-line API installed for this page */
     jd_opaque       jd_op;  /* per-context binding state; lives with child_state */
     jd_click_state *click;  /* owned by child_state, freed on reset */
@@ -214,6 +229,7 @@ typedef struct child_state {
     int             rfd;        /* worker read fd  (parent -> child): for subresource replies */
     int             wfd;        /* worker write fd (child -> parent): for subresource requests */
     int             net_active; /* 1 only during a page-load script window (XHR allowed) */
+    uint64_t        phase_us[TAB_PH_N];   /* the current load's (tab_last_phases) */
     int             subreq_used;/* subresource requests issued this load (capped) */
     char           *cookie;       /* document.cookie as last answered; NULL = ask again */
     int             async_pending; /* deferred requests whose reply has not been read yet */
@@ -233,12 +249,21 @@ typedef struct child_state {
     int             last_net;          /* last OP_LOAD had net granted (trusted host) */
     int             live_frames;       /* last OP_LOAD said the parent runs the iframes */
     jme_state      *mse;               /* SourceBuffer parsers of the page (spec/mse.md) */
+    jau_state      *audio;             /* Web Audio contexts of the page (spec/web_audio.md) */
+    char           *csp;               /* the page's policies, header and <meta>; NULL = none (spec/csp.md) */
+    cspm_asker      csp_who;           /* the element behind the subrequest going out */
+    int             inline_on;         /* last OP_LOAD admitted inline handlers (only with net) */
     int             webgl;             /* last OP_LOAD offered WebGL (only with net) */
     char            frame_names[TAB_MAX_FRAME_NAMES + 8];  /* "null\nn\n\n" + named windows (frame_broker 11) */
     char            identity[IDN_SERIAL_MAX]; /* the user's identity override (idn_serialize), "" = none */
-    char           *page_url;          /* the loaded page's URL: base of module specifiers */
+    char           *page_url;          /* the loaded page's URL */
+    char           *base_url;          /* its <base href> made absolute; NULL = page_url is the base */
+    uint64_t        base_gen;          /* 1 + the tree generation base_url was read at; 0 = never */
     im_map         *imap;              /* the page's first <script type=importmap>, or NULL */
     jg_table        geom;              /* laid-out geometry installed into js (OP_GEOM) */
+    int             lay_open;          /* load scripts are running: they may ask for a layout */
+    uint64_t        lay_gen;           /* dom_mutation_count of the last one */
+    double          lay_next_ms;       /* no other before this */
     /* dom_mutation_count when the last view was derived from this page, and whether there
      * is one: a lazy tick whose tree still has that count sends no view (spec/tab.md). */
     uint64_t        view_gen;
@@ -282,6 +307,8 @@ typedef struct child_state {
     size_t   ext_len;
     char    *ext_css;       /* its content-script sheets, first of the external CSS */
     size_t   ext_css_len;
+    wf_seen *faces;        /* the @font-face blocks the parent knows, NULL until one is met */
+    unsigned long faces_parse;  /* the parse they were last looked for in */
     char    *adopted_css;   /* the page's adopted sheets, composed after its own (spec/js_adopt.md) */
     size_t   adopted_len;
     uint64_t ext_given;     /* extensions (bit = index) this page's load was given */
@@ -329,6 +356,11 @@ struct tab {
      * opt-in); fetcher does the policy-checked fetch in the trusted parent. */
     int            net_allowed;
     int            css_allowed;
+    /* Debugger (spec/debugger.md). dbg_go: whoever waits for a stopped script needs it to go on. */
+    tab_pause_fn   dbg_pause;
+    tab_poke_fn    dbg_poke;
+    void          *dbg_ctx;
+    _Atomic int    dbg_go;
     int            in_op;           /* serving a post-load operation (tab_await_result) */
     /* background job (tab_tick_async / tab_geometry_async) */
     pthread_t      job_th;
@@ -365,6 +397,7 @@ struct tab {
     char           identity[IDN_SERIAL_MAX]; /* idn_serialize text sent with every load ("" = default) */
     size_t         subreq_n;      /* subresources served during the last load */
     uint64_t       subreq_us;     /* wall time spent serving them (microseconds) */
+    uint64_t       phase_us[TAB_PH_N];   /* tab_last_phases */
     int            last_net_granted; /* the current page was loaded with net granted */
     uint64_t       ext_mask;         /* extensions (bit = index) this load was given: only they may speak */
     uint64_t       ext_injected;     /* ...and those the parent injected into it since (spec/ext_inject.md) */
@@ -379,8 +412,13 @@ struct tab {
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */
     tab_fetch_fn   fetcher;
     tab_text_fn    text;           /* canvas text (spec/canvas_text.md) */
+    tab_layout_fn  layout;         /* measures the page for a load script (spec/js_geom.md 11) */
+    void          *layout_ctx;
+    tab_pcm_fn     pcm_dec;        /* decodeAudioData (spec/web_audio.md) */
     tab_media_fn   media_dec;      /* video frames for drawImage(video) (spec/media_frames.md) */
     int            live_frames;    /* the caller runs the iframes (tab_set_live_frames) */
+    char          *csp;             /* the document's policies, NULL = none (spec/csp.md) */
+    int            inline_handlers; /* the document's policy admits inline handlers (spec/csp.md) */
     int            webgl;          /* WebGL served for trusted loads (spec/webgl.md) */
     char          *gpu_exe;        /* binary run with --gpu-process; NULL = fork only (tests) */
     tab_mse_fn     mse;            /* MediaSource playback (spec/mse.md), NULL = none */
@@ -430,6 +468,23 @@ int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
 int child_elements_at(void *ctx, double x, double y, dom_node_id *out, size_t cap);   /* jd_point_fn */
 int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
 int child_rect(void *ctx, dom_node_id h, jg_rect *out, int client[2]);
+/* tab_child_layout.c: a table from the parent becomes the page's geometry (0 = refused), and a load
+ * script about to measure gets one (jd_layout_fn). */
+int child_install_geometry(child_state *cs, const int32_t *words, size_t n);
+void child_layout(void *ctx);
+/* tab_child_base.c: the document base URL (HTML 2.4.3), and what leaves the worker made absolute with it.
+ * child_abs returns url itself when it has a scheme or does not resolve. */
+#define BASE_SCAN_MAX 8
+const char *child_base(child_state *cs);
+void child_base_forget(child_state *cs);
+/* tab_child_csp.c: adds the document's <meta> policies to cs->csp (-1: no memory), gives the page's script its own share,
+ * and judges a script of the source and a subrequest. */
+int child_csp_metas(child_state *cs);
+int child_csp_install(child_state *cs);
+int child_csp_script_ok(child_state *cs, const hp_script *s);
+int child_csp_request_ok(child_state *cs, const char *url, const char *req_headers);
+const char *child_abs(child_state *cs, const char *url, char *out, size_t cap);
+int child_write_view(int wfd, child_state *cs, pv_view *v);
 int child_fetch(void *vctx, const char *method, const char *url,
                        const char *body, size_t body_len, const char *req_headers,
                        int *out_status, char **out_body, size_t *out_body_len,
@@ -440,10 +495,12 @@ int fd_write_io(void *c, void *buf, size_t n);
 int child_text(void *vctx, const cvt_req *q, const char *family, const char *text, cvt_metrics *m, float **path);
 int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);
 int child_mse(void *vctx, const mw_req *q, mw_rep *rep);
+int child_media_pcm(void *vctx, const uint8_t *bytes, size_t len, mpc_set *out);
 int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);
 void child_net_drain(child_state *cs, int settle_ms);
 int child_start_parser_async(child_state *cs, const char *src);
 double prof_now_ms(void);
+uint64_t child_now_us(void);
 /* The view just derived starts or stops animations: their events (spec/motion.md 5). */
 void child_motion(child_state *cs, const pv_view *v);
 void child_motion_free(child_state *cs);
@@ -478,6 +535,7 @@ void child_user_css(child_state *cs, const char *code, size_t n, int remove);
 /* Decodes this load's bundle and keeps its sheets in cs->ext_css. Returns the items (pointing
  * into cs->ext; caller frees the array) or NULL, with *n their count. */
 wx_item *child_ext_decode(child_state *cs, size_t *n);
+void child_debug_attach(child_state *cs);          /* OP_DEBUG said so: this page can be stopped */
 
 /* Runs the extensions' content scripts of phase at (spec/webext.md section 6). */
 void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at);
@@ -503,6 +561,8 @@ void tab_worker_run(int rfd, int wfd);
 void ignore_sigpipe(void);
 void tab_refresh_alive(tab *t);
 int read_field(int fd, char **out, size_t *out_len);
+int read_field_max(int fd, char **out, size_t *out_len, size_t max);
+int write_field(int fd, const char *s);   /* its mirror; NULL travels as "" */
 int read_view(int fd, pv_view **out);
 int read_console(int fd, fb_buffer *out);
 int write_op(tab *t, uint8_t op);

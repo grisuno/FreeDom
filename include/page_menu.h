@@ -18,18 +18,20 @@
 typedef enum pm_action {
     PM_SEPARATOR = 0, PM_HEADING,
     PM_OPEN_LINK, PM_SAVE_LINK, PM_COPY_LINK,
-    PM_OPEN_IMAGE, PM_SAVE_IMAGE, PM_COPY_IMAGE,
+    PM_OPEN_IMAGE, PM_SAVE_IMAGE, PM_COPY_PIXELS, PM_COPY_IMAGE,
     PM_COPY, PM_SEARCH, PM_CUT, PM_PASTE, PM_SELECT_ALL,
     PM_BACK, PM_FORWARD, PM_RELOAD, PM_BOOKMARK, PM_SAVE_PAGE, PM_SAVE_PDF,
-    PM_EXTENSION, PM_MANAGE_EXTENSIONS, PM_CONSOLE
+    PM_EXTENSION, PM_MANAGE_EXTENSIONS, PM_CONSOLE, PM_INSPECT
 } pm_action;
 
 /* What is under the pointer. Strings may be NULL; every flag 0 = no. */
 typedef struct pm_ctx {
     int         link, link_fetchable, image, image_fetchable;     /* fetchable: an https address */
+    int         image_pixels;                                     /* decoded: a copy can be made of what is shown */
     const char *selection, *engine;     /* the search engine's name; NULL = no search row */
     int         editable, can_cut, can_copy, can_select_all;
     int         can_back, can_forward, bookmarkable, bookmarked;
+    int         element;                /* the page has an element there: the tools open on it */
     int         action;                 /* an extension's toolbar button: only its rows */
 } pm_ctx;
 

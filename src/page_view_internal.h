@@ -273,7 +273,12 @@ typedef struct pv_after_pending {
 
 /* The line state of the flow while an out-of-flow region is walked: the region takes no part in
  * the line it sits in nor in the break that line owes (CSS 2.1 9.7), so both come back after it. */
-typedef struct oof_line { int in, pending; const lxb_dom_node_t *block; } oof_line;
+typedef struct oof_line {
+    int in, pending;
+    const lxb_dom_node_t *block;
+    const lxb_dom_node_t *aside, *aside_block;   /* the float met in mid-line being walked, and that line's block */
+    size_t mark;                                 /* 1 + the index of the float's first run, until it is flagged */
+} oof_line;
 
 /* Box engine (Hito 23b-8 Step D): document-order registry of box-carrying block
  * nodes plus each box's resolved definition (decoration + parent link). A box's
@@ -326,6 +331,7 @@ typedef struct {
      * and stretch arm it, and an item's own align-self decides for itself. */
     double line;
     int    line_stretch;
+    int    column;      /* the parent is a column flex container */
     /* The query containers this element's CHILDREN see, nearest first (css_mq.h):
      * handed down with the heights because it is resolved in the same root-down pass. */
     const cmq_container *cq;
@@ -608,6 +614,8 @@ typedef struct {
 void pv_clear_gap_leave(pv_clear_gap *g, pv_view *v, const lxb_dom_node_t *n);
 /* n starts, with the css_clear of its own style (0 when it is not an in-flow element). */
 void pv_clear_gap_enter(pv_clear_gap *g, const pv_view *v, const lxb_dom_node_t *n, int clear);
+/* The ::before of host clears: its text or, when it shows nothing, the first run after it goes down. */
+void pv_clear_gap_before(pv_clear_gap *g, const pv_view *v, const lxb_dom_node_t *host, int clear);
 int is_block_like_style(lxb_tag_id_t t, const css_style *cs);
 int generates_box_style(lxb_tag_id_t t, const css_style *cs);
 int is_mono_tag(lxb_tag_id_t t);   /* code, kbd, samp, tt */
@@ -666,6 +674,11 @@ int pseudo_is_block(const css_style *ps);
 const void *pseudo_key(const lxb_dom_node_t *el, int which);
 int clears_floats(const css_style *cs);
 /* The next run is in (oof) or out of such a region. Returns 1 when it opens one. */
+/* A block-level float met after text of its line leaves that line open (CSS 2.1 9.5.1): run n, about to be
+ * appended to v, is flagged PV_BR_FLOAT when it is the float's first, and the line comes back after it. */
+void float_line_step(oof_line *o, pv_view *v, const lxb_dom_node_t *n, const css_sheet *sheet,
+                     pv_style_cache *cache, int *pending_break, const lxb_dom_node_t **prev_block);
+void float_line_flag(oof_line *o, pv_view *v);
 int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t **prev_block);
 
 /* src/pv_generated.c: everything is the walk's own (borrowed) but host[0..n), the entered elements
@@ -687,6 +700,7 @@ typedef struct pv_gen {
     const lxb_dom_node_t **prev_block;
     lxb_dom_node_t **host;
     size_t n, cap;
+    pv_clear_gap *gap;
 } pv_gen;
 /* The walk enters host (not hidden, not skipped): its ::before goes out now unless a text node leads. */
 pv_status pv_gen_enter(pv_gen *g, lxb_dom_node_t *host);
@@ -799,6 +813,7 @@ char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_ca
 char *collapse_ws(const char *s, size_t n);
 int pv_frame_marked(const lxb_dom_node_t *n);
 int parse_dim(const lxb_char_t *s, size_t len);
+int parse_svg_dim(const lxb_char_t *s, size_t len, double font_px);
 void srcset_best_url(const lxb_char_t *srcset, size_t len,
                             int slot_width,
                             const char **out, size_t *out_len);

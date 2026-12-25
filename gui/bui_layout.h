@@ -23,6 +23,7 @@
  */
 
 typedef struct rc_frag {
+    int         bullet;       /* list marker drawn as a shape: 1 disc, 2 circle, 3 square; 0 text */
     double      x, width, font_size;
     int         bold, italic, underline, strike, overline;
     ui_rgb      color;
@@ -185,8 +186,8 @@ typedef struct rc_box {
     /* linear-gradient background (2026-07-11): stop count (0 = none), CSS degrees,
      * packed stops. Wins over bg_rgb when set. */
     int    grad_n, grad_angle;
-    int    grad_c[4];
-    int    grad_pos[4];  /* R5d: stop positions 0-1000, -1=evenly spaced */
+    int    grad_c[CSS_GRAD_STOPS_MAX];
+    int    grad_pos[CSS_GRAD_STOPS_MAX];  /* R5d: stop positions 0-1000, -1=evenly spaced */
     int    grad_radial;  /* R5c */
     int    rad_size, rad_cx, rad_cy, rad_rx, rad_ry;   /* radial geometry (css_gradient.h) */
     int    canvas_bg;    /* the body box whose solid background is the canvas background */
@@ -204,6 +205,8 @@ typedef struct rc_box {
      * component pair; resolved against the box by bx_background_layer. */
     int    bg_pos_x_pct, bg_pos_y_pct;
     int    bg_size_w, bg_size_h, bg_size_w_pct, bg_size_h_pct;
+    int    bg2_geo[CSS_MASK_GEO_N];   /* CSS_MG_* of the second background layer */
+    int    grad_behind;               /* the gradient is that second layer: a url is the first */
 } rc_box;
 
 struct rc_oof_sub;
@@ -268,6 +271,8 @@ typedef struct rc_layout {
      * deferred root containing it, or -1. ndefer = box count it covers (0 = none:
      * the array is unwritten and every box paints in the normal pass). */
     size_t        ndefer;
+    size_t       *mixed;      /* text rows holding fragments of more than one of those passes */
+    size_t        nmixed;
     /* Stage 2b: static (hypothetical in-flow) position of each out-of-flow box,
      * recorded by layout_doc at the moment it skips the block — the pen position
      * where the box would have started in flow (CSS 2.2 §10.3.7: top/left:auto
@@ -362,6 +367,7 @@ typedef struct rc_open_box {
      * past the cap like line-clamp does and rewinds the cursor. */
     int    clip_content;
     int    scrolls;   /* what does not fit is reached by scrolling: kept, not dropped */
+    int    atom;  /* an inline-block that has its line for itself */
     int    bfc;   /* a block formatting context: its children's margins never leave it (CSS 2.1 8.3.1) */
     /* The box's own USED margin-bottom, resolved at open time (that is when the
      * containing block width the percentage half needs is in hand). close_top_box
@@ -488,7 +494,10 @@ typedef struct rc_state {
      * size on this host). Mixing the two units made every author line-height come
      * out ~1.44x too tall -- the whole reason a search-results page rendered 1.8x
      * the height Firefox gives it. spec/box_style.md 4e. */
-    double line_lead_px;    /* tallest author-leaded fragment on the open line, px */
+    double line_hi, line_lo;  /* reach above / below the baseline of the author-leaded inline boxes of
+                               * the open line, each with its own half-leading (CSS 2.1 10.8.1) */
+    int    line_led;          /* 1 when line_hi/line_lo hold something */
+    double line_tasc, line_tdesc;  /* tallest ascent/descent of those at `normal` */
     /* Shifted text (bui_valign.c): its reach above/below the line's baseline, and the height of
      * the tallest fragment hanging from a line edge. All 0 on a line with none. */
     double line_up, line_dn, line_edge_h;
@@ -725,7 +734,7 @@ typedef struct rc_defer {
  * label was drawn centred (gnu.org's Donate buttons: empty pills on the left). */
 #define RC_IBOX_ALIGN_SLACK 96.0
 
-#define BUI_CONIC_SLICES 128
+#define BUI_CONIC_LUT 4096      /* colours round the turn of a conic gradient */
 
 #define ROW_PAINT_ALL     0
 #define ROW_PAINT_BAND    1
@@ -746,6 +755,7 @@ typedef struct bui_mask_ctx {
     const rc_layout *L;
     const rd_doc *doc;
     const browser_window *w;   /* the decoded mask-image urls (find_bg_image) */
+    int stop;                  /* the box whose transforms the target already carries (-1: none) */
 } bui_mask_ctx;
 
 /* Paints one deferred in-flow subtree: the caller's in-flow pass restricted to the
@@ -872,6 +882,11 @@ struct freebug_window {
     char  *saved_arg[FBP_COUNT];       /* each tab's editor text while another tab is active */
     double saved_scroll[FBP_COUNT];    /* each tab's scroll while another tab is active */
     fbc_history hist;                  /* REPL history (RAM only, never persisted) */
+    long   mark;                       /* the line of the HTML panel that stands for $0, -1 none */
+    long   css_line;                   /* the line of the CSS panel being edited, -1 none */
+    char  *css_arg;                    /* the panel's argument while the editor holds a declaration */
+    int    css_stale;                  /* the CSS panel predates: 1 = the new layout, 2 = it was sent */
+    char   css_note[96];               /* why an edit was refused */
     int    filter;                     /* fbc_filter applied to the console log */
 };
 

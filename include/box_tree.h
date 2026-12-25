@@ -63,6 +63,8 @@
 /* bt_node.mauto bits (same values as page_view's PV_MAUTO_*). */
 #define BT_MAUTO_LEFT  1
 #define BT_MAUTO_RIGHT 2
+#define BT_MAUTO_TOP    4      /* the cross axis of a row */
+#define BT_MAUTO_BOTTOM 8
 
 /* A declared outer size of a grid item: px plus per mille of its grid area. */
 typedef struct bt_size {
@@ -105,6 +107,7 @@ typedef struct bt_node {
     int             justify_self;    /* GRID item: BT_ALIGN_*, for an item narrower than its area */
     bt_size         size;            /* GRID item: its declared width; it wins over fit_w and may overflow */
     bt_size         size_min, size_max; /* GRID item: min-width / max-width */
+    int             grid_table;      /* GRID: a table's rows, whose rowspans keep their own rule */
     int             grid_align;      /* GRID: 1 = place each item in its grid area by
                                       * its `align` (Box Alignment 6.1; stretch fills
                                       * the area). 0 (default) = top, content height. */
@@ -127,8 +130,8 @@ typedef struct bt_node {
     /* this node as a flex item of its FLEX parent: */
     double          grow, shrink, basis, min_main;
     double          max_main;    /* main-axis maximum; <= 0 (zero-init) = none */
-    int             mauto;       /* BT_MAUTO_* bits: which main-axis margins are `auto`
-                                  * (Flexbox 8.1); 0 (zero-init) = none. */
+    int             mauto;       /* BT_MAUTO_* bits: which margins are `auto` (Flexbox 8.1); on
+                                  * the cross axis they outrank `align`. 0 (zero-init) = none. */
     int             align;       /* BT_ALIGN_*: this item's cross-axis alignment within
                                   * its line (already resolved from align-self / the
                                   * container's align-items by the caller). */
@@ -221,6 +224,9 @@ bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
  * axis are auto (CSS 2.1 10.3.7, 10.6.4): half the room left. Along the inline axis (horizontal) an
  * overflowing box keeps its start edge; along the block axis it overflows both ways. */
 double bt_abs_auto_shift(double avail, double size, int horizontal);
+/* The same for the BT_MAUTO_* bits of one axis: the free room goes to the margins that are auto, all of it
+ * to a single one. room is what the box and its other margin leave. */
+double bt_abs_auto_offset(double room, int before, int after, int horizontal);
 
 /* Border-box origin of the single positioned box i, by the rules of bt_resolve_positioning_ex and
  * without its paint order: what a caller placing one box at a time needs. Returns 0 (outputs
@@ -344,6 +350,14 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
 /* The z-index at which deferred root `root` takes its turn: its own, or the one of the roots it is
  * nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */
 int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root);
+
+/* The out-of-flow box of negative z-index that box i paints with: i itself, or the nearest ancestor
+ * whose stacking context holds it. -1 = none. */
+int bt_behind_root(const pv_box_def *boxes, size_t nbox, size_t i);
+
+/* How many of the first boxes of a resolved positioned list paint behind the flow: the negative
+ * contexts and, right after each, what they hold (whatever its own z-index). */
+size_t bt_behind_count(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos);
 
 /* 1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which
  * places it like a positioned box of z-index 0. */

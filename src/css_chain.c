@@ -92,6 +92,7 @@ static void split_classes(cch_node *node, const char *v, size_t n) {
         if (i >= n) break;
         ptr[nc++] = &buf[i];
         while (i < n && !cls_space(buf[i])) ++i;
+        if (i < n) buf[i++] = '\0';     /* the last slot ends the loop: nobody else would close it */
     }
     node->el.classes = ptr;
     node->el.nclasses = nc;
@@ -527,7 +528,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
 }
 
 css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
-                           double font_size, const struct cvr_chain *inherited) {
+                           double font_size, const struct cvr_chain *inherited, int line_scale) {
     cch_node chain[CCH_CHAIN_MAX];
     int nfill = 0;
     const css_element *subject = build_chain(el, chain, &nfill, 1);
@@ -536,6 +537,7 @@ css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int wh
          * size is the "parent" size its own em lengths resolve against. */
         chain[0].el.font_size = font_size;
         chain[0].el.vars = inherited;
+        chain[0].el.line_scale = line_scale;
     }
     css_style out = css_resolve_pseudo(sheet, subject, which);
     release_nodes(chain, nfill);

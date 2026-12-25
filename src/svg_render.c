@@ -205,10 +205,13 @@ typedef struct sv_ctx {
     int    opacity, fill_opacity, stroke_opacity;
     int    fill_even_odd;
     int    linecap, linejoin;
+    int    ndash;
+    double dash[SV_MAX_DASHES], dash_offset;
     double font_size;
     double m[6];
     sv_span fill_ref, stroke_ref;    /* the `#id` of a url() paint server */
-    sv_span clip_ref, mask_ref;      /* this element's own (not inherited) */
+    sv_span clip_ref, mask_ref, filter_ref;   /* this element's own (not inherited) */
+    int tint;                        /* colour of the overlay filter in force, -1 none */
     int clip;                        /* sv_clip in force, -1 none */
 } sv_ctx;
 
@@ -314,6 +317,25 @@ static int sv_style_next(const char *s, size_t n, size_t *i,
     return 1;
 }
 
+/* stroke-dasharray (SVG 2 13.5.6): none, or lengths in user units; a negative one, a percentage or
+ * more than SV_MAX_DASHES draw a solid line, and so does a list that adds up to nothing. */
+static void sv_parse_dashes(const char *v, size_t vl, sv_ctx *ctx) {
+    double d[SV_MAX_DASHES], sum = 0.0;
+    int n = 0;
+    ctx->ndash = 0;
+    for (size_t i = 0;;) {
+        while (i < vl && (v[i] == ' ' || v[i] == ',' || v[i] == '\t' || v[i] == '\n' || v[i] == '\r')) ++i;
+        if (i >= vl) break;
+        if (n == SV_MAX_DASHES || !sv_number(v, vl, &i, &d[n]) || !(d[n] >= 0.0)) return;
+        if (i + 1 < vl && v[i] == 'p' && v[i + 1] == 'x') i += 2;
+        if (i < vl && v[i] != ' ' && v[i] != ',' && v[i] != '\t' && v[i] != '\n' && v[i] != '\r') return;
+        sum += d[n++];
+    }
+    if (!(sum > 0.0)) return;
+    memcpy(ctx->dash, d, (size_t)n * sizeof *d);
+    ctx->ndash = n;
+}
+
 /* Applies one presentation property (from an attribute or from style="") to ctx. */
 static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
                           const char *v, size_t vl) {
@@ -351,12 +373,19 @@ static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
         ctx->clip_ref = sv_url_ref(v, vl);
     } else if (sv_span_eq(nm, nl, "mask")) {
         ctx->mask_ref = sv_url_ref(v, vl);
+    } else if (sv_span_eq(nm, nl, "filter")) {
+        ctx->filter_ref = sv_url_ref(v, vl);
     } else if (sv_span_eq(nm, nl, "fill-rule") || sv_span_eq(nm, nl, "clip-rule")) {
         ctx->fill_even_odd = sv_span_eq(v, vl, "evenodd") ? 1 : 0;
     } else if (sv_span_eq(nm, nl, "stroke-linecap")) {
         ctx->linecap = sv_span_eq(v, vl, "round") ? 1 : sv_span_eq(v, vl, "square") ? 2 : 0;
     } else if (sv_span_eq(nm, nl, "stroke-linejoin")) {
         ctx->linejoin = sv_span_eq(v, vl, "round") ? 1 : sv_span_eq(v, vl, "bevel") ? 2 : 0;
+    } else if (sv_span_eq(nm, nl, "stroke-dasharray")) {
+        sv_parse_dashes(v, vl, ctx);
+    } else if (sv_span_eq(nm, nl, "stroke-dashoffset")) {
+        size_t i = 0; double x = 0.0;
+        if (sv_number(v, vl, &i, &x)) ctx->dash_offset = x;
     } else if (sv_span_eq(nm, nl, "font-size")) {
         size_t i = 0; double x = 0.0;
         if (sv_number(v, vl, &i, &x) && x > 0.0) ctx->font_size = x;
@@ -597,12 +626,20 @@ static sv_shape *sv_new_shape(sv_parser *P, int kind, const sv_ctx *ctx) {
     sh->fill_even_odd = ctx->fill_even_odd;
     sh->linecap = ctx->linecap;
     sh->linejoin = ctx->linejoin;
+    sh->ndash = ctx->ndash;
+    memcpy(sh->dash, ctx->dash, sizeof sh->dash);
+    sh->dash_offset = ctx->dash_offset;
     memcpy(sh->m, ctx->m, sizeof sh->m);
     sh->clip = ctx->clip;
     sh->clip_geometry = P->in_clip != 0;
     sh->fill_grad = sh->stroke_grad = -1;
     if (!P->in_clip && ctx->fill_ref.n != 0) sh->fill_grad = sv_grad_of(P, ctx->fill_ref);
     if (!P->in_clip && ctx->stroke_ref.n != 0) sh->stroke_grad = sv_grad_of(P, ctx->stroke_ref);
+    if (!P->in_clip && ctx->tint >= 0) {
+        if (sh->fill != -1 || sh->fill_grad >= 0) sh->fill = ctx->tint;
+        if (sh->stroke != -1 || sh->stroke_grad >= 0) sh->stroke = ctx->tint;
+        sh->fill_grad = sh->stroke_grad = -1;
+    }
     return sh;
 }
 
@@ -1268,6 +1305,42 @@ enum { SV_WALK_ALL = 0, SV_WALK_CONTENT, SV_WALK_ONE };
 static void sv_walk(sv_parser *P, size_t i, int mode, sv_span stop, const sv_ctx *base,
                     int inline_root, int use_depth, int *seen_svg);
 
+/* The one filter drawn (spec/svg_render.md 4e): the colour overlay drawing programs export -- a flood,
+ * kept `in` the source, laid over it. Its colour, or -1 for any other filter. */
+static int sv_overlay_of(sv_parser *P, sv_span ref) {
+    size_t at, n = 0;
+    sv_tag t;
+    int color = -1, step = 0;
+    if (!sv_find(P, ref, &at, &t) || t.self_close || !sv_span_eq(t.name, t.nlen, "filter")) return -1;
+    for (size_t i = t.body; i < P->len;) {
+        if (P->s[i] != '<') { ++i; continue; }
+        if (i + 1 < P->len && P->s[i + 1] == '/') {
+            if (i + 2 + t.nlen <= P->len && memcmp(P->s + i + 2, t.name, t.nlen) == 0) break;
+            ++i;
+            continue;
+        }
+        sv_tag c;
+        sv_read_tag(P, i, &c);
+        i = c.body;
+        const char *in2 = sv_attr_get(c.at, c.nat, "in2", &n);
+        int source = in2 != NULL && (sv_span_eq(in2, n, "sourcegraphic") || sv_span_eq(in2, n, "sourcealpha"));
+        const char *v;
+        if (step == 0 && sv_span_eq(c.name, c.nlen, "feflood")) {
+            v = sv_attr_get(c.at, c.nat, "flood-color", &n);
+            color = v != NULL ? sv_paint(v, n, 0x000000) : 0x000000;
+            if (sv_attr_get(c.at, c.nat, "flood-opacity", &n) != NULL) return -1;
+        } else if (step == 1 && source && sv_span_eq(c.name, c.nlen, "fecomposite")) {
+            v = sv_attr_get(c.at, c.nat, "operator", &n);
+            if (v == NULL || !sv_span_eq(v, n, "in")) return -1;
+        } else if (step == 2 && source && sv_span_eq(c.name, c.nlen, "feblend")) {
+            v = sv_attr_get(c.at, c.nat, "mode", &n);
+            if (v != NULL && !sv_span_eq(v, n, "normal")) return -1;
+        } else return -1;
+        ++step;
+    }
+    return step >= 2 ? color : -1;
+}
+
 /* The clip of ctx's own clip-path and mask, on top of the inherited one. A mask is approximated by
  * the geometry of its non-black shapes. An unresolvable reference clips nothing. */
 static void sv_take_clip(sv_parser *P, sv_ctx *ctx, int use_depth) {
@@ -1297,7 +1370,8 @@ static void sv_take_clip(sv_parser *P, sv_ctx *ctx, int use_depth) {
         k->parent = ctx->clip;
         ctx->clip = (int)P->out->nclip++;
     }
-    ctx->clip_ref = ctx->mask_ref = (sv_span){ NULL, 0 };
+    if (ctx->filter_ref.n != 0 && ctx->tint < 0) ctx->tint = sv_overlay_of(P, ctx->filter_ref);
+    ctx->clip_ref = ctx->mask_ref = ctx->filter_ref = (sv_span){ NULL, 0 };
 }
 
 /* <use href="#id">: the referenced element drawn here, shifted by x/y (SVG 2 5.6). */
@@ -1558,7 +1632,7 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
     base.fill_opacity = 100;
     base.stroke_opacity = 100;
     base.font_size = 16.0;
-    base.clip = -1;
+    base.clip = base.tint = -1;
     sv_mat_identity(base.m);
 
     /* The SVG's own <style> rules, gathered first: a sheet may follow its shapes. */
@@ -1585,6 +1659,7 @@ static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, in
         if (out->width > 0.0 && out->height <= 0.0) out->height = out->width * out->vb_h / out->vb_w;
         else if (out->height > 0.0 && out->width <= 0.0) out->width = out->height * out->vb_w / out->vb_h;
     }
+    out->ratio_only = out->has_viewbox && out->width <= 0.0 && out->height <= 0.0;
     if (out->width <= 0.0)
         out->width = out->has_viewbox ? out->vb_w : SV_DEFAULT_W;
     if (out->height <= 0.0)

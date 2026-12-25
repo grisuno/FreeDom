@@ -16,4 +16,7 @@
 /* Installs the element hooks of the DOM shim. Returns 0, or -1 with no exception pending. */
 int jds_install(JSContext *ctx);
 
+/* The parser's own <script src> (not async) ran, or could not be fetched: its element gets load or error. */
+void jds_parser_done(JSContext *ctx, const char *src, int ok);
+
 #endif /* FREEDOM_JS_DYNSCRIPT_H */

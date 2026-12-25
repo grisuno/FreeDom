@@ -13,6 +13,30 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
                                      int32_t prevented_in);
 
 
+/* The @font-face blocks the page's sheets gained since the last response, whatever brought them in: a
+ * <style> a script wrote, an adopted sheet, a FontFace. NULL when the text was not parsed anew. */
+static char *child_new_faces(child_state *cs, size_t *len) {
+    shc_stats st;
+    char *out = NULL;
+    *len = 0;
+    if (!cs->last_net || cs->sheets == NULL) return NULL;
+    shc_stats_get(cs->sheets, &st);
+    if (st.misses == cs->faces_parse) return NULL;
+    cs->faces_parse = st.misses;
+    size_t n = 0;
+    const char *css = shc_current_text(cs->sheets, &n);
+    if (css == NULL || !wf_declares_face(css, n)) return NULL;
+    if (cs->faces == NULL && (cs->faces = (wf_seen *)calloc(1, sizeof *cs->faces)) == NULL) return NULL;
+    *len = wf_new_faces(css, n, cs->faces, &out);
+    return out;
+}
+
+static int write_page_op(int wfd, int32_t kind, int32_t id, const char *data, size_t len) {
+    return (tab_write_full(wfd, &kind, sizeof kind) == 0 && tab_write_full(wfd, &id, sizeof id) == 0
+            && tab_write_full(wfd, &len, sizeof len) == 0
+            && (len == 0 || tab_write_full(wfd, data, len) == 0)) ? 0 : -1;
+}
+
 /* Writes the WebSocket block of a response: [n:int32] then per op
  * [kind:int32][id:int32][len][bytes] (spec/js_dom.md 7f). Empty without JS. */
 int write_ws(int wfd, child_state *cs) {
@@ -20,22 +44,16 @@ int write_ws(int wfd, child_state *cs) {
     size_t n = (cs->js != NULL) ? jt_take_ws(cs->js, ops, JT_WS_MAX_OPS) : 0;
     jx_msg xm[JX_MAX_QUEUE];
     size_t nx = (cs->xport != NULL) ? jx_port_take(cs->xport, xm, JX_MAX_QUEUE) : 0;
-    int32_t cnt = (int32_t)(n + nx);
+    size_t faces_len = 0;
+    char *faces = child_new_faces(cs, &faces_len);
+    int32_t cnt = (int32_t)(n + nx + (faces_len > 0 ? 1 : 0));
     int rc = (tab_write_full(wfd, &cnt, sizeof cnt) == 0) ? 0 : -1;
-    for (size_t i = 0; i < n && rc == 0; ++i) {
-        int32_t k = (int32_t)ops[i].kind, id = (int32_t)ops[i].id;
-        size_t len = ops[i].len;
-        rc = (tab_write_full(wfd, &k, sizeof k) == 0 && tab_write_full(wfd, &id, sizeof id) == 0
-              && tab_write_full(wfd, &len, sizeof len) == 0
-              && (len == 0 || tab_write_full(wfd, ops[i].data, len) == 0)) ? 0 : -1;
-    }
-    for (size_t i = 0; i < nx && rc == 0; ++i) {
-        int32_t k = TAB_WS_EXT_MSG, id = (int32_t)xm[i].ext;
-        size_t len = xm[i].len;
-        rc = (tab_write_full(wfd, &k, sizeof k) == 0 && tab_write_full(wfd, &id, sizeof id) == 0
-              && tab_write_full(wfd, &len, sizeof len) == 0
-              && (len == 0 || tab_write_full(wfd, xm[i].data, len) == 0)) ? 0 : -1;
-    }
+    for (size_t i = 0; i < n && rc == 0; ++i)
+        rc = write_page_op(wfd, (int32_t)ops[i].kind, (int32_t)ops[i].id, ops[i].data, ops[i].len);
+    for (size_t i = 0; i < nx && rc == 0; ++i)
+        rc = write_page_op(wfd, TAB_WS_EXT_MSG, (int32_t)xm[i].ext, xm[i].data, xm[i].len);
+    if (faces_len > 0 && rc == 0) rc = write_page_op(wfd, TAB_WS_FACES, 0, faces, faces_len);
+    free(faces);
     jx_msgs_free(xm, nx);
     jt_ws_ops_free(ops, n);
     return rc;
@@ -202,7 +220,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
                     && (tl == 0 || tab_write_full(wfd, title, tl) == 0)
                     && tab_write_full(wfd, &xl, sizeof xl) == 0
                     && (xl == 0 || tab_write_full(wfd, text, xl) == 0)
-                    && write_view(wfd, write_which) == 0))
+                    && child_write_view(wfd, cs, write_which) == 0))
             && tab_write_full(wfd, &navlen, sizeof navlen) == 0
             && (navlen == 0 || tab_write_full(wfd, navbuf, navlen) == 0)
             && tab_write_full(wfd, &nav_replace, sizeof nav_replace) == 0
@@ -311,6 +329,22 @@ static void child_handle_event(int wfd, child_state *cs) {
     child_reply_after_event(wfd, cs, da);
 }
 
+/* The element a pointer event is about. The window knows the elements it laid out; a block with nothing of
+ * its own to paint, or the bare page, only shows in the tree: that one is found here, and always when it is
+ * inside what the window named. The root answers for a page that has no geometry. */
+static dom_node_id pointer_target(child_state *cs, dom_node_id named, double x, double y) {
+    if (cs->idx == NULL || named == DOM_NODE_NONE) return named;
+    dom_node_id at[2] = { DOM_NODE_NONE, DOM_NODE_NONE };
+    if (cs->last_net && child_elements_at(cs, x, y, at, 2) > 0 && at[0] != named) {
+        dom_node_id up = named == DOM_NODE_PAGE ? DOM_NODE_NONE : at[0];
+        for (size_t n = 0; up != DOM_NODE_NONE && up != named && n < JG_MAX_DEPTH; ++n) up = dom_parent(cs->idx, up);
+        if (named == DOM_NODE_PAGE || up == named) return at[0];
+    }
+    if (named != DOM_NODE_PAGE) return named;
+    if (dom_get_by_tag(cs->idx, "body", at, 1) == 0) (void)dom_get_by_tag(cs->idx, "html", at, 1);
+    return at[0];
+}
+
 /* Handles a mouse DOM event (OP_MOUSE). Reads: node_id:int32,
  * event_type_len:size_t, event_type, client_x:int32, client_y:int32,
  * button:int32. Fires JS handlers via jd_fire_mouse_event, re-derives the view. */
@@ -340,6 +374,7 @@ static void child_handle_mouse(int wfd, child_state *cs) {
         return;
     }
     if (!cs->last_net) cx = cy = 0;   /* the pointer point is geometry (spec/js_geom.md) */
+    nid = (int32_t)pointer_target(cs, (dom_node_id)nid, cx, cy);
     child_pointer_state(cs, etype, (dom_node_id)nid, btn == TAB_POINTER_LEFT_PAGE);
     if (btn == TAB_POINTER_LEFT_PAGE) btn = -1;
     int da = jd_fire_mouse_event(cs->js, (dom_node_id)nid, etype, (int)cx, (int)cy, (int)btn);
@@ -347,15 +382,17 @@ static void child_handle_mouse(int wfd, child_state *cs) {
     child_reply_after_event(wfd, cs, da);
 }
 
-static dom_node_id geom_parent(void *ctx, dom_node_id n) {
-    return dom_parent((const dom_index *)ctx, n);
+static int viewport_h_of(int vp) {
+    const int h = PV_VIEWPORT_H(vp);
+    return h > 0 ? h : CSS_MEDIA_DEFAULT_HEIGHT;
 }
 
-/* A frame's viewport is the box its page gives it, which is known only once laid out: vh and @media
- * follow it, and the next tick derives the view again. */
-static void child_frame_viewport(child_state *cs) {
-    int vp = PV_VIEWPORT(cs->geom.view_w, cs->geom.view_h);
-    if (cs->frame_id == 0 || cs->geom.view_w <= 0 || cs->geom.view_h <= 0 || vp == cs->last_viewport_w) return;
+/* The page is shown at another size -- the window's, or the box a frame's page gives it, known only once laid
+ * out: vh and @media follow it, and the next tick derives the view again. */
+static void child_set_viewport(child_state *cs, int vp) {
+    if (!(cs->last_net && cs->last_run_js)) vp = PV_VIEWPORT_W(vp);         /* the real height is identity */
+    if (vp <= 0 || (PV_VIEWPORT_W(vp) == PV_VIEWPORT_W(cs->last_viewport_w)
+                    && viewport_h_of(vp) == viewport_h_of(cs->last_viewport_w))) return;
     cs->last_viewport_w = vp;
     cs->view_gen_ok = 0;
     pv_computed_free(cs->computed);
@@ -368,23 +405,12 @@ static void child_frame_viewport(child_state *cs) {
  * on, re-checked here (fail closed). Reply: [TAG_RESULT][accepted:int32]. */
 static void child_handle_geom(int wfd, child_state *cs, const int32_t *words, size_t n) {
     int32_t accepted = 0;
-    if (cs->last_net && cs->js != NULL && cs->idx != NULL) {
-        jg_table tmp;
-        jg_init(&tmp);
-        if (jg_decode(words, n, &tmp) == 0) {
-            /* A full table past JG_MAX_RECTS still holds every rect it fit. */
-            (void)jg_aggregate(&tmp, geom_parent, cs->idx);
-            (void)jd_set_geometry(cs->js, NULL);
-            jg_free(&cs->geom);
-            cs->geom = tmp;
-            accepted = (jd_set_geometry(cs->js, &cs->geom) == JD_OK) ? 1 : 0;
-            /* Observers and 'scroll' listeners see the new layout/scroll right away. */
-            if (accepted) (void)jt_geometry_changed(cs->js);
-            child_cq_geometry_changed(cs);
-            child_frame_viewport(cs);
-        } else {
-            jg_free(&tmp);
-        }
+    if (child_install_geometry(cs, words, n)) {
+        accepted = 1;
+        /* Observers and 'scroll' listeners see the new layout/scroll right away. */
+        (void)jt_geometry_changed(cs->js);
+        child_cq_geometry_changed(cs);
+        if (cs->geom.view_w > 0 && cs->geom.view_h > 0) child_set_viewport(cs, PV_VIEWPORT(cs->geom.view_w, cs->geom.view_h));
     }
     uint8_t rtag = TAG_RESULT;
     (void)(tab_write_full(wfd, &rtag, 1) == 0 && tab_write_full(wfd, &accepted, sizeof accepted) == 0);
@@ -424,6 +450,42 @@ static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id) {
         && tab_write_full(wfd, &p, sizeof p) == 0);
 }
 
+/* A stopped script (spec/debugger.md): the parent is told and this process waits on its pipe. */
+static char *child_pause(void *vcs, const char *state, size_t n) {
+    child_state *cs = (child_state *)vcs;
+    uint8_t tag = TAG_PAUSE;
+    size_t len = 0;
+    if (tab_write_full(cs->wfd, &tag, 1) != 0 || tab_write_full(cs->wfd, &n, sizeof n) != 0
+     || tab_write_full(cs->wfd, state, n) != 0 || tab_read_full(cs->rfd, &len, sizeof len) != 0
+     || len > DBG_CMD_MAX) _exit(0);                  /* the parent is gone, or the stream is */
+    char *cmd = len != 0 ? (char *)malloc(len + 1) : NULL;
+    if (len == 0) return NULL;
+    if (cmd == NULL || tab_read_full(cs->rfd, cmd, len) != 0) _exit(0);
+    cmd[len] = '\0';
+    return cmd;
+}
+
+void child_debug_attach(child_state *cs) {
+    if (cs->dbg != NULL || cs->js == NULL) return;
+    cs->dbg = jdbg_new(cs->js, child_pause, cs);
+    if (cs->dbg_breaks != NULL) (void)jdbg_set_breaks(cs->dbg, cs->dbg_breaks, strlen(cs->dbg_breaks));
+}
+
+/* OP_DEBUG: [on:1][len][breakpoints]. */
+static int child_debug_op(child_state *cs, int rfd) {
+    uint8_t on = 0;
+    size_t len = 0;
+    if (tab_read_full(rfd, &on, 1) != 0 || tab_read_full(rfd, &len, sizeof len) != 0 || len > DBG_TEXT_MAX) return -1;
+    char *text = (char *)malloc(len + 1);
+    if (text == NULL || (len != 0 && tab_read_full(rfd, text, len) != 0)) { free(text); return -1; }
+    text[len] = '\0';
+    cs->dbg_on = on != 0;
+    free(cs->dbg_breaks);
+    cs->dbg_breaks = text;
+    if (cs->dbg != NULL) (void)jdbg_set_breaks(cs->dbg, text, len);
+    return 0;
+}
+
 /* Response: [ok:int32][is_exception:int32][value_len][value]. ok==0 means a
  * worker-level failure (no page loaded); a JS-level error is ok==1 with the
  * exception flag set. */
@@ -440,7 +502,8 @@ static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t l
 
     /* The Freebug command-line API belongs to the REPL, never to the page's own scripts. */
     if (!cs->repl_api) {
-        (void)jd_set_repl_css(cs->js, cs->extern_css, cs->extern_css_len);
+        (void)jd_set_repl_css(cs->js, cs->inline_imports.p, cs->inline_imports.n);
+        (void)jdbg_expose(cs->dbg);
         (void)js_devtools_expose(cs->js);   /* the report natives exist only now, for the REPL shim to take */
         (void)jd_install_repl_api(cs->js);
         cs->repl_api = 1;
@@ -469,11 +532,14 @@ static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t l
 /* Response: [ok:int32] then, when ok, [w:u32][h:u32][stride:u32][len:size_t][data].
  * Decoding hostile image bytes happens here, inside the confinement; ok==0 means
  * the bytes were not a decodable PNG/JPEG (no partial pixels are sent). */
-/* Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md 4). */
+/* Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md 4), and wakes the
+ * videos it shows (spec/mp4_remux.md). */
 void child_attach_canvases(js_context *js, pv_view *v) {
     if (js == NULL || v == NULL) return;
+    jm_touch(js, DOM_NODE_NONE);
     for (size_t i = 0; i < pv_count(v); ++i) {
         const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_VIDEO && r->node_id != DOM_NODE_NONE) jm_touch(js, r->node_id);
         if (r->kind != PV_IMAGE) continue;
         int32_t node = pv_canvas_src_node(r->src);
         if (node < 0 || pv_canvas_find(v, node) != NULL) continue;
@@ -495,11 +561,13 @@ static void child_handle_decode_image(int wfd, const char *bytes, size_t len) {
     if (tab_write_full(wfd, &k, sizeof k) == 0 && ok) {
         uint32_t w = px.width, h = px.height, stride = px.stride;
         uint32_t scale = (px.scale >= 1u) ? px.scale : 1u;
+        uint32_t ratio = px.ratio_only != 0;
         size_t dlen = (size_t)stride * (size_t)h;
         (void)(tab_write_full(wfd, &w, sizeof w) == 0
             && tab_write_full(wfd, &h, sizeof h) == 0
             && tab_write_full(wfd, &stride, sizeof stride) == 0
             && tab_write_full(wfd, &scale, sizeof scale) == 0
+            && tab_write_full(wfd, &ratio, sizeof ratio) == 0
             && tab_write_full(wfd, &dlen, sizeof dlen) == 0
             && (dlen == 0 || tab_write_full(wfd, px.data, dlen) == 0));
     }
@@ -612,6 +680,16 @@ void tab_worker_run(int rfd, int wfd) {
             lazy_next = 1;
             continue;
         }
+        if (op == OP_RESIZE) {           /* no reply */
+            int32_t vp = 0;
+            if (tab_read_full(rfd, &vp, sizeof vp) != 0) break;
+            child_set_viewport(&cs, vp);
+            continue;
+        }
+        if (op == OP_DEBUG) {            /* no reply (spec/debugger.md) */
+            if (child_debug_op(&cs, rfd) != 0) break;
+            continue;
+        }
         cs.op_lazy = lazy_next && op != OP_ANCHOR;   /* :target moves the cascade, not the tree */
         lazy_next = 0;
         js_task_begin(cs.js);
@@ -716,7 +794,7 @@ void tab_worker_run(int rfd, int wfd) {
              || tab_read_full(rfd, &cy, sizeof cy) != 0) break;
             cs.click_x = cs.last_net ? cx : 0;
             cs.click_y = cs.last_net ? cy : 0;
-            child_handle_click(wfd, &cs, (dom_node_id)nid);
+            child_handle_click(wfd, &cs, pointer_target(&cs, (dom_node_id)nid, cs.click_x, cs.click_y));
             cs.click_x = cs.click_y = 0;
             continue;
         }
@@ -770,7 +848,8 @@ void tab_worker_run(int rfd, int wfd) {
              || run_js > 3 || tab_read_full(rfd, &vpw, sizeof vpw) != 0) break;
             cs.preview = run_js >> 1;
             run_js &= 1u;
-            if ((net & (uint8_t)~(1u | TAB_NET_WEBGL_BIT | TAB_NET_FRAMES_BIT)) != 0) break;
+            if ((net & (uint8_t)~(1u | TAB_NET_WEBGL_BIT | TAB_NET_FRAMES_BIT | TAB_NET_INLINE_BIT)) != 0) break;
+            cs.inline_on = run_js && (net & 1u) && (net & TAB_NET_INLINE_BIT);
             cs.webgl = (net & 1u) && (net & TAB_NET_WEBGL_BIT);
             cs.live_frames = (net & 1u) && (net & TAB_NET_FRAMES_BIT);
             net &= 1u;
@@ -813,6 +892,15 @@ void tab_worker_run(int rfd, int wfd) {
                     free(storage); free(url); break;
                 }
                 cs.frame_names[sizeof FN_HEAD - 1 + fnlen] = '\0';
+            }
+            size_t cslen = 0;
+            free(cs.csp);
+            cs.csp = NULL;
+            if (tab_read_full(rfd, &cslen, sizeof cslen) != 0 || cslen > CSPM_LIST_MAX) { free(storage); free(url); break; }
+            if (cslen != 0) {
+                if ((cs.csp = (char *)calloc(cslen + 1, 1)) == NULL || tab_read_full(rfd, cs.csp, cslen) != 0) {
+                    free(storage); free(url); break;
+                }
             }
             size_t exlen = 0;
             free(cs.ext);

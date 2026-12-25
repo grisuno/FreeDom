@@ -2078,7 +2078,8 @@ como `unknown` también; aceptarlas sería inventar), y `-ms-flex-direction`/
   `transparent` = negro totalmente transparente. El pintor lo pliega en la opacidad
   del fragmento (no en texto con degradado).
 - **Pools de cadenas** (`url()` de fondos; `content`, familias y áreas de grilla):
-  heap, crecen por duplicación desde `CSS_POOL_INIT` hasta 4096 con
+  heap, crecen por duplicación desde `CSS_POOL_INIT` hasta 4096 (fondos) y 16384 (`content`: Tabler trae
+  6000 iconos y, lleno el pool, toda regla posterior perdía su `font-family`) con
   `CSS_POOL_HEADROOM` libre garantizado antes de cada regla. El tope fijo de 256
   descartaba en silencio el `content` de los íconos de slashdot (~350 reglas) y
   `grid-template-areas` en github/youtube.
@@ -2240,3 +2241,18 @@ cero o un paréntesis suelto dejan el texto como estaba, y la declaración se de
 
 Una regla con más de 32 selectores perdía los sobrantes: el *reset* clásico de Meyer dejaba `ul`, `li` y
 `fieldset` con sus márgenes. La lista crece en el montón; solo la acota el tamaño de la hoja.
+
+## Tokens without white space between them (tanda 160)
+
+A minifier leaves out the space CSS Syntax 3 9.2 does not need: `minmax(140px,2fr)0`, `solid 3px#d33`,
+`calc(1em + 5px)0`, `attr(x)"y"`. The value interpreters split on white space, so those declarations
+were read wrong or lost. `interpret_prop` puts the space back at the seam (after `)`, before `#`, around
+a string) before any of them reads the value; strings and unquoted `url()` are copied as they are, and a
+value with no such seam is used in place.
+
+- A grid track of `0` is a length (`CSS_TRACK_ZERO`), not `auto`: its item overflows it.
+- `min-width: max-content | min-content` travels as `PV_MINW_*` and is measured by the layout.
+- `calc()` in `font-size` and `line-height` may mix px with em or %: the em part travels in
+  `css_decl.emil` and is folded in `fold_font_relative` with the parent's font size.
+
+Example compared with Firefox: `examples/css-glued-tokens.html`, `examples/font-calc-caps.html`.

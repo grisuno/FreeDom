@@ -56,4 +56,44 @@ size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap);
  * Returns its length, or 0 for the console, a hostile/oversized argument or a small cap. */
 size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap);
 
+/* Live CSS editing: what line `line` of the CSS panel's text stands for. For a declaration, off marks one
+ * turned off and pane[*at, *at + *len) is its text; for a rule, that span is empty. */
+typedef enum fbp_css_kind { FBP_CSS_NONE = 0, FBP_CSS_RULE, FBP_CSS_DECL } fbp_css_kind;
+fbp_css_kind fbp_css_line(const char *pane, long line, size_t *at, size_t *len);
+
+#define FBP_CSS_MARK_COLS 4    /* columns of a declaration's line that toggle it */
+#define FBP_EDIT_MAX      2048 /* bytes of an edited declaration */
+#define FBP_EDIT_EXPR_MAX (6 * FBP_EDIT_MAX + 64)
+
+/* The expression that replaces what line `line` stands for with text[0,n) (empty removes it), or turns it
+ * on or off. It answers "" or why not. Returns its length, 0 on a bad argument or a small cap. */
+size_t fbp_css_edit_expr(long line, const char *text, size_t n, int toggle, char *out, size_t cap);
+
+/* Scripts (spec/debugger.md). What line `line` of a panel shows: the number of the source line, with where in
+ * the panel its script's name is, or 0 when it is not one. */
+int fbp_src_line(const char *pane, long line, size_t *name_at, size_t *name_len);
+/* The line at or after `line`, in the same script, where one can stop (its number ends in '|'); -1 = none. */
+long fbp_src_code(const char *pane, long line);
+/* The script a line of the Script panel's list names, from 1; 0 = none. */
+int fbp_src_pick(const char *pane, long line);
+
+/* The picked element ($0 in the REPL, and as the argument of HTML, CSS and DOM). */
+#define FBP_PICKED "$0"
+
+typedef enum fbp_pick {
+    FBP_PICK_NODE = 0,   /* pick the element at (x, y) of the viewport, or the one of a page handle */
+    FBP_PICK_PEEK,       /* the same without picking it: what the pointer is over */
+    FBP_PICK_LINE,       /* pick the element of a line of the last HTML panel */
+    FBP_PICK_WHERE       /* the line of the last HTML panel that shows it */
+} fbp_pick;
+
+/* The expression of a pick for n >= 0. Returns its length, 0 on a bad argument or a small cap. */
+size_t fbp_pick_expr(fbp_pick what, long n, int x, int y, char *out, size_t cap);
+
+/* Reads the worker's reply "<handle>\t<x> <y> <w> <h>\t<label>": the handle, where the element is in the
+ * document (px, each within +-FBP_COORD_MAX) and its label without brackets or controls, cut to cap at a
+ * character. 0, or -1 for anything else (outputs unspecified). */
+#define FBP_COORD_MAX (1L << 24)
+int fbp_pick_reply(const char *s, long *node, int box[4], char *label, size_t cap);
+
 #endif /* FREEDOM_FB_PANES_H */

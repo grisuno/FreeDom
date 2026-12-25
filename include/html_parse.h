@@ -32,7 +32,8 @@ typedef enum hp_status {
 typedef struct hp_config {
     size_t max_bytes;            /* hard cap on input; 0 => HP_DEFAULT_MAX_BYTES */
     int    strip_scripts;        /* nonzero (default): remove <script> nodes */
-    int    strip_event_handlers; /* nonzero (default): remove inline on* attributes */
+    int    strip_event_handlers; /* nonzero (default): remove inline on* attributes; 0 keeps them
+                                 * unless a <meta> Content-Security-Policy forbids them */
     int    scripting;            /* nonzero: parse with the scripting flag set (HTML 13.2.6.4.4):
                                   * <noscript> is raw text, so its <style>/<link>/markup never
                                   * apply. Set exactly when the page's scripts will run. Default 0. */
@@ -81,6 +82,7 @@ typedef struct hp_script {
     size_t len;
     char  *src;
     char  *type;   /* type attribute value, or NULL */
+    char  *nonce;  /* nonce attribute value, or NULL */
     int    defer;  /* R7: <script defer> — execute after DOM parse, in order */
     int    async;  /* <script async> — execute as soon as available, out of order */
     int    module;   /* type="module": an ES module (deferred unless async) */
@@ -117,6 +119,10 @@ hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count);
 /* Releases an array returned by hp_extract_script_list (each text/src and the
  * array). Idempotent on NULL. */
 void hp_free_scripts(hp_script *scripts, size_t count);
+
+/* The policies of the document's <meta http-equiv=content-security-policy> as one comma separated list, owned by the
+ * caller. NULL: none, or no memory (*bad = 1). */
+char *hp_meta_csp(const hp_document *doc, int *bad);
 
 /* Upper bound on external stylesheets reported per document (an application
  * links one per bundle: discord.com has 311; extras are dropped, fail-closed anti-DoS). */

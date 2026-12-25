@@ -55,19 +55,24 @@ static void test_transform_keeps_length(void **state) {
 static void test_smallcaps_runs(void **state) {
     (void)state;
     tc_run r[8];
-    assert_int_equal(tc_smallcaps_runs("Small", 5, r, 8), 2);
+    assert_int_equal(tc_smallcaps_runs("Small", 5, 0, r, 8), 2);
     assert_int_equal(r[0].off, 0); assert_int_equal(r[0].len, 1); assert_int_equal(r[0].lowered, 0);
     assert_int_equal(r[1].off, 1); assert_int_equal(r[1].len, 4); assert_int_equal(r[1].lowered, 1);
-    assert_int_equal(tc_smallcaps_runs("a1b", 3, r, 8), 3);
+    assert_int_equal(tc_smallcaps_runs("a1b", 3, 0, r, 8), 3);
     assert_int_equal(r[0].lowered, 1); assert_int_equal(r[1].lowered, 0); assert_int_equal(r[2].lowered, 1);
     /* UTF-8 lowercase counts as lowercase; runs end on code point boundaries. */
-    assert_int_equal(tc_smallcaps_runs("A\xC3\xA9", 3, r, 8), 2);
+    assert_int_equal(tc_smallcaps_runs("A\xC3\xA9", 3, 0, r, 8), 2);
     assert_int_equal(r[1].off, 1); assert_int_equal(r[1].len, 2); assert_int_equal(r[1].lowered, 1);
     /* Too few slots: the last run absorbs the rest, nothing is lost. */
-    assert_int_equal(tc_smallcaps_runs("aBcD", 4, r, 2), 2);
+    assert_int_equal(tc_smallcaps_runs("aBcD", 4, 0, r, 2), 2);
     assert_int_equal(r[1].off, 1); assert_int_equal(r[1].len, 3);
-    assert_int_equal(tc_smallcaps_runs("", 0, r, 8), 0);
-    assert_int_equal(tc_smallcaps_runs("x", 1, r, 0), 0);
+    /* all-small-caps: every letter, the digit aside */
+    assert_int_equal(tc_smallcaps_runs("Ab1C", 4, 1, r, 8), 3);
+    assert_int_equal(r[0].len, 2);
+    assert_int_equal(r[0].lowered, 1);
+    assert_int_equal(r[1].lowered, 0);
+    assert_int_equal(tc_smallcaps_runs("", 0, 0, r, 8), 0);
+    assert_int_equal(tc_smallcaps_runs("x", 1, 0, r, 0), 0);
 }
 
 int main(void) {

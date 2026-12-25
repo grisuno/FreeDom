@@ -121,7 +121,8 @@ static void test_version(void **state) {
     int rc;
     assert_int_equal(run_freedom("--version", out, sizeof out, &rc), 0);
     assert_int_equal(rc, 0);
-    assert_non_null(strstr(out, "Freedom"));
+    assert_non_null(strstr(out, "Freedom "));
+    assert_true(strlen(out) > strlen("Freedom \n"));
 }
 
 static void test_no_args(void **state) {
@@ -2861,13 +2862,13 @@ static void test_dump_layout_oof_subtree_real_layout(void **state) {
     assert_non_null(p);
     double x = -1, y = -1, w = 0, h = 0;
     assert_int_equal(sscanf(strstr(p, " x="), " x=%lf y=%lf w=%lf h=%lf", &x, &y, &w, &h), 4);
-    assert_true(x == 0.0 && y == 0.0 && w == 1000.0 && h == 768.0);
+    assert_true(x == 0.0 && y == 0.0 && w == 1000.0 && h == 1080.0);
     /* The 6px track: centred horizontally (x 360) and vertically (mid-viewport). */
     int track = 0;
     for (char *q = strstr(out, "sub box"); q != NULL; q = strstr(q + 1, "sub box")) {
         int bid; double bx, by, bw, bh;
         if (sscanf(q, "sub box bid=%d x=%lf top=%lf w=%lf h=%lf", &bid, &bx, &by, &bw, &bh) == 5
-            && bh == 6.0 && bw == 280.0 && bx == 360.0 && by > 300.0 && by < 468.0)
+            && bh == 6.0 && bw == 280.0 && bx == 360.0 && by > 456.0 && by < 624.0)
             track = 1;
     }
     assert_true(track);
@@ -2953,7 +2954,7 @@ static void test_dump_layout_nested_table_inside_item_box(void **state) {
 static void test_dump_layout_pulled_float_stays_below_closed_bar(void **state) {
     (void)state;
     const char *html =
-        "<html><head><style>body{margin:0}.bar{height:77px;background:#456}"
+        "<!doctype html><html><head><style>body{margin:0}.bar{height:77px;background:#456}"
         ".nav{float:right;padding-right:20px}"
         "#side{float:left;width:321px;margin-left:-321px}#side p{float:left;margin:0}</style></head><body>"
         "<p>Lead</p><div><div class=bar><nav class=nav></nav></div></div>"
@@ -4611,6 +4612,29 @@ static void test_png_wrapped_inline_bg_no_band(void **state) {
     assert_true(r > 200 && g > 200 && b > 200);   /* end of line 1: page white, not red */
 }
 
+/* A mask moves with the transform of the box that declares it and of those around it, `em` in the
+ * transform is the element's own, and a descendant sees the same moved mask (= Firefox). */
+static void test_png_mask_moves_with_transform(void **state) {
+    (void)state;
+    static const char HEAD[] = "<!DOCTYPE html><style>body{margin:0;background:#fff;font:30px sans-serif}"
+        ".m{width:40px;height:40px;background:#f00;mask:linear-gradient(#000,#000)}</style>";
+    static const struct { const char *body; int x, y, red; } T[] = {
+        { "<div class=m style='transform:translateY(1em)'></div>", 20, 65, 1 },
+        { "<div class=m style='transform:translateY(1em)'></div>", 20, 25, 0 },
+        { "<div class=m style='position:absolute;transform:translate(60px,0)'></div>", 95, 20, 1 },
+        { "<div style='transform:translateX(60px)'><div class=m></div></div>", 95, 20, 1 },
+        { "<div class=m style='transform:translateX(60px);background:none'><div style='background:#f00;"
+          "width:40px;height:20px'></div></div>", 95, 10, 1 },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof *T; ++i) {
+        char html[1024];
+        assert_true((size_t)snprintf(html, sizeof html, "%s%s", HEAD, T[i].body) < sizeof html);
+        uint8_t r = 0, g = 0, b = 0;
+        sample_png_pixel(html, "--author-css", "maskmove", T[i].x, T[i].y, &r, &g, &b);
+        if ((r > 200 && g < 60 && b < 60) != T[i].red) fail_msg("case %zu: %u %u %u", i, r, g, b);
+    }
+}
+
 /* An inline-block WITH TEXT that opens a line stays on it when the line goes on (a badge
  * before its label): one line, so the green block below starts right under it. It used to
  * be laid out as a block and the label dropped to a second line. */
@@ -5009,7 +5033,7 @@ static void test_download_png_text_color_alpha_blends(void **state) {
  * 30px text is 30px (Firefox: the second paragraph 70px below the first). */
 static void test_dump_layout_ua_margin_scales_with_font_size(void **state) {
     (void)state;
-    const char *html = "<html><body style=\"margin:0;font-size:30px;line-height:40px\">"
+    const char *html = "<!doctype html><html><body style=\"margin:0;font-size:30px;line-height:40px\">"
                        "<p>a</p><p>b</p></body></html>";
     const char *path = "__freedom_uaem.html";
     FILE *f = fopen(path, "w");
@@ -5143,6 +5167,7 @@ int main(void) {
         cmocka_unit_test(test_download_png_overflow_clips_at_padding_box),
         cmocka_unit_test(test_download_png_background_clip_content_and_padding_box),
         cmocka_unit_test(test_png_wrapped_inline_bg_no_band),
+        cmocka_unit_test(test_png_mask_moves_with_transform),
         cmocka_unit_test(test_png_leading_inline_block_shares_line),
         cmocka_unit_test(test_png_label_paints_over_its_card),
         cmocka_unit_test(test_headless_timer_navigation_followed),

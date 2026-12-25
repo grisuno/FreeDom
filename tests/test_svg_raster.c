@@ -67,6 +67,48 @@ static void test_viewbox_sets_size_and_transparent_bg(void **state) {
     img_pixels_free(&px);
 }
 
+/* A viewBox alone is a ratio, not a size (CSS Images 3 5.1): a background fits it to its box. */
+static void test_ratio_without_a_size(void **state) {
+    (void)state;
+    static const struct { const char *root; int ratio; } k[] = {
+        { "viewBox='0 0 128 64'", 1 }, { "viewBox='0 0 128 64' width='32'", 0 },
+        { "viewBox='0 0 128 64' width='100%'", 1 }, { "width='30' height='20'", 0 }, { "", 0 },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; ++i) {
+        char b[256];
+        img_pixels px;
+        snprintf(b, sizeof b, "<svg %s><rect width='9' height='9'/></svg>", k[i].root);
+        assert_int_equal(raster(b, &px), IMG_OK);
+        assert_int_equal(px.ratio_only, k[i].ratio);
+        img_pixels_free(&px);
+    }
+}
+
+/* The colour overlay drawing programs export (flood, in the source, over the source) recolours what the
+ * group paints; a filter that does anything else is left out, as before. */
+static void test_colour_overlay_filter(void **state) {
+    (void)state;
+#define FLT(body) "<svg width='20' height='20'><defs><style>.c{filter:url(#f)}</style><filter id='f'>" body "</filter></defs>" \
+                  "<g class='c'><rect width='10' height='20' fill='red'/><path d='M0 0' fill='none'/></g><rect x='10' width='10' height='20' fill='lime'/></svg>"
+    static const struct { const char *svg; uint32_t in; } k[] = {
+        { FLT("<feFlood result='a' flood-color='#41392f'/><feComposite result='b' operator='in' in2='SourceGraphic'/>"
+              "<feBlend result='c' in2='SourceGraphic'/>"), 0xFF41392Fu },
+        { FLT("<feFlood flood-color='#41392f'/><feComposite operator='in' in2='SourceAlpha'/>"), 0xFF41392Fu },
+        { FLT("<feFlood flood-color='#41392f'/><feComposite operator='out' in2='SourceGraphic'/>"), 0xFFFF0000u },
+        { FLT("<feFlood flood-color='#41392f'/><feComposite operator='in' in2='SourceGraphic'/><feBlend mode='multiply' in2='SourceGraphic'/>"), 0xFFFF0000u },
+        { FLT("<feGaussianBlur/><feFlood flood-color='#41392f'/><feComposite operator='in' in2='SourceGraphic'/>"), 0xFFFF0000u },
+        { FLT("<feFlood flood-color='#41392f'/>"), 0xFFFF0000u },
+    };
+#undef FLT
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; ++i) {
+        img_pixels px;
+        assert_int_equal(raster(k[i].svg, &px), IMG_OK);
+        assert_int_equal(pixel(&px, 5 * px.scale, 10 * px.scale), k[i].in);
+        assert_int_equal(pixel(&px, 15 * px.scale, 10 * px.scale), 0xFF00FF00u);
+        img_pixels_free(&px);
+    }
+}
+
 /* The root's size is a CSS length (SVG 2 8.1): an icon of `1em` is 16 px, not one; a percentage is no
  * size of its own, and one given side takes the other from the viewBox. */
 static void test_root_size_has_units(void **state) {
@@ -137,6 +179,8 @@ int main(void) {
         cmocka_unit_test(test_rect_fills_red),
         cmocka_unit_test(test_viewbox_sets_size_and_transparent_bg),
         cmocka_unit_test(test_root_size_has_units),
+        cmocka_unit_test(test_ratio_without_a_size),
+        cmocka_unit_test(test_colour_overlay_filter),
         cmocka_unit_test(test_large_svg_is_not_oversampled),
         cmocka_unit_test(test_huge_scales_down),
         cmocka_unit_test(test_garbage_fails_closed),

@@ -116,7 +116,7 @@ static const char JBL_SHIM[] =
     "      if(k!=='constructor'&&Object.getOwnPropertyDescriptor(P,k).configurable) Object.defineProperty(P,k,{enumerable:true}); });\n"
     "    Object.defineProperty(P,Symbol.toStringTag,{value:C.name,configurable:true}); host(C.name,C); });\n"
     /* What the host's own serialisers read; a hidden name, like every __ one. */
-    "  Object.defineProperty(Blob.prototype,'_b',{get:function(){ return bytes(st(this,'bytes')); },configurable:true});\n"
+    "  Object.defineProperty(Blob.prototype,'__b',{get:function(){ return bytes(st(this,'bytes')); },configurable:true}); if(g.__hostHide) g.__hostHide(Blob.prototype,'__');\n"
     "  host('__blobClone',function(b){ var s=S.get(b), c={}; for(var k in s) c[k]=s[k]; return made(s.name===undefined?Blob:File,c); });\n"
     "  host('__fileList',list);\n"
     /* The parent's "token\\tsize\\tmilliseconds\\ttype\\tname" lines as File objects. */

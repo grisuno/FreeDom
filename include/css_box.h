@@ -21,9 +21,9 @@ int cb_interp_len_px(const char *v, double *px);
  * For contexts with no element and no containing block (media query values). */
 int cb_math_length_px(const char *v, double *px);
 int cb_interp_len(const char *v, int allow_auto, int *out);
-/* One <length-percentage>: px, per-mille and thousandths of an em (already inside px at the initial
+/* One <length-percentage>: px, per-mille and thousandths of an em and of a line (already inside px at the initial
  * font-size). */
-typedef struct cb_lp3 { int px, pm, em; } cb_lp3;
+typedef struct cb_lp3 { int px, pm, em, lh; } cb_lp3;
 #define CB_BOUND_LO 1
 #define CB_BOUND_HI 2
 /* Splits a value that is ONE min()/max() of two lengths or a clamp() into a value and its bounds:
@@ -53,10 +53,15 @@ int cb_lp_can_be_nonneg(int px_val, int pct_pm);
 int cb_next_ws_token(const char **p, char *tok, size_t cap);
 int cb_interp_align(const char *v);
 int cb_interp_fontsize_ex(const char *v, int *abs_out);
+/* The absolute part, in thousandths of a px, of a font-size that also depends on the inherited size
+ * (`calc(.75em + 1px)`, whose share is .75); 0 for any other value. */
+int cb_fontsize_px_milli(const char *v);
 int cb_interp_lineheight(const char *v);
-/* 1 when `line` (cb_interp_lineheight of v) came from an em or %: its computed value is a length
- * of the declaring element, inherited as such, unlike a number (CSS 2.1 10.8.1). */
-int cb_lineheight_is_length(const char *v, int line);
+/* What `line` (cb_interp_lineheight of v) owes to the font-size of the declaring element. 1: it is a
+ * multiple written with em or %, whose computed value is a length, inherited as such, unlike a
+ * number (CSS 2.1 10.8.1). Otherwise the thousandths of an em inside the length `line` holds for a
+ * 16px font (`calc(1.5em + 2px)`), 0 for none. */
+int cb_lineheight_em_milli(const char *v, int line);
 int cb_interp_weight(const char *v);
 int cb_interp_style(const char *v);
 int cb_interp_textdeco(const char *v);

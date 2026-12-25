@@ -41,7 +41,7 @@
   }
   K.constants(SVGLength, { SVG_LENGTHTYPE_UNKNOWN: 0, SVG_LENGTHTYPE_NUMBER: 1, SVG_LENGTHTYPE_PERCENTAGE: 2, SVG_LENGTHTYPE_EMS: 3, SVG_LENGTHTYPE_EXS: 4, SVG_LENGTHTYPE_PX: 5, SVG_LENGTHTYPE_CM: 6, SVG_LENGTHTYPE_MM: 7, SVG_LENGTHTYPE_IN: 8, SVG_LENGTHTYPE_PT: 9, SVG_LENGTHTYPE_PC: 10 });
   const pair = {};
-  for (const n of ['Length', 'String', 'Rect', 'TransformList', 'Number', 'Enumeration', 'PreserveAspectRatio', 'LengthList']) {
+  for (const n of ['Length', 'String', 'Rect', 'TransformList', 'Number', 'Integer', 'Boolean', 'NumberList', 'Angle', 'Enumeration', 'PreserveAspectRatio', 'LengthList']) {
     const c = 'SVGAnimated' + n, C = { [c]: class { constructor(k, get, set) { K.guard(k); owner.set(this, { get, set }); } get baseVal() { return owner.get(this).get(); } set baseVal(v) { const s = owner.get(this).set; if (s) s(v); } get animVal() { return owner.get(this).get(); } } }[c];
     K.expose(C, c); pair[n] = (get, set) => new C(K.KEY, get, set);
   }
@@ -52,6 +52,7 @@
   lengths(root, 'x:x y:y width:x:100% height:y:100%'); lengths(byTag.rect, 'x:x y:y width:x height:y rx:x ry:y'); lengths(byTag.circle, 'cx:x cy:y r:d');
   lengths(byTag.ellipse, 'cx:x cy:y rx:x ry:y'); lengths(byTag.line, 'x1:x y1:y x2:x y2:y'); for (const t of ['image', 'use', 'foreignobject']) lengths(byTag[t], 'x:x y:y width:x height:y');
   lengths(byTag.lineargradient, 'x1:x y1:y x2:x:100% y2:y'); lengths(byTag.radialgradient, 'cx:x:50% cy:y:50% r:d:50% fx:x:50% fy:y:50%'); lengths(byTag.pattern, 'x:x y:y width:x height:y'); lengths(byTag.mask, 'x:x:-10% y:y:-10% width:x:120% height:y:120%');
+  K.svg = { byTag, pair, once, lengths, iface, link };   /* svg_attrs.js */
   const text = (k, a) => ({ get [k]() { return once(this, k, () => pair.String(() => { const v = this.getAttribute(a); return v === null ? a === 'href' ? this.getAttribute('xlink:href') || '' : '' : v; }, v => this.setAttribute(a, String(v)))); } });
   K.mix(base, text('className', 'class'));
   for (const t of ['a', 'use', 'image', 'lineargradient', 'radialgradient', 'pattern', 'textpath', 'script', 'mpath', 'feimage']) K.mix(byTag[t], text('href', 'href'));
@@ -110,6 +111,7 @@
   }
   K.expose(SVGTransform); K.expose(SVGTransformList);
   const tlist = (p, k, attr) => K.mix(p, { get [k]() { return once(this, k, () => { const l = new SVGTransformList(K.KEY, this, attr); return pair.TransformList(() => l); }); } });
+  K.svg.transforms = tlist;
   tlist(gfx, 'transform', 'transform'); tlist(byTag.lineargradient, 'gradientTransform', 'gradientTransform'); tlist(byTag.radialgradient, 'gradientTransform', 'gradientTransform'); tlist(byTag.pattern, 'patternTransform', 'patternTransform');
   function own(e) { let m = I(); for (const t of transforms(e.getAttribute('transform'))) m = m.multiply(t[1]); return m; }
   function fit(e) {

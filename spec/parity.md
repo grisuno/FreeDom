@@ -294,3 +294,20 @@ usuario, asi que Freedom se mide en su ventana.
 
 Primera medicion (mediana de 3, ms, Freedom GUI / Firefox): Hacker News 113 / 26, Wikipedia 539 / 90, GitHub
 1473 / 127. Tras las optimizaciones de esta tanda (ver `spec/page_view.md`): Wikipedia 539 -> ~360.
+
+## Published score and gate (tanda 160)
+
+- `make parity-publish` writes `docs/PARITY.md`: version, **number of pages**, total, mean, median, worst page and the
+  Firefox it was measured with, then every page. A total without its corpus size says nothing: the corpus grows.
+- `make parity-ab BASE=<commit>` builds BASE in a scratch worktree and scores both builds on the same machine. A page
+  that got worse by more than 0.50, a page that no longer renders, or a total 2 % worse ⇒ exit 1. CI runs this one:
+  scores move between machines (fonts, Firefox version), the difference between two builds on one machine does not.
+- `make parity-gate` does the same against the frozen `tests/parity/baseline.tsv`.
+- A page that got worse because it became more correct (measured with `make geom`) goes to
+  `tests/parity/accepted.tsv` with its score and the reason; the gate itself is not loosened.
+- `make hitparity` (`spec/hit_parity.md`) is the other half: same pixels, same event target.
+
+### Cambio de métrica (tanda 160)
+
+`pngdiff` compara los perfiles de tinta solo hasta el alto real de cada imagen; antes contaba también el relleno
+bajo la más corta. Los totales anteriores a `docs/PARITY.md` no son comparables con los nuevos.

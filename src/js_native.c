@@ -201,6 +201,7 @@ static const char JN_SEAL[] =
 "   if(pr&&pr!==OP&&Object.getPrototypeOf(pr)===OP&&!Object.prototype.hasOwnProperty.call(pr,'constructor')){"
       /* A private prototype (navigator's): it BECOMES the interface prototype. */
 "    var old=C.prototype; try{ var up=old?Object.getPrototypeOf(old):null; if(up&&up!==OP) Object.setPrototypeOf(pr,up); }catch(e){}"
+"    if(old) names(old).forEach(function(k){ try{ if(!gopd(pr,k)) def(pr,k,gopd(old,k)); }catch(e){} });"
 "    try{ C.prototype=pr; def(pr,'constructor',{value:C,writable:true,configurable:true}); }catch(e){} }"
 "   else if(pr===OP&&Object.isExtensible(o)){ try{ Object.setPrototypeOf(o,C.prototype); }catch(e){} } }"
 "  tag(C.prototype,n); nameProps(C.prototype);"

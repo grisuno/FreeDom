@@ -25,4 +25,8 @@ typedef int (*jm_frames_fn)(void *ctx, const uint8_t *bytes, size_t len, mf_set 
  * be NULL (drawImage(video) then draws nothing). Call before jn_seal. */
 jd_status jm_install(js_context *ctx, jm_frames_fn frames, void *frames_ctx);
 
+/* The page shows this <video>: it loads as its attributes say, even when no script ever touched it.
+ * DOM_NODE_NONE: the page's <audio> elements, which no view shows. Idempotent per element; nothing on a page without jm_install. */
+void jm_touch(js_context *ctx, dom_node_id node);
+
 #endif /* FREEDOM_JS_MEDIA_H */

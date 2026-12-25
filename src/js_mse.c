@@ -10,6 +10,7 @@
 #include "fmp4.h"
 #include "js_native_internal.h"
 #include "js_sandbox.h"
+#include "mp4_remux.h"
 #include "quickjs.h"
 
 #define US 1e6
@@ -186,6 +187,39 @@ static JSValue n_reset(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
     return JS_UNDEFINED;
 }
 
+/* N.remux(u8, audio): one track of a progressive MP4 as a fragmented stream (spec/mp4_remux.md), or
+ * null when there is none. */
+static JSValue n_remux(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    size_t len = 0, n = 0;
+    uint8_t *d = argc > 0 ? JS_GetUint8Array(ctx, &len, argv[0]) : NULL, *o = NULL;
+    if (d == NULL) { JS_FreeValue(ctx, JS_GetException(ctx)); return JS_NULL; }
+    if (mrx_track(d, len, argc > 1 && JS_ToBool(ctx, argv[1]) > 0 ? MRX_AUDIO : MRX_VIDEO, &o, &n) != MRX_OK) return JS_NULL;
+    JSValue r = JS_NewUint8ArrayCopy(ctx, o, n);
+    free(o);
+    return r;
+}
+
+/* N.file(player, sb, u8, seconds) -> its ranges, or null when the engine refused it. */
+static JSValue n_file(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
+                      int magic, JSValueConst *data) {
+    (void)this_val; (void)magic;
+    jme_state *s = state_of(ctx, data);
+    mw_req q = { .op = MW_FILE };
+    size_t len = 0;
+    if (s == NULL || s->fn == NULL || argc < 4 || JS_ToUint32(ctx, &q.player, argv[0]) != 0
+        || JS_ToUint32(ctx, &q.sb, argv[1]) != 0) return JS_NULL;
+    q.a = to_us(ctx, argv[3]);
+    q.bytes = JS_GetUint8Array(ctx, &len, argv[2]);
+    if (q.bytes == NULL) { JS_FreeValue(ctx, JS_GetException(ctx)); return JS_NULL; }
+    q.len = len <= MW_MAX_FILE ? (uint32_t)len : 0;
+    mw_rep r;
+    if (!mw_req_ok(&q) || s->fn(s->ctx, &q, &r) != 0 || r.status != 0) return JS_NULL;
+    JSValue v = rep_value(ctx, &r), g = JS_GetPropertyUint32(ctx, v, 3);
+    JS_FreeValue(ctx, v);
+    return g;
+}
+
 /* Operation codes are mw_op's. attach() returns what js_media drives an element through. */
 static const char JME_SHIM[] =
     "(function(){ var g=__G, N=g.__mseN, ET=g.EventTarget; delete g.__mseN;\n"
@@ -201,9 +235,7 @@ static const char JME_SHIM[] =
     "  function fire(t,n){ try{ t.dispatchEvent(new g.Event(n)); }catch(e){} }\n"
     "  function soon(f){ g.__later(f,0); }\n"
     "  function of(o,n){ var p=P.get(o); if(!p||p.iface!==n) throw new TypeError(\"'\"+n+\"' member used on an object that does not implement it.\"); return p; }\n"
-    "  function ranges(a){ return {length:a.length/2,\n"
-    "    start:function(i){ i=i>>>0; if(i*2>=a.length) throw dex('Index out of range.','IndexSizeError'); return a[i*2]; },\n"
-    "    end:function(i){ i=i>>>0; if(i*2>=a.length) throw dex('Index out of range.','IndexSizeError'); return a[i*2+1]; }}; }\n"
+    "  function ranges(a){ return g.__timeRanges(a); }\n"
     "  function meet(a,b){ var r=[]; for(var i=0;i<a.length;i+=2) for(var j=0;j<b.length;j+=2){\n"
     "      var s=Math.max(a[i],b[j]), e=Math.min(a[i+1],b[j+1]); if(s<e) r.push(s,e); } return r; }\n"
     "  function handlers(C,n,names){ names.forEach(function(t){ Object.defineProperty(C.prototype,'on'+t,{configurable:true,enumerable:true,\n"
@@ -307,6 +339,7 @@ static const char JME_SHIM[] =
     "      var t=time(); if(Math.abs(t-last)>=0.2){ last=t; fire(el,'timeupdate'); }\n"
     "      if((flags&ENDED)&&!st.ended){ st.ended=true; fire(el,'timeupdate'); if(el.loop){ st.ended=false; A.seek(0); N.req(PLAY,id,0); return; }\n"
     "        if(!st.paused){ st.paused=true; fire(el,'pause'); } fire(el,'ended'); } }\n"
+    "    if(!st.leveled){ st.leveled=true; ['volumechange','ratechange'].forEach(function(t){ el.addEventListener(t,function(){ if(st.mse) st.mse.poll(true); }); }); }\n"
     "    var A={poll:poll,time:time,buffered:function(){ return ranges(buffered()); },\n"
     "      seekable:function(){ return ranges(m.live?m.live:m.dur>0&&isFinite(m.dur)?[0,m.dur]:m.dur===Infinity&&buffered().length?[0,buffered().slice(-1)[0]]:[]); },\n"
     "      duration:function(v){ st.dur=v; if(st.rs>0) fire(el,'durationchange'); },\n"
@@ -320,7 +353,19 @@ static const char JME_SHIM[] =
     "      fail:function(c){ fail(c); },\n"
     "      detach:function(){ if(st.mse===A) st.mse=null; stopEvery(timer); N.req(CLOSE,id,0); used[id]=false; m.state='closed'; m.att=null; m.dur=NaN;\n"
     "        m.bufs.forEach(function(b){ P.get(b).ms=null; }); m.bufs.length=0; fire(ms,'sourceclose'); } };\n"
-    "    m.att=A; timer=every(poll,100); soon(function(){ if(st.mse!==A) return; m.state='open'; fire(ms,'sourceopen'); }); return A; };\n"
+    "    m.att=A; timer=every(poll,100); soon(function(){ if(st.mse!==A) return; m.state='open'; if(m.fill) m.fill(); else fire(ms,'sourceopen'); }); return A; };\n"
+    /* A whole file the element's own src named, played by the same engine: an MP4 cut into segments, any
+     * other container as it is. miss() runs when the engine refuses it, with the element detached again.
+     * info = N.probe's. Null = nothing here it can play. */
+    "  g.__mseFile=function(u8,info,el,h,st,fail,miss){ var parts=[[N.remux(u8,false),1],[N.remux(u8,true),0]].filter(function(p){ return p[0]; });\n"
+    "    var whole=!parts.length&&info[0]>0; if(whole){ if(info[3]) parts.push([u8,1]); if(info[4]||!info[3]) parts.push([u8,0]); }\n"
+    "    if(!parts.length) return null; var ms=new MediaSource(), m=P.get(ms), A=g.__mseAttach(ms,el,h,st,fail); if(!A) return null;\n"
+    "    m.fill=function(){ for(var i=0;i<parts.length;i++){ var v=parts[i][1], q=N.req(ADD,m.id,i,v), ok=q&&q[0]===0, f=ok&&whole?N.file(m.id,i,u8,info[0]):null;\n"
+    "        var r=whole?(f&&[0,1,info[0],info[1],info[2],0,0,f]):ok?N.append(m.id,i,parts[i][0],0,0,Infinity):null;\n"
+    "        if(!r||r[0]!==0){ A.detach(); miss(); return; }\n"
+    "        var b=new SourceBuffer(KEY,ms,i,{video:!!v,audio:!v}), p=P.get(b); p.r=r[7]; p.ready=true; m.bufs.push(b); m.seen(r[2],r[3],r[4]); }\n"
+    "      parts=null; end(ms,m); };\n"
+    "    return A; };\n"
     "})()";
 
 static void def(JSContext *ctx, JSValueConst o, const char *name, JSCFunctionData *fn, int argc, JSValueConst *hd) {
@@ -336,6 +381,8 @@ jd_status jme_install(js_context *jc, jme_state *s) {
     def(ctx, n, "req", n_req, 5, &hd);
     def(ctx, n, "append", n_append, 6, &hd);
     def(ctx, n, "reset", n_reset, 2, &hd);
+    def(ctx, n, "file", n_file, 4, &hd);
+    JS_DefinePropertyValueStr(ctx, n, "remux", JS_NewCFunction(ctx, n_remux, "remux", 2), JS_PROP_CONFIGURABLE);
     JS_FreeValue(ctx, hd);
     JS_DefinePropertyValueStr(ctx, global, "__mseN", n, JS_PROP_CONFIGURABLE);
     JS_FreeValue(ctx, global);

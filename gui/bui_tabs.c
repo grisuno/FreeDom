@@ -52,8 +52,8 @@ void do_load(browser_window *w, const char *url) {
     }
 
     /* The browser's own settings: a native panel, not a page. The query only names a category. */
-    if (internal == AB_PREFERENCES) {
-        load_settings_page(w, ab_query);
+    if (internal == AB_PREFERENCES || internal == AB_ADDONS) {
+        load_settings_page(w, internal == AB_ADDONS ? "cat=extensions" : ab_query);
         return;
     }
 
@@ -174,6 +174,20 @@ void do_load(browser_window *w, const char *url) {
         }
     }
 
+    /* A package on this computer is offered like a downloaded one, and the page stays. */
+    if (xi_offer(url, NULL)) {
+        const char *file = url_is_file(url) ? url_file_path(url) : url, *why = NULL;
+        if (file != NULL && access(file, F_OK) == 0) {
+            if (addons_offer_file(w, file, &why)) (void)browser_abort_pending(&w->bs);
+            else {
+                char msg[240];
+                snprintf(msg, sizeof msg, "This extension cannot be installed: %s", why);
+                browser_set_page(&w->bs, NULL, msg, 1);
+            }
+            return;
+        }
+    }
+
     /* Local file: synchronous (no network, instant). The page is given a file://
      * origin so its relative references and local images resolve (confined to the
      * document's directory) -- a local page "acts like https" for resolution. */
@@ -213,7 +227,7 @@ void do_load(browser_window *w, const char *url) {
     }
     char origin[PATH_MAX + 16];
     const char *top = build_file_origin(url, origin, sizeof origin) ? origin : NULL;
-    set_cache(w, html, html_len, top);
+    set_cache(w, html, html_len, top); w->cur_inline = 1;   /* a file has no response headers */
     remember_visit(w, url);  /* local pages count as visits too */
     render_current_ex(w, 1); /* a fresh load may honor a JS-requested navigation */
     scroll_to_url_fragment(w);
@@ -238,6 +252,8 @@ void tab_save(browser_window *w) {
     c->bg_images = w->bg_images; c->bg_image_count = w->bg_image_count;
     c->cur_html = w->cur_html; c->cur_html_len = w->cur_html_len; c->cur_top = w->cur_top;
     c->cur_rpolicy = w->cur_rpolicy;
+    c->cur_inline = w->cur_inline;
+    c->cur_csp = w->cur_csp;
     c->conn_known = w->conn_known; c->conn_downgrade = w->conn_downgrade;
     memcpy(c->conn_tls, w->conn_tls, sizeof c->conn_tls);
     memcpy(c->conn_group, w->conn_group, sizeof c->conn_group);
@@ -248,6 +264,7 @@ void tab_save(browser_window *w) {
     c->hover_cursor = w->hover_cursor;
     /* The page's JS realm moves with its tab (spec/popup_link.md 1): a full move, the window
      * keeps none of it. Its timers freeze (the virtual clock only advances in the foreground). */
+    debug_on_screen(w, NULL);
     c->live = w->live;
     memset(&w->live, 0, sizeof w->live);
     w->live.mouse_hover_node = DOM_NODE_NONE;
@@ -268,6 +285,8 @@ void tab_restore(browser_window *w) {
     w->bg_images = c->bg_images; w->bg_image_count = c->bg_image_count;
     w->cur_html = c->cur_html; w->cur_html_len = c->cur_html_len; w->cur_top = c->cur_top;
     w->cur_rpolicy = c->cur_rpolicy;
+    w->cur_inline = c->cur_inline;
+    w->cur_csp = c->cur_csp;
     w->conn_known = c->conn_known; w->conn_downgrade = c->conn_downgrade;
     memcpy(w->conn_tls, c->conn_tls, sizeof w->conn_tls);
     memcpy(w->conn_group, c->conn_group, sizeof w->conn_group);
@@ -278,6 +297,7 @@ void tab_restore(browser_window *w) {
     w->hover_cursor = c->hover_cursor;
     w->live = c->live;
     memset(&c->live, 0, sizeof c->live);
+    debug_on_screen(w, w->live.tab_worker);
     set_doc(w, c->doc);              /* after its live page: the clock of its animations is there */
 }
 
@@ -287,6 +307,7 @@ static void free_live_page(browser_window *w) {
     clear_doc(w);                 /* inputs, images, doc, hover_href */
     free(w->cur_html); w->cur_html = NULL;
     free(w->cur_top);  w->cur_top = NULL;
+    free(w->cur_csp);  w->cur_csp = NULL;
     load_requests_reset(w);
     browser_free(&w->bs);
     memset(&w->bs, 0, sizeof w->bs);
@@ -317,6 +338,7 @@ void tab_ctx_release(tab_ctx *c) {
     if (c->doc != NULL) rd_free(c->doc);
     free(c->cur_html);
     free(c->cur_top);
+    free(c->cur_csp);
     browser_free(&c->bs);
     memset(c, 0, sizeof *c);
 }
@@ -383,7 +405,7 @@ void tab_new_as(browser_window *w, const char *url, uint32_t uid) {
     w->inputs = NULL; w->input_count = 0; w->focused_input = -1;
     w->images = NULL; w->image_count = 0;
     w->bg_images = NULL; w->bg_image_count = 0;
-    w->cur_html = NULL; w->cur_html_len = 0; w->cur_top = NULL; w->cur_rpolicy = RQM_RP_UNSET;
+    w->cur_html = NULL; w->cur_html_len = 0; w->cur_top = NULL; w->cur_rpolicy = RQM_RP_UNSET; w->cur_inline = 0; w->cur_csp = NULL;
     w->scroll = 0.0; w->content_total_h = 0.0; w->loading = 0;
     w->config_page = 0;
     w->caps = rdp_caps_safe();
@@ -468,6 +490,7 @@ chl_layout chrome_of(const browser_window *w) {
         (void)chl_compute((double)w->width, w->use_csd, 1, 0, &l);
     chl_set_actions(&l, ext_action_count(w));
     chl_set_offer(&l, addons_store_state(w) != 0);
+    if (chrome_hidden(w)) chl_hide(&l);
     return l;
 }
 
@@ -528,11 +551,12 @@ static double tabbar_top(const browser_window *w) {
 /* Top of the toolbar: under the tab strip, which is always reserved. The whole
  * content area derives from this, so adding the strip reflows everything below it. */
 double toolbar_top(const browser_window *w) {
+    if (chrome_hidden(w)) return -(double)UI_TOOLBAR_H;        /* the page starts at the window's edge */
     return tabbar_top(w) + CHL_TABBAR_H;
 }
 
 void content_geometry(const browser_window *w, double *top, double *height) {
-    double t = toolbar_top(w) + UI_TOOLBAR_H;
+    double t = w->fullscreen ? 0.0 : toolbar_top(w) + UI_TOOLBAR_H;   /* a revealed chrome lies over the page */
     /* The viewport reaches the window's bottom edge, as the page is painted there: only the
      * plain-text viewer keeps the theme's breathing room. Subtracting it for a document left
      * its last 40 px painted but dead to the pointer and put `bottom:0` 40 px above the edge. */

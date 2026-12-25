@@ -30,6 +30,7 @@ typedef struct hb_table {
 struct hb_set {
     hb_table block;
     hb_table allow;
+    int      no_google;
     hb_table off[2];   /* per hb_list: entries a "!domain" line takes out, wherever they came from */
 };
 
@@ -200,8 +201,55 @@ hb_status hb_load(hb_set *s, const char *text, hb_list list) {
     return HB_OK;
 }
 
+/* Google's own domains besides google.<country> and .google, sorted. The hosting ones are here too: what
+ * they serve is another's page, the server that sees the visitor is Google's. */
+static const char *const GOOGLE[] = {
+    "1e100.net", "admob.com", "android.com", "appspot.com", "blogger.com", "blogspot.com", "chrome.com",
+    "crashlytics.com", "doubleclick.net", "firebaseapp.com", "firebaseio.com", "g.co", "ggpht.com", "gmail.com",
+    "goo.gl", "google-analytics.com", "googleadservices.com", "googleapis.com", "googlecode.com", "googlemail.com",
+    "googlesource.com", "googlesyndication.com", "googletagmanager.com", "googletagservices.com",
+    "googleusercontent.com", "googlevideo.com", "gstatic.com", "gvt1.com", "gvt2.com", "gvt3.com", "page.link",
+    "recaptcha.net", "run.app", "web.app", "withgoogle.com", "withyoutube.com", "youtu.be", "youtube-nocookie.com",
+    "youtube.com", "youtubeeducation.com", "youtubekids.com", "ytimg.com"
+};
+
+static int google_cmp(const void *k, const void *e) {
+    return strcmp((const char *)k, *(const char *const *)e);
+}
+
+/* google.TLD, google.co.CC, google.com.CC. */
+static int google_country(const char *s) {
+    if (strncmp(s, "google.", 7) != 0) return 0;
+    const char *dot = strchr(s + 7, '.');
+    if (dot == NULL) return 1;
+    size_t second = (size_t)(dot - (s + 7));
+    return strchr(dot + 1, '.') == NULL && strlen(dot + 1) == 2
+        && ((second == 2 && memcmp(s + 7, "co", 2) == 0) || (second == 3 && memcmp(s + 7, "com", 3) == 0));
+}
+
+int hb_is_google(const char *host) {
+    char buf[HB_MAX_HOST + 2];
+    if (host == NULL || normalise_domain(host, strlen(host), buf, sizeof buf) == 0) return 0;
+    for (const char *s = buf; s != NULL;) {
+        if (strcmp(s, "google") == 0 || google_country(s)
+            || bsearch(s, GOOGLE, sizeof GOOGLE / sizeof GOOGLE[0], sizeof GOOGLE[0], google_cmp) != NULL) return 1;
+        const char *dot = strchr(s, '.');
+        s = (dot != NULL) ? dot + 1 : NULL;
+    }
+    return 0;
+}
+
+void hb_refuse_google(hb_set *s, int on) {
+    if (s != NULL) s->no_google = on != 0;
+}
+
+static int vetoed(const hb_set *s, const char *host) {
+    return s != NULL && s->no_google && hb_is_google(host);
+}
+
 hb_decision hb_check(const hb_set *s, const char *host) {
     if (s == NULL || host == NULL) return HB_ALLOW;
+    if (vetoed(s, host)) return HB_BLOCK;
     size_t n = strlen(host);
     if (n == 0 || n > HB_MAX_HOST) return HB_ALLOW;
 
@@ -226,12 +274,12 @@ hb_decision hb_check(const hb_set *s, const char *host) {
 }
 
 hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted) {
-    if (page_trusted) return HB_ALLOW;
+    if (page_trusted && !vetoed(s, host)) return HB_ALLOW;
     return hb_check(s, host);
 }
 
 int hb_is_allowlisted(const hb_set *s, const char *host) {
-    if (s == NULL || host == NULL) return 0;
+    if (s == NULL || host == NULL || vetoed(s, host)) return 0;
     size_t n = strlen(host);
     if (n == 0 || n > HB_MAX_HOST) return 0;
 

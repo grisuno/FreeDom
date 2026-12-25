@@ -14,6 +14,8 @@ static void test_names_and_aliases(void **state) {
     assert_int_equal(ab_classify("about:settings", NULL), AB_PREFERENCES);
     assert_int_equal(ab_classify("about:config", NULL), AB_PREFERENCES);
     assert_int_equal(ab_classify("About:Preferences", NULL), AB_PREFERENCES);
+    assert_int_equal(ab_classify("about:addons", NULL), AB_ADDONS);
+    assert_string_equal(ab_canonical(AB_ADDONS), "about:addons");
     assert_int_equal(ab_classify("about:bookmarks", NULL), AB_BOOKMARKS);
     assert_int_equal(ab_classify("about:history", NULL), AB_BOOKMARKS);
 }

@@ -79,13 +79,21 @@ static const char JM_SHIM[] =
     "  function MediaError(c){ this.code=c; this.message=c===4?'MEDIA_ERR_SRC_NOT_SUPPORTED':''; }"
     "  MediaError.MEDIA_ERR_ABORTED=1; MediaError.MEDIA_ERR_NETWORK=2; MediaError.MEDIA_ERR_DECODE=3; MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED=4;"
     "  Object.defineProperty(g,'MediaError',{value:MediaError,writable:true,configurable:true});"
-    "  function ranges(end){ return {length:end>0?1:0,start:function(i){ if(i!==0||!(end>0)) throw new RangeError('index'); return 0; },"
-    "    end:function(i){ if(i!==0||!(end>0)) throw new RangeError('index'); return end; }}; }"
+    "  var KEY={}; class TimeRanges{ #r; constructor(k,r){ if(k!==KEY) throw new TypeError('Illegal constructor.'); this.#r=r; }"
+    "    get length(){ return this.#r.length/2; }"
+    "    #at(i,k){ i=i>>>0; if(i*2>=this.#r.length) throw new g.DOMException('Index out of range.','IndexSizeError'); return this.#r[i*2+k]; }"
+    "    start(i){ return this.#at(i,0); } end(i){ return this.#at(i,1); } }"
+    "  Object.defineProperty(TimeRanges.prototype,Symbol.toStringTag,{value:'TimeRanges',configurable:true});"
+    "  Object.defineProperty(g,'TimeRanges',{value:TimeRanges,writable:true,configurable:true});"
+    "  g.__timeRanges=function(a){ return new TimeRanges(KEY,a); };"
+    "  function ranges(end){ return g.__timeRanges(end>0?[0,end]:[]); }"
     "  var FR=new WeakMap(); g.__mediaFrameOf=function(x){ var f=FR.get(x); return f?f():null; };"
-    "  g.__mediaWire=function(el,h){ var st={gen:0,dur:NaN,w:0,h:0,rs:0,ns:0,err:null,t:0,paused:true,ended:false,clock:null,pend:[],fr:null,fi:-1,fimg:null};"
-    /* drawImage(video): the frame at currentTime (spec/media_frames.md), made an image once per change. */
-    "    FR.set(el,function(){ var f=st.fr; if(st.rs<2||!f||!f.length||typeof g.__c2dFromARGB!=='function') return null;"
-    "      var i=0; for(var k=1;k<f.length;k++) if(f[k][0]<=st.t+1e-6) i=k;"
+    "  g.__mediaWire=function(el,h){ var st={gen:0,dur:NaN,w:0,h:0,rs:0,ns:0,err:null,t:0,paused:true,ended:false,clock:null,pend:[],fr:null,raw:null,fi:-1,fimg:null};"
+    /* drawImage(video): the frame at currentTime (spec/media_frames.md), decoded when first asked for and
+     * made an image once per change. */
+    "    FR.set(el,function(){ if(st.rs<2||typeof g.__c2dFromARGB!=='function') return null;"
+    "      if(st.raw){ var raw=st.raw; st.raw=null; try{ st.fr=N.frames(raw); }catch(e){} } var f=st.fr; if(!f||!f.length) return null;"
+    "      var i=0, at=st.mse?st.mse.time():st.t; for(var k=1;k<f.length;k++) if(f[k][0]<=at+1e-6) i=k;"
     "      if(st.fi!==i){ st.fi=i; st.fimg=g.__c2dFromARGB(new Uint8Array(f[i][3]),f[i][1],f[i][2]); } return st.fimg; });"
     /* Runs while the wrapper is being built (no prototype yet): methods are looked up at call time. */
     "    function sa(n,v){ return Object.getPrototypeOf(el).setAttribute.call(el,n,v); }"
@@ -109,37 +117,64 @@ static const char JM_SHIM[] =
     "      fire(el,'timeupdate'); }"
     "    function playing(){ fire(el,'playing'); if(st.clock===null) st.clock=setInterval(tick,250);"
     "      var p=st.pend; st.pend=[]; p.forEach(function(f){ f[0](); }); }"
-    "    function load(){ var gen=++st.gen; stop(); if(st.mse) st.mse.detach(); st.seeking=false; var wasPlaying=!st.paused;"
-    "      st.err=null; st.t=0; st.ended=false; st.dur=NaN; st.w=st.h=0; st.fr=null; st.fi=-1; st.fimg=null;"
+    "    function load(now){ var gen=++st.gen; stop(); if(st.mse) st.mse.detach(); st.seeking=false; var wasPlaying=!st.paused;"
+    "      st.err=null; st.t=0; st.ended=false; st.dur=NaN; st.w=st.h=0; st.fr=st.raw=null; st.fi=-1; st.fimg=null;"
     "      if(st.rs>0){ st.rs=0; fire(el,'emptied'); }"
     "      var u=src(); if(u===null){ st.ns=3; return; }"
-    "      var abs=u; try{ abs=new g.URL(u,g.location.href).href; }catch(e){} st.url=abs;"
+    "      var abs=u; try{ abs=new g.URL(u,g.location.href).href; }catch(e){} st.url=abs; st.idle=false;"
     "      st.ns=2; Promise.resolve().then(function(){ if(gen===st.gen) fire(el,'loadstart'); });"
     "      function fail(c){ if(gen!==st.gen) return; st.err=new MediaError(c>0?c:4); st.ns=3; fire(el,'error');"
     "        var p=st.pend; st.pend=[]; p.forEach(function(f){ f[1](new g.DOMException('The media resource is not supported.','NotSupportedError')); }); }"
     "      if(/^blob:/i.test(abs)&&g.__mseAttach){ st.paused=true; st.mse=g.__mseAttach(g.__objectUrl(u)||g.__objectUrl(abs),el,h,st,fail);"
     "        if(st.mse){ if(wasPlaying||el.autoplay) el.play().catch(function(){}); return; } }"
-    "      if(!/^https?:/i.test(abs)){ Promise.resolve().then(fail); return; }"
+    "      if(!/^(https?|blob|data):/i.test(abs)){ Promise.resolve().then(fail); return; }"
+    /* preload="none": nothing is fetched until the page plays it (HTML 4.8.11.5). */
+    "      if(!now&&!wasPlaying&&!el.autoplay&&/^none$/i.test(el.getAttribute('preload')||'')){ st.ns=1; st.idle=true;"
+    "        Promise.resolve().then(function(){ if(gen===st.gen) fire(el,'suspend'); }); return; }"
     "      new Promise(function(ok,no){ g.__netGet('media',abs,function(r){ if(r&&r.status>=200&&r.status<300&&r.bodyRaw) ok(r.bodyRaw); else no(0); }); }).then(function(b){ if(gen!==st.gen) return;"
     "        var m=N.probe(new Uint8Array(b)); if(!m){ fail(); return; }"
     "        st.dur=m[0]>0?m[0]:Infinity; st.w=m[1]; st.h=m[2]; st.rs=1;"
-    "        if(m[3]){ try{ st.fr=N.frames(new Uint8Array(b)); }catch(e){ st.fr=null; } }"
-    "        fire(el,'durationchange'); fire(el,'loadedmetadata');"
-    "        st.rs=4; st.ns=1; fire(el,'loadeddata'); fire(el,'canplay'); fire(el,'canplaythrough');"
-    "        if(!st.paused) playing(); else if(el.autoplay||wasPlaying) el.play(); },fail); }"
+    "        if(m[3]) st.raw=new Uint8Array(b);"
+    /* No engine for it (no MP4, too many players): the events and the clock still run, without a picture. */
+    "        function silent(){ if(gen!==st.gen) return; st.mse=null; st.dur=m[0]>0?m[0]:Infinity; st.w=m[1]; st.h=m[2]; st.rs=1;"
+    "          fire(el,'durationchange'); fire(el,'loadedmetadata');"
+    "          st.rs=4; st.ns=1; fire(el,'loadeddata'); fire(el,'canplay'); fire(el,'canplaythrough');"
+    "          if(!st.paused) playing(); else if(el.autoplay||wasPlaying) el.play(); }"
+    "        st.rs=0; st.mse=g.__mseFile?g.__mseFile(new Uint8Array(b),m,el,h,st,fail,silent):null; if(!st.mse){ silent(); return; }"
+    "        st.ns=1; if(st.paused&&!el.autoplay&&!wasPlaying) return; var p=st.pend; st.pend=[];"
+    "        st.mse.play().then(function(){ p.forEach(function(f){ f[0](); }); },function(e){"
+    "          if(!st.paused){ st.paused=true; fire(el,'pause'); } p.forEach(function(f){ f[1](e); }); }); },fail); }"
     "    el.load=function(){ load(); };"
     "    el.play=function(){ if(st.mse&&!st.err) return st.mse.play(); return new Promise(function(ok,no){"
     "      if(st.err){ no(new g.DOMException('The media resource is not supported.','NotSupportedError')); return; }"
     "      if(st.ended&&!el.loop){ st.t=0; st.ended=false; }"
     "      var was=st.paused; st.paused=false; if(was) fire(el,'play');"
-    "      if(st.rs>=3){ ok(); playing(); } else st.pend.push([ok,no]); }); };"
+    "      if(st.rs>=3){ ok(); playing(); } else { st.pend.push([ok,no]); if(st.idle) load(true); } }); };"
     "    el.pause=function(){ if(st.mse){ st.mse.pause(); return; } if(st.paused) return; st.paused=true; stop(); fire(el,'timeupdate'); fire(el,'pause'); };"
     "    Object.defineProperty(el,'src',{configurable:true,get:function(){ var v=el.getAttribute('src'); return v===null?'':v; },"
     "      set:function(v){ sa('src',String(v)); load(); }});"
     "    el.setAttribute=function(n,v){ sa(n,v); if(String(n).toLowerCase()==='src') load(); };"
     "    __G.__later(function(){ if(st.gen===0&&src()!==null) load(); },0);"
     "  };"
+    /* A <video> the page never touches from script still loads: wrapping it is what wires it. */
+    "  var seen={}; Object.defineProperty(g,'__mediaTouch',{value:function(h){ if(!seen[h]){ seen[h]=true; g.__wrap(h); } }});"
+    /* An <audio> is not in the view: the first one derived wakes those of the markup. */
+    "  var audio=false; Object.defineProperty(g,'__mediaTouchAudio',{value:function(){ if(audio) return; audio=true;"
+    "    __dom.querySelectorAll(-1,'audio').forEach(function(h){ g.__wrap(h); }); }});"
     "})()";
+
+void jm_touch(js_context *ctx, dom_node_id node) {
+    JSContext *c = ctx != NULL ? (JSContext *)js_context_raw(ctx) : NULL;
+    if (c == NULL) return;
+    JSValue g = JS_GetGlobalObject(c), f = JS_GetPropertyStr(c, g, node == DOM_NODE_NONE ? "__mediaTouchAudio" : "__mediaTouch");
+    if (JS_IsFunction(c, f)) {
+        JSValue h = JS_NewInt32(c, (int32_t)node), r = JS_Call(c, f, JS_UNDEFINED, 1, &h);
+        if (JS_IsException(r)) JS_FreeValue(c, JS_GetException(c));
+        JS_FreeValue(c, r);
+    }
+    JS_FreeValue(c, f);
+    JS_FreeValue(c, g);
+}
 
 jd_status jm_install(js_context *ctx, jm_frames_fn frames, void *frames_ctx) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;

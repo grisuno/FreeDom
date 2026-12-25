@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WebGL 2: volumes, multisampling, uniform buffers</title>
+<style>
+body { font: 16px sans-serif; margin: 20px; background: #fff; color: #222; }
+canvas { display: block; border: 1px solid #888; }
+li.bad { color: #b00; }
+</style>
+</head>
+<body>
+<h1>WebGL 2</h1>
+<canvas id="c" width="400" height="200"></canvas>
+<ul id="log"></ul>
+<script>
+const gl = document.getElementById('c').getContext('webgl2', { antialias: false });
+const log = (name, got, want) => {
+  const li = document.createElement('li');
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  li.textContent = name + ': ' + (ok ? 'ok' : JSON.stringify(got) + ' instead of ' + JSON.stringify(want));
+  li.className = ok ? 'ok' : 'bad';
+  document.getElementById('log').append(li);
+};
+const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 6) ? b : a;
+const pixel = (x, y) => { const p = new Uint8Array(4); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); return Array.from(p); };
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(t);
+    gl.shaderSource(sh, '#version 300 es\nprecision highp float; precision highp sampler3D; precision highp sampler2DArray;\n' + s);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) log('compile', gl.getShaderInfoLog(sh), '');
+    gl.attachShader(p, sh);
+  }
+  gl.linkProgram(p);
+  return p;
+}
+const QUAD = 'out vec2 uv; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1); uv = p; gl_Position = vec4(p * 2. - 1., 0., 1.); }';
+
+if (!gl) log('webgl2', null, 'a context');
+else {
+  gl.clearColor(0.1, 0.1, 0.15, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
+  // a volume: 2x2x2, one color per corner of the bottom and one per corner of the top
+  const vol = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, vol);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, w, gl.CLAMP_TO_EDGE);
+  const v = new Uint8Array(32);
+  for (let i = 0; i < 8; i++) v.set([i & 1 ? 255 : 0, i & 2 ? 255 : 0, i & 4 ? 255 : 0, 255], i * 4);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, 2, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, v);
+  const pv = program(QUAD, 'in vec2 uv; out vec4 o; uniform sampler3D t; uniform float z; void main(){ o = texture(t, vec3(uv, z)); }');
+  gl.useProgram(pv);
+  gl.uniform1f(gl.getUniformLocation(pv, 'z'), 1);
+  gl.viewport(0, 100, 100, 100);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  log('texImage3D', near(pixel(2, 102), [0, 0, 255, 255]), [0, 0, 255, 255]);
+
+  // an array texture filled one layer at a time from a row of a wider image
+  const arr = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, arr);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, 1, 1, 3);
+  gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 3);
+  gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 2);
+  gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 2, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([9, 9, 9, 9, 9, 9, 9, 9, 255, 128, 0, 255]));
+  gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+  gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+  const pa = program(QUAD, 'in vec2 uv; out vec4 o; uniform sampler2DArray t; uniform float z; void main(){ o = texture(t, vec3(uv, z)); }');
+  gl.useProgram(pa);
+  const samp = gl.createSampler();
+  gl.samplerParameteri(samp, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.bindSampler(0, samp);
+  gl.uniform1f(gl.getUniformLocation(pa, 'z'), 2);
+  gl.viewport(100, 100, 100, 100);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  log('texSubImage3D, sampler', pixel(150, 150), [255, 128, 0, 255]);
+  gl.uniform1f(gl.getUniformLocation(pa, 'z'), 1);
+  gl.viewport(200, 100, 100, 100);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  log('texStorage3D starts empty', pixel(250, 150), [0, 0, 0, 0]);
+  gl.bindSampler(0, null);
+
+  // a uniform buffer
+  const pu = program(QUAD, 'in vec2 uv; out vec4 o; layout(std140) uniform Look { vec4 a; vec4 b; }; void main(){ o = mix(a, b, step(.5, uv.x)); }');
+  gl.useProgram(pu);
+  const block = gl.getUniformBlockIndex(pu, 'Look');
+  log('getUniformBlockIndex', [block, gl.getUniformBlockIndex(pu, 'None')], [0, gl.INVALID_INDEX]);
+  log('block size', gl.getActiveUniformBlockParameter(pu, block, gl.UNIFORM_BLOCK_DATA_SIZE), 32);
+  gl.uniformBlockBinding(pu, block, 3);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  log('no buffer behind the block', gl.getError(), gl.INVALID_OPERATION);
+  const ubo = gl.createBuffer();
+  gl.bindBufferBase(gl.UNIFORM_BUFFER, 3, ubo);
+  gl.bufferData(gl.UNIFORM_BUFFER, new Float32Array([0, 0.5, 1, 1, 1, 0.2, 0.4, 1]), gl.DYNAMIC_DRAW);
+  gl.viewport(300, 100, 100, 100);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  log('uniform block', near(pixel(390, 150), [255, 51, 102, 255]), [255, 51, 102, 255]);
+
+  // four samples a pixel, resolved onto the canvas
+  const ms = gl.createFramebuffer(), rb = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.RGBA8, 400, 100);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, ms);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+  log('multisampled framebuffer', gl.checkFramebufferStatus(gl.FRAMEBUFFER), gl.FRAMEBUFFER_COMPLETE);
+  gl.clearBufferfv(gl.COLOR, 0, [1, 1, 1, 1]);
+  const pt = program('void main(){ vec2 p[3] = vec2[3](vec2(-.95,-.9), vec2(.95,-.7), vec2(-.9,.9)); gl_Position = vec4(p[gl_VertexID], 0., 1.); }',
+                     'out vec4 o; void main(){ o = vec4(.13, .5, .3, 1.); }');
+  gl.useProgram(pt);
+  gl.viewport(0, 0, 400, 100);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms);
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+  gl.blitFramebuffer(0, 0, 400, 100, 0, 0, 400, 100, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  log('blitFramebuffer', near(pixel(40, 40), [33, 128, 77, 255]), [33, 128, 77, 255]);
+
+  // a copy that reaches past the canvas takes nothing from there
+  const copy = gl.createTexture(), fb = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, copy);
+  gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 399, 0, 4, 4, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, copy, 0);
+  log('copyTexImage2D', [pixel(0, 0), pixel(3, 3)], [[255, 255, 255, 255], [0, 0, 0, 0]]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  // an image uploaded by parts, upside down
+  const pic = document.createElement('canvas');
+  pic.width = pic.height = 2;
+  const cx = pic.getContext('2d');
+  cx.fillStyle = '#f00'; cx.fillRect(0, 0, 2, 1);
+  cx.fillStyle = '#00f'; cx.fillRect(0, 1, 2, 1);
+  const t2 = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t2);
+  gl.texStorage2D(gl.TEXTURE_2D, 2, gl.RGBA8, 2, 2);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 2, 2, gl.RGBA, gl.UNSIGNED_BYTE, pic);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t2, 0);
+  log('canvas to texture, flipped', [pixel(0, 0), pixel(0, 1)], [[0, 0, 255, 255], [255, 0, 0, 255]]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  log('fenceSync', gl.isSync(sync), true);
+  log('no error left', gl.getError(), gl.NO_ERROR);
+}
+</script>
+</body>
+</html>

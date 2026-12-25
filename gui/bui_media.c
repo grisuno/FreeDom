@@ -97,6 +97,8 @@ void video_stop(browser_window *w) {
     free(w->video_from);
     w->video_from = NULL;
     w->video_host_href = NULL;
+    free(w->video_row_href);
+    w->video_row_href = NULL;
     w->video_frame = NULL;
     w->video_w = 0;
     w->video_h = 0;
@@ -492,13 +494,12 @@ static void *video_feeder_thread(void *arg) {
     return NULL;
 }
 
-/* In fullscreen mode the video occupies the entire viewport (titlebar excluded
- * when CSD is active); otherwise the rect stays the element's box. */
+/* Alt+Enter gives the playing video the whole window; otherwise the rect stays the element's box. */
 static void video_draw_rect(const browser_window *w, double *x, double *y,
                             double *wd, double *h) {
-    if (!w->fullscreen) return;
+    if (!w->fs_video) return;
     *x = 0.0;
-    *y = w->use_csd ? CHL_TABBAR_H : 0.0;
+    *y = 0.0;
     *wd = (double)w->width;
     *h = (double)w->height - *y;
 }
@@ -529,7 +530,8 @@ static void paint_video_controls(cairo_t *cr, browser_window *w,
     cairo_save(cr);
     cairo_identity_matrix(cr);
     cairo_reset_clip(cr);
-    bui_paint_video_bar(cr, &g, w->video_paused, video_position_s(w), w->video_total_s);
+    vcl_add_buttons(&g, 0, 1);
+    bui_paint_video_bar(cr, &g, w->video_paused, video_position_s(w), w->video_total_s, 1.0, w->fs_video);
     cairo_restore(cr);
 }
 
@@ -568,8 +570,14 @@ int blit_video_frame(cairo_t *cr, browser_window *w,
 
      double draw_left = left, draw_top = ry, draw_w = content_w, draw_h = row_h;
      video_draw_rect(w, &draw_left, &draw_top, &draw_w, &draw_h);
-     if (paint_mse_frame(cr, w, blk, draw_left, draw_top, draw_w, draw_h)) return;
-     if (blit_video_frame(cr, w, draw_left, draw_top, draw_w, draw_h)) return;
+     /* The browser's own player, in the row the user started it in; else the page's engine. */
+     int own = w->video_row_href != NULL && blk->href != NULL && strcmp(w->video_row_href, blk->href) == 0;
+     if (own && blit_video_frame(cr, w, draw_left, draw_top, draw_w, draw_h)) return;
+     if (blk->media & PV_MEDIA_AUDIO) { paint_media_bar(cr, w, blk, left, ry, content_w, row_h); return; }
+     if (paint_mse_frame(cr, w, blk, draw_left, draw_top, draw_w, draw_h)) {
+         paint_media_bar(cr, w, blk, draw_left, draw_top, draw_w, draw_h);
+         return;
+     }
 
      /* Poster image: if a poster_src exists and its decoded image is available,
       * draw it as the background, aspect-fitted and centered. Otherwise fall
@@ -578,20 +586,13 @@ int blit_video_frame(cairo_t *cr, browser_window *w,
      if (blk->poster_src != NULL) {
          const ui_image *pi = find_image(w, blk->poster_src);
          if (pi != NULL && pi->surface != NULL && pi->nat_w > 0 && pi->nat_h > 0) {
-             double scale_x = draw_w / (double)pi->nat_w;
-             double scale_y = draw_h / (double)pi->nat_h;
-             double scale = (scale_x < scale_y) ? scale_x : scale_y;
-             double dw = (double)pi->nat_w * scale;
-             double dh = (double)pi->nat_h * scale;
-             double dx = draw_left + (draw_w - dw) / 2.0;
-             double dy = draw_top + (draw_h - dh) / 2.0;
              cairo_save(cr);
              cairo_rectangle(cr, draw_left, draw_top, draw_w, draw_h);
              cairo_clip(cr);
              set_rgb(cr, th->image_box);
              cairo_paint(cr);
-             cairo_translate(cr, dx, dy);
-             cairo_scale(cr, scale, scale);
+             cairo_translate(cr, draw_left, draw_top);
+             place_object(cr, blk, CSS_OFI_CONTAIN, pi->nat_w, pi->nat_h, draw_w, draw_h);
              cairo_set_source_surface(cr, pi->surface, 0.0, 0.0);
              cairo_paint(cr);
              cairo_restore(cr);
@@ -599,7 +600,8 @@ int blit_video_frame(cairo_t *cr, browser_window *w,
          }
      }
 
-     if (!drew_poster) {
+     /* A page that runs its own player shows what is behind the element until a picture arrives. */
+     if (!drew_poster && !page_trusted(w)) {
          /* Placeholder background */
          set_rgb(cr, th->image_box);
          cairo_set_line_width(cr, 1.0);
@@ -609,6 +611,10 @@ int blit_video_frame(cairo_t *cr, browser_window *w,
          cairo_stroke(cr);
      }
 
+     if (page_trusted(w) && !vpk_playable(blk->href)) {       /* the page's engine draws here: its bar, or nothing of ours */
+         paint_media_bar(cr, w, blk, draw_left, draw_top, draw_w, draw_h);
+         return;
+     }
      /* Play button icon (triangle) */
      double cx = draw_left + draw_w / 2.0;
      double cy = draw_top + draw_h / 2.0;
@@ -634,9 +640,12 @@ int blit_video_frame(cairo_t *cr, browser_window *w,
  * set only by layout_container/the float band path, so a plain flow row (bg_w == 0)
  * keeps the full-width behaviour. Shared by the align and justify helpers. */
 double row_line_slack(const rc_layout *L, const rc_row *r, double content_w) {
-    if (r->count == 0 || r->first + r->count > L->nfrag) return 0.0;
-    const rc_frag *last = &L->frags[r->first + r->count - 1];
-    double line_w = last->x + last->width + r->trail;
+    if ((r->count == 0 && !(r->trail > 0.0)) || r->first + r->count > L->nfrag) return 0.0;
+    double line_w = r->trail;      /* of a line of empty atoms: all of it */
+    if (r->count > 0) {
+        const rc_frag *last = &L->frags[r->first + r->count - 1];
+        line_w += last->x + last->width;
+    }
     double avail = (r->bg_w > 0.0) ? r->bg_w : (content_w - r->x_off);
     return avail - line_w;
 }

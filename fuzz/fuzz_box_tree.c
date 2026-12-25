@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -58,6 +59,21 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         }
         if (got != want) abort();
     }
+    /* Auto margins between two insets: finite for any input, within the room when there is some, and a
+     * second pass over the same boxes stays a permutation with them. */
+    for (size_t i = 0; i < n; ++i) {
+        const uint8_t *p = data + 4 * i;
+        double room = (double)(int16_t)(p[0] | p[1] << 8) * 3.0;
+        for (int ax = 0; ax < 2; ++ax) {
+            double o = bt_abs_auto_offset(room, p[2] & 1, p[2] & 2, ax);
+            if (!isfinite(o) || (room >= 0.0 && (o < 0.0 || o > room))) abort();
+            if (!(p[2] & 3) && o != 0.0) abort();
+            if (room > 0.0 && (p[2] & 3) == 1 && o != room) abort();
+        }
+        if (p[3] & 8) { b[i].inset_left = b[i].inset_right = (int)(int8_t)p[0]; }
+        if (p[3] & 16) { b[i].inset_top = b[i].inset_bottom = (int)(int8_t)p[1]; }
+        b[i].oof_mauto = p[3] >> 4;
+    }
     size_t cnt = 0;
     if (bt_resolve_positioning_ex(b, n, g0, g0, g1, g1, NULL, NULL, placed, 800, 600, out,
                                   n, &cnt) != BT_OK) goto done;
@@ -91,6 +107,11 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         if (!ok || nch >= 15) continue;   /* cycles and over-deep chains: no claim */
         for (int k = 0; k < nch; ++k) if (at[chain[k]] > at[i]) abort();
     }
+    /* What paints behind the flow is a prefix: every negative box of it, and only what one holds. */
+    size_t behind = bt_behind_count(b, n, out, cnt);
+    if (behind > cnt) abort();
+    for (size_t i = 0; i < behind; ++i)
+        if (out[i].z_index >= 0 && bt_behind_root(b, n, out[i].box_index) < 0) abort();
     done:
     free(b); free(g0); free(g1); free(placed); free(out);
     return 0;

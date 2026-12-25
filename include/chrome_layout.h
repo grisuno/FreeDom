@@ -100,6 +100,9 @@ void chl_set_actions(chl_layout *l, int n);
 /* The chip in the pill, left of its star (after chl_set_actions). on = 0 takes it away. */
 void chl_set_offer(chl_layout *l, int on);
 
+/* No chrome at all (spec/fullscreen.md): every part is empty and every point is the page's. */
+void chl_hide(chl_layout *l);
+
 /* Tab i's rectangle / its close button. 1 if it exists (visible), else 0. */
 int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);
 int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);

@@ -114,11 +114,16 @@ static int clip_word(const char *t) {
 static int image_layer(const char *tok, cm_layer *l) {
     memset(l, 0, sizeof *l);
     if (ieq(tok, "none")) return 2;
-    int angle = 180, colors[4] = { -1, -1, -1, -1 }, pos[4] = { -1, -1, -1, -1 };
+    int angle = 180, colors[CSS_GRAD_STOPS_MAX], pos[CSS_GRAD_STOPS_MAX];
     int n = cg_parse_linear(tok, &angle, colors, pos);
     if (n < 2) return 0;
     l->kind = 1;
-    l->nst = n > 4 ? 4 : n;
+    if (n > 4) {      /* the wire holds four: the last stop is the one the rest of the box shows */
+        colors[3] = colors[n - 1];
+        if (pos[n - 1] >= 0) pos[3] = pos[n - 1];
+        n = 4;
+    }
+    l->nst = n;
     l->angle = angle;
     for (int k = 0; k < 4; ++k) {
         int c = (k < l->nst) ? colors[k] : 0;

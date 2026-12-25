@@ -36,8 +36,22 @@ El descriptor lleva `PV_GRID_TRACKS` pistas: una plantilla más larga sigue con 
   `justify-content:center`, 100 / 200 centradas.
 - **Dado** `calc(100% - 316px) 300px` en 1000 px **entonces** 684 / 300; en 200 px, 0 / 300.
 - **Dado** `1fr 1fr` con una palabra de 700 px **entonces** 700 / 300; con `minmax(0,1fr)`, 500 / 500.
+- **Dado** un ítem que abarca varias pistas, una de ellas flexible, **entonces** su mínimo automático es
+  cero (Grid 1 §6.6): no ensancha las `fr` (portada de MDN, `grid-column: content / full-end`).
 - **Dado** un argumento fuera de rango **entonces** devuelve negativo y el llamador conserva
   `fx_grid_columns_minmax`.
+
+## Filas (`src/box_tree.c`)
+
+Las que abarcan varias filas van al final, primero las más cortas (§11.5): lo que falta se reparte por
+igual entre las filas de contenido abarcadas; en una **tabla**, entre todas según su alto (la última si
+todas están vacías: la regla de Gecko). Antes el alto de una celda `rowspan` se sumaba entero a su primera
+fila. Sin alto definido, `1fr` es lo que pide la fila o el ítem más exigente y cada `fr` toma su parte
+(§11.7.1). Un ítem estirado en filas en px mide sus filas aunque su contenido las desborde.
+
+**Dado** `grid-template-rows: 0fr` (el acordeón animado `0fr` → `1fr`) **cuando** el ítem tiene
+`overflow:hidden; min-height:0` **entonces** la fila mide 0 y con `1fr` mide su contenido. `0fr` viaja como
+pista `-1`. Candado: `test_grid_zero_fr_row`; `examples/grid-zero-fr.html`.
 
 ## Fuera de alcance
 

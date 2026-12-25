@@ -78,13 +78,13 @@ static const char JAD_SHIM[] =
     "    if(out.length<all.length){ var done=new Set(out); all.forEach(function(s){ if(!done.has(s)) out.push(s); }); }\n"
     "    return out; }\n"
     "  g.__adoptedCss=function(){ var sig=[], seen=Object.create(null), lists=[], key=function(s){ return s.id+'.'+s.v; };\n"
-    "    var dl=LISTS.get(d), de=dl?entries(dl):[]; sig.push(de.map(key).join(','));\n"
+    "    var dl=LISTS.get(d), de=dl?entries(dl):[]; sig.push(de.map(key).join(',')); var ff=typeof g.__faceCss==='function'?g.__faceCss():''; sig.push(ff);\n"
     "    var roots=(typeof g.__shRoots==='function')?g.__shRoots():[];\n"
     "    for(var r=0;r<roots.length;r++){ var l=null; try{ l=roots[r].adoptedStyleSheets; }catch(e){}\n"
     "      if(!l||typeof l.length!=='number'||!l.length) continue;\n"
     "      var ss=entries(l), k=ss.map(key).join(','); if(!ss.length||seen[k]) continue; seen[k]=1; sig.push(k); lists.push(ss); }\n"
     "    var sg=sig.join(';'); if(sg===last) return '0'; last=sg;\n"
-    "    return '1'+de.map(text).concat(order(lists).map(scoped)).filter(Boolean).join('\\n'); };\n"
+    "    return '1'+[ff].concat(de.map(text)).concat(order(lists).map(scoped)).filter(Boolean).join('\\n'); };\n"
     "})()\n";
 
 int jad_install(js_context *jc) {

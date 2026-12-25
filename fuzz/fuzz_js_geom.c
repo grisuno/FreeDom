@@ -38,12 +38,19 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
             (void)jg_add(&t, (dom_node_id)((uint32_t)words[i] % 64u),
                          (double)words[i + 1], (double)words[i + 2],
                          (double)words[i + 3], (double)words[i + 4]);
+        if (size >= 6 * sizeof(double)) {
+            double m[6];
+            memcpy(m, data, sizeof m);
+            jg_move(&t, size % 5u, m, m);
+            jg_move(&t, size % 3u, (const double[6]){ 0.8, 0.6, -0.6, 0.8, 10, -4 }, (const double[6]){ 1, 0, 0, 1, 0, 0 });
+        }
         jg_scroller(&t, size % 7u, n > 1 ? (double)words[0] : 0.0, n > 1 ? (double)words[1] : 0.0);
         (void)jg_finish(&t);
     }
     fz_parent pc = { data, size };
     (void)jg_aggregate(&t, fz_parent_of, &pc);
-    (void)jg_find(&t, 3);
+    double lx, ly;
+    (void)jg_local(jg_find(&t, 3), 1e9, -3.5, &lx, &ly);
     (void)jg_hash(&t);
 
     size_t wl = jg_wire_len(&t);

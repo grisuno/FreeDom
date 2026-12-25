@@ -29,7 +29,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     free(out);
 
     tc_run runs[8];
-    size_t nr = tc_smallcaps_runs(s, n, runs, sizeof runs / sizeof runs[0]);
+    size_t nr = tc_smallcaps_runs(s, n, (int)(n & 1u), runs, sizeof runs / sizeof runs[0]);
     if (n > 0 && nr == 0) abort();
     size_t at = 0;
     for (size_t k = 0; k < nr; ++k) {

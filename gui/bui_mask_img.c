@@ -21,7 +21,7 @@ int bui_paint_mask_image(cairo_t *c, cairo_surface_t *img, int nat_w, int nat_h,
     if (!(aw > 0.0) || !(ah > 0.0)) return 0;
     bx_bg_layer L = {
         .nat_w = (double)nat_w, .nat_h = (double)nat_h,
-        .area_w = aw, .area_h = ah,
+        .area_w = aw, .area_h = ah, .ratio_only = bui_picture_ratio_only(img),
         .size_kw = geo[CSS_MG_SIZE],
         .size_w = geo[CSS_MG_SIZE_W], .size_h = geo[CSS_MG_SIZE_H],
         .size_w_pct = geo[CSS_MG_SIZE_WP], .size_h_pct = geo[CSS_MG_SIZE_HP],

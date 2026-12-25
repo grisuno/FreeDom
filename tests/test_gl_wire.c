@@ -172,12 +172,95 @@ static void test_replies(void **state) {
     free(b);
 }
 
+static glw_status one(uint16_t op, const uint32_t *a, uint16_t na, const void *blob, uint32_t bl) {
+    sbuf s = { 0 };
+    uint32_t q = 0;
+    hdr(&s, 0, 1, 1);
+    put(&s, op, a, na, blob, bl);
+    glw_status r = glw_check(s.b, s.n, &q);
+    free(s.b);
+    return r;
+}
+
+/* The WebGL 2 records: a volume's bytes, the closed list of sized formats, what one call may ask for. */
+static void test_webgl2_records(void **state) {
+    (void)state;
+    static const uint8_t px[64] = { 0 };
+    uint32_t f = 0, t = 0;
+    assert_int_equal(glw_volume_bytes(2, 2, 2, 0x1908, 0x1401), 32);
+    assert_int_equal(glw_volume_bytes(2, 2, 0, 0x1908, 0x1401), 0);
+    assert_int_equal(glw_volume_bytes(4096, 4096, 5, 0x1903, 0x1401), 0);          /* past GLW_MAX_TEXELS */
+    assert_int_equal(glw_image_bytes(3, 1, 0x8D99, 0x1405), 48);                   /* RGBA_INTEGER uint */
+    assert_int_equal(glw_image_bytes(1, 1, 0x1907, 0x8368), 0);                    /* RGB with 2_10_10_10 */
+    assert_int_equal(glw_sized_format(0x8236, &f, &t), 1);                         /* R32UI */
+    assert_int_equal(f, 0x8D94);
+    assert_int_equal(t, 0x1405);
+    assert_int_equal(glw_sized_format(0x1908, NULL, NULL), 0);
+    assert_int_equal(glw_uniform_comps(GLW_UM3X4), 12);
+
+    uint32_t img[8] = { 0x806F, 0, 0x8058, 2, 2, 2, 0x1908, 0x1401 };
+    assert_int_equal(one(GLW_TEX_IMAGE_3D, img, 8, px, 32), GLW_OK);
+    assert_int_equal(one(GLW_TEX_IMAGE_3D, img, 8, NULL, 0), GLW_OK);
+    assert_int_equal(one(GLW_TEX_IMAGE_3D, img, 8, px, 31), GLW_ERR_BLOB);
+    img[0] = 0x0DE1;
+    assert_int_equal(one(GLW_TEX_IMAGE_3D, img, 8, px, 32), GLW_ERR_ENUM);
+    img[0] = 0x8C1A; img[3] = img[4] = 4096; img[5] = 2048;
+    assert_int_equal(one(GLW_TEX_IMAGE_3D, img, 8, NULL, 0), GLW_ERR_SIZE);
+    uint32_t sub[10] = { 0x806F, 0, 0, 0, 0, 2, 2, 2, 0x1908, 0x1401 };
+    assert_int_equal(one(GLW_TEX_SUB_IMAGE_3D, sub, 10, px, 32), GLW_OK);
+    assert_int_equal(one(GLW_TEX_SUB_IMAGE_3D, sub, 10, NULL, 0), GLW_ERR_BLOB);
+    uint32_t st[6] = { 0x8C1A, 1, 0x8058, 4096, 4096, 2048 };
+    assert_int_equal(one(GLW_TEX_STORAGE_3D, st, 6, NULL, 0), GLW_ERR_SIZE);
+    uint32_t base[5] = { 0x0DE1, 1, 0x1908, 4, 4 };                                /* not a sized format */
+    assert_int_equal(one(GLW_TEX_STORAGE_2D, base, 5, NULL, 0), GLW_ERR_ENUM);
+    uint32_t ms[5] = { 0x8D41, GLW_MAX_SAMPLES + 1, 0x8058, 4, 4 };
+    assert_int_equal(one(GLW_RENDERBUFFER_STORAGE_MS, ms, 5, NULL, 0), GLW_ERR_SIZE);
+    uint32_t ub[3] = { 0x8892, 0, 1 };                                             /* only uniform buffers */
+    assert_int_equal(one(GLW_BIND_BUFFER_BASE, ub, 3, NULL, 0), GLW_ERR_ENUM);
+    ub[0] = 0x8A11; ub[1] = GLW_MAX_BINDINGS;
+    assert_int_equal(one(GLW_BIND_BUFFER_BASE, ub, 3, NULL, 0), GLW_ERR_SIZE);
+}
+
+static void test_feedback_and_query_records(void **state) {
+    (void)state;
+    uint32_t v[3] = { 1, 0x8C8C, 2 };
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, "a\0bc", 5), GLW_OK);              /* the literal's NUL closes it */
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, "a\0bc", 4), GLW_ERR_BLOB);        /* the last name is open */
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, "a\0", 2), GLW_ERR_BLOB);          /* fewer names than said */
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, "\0a", 3), GLW_ERR_BLOB);          /* an empty name */
+    v[2] = 1;
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, "a\0bc", 5), GLW_ERR_BLOB);        /* more */
+    v[2] = 0;
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, NULL, 0), GLW_OK);
+    v[2] = GLW_MAX_VARYINGS + 1;
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, NULL, 0), GLW_ERR_SIZE);
+    char big[GLW_MAX_NAME + 2];
+    memset(big, 'x', sizeof big);
+    big[GLW_MAX_NAME + 1] = 0;
+    v[2] = 1;
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, big, sizeof big), GLW_ERR_BLOB);
+    assert_int_equal(one(GLW_TFB_VARYINGS, v, 3, big + 1, sizeof big - 1), GLW_OK);
+    uint32_t q[2] = { 0x88BF, 1 };                                                 /* TIME_ELAPSED: a GPU clock */
+    assert_int_equal(one(GLW_BEGIN_QUERY, q, 2, NULL, 0), GLW_ERR_ENUM);
+    q[0] = 0x8C2F;
+    assert_int_equal(one(GLW_BEGIN_QUERY, q, 2, NULL, 0), GLW_OK);
+    uint32_t mode = 5;                                                             /* strips are not captured */
+    assert_int_equal(one(GLW_BEGIN_TFB, &mode, 1, NULL, 0), GLW_ERR_ENUM);
+    uint32_t rd[3] = { 0x8C8E, 0, GLW_MAX_BUFFER + 1 };
+    assert_int_equal(one(GLW_GET_BUFFER_SUB_DATA, rd, 3, NULL, 0), GLW_ERR_SIZE);
+    rd[2] = 16;
+    assert_int_equal(one(GLW_GET_BUFFER_SUB_DATA, rd, 3, NULL, 0), GLW_OK);
+    assert_true(glw_is_query(GLW_GET_BUFFER_SUB_DATA) && glw_is_query(GLW_GET_QUERY_RESULT) && !glw_is_query(GLW_BEGIN_QUERY));
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_roundtrip_triangle),
         cmocka_unit_test(test_rejects_hostile_records),
         cmocka_unit_test(test_image_bytes),
         cmocka_unit_test(test_replies),
+        cmocka_unit_test(test_webgl2_records),
+        cmocka_unit_test(test_feedback_and_query_records),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

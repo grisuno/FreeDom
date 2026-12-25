@@ -26,6 +26,12 @@
 #define GLW_MAX_ATTRIBS  16u
 #define GLW_MAX_UNITS    32u
 #define GLW_MAX_UNIFORM  (64u * 1024u)         /* bytes of one uniform upload */
+#define GLW_MAX_DEPTH    2048u                 /* layers of a 3D or array texture */
+#define GLW_MAX_TEXELS   (1u << 26)            /* w x h x d of one 3D image (anti-DoS) */
+#define GLW_MAX_LEVELS   13u                   /* mip levels of a GLW_MAX_DIM side */
+#define GLW_MAX_SAMPLES  4u
+#define GLW_MAX_BINDINGS 24u                   /* indexed uniform buffers */
+#define GLW_MAX_VARYINGS 64u                  /* names of one GLW_TFB_VARYINGS */
 #define GLW_MAX_DRAW     (1u << 25)            /* vertices x instances of one draw (anti-DoS) */
 #define GLW_MAX_REPLY    (GLW_MAX_DIM * GLW_MAX_DIM * 4u)
 
@@ -118,6 +124,50 @@ typedef enum glw_op {
     GLW_READ_PIXELS,              /* x, y, w, h -> blob(w*h*4 RGBA, bottom row first) */
     GLW_PRESENT,                  /* -> blob(canvas w*h*4 RGBA, top row first) */
     GLW_FINISH,
+    /* WebGL 2, spec/webgl.md "WebGL 2" */
+    GLW_TEX_IMAGE_3D,             /* target, level, ifmt, w, h, d, fmt, type + blob(tight images or empty) */
+    GLW_TEX_SUB_IMAGE_3D,         /* target, level, x, y, z, w, h, d, fmt, type + blob */
+    GLW_TEX_STORAGE_2D,           /* target, levels, sized format, w, h */
+    GLW_TEX_STORAGE_3D,           /* target, levels, sized format, w, h, d */
+    GLW_COPY_TEX_IMAGE_2D,        /* target, level, ifmt, x, y, w, h */
+    GLW_COPY_TEX_SUB_IMAGE_2D,    /* target, level, xoff, yoff, x, y, w, h */
+    GLW_COPY_TEX_SUB_IMAGE_3D,    /* target, level, xoff, yoff, zoff, x, y, w, h */
+    GLW_FRAMEBUFFER_TEXTURE_LAYER,/* target, attachment, texture, level, layer */
+    GLW_RENDERBUFFER_STORAGE_MS,  /* target, samples, format, w, h */
+    GLW_BLIT_FRAMEBUFFER,         /* sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, mask, filter */
+    GLW_READ_BUFFER,              /* mode */
+    GLW_CLEAR_BUFFER,             /* buffer, drawbuffer, kind (0 fv, 1 iv, 2 uiv, 3 fi), v0..v3 */
+    GLW_BIND_BUFFER_BASE,         /* target, index, id */
+    GLW_BIND_BUFFER_RANGE,        /* target, index, id, offset, size */
+    GLW_COPY_BUFFER_SUB_DATA,     /* read target, write target, read offset, write offset, size */
+    GLW_UNIFORM_BLOCK_BINDING,    /* program, block, binding */
+    GLW_CREATE_SAMPLER, GLW_DELETE_SAMPLER,
+    GLW_BIND_SAMPLER,             /* unit, id */
+    GLW_SAMPLER_PARAMETERI,       /* sampler, pname, value */
+    GLW_STENCIL_FUNC_SEPARATE,    /* face, func, ref, mask */
+    GLW_STENCIL_OP_SEPARATE,      /* face, fail, zfail, zpass */
+    GLW_STENCIL_MASK_SEPARATE,    /* face, mask */
+    GLW_DEPTH_RANGE,              /* near, far (float bits) */
+    GLW_SAMPLE_COVERAGE,          /* value (float bits), invert */
+    GLW_GET_UNIFORM_BLOCK_INDEX,  /* program + blob(name) -> index or -1 */
+    GLW_GET_UNIFORM_INDEX,        /* program + blob(name) -> index or -1 */
+    GLW_GET_UNIFORM_BLOCK_PARAM,  /* program, block, pname -> value */
+    GLW_GET_UNIFORM_BLOCK_NAME,   /* program, block -> blob */
+    GLW_GET_ACTIVE_UNIFORM_PARAM, /* program, uniform, pname -> value */
+    /* transform feedback, queries, buffer readback */
+    GLW_CREATE_QUERY, GLW_DELETE_QUERY,
+    GLW_BEGIN_QUERY,              /* target, query */
+    GLW_END_QUERY,                /* target */
+    GLW_CREATE_TFB, GLW_DELETE_TFB,
+    GLW_BIND_TFB,                 /* id (0 = default) */
+    GLW_BEGIN_TFB,                /* primitive mode */
+    GLW_END_TFB, GLW_PAUSE_TFB, GLW_RESUME_TFB,
+    GLW_TFB_VARYINGS,             /* program, buffer mode, count + blob(count NUL-terminated names) */
+    GLW_VERTEX_ATTRIB_I4,         /* index, unsigned, x, y, z, w */
+    GLW_GET_QUERY_RESULT,         /* query -> value */
+    GLW_GET_TFB_VARYING,          /* program, index -> size, blob(u32 type + name) */
+    GLW_GET_FRAG_DATA_LOCATION,   /* program + blob(name) -> value */
+    GLW_GET_BUFFER_SUB_DATA,      /* target, offset, size -> blob(size bytes) */
     GLW_OP_COUNT
 } glw_op;
 
@@ -127,6 +177,7 @@ typedef enum glw_ukind {
     GLW_U1I, GLW_U2I, GLW_U3I, GLW_U4I,
     GLW_UM2, GLW_UM3, GLW_UM4,
     GLW_U1UI, GLW_U2UI, GLW_U3UI, GLW_U4UI,
+    GLW_UM2X3, GLW_UM3X2, GLW_UM2X4, GLW_UM4X2, GLW_UM3X4, GLW_UM4X3,
     GLW_UKIND_COUNT
 } glw_ukind;
 
@@ -169,6 +220,12 @@ glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op,
 
 /* Bytes of a tightly packed w x h image of (format, type); 0 for an unknown pair or overflow. */
 size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type);
+
+/* Bytes of d such images one after another; 0 also past GLW_MAX_DEPTH or GLW_MAX_TEXELS. */
+size_t glw_volume_bytes(uint32_t w, uint32_t h, uint32_t d, uint32_t format, uint32_t type);
+
+/* The (format, type) a sized internal format is uploaded with. 0 when it is not one of ES 3.0. */
+int glw_sized_format(uint32_t ifmt, uint32_t *format, uint32_t *type);
 
 /* Components of a uniform kind (matrices: 4/9/16), 0 if unknown. */
 uint32_t glw_uniform_comps(uint32_t kind);

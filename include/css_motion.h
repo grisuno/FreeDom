@@ -20,7 +20,7 @@
 #define CMO_MAX_SPECS 4096u     /* distinct sets of longhands of one view */
 #define CMO_MAX_NODES 16384u    /* moving elements of one view */
 #define CMO_IDENT 40            /* a name kept for getComputedStyle */
-#define CMO_TEXT 256            /* longest longhand kept */
+#define CMO_TEXT 640            /* longest longhand kept: utility sheets list every property (Tailwind, 322) */
 
 /* The longhands, animation first. */
 enum { CMO_NAME, CMO_DUR, CMO_DELAY, CMO_EASE, CMO_ITERS, CMO_DIR, CMO_FILL, CMO_PLAY,

@@ -322,7 +322,7 @@ static void test_fails_closed_on_bad_arguments(void **state) {
     shc_release(e2);
     shc_release(NULL);
     assert_null(shc_css(NULL));
-    shc_stats st = { 9, 9, 9 };
+    shc_stats st = { .hits = 9, .misses = 9, .bypasses = 9, .parse_us = 9 };
     shc_stats_get(NULL, &st);
     assert_int_equal((int)(st.hits + st.misses + st.bypasses), 0);
     shc_free(c);

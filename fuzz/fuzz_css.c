@@ -58,7 +58,8 @@ static void check_style(css_style s) {
         const int gl[4] = { s.grid_col_start, s.grid_col_end, s.grid_row_start, s.grid_row_end };
         for (int k = 0; k < 4; ++k) {
             int v = gl[k];
-            if (v > FX_GL_SPAN_BASE) { if (v - FX_GL_SPAN_BASE > FX_GL_SPAN_MAX) abort(); }
+            if (v >= FX_GL_NAME_BASE) { if ((unsigned)(v - FX_GL_NAME_BASE) > FX_GL_NAME_MASK) abort(); }   /* a line name */
+            else if (v > FX_GL_SPAN_BASE) { if (v - FX_GL_SPAN_BASE > FX_GL_SPAN_MAX) abort(); }
             else if (v < -FX_GL_LINE_MAX || (v > FX_GL_LINE_MAX && v != FX_GL_SPAN_BASE)) abort();
             else if (v == FX_GL_SPAN_BASE) abort();
         }

@@ -118,6 +118,21 @@ static int rel_has_stylesheet(const char *v, size_t n) {
     return 0;
 }
 
+/* The ways to write & in an attribute: a query taken raw asked for another URL than the page's
+ * own request, so the download was wasted (Google Fonts links). */
+static size_t undo_amp(char *u, size_t n) {
+    static const char *const AMP[] = { "&amp;", "&#38;", "&#x26;" };
+    size_t o = 0;
+    for (size_t i = 0; i < n; ) {
+        size_t skip = 1;
+        for (size_t k = 0; u[i] == '&' && k < sizeof AMP / sizeof *AMP; ++k)
+            if (ci_starts(u + i, u + n, AMP[k])) skip = strlen(AMP[k]);
+        u[o++] = u[i];
+        i += skip;
+    }
+    return o;
+}
+
 static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen) {
     if (out->count >= PF_MAX_REFS || val == NULL || vlen == 0 || vlen >= PF_MAX_URL)
         return;
@@ -125,7 +140,7 @@ static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen) {
     char *u = (char *)malloc(vlen + 1);
     if (u == NULL) return;
     memcpy(u, val, vlen);
-    u[vlen] = '\0';
+    u[undo_amp(u, vlen)] = '\0';
     out->refs[out->count].kind = kind;
     out->refs[out->count].url = u;
     out->count++;

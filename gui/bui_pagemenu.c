@@ -20,6 +20,7 @@
 #define PMU_EXT_ROWS  32u
 
 struct page_menu {
+    dom_node_id node;                  /* the element under the pointer (Inspect Element) */
     int      open;              /* 0: the page has not answered its contextmenu yet */
     uint64_t due;               /* ...and at this time it opens anyway */
     double   x, y, w;
@@ -28,6 +29,7 @@ struct page_menu {
     int      hot;
     int      field;             /* the page's text control under the pointer has the keyboard */
     char    *link, *image, *selection, *page;       /* copies: the document may change under the menu */
+    cairo_surface_t *pixels;    /* the picture under the pointer, decoded, or NULL */
     unsigned on;                /* XU_* */
 };
 
@@ -39,6 +41,7 @@ void pagemenu_close(browser_window *w) {
     free(m->image);
     free(m->selection);
     free(m->page);
+    if (m->pixels != NULL) cairo_surface_destroy(m->pixels);
     free(m);
 }
 
@@ -170,7 +173,7 @@ void pagemenu_open(browser_window *w, double x, double y, int force) {
     if (settings_shown(w) || fip_hot_at(w, x, y) != CHL_FIND_NONE) { pagemenu_close(w); return; }
 
     const rd_block *ctl = input_at_point(w, x, y), *img = image_at_point(w, x, y);
-    dom_node_id node = ctl != NULL ? ctl->node_id : node_at_point(w, x, y);
+    dom_node_id node = ctl != NULL ? ctl->node_id : event_node_at(w, x, y);
     pm_ctx c = { 0 };
     m->link = link_address(w, link_at_point(w, x, y));
     m->image = img != NULL ? image_address(w, img->href) : NULL;
@@ -196,6 +199,9 @@ void pagemenu_open(browser_window *w, double x, double y, int force) {
     c.image = m->image != NULL;
     c.link_fetchable = fetchable(m->link);
     c.image_fetchable = fetchable(m->image);
+    const ui_image *shown = img != NULL ? find_image(w, img->href) : NULL;
+    if (shown != NULL && shown->surface != NULL) m->pixels = cairo_surface_reference(shown->surface);
+    c.image_pixels = m->pixels != NULL;
     c.selection = m->selection;
     c.engine = url_search_engine_name((url_search_engine)w->prefs.search_engine);
     c.can_back = browser_can_back(&w->bs);
@@ -203,6 +209,8 @@ void pagemenu_open(browser_window *w, double x, double y, int force) {
     int star = bookmark_star_state(w);
     c.bookmarkable = star != 0;
     c.bookmarked = star == 2;
+    m->node = node;
+    c.element = node != DOM_NODE_NONE && node != DOM_NODE_PAGE;
     fill(w, m, &c, (size_t)-1);
 
     if (!page_hears(w) || node == DOM_NODE_NONE) { m->open = 1; return; }
@@ -254,7 +262,11 @@ static void take(browser_window *w, int row) {
     case PM_SAVE_LINK:   save_url_as(w, m->link); break;
     case PM_COPY_LINK:   clipboard_set(w, m->link); break;
     case PM_OPEN_IMAGE:  open_link_background(w, m->image); break;
-    case PM_SAVE_IMAGE:  save_url_as(w, m->image); break;
+    case PM_SAVE_IMAGE:
+        if (fetchable(m->image)) save_url_as(w, m->image);
+        else image_save_png(w, m->pixels);
+        break;
+    case PM_COPY_PIXELS: clipboard_set_image(w, m->pixels); break;
     case PM_COPY_IMAGE:  clipboard_set(w, m->image); break;
     case PM_COPY:        clipboard_copy(w); break;
     case PM_CUT:         clipboard_cut(w); break;
@@ -271,8 +283,9 @@ static void take(browser_window *w, int row) {
     case PM_SAVE_PAGE:   save_current_page(w); break;
     case PM_SAVE_PDF:    export_pdf(w); break;
     case PM_EXTENSION:   ext_menu_clicked(w, (size_t)r.ext, r.id, &c); break;
-    case PM_MANAGE_EXTENSIONS: open_internal(w, "about:preferences?cat=extensions"); break;
+    case PM_MANAGE_EXTENSIONS: open_internal(w, "about:addons"); break;
     case PM_CONSOLE:     freebug_show(w); break;
+    case PM_INSPECT:     freebug_inspect(w, m->node, m->x, m->y); break;
     case PM_SEPARATOR: case PM_HEADING: default: break;
     }
     struct page_menu *other = w->pmenu;

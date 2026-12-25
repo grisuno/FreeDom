@@ -126,8 +126,9 @@ int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_st
 /* The style of el's ::before (CSS_PSEUDO_BEFORE) or ::after (CSS_PSEUDO_AFTER)
  * generated box (css_resolve_pseudo) against the same element context.
  * font_size is el's own COMPUTED font-size (the pseudo inherits it) and
- * inherited el's own custom-property chain (NULL = none). */
+ * inherited el's own custom-property chain (NULL = none); line_scale el's computed
+ * line-height (css_style encoding, 0 = normal), which its `lh` lengths count. */
 css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
-                           double font_size, const struct cvr_chain *inherited);
+                           double font_size, const struct cvr_chain *inherited, int line_scale);
 
 #endif /* FREEDOM_CSS_CHAIN_H */

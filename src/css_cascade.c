@@ -198,6 +198,15 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
                                const css_sheet *sheet) {
     double fs = computed_font_size(o, el);
     if (!isfinite(fs) || fs <= 0.0) return;
+    /* `calc(.75em + 1px)`: the inherited size is known here, so the sum becomes a plain length. */
+    if (wem[P_FONTSIZE] != 0 && !o->font_abs && o->font_scale > 0) {
+        fs += (double)wem[P_FONTSIZE] / 1000.0;
+        if (fs < 0.0) fs = 0.0;
+        o->font_scale = css_round_clamp(fs / CL_INITIAL_FONT_SIZE * CSS_FONT_ONE,
+                                        CSS_FONT_SCALE_MIN, CSS_FONT_SCALE_MAX);
+        o->font_abs = 1;
+        fs = computed_font_size(o, el);
+    }
     /* 1lh is the element's computed line-height (CSS Values 4 6.1.1): its own
      * declaration, else the inherited one, else `normal`. ival took each lh at the
      * initial context's, so the correction is (lines) x (used - initial). */
@@ -205,6 +214,12 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
         o->line_scale = CSS_LINE_ABS_BASE
                       + css_round_clamp(css_line_height_px(o->line_scale, fs) * 10.0, 1,
                                         CSS_LINE_ABS_MAX_PX * 10);
+    else if (wem[P_LINEHEIGHT] != 0 && o->line_scale >= CSS_LINE_ABS_BASE)
+        o->line_scale = CSS_LINE_ABS_BASE
+                      + css_round_clamp((css_line_height_px(o->line_scale, fs)
+                                         + (double)wem[P_LINEHEIGHT] / 1000.0
+                                         * (fs - CL_INITIAL_FONT_SIZE)) * 10.0,
+                                        0, CSS_LINE_ABS_MAX_PX * 10);
     int ls = o->line_scale != 0 ? o->line_scale : (el != NULL ? el->line_scale : 0);
     double lh_px = ls > 0 ? css_line_height_px(ls, fs) : CL_NORMAL_LINE_RATIO * fs;
     const double lh0 = CL_NORMAL_LINE_RATIO * CL_INITIAL_FONT_SIZE;
@@ -213,7 +228,8 @@ static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
 
     for (int slot = 0; slot < P_NSLOTS; ++slot) {
         const int lhm = wem[P_NSLOTS + slot];
-        if ((wem[slot] == 0 && lhm == 0) || slot == P_LINEHEIGHT) continue;
+        if ((wem[slot] == 0 && lhm == 0) || slot == P_LINEHEIGHT || slot == P_FONTSIZE)
+            continue;
         /* CSS_LEN_AUTO/UNSET are sentinels, not lengths: scaling them would turn
          * `width:auto` into a number. The emitter already refuses to record a
          * coefficient for auto; this is the belt to that braces. */
@@ -395,8 +411,8 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .bg_grad_n = 0, .bg_grad_angle = 180, .bg_grad_radial = 0,
         .bg_rad_size = 0, .bg_rad_cx = 500, .bg_rad_cy = 500,
         .bg_rad_rx = CG_LEN_UNSET, .bg_rad_ry = CG_LEN_UNSET,
-        .bg_grad_c = { -1, -1, -1, -1 },
-        .bg_grad_pos = { -1, -1, -1, -1 },
+        .bg_grad_c = { -1, -1, -1, -1, -1, -1, -1, -1 },
+        .bg_grad_pos = { -1, -1, -1, -1, -1, -1, -1, -1 },
         .transform_tx = CSS_LEN_UNSET, .transform_ty = CSS_LEN_UNSET,
         .transform_sx = CSS_LEN_UNSET, .transform_sy = CSS_LEN_UNSET,
         .transform_rotate = CSS_LEN_UNSET,
@@ -422,6 +438,8 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .size_bound = { { CSS_LEN_UNSET, 0, CSS_LEN_UNSET, 0 }, { CSS_LEN_UNSET, 0, CSS_LEN_UNSET, 0 } },
         .mask_geo = { CSS_BGR_UNSET, CSS_BGS_UNSET, CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0,
                       CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0 },
+        .bg2_geo = { CSS_BGR_UNSET, CSS_BGS_UNSET, CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0,
+                     CSS_LEN_UNSET, CSS_LEN_UNSET, 0, 0 },
     };
     css_style out = initial;
     /* wem holds two coefficients per slot: [slot] the winner's em, [P_NSLOTS + slot] its lh. */

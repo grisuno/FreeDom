@@ -44,5 +44,25 @@ pedir). Sin `#EXT-X-ENDLIST` ni duraciones (total 0) la pista no busca.
 
 ## Fuera de alcance
 
-Volumen, velocidad, subtítulos, búsqueda dentro de un segmento, la barra del autor (sus
+Velocidad, subtítulos, búsqueda dentro de un segmento, la barra del autor (sus
 eventos `pause`/`seeked` no se emiten al DOM del frame).
+
+
+## `controls` de la página (2026-12-25)
+El motor de la página (`spec/mse.md`) conduce los medios de un sitio de confianza; con el atributo `controls` la ventana
+dibuja la misma barra. `pv_run.media` (`PV_MEDIA_CONTROLS`, `PV_MEDIA_AUDIO`) cruza el IPC; un `<audio>` sin `controls` no
+tiene caja y con él mide 300×40 (`vcl_layout_audio`: la barra es todo el rectángulo).
+- **Dado** un vídeo reproduciéndose, la barra se ve solo con el puntero encima; en pausa o en un `<audio>`, siempre.
+- **Dado** un clic en el botón o en la imagen, la ventana manda `hostmedia` (−1) y el elemento hace `play()`/`pause()`;
+  en la pista, `hostmedia` con el lugar en 1/10000. La página recibe los eventos de siempre.
+- **Dado** algo de la página encima del vídeo, el clic es suyo (`event_node_at`).
+- Sin JS no hay motor: la barra del `<audio>` se pinta inerte y no captura clics.
+Un `<video>`/`<audio>` es un átomo de su línea, como un `<img>` (`is_picture`), y objetivo de clic también en fila propia.
+
+## Botones (tanda 160)
+`vcl_add_buttons(&g, sound, full)` quita sitio a la pista, desde la derecha: pantalla completa, silencio y línea de
+volumen; lo que dejaría la pista por debajo de `VCL_TRACK_MIN` no aparece. `VCL_HIT_FULL`, `VCL_HIT_MUTE` y
+`VCL_HIT_VOLUME` (con `frac`) mandan `hostmedia` −3, −2 y 20000–30000. La barra enseña el volumen que suena (0 en
+silencio). El elemento guarda `volume`/`muted`/`playbackRate` como estado (HTML 4.8.11): un valor fuera de rango lanza y
+el cambio se avisa en una tarea (`volumechange`, `ratechange`). La reproducción HLS propia solo lleva pantalla completa.
+Abierto: subtítulos en la barra; la barra dentro de un iframe.

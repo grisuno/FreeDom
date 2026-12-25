@@ -35,6 +35,7 @@ typedef struct wf_ref {
     int  bold;
     int  italic;
     int  exact;    /* its weight is 400 or 700 (or a range): the first choice for its bold key */
+    int  weight;   /* its one weight when that is 100..900 by hundreds and neither 400 nor 700, else 0 */
     int  subset;   /* its unicode-range leaves out U+0061: a face of last resort */
     /* data: fonts decode at scan time (a data: URL never fits url[]): is_data
      * set with the decoded bytes owned here (freed by wf_list_free); url is
@@ -57,6 +58,27 @@ int wf_scan(const char *css, size_t len, wf_list *out);
  * page may link hundreds of sheets and declare its faces in one). Pure, no allocation. */
 int wf_declares_face(const char *css, size_t len);
 void wf_list_free(wf_list *l);
+
+/* The weights the rules of css (or of a page's html) name outside its @font-face blocks -- font-weight,
+ * a `--*weight*` variable, the font shorthand: bit k for k * 100. Pure, linear. */
+unsigned wf_weights_used(const char *css, size_t len);
+
+/* The @font-face blocks of css[0,len) and nothing else, one per line: what wf_scan reads of a sheet, a
+ * few KiB of the megabytes a site serves. NUL-terminated, owned by the caller; "" when there is none,
+ * NULL on OOM. Pure. */
+char *wf_only_faces(const char *css, size_t len, size_t *out_len);
+
+/* The @font-face blocks of css that `seen` does not know yet, one after another, NUL-terminated and
+ * owned by the caller in *out (NULL for none); returns their length. They are then known. The worker
+ * tells its parent with them which faces a script brought in (spec/webfont.md). Blocks past
+ * WF_SEEN_MAX, or that do not fit WF_NEW_MAX_BYTES, are left out. Pure. */
+#define WF_SEEN_MAX      512
+#define WF_NEW_MAX_BYTES ((size_t)256u * 1024u)
+typedef struct wf_seen {
+    unsigned long long hash[WF_SEEN_MAX];
+    size_t             n;
+} wf_seen;
+size_t wf_new_faces(const char *css, size_t len, wf_seen *seen, char **out);
 
 /* Moves *src into *dst, transferring data_bytes ownership (src is left
  * without bytes). Use instead of struct assignment wherever refs cross list

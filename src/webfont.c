@@ -12,6 +12,7 @@
 #include "webfont.h"
 #include "data_url.h"
 
+#include <ctype.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -345,6 +346,7 @@ static void scan_face_block(const char *s, size_t bstart, size_t bend,
                     if (digits && tmp[q] == '\0') {
                         bold = v >= 600;
                         exact = v == 400 || v == 700;
+                        if (!exact && v >= 100 && v <= 900 && v % 100 == 0) exact = -(int)v;
                     }
                 }
             }
@@ -493,70 +495,148 @@ int wf_declares_face(const char *css, size_t len) {
     return 0;
 }
 
+/* The next @font-face block of css at or after *i: *at is its '@', *open its '{' and *end one past its
+ * '}'. Moves *i past it. 0 when there is none, or it never closes (nothing after it is safe). */
+static int next_face(const char *css, size_t len, size_t *i, size_t *at, size_t *open, size_t *end) {
+    static const char AT[] = "@font-face";
+    const size_t n = sizeof AT - 1;
+    while (*i + n <= len) {
+        size_t f = *i;
+        for (; f + n <= len; ++f) {
+            size_t k = 0;
+            while (k < n && lower_ch(css[f + k]) == AT[k]) ++k;
+            if (k == n) break;
+        }
+        if (f + n > len) return 0;
+        size_t bs = f + n;
+        while (bs < len && css[bs] != '{' && css[bs] != ';') ++bs;   /* ';': not a block at-rule */
+        if (bs >= len || css[bs] != '{') { *i = f + n; continue; }
+        size_t be = bs + 1;
+        int depth = 1, comment = 0;
+        char quote = 0;
+        for (; be < len && depth > 0; ++be) {
+            char c = css[be];
+            if (comment) {
+                if (c == '*' && be + 1 < len && css[be + 1] == '/') { comment = 0; ++be; }
+            } else if (quote != 0) {
+                if (c == quote) quote = 0;
+            } else if (c == '/' && be + 1 < len && css[be + 1] == '*') {
+                comment = 1;
+                ++be;
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '{') {
+                ++depth;
+            } else if (c == '}') {
+                --depth;
+            }
+        }
+        if (depth != 0) return 0;
+        *at = f;
+        *open = bs;
+        *end = be;
+        *i = be;
+        return 1;
+    }
+    return 0;
+}
+
 int wf_scan(const char *css, size_t len, wf_list *out) {
     if (css == NULL || out == NULL) return -1;
     out->refs = NULL;
     out->count = 0;
     out->cap = 0;
-    if (len == 0) return 0;
-    size_t i = 0;
-    while (i < len) {
-        /* Find "@font-face" case-insensitively. */
-        size_t f = len;
-        for (size_t k = i; k + 10 <= len; ++k) {
-            if (css[k] != '@' && css[k] != '!') continue;
-            if (css[k] == '@' && k + 10 <= len
-                && lower_ch(css[k + 1]) == 'f' && lower_ch(css[k + 2]) == 'o'
-                && lower_ch(css[k + 3]) == 'n' && lower_ch(css[k + 4]) == 't'
-                && lower_ch(css[k + 5]) == '-' && lower_ch(css[k + 6]) == 'f'
-                && lower_ch(css[k + 7]) == 'a' && lower_ch(css[k + 8]) == 'c'
-                && lower_ch(css[k + 9]) == 'e') {
-                f = k;
-                break;
-            }
-        }
-        if (f >= len) break;
-        /* Body: next '{' ... matching '}' (strings skipped, comments skipped). */
-        size_t bs = f + 10;
-        while (bs < len && css[bs] != '{') {
-            if (css[bs] == ';') break;   /* not a block at-rule */
-            ++bs;
-        }
-        if (bs >= len || css[bs] != '{') { i = f + 10; continue; }
-        size_t be = bs + 1;
-        {
-            int depth = 1;
-            char quote = 0;
-            int comment = 0;
-            while (be < len && depth > 0) {
-                char c = css[be];
-                if (comment) {
-                    if (c == '*' && be + 1 < len && css[be + 1] == '/') {
-                        comment = 0;
-                        ++be;
-                    }
-                } else if (quote != 0) {
-                    if (c == quote) quote = 0;
-                } else if (c == '/' && be + 1 < len && css[be + 1] == '*') {
-                    comment = 1;
-                    ++be;
-                } else if (c == '"' || c == '\'') {
-                    quote = c;
-                } else if (c == '{') {
-                    ++depth;
-                } else if (c == '}') {
-                    --depth;
-                }
-                ++be;
-            }
-            if (depth != 0) break;   /* unclosed: nothing more to scan safely */
-        }
+    size_t i = 0, at = 0, bs = 0, be = 0;
+    while (out->count < WF_MAX_REFS && next_face(css, len, &i, &at, &bs, &be)) {
         size_t had = out->count;
         int exact = 1;
         scan_face_block(css, bs + 1, be - 1, out, &exact);
-        for (; had < out->count; ++had) out->refs[had].exact = exact;
-        if (out->count >= WF_MAX_REFS) break;
-        i = be;
+        for (; had < out->count; ++had) {
+            out->refs[had].exact = exact > 0;
+            out->refs[had].weight = exact < 0 ? -exact : 0;
+        }
     }
     return 0;
+}
+
+unsigned wf_weights_used(const char *css, size_t len) {
+    unsigned mask = 0;
+    size_t i = 0, at = 0, bs = 0, be = 0, face = 0, face_end = 0;
+    int more = css != NULL && next_face(css, len, &i, &at, &bs, &be);
+    face = more ? at : len;
+    face_end = more ? be : len;
+    for (size_t k = 0; css != NULL && k + 7 < len; ++k) {
+        while (more && k >= face_end) {
+            more = next_face(css, len, &i, &at, &bs, &be);
+            face = more ? at : len;
+            face_end = more ? be : len;
+        }
+        if (k >= face && k < face_end) { k = face_end - 1; continue; }     /* a descriptor, not a use */
+        const char c = (char)(css[k] | 0x20);
+        size_t p;
+        if (c == 'w' && ci_eq_span(css + k, 6, "weight")) p = k + 6;       /* font-weight and the variables it reads */
+        else if (c == 'f' && ci_eq_span(css + k, 5, "font:")) p = k + 4;
+        else continue;
+        const int shorthand = css[p] == ':';
+        while (p < len && (isalnum((unsigned char)css[p]) || css[p] == '-' || css[p] == '_')) ++p;
+        while (p < len && (css[p] == ' ' || css[p] == '\t')) ++p;
+        if (p >= len || css[p] != ':') continue;
+        for (size_t end = (len - p > 48) ? p + 48 : len; p < end && css[p] != ';' && css[p] != '}'; ++p) {
+            const char after = (p + 3 < len) ? css[p + 3] : ' ';
+            if (p + 2 < len && css[p] >= '1' && css[p] <= '9' && css[p + 1] == '0' && css[p + 2] == '0'
+                && (css[p - 1] == ' ' || css[p - 1] == ':') && !isalnum((unsigned char)after)
+                && after != '.' && after != '%')
+                mask |= 1u << (css[p] - '0');
+            else if (!shorthand && css[p] == ',') break;
+        }
+    }
+    return mask;
+}
+
+char *wf_only_faces(const char *css, size_t len, size_t *out_len) {
+    size_t n = 0, i = 0, at = 0, bs = 0, be = 0;
+    *out_len = 0;
+    if (css == NULL) return NULL;
+    while (next_face(css, len, &i, &at, &bs, &be)) n += be - at + 1;   /* disjoint blocks: at most 2 * len */
+    char *t = (n < (size_t)-1) ? (char *)malloc(n + 1) : NULL;
+    if (t == NULL) return NULL;
+    size_t w = 0;
+    for (i = 0; w < n && next_face(css, len, &i, &at, &bs, &be) && be - at < n - w; t[w++] = '\n') {
+        memcpy(t + w, css + at, be - at);
+        w += be - at;
+    }
+    t[w] = '\0';
+    *out_len = w;
+    return t;
+}
+
+static unsigned long long block_hash(const char *s, size_t n) {
+    unsigned long long h = 1469598103934665603ull;
+    for (size_t i = 0; i < n; ++i) h = (h ^ (unsigned char)s[i]) * 1099511628211ull;
+    return h;
+}
+
+size_t wf_new_faces(const char *css, size_t len, wf_seen *seen, char **out) {
+    *out = NULL;
+    if (css == NULL || seen == NULL) return 0;
+    char *t = NULL;
+    size_t tn = 0, i = 0, at = 0, bs = 0, be = 0;
+    while (seen->n < WF_SEEN_MAX && next_face(css, len, &i, &at, &bs, &be)) {
+        const size_t n = be - at;
+        unsigned long long h = block_hash(css + at, n);
+        size_t k = 0;
+        while (k < seen->n && seen->hash[k] != h) ++k;
+        if (k < seen->n || n > WF_NEW_MAX_BYTES - tn - 1) continue;
+        char *g = (char *)realloc(t, tn + n + 2);
+        if (g == NULL) break;
+        t = g;
+        memcpy(t + tn, css + at, n);
+        tn += n;
+        t[tn++] = '\n';
+        t[tn] = '\0';
+        seen->hash[seen->n++] = h;
+        if (tn + 1 >= WF_NEW_MAX_BYTES) break;
+    }
+    *out = t;
+    return tn;
 }

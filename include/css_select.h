@@ -89,7 +89,7 @@ enum { PSEUDO_LINK = 0, PSEUDO_NEVER, PSEUDO_HOVER, PSEUDO_ROOT,
         /* :scope (Selectors 4 8.4), driven by CSEL_STATE_SCOPE. */
         PSEUDO_SCOPE, PSEUDO_DEFINED,
         /* The top layer (HTML 6.12, 4.11.4), read off CSEL_TOP_ATTR; :open off `open`. */
-        PSEUDO_POPOVER_OPEN, PSEUDO_MODAL, PSEUDO_OPEN };
+        PSEUDO_POPOVER_OPEN, PSEUDO_MODAL, PSEUDO_FULLSCREEN, PSEUDO_OPEN };
 
 /* Host mark of an element in the top layer: "p" an open popover, "m" a modal dialog. */
 #define CSEL_TOP_ATTR "data-fzt"

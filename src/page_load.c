@@ -14,9 +14,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* @font-face stash bounds (spec/webfont.md b3b, anti-DoS). Beyond them the pass runs on what fit. */
-#define PGL_CSS_MAX_SHEETS 16u
-#define PGL_CSS_MAX_BYTES  ((size_t)(2u * 1024u * 1024u))
+/* @font-face stash bounds (spec/webfont.md b3b, anti-DoS), of the blocks alone: a sheet may be megabytes
+ * and a page may have dozens. Beyond them the pass runs on what fit. */
+#define PGL_CSS_MAX_SHEETS 64u
+#define PGL_CSS_MAX_BYTES  ((size_t)(8u * 1024u * 1024u))
 #define PGL_FONTS_MAX      64u
 
 static char *dup_n(const char *s, size_t n) {
@@ -37,13 +38,39 @@ void pgl_css_free(pgl_css *c) {
     memset(c, 0, sizeof *c);
 }
 
+/* Keeps the font faces of a sheet and its base. -1 past the bounds or on OOM. */
+static int css_keep(pgl_css *c, const char *abs, const char *body, size_t len) {
+    if (c->n >= PGL_CSS_MAX_SHEETS) return -1;
+    char *b = wf_only_faces(body, len, &len);
+    if (b == NULL || len > PGL_CSS_MAX_BYTES - c->bytes) {
+        free(b);
+        return -1;
+    }
+    if (c->url == NULL) {
+        c->url = (char **)calloc(PGL_CSS_MAX_SHEETS, sizeof *c->url);
+        c->text = (char **)calloc(PGL_CSS_MAX_SHEETS, sizeof *c->text);
+        c->len = (size_t *)calloc(PGL_CSS_MAX_SHEETS, sizeof *c->len);
+    }
+    char *u = dup_n(abs, strlen(abs));
+    if (c->url == NULL || c->text == NULL || c->len == NULL || u == NULL || b == NULL) {
+        free(u);
+        free(b);
+        return -1;
+    }
+    c->url[c->n] = u;
+    c->text[c->n] = b;
+    c->len[c->n++] = len;
+    c->bytes += len;
+    return 0;
+}
+
 /* tab_css_sink_fn: retains a served sheet with the absolute URL its fonts resolve against. */
 static void css_sink(void *ctx, const char *url, const char *body, size_t len, const char *ctype) {
     pgl_load *l = (pgl_load *)ctx;
     (void)ctype;
     if (url == NULL || body == NULL || len == 0 || l->url == NULL) return;
+    l->css.weights |= wf_weights_used(body, len);
     if (!wf_declares_face(body, len)) return;
-    if (l->css.n >= PGL_CSS_MAX_SHEETS || len > PGL_CSS_MAX_BYTES - l->css.bytes) return;
     ln_result ln;
     const char *abs = "";
     char own[URL_MAX_LEN];
@@ -55,22 +82,7 @@ static void css_sink(void *ctx, const char *url, const char *body, size_t len, c
             || ln.kind != LN_TARGET_HTTPS) return;
         abs = ln.target;
     }
-    pgl_css *c = &l->css;
-    if (c->url == NULL) {
-        c->url = (char **)calloc(PGL_CSS_MAX_SHEETS, sizeof *c->url);
-        c->text = (char **)calloc(PGL_CSS_MAX_SHEETS, sizeof *c->text);
-        c->len = (size_t *)calloc(PGL_CSS_MAX_SHEETS, sizeof *c->len);
-    }
-    char *u = dup_n(abs, strlen(abs)), *b = dup_n(body, len);
-    if (c->url == NULL || c->text == NULL || c->len == NULL || u == NULL || b == NULL) {
-        free(u);
-        free(b);
-        return;
-    }
-    c->url[c->n] = u;
-    c->text[c->n] = b;
-    c->len[c->n++] = len;
-    c->bytes += len;
+    (void)css_keep(&l->css, abs, body, len);
 }
 
 void pgl_run(pgl_load *l) {
@@ -132,9 +144,12 @@ pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const 
     return f;
 }
 
+static int fetch_kept(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype);
+
 /* wf_fetch_fn of the download half: fetches and remembers. */
 static int fetch_keep(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype) {
     pgl_fonts *f = (pgl_fonts *)ctx;
+    if (fetch_kept(ctx, url, st, body, len, ctype) == 0) return 0;     /* from the faces it grew from */
     if (f->n >= PGL_FONTS_MAX) return -1;
     int rc = f->fetch(f->fetch_ctx, "GET", url, NULL, 0, st, body, len, ctype);
     if (rc != 0 || *body == NULL) return -1;
@@ -160,14 +175,50 @@ static int fetch_kept(void *ctx, const char *url, int *st, char **body, size_t *
     return -1;
 }
 
+/* wf_fetch_fn: what is at hand; asking for anything else is noted, not done. */
+typedef struct { pgl_fonts *f; int missing; } font_probe;
+static int fetch_probe(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype) {
+    font_probe *p = (font_probe *)ctx;
+    if (fetch_kept(p->f, url, st, body, len, ctype) == 0) return 0;
+    p->missing = 1;
+    return -1;
+}
+
+pgl_fonts *pgl_fonts_more(const pgl_fonts *prev, const char *css, size_t len, const char *url,
+                          tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *)) {
+    pgl_css sheets;
+    memset(&sheets, 0, sizeof sheets);
+    sheets.weights = (prev != NULL ? prev->css.weights : 0) | wf_weights_used(css, len);
+    int ok = 0;
+    for (size_t i = 0; prev != NULL && i < prev->css.n; ++i)
+        ok |= css_keep(&sheets, prev->css.url[i], prev->css.text[i], prev->css.len[i]);
+    ok |= css_keep(&sheets, url != NULL ? url : "", css, len);
+    pgl_fonts *f = pgl_fonts_new(&sheets, prev != NULL ? prev->html : NULL, prev != NULL ? prev->html_len : 0,
+                                 url, fetch, fetch_ctx, free_ctx);
+    if (f == NULL) return NULL;
+    for (size_t i = 0; prev != NULL && i < prev->n; ++i) {
+        if (prev->got[i].url == NULL || prev->got[i].body == NULL) continue;
+        f->got[f->n].url = dup_n(prev->got[i].url, strlen(prev->got[i].url));
+        f->got[f->n].body = dup_n(prev->got[i].body, prev->got[i].len);
+        f->got[f->n].ctype = (prev->got[i].ctype != NULL) ? dup_n(prev->got[i].ctype, strlen(prev->got[i].ctype)) : NULL;
+        f->got[f->n].len = prev->got[i].len;
+        f->got[f->n++].status = prev->got[i].status;
+    }
+    font_probe p = { f, 0 };
+    if (ok == 0) (void)wf_prefetch_document(fetch_probe, &p, f->url, f->sheets, f->css.n, f->html, f->html_len, f->css.weights);
+    if (p.missing) return f;
+    pgl_fonts_free(f);
+    return NULL;
+}
+
 void pgl_fonts_run(pgl_fonts *f) {
     if (f != NULL)
-        (void)wf_prefetch_document(fetch_keep, f, f->url, f->sheets, f->css.n, f->html, f->html_len);
+        (void)wf_prefetch_document(fetch_keep, f, f->url, f->sheets, f->css.n, f->html, f->html_len, f->css.weights);
 }
 
 int pgl_fonts_apply(pgl_fonts *f) {
     if (f == NULL) return 0;
-    return wf_load_document(fetch_kept, f, f->url, f->sheets, f->css.n, f->html, f->html_len);
+    return wf_load_document(fetch_kept, f, f->url, f->sheets, f->css.n, f->html, f->html_len, f->css.weights);
 }
 
 const char *pgl_fonts_url(const pgl_fonts *f) { return (f != NULL) ? f->url : NULL; }

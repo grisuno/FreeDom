@@ -1,7 +1,7 @@
 /*
  * bui_replaced -- the box of a replaced element (<img>, <svg>, <video>): its own margin, border and
  * padding around the picture, where its row places it, and the effects (transform, opacity, filter,
- * blend) its style composes it with. That box never opens in the flow: whoever paints the picture
+ * blend) its style composes it with. In the flow that box never opens: whoever paints the picture
  * asks here.
  */
 
@@ -9,12 +9,21 @@
 
 #include "bui_shared.h"
 
+/* An out-of-flow picture is the one whose box does open: that box spends the padding, paints the frame
+ * and is placed by the margins (build_positioned_layouts). Its own layout sees it static. */
+static int opens_its_box(const rd_doc *doc, const rd_block *b, const pv_box_def *d) {
+    if (b->kind != RD_IMAGE && b->kind != RD_SVG) return 0;
+    return d->position == BT_POS_ABSOLUTE || d->position == BT_POS_FIXED
+        || (doc->oof_view_root > 0 && doc->oof_view_root - 1 == (int)b->own_box_id);
+}
+
 repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w) {
     repl_edges e;
     memset(&e, 0, sizeof e);
     if (doc == NULL || b == NULL || b->own_box_id < 0) return e;
     const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
     if (d == NULL) return e;
+    if (opens_its_box(doc, b, d)) return e;
     e.pl = box_pad_px(d->pad_l, d->pad_l_pct, cb_w);
     e.pr = box_pad_px(d->pad_r, d->pad_r_pct, cb_w);
     e.pt = box_pad_px(d->pad_t, d->pad_t_pct, cb_w);
@@ -28,8 +37,8 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w) {
         e.mt = bx_lp_px(d->box_mt, d->box_mt_pct, cb_w);
     if (d->box_mb != PV_LEN_UNSET || d->box_mb_pct != 0)
         e.mb = bx_lp_px(d->box_mb, d->box_mb_pct, cb_w);
-    if (e.mt < 0.0) e.mt = 0.0;
-    if (e.mb < 0.0) e.mb = 0.0;
+    if (e.mt < 0.0) { e.pull_t = e.mt; e.mt = 0.0; }
+    if (e.mb < 0.0) { e.pull_b = e.mb; e.mb = 0.0; }
     return e;
 }
 
@@ -68,7 +77,7 @@ void paint_replaced_frame(cairo_t *cr, const browser_window *w, const rd_block *
                           const repl_edges *e, double x, double y, double cw, double ch) {
     if (cr == NULL || w->doc == NULL || b->own_box_id < 0) return;
     const pv_box_def *d = rd_box_at(w->doc, (size_t)b->own_box_id);
-    if (d == NULL) return;
+    if (d == NULL || opens_its_box(w->doc, b, d)) return;
     rc_box bx;
     memset(&bx, 0, sizeof bx);
     rc_box_copy_decoration(&bx, d);

@@ -198,11 +198,15 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
      * that split words by cluster (break-word, ellipsis) fall back to full-size
      * capitals; xv carries that transform so measure and paint agree there. */
     L->cr = cr;
-    int smallcaps = (x->font_variant == CSS_FV_SMALL_CAPS
-                     && (x->transform == CSS_TT_UNSET || x->transform == CSS_TT_NONE));
+    int plain = x->transform == CSS_TT_UNSET || x->transform == CSS_TT_NONE;
+    /* text-transform acts first (CSS Text 3 2.1): lowercased text is all small capitals. */
+    int allcaps = x->font_variant == CSS_FV_ALL_SMALL_CAPS
+               || (x->font_variant == CSS_FV_SMALL_CAPS && x->transform == CSS_TT_LOWERCASE);
+    int smallcaps = allcaps || (x->font_variant == CSS_FV_SMALL_CAPS && plain);
     int xform = smallcaps ? CSS_TT_UPPERCASE : x->transform;
     rc_ext xv = *x;
     xv.transform = xform;
+    if (allcaps) xv.font_variant = CSS_FV_ALL_SMALL_CAPS;
     x = &xv;
 
     /* 2026-07-10: author tab-size inside a <pre>-like block. Tabs become that many
@@ -583,15 +587,15 @@ int svg_pct_height(const rd_doc *doc, const rd_block *b) {
 }
 
 /* The size an inline <svg> takes in a column of avail_w px: a percentage width IS the used
- * width (CSS 2.1 10.3.2) and leaves a declared height alone; one declared in px spills out of a
- * narrower column unless its max-width says otherwise; any other one is kept inside. */
+ * width (CSS 2.1 10.3.2) and leaves a declared height alone; one declared in px, or given by a
+ * declared height and the ratio, spills out of a narrower column unless its max-width says otherwise; any other one is kept inside. */
 static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h) {
     svg_intrinsic_size(b, out_w, out_h);
     if (avail_w <= 0.0 || *out_w <= 0.0) return;
     double used = (b->box_w_pct > 0) ? avail_w * (double)b->box_w_pct / 1000.0 : *out_w;
     if (b->box_w_pct <= 0) {
         double cap = avail_w;
-        if (b->video_w > 0) cap = bx_width_cap(b->box_mw, b->box_mw_pct, avail_w);
+        if (b->video_w > 0 || b->video_h > 0) cap = bx_width_cap(b->box_mw, b->box_mw_pct, avail_w);
         if (cap <= 0.0 || used <= cap) return;
         used = cap;
     }
@@ -649,10 +653,13 @@ static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_them
     return 1;
 }
 
+int is_picture(const rd_block *b) { return b->kind == RD_IMAGE || b->kind == RD_SVG || b->kind == RD_VIDEO; }
+
 static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,
                                 const rd_block *b, double avail_w,
                                 double *out_w, double *out_h) {
     if (b->kind == RD_INPUT) return input_inline_size(cr, w, th, b, avail_w, out_w, out_h);
+    if (b->kind == RD_VIDEO) { video_display_size(w, b, avail_w, out_w, out_h); return 1; }
     if (b->kind == RD_SVG) {
         double sw, sh;
         svg_display_size(b, avail_w, &sw, &sh);
@@ -681,7 +688,7 @@ static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_t
  * 2.1 9.2.2). `<p>text <img> text</p>` flows; `<div><img></div>` still gets its
  * own row, because there the image opens the block. */
 int replaced_is_inline_level(const rc_state *s, const rd_block *b) {
-    if (b->kind != RD_SVG && b->kind != RD_IMAGE && !input_inline_eligible(b)) return 0;
+    if (!is_picture(b) && !input_inline_eligible(b)) return 0;
     if (b->block_break) return 0;
     return s->line_open;
 }
@@ -735,7 +742,7 @@ static int run_opens_block(const rd_doc *doc, size_t i) {
  * that next run's index, or 0 when the element is not followed by inline flow. */
 size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
     const rd_block *b = rd_at(doc, i);
-    if (b->kind != RD_SVG && b->kind != RD_IMAGE && !input_inline_eligible(b)) return 0;
+    if (!is_picture(b) && !input_inline_eligible(b)) return 0;
     return line_mate_of(doc, i, end);
 }
 
@@ -768,7 +775,7 @@ static size_t line_mate_of(const rd_doc *doc, size_t i, size_t end) {
             if (blank && !run_in_atom(doc, n, b->block_id)) continue;
             return k;
         }
-        if (n->kind == RD_IMAGE || n->kind == RD_SVG || input_inline_eligible(n) ||
+        if (is_picture(n) || input_inline_eligible(n) ||
             control_atom_box(doc, n) >= 0) {
             if (n->float_id != b->float_id || n->cont_id != b->cont_id || n->cont_item != b->cont_item) return 0;
             return k;
@@ -875,7 +882,7 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     }
     /* An atomic inline sits on the baseline, so its whole height is ascent. */
     if (rasc > s->line_asc) s->line_asc = rasc;
-    s->line_any_theme = 1;
+    line_note_box(s, rasc, 0.0, 0.0);
     return 1;
 }
 
@@ -912,11 +919,11 @@ void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w) {
     double cb_w = content_w, cb_h = 0.0;
     for (size_t r = 0; r < L->nrow; ++r) {
         rc_row *row = &L->rows[r];
-        size_t n = (row->kind == RC_IMAGE || row->kind == RC_SVG) ? 1 : (row->kind == RC_TEXT) ? row->count : 0;
+        size_t n = (row->kind == RC_IMAGE || row->kind == RC_SVG || row->kind == RC_VIDEO) ? 1 : (row->kind == RC_TEXT) ? row->count : 0;
         for (size_t k = 0; k < n; ++k) {
             rc_frag *f = (row->kind == RC_TEXT) ? &L->frags[row->first + k] : NULL;
             const rd_block *b = (f != NULL) ? f->repl : row->blk;
-            if (b == NULL || (b->kind != RD_IMAGE && b->kind != RD_SVG) || b->own_box_id < 0) continue;
+            if (b == NULL || !is_picture(b) || b->own_box_id < 0) continue;
             const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
             if (d == NULL || d->position != BT_POS_RELATIVE) continue;
             if (b->block_id != last_id) {
@@ -1043,19 +1050,39 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
     return 0;
 }
 
-/* The strut of the line a lone inline picture sits on (CSS 2.1 10.8.1): how far its block's font and
- * line-height reach above and below the baseline the picture stands on. */
-static int lone_strut(cairo_t *cr, const ui_theme *th, const rd_block *b, double *above, double *below) {
-    if (cr == NULL || !b->img_strut || b->valign != 0) return 0;
+int strut_extents(cairo_t *cr, const ui_theme *th, const rd_block *b, double *up, double *down) {
+    if (cr == NULL || b->img_strut != 1) return 0;
     double size = th->body_font;
     if (b->font_scale > 0) size = size * (double)b->font_scale / CSS_FONT_ONE;
     content_font_ex(cr, size, 0, 0, b->font_family, b->fontface, tsh_local_handle(b->font_list));
     cairo_font_extents_t fe;
     cairo_font_extents(cr, &fe);
     double lead = (b->line_scale > 0) ? (bx_line_height_px(b->line_scale, size) - fe.ascent - fe.descent) / 2.0 : 0.0;
-    *above = fe.ascent + lead;
-    *below = fe.descent + lead;
-    if (*below < 0.0) *below = 0.0;
+    *up = fe.ascent + lead;
+    *down = fe.descent + lead;
+    return 1;
+}
+
+/* The room the strut of its line leaves over and under a lone inline picture h px tall (CSS 2.1 10.8.1): its
+ * block's font and line-height reach past the picture, which stands on the baseline or is raised off it. */
+static int lone_strut(cairo_t *cr, const ui_theme *th, const rd_block *b, double h, double *above, double *below) {
+    double up = 0.0, down = 0.0, drop = 0.0;
+    if (!strut_extents(cr, th, b, &up, &down)) return 0;
+    if (b->valign == CSS_VA_TOP || b->valign == CSS_VA_BOTTOM) {
+        double room = fmax(0.0, up + down - h);
+        *above = (b->valign == CSS_VA_BOTTOM) ? room : 0.0;
+        *below = room - *above;
+        return 1;
+    }
+    if (b->valign == CSS_VA_MIDDLE) {
+        cairo_text_extents_t xe;
+        cairo_text_extents(cr, "x", &xe);
+        drop = (h + xe.y_bearing) / 2.0;
+    } else if (b->valign != CSS_VA_UNSET && b->valign != CSS_VA_BASELINE) {
+        return 0;
+    }
+    *above = fmax(0.0, up - (h - drop));     /* drop: how far its bottom edge is under the baseline */
+    *below = fmax(0.0, down - drop);
     return 1;
 }
 
@@ -1069,12 +1096,29 @@ int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
     double left = 0.0, width = content_w;
     if (s->box_depth > 0) rc_box_context(s, content_w, &left, &width);
     size_t before = L->nrow;
-    if (!emit_replaced_row_at(cr, w, L, s, th, b, width, doc)) return 0;
+    repl_edges ed = replaced_edges(doc, b, width);
+    const double gap = s->pending_gap;
+    const int block = b->img_strut == PV_STRUT_BLOCK;
+    if (block) {   /* the row holds its margins: only what they add to the neighbours' moves it */
+        double mt = ed.mt + ed.pull_t;
+        s->pending_gap = (collapse_into_parent(L, s, mt) ? 0.0 : bf_collapse(gap, mt)) - ed.mt;
+    } else {
+        s->pending_gap += ed.pull_t;
+    }
+    if (!emit_replaced_row_at(cr, w, L, s, th, b, width, doc)) {
+        s->pending_gap = gap;
+        return 0;
+    }
+    if (block) {
+        s->cur_top -= ed.mb;
+        s->prev_bottom = bf_collapse(s->prev_bottom, ed.mb + ed.pull_b);
+    } else {
+        s->cur_top += ed.pull_b;
+    }
     double above, below;
-    if (L->nrow > before && lone_strut(cr, th, b, &above, &below)) {
-        rc_row *r = &L->rows[L->nrow - 1];
-        if (above > r->height) { r->top += above - r->height; s->cur_top += above - r->height; }
-        s->cur_top += below;
+    if (L->nrow > before && lone_strut(cr, th, b, L->rows[L->nrow - 1].height, &above, &below)) {
+        L->rows[L->nrow - 1].top += above;
+        s->cur_top += above + below;
     }
     if (L->nrow > before) L->rows[L->nrow - 1].x_off += left;
     return 1;
@@ -1100,6 +1144,13 @@ void block_text_style(const browser_window *w, const ui_theme *th, const rd_bloc
     }
 }
 
+/* The three markers a UA draws as shapes (CSS Lists 3 6.1), whatever the glyphs of the font. */
+static int bullet_of(const char *t, size_t n) {
+    static const char *const G[3] = { "\xE2\x80\xA2 ", "\xE2\x97\xA6 ", "\xE2\x96\xAA " };
+    for (int k = 0; k < 3; ++k) if (n == strlen(G[k]) && memcmp(t, G[k], n) == 0) return k + 1;
+    return 0;
+}
+
 /* The marker of an outside list item: a fragment ending where the item's first line starts, that the inline
  * boxes open there do not hold. Returns the bytes of b->text it took. */
 static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double size,
@@ -1111,8 +1162,10 @@ static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     content_font_ex(cr, size, bold, italic, x->family, x->webfont, x->localfont);
     cairo_font_extents_t fe;
     cairo_font_extents(cr, &fe);
-    double mw = measure_slice(cr, b->text, ml);
+    const int bullet = bullet_of(b->text, ml);
+    double mw = bullet ? size * (UI_BULLET_CENTRE + UI_BULLET_SIZE / 2.0) : measure_slice(cr, b->text, ml);
     open_line(L, s);
+    const size_t f0 = L->nfrag;
     double pen = s->pen_x;
     s->pen_x -= mw;
     int bg = s->bg_rgb;
@@ -1120,6 +1173,7 @@ static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     for (int o = 0; o < s->n_ibx; ++o) if (s->ibx[o].frag0 == L->nfrag) ++s->ibx[o].frag0;
     flow_emit_frag(L, s, &fe, b->text, ml, mw, size, bold, italic, 0, 0, 0, color, NULL,
                    b->node_id, b->block_id, x);
+    if (L->nfrag > f0) L->frags[f0].bullet = bullet;
     s->bg_rgb = bg;
     s->pen_x = pen;
     s->prev_ended_ws = 0;

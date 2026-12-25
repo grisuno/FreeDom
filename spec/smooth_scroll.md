@@ -74,3 +74,5 @@ int    sms_active(const sms_state *s);
 Física de inercia (*fling*) tras soltar el dedo, desplazamiento horizontal y desplazamiento
 suave de contenedores `overflow:auto` internos. `scroll-behavior: smooth` del autor anima los
 saltos a un fragmento desde la tanda 103 (`spec/anchor.md`, `FC_SMOOTH_SCROLL_ANCHOR_MS`).
+
+La posición animada se redondea a píxel entero al pintarse: las copias escaladas y los textos no se remuestrean por cuadro.

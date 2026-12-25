@@ -146,6 +146,19 @@ void svp_draw_ex(cairo_t *cr, const sv_image *img,
     svp_draw_images(cr, img, x, y, w, h, current_rgb, draw_text, NULL, NULL);
 }
 
+/* The dashes of the current path, unless there would be more of them than anyone can see: a hostile
+ * pattern of tiny dashes along a huge path is work without a picture. */
+#define SVP_MAX_DASHES 20000.0
+static void svp_set_dash(cairo_t *cr, const sv_shape *sh) {
+    cairo_set_dash(cr, NULL, 0, 0.0);
+    if (sh->ndash <= 0) return;
+    double x0, y0, x1, y1, sum = 0.0;
+    cairo_path_extents(cr, &x0, &y0, &x1, &y1);
+    for (int i = 0; i < sh->ndash; ++i) sum += sh->dash[i];
+    if (!(((x1 - x0) + (y1 - y0)) * (double)(1 + sh->count) / sum < SVP_MAX_DASHES)) return;
+    cairo_set_dash(cr, sh->dash, sh->ndash, sh->dash_offset);
+}
+
 /* Intersects the clip with clip k and its parents. Each shape keeps its own transform; the path they
  * build together is one union. A clip without shapes leaves nothing. */
 static void svp_clip(cairo_t *cr, const sv_image *img, int k) {
@@ -281,6 +294,7 @@ void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, doubl
             cairo_set_line_join(cr, (sh->linejoin == 1) ? CAIRO_LINE_JOIN_ROUND
                                   : (sh->linejoin == 2) ? CAIRO_LINE_JOIN_BEVEL
                                                         : CAIRO_LINE_JOIN_MITER);
+            svp_set_dash(cr, sh);
             cairo_stroke(cr);
         }
         cairo_new_path(cr);

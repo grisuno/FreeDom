@@ -1039,6 +1039,59 @@ static void test_grid_place_explicit_cells(void **state) {
     assert_int_equal(row[3], 1); assert_int_equal(col[3], 1);
 }
 
+/* Line names (spec/grid_areas.md section 7). */
+static void name_sides(const char *tracks, const char *areas, int n, const char *place, int *pos, int *span) {
+    fx_line_names l;
+    fx_area_map m;
+    int s = 0, e = 0;
+    fx_line_names_parse(tracks, &l);
+    int have = areas != NULL && fx_grid_areas_parse(areas, &m) == FX_OK;
+    assert_int_equal(fx_grid_line_parse(place, &s, &e), 1);
+    fx_grid_names_resolve(&l, have ? &m : NULL, 1, n, &s, &e);
+    assert_true(s < FX_GL_NAME_BASE && e < FX_GL_NAME_BASE);
+    fx_grid_line_resolve(s, e, n, pos, span);
+}
+
+static void test_grid_line_names(void **state) {
+    (void)state;
+    static const char mdn[] = "[full-start] minmax(1rem, 1fr) [content-start side] minmax(0, 48rem) "
+                              "[content-end] 1fr [full-end]";
+    static const struct { const char *tracks, *areas; int n; const char *place; int pos, span; } c[] = {
+        { mdn, NULL, 3, "content", 1, 1 },
+        { mdn, NULL, 3, "full", 0, 3 },
+        { mdn, NULL, 3, "full-start / content-end", 0, 2 },
+        { mdn, NULL, 3, "content-start / full-end", 1, 2 },
+        { mdn, NULL, 3, "side", 1, 1 },
+        { mdn, NULL, 3, "content / span 2", 1, 2 },
+        { "repeat(3, [c] 1fr [d]) [z] 2fr", NULL, 4, "d / z", 1, 2 },
+        { "repeat(2, [x] minmax(0, 1fr))[end] 10px", NULL, 3, "x / end", 0, 2 },
+        { "1fr 1fr 1fr", "'h h h' 'n m m'", 3, "m", 1, 2 },
+        { "1fr 1fr 1fr", "'h h h' 'n m m'", 3, "n-end / m-end", 1, 2 },
+        { mdn, NULL, 3, "nowhere", 4, 1 },             /* the first implicit line */
+        { "repeat(auto-fill, [c] 10px)", NULL, -1, "c", -1, 1 },
+    };
+    for (size_t i = 0; i < sizeof c / sizeof c[0]; ++i) {
+        int pos = -9, span = -9;
+        name_sides(c[i].tracks, c[i].areas, c[i].n, c[i].place, &pos, &span);
+        if (pos != c[i].pos || span != c[i].span) print_message("row %zu: %d %d\n", i, pos, span);
+        assert_int_equal(pos, c[i].pos);
+        assert_int_equal(span, c[i].span);
+    }
+    fx_line_names l;
+    fx_line_names_parse("[a 1fr", &l);                 assert_int_equal(l.n, 0);
+    fx_line_names_parse("[a] 1fr )", &l);              assert_int_equal(l.n, 0);
+    fx_line_names_parse("repeat(9, [a b c] 1fr)", &l); assert_int_equal(l.n, 0);   /* too many: none */
+    fx_line_names_parse("repeat(9999999, [])", &l);    assert_int_equal(l.n, 0);
+    fx_line_names_parse(NULL, &l);                     assert_int_equal(l.n, 0);
+    int s = 0, e = 0;
+    fx_line_names_parse(mdn, &l);
+    fx_grid_area_side(&l, fx_grid_area_hash("nowhere"), &s, &e);
+    assert_int_equal(s, 0);
+    fx_grid_area_side(&l, fx_grid_area_hash("content"), &s, &e);
+    fx_grid_names_resolve(&l, NULL, 1, 3, &s, &e);
+    assert_int_equal(s, 2); assert_int_equal(e, 3);
+}
+
 /* grid-column / grid-row line placement (spec/grid_areas.md section 6). */
 static void test_grid_line_side(void **state) {
     (void)state;
@@ -1055,7 +1108,8 @@ static void test_grid_line_side(void **state) {
     assert_int_equal(fx_grid_line_side("0", &v), 0);
     assert_int_equal(fx_grid_line_side("span 0", &v), 0);
     assert_int_equal(fx_grid_line_side("span", &v), 0);
-    assert_int_equal(fx_grid_line_side("main-start", &v), 0);
+    assert_int_equal(fx_grid_line_side("inherit", &v), 0);
+    assert_int_equal(fx_grid_line_side("a\\62", &v), 0);
     assert_int_equal(fx_grid_line_side("2 main", &v), 0);
     assert_int_equal(fx_grid_line_side("1.5", &v), 0);
     assert_int_equal(fx_grid_line_side("", &v), 0);
@@ -1083,7 +1137,7 @@ static void test_grid_line_parse(void **state) {
     assert_int_equal(fx_grid_line_parse("1/2/3", &s, &e), 0);
     assert_int_equal(fx_grid_line_parse("1/", &s, &e), 0);
     assert_int_equal(fx_grid_line_parse("/2", &s, &e), 0);
-    assert_int_equal(fx_grid_line_parse("a/b", &s, &e), 0);
+    assert_int_equal(fx_grid_line_parse("a/2 b", &s, &e), 0);
     assert_int_equal(s, 9); assert_int_equal(e, 9);
 }
 
@@ -1424,6 +1478,7 @@ int main(void) {
         cmocka_unit_test(test_autofill_count),
         cmocka_unit_test(test_grid_column_count_for_column_flow),
         cmocka_unit_test(test_grid_line_side),
+        cmocka_unit_test(test_grid_line_names),
         cmocka_unit_test(test_grid_line_parse),
         cmocka_unit_test(test_grid_line_resolve_table),
         cmocka_unit_test(test_grid_place_fixed_col_auto_row),

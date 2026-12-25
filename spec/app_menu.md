@@ -34,6 +34,7 @@ Filas en orden (separadores incluidos):
 | Site information | `AM_SITE_INFO` | |
 | Freebug console | `AM_FREEBUG` (marcable) | F12 |
 | — | | |
+| Extensions (`about:addons`) | `AM_EXTENSIONS` | |
 | Settings | `AM_SETTINGS` | |
 | Quit | `AM_QUIT` | Ctrl+Q |
 

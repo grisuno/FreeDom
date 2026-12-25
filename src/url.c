@@ -812,6 +812,23 @@ url_status url_resolve_page(const char *base, const char *ref, char *out, size_t
     return url_resolve_extension(base, ref, out, outsz);
 }
 
+url_status url_serialize(const char *url, char *out, size_t cap) {
+    if (url == NULL || out == NULL || cap == 0) return URL_ERR_NULL_ARG;
+    out[0] = '\0';
+    size_t auth = 0;
+    if (ci_prefix(url, "https://") || ci_prefix(url, "http://")) {
+        auth = (size_t)(strstr(url, "//") - url) + 2;
+        size_t host = strcspn(url + auth, "/?#");
+        auth = (host > 0 && url[auth + host] != '/') ? auth + host : 0;
+    }
+    size_t n = strlen(url), slash = (auth > 0) ? 1 : 0;
+    if (n >= cap || slash >= cap - n) return URL_ERR_OVERFLOW;
+    memcpy(out, url, auth);
+    if (slash) out[auth] = '/';
+    memcpy(out + auth + slash, url + auth, n - auth + 1);
+    return URL_OK;
+}
+
 int url_document(const char *requested, const char *final_url, char *out, size_t cap) {
     if (out == NULL || cap == 0) return -1;
     out[0] = '\0';

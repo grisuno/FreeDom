@@ -80,6 +80,13 @@ int rc_box_is_open(const rc_state *s, int bid) {
     return 0;
 }
 
+/* The same for an inline-level box of the open line. */
+int inline_box_is_open(const rc_state *s, int bid) {
+    for (int o = s->ibx_open; o > 0; o = s->ibx[o - 1].parent)
+        if (s->ibx[o - 1].id == bid) return 1;
+    return 0;
+}
+
 const pv_cont_def *flex_container_of(const rd_doc *doc, int box) {
     for (size_t i = 0; box >= 0 && i < rd_cont_count(doc); ++i) {
         const pv_cont_def *c = rd_cont_at(doc, i);
@@ -214,7 +221,14 @@ int band_shared_box(const rd_doc *doc, const rc_state *s,
     if (whole >= 0) return rd_box_at(doc, (size_t)whole)->parent_id;
     for (size_t k = start + 1; k < end; ++k) {
         if (rd_at(doc, k)->float_id != first) {
-            return band_common_box_ex(doc, start, end, 1);
+            int cb = band_common_box_ex(doc, start, end, 1);
+            /* Runs of one float beside a picture with no box: its own box is not shared (sqlite.org). */
+            for (size_t i = start; i < end && cb >= 0; ++i)
+                if (rd_at(doc, i)->float_box == cb && rd_at(doc, i)->float_oid < 0) {
+                    cb = rd_box_at(doc, (size_t)cb)->parent_id;
+                    i = start;
+                }
+            return cb;
         }
     }
     int common[RC_BOX_STACK_MAX];
@@ -621,7 +635,9 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
                     double ox, oy;
-                    oof_static_xy(doc, &si, th, cw, rd_box_at(doc, sbid), &ox, &oy);
+                    const pv_box_def *od = rd_box_at(doc, sbid);
+                    if (od != NULL && od->oof_inline) leave_inline_box(L, &si, doc, od->parent_id);
+                    oof_static_xy(doc, &si, th, cw, od, &ox, &oy);
                     oof_static_note(L, sbid, ox, oy);
                     if (getenv("FREEDOM_DEFER_DEBUG") != NULL)
                         fprintf(stderr, "[oof] band item: box=%d si_top=%.1f k=%zu fid=%d txt='%.30s'\n",
@@ -669,7 +685,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 k = ce - 1;  /* the loop's ++k moves past the container */
                 continue;
             }
-            if (k > gstart[j] && bk->block_break) flush_line(L, &si, th);
+            if (k > gstart[j] && bk->block_break) end_line_before(L, &si, th, doc, bk);
             /* Open the decorated boxes that live INSIDE this column (a story <h2>
              * whose padding turns its teal background into a box) in column-local
              * coordinates, exactly as the flex per-item pass does. stop_at is the
@@ -733,7 +749,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
         close_all_boxes(L, &si, th);
         flush_line(L, &si, th);
         /* ...and the last block's bottom margin stays inside the float. */
-        if (si.prev_bottom > 0.0) si.cur_top += si.prev_bottom;
+        spend_last_margin(&si, 0.0);
         if (si.cur_top > row_h) row_h = si.cur_top;
         itop[j] = row_top;
         ih[j] = si.cur_top;
@@ -845,6 +861,46 @@ static int float_goes_under(const rc_state *s, const rd_block *b) {
     return 1;
 }
 
+/* A band [i, j) is about to be placed: the live floats end unless it goes under them (returns 1). */
+int float_band_begin(rc_state *s, const rd_doc *doc, size_t i, size_t j) {
+    int under = band_is_one_float(doc, i, j) && float_goes_under(s, rd_at(doc, i));
+    if (!under) rc_float_clear(s);
+    return under;
+}
+
+/* Lays band [i, j) out where the flow stands, its shared box open. */
+void float_band_place(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th,
+                      double content_w, const rd_doc *doc, size_t i, size_t j, int band_box, int under) {
+    const rd_block *b = rd_at(doc, i);
+    int lone = band_is_one_float(doc, i, j);
+    double mt, mb;
+    block_margins(th, b, content_w, &mt, &mb);
+    if (float_leads_with_child(doc, b)) mt = mb = 0.0;
+    /* A float's margins never collapse, and the flow it is met in stays where it was. */
+    double flow_top = s->cur_top;
+    int nf = s->nfloats;
+    s->pending_gap = lone ? s->prev_bottom + mt : bf_collapse(s->prev_bottom, mt);
+    if (under) {
+        double low = rc_float_bottom(s);
+        if (low > s->cur_top + s->prev_bottom) { s->cur_top = low; s->pending_gap = mt; }
+    }
+    const double band_top = s->cur_top + s->pending_gap;
+    layout_float_band(cr, w, L, s, th, content_w, doc, i, j, band_box, -1, 0, 0, 0, 0);
+    if (lone && s->nfloats == nf && s->cur_top <= band_top) {
+        s->cur_top = flow_top;      /* pulled up by its whole height: it shortens no line */
+    } else if (lone && s->nfloats == nf + 1) {
+        s->floats[nf].bottom += mb;
+        s->cur_top = flow_top;
+    } else if (s->nfloats > nf) {
+        s->cur_top = flow_top;
+    } else {
+        rc_float_clear(s);
+        s->prev_bottom = mb;
+        s->band_flow = flow_top;
+        s->band_end = s->cur_top + mb;
+    }
+}
+
 /* Box `id` or one it is in, not open yet, is a formatting context of its own. */
 static int opens_bfc(const rd_doc *doc, const rc_state *s, int id) {
     int open = (s->box_depth > 0) ? s->box_stack[s->box_depth - 1].block_id : -1;
@@ -879,6 +935,17 @@ static void float_room(cairo_t *cr, const browser_window *w, rc_state *s, const 
         if (next <= y) return;
         s->cur_top = next - s->pending_gap;
     }
+}
+
+/* The innermost block-level box around (or that is) box `id`, past its inline-level ones; -1 none. */
+static int block_box_around(const rd_doc *doc, int id) {
+    for (int guard = 0; id >= 0 && guard < RC_BOX_STACK_MAX; ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d == NULL) return -1;
+        if (d->display != CSS_DISP_INLINE_BOX && d->display != CSS_DISP_INLINE_BLOCK) return id;
+        id = d->parent_id;
+    }
+    return -1;
 }
 
 void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
@@ -968,10 +1035,12 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                      * the parent's content box (Flexbox 4.1). */
                     if (od != NULL && flex_container_of(doc, od->parent_id) != NULL) {
                         /* Flexbox 4.1: docflow places it once its container's box is known */
-                    } else if (od != NULL && od->parent_id >= 0 && !rc_box_is_open(&s, od->parent_id)) {
+                    } else if (od != NULL && od->parent_id >= 0 && !rc_box_is_open(&s, od->parent_id)
+                               && !inline_box_is_open(&s, od->parent_id)) {
                         if (noof_pend < RC_OOF_PENDING) oof_pend[noof_pend++] = oroot;
                     } else {
                         double ox, oy;
+                        if (od != NULL && od->oof_inline) leave_inline_box(L, &s, doc, od->parent_id);
                         close_ended_siblings(L, &s, th, doc, od);
                         oof_static_xy(doc, &s, th, content_w, od, &ox, &oy);
                         oof_static_note(L, sbid, ox, oy);
@@ -1026,6 +1095,13 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 const pv_cont_def *rcd = rd_cont_at(doc, (size_t)rootc);
                 if (rcd != NULL && rcd->node_id != DOM_NODE_NONE && b->block_node != rcd->node_id
                     && (b->block_node != DOM_NODE_NONE || rcd->box_id >= 0)) {
+                    mt = 0.0;
+                    mb = 0.0;
+                }
+                /* A container with its own box: the box spends them, outside its border. Leaving them
+                 * to the flow as well put the bottom one inside the box too. */
+                const pv_box_def *own = rcd != NULL && rcd->box_id >= 0 ? rd_box_at(doc, (size_t)rcd->box_id) : NULL;
+                if (own != NULL && rcd->node_id != DOM_NODE_NONE && own->node_id == rcd->node_id) {
                     mt = 0.0;
                     mb = 0.0;
                 }
@@ -1129,7 +1205,8 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             int outer_key = defer_key_block(b);
             size_t joined = i + 1;           /* past the last float taken: white space and out-of-flow
                                               * blocks before a float of another wrapper are not the band's */
-            int mid_line = !b->block_break && s.line_open && L->nfrag > s.line_first;
+            const int aside = !b->block_break || (b->br_line & PV_BR_FLOAT) != 0;
+            int mid_line = aside && s.line_open && L->nfrag > s.line_first;
             while (j < rd_count(doc)) {
                 const rd_block *bj = rd_at(doc, j);
                 /* An out-of-flow block never flows (Stage 2d places it), so it
@@ -1169,7 +1246,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 }
                 joined = ++j;
             }
-            if (!b->block_break && float_beside_line(cr, w, L, &s, th, content_w, doc, i, j)) {
+            if (aside && float_beside_line(cr, w, L, &s, th, content_w, doc, i, j, band_shared_box(doc, &s, i, j))) {
                 i = j - 1;
                 continue;
             }
@@ -1238,35 +1315,10 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
              * as they always have (spec/float.md §6b.3). The line still open beside
              * the previous float is committed first, at its own top. */
             flush_line(L, &s, th);
-            int lone = band_is_one_float(doc, i, j);
-            int under = lone && float_goes_under(&s, b);
-            if (!under) rc_float_clear(&s);
+            int under = float_band_begin(&s, doc, i, j);
             int shared = band_shared_box(doc, &s, i, j);
             reconcile_boxes(cr, w, L, &s, th, doc, content_w, shared, i);
-            double mt, mb;
-            block_margins(th, b, content_w, &mt, &mb);
-            if (float_leads_with_child(doc, b)) mt = mb = 0.0;
-            /* A float's margins never collapse, and the flow it is met in stays where it was. */
-            double flow_top = s.cur_top;
-            int nf = s.nfloats;
-            s.pending_gap = lone ? s.prev_bottom + mt : bf_collapse(s.prev_bottom, mt);
-            if (under) {
-                double low = rc_float_bottom(&s);
-                if (low > s.cur_top + s.prev_bottom) { s.cur_top = low; s.pending_gap = mt; }
-            }
-            layout_float_band(cr, w, L, &s, th, content_w, doc, i, j, shared,
-                              -1, 0, 0, 0, 0);
-            if (lone && s.nfloats == nf + 1) {
-                s.floats[nf].bottom += mb;
-                s.cur_top = flow_top;
-            } else if (s.nfloats > nf) {
-                s.cur_top = flow_top;
-            } else {
-                rc_float_clear(&s);
-                s.prev_bottom = mb;
-                s.band_flow = flow_top;
-                s.band_end = s.cur_top + mb;
-            }
+            float_band_place(cr, w, L, &s, th, content_w, doc, i, j, shared, under);
             i = j - 1;  /* the loop's ++i moves past the band */
             continue;
         }
@@ -1328,7 +1380,12 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         int atom_first = (icon_box >= 0 && (b->block_break || (i == 0 && doc->oof_view_root != 0)));
         if (icon_box < 0 && s.ibx_open == 0 && atom_opens_line(doc, i)) atom_first = 1;
         double atom_mb = 0.0;
-        if (atom_first) {
+        /* A <br> ends its line before the boxes of the run after it open: a pill opened first was
+         * closed, empty, with the line it does not belong to. One it cuts continues on the next. */
+        int after_br = (!standalone || b->kind == RD_HEADING) && b->block_break && (b->br_line & PV_BR_CONT);
+        if (after_br) {
+            end_line_before(L, &s, th, doc, b);
+        } else if (atom_first) {
             flush_line(L, &s, th);
             /* The boxes this run is outside of end here, so their bottom margins take part
              * in the gap the atom's line opens with. */
@@ -1338,7 +1395,12 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             /* prev_bottom stays for a block box the reconcile opens: it collapses with it there. */
             double amt = 0.0;
             if (b->block_break) block_margins(th, b, content_w, &amt, &atom_mb);
-            s.pending_gap = bf_collapse(s.prev_bottom, amt);
+            /* A block box this run opens around the atom (<body> under the page's first heading) opens
+             * here: the margin collapses with it, and spent before it would be lost with the gap. */
+            int around = block_box_around(doc, (icon_box >= 0) ? icon_box : b->block_id);
+            if (around >= 0 && !rc_box_is_open(&s, around))
+                reconcile_boxes(cr, w, L, &s, th, doc, content_w, around, i);
+            s.pending_gap = collapse_into_parent(L, &s, amt) ? 0.0 : bf_collapse(s.prev_bottom, amt);
         }
         /* A line-opening replaced element carries no box of its own on the wire;
          * it lives in the box of the text that shares its line. */
@@ -1351,11 +1413,10 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             reconcile_boxes(cr, w, L, &s, th, doc, content_w, rec_id, i);
             s.icon_lead = 0;
         }
-        if (atom_first) s.prev_bottom = atom_mb;
-        if (!standalone && b->block_break && (b->br_line & PV_BR_CONT)) {
+        if (atom_first && !after_br) s.prev_bottom = atom_mb;
+        if (after_br) {
             /* A forced line break inside the same block: a new line, not a new
              * block -- its margins were collapsed where the block began. */
-            flush_line(L, &s, th);
         } else if (atom_first) {
             /* settled above, before the icon's line opened */
         } else if (standalone || b->block_break || (i == 0 && doc->oof_view_root != 0)) {

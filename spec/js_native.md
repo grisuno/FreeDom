@@ -163,3 +163,8 @@ contra Firefox 153 en el mismo Xvfb+weston (sondas `errs.html`, `chain.html`, `c
 `rightContext`/`$'` reflejan la última coincidencia, como en todo navegador (jQuery Migrate de
 MediaWiki lee `RegExp.$1`). Solo las escribe el código de la página: una coincidencia hecha por el
 código del host no se registra, o la página vería el interior del navegador.
+
+## `Function()` es una sola función (2026-12-25)
+
+**Dado** un cuerpo que cierra la función (`Function("}); f(); ({")`), **entonces** es `SyntaxError` y `f` no corre
+(ECMA-262 §20.2.1.1.1). Parche `JS_EVAL_FLAG_ONE_FUNCTION`, `third_party/quickjs/VERSION.md`.

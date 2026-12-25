@@ -81,3 +81,13 @@ tiempo del worker 22 s -> 3,1 s. **Sin fuzzear** (la lectura de campos del frame
 no hay fuzzer del IPC del tab todavía): abierto.
 **Nota de harness:** `--download-png` bombea hasta 240 ticks virtuales y cada tick espera a la red; el tiempo de
 pared de la exportación no mide el uso real (la ventana corre en tiempo real).
+
+## Presupuestos de red (2026-12-25)
+
+- El presupuesto de tiempo de una operación limita sus esperas **síncronas**. Una petición diferida
+  (`tab_submit_async`) no hace esperar a nadie, así que se acepta aunque la operación ya lo haya gastado:
+  una SPA con muchos scripts lanzaba su `fetch` al final de la carga y recibía un error de red.
+- El tope de 64 MiB de un lote es **por operación** (`tab_await_result` lo pone a cero). Era por vida de
+  la página: pasados 64 MiB, todo `fetch` fallaba hasta recargar.
+
+Verificación: `test_spent_operation_still_starts_deferred_requests`.

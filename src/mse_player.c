@@ -66,6 +66,7 @@ struct msp_hub {
     pthread_mutex_t mu;
     pthread_cond_t  cv;                /* anything changed */
     unsigned        size_serial;       /* a painted picture changed size, came or went */
+    aus_sink        pcm[MW_MAX_PLAYERS];   /* Web Audio streams; a request's thread, under mu */
     int             audio, refs;
     int             dead;              /* msp_stop ran */
     int             busy;              /* a request is being served (it may drop the mutex) */
@@ -208,11 +209,13 @@ static void *feeder_main(void *arg) {
             continue;
         }
         const mst_seg *g = &k->st.seg[i];
-        const mst_init *in = &k->st.init[g->init];
+        static const mst_init NONE;
+        const mst_init *in = g->init == MST_NO_INIT ? &NONE : &k->st.init[g->init];
+        uint8_t only = g->init != MST_NO_INIT ? 0 : k->video ? 1 : 2;
         size_t len = in->len + g->len;             /* both bounded by the store's quota */
         uint8_t *b = (uint8_t *)malloc(len);
         if (b == NULL) break;
-        memcpy(b, in->d, in->len);
+        if (in->len > 0) memcpy(b, in->d, in->len);
         memcpy(b + in->len, g->d, g->len);
         int fresh = !first && (g->init != fed_init || flushed);
         int shift = first ? g->offset_us != 0 : g->offset_us != fed_offset;
@@ -223,6 +226,7 @@ static void *feeder_main(void *arg) {
         k->feed_us = g->end_us;
         pthread_mutex_unlock(&h->mu);
         int bad = (fresh && put(k->cmd_fd, MD_NEW_STREAM, NULL, 0) != 0)
+               || (only != 0 && put(k->cmd_fd, MD_ONLY, &only, sizeof only) != 0)
                || (shift && put(k->cmd_fd, MD_OFFSET, &fed_offset, sizeof fed_offset) != 0)
                || put(k->cmd_fd, MD_DECODE, &len, sizeof len) != 0
                || write_full(k->cmd_fd, b, len) != 0;
@@ -427,17 +431,29 @@ static void player_open(player *p, int node) {
 
 static int store(player *p, track *k, const mw_req *q) {
     if (q->op == MW_INIT) return (int)mst_set_init(&k->st, q->bytes, q->len);
-    mst_status st = mst_add(&k->st, q->a, q->b, q->c, q->bytes, q->len);
+    if (q->op == MW_FILE) {                      /* it replaces everything: nothing may be reading it */
+        track_down(k);
+        k->st.max_bytes = MW_MAX_FILE;
+    }
+    mst_status st = q->op == MW_FILE ? mst_set_file(&k->st, q->a, q->bytes, q->len)
+                                     : mst_add(&k->st, q->a, q->b, q->c, q->bytes, q->len);
     if (st == MST_OK && !k->up && !k->broken) track_up(k, raw_pos(p, now_ns()));
     return (int)st;
 }
 
 /* Mutex held (and released for a while by anything that takes a pipeline down). */
 static void serve(msp_hub *h, const mw_req *q, mw_rep *rep) {
+    if (q->op == MW_PCM || q->op == MW_HUSH) {
+        aus_sink *s = &h->pcm[q->player];
+        rep->status = 0;
+        if (q->op == MW_HUSH) aus_stop(s);
+        else if (h->audio) aus_play(s, q->bytes, q->len, (int)q->a, (int)q->b, now_ns() / 1000000u);
+        return;
+    }
     player *p = &h->p[q->player];
     track *k = &p->t[q->sb];
     if (q->op == MW_OPEN) player_open(p, (int)q->a);
-    int needs_sb = q->op == MW_DROP_SB || q->op == MW_INIT || q->op == MW_MEDIA || q->op == MW_REMOVE;
+    int needs_sb = q->op == MW_DROP_SB || q->op == MW_INIT || q->op == MW_MEDIA || q->op == MW_FILE || q->op == MW_REMOVE;
     if (!p->used || (needs_sb && !k->used)) return;
     rep->status = 0;
     switch (q->op) {
@@ -457,6 +473,7 @@ static void serve(msp_hub *h, const mw_req *q, mw_rep *rep) {
             memset(k, 0, sizeof *k);
             break;
         case MW_INIT:
+        case MW_FILE:
         case MW_MEDIA:  rep->status = store(p, k, q); break;
         case MW_REMOVE: mst_remove(&k->st, q->a, q->b); break;
         case MW_PLAY:   p->want = 1; p->ended = 0; break;
@@ -556,6 +573,27 @@ int msp_video_size(msp_hub *h, int node, int *w, int *h_px) {
     return 1;
 }
 
+msp_state msp_get_state(msp_hub *h, int node) {
+    msp_state s = { 0, 0, MW_RATE_ONE, 0.0, 0.0 };
+    if (h == NULL) return s;
+    pthread_mutex_lock(&h->mu);
+    for (int i = 0; i < MW_MAX_PLAYERS && !s.known; ++i) {
+        const player *p = &h->p[i];
+        if (!p->used || p->node != node) continue;
+        s.known = 1;
+        s.playing = p->want;
+        s.volume = p->volume;
+        s.pos_s = (double)raw_pos(p, now_ns()) / 1e6;
+        for (int j = 0; j < MW_MAX_SB; ++j) {
+            mst_range r[MW_MAX_RANGES];
+            size_t n = p->t[j].used ? mst_ranges(&p->t[j].st, r, MW_MAX_RANGES) : 0;
+            if (n > 0 && (double)r[n - 1].end_us / 1e6 > s.total_s) s.total_s = (double)r[n - 1].end_us / 1e6;
+        }
+    }
+    pthread_mutex_unlock(&h->mu);
+    return s;
+}
+
 unsigned msp_size_serial(msp_hub *h) {
     if (h == NULL) return 0;
     pthread_mutex_lock(&h->mu);
@@ -577,7 +615,7 @@ msp_hub *msp_new(int audio) {
     pthread_condattr_destroy(&ca);
     h->audio = audio != 0;
     h->refs = 1;
-    for (int i = 0; i < MW_MAX_PLAYERS; ++i) h->p[i].hub = h;
+    for (int i = 0; i < MW_MAX_PLAYERS; ++i) { h->p[i].hub = h; aus_init(&h->pcm[i], AUS_PIPE_LIVE); }
     return h;
 }
 
@@ -593,7 +631,10 @@ msp_hub *msp_ref(msp_hub *h) {
 static void stop_locked(msp_hub *h) {
     h->dead = 1;
     while (h->busy) pthread_cond_wait(&h->cv, &h->mu);
-    for (int i = 0; i < MW_MAX_PLAYERS; ++i) if (h->p[i].used) player_close(&h->p[i]);
+    for (int i = 0; i < MW_MAX_PLAYERS; ++i) {
+        if (h->p[i].used) player_close(&h->p[i]);
+        aus_stop(&h->pcm[i]);
+    }
 }
 
 void msp_stop(msp_hub *h) {

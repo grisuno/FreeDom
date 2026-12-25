@@ -188,3 +188,16 @@ tests/parity/hosts/prefs.bin
 tests/parity/hosts/profile.key
 dist-deb/
 build-asan/
+
+# ReadMenator's working cache: rebuilt from the tree, never part of it.
+.readmenator_cache/
+
+# What a run leaves at the root: fuzzer findings, sanitizer logs, geometry probes.
+/crash-*
+/leak-*
+/oom-*
+/slow-unit-*
+/timeout-*
+/build.err
+/asan.log*
+/__freedom_*

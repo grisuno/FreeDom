@@ -134,11 +134,14 @@ static void rc_float_fit_line(rc_state *s, double line_h) {
 /* The right edge available to the open line: the block's content width minus what a
  * float steals from the right at this line's y. Never below FX_FLOAT_MIN_LINE, so a
  * float wider than its container still leaves a line to wrap into. */
+#define LINE_FIT_SLACK 0.01
 double line_limit(const rc_state *s, double content_w) {
     double lim = content_w - s->float_r;
     /* text-wrap: balance narrows where lines BREAK, never the line box they are
      * aligned in (balanced_wrap_width). */
     if (s->wrap_cap > 0.0 && s->wrap_cap < lim) lim = s->wrap_cap;
+    /* A box as wide as its text lost and got back its padding: what fits exactly must still fit. */
+    lim += LINE_FIT_SLACK;
     return (lim < FX_FLOAT_MIN_LINE) ? FX_FLOAT_MIN_LINE : lim;
 }
 
@@ -148,6 +151,9 @@ void rc_free(rc_layout *L) {
     free(L->boxes);
     free(L->grow_conts);
     free(L->grow_items);
+    free(L->mixed);
+    L->mixed = NULL;
+    L->nmixed = 0;
     L->grow_conts = NULL; L->grow_items = NULL;
     L->ngrow_cont = L->capgrow_cont = L->ngrow_item = L->capgrow_item = 0;
     /* Free every owned text buffer (2026-07-10: tab-expanded <pre> slices). */
@@ -351,7 +357,25 @@ double styled_advance(cairo_t *cr, const rc_frag *f) {
 
 /* Draws a fragment's text starting at (x, baseline) under its text-transform +
  * letter-spacing. The current Cairo font/source must already be set. */
+/* In the current source, like the glyphs it stands for. */
+static void draw_bullet(cairo_t *cr, double x, double baseline, const rc_frag *f) {
+    double d = f->font_size * UI_BULLET_SIZE, cy = baseline - f->font_size * UI_BULLET_RISE;
+    cairo_new_path(cr);
+    if (f->bullet == 3) {
+        d = fmax(1.0, floor(d + 0.5));
+        cairo_rectangle(cr, floor(x + 0.5), floor(cy - d / 2.0 + 0.5), d, d);
+        cairo_fill(cr);
+        return;
+    }
+    double pen = f->bullet == 2 ? f->font_size * UI_BULLET_STROKE : 0.0;
+    cairo_arc(cr, x + d / 2.0, cy, d / 2.0, 0.0, 6.283185307179586);
+    if (f->bullet == 1) { cairo_fill(cr); return; }
+    cairo_set_line_width(cr, pen);
+    cairo_stroke(cr);
+}
+
 void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f) {
+    if (f->bullet != 0) { draw_bullet(cr, x, baseline, f); return; }
     if (!frag_styled(f)) {
         draw_slice(cr, x, baseline, f->text, f->len);
         return;
@@ -629,39 +653,67 @@ static int line_owner(const rc_layout *L, const rc_state *s) {
     return owner;
 }
 
+/* An inline box of the open line on its baseline: `lead` px of line-height, 0 for `normal`. */
+void line_note_box(rc_state *s, double asc, double desc, double lead) {
+    if (!(lead > 0.0)) {
+        if (asc > s->line_tasc) s->line_tasc = asc;
+        if (desc > s->line_tdesc) s->line_tdesc = desc;
+        s->line_any_theme = 1;
+        return;
+    }
+    double hi = asc + (lead - asc - desc) / 2.0;
+    if (!s->line_led || hi > s->line_hi) s->line_hi = hi;
+    if (!s->line_led || lead - hi > s->line_lo) s->line_lo = lead - hi;
+    s->line_led = 1;
+}
+
+void line_note_strut(cairo_t *cr, rc_state *s, const ui_theme *th, const rd_block *b) {
+    if (cr == NULL || b == NULL || b->kind != RD_PARAGRAPH || b->img_strut != 1) return;
+    double size = th->body_font;
+    if (b->font_scale > 0) size = size * (double)b->font_scale / CSS_FONT_ONE;
+    content_font_ex(cr, size, 0, 0, b->font_family, b->fontface, tsh_local_handle(b->font_list));
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    line_note_box(s, fe.ascent, fe.descent, b->line_scale > 0 ? bx_line_height_px(b->line_scale, size) : 0.0);
+}
+
+/* Height of the open line and where its baseline sits. Each inline box takes its leading half above
+ * and half below its own glyphs, and the line reaches from the highest top to the lowest bottom (CSS
+ * 2.1 10.8.1): two sizes on one line-height make a taller line than either. A line that emitted
+ * nothing (an empty block opening one) takes the block's own leading when `fallback`. */
+static double line_box(const rc_state *s, const ui_theme *th, int fallback, double *baseline) {
+    double extra = (s->line_tasc + s->line_tdesc) * (th->line_spacing - 1.0) / 2.0;
+    double hi = s->line_tasc + extra, lo = s->line_tdesc + extra;
+    if (s->line_led) {
+        hi = (s->line_any_theme && hi > s->line_hi) ? hi : s->line_hi;
+        lo = (s->line_any_theme && lo > s->line_lo) ? lo : s->line_lo;
+    }
+    double h = (s->line_led || s->line_any_theme) ? hi + lo : 0.0;
+    *baseline = hi;
+    if (h > 0.0) return h;
+    double sum = s->line_asc + s->line_desc;
+    if (fallback)
+        h = (s->line_scale >= CSS_LINE_ABS_BASE) ? bx_line_height_px(s->line_scale, 0.0)
+          : (s->line_scale > 0) ? sum * (double)s->line_scale / 100.0
+          : sum * th->line_spacing;
+    else
+        h = 0.0;
+    *baseline = s->line_asc + (h - sum) / 2.0;
+    return h;
+}
+
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
     if (!s->line_open) return;
     leave_inline_box(L, s, NULL, -1);   /* the atoms still open end with the line */
     int owned = (L->nfrag > s->line_first);
     int owner = owned ? line_owner(L, s) : -1;
     /* The right padding of a box that ends the line is part of the line text-align places. */
-    double trail = (owned && s->n_ibx > 0) ? s->pen_x - L->frags[L->nfrag - 1].x - L->frags[L->nfrag - 1].width : 0.0;
-    /* The line takes the MAX leading of its fragments (CSS 2.1 §10.8): the last
-     * block's value must not shrink a taller earlier fragment's line. The two
-     * candidates are already in px and are NOT interchangeable factors --
-     * line_lead_px is a multiple of each fragment's font-size (what CSS
-     * `line-height` means), the theme default is a multiple of the font's natural
-     * line box. render_doc gates the author value behind caps.css (0 when off). */
-    double natural = (s->line_asc + s->line_desc) * th->line_spacing;
-    double h = s->line_any_theme ? natural : 0.0;
-    if (s->line_lead_px > h) h = s->line_lead_px;
+    double trail = (owned && s->n_ibx > 0) ? s->pen_x - L->frags[L->nfrag - 1].x - L->frags[L->nfrag - 1].width
+                 : (!owned && s->line_atoms > 0) ? s->pen_x : 0.0;
     int only_shifted = (s->line_asc <= 0.0 && s->line_desc <= 0.0 &&
                         (s->line_up + s->line_dn > 0.0 || s->line_edge_h > 0.0));
-    /* A line that emitted no fragment at all (an empty block opening a line) still
-     * needs a height: fall back to the block's own leading, or the theme's. */
-    if (h <= 0.0 && !only_shifted) {
-        h = (s->line_scale >= CSS_LINE_ABS_BASE)
-            ? bx_line_height_px(s->line_scale, 0.0)
-            : (s->line_scale > 0)
-            ? (s->line_asc + s->line_desc) * (double)s->line_scale / 100.0
-            : natural;
-    }
-    /* CSS 2.1 10.8.1: the leading (line box height minus the glyphs' ascent +
-     * descent) is split in half above and below, so the baseline sits half the
-     * leading lower than the glyph ascent alone puts it. Negative when the
-     * line-height is tighter than the font: the glyphs overflow both sides. */
-    double half_leading = (h - (s->line_asc + s->line_desc)) / 2.0;
-    double baseline_off = s->line_asc + half_leading;
+    double baseline_off;
+    double h = line_box(s, th, !only_shifted, &baseline_off);
     valign_extend_line(s, &h, &baseline_off);
     atoms_extend_line(L, s, &h, &baseline_off);
     valign_place_line(L, s, h, baseline_off);
@@ -702,7 +754,8 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
     }
     s->cur_top += h;
     s->line_open = 0; s->pen_x = 0; s->line_asc = 0; s->line_desc = 0;
-    s->line_lead_px = 0.0; s->line_any_theme = 0;
+    s->line_hi = s->line_lo = s->line_tasc = s->line_tdesc = 0.0;
+    s->line_led = s->line_any_theme = 0;
     s->line_up = s->line_dn = s->line_edge_h = 0.0;
     s->line_first = L->nfrag;
     s->line_atoms = 0;
@@ -715,16 +768,8 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
  * instead of below it. 0 when no line is open. Pure reader, no state change. */
 double open_line_height(const rc_state *s, const ui_theme *th) {
     if (!s->line_open) return 0.0;
-    double natural = (s->line_asc + s->line_desc) * th->line_spacing;
-    double h = s->line_any_theme ? natural : 0.0;
-    if (s->line_lead_px > h) h = s->line_lead_px;
-    if (h <= 0.0) {
-        h = (s->line_scale >= CSS_LINE_ABS_BASE)
-            ? bx_line_height_px(s->line_scale, 0.0)
-            : (s->line_scale > 0)
-            ? (s->line_asc + s->line_desc) * (double)s->line_scale / 100.0
-            : natural;
-    }
+    double base;
+    double h = line_box(s, th, 1, &base);
     return (h > 0.0) ? h : 0.0;
 }
 
@@ -768,6 +813,12 @@ void break_line(rc_layout *L, rc_state *s, const ui_theme *th) {
         s->ibx_open = s->n_ibx;
         s->pen_x += ib->pad_l;
     }
+}
+
+void end_line_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, const rd_block *b) {
+    if (b->br_line & PV_BR_CONT) leave_inline_box(L, s, doc, b->block_id);
+    if ((b->br_line & PV_BR_CONT) && s->ibx_open > 0) break_line(L, s, th);
+    else flush_line(L, s, th);
 }
 
 void open_line(rc_layout *L, rc_state *s) {
@@ -842,25 +893,16 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
     if (!(half_gap > 0.0)) half_gap = 0.0;
     if (x->strut_asc > s->line_asc) s->line_asc = x->strut_asc;
     if (x->strut_desc > s->line_desc) s->line_desc = x->strut_desc;
-    if (x->strut_lead > s->line_lead_px) s->line_lead_px = x->strut_lead;
-    if (x->strut_asc > 0.0 && x->strut_lead <= 0.0) s->line_any_theme = 1;
+    if (x->strut_asc > 0.0) line_note_box(s, x->strut_asc, x->strut_desc, x->strut_lead);
     if (x->valign_dy != 0.0 || x->valign_edge != 0) {
         valign_note_frag(s, f, fe, half_gap, size, x);
         return;
     }
     if (fe->ascent + half_gap  > s->line_asc)  s->line_asc  = fe->ascent + half_gap;
     if (fe->descent + half_gap > s->line_desc) s->line_desc = fe->descent + half_gap;
-    /* CSS 2.1 10.8.1: an author `line-height` is a multiple of THIS fragment's
-     * font-size, so the leading it contributes is computed here, where that size is
-     * known, and carried in px. A fragment with no author value contributes the
-     * theme's multiple of the natural line box instead (flagged, resolved in
-     * flush_line, where the line's max ascent/descent are final). */
-    if (s->line_scale > 0) {
-        double lead = bx_line_height_px(s->line_scale, size);
-        if (lead > s->line_lead_px) s->line_lead_px = lead;
-    } else {
-        s->line_any_theme = 1;
-    }
+    /* An author `line-height` is a multiple of THIS fragment's font-size. */
+    if (s->line_scale > 0) line_note_box(s, fe->ascent, fe->descent, bx_line_height_px(s->line_scale, size));
+    else line_note_box(s, fe->ascent + half_gap, fe->descent + half_gap, 0.0);
 }
 
 /* One word under synthesized small caps (spec/text_case.md): its lowercase runs
@@ -874,7 +916,7 @@ double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s,
                                   const char *href, dom_node_id node_id, int block_id,
                                   const rc_ext *x) {
     tc_run runs[16];
-    size_t nr = tc_smallcaps_runs(w, wl, runs, sizeof runs / sizeof runs[0]);
+    size_t nr = tc_smallcaps_runs(w, wl, x->font_variant == CSS_FV_ALL_SMALL_CAPS, runs, sizeof runs / sizeof runs[0]);
     rc_ext xr = *x;
     double total = 0.0;
     for (size_t k = 0; k < nr; ++k) {

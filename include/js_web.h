@@ -27,4 +27,11 @@ int jwb_install_workers(js_context *ctx);
 /* A page without a network: the interfaces whose only use is one are not there. 0 or -1. */
 int jwb_no_network(js_context *ctx);
 
+/* Compiles the page's on<type>="..." attributes (spec/js_dom.md). Only for a trusted page whose policy admits them;
+ * elsewhere they were removed at parsing. 0, or -1. */
+int jwb_install_inline(js_context *jc);
+
+/* Web Audio over the natives jau_install just made (spec/web_audio.md). 0 or -1. */
+int jwb_install_audio(js_context *jc);
+
 #endif

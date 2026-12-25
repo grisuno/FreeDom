@@ -83,6 +83,8 @@ const char *ccm_ua_display(const char *tag) {
 }
 
 static size_t f_display_own(const ccm_input *in, char *out, size_t cap) {
+    static const char *const REPLACED[] = { "flex", "grid", "inline-flex", "inline-grid" };
+    if (in->st->replaced_items > 0 && in->st->replaced_items <= 4) return put(out, cap, REPLACED[in->st->replaced_items - 1]);
     switch (in->st->display) {
     case CSS_DISP_NONE:            return put(out, cap, "none");
     case CSS_DISP_BLOCK:           return put(out, cap, "block");

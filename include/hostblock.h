@@ -81,6 +81,13 @@ int hb_is_allowlisted(const hb_set *s, const char *host);
  * enforced elsewhere and are unaffected. */
 hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted);
 
+/* The veto on Google (spec/hostblock.md "Veto"): with on != 0 every host Google serves from is HB_BLOCK
+ * and never allowlisted, for a trusted page's subresources too -- no list can take it back. */
+void hb_refuse_google(hb_set *s, int on);
+
+/* 1 when host belongs to Google: google.<any country>, .google, or one of its service domains. */
+int hb_is_google(const char *host);
+
 /* Number of unique domains on the given list (for tests/diagnostics). 0 if s is
  * NULL. */
 size_t hb_count(const hb_set *s, hb_list list);

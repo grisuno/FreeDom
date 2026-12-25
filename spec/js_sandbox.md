@@ -212,7 +212,7 @@ y `import()` dinámico. Sin host, todo `import` falla (el comportamiento de siem
   un rechazo de la evaluación (incluida una excepción en un módulo importado o un error de
   carga) como `JS_ERR_RUNTIME` con el mensaje en `res`.
 - Cada módulo cargado tiene `import.meta.url` = su URL absoluta.
-- Cotas: `JS_MODULE_MAX` 256 módulos y `JS_MODULE_BYTES_MAX` 16 MiB de fuente por contexto;
+- Cotas: `JS_MODULE_MAX` 4096 módulos y `JS_MODULE_BYTES_MAX` 64 MiB de fuente por contexto;
   pasado cualquiera, la carga falla (`TypeError`) sin tocar el host.
 - El mismo presupuesto de tiempo que un script clásico cubre la compilación y la evaluación.
 - Los ciclos de importación los resuelve QuickJS (cada URL se carga una sola vez).

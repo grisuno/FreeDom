@@ -52,9 +52,11 @@ static char *prefix_zwsp(const char *s) {
 /* pv_run.img_strut of the replaced element n. */
 static int line_strut(const lxb_dom_node_t *n, const css_style *cs, const pv_container_reg *reg,
                       const pv_cont_info *cont) {
-    if (cs->display != CSS_DISP_UNSET && cs->display != CSS_DISP_INLINE && cs->display != CSS_DISP_INLINE_BLOCK) return 0;
-    if (is_out_of_flow(cs)) return 0;
+    const int block = cs->display == CSS_DISP_BLOCK;
+    if (!block && cs->display != CSS_DISP_UNSET && cs->display != CSS_DISP_INLINE && cs->display != CSS_DISP_INLINE_BLOCK) return 0;
+    if (is_out_of_flow(cs) || cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) return 0;
     if (cont->id >= 0 && (size_t)cont->id < reg->count && n->parent == reg->node[cont->id]) return 0;
+    if (block) return PV_STRUT_BLOCK;
     const lxb_dom_document_t *od = n->owner_document;
     return od != NULL && od->compat_mode != LXB_DOM_DOCUMENT_CMODE_QUIRKS;
 }
@@ -103,7 +105,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     const css_sheet *sheet = shc_css(sheet_ref);
 
     const lxb_dom_node_t *prev_block = NULL;
-    oof_line oofl = { 0, 0, NULL };
+    oof_line oofl;
+    memset(&oofl, 0, sizeof oofl);
     const lxb_dom_node_t *prev_li = NULL;  /* last <li> seen, to mark each item once */
     int pending_break = 0;
     /* The pending break came from a <br> in br_block (spec/page_view.md "Saltos
@@ -149,7 +152,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     pv_flow_reg flowreg = { sheet, &cache, NULL, 0, &cell_pos };
     pv_clear_gap clear_gap = { 0 };
     pv_gen gen = { v, base, sheet, &cache, &reg, &float_reg, &box_reg, &items, &flowreg, &node_map,
-                   &pseudo_memo, &after_emitted, &oofl, &pending_break, &prev_block, NULL, 0, 0 };
+                   &pseudo_memo, &after_emitted, &oofl, &pending_break, &prev_block, NULL, 0, 0, &clear_gap };
     pv_counters_pass(root, sheet, &cache);
     pv_collapse_pass(root, sheet, &cache);
     if (reg_oom || items.node == NULL || items.ord == NULL) { rc = PV_ERR_OOM; goto cleanup; }
@@ -445,6 +448,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     free(ty);
                 }
                 (void)oof_line_step(&oofl, subtree_is_oof(n, sheet, &cache), &pending_break, &prev_block);
+                float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
                 int brk = !no_box && (pending_break || (block != prev_block));
                 if (!no_box) {
                     pending_break = 0;
@@ -536,7 +540,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 if (itype != PV_IN_SUBMIT && itype != PV_IN_BUTTON && itype != PV_IN_SUBMIT_BOX
                     && itype != PV_IN_CHECKBOX && itype != PV_IN_RADIO) {
                     css_style ph = cch_pseudo_style(el, sheet, CSS_PSEUDO_PLACEHOLDER,
-                                                    pv_cached_font_px(&cache, n), NULL);
+                                                    pv_cached_font_px(&cache, n), NULL, 0);
                     pv_set_input_placeholder(v, pv_placeholder_color(&ph));
                     if (itype == PV_IN_TEXTAREA)
                         pv_set_input_extent(v, control_chars(el, "cols"), control_chars(el, "rows"));
@@ -590,6 +594,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                 &reg, &unused_cont, &unused_box, &ctl_ext,
                                 &box_reg, &float_reg, &unused_bdeco, &cache, &flowreg);
                 (void)oof_line_step(&oofl, subtree_is_oof(n, sheet, &cache), &pending_break, &prev_block);
+                float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
                 int brk = pending_break || (block != prev_block);
                 pending_break = 0;
                 prev_block = block;
@@ -658,9 +663,13 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     lxb_dom_element_get_attribute(el, (const lxb_char_t *)"width", 5, &wl);
                 const lxb_char_t *hs =
                     lxb_dom_element_get_attribute(el, (const lxb_char_t *)"height", 6, &hl);
-                int iw = parse_dim(ws, wl);
-                int ih = parse_dim(hs, hl);
+                int iw = parse_svg_dim(ws, wl, pv_cached_font_px(&cache, n));
+                int ih = parse_svg_dim(hs, hl, pv_cached_font_px(&cache, n));
+                int nat_w = iw, nat_h = ih;
                 apply_css_replaced_size(el, sheet, &cache, &iw, &ih);
+                /* `width: auto; height: auto` undoes the hints, not the natural size: that one IS the
+                 * attributes (SVG 2 8.2, CSS Images 3 5.1). */
+                if (iw <= 0 && ih <= 0) { iw = nat_w; ih = nat_h; }
                 /* width/height of an outer <svg> are presentation hints (SVG 2 8.2): a percentage is
                  * one of the containing block, the height only when that one is definite. */
                 const css_style *svg_sz = cached_element_style_ref(el, sheet, &cache);
@@ -729,6 +738,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                  * stacking every tab on its own line. */
                 int svg_oof = subtree_is_oof(n, sheet, &cache);
                 int opens_oof = oof_line_step(&oofl, svg_oof, &pending_break, &prev_block);
+                float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
                 int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
@@ -889,6 +899,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                 &box_reg, &float_reg, &bdeco, &cache, &flowreg);
                 int img_oof = subtree_is_oof(n, sheet, &cache);
                 int opens_oof = oof_line_step(&oofl, img_oof, &pending_break, &prev_block);
+                float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
                 int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
@@ -973,12 +984,16 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     const css_style *ics = cached_element_style_ref(el, sheet, &cache);
                     if (ics->pct[CSS_PCT_WIDTH] != 0)
                         pv_set_box_pct(v, ics->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
-                    pv_set_replaced_valign(v, ics);
+                    /* A percentage cap makes the picture compressible (Sizing 3 5.2.2). */
+                    if (ics->pct[CSS_PCT_MAX_WIDTH] > 0)
+                        pv_set_box_maxw(v, 0, ics->pct[CSS_PCT_MAX_WIDTH]);
                     v->runs[v->count - 1].img_strut = line_strut(n, ics, &reg, &img_cont);
                 }
                 annotate_replaced_run(v, &reg, &items, &img_cont, &img_ext,
                                       unused_align, unused_fs, unused_fs_abs,
                                       unused_lh, unused_deco, img_own_box);
+                /* Its own, which the inherited text extensions just written know nothing of. */
+                pv_set_replaced_valign(v, cached_element_style_ref(el, sheet, &cache));
                 /* An image inside an out-of-flow subtree carries its nearest
                  * box block_id (spec/float.md §7d, slashdot rail): without an
                  * anchor the layout layer cannot position it and it falls
@@ -1074,6 +1089,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                  * (CSS 2.1 9.7): a break before it would give it a row of its own. */
                 int vid_oof = subtree_is_oof(n, sheet, &cache);
                 int opens_oof = oof_line_step(&oofl, vid_oof, &pending_break, &prev_block);
+                float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
                 int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
@@ -1100,6 +1116,8 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                  * it a full-width band of its own. */
                 /* Its own box (inset, margin, border, % size) and the ancestor's, as for <img>. */
                 int vid_anc_box = bdeco, vid_own_box = -1;
+                v->runs[v->count - 1].media = (t == LXB_TAG_AUDIO ? PV_MEDIA_AUDIO : 0) |
+                    (lxb_dom_element_has_attribute(el, (const lxb_char_t *)"controls", 8) ? PV_MEDIA_CONTROLS : 0);
                 v->runs[v->count - 1].img_h_css = css_replaced_h_fixed(el, sheet, &cache);
                 const css_style *vcs = cached_element_style_ref(el, sheet, &cache);
                 if (css_has_boxdeco(vcs))
@@ -1109,6 +1127,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     vid_anc_box = box_reg.def[vid_own_box].parent_id;
                 if (vcs->pct[CSS_PCT_WIDTH] != 0)
                     pv_set_box_pct(v, vcs->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
+                v->runs[v->count - 1].img_strut = line_strut(n, vcs, &reg, &vid_cont);
                 annotate_replaced_run(v, &reg, &items, &vid_cont, &vid_ext,
                                       unused_align, unused_fs, unused_fs_abs,
                                       unused_lh, unused_deco, vid_own_box);
@@ -1156,6 +1175,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                                 &box_reg, &float_reg, &bdeco, &cache, &flowreg);
                 int frame_oof = subtree_is_oof(n, sheet, &cache);
                 int opens_oof = oof_line_step(&oofl, frame_oof, &pending_break, &prev_block);
+                float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
                 int brk = (pending_break || (block != prev_block)) && !opens_oof;
                 pending_break = 0;
                 prev_block = block;
@@ -1268,7 +1288,10 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                      * would be one more item). */
                     int glow_only = bbox_want && pseudo_is_oof(&bps) && has_flow_content(n, base, sheet, &cache, js_enabled, reader, 0);
                     int eleaf_oof = host_oof || glow_only;
-                    if (!eleaf_oof) (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
+                    if (!eleaf_oof) {
+                        (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
+                        float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
+                    }
                     int ebrk = (pending_break || (eblock != prev_block))
                         && !eleaf_oof;
                     /* Out of flow: the line it sits in, and the break that line owes, are untouched
@@ -1349,6 +1372,12 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     pv_set_text_ext(v, main_text[0] != '\0' ? &bext : &eext);
                     pv_set_block_id(v, (before_in_flow || glow_only) ? before_box : ebdeco);
                     if ((before_in_flow || glow_only) && bps.color >= 0) pv_set_color(v, bps.color);
+                    if (main_text[0] == '\0' && ecs->display == CSS_DISP_INLINE_BLOCK &&
+                        ecs->font_scale == 0 && ecs->line_scale == 0) {   /* so its font is its line's */
+                        pv_cont_info line = econt;
+                        if (line.anon_row) line.id = -1;      /* the row is a line of its block */
+                        v->runs[v->count - 1].img_strut = line_strut(n, ecs, &reg, &line);
+                    }
                     pv_set_node_id(v, pv_node_map_id(&node_map, n));
                     if (before_box >= 0 && !before_in_flow && !glow_only) {
                         pv_status sb = pv_append(v, PV_TEXT, 0, 0, leaf_text, NULL);
@@ -1440,7 +1469,10 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                              n->parent == reg.node[cont.id];
             /* A <br> styled display:block is still a line break, not an empty
              * block (Gecko): it never resolves as its own block here. */
-            if (!br_oof) (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
+            if (!br_oof) {
+                (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
+                float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
+            }
             int opens_line = block != n && (pending_break || block != prev_block);
             if (!opens_line || br_oof || br_in_cont) {
                 pending_break = 1; br_pending = 1;
@@ -1610,7 +1642,10 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                      * boxes between the two runs and flushes the line anyway --
                      * splitting them right back apart. */
                     int before_oof = subtree_is_oof(n->parent, sheet, &cache);
-                    if (!before_oof) (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
+                    if (!before_oof) {
+                        (void)oof_line_step(&oofl, 0, &pending_break, &prev_block);
+                        float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
+                    }
                     int before_brk = (pending_break || block != prev_block) ? 1 : 0;
                     before_brk = before_brk && !before_oof;
                     pv_status st = pv_append(v, PV_TEXT, heading, before_brk,
@@ -1692,6 +1727,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
         /* Whether the run STARTS a block, oof or not: the out-of-flow subtree is laid
          * out on its own, and there blank text that opens a block is no box either. */
         int opens_oof = oof_line_step(&oofl, own_oof, &pending_break, &prev_block);
+        float_line_step(&oofl, v, n, sheet, &cache, &pending_break, &prev_block);
         int starts_block = pending_break || (block != prev_block);
         int brk = starts_block && !opens_oof;
         int br_cont = brk && pending_break && br_pending
@@ -1971,6 +2007,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
     rc = pv_gen_leave(&gen, NULL, NULL);
     if (rc != PV_OK) goto cleanup;
     pv_clear_gap_leave(&clear_gap, v, NULL);
+    float_line_flag(&oofl, v);
 
     if (forms.count > 0 && append_hidden_controls(v, base, sheet, &cache, &forms, &node_map, js_enabled) != 0) {
         rc = PV_ERR_OOM;

@@ -42,3 +42,10 @@ Los metadatos son de este módulo; los **píxeles** para `drawImage(video)` los 
 el proceso decodificador aislado (`media_frames`, `TAG_MEDIA`). Un `<video>` creado por script y nunca
 insertado no tiene caja: ya no genera fila de reproductor (`inject_video_into_view` exige
 `dom_is_connected`).
+
+
+## Audio (`media_probe_audio`, `mpra_`)
+`MPR_AUDIO`: WAV (`fmt `/`data`; un tamaño mayor que lo que hay cuenta lo que hay), FLAC (`STREAMINFO`), Ogg (Opus,
+Vorbis, FLAC: gránulo de la última página del mismo flujo en los últimos 128 KiB, menos el *pre-skip* de Opus), MP3
+(cabecera `Xing`/`Info`/`VBRI`, o tamaño entre tasa) y AAC en ADTS (suma de tramas), tras una etiqueta ID3v2. MP3 y ADTS
+exigen dos tramas seguidas coherentes: un texto que empiece por 0xFF no es audio. Cada lectura se acota contra el final.

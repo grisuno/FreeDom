@@ -17,6 +17,7 @@ static const ab_name AB_NAMES[] = {
     { "preferences", AB_PREFERENCES },
     { "settings",    AB_PREFERENCES },
     { "config",      AB_PREFERENCES },
+    { "addons",      AB_ADDONS },
     { "bookmarks",   AB_BOOKMARKS },
     { "history",     AB_BOOKMARKS },
 };
@@ -62,6 +63,7 @@ const char *ab_canonical(ab_page p) {
     switch (p) {
         case AB_BLANK:       return "about:blank";
         case AB_PREFERENCES: return "about:preferences";
+        case AB_ADDONS:      return "about:addons";
         case AB_BOOKMARKS:   return "about:bookmarks";
         case AB_NONE:
         default:             return NULL;

@@ -37,9 +37,33 @@ static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,
     return best;
 }
 
+/* The level of box id's branch below its first ancestor that also holds `other`. */
+static int branch_level(int id, int other, const int *parent, const int *level, size_t n) {
+    int at = 0;
+    for (size_t steps = 0; id >= 0 && (size_t)id < n && steps < n; ++steps, id = parent[id]) {
+        if (id == other || inside(other, id, parent, n)) break;
+        if (level[id] != 0) at = level[id];
+    }
+    return at;
+}
+
+static int painted_over(int a, int b, const int *parent, const int *level, size_t n) {
+    if (inside(a, b, parent, n)) return 1;
+    if (inside(b, a, parent, n)) return 0;
+    int la = branch_level(a, b, parent, level, n), lb = branch_level(b, a, parent, level, n);
+    return la != lb ? la > lb : a > b;
+}
+
 const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
-                            const int *parent, size_t nparent) {
+                            const int *parent, const int *level, size_t nparent) {
     if (r == NULL || !isfinite(px) || !isfinite(py)) return NULL;
+    if (parent != NULL && level != NULL) {
+        const bh_rect *top = NULL;
+        for (size_t i = 0; i < n; ++i)
+            if (contains(&r[i], px, py) && (top == NULL || painted_over(r[i].box, top->box, parent, level, nparent)))
+                top = &r[i];
+        return top;
+    }
     const bh_rect *best = smallest(r, n, px, py, NULL, NULL, 0);
     for (size_t depth = 0; best != NULL && parent != NULL && depth < nparent; ++depth) {
         const bh_rect *in = smallest(r, n, px, py, best, parent, nparent);
@@ -51,7 +75,7 @@ const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
 
 dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
                          const int *parent, size_t nparent) {
-    const bh_rect *best = bh_pick_rect(r, n, px, py, parent, nparent);
+    const bh_rect *best = bh_pick_rect(r, n, px, py, parent, NULL, nparent);
     return (best != NULL) ? best->node : DOM_NODE_NONE;
 }
 

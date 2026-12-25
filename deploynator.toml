@@ -3,7 +3,7 @@
 # `python -m readmenator` resolves to whichever venv is first on PATH.
 
 [docs]
-command = "readmenator . --rebuild"
+command = "make release-docs"
 # A full rebuild of this tree takes longer than the 300 s default.
 timeout_s = 1200
 

@@ -83,3 +83,12 @@ Dado `linear-gradient(to right in bogus, red, blue)`, entonces se descarta.
 
 - Fetch decision (downstream `render_doc`, gated `caps.images`).
 - Repeating gradients (dropped, same as before).
+
+## Tanda 160
+
+- Up to `CSS_GRAD_STOPS_MAX` = 8 stops; the ones after are dropped. A gradient text run carries four.
+- Positions are settled at parse time (`settle_positions`, CSS Images 3 §3.4.3): first 0, last 100 %, none goes back, the
+  missing ones evenly between their neighbours. When every stop lacks one they stay -1 (evenly spaced).
+- `conic-gradient(from <angle> at <position>, …)`: `deg`, `grad`, `rad`, `turn` and a bare 0, and its centre in
+  `bg_rad_cx/cy`. The painter writes the visible pixels from a table of colours (`bui_paint_conic`): the fan of sectors it
+  replaces showed its seams. Compared with Firefox in `examples/conic-and-aspect.html`.

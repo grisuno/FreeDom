@@ -279,6 +279,38 @@ static void test_scroll_container(void **state) {
     assert_int_equal(jg_decode(wire, n, &u), -1);
 }
 
+static void test_moved_box(void **state) {
+    (void)state;
+    /* 5 inside 2 inside 1; 2 is turned a quarter about (100, 100) and 5 with it. 1 has no box. */
+    static const double M[6] = { 0, 1, -1, 0, 200, 0 }, STILL[6] = { 1, 0, 0, 1, 0, 0 };
+    static const dom_node_id up[] = { DOM_NODE_NONE, DOM_NODE_NONE, 1, 1, 1, 2 };
+    jg_table t, u;
+    jg_init(&t);
+    jg_init(&u);
+    assert_int_equal(jg_add_box(&t, 2, 100, 100, 40, 20, 0), 0);
+    assert_int_equal(jg_add(&t, 5, 100, 100, 10, 10), 0);
+    jg_move(&t, 0, M, STILL);
+    jg_move(&t, 1, M, M);
+    jg_move(&t, 9, M, M);
+    size_t n = jg_wire_len(&t);
+    assert_int_equal(n, JG_HEADER_N + 1 + 2 * (JG_RECT_N + JG_MOVED_N));
+    int32_t wire[64];
+    assert_int_equal(jg_encode(&t, wire, 64), 0);
+    assert_int_equal(jg_decode(wire, n, &u), 0);
+    assert_true(jg_hash(&t) == jg_hash(&u));
+    assert_int_equal(jg_aggregate(&u, table_parent, (void *)(uintptr_t)up), 0);
+    const jg_rect *b = jg_find(&u, 2), *root = jg_find(&u, 1);
+    assert_int_equal(b->x, 80); assert_int_equal(b->y, 100); assert_int_equal(b->w, 20); assert_int_equal(b->h, 40);
+    assert_int_equal(b->lw, 40);
+    double x, y;
+    assert_true(jg_local(b, 90, 130, &x, &y));
+    assert_true(x > 29.9 && x < 30.1 && y > 9.9 && y < 10.1);
+    /* the flow never heard of it: the parent is where the box was laid out */
+    assert_int_equal(root->x, 100); assert_int_equal(root->y, 100); assert_int_equal(root->w, 40); assert_int_equal(root->h, 20);
+    assert_int_equal(jg_decode(wire, n - 1, &u), -1);
+    jg_free(&t);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_empty_table),
@@ -291,7 +323,7 @@ int main(void) {
         cmocka_unit_test(test_aggregate_cycle_terminates),
         cmocka_unit_test(test_wire_roundtrip),
         cmocka_unit_test(test_decode_fails_closed),
-        cmocka_unit_test(test_scroll_container),
+        cmocka_unit_test(test_scroll_container), cmocka_unit_test(test_moved_box),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

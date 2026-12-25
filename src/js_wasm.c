@@ -244,6 +244,7 @@ static JSValue n_compile(JSContext *ctx, JSValueConst this_val, int argc, JSValu
     (void)this_val;
     const uint8_t *p; size_t n;
     if (argc < 1 || bytes_of(ctx, argv[0], &p, &n) != 0) return JS_EXCEPTION;
+    if (!(JS_GetCodeGeneration(ctx) & JS_CODEGEN_WASM)) return jw_throw(ctx, "CompileError", "call to WebAssembly.Module() blocked by CSP");
     if (!jw_ready()) return jw_throw(ctx, "CompileError", "WebAssembly runtime unavailable");
     wasm_byte_vec_t bin;
     wasm_byte_vec_new(&bin, n, (const char *)p);

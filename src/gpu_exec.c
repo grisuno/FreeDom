@@ -9,6 +9,10 @@
  *   - drawElements with no ELEMENT_ARRAY_BUFFER bound is INVALID_OPERATION;
  *   - unpack/pack alignment are pinned to 1 and the stream has no pixelStore: every pixel blob is
  *     exactly the tight size gl_wire checked.
+ *   - storage the page asked for without giving its pixels is filled with zeros, and a copy from the
+ *     framebuffer never takes pixels outside it: GLES leaves both undefined, which is whatever the
+ *     GPU's memory held before;
+ *   - a draw whose program reads a uniform block with no buffer behind it is INVALID_OPERATION.
  * Out-of-range reads inside buffers are left to robust buffer access (required at context
  * creation; without it there is no executor).
  */
@@ -24,7 +28,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { K_BUF, K_SHD, K_PRG, K_TEX, K_FBO, K_RBO, K_VAO, K_COUNT };
+enum { K_BUF, K_SHD, K_PRG, K_TEX, K_FBO, K_RBO, K_VAO, K_SMP, K_QRY, K_TFB, K_COUNT };
+
+#define TFB_BUFFERS 4u   /* MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS every ES 3.0 driver has */
 
 typedef struct ulocation { GLint loc; uint32_t prog; } ulocation;
 
@@ -35,9 +41,11 @@ typedef struct gctx {
     GLuint fbo, color, depth;
     GLuint names[K_COUNT][GLW_MAX_OBJECTS + 1];
     ulocation ulocs[GLW_MAX_OBJECTS + 1];
+    struct { uint16_t w, h; } tex[GLW_MAX_OBJECTS + 1];   /* level 0 of each texture */
     uint32_t cur_prog;
     uint32_t bound_fbo;   /* page id bound to FRAMEBUFFER/DRAW (0 = canvas) */
     uint32_t bound_read;  /* page id bound to READ_FRAMEBUFFER */
+    int tfb_seen;         /* the page has begun a transform feedback */
     GLenum err;           /* WebGL error raised by this executor, reported before glGetError */
 } gctx;
 
@@ -92,6 +100,58 @@ void gpu_exec_close(gpu_exec *x) {
     free(x);
 }
 
+/* Fills what is attached to the bound framebuffer with zeros (depth 1), whatever the page has masked. */
+static void zero_attached(GLbitfield mask, int integer) {
+    GLboolean cm[4], dm = GL_TRUE, sc = glIsEnabled(GL_SCISSOR_TEST), rd = glIsEnabled(GL_RASTERIZER_DISCARD);
+    GLint sf = 0, sb = 0;
+    glGetBooleanv(GL_COLOR_WRITEMASK, cm);
+    glGetBooleanv(GL_DEPTH_WRITEMASK, &dm);
+    glGetIntegerv(GL_STENCIL_WRITEMASK, &sf);
+    glGetIntegerv(GL_STENCIL_BACK_WRITEMASK, &sb);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_RASTERIZER_DISCARD);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glDepthMask(GL_TRUE);
+    glStencilMask(~0u);
+    static const GLfloat z[4] = { 0, 0, 0, 0 }, one = 1.0f;
+    static const GLint zi[4] = { 0, 0, 0, 0 };
+    if (mask & GL_COLOR_BUFFER_BIT) { if (integer) glClearBufferiv(GL_COLOR, 0, zi); else glClearBufferfv(GL_COLOR, 0, z); }
+    if (mask & GL_DEPTH_BUFFER_BIT) glClearBufferfv(GL_DEPTH, 0, &one);
+    if (mask & GL_STENCIL_BUFFER_BIT) glClearBufferiv(GL_STENCIL, 0, zi);
+    glColorMask(cm[0], cm[1], cm[2], cm[3]);
+    glDepthMask(dm);
+    glStencilMaskSeparate(GL_FRONT, (GLuint)sf);
+    glStencilMaskSeparate(GL_BACK, (GLuint)sb);
+    if (sc) glEnable(GL_SCISSOR_TEST);
+    if (rd) glEnable(GL_RASTERIZER_DISCARD);
+}
+
+static int integer_format(GLenum f) {
+    return f == GL_RED_INTEGER || f == GL_RG_INTEGER || f == GL_RGB_INTEGER || f == GL_RGBA_INTEGER;
+}
+
+/* The storage just given to the bound renderbuffer of format f, zeroed through a framebuffer of its own. */
+static void zero_renderbuffer(GLenum f) {
+    uint32_t base = 0;
+    GLint rb = 0, draw = 0, read = 0;
+    glGetIntegerv(GL_RENDERBUFFER_BINDING, &rb);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+    (void)glw_sized_format(f, &base, NULL);
+    int stencil = f == GL_STENCIL_INDEX8, depth = base == GL_DEPTH_COMPONENT, both = base == GL_DEPTH_STENCIL;
+    GLenum at = stencil ? GL_STENCIL_ATTACHMENT : depth ? GL_DEPTH_ATTACHMENT : both ? GL_DEPTH_STENCIL_ATTACHMENT : GL_COLOR_ATTACHMENT0;
+    GLuint fbo = 0;
+    glGenFramebuffers(1, &fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, at, GL_RENDERBUFFER, (GLuint)rb);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)
+        zero_attached(stencil ? GL_STENCIL_BUFFER_BIT : depth ? GL_DEPTH_BUFFER_BIT
+                      : both ? GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT : GL_COLOR_BUFFER_BIT, integer_format(base));
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, (GLuint)draw);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, (GLuint)read);
+    glDeleteFramebuffers(1, &fbo);
+}
+
 /* The canvas: an FBO with RGBA8 color and (when asked) depth/stencil, cleared to transparent. */
 static int canvas_storage(gctx *c, uint32_t w, uint32_t h) {
     if (w == 0) w = 1;
@@ -109,11 +169,9 @@ static int canvas_storage(gctx *c, uint32_t w, uint32_t h) {
         glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, c->depth);
     }
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) return -1;
-    glViewport(0, 0, (GLsizei)w, (GLsizei)h);
-    glClearColor(0, 0, 0, 0);
-    glClearDepthf(1.0f);
-    glClearStencil(0);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    if (c->w == 0) glViewport(0, 0, (GLsizei)w, (GLsizei)h);      /* a later size leaves the page's own */
+    zero_attached(c->flags & (GLW_FLAG_DEPTH | GLW_FLAG_STENCIL)
+                  ? GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT : GL_COLOR_BUFFER_BIT, 0);
     glBindRenderbuffer(GL_RENDERBUFFER, 0);
     c->w = w;
     c->h = h;
@@ -144,9 +202,12 @@ static gctx *ctx_get(gpu_exec *x, const glw_hdr *h) {
     }
     if (!eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, c->egl)) return NULL;
     if (c->w != (h->w ? h->w : 1) || c->h != (h->h ? h->h : 1)) {
+        GLint rb = 0;
+        glGetIntegerv(GL_RENDERBUFFER_BINDING, &rb);
         if (canvas_storage(c, h->w, h->h) != 0) return NULL;
-        GLuint draw = c->bound_fbo ? c->names[K_FBO][c->bound_fbo] : c->fbo;
-        glBindFramebuffer(GL_FRAMEBUFFER, draw);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, c->bound_fbo ? c->names[K_FBO][c->bound_fbo] : c->fbo);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, c->bound_read ? c->names[K_FBO][c->bound_read] : c->fbo);
+        glBindRenderbuffer(GL_RENDERBUFFER, (GLuint)rb);
     }
     return c;
 }
@@ -197,6 +258,184 @@ static int elements_backed(gctx *c) {
     return 1;
 }
 
+/* Every uniform block of the program in use has a buffer. */
+static int blocks_backed(gctx *c) {
+    GLuint p = c->cur_prog ? c->names[K_PRG][c->cur_prog] : 0;
+    GLint n = 0;
+    if (p) glGetProgramiv(p, GL_ACTIVE_UNIFORM_BLOCKS, &n);
+    for (GLint i = 0; i < n; ++i) {
+        GLint at = 0, buf = 0;
+        glGetActiveUniformBlockiv(p, (GLuint)i, GL_UNIFORM_BLOCK_BINDING, &at);
+        glGetIntegeri_v(GL_UNIFORM_BUFFER_BINDING, (GLuint)at, &buf);
+        if (buf == 0) { raise_err(c, GL_INVALID_OPERATION); return 0; }
+    }
+    return 1;
+}
+
+static GLuint bound_buffer(GLenum target) {
+    GLint b = 0;
+    glGetIntegerv(target == GL_ARRAY_BUFFER ? GL_ARRAY_BUFFER_BINDING
+                  : target == GL_ELEMENT_ARRAY_BUFFER ? GL_ELEMENT_ARRAY_BUFFER_BINDING
+                  : target == GL_COPY_READ_BUFFER ? GL_COPY_READ_BUFFER_BINDING
+                  : target == GL_COPY_WRITE_BUFFER ? GL_COPY_WRITE_BUFFER_BINDING
+                  : target == GL_UNIFORM_BUFFER ? GL_UNIFORM_BUFFER_BINDING : GL_TRANSFORM_FEEDBACK_BUFFER_BINDING, &b);
+    return (GLuint)b;
+}
+
+/* Transform feedback is running and buf is one of the buffers it writes. */
+static int captured(const gctx *c, GLuint buf) {
+    GLboolean on = GL_FALSE;
+    if (!c->tfb_seen || buf == 0) return 0;
+    glGetBooleanv(GL_TRANSFORM_FEEDBACK_ACTIVE, &on);
+    for (GLuint i = 0; on && i < TFB_BUFFERS; ++i) {
+        GLint b = 0;
+        glGetIntegeri_v(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING, i, &b);
+        if ((GLuint)b == buf) return 1;
+    }
+    return 0;
+}
+
+/* WebGL 2 §3.7.15: what transform feedback writes is not read by the same draw. GL leaves it undefined. */
+static int feedback_apart(gctx *c) {
+    GLboolean paused = GL_FALSE;
+    if (!c->tfb_seen) return 1;
+    glGetBooleanv(GL_TRANSFORM_FEEDBACK_PAUSED, &paused);
+    if (paused) return 1;
+    int clash = captured(c, bound_buffer(GL_ELEMENT_ARRAY_BUFFER));
+    for (GLuint i = 0; !clash && i < GLW_MAX_ATTRIBS; ++i) {
+        GLint en = 0, buf = 0;
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &en);
+        if (en) glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &buf);
+        clash = captured(c, (GLuint)buf);
+    }
+    for (GLuint i = 0; !clash && i < GLW_MAX_BINDINGS; ++i) {
+        GLint buf = 0;
+        glGetIntegeri_v(GL_UNIFORM_BUFFER_BINDING, i, &buf);
+        clash = captured(c, (GLuint)buf);
+    }
+    if (clash) raise_err(c, GL_INVALID_OPERATION);
+    return !clash;
+}
+
+static int drawable(gctx *c) { return attribs_backed(c) && blocks_backed(c) && feedback_apart(c); }
+
+/* The names of a GLW_TFB_VARYINGS blob (gl_wire checked count and terminators). */
+static void set_varyings(GLuint p, const glw_cmd *m) {
+    const char *names[GLW_MAX_VARYINGS];
+    const char *at = (const char *)m->blob;
+    for (uint32_t i = 0; i < m->a[2]; ++i) { names[i] = at; at += strlen(at) + 1; }
+    glTransformFeedbackVaryings(p, (GLsizei)m->a[2], names, (GLenum)m->a[1]);
+}
+
+/* size bytes of the buffer bound to target, or NULL with the error raised. */
+static uint8_t *read_buffer(gctx *c, GLenum target, uint32_t off, uint32_t size) {
+    GLint have = 0;
+    GLuint b = bound_buffer(target);
+    if (b == 0 || captured(c, b)) { raise_err(c, GL_INVALID_OPERATION); return NULL; }
+    glGetBufferParameteriv(target, GL_BUFFER_SIZE, &have);
+    if (size == 0 || have < 0 || off > (uint32_t)have || size > (uint32_t)have - off) { raise_err(c, GL_INVALID_VALUE); return NULL; }
+    uint8_t *out = (uint8_t *)malloc(size);
+    const void *src = out ? glMapBufferRange(target, (GLintptr)off, (GLsizeiptr)size, GL_MAP_READ_BIT) : NULL;
+    if (src == NULL) { free(out); raise_err(c, GL_OUT_OF_MEMORY); return NULL; }
+    memcpy(out, src, size);
+    glUnmapBuffer(target);
+    return out;
+}
+
+/* The page id of the texture bound to target (a cube face counts as its cube), 0 when none. */
+static uint32_t bound_texture(const gctx *c, GLenum target) {
+    GLint nm = 0;
+    glGetIntegerv(target == GL_TEXTURE_2D ? GL_TEXTURE_BINDING_2D : target == GL_TEXTURE_3D ? GL_TEXTURE_BINDING_3D
+                  : target == GL_TEXTURE_2D_ARRAY ? GL_TEXTURE_BINDING_2D_ARRAY : GL_TEXTURE_BINDING_CUBE_MAP, &nm);
+    for (uint32_t i = 1; nm != 0 && i <= GLW_MAX_OBJECTS; ++i) if (c->names[K_TEX][i] == (GLuint)nm) return i;
+    return 0;
+}
+
+static void note_size(gctx *c, GLenum target, uint32_t level, uint32_t w, uint32_t h) {
+    uint32_t id = level == 0 ? bound_texture(c, target) : 0;
+    if (id != 0) { c->tex[id].w = (uint16_t)w; c->tex[id].h = (uint16_t)h; }
+}
+
+static uint32_t mip(uint32_t side, uint32_t level) { return side >> level ? side >> level : 1u; }
+
+/* Zeros for every level of the storage just made; 3D depth halves with the level, layers do not. */
+static void zero_storage(gctx *c, GLenum target, uint32_t levels, uint32_t ifmt, uint32_t w, uint32_t h, uint32_t d) {
+    uint32_t f = 0, t = 0;
+    GLint immutable = 0;
+    glGetTexParameteriv(target, GL_TEXTURE_IMMUTABLE_LEVELS, &immutable);
+    if ((uint32_t)immutable != levels || !glw_sized_format(ifmt, &f, &t)) return;      /* GL refused it */
+    for (uint32_t l = 0; l < levels; ++l) {
+        uint32_t lw = mip(w, l), lh = mip(h, l), ld = target == GL_TEXTURE_3D ? mip(d, l) : d;
+        size_t n = d ? glw_volume_bytes(lw, lh, ld, f, t) : glw_image_bytes(lw, lh, f, t);
+        void *z = n ? calloc(n, 1) : NULL;
+        if (z == NULL) { raise_err(c, GL_OUT_OF_MEMORY); return; }
+        if (d) glTexSubImage3D(target, (GLint)l, 0, 0, 0, (GLsizei)lw, (GLsizei)lh, (GLsizei)ld, f, t, z);
+        else if (target != GL_TEXTURE_CUBE_MAP) glTexSubImage2D(target, (GLint)l, 0, 0, (GLsizei)lw, (GLsizei)lh, f, t, z);
+        else for (GLenum k = 0; k < 6; ++k)
+            glTexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + k, (GLint)l, 0, 0, (GLsizei)lw, (GLsizei)lh, f, t, z);
+        free(z);
+    }
+}
+
+/* Side lengths of what a copy would read. 0 when nobody knows: the copy is refused. */
+static int read_size(const gctx *c, uint32_t *w, uint32_t *h) {
+    if (c->bound_read == 0) { *w = c->w; *h = c->h; return 1; }
+    GLint mode = 0, type = 0, nm = 0, level = 0, prev = 0, rw = 0, rh = 0;
+    glGetIntegerv(GL_READ_BUFFER, &mode);
+    if (mode == GL_NONE) return 0;
+    glGetFramebufferAttachmentParameteriv(GL_READ_FRAMEBUFFER, (GLenum)mode, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE, &type);
+    if (type == GL_NONE) return 0;
+    glGetFramebufferAttachmentParameteriv(GL_READ_FRAMEBUFFER, (GLenum)mode, GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME, &nm);
+    if (type == GL_RENDERBUFFER) {
+        glGetIntegerv(GL_RENDERBUFFER_BINDING, &prev);
+        glBindRenderbuffer(GL_RENDERBUFFER, (GLuint)nm);
+        glGetRenderbufferParameteriv(GL_RENDERBUFFER, GL_RENDERBUFFER_WIDTH, &rw);
+        glGetRenderbufferParameteriv(GL_RENDERBUFFER, GL_RENDERBUFFER_HEIGHT, &rh);
+        glBindRenderbuffer(GL_RENDERBUFFER, (GLuint)prev);
+        *w = (uint32_t)rw;
+        *h = (uint32_t)rh;
+        return rw > 0 && rh > 0;
+    }
+    glGetFramebufferAttachmentParameteriv(GL_READ_FRAMEBUFFER, (GLenum)mode, GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL, &level);
+    for (uint32_t i = 1; nm != 0 && i <= GLW_MAX_OBJECTS; ++i) {
+        if (c->names[K_TEX][i] != (GLuint)nm) continue;
+        if (c->tex[i].w == 0 || c->tex[i].h == 0 || level < 0 || level > 12) return 0;
+        *w = mip(c->tex[i].w, (uint32_t)level);
+        *h = mip(c->tex[i].h, (uint32_t)level);
+        return 1;
+    }
+    return 0;
+}
+
+/* Clips one axis of a copy to 0..side; what is cut moves the destination too. 0 = nothing left. */
+static int clip_axis(int32_t *src, uint32_t *dst, uint32_t *len, uint32_t side) {
+    int64_t a = *src, b = a + *len, lo = a < 0 ? 0 : a, hi = b > (int64_t)side ? (int64_t)side : b;
+    if (hi <= lo) return 0;
+    *dst += (uint32_t)(lo - a);
+    *src = (int32_t)lo;
+    *len = (uint32_t)(hi - lo);
+    return 1;
+}
+
+/* target, level, xoff, yoff, zoff (3D only), x, y, w, h: the part of it that is inside. */
+static void copy_tex(gctx *c, GLenum target, uint32_t level, uint32_t dx, uint32_t dy, uint32_t dz, int volume,
+                     uint32_t x, uint32_t y, uint32_t w, uint32_t h) {
+    uint32_t rw = 0, rh = 0;
+    int32_t sx = (int32_t)x, sy = (int32_t)y;
+    if (!read_size(c, &rw, &rh)) { raise_err(c, GL_INVALID_FRAMEBUFFER_OPERATION); return; }
+    if (!clip_axis(&sx, &dx, &w, rw) || !clip_axis(&sy, &dy, &h, rh)) return;
+    if (volume) glCopyTexSubImage3D(target, (GLint)level, (GLint)dx, (GLint)dy, (GLint)dz, sx, sy, (GLsizei)w, (GLsizei)h);
+    else glCopyTexSubImage2D(target, (GLint)level, (GLint)dx, (GLint)dy, sx, sy, (GLsizei)w, (GLsizei)h);
+}
+
+/* What copyTexImage2D's internal format is uploaded with: a sized one by the table, a base one as bytes. */
+static int upload_pair(uint32_t ifmt, uint32_t *f, uint32_t *t) {
+    if (glw_sized_format(ifmt, f, t)) return 1;
+    *f = ifmt;
+    *t = GL_UNSIGNED_BYTE;
+    return ifmt >= GL_ALPHA && ifmt <= GL_LUMINANCE_ALPHA;
+}
+
 static void do_uniform(gctx *c, const glw_cmd *m) {
     const ulocation *u = &c->ulocs[m->a[0]];
     if (u->prog == 0 || u->prog != c->cur_prog) { raise_err(c, GL_INVALID_OPERATION); return; }
@@ -224,6 +463,12 @@ static void do_uniform(gctx *c, const glw_cmd *m) {
     case GLW_U2UI: glUniform2uiv(u->loc, n, ui); break;
     case GLW_U3UI: glUniform3uiv(u->loc, n, ui); break;
     case GLW_U4UI: glUniform4uiv(u->loc, n, ui); break;
+    case GLW_UM2X3: glUniformMatrix2x3fv(u->loc, n, tr, f); break;
+    case GLW_UM3X2: glUniformMatrix3x2fv(u->loc, n, tr, f); break;
+    case GLW_UM2X4: glUniformMatrix2x4fv(u->loc, n, tr, f); break;
+    case GLW_UM4X2: glUniformMatrix4x2fv(u->loc, n, tr, f); break;
+    case GLW_UM3X4: glUniformMatrix3x4fv(u->loc, n, tr, f); break;
+    case GLW_UM4X3: glUniformMatrix4x3fv(u->loc, n, tr, f); break;
     default: break;
     }
     free(v);
@@ -319,7 +564,7 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
             if (c->cur_prog == a[0]) c->cur_prog = 0;
             break;
         case GLW_CREATE_TEXTURE: CREATE(K_TEX, glGenTextures(1, &nm)); break;
-        case GLW_DELETE_TEXTURE: DELETE(K_TEX, glDeleteTextures(1, &nm)); break;
+        case GLW_DELETE_TEXTURE: DELETE(K_TEX, glDeleteTextures(1, &nm)); c->tex[a[0]].w = c->tex[a[0]].h = 0; break;
         case GLW_CREATE_FRAMEBUFFER: CREATE(K_FBO, glGenFramebuffers(1, &nm)); break;
         case GLW_DELETE_FRAMEBUFFER:
             DELETE(K_FBO, glDeleteFramebuffers(1, &nm));
@@ -329,6 +574,12 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
         case GLW_DELETE_RENDERBUFFER: DELETE(K_RBO, glDeleteRenderbuffers(1, &nm)); break;
         case GLW_CREATE_VAO: CREATE(K_VAO, glGenVertexArrays(1, &nm)); break;
         case GLW_DELETE_VAO: DELETE(K_VAO, glDeleteVertexArrays(1, &nm)); break;
+        case GLW_CREATE_SAMPLER: CREATE(K_SMP, glGenSamplers(1, &nm)); break;
+        case GLW_DELETE_SAMPLER: DELETE(K_SMP, glDeleteSamplers(1, &nm)); break;
+        case GLW_CREATE_QUERY: CREATE(K_QRY, glGenQueries(1, &nm)); break;
+        case GLW_DELETE_QUERY: DELETE(K_QRY, glDeleteQueries(1, &nm)); break;
+        case GLW_CREATE_TFB: CREATE(K_TFB, glGenTransformFeedbacks(1, &nm)); break;
+        case GLW_DELETE_TFB: DELETE(K_TFB, glDeleteTransformFeedbacks(1, &nm)); break;
 #undef CREATE
 #undef DELETE
         case GLW_SHADER_SOURCE: {
@@ -370,10 +621,116 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
         case GLW_BIND_TEXTURE: { GLuint t = obj(c, K_TEX, a[1]); if (!a[1] || t) glBindTexture((GLenum)a[0], t); break; }
         case GLW_ACTIVE_TEXTURE: glActiveTexture((GLenum)a[0]); break;
         case GLW_TEX_PARAMETERI: glTexParameteri((GLenum)a[0], (GLenum)a[1], (GLint)a[2]); break;
-        case GLW_TEX_IMAGE_2D:
-            glTexImage2D((GLenum)a[0], (GLint)a[1], (GLint)a[2], (GLsizei)a[3], (GLsizei)a[4], 0,
-                         (GLenum)a[5], (GLenum)a[6], m.blob);
+        case GLW_TEX_IMAGE_2D: case GLW_TEX_IMAGE_3D: {
+            int vol = m.op == GLW_TEX_IMAGE_3D;
+            size_t n = vol ? glw_volume_bytes(a[3], a[4], a[5], a[6], a[7]) : glw_image_bytes(a[3], a[4], a[5], a[6]);
+            void *zero = NULL;
+            if (m.blob == NULL && n != 0 && (zero = calloc(n, 1)) == NULL) { raise_err(c, GL_OUT_OF_MEMORY); break; }
+            const void *px = m.blob != NULL ? (const void *)m.blob : zero;
+            if (vol) glTexImage3D((GLenum)a[0], (GLint)a[1], (GLint)a[2], (GLsizei)a[3], (GLsizei)a[4], (GLsizei)a[5], 0,
+                                  (GLenum)a[6], (GLenum)a[7], px);
+            else glTexImage2D((GLenum)a[0], (GLint)a[1], (GLint)a[2], (GLsizei)a[3], (GLsizei)a[4], 0,
+                              (GLenum)a[5], (GLenum)a[6], px);
+            free(zero);
+            note_size(c, (GLenum)a[0], a[1], a[3], a[4]);
             break;
+        }
+        case GLW_TEX_SUB_IMAGE_3D:
+            if (m.blob == NULL) break;   /* zero-size update */
+            glTexSubImage3D((GLenum)a[0], (GLint)a[1], (GLint)a[2], (GLint)a[3], (GLint)a[4], (GLsizei)a[5], (GLsizei)a[6],
+                            (GLsizei)a[7], (GLenum)a[8], (GLenum)a[9], m.blob);
+            break;
+        case GLW_TEX_STORAGE_2D: case GLW_TEX_STORAGE_3D: {
+            uint32_t d = m.op == GLW_TEX_STORAGE_3D ? a[5] : 0;
+            GLint was = 0;
+            if (m.op == GLW_TEX_STORAGE_3D && d == 0) { raise_err(c, GL_INVALID_VALUE); break; }
+            glGetTexParameteriv((GLenum)a[0], GL_TEXTURE_IMMUTABLE_FORMAT, &was);
+            if (was || bound_texture(c, (GLenum)a[0]) == 0) { raise_err(c, GL_INVALID_OPERATION); break; }
+            if (d) glTexStorage3D((GLenum)a[0], (GLsizei)a[1], (GLenum)a[2], (GLsizei)a[3], (GLsizei)a[4], (GLsizei)d);
+            else glTexStorage2D((GLenum)a[0], (GLsizei)a[1], (GLenum)a[2], (GLsizei)a[3], (GLsizei)a[4]);
+            zero_storage(c, (GLenum)a[0], a[1], a[2], a[3], a[4], d);
+            note_size(c, (GLenum)a[0], 0, a[3], a[4]);
+            break;
+        }
+        case GLW_COPY_TEX_IMAGE_2D: {
+            uint32_t f = 0, t = 0;
+            size_t n = upload_pair(a[2], &f, &t) ? glw_image_bytes(a[5], a[6], f, t) : 0;
+            void *zero = n ? calloc(n, 1) : NULL;
+            if (zero == NULL) { raise_err(c, a[5] && a[6] ? GL_INVALID_ENUM : GL_INVALID_VALUE); break; }
+            glTexImage2D((GLenum)a[0], (GLint)a[1], (GLint)a[2], (GLsizei)a[5], (GLsizei)a[6], 0, f, t, zero);
+            free(zero);
+            note_size(c, (GLenum)a[0], a[1], a[5], a[6]);
+            copy_tex(c, (GLenum)a[0], a[1], 0, 0, 0, 0, a[3], a[4], a[5], a[6]);
+            break;
+        }
+        case GLW_COPY_TEX_SUB_IMAGE_2D: copy_tex(c, (GLenum)a[0], a[1], a[2], a[3], 0, 0, a[4], a[5], a[6], a[7]); break;
+        case GLW_COPY_TEX_SUB_IMAGE_3D: copy_tex(c, (GLenum)a[0], a[1], a[2], a[3], a[4], 1, a[5], a[6], a[7], a[8]); break;
+        case GLW_FRAMEBUFFER_TEXTURE_LAYER: {
+            if ((a[0] == GL_READ_FRAMEBUFFER ? c->bound_read : c->bound_fbo) == 0) { raise_err(c, GL_INVALID_OPERATION); break; }
+            GLuint t = obj(c, K_TEX, a[2]);
+            if (a[2] && !t) break;
+            glFramebufferTextureLayer((GLenum)a[0], (GLenum)a[1], t, (GLint)a[3], (GLint)a[4]);
+            break;
+        }
+        case GLW_BLIT_FRAMEBUFFER:
+            glBlitFramebuffer((GLint)a[0], (GLint)a[1], (GLint)a[2], (GLint)a[3], (GLint)a[4], (GLint)a[5], (GLint)a[6],
+                              (GLint)a[7], a[8], (GLenum)a[9]);
+            break;
+        case GLW_READ_BUFFER:
+            if (c->bound_read == 0) {   /* the canvas: BACK is our color attachment */
+                if (a[0] != GL_BACK && a[0] != GL_NONE) { raise_err(c, GL_INVALID_OPERATION); break; }
+                glReadBuffer(a[0] == GL_BACK ? GL_COLOR_ATTACHMENT0 : GL_NONE);
+            } else {
+                glReadBuffer((GLenum)a[0]);
+            }
+            break;
+        case GLW_CLEAR_BUFFER: {
+            GLfloat f[4];
+            GLint i[4];
+            GLuint u[4];
+            memcpy(f, a + 3, sizeof f);
+            memcpy(i, a + 3, sizeof i);
+            memcpy(u, a + 3, sizeof u);
+            if (a[2] == 0) glClearBufferfv((GLenum)a[0], (GLint)a[1], f);
+            else if (a[2] == 1) glClearBufferiv((GLenum)a[0], (GLint)a[1], i);
+            else if (a[2] == 2) glClearBufferuiv((GLenum)a[0], (GLint)a[1], u);
+            else glClearBufferfi((GLenum)a[0], (GLint)a[1], f[0], i[1]);
+            break;
+        }
+        case GLW_BIND_BUFFER_BASE: { GLuint b = obj(c, K_BUF, a[2]); if (!a[2] || b) glBindBufferBase((GLenum)a[0], a[1], b); break; }
+        case GLW_BIND_BUFFER_RANGE: {
+            GLuint b = obj(c, K_BUF, a[2]);
+            if (b) glBindBufferRange((GLenum)a[0], a[1], b, (GLintptr)(int32_t)a[3], (GLsizeiptr)a[4]);
+            break;
+        }
+        case GLW_COPY_BUFFER_SUB_DATA:
+            if (captured(c, bound_buffer((GLenum)a[0])) || captured(c, bound_buffer((GLenum)a[1]))) { raise_err(c, GL_INVALID_OPERATION); break; }
+            glCopyBufferSubData((GLenum)a[0], (GLenum)a[1], (GLintptr)(int32_t)a[2], (GLintptr)(int32_t)a[3], (GLsizeiptr)a[4]);
+            break;
+        case GLW_UNIFORM_BLOCK_BINDING: { GLuint p = obj(c, K_PRG, a[0]); if (p) glUniformBlockBinding(p, a[1], a[2]); break; }
+        case GLW_BIND_SAMPLER: { GLuint b = obj(c, K_SMP, a[1]); if (!a[1] || b) glBindSampler(a[0], b); break; }
+        case GLW_SAMPLER_PARAMETERI: { GLuint b = obj(c, K_SMP, a[0]); if (b) glSamplerParameteri(b, (GLenum)a[1], (GLint)a[2]); break; }
+        case GLW_BEGIN_QUERY: { GLuint b = obj(c, K_QRY, a[1]); if (b) glBeginQuery((GLenum)a[0], b); break; }
+        case GLW_END_QUERY: glEndQuery((GLenum)a[0]); break;
+        case GLW_BIND_TFB: {
+            GLuint b = obj(c, K_TFB, a[0]);
+            if (!a[0] || b) glBindTransformFeedback(GL_TRANSFORM_FEEDBACK, b);
+            break;
+        }
+        case GLW_BEGIN_TFB: c->tfb_seen = 1; glBeginTransformFeedback((GLenum)a[0]); break;
+        case GLW_END_TFB: glEndTransformFeedback(); break;
+        case GLW_PAUSE_TFB: glPauseTransformFeedback(); break;
+        case GLW_RESUME_TFB: glResumeTransformFeedback(); break;
+        case GLW_TFB_VARYINGS: { GLuint p = obj(c, K_PRG, a[0]); if (p) set_varyings(p, &m); break; }
+        case GLW_VERTEX_ATTRIB_I4:
+            if (a[1]) glVertexAttribI4ui(a[0], a[2], a[3], a[4], a[5]);
+            else glVertexAttribI4i(a[0], (GLint)a[2], (GLint)a[3], (GLint)a[4], (GLint)a[5]);
+            break;
+        case GLW_STENCIL_FUNC_SEPARATE: glStencilFuncSeparate((GLenum)a[0], (GLenum)a[1], (GLint)a[2], a[3]); break;
+        case GLW_STENCIL_OP_SEPARATE: glStencilOpSeparate((GLenum)a[0], (GLenum)a[1], (GLenum)a[2], (GLenum)a[3]); break;
+        case GLW_STENCIL_MASK_SEPARATE: glStencilMaskSeparate((GLenum)a[0], a[1]); break;
+        case GLW_DEPTH_RANGE: glDepthRangef(fbits(a[0]), fbits(a[1])); break;
+        case GLW_SAMPLE_COVERAGE: glSampleCoverage(fbits(a[0]), a[1] ? GL_TRUE : GL_FALSE); break;
         case GLW_TEX_SUB_IMAGE_2D:
             if (m.blob == NULL) break;   /* zero-size update */
             glTexSubImage2D((GLenum)a[0], (GLint)a[1], (GLint)a[2], (GLint)a[3], (GLsizei)a[4], (GLsizei)a[5],
@@ -382,23 +739,27 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
         case GLW_GENERATE_MIPMAP: glGenerateMipmap((GLenum)a[0]); break;
         case GLW_BIND_FRAMEBUFFER: (void)fbo_target_bind(c, a[0], a[1]); break;
         case GLW_FRAMEBUFFER_TEXTURE_2D: {
-            if (c->bound_fbo == 0 && a[0] != GL_READ_FRAMEBUFFER) { raise_err(c, GL_INVALID_OPERATION); break; }
+            if ((a[0] == GL_READ_FRAMEBUFFER ? c->bound_read : c->bound_fbo) == 0) { raise_err(c, GL_INVALID_OPERATION); break; }
             GLuint t = obj(c, K_TEX, a[3]);
             if (a[3] && !t) break;
             glFramebufferTexture2D((GLenum)a[0], (GLenum)a[1], (GLenum)a[2], t, (GLint)a[4]);
             break;
         }
         case GLW_BIND_RENDERBUFFER: { GLuint b = obj(c, K_RBO, a[1]); if (!a[1] || b) glBindRenderbuffer((GLenum)a[0], b); break; }
-        case GLW_RENDERBUFFER_STORAGE: {
+        case GLW_RENDERBUFFER_STORAGE: case GLW_RENDERBUFFER_STORAGE_MS: {
+            const uint32_t *g = m.op == GLW_RENDERBUFFER_STORAGE ? a + 1 : a + 2;      /* format, w, h */
+            GLsizei samples = m.op == GLW_RENDERBUFFER_STORAGE ? 0 : (GLsizei)a[1];
             GLint cur = 0;
             glGetIntegerv(GL_RENDERBUFFER_BINDING, &cur);
             if (cur == 0 || (GLuint)cur == c->color || (GLuint)cur == c->depth) { raise_err(c, GL_INVALID_OPERATION); break; }
-            GLenum f = (GLenum)a[1] == 0x84F9 ? GL_DEPTH24_STENCIL8 : (GLenum)a[1];   /* WebGL 1 DEPTH_STENCIL */
-            glRenderbufferStorage((GLenum)a[0], f, (GLsizei)a[2], (GLsizei)a[3]);
+            GLenum f = g[0] == 0x84F9 ? GL_DEPTH24_STENCIL8 : (GLenum)g[0];   /* WebGL 1 DEPTH_STENCIL */
+            if (samples) glRenderbufferStorageMultisample((GLenum)a[0], samples, f, (GLsizei)g[1], (GLsizei)g[2]);
+            else glRenderbufferStorage((GLenum)a[0], f, (GLsizei)g[1], (GLsizei)g[2]);
+            zero_renderbuffer(f);
             break;
         }
         case GLW_FRAMEBUFFER_RENDERBUFFER: {
-            if (c->bound_fbo == 0 && a[0] != GL_READ_FRAMEBUFFER) { raise_err(c, GL_INVALID_OPERATION); break; }
+            if ((a[0] == GL_READ_FRAMEBUFFER ? c->bound_read : c->bound_fbo) == 0) { raise_err(c, GL_INVALID_OPERATION); break; }
             GLuint b = obj(c, K_RBO, a[3]);
             if (a[3] && !b) break;
             glFramebufferRenderbuffer((GLenum)a[0], (GLenum)a[1], (GLenum)a[2], b);
@@ -407,6 +768,7 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
         case GLW_BIND_VAO: { GLuint v = obj(c, K_VAO, a[0]); if (!a[0] || v) glBindVertexArray(v); break; }
         case GLW_BIND_BUFFER: { GLuint b = obj(c, K_BUF, a[1]); if (!a[1] || b) glBindBuffer((GLenum)a[0], b); break; }
         case GLW_BUFFER_DATA: {
+            if (captured(c, bound_buffer((GLenum)a[0]))) { raise_err(c, GL_INVALID_OPERATION); break; }
             void *zero = NULL;
             const void *src = m.blob;
             if (src == NULL && a[2] != 0) { zero = calloc(a[2], 1); if (zero == NULL) { raise_err(c, GL_OUT_OF_MEMORY); break; } src = zero; }
@@ -414,7 +776,10 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
             free(zero);
             break;
         }
-        case GLW_BUFFER_SUB_DATA: glBufferSubData((GLenum)a[0], (GLintptr)a[1], (GLsizeiptr)m.blob_len, m.blob); break;
+        case GLW_BUFFER_SUB_DATA:
+            if (captured(c, bound_buffer((GLenum)a[0]))) { raise_err(c, GL_INVALID_OPERATION); break; }
+            glBufferSubData((GLenum)a[0], (GLintptr)a[1], (GLsizeiptr)m.blob_len, m.blob);
+            break;
         case GLW_VERTEX_ATTRIB_POINTER: case GLW_VERTEX_ATTRIB_IPOINTER: {
             GLint ab = 0;
             glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &ab);
@@ -455,17 +820,17 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
         case GLW_STENCIL_OP: glStencilOp((GLenum)a[0], (GLenum)a[1], (GLenum)a[2]); break;
         case GLW_STENCIL_MASK: glStencilMask(a[0]); break;
         case GLW_DRAW_ARRAYS:
-            if (draw_bounded(c, a[2], 1) && attribs_backed(c)) glDrawArrays((GLenum)a[0], (GLint)a[1], (GLsizei)a[2]);
+            if (draw_bounded(c, a[2], 1) && drawable(c)) glDrawArrays((GLenum)a[0], (GLint)a[1], (GLsizei)a[2]);
             break;
         case GLW_DRAW_ELEMENTS:
-            if (draw_bounded(c, a[1], 1) && attribs_backed(c) && elements_backed(c))
+            if (draw_bounded(c, a[1], 1) && drawable(c) && elements_backed(c))
                 glDrawElements((GLenum)a[0], (GLsizei)a[1], (GLenum)a[2], (const void *)(uintptr_t)a[3]);
             break;
         case GLW_DRAW_ARRAYS_INSTANCED:
-            if (draw_bounded(c, a[2], a[3]) && attribs_backed(c)) glDrawArraysInstanced((GLenum)a[0], (GLint)a[1], (GLsizei)a[2], (GLsizei)a[3]);
+            if (draw_bounded(c, a[2], a[3]) && drawable(c)) glDrawArraysInstanced((GLenum)a[0], (GLint)a[1], (GLsizei)a[2], (GLsizei)a[3]);
             break;
         case GLW_DRAW_ELEMENTS_INSTANCED:
-            if (draw_bounded(c, a[1], a[4]) && attribs_backed(c) && elements_backed(c))
+            if (draw_bounded(c, a[1], a[4]) && drawable(c) && elements_backed(c))
                 glDrawElementsInstanced((GLenum)a[0], (GLsizei)a[1], (GLenum)a[2], (const void *)(uintptr_t)a[3],
                                         (GLsizei)a[4]);
             break;
@@ -502,10 +867,23 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
             if (reply(r, rn, rcap, seq++, n ? 0 : -1, log, (uint32_t)got) != 0) return -1;
             break;
         }
-        case GLW_GET_ATTRIB_LOCATION: {
+        case GLW_GET_QUERY_RESULT: {
+            GLuint b = obj(c, K_QRY, a[0]), v = 0;
+            if (b) glGetQueryObjectuiv(b, GL_QUERY_RESULT, &v);
+            if (reply(r, rn, rcap, seq++, (int32_t)v, NULL, 0) != 0) return -1;
+            break;
+        }
+        case GLW_GET_BUFFER_SUB_DATA: {
+            uint8_t *px = read_buffer(c, (GLenum)a[0], a[1], a[2]);
+            int rc = reply(r, rn, rcap, seq++, px ? 0 : -1, px, px ? a[2] : 0);
+            free(px);
+            if (rc != 0) return -1;
+            break;
+        }
+        case GLW_GET_ATTRIB_LOCATION: case GLW_GET_FRAG_DATA_LOCATION: {
             GLuint p = obj(c, K_PRG, a[0]);
             GLint loc = -1;
-            if (p) { name_of(&m, name); loc = glGetAttribLocation(p, name); }
+            if (p) { name_of(&m, name); loc = m.op == GLW_GET_ATTRIB_LOCATION ? glGetAttribLocation(p, name) : glGetFragDataLocation(p, name); }
             if (reply(r, rn, rcap, seq++, loc, NULL, 0) != 0) return -1;
             break;
         }
@@ -518,22 +896,51 @@ int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t 
             if (reply(r, rn, rcap, seq++, loc >= 0 ? 1 : 0, NULL, 0) != 0) return -1;
             break;
         }
-        case GLW_GET_ACTIVE: {
+        case GLW_GET_ACTIVE: case GLW_GET_TFB_VARYING: {
             GLuint p = obj(c, K_PRG, a[0]);
             GLint count = 0, size = 0;
             GLenum type = 0;
             GLsizei nl = 0;
             uint8_t out[4 + GLW_MAX_NAME];
-            if (p) glGetProgramiv(p, a[1] ? GL_ACTIVE_UNIFORMS : GL_ACTIVE_ATTRIBUTES, &count);
-            if (p && a[2] < (uint32_t)count) {
+            int tv = m.op == GLW_GET_TFB_VARYING;
+            uint32_t at = tv ? a[1] : a[2];
+            if (p) glGetProgramiv(p, tv ? GL_TRANSFORM_FEEDBACK_VARYINGS : a[1] ? GL_ACTIVE_UNIFORMS : GL_ACTIVE_ATTRIBUTES, &count);
+            if (p && at < (uint32_t)count) {
                 char *nm = (char *)out + 4;
-                if (a[1]) glGetActiveUniform(p, a[2], GLW_MAX_NAME, &nl, &size, &type, nm);
+                if (tv) glGetTransformFeedbackVarying(p, at, GLW_MAX_NAME, &nl, &size, &type, nm);
+                else if (a[1]) glGetActiveUniform(p, a[2], GLW_MAX_NAME, &nl, &size, &type, nm);
                 else glGetActiveAttrib(p, a[2], GLW_MAX_NAME, &nl, &size, &type, nm);
                 if (nl < 0) nl = 0;
                 if (nl > (GLsizei)GLW_MAX_NAME - 1) nl = GLW_MAX_NAME - 1;
             } else if (p) raise_err(c, GL_INVALID_VALUE);
             memcpy(out, &type, 4);
             if (reply(r, rn, rcap, seq++, size > 0 ? size : -1, out, size > 0 ? 4u + (uint32_t)nl : 0) != 0) return -1;
+            break;
+        }
+        case GLW_GET_UNIFORM_BLOCK_INDEX: case GLW_GET_UNIFORM_INDEX: {
+            GLuint p = obj(c, K_PRG, a[0]), at = GL_INVALID_INDEX;
+            const GLchar *one = name;
+            if (p) {
+                name_of(&m, name);
+                if (m.op == GLW_GET_UNIFORM_BLOCK_INDEX) at = glGetUniformBlockIndex(p, name);
+                else glGetUniformIndices(p, 1, &one, &at);
+            }
+            if (reply(r, rn, rcap, seq++, at == GL_INVALID_INDEX ? -1 : (int32_t)at, NULL, 0) != 0) return -1;
+            break;
+        }
+        case GLW_GET_UNIFORM_BLOCK_PARAM: case GLW_GET_ACTIVE_UNIFORM_PARAM: case GLW_GET_UNIFORM_BLOCK_NAME: {
+            GLuint p = obj(c, K_PRG, a[0]);
+            GLint v = 0, count = 0;
+            GLsizei nl = 0;
+            int one = m.op == GLW_GET_ACTIVE_UNIFORM_PARAM;
+            if (p) glGetProgramiv(p, one ? GL_ACTIVE_UNIFORMS : GL_ACTIVE_UNIFORM_BLOCKS, &count);
+            int ok = a[1] < (uint32_t)count;
+            if (p && !ok) raise_err(c, GL_INVALID_VALUE);
+            if (ok && one) glGetActiveUniformsiv(p, 1, &a[1], (GLenum)a[2], &v);
+            else if (ok && m.op == GLW_GET_UNIFORM_BLOCK_PARAM) glGetActiveUniformBlockiv(p, a[1], (GLenum)a[2], &v);
+            else if (ok) glGetActiveUniformBlockName(p, a[1], (GLsizei)sizeof name, &nl, name);
+            if (nl < 0 || nl >= (GLsizei)sizeof name) nl = 0;
+            if (reply(r, rn, rcap, seq++, ok ? v : -1, name, (uint32_t)nl) != 0) return -1;
             break;
         }
         case GLW_CHECK_FRAMEBUFFER:

@@ -28,6 +28,7 @@
 #define WX_MAX_EXTS       64u
 #define WX_MAX_TEXT_FIELD 4096u
 #define WX_URL_MAX        8192u
+#define WX_LOCALE_MAX     32u
 
 typedef enum {
     WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM
@@ -106,6 +107,9 @@ int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path
  * kept, where an extension passes its page what to show. 0, or -1 (out empty) when wx_ext_url refuses
  * it, the tail holds a control character or a space, or out is too small. */
 int wx_ext_canonical(const char *url, char *out, size_t cap);
+
+/* 1 when s can name a directory of _locales/: letters, digits, '_' and '-', at most WX_LOCALE_MAX. */
+int wx_locale_ok(const char *s);
 
 /* 1 when rel is a safe relative path inside the extension: non-empty, <= 255 bytes, no NUL,
  * no leading '/', no '\\', no empty / "." / ".." component. A leading "./" is allowed. */

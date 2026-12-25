@@ -162,6 +162,13 @@ int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r) {
     return 1;
 }
 
+void chl_hide(chl_layout *l) {
+    if (l == NULL) return;
+    const double width = l->width;
+    memset(l, 0, sizeof *l);
+    l->width = width;
+}
+
 chl_part chl_hit(const chl_layout *l, double x, double y, int *tab) {
     if (tab != NULL) *tab = -1;
     if (l == NULL || !isfinite(x) || !isfinite(y) || y < 0.0) return CHL_PART_NONE;

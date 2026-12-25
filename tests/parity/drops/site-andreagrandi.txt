@@ -1,4 +1,2 @@
 Andrea Grandi
-CSS drops: 2 declaration(s) dropped, 1 distinct
-  count  cause         property                     first value
-      2  bad-value     box-shadow                   0 -2px rgba(189, 195, 199,0.5)inset
+CSS drops: 0 declaration(s) dropped, 0 distinct

@@ -432,7 +432,7 @@ static inline bool JS_VALUE_IS_NAN(JSValue v)
 #define JS_EVAL_TYPE_MASK     (3 << 0)
 
 #define JS_EVAL_FLAG_STRICT   (1 << 3) /* force 'strict' mode */
-#define JS_EVAL_FLAG_UNUSED   (1 << 4) /* unused */
+#define JS_EVAL_FLAG_ONE_FUNCTION (1 << 4) /* Freedom patch, internal use: Function() */
 /* compile but do not run. The result is an object with a
    JS_TAG_FUNCTION_BYTECODE or JS_TAG_MODULE tag. It can be executed
    with JS_EvalFunction(). */
@@ -1149,6 +1149,27 @@ JS_EXTERN void JS_SetThrowHook(JSRuntime *rt, JSThrowHook *cb, void *opaque);
  * the evaluation of its own platform code with it; page code is never compiled under it.
  * Returns the previous setting so the caller can restore it. */
 JS_EXTERN bool JS_SetHideSource(JSRuntime *rt, bool hide);
+/* Freedom patch (2026-12-25, see VERSION.md): what this realm may compile from data (CSP). All by default.
+ * Without JS_CODEGEN_EVAL, eval() of a string and Function() throw EvalError; the WASM bit is only kept here
+ * for the host's WebAssembly to read. */
+#define JS_CODEGEN_EVAL 1
+#define JS_CODEGEN_WASM 2
+JS_EXTERN void JS_SetCodeGeneration(JSContext *ctx, int allowed);
+JS_EXTERN int JS_GetCodeGeneration(JSContext *ctx);
+
+/* Freedom patch (2026-12-25, see VERSION.md): stopping a script for the user's tools. With a handler set,
+ * page code is compiled with one call before every statement (host code, under JS_SetHideSource, never is). */
+typedef int JSDebugHandler(JSContext *ctx, void *opaque, JSAtom file, int line, bool debugger_statement);
+/* lines (may be NULL) hears, while a script is compiled, every line a statement begins on. */
+typedef void JSDebugLine(void *opaque, const char *file, int line);
+JS_EXTERN void JS_SetDebugHandler(JSRuntime *rt, JSDebugHandler *fn, JSDebugLine *lines, void *opaque);
+/* Page frames on the stack; level 0 is the running one. Atoms are borrowed. */
+typedef struct JSDebugFrame { JSAtom name, file; int line, col; } JSDebugFrame;
+JS_EXTERN int JS_DebugDepth(JSContext *ctx);
+JS_EXTERN int JS_GetDebugFrame(JSContext *ctx, int level, JSDebugFrame *f);   /* 0, or -1 past the last */
+/* The variables a frame holds (arguments, locals) and the outer function ones it uses. Values are borrowed. */
+typedef void JSDebugVar(void *opaque, JSContext *ctx, JSAtom name, JSValueConst v, bool outer);
+JS_EXTERN void JS_DebugVars(JSContext *ctx, int level, JSDebugVar *fn, void *opaque);
 JS_EXTERN int JS_SetGeckoErrors(JSContext *ctx);
 /* Freedom: 1 if JS_SetGeckoErrors ran on ctx (a new realm copies its creator's error shape). */
 JS_EXTERN int JS_GeckoErrorsOn(JSContext *ctx);

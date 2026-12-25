@@ -44,7 +44,7 @@ static void test_fade_gradient(void **state)
     assert_int_equal(l.angle, 180);
     assert_int_equal(l.alpha[0], 0);
     assert_int_equal(l.alpha[1], 255);
-    assert_int_equal(l.pos[0], -1);
+    assert_int_equal(l.pos[0], 0);
     /* positions keep 0.4% resolution (one byte each) */
     assert_true(l.pos[1] >= 246 && l.pos[1] <= 254);
 }
@@ -52,6 +52,24 @@ static void test_fade_gradient(void **state)
 /* A `url()` mask image is never fetched (no third-party request for decoration). Firefox does not
  * paint an element whose mask image is unavailable -- alone, XORed or ADDed with a gradient -- so
  * the layer list collapses to ONE fully transparent layer (GitLab's grey "mask" slabs, tanda 61). */
+/* More stops than a layer holds: the last one still ends the fade (and nothing is written past
+ * the arrays: this overflowed the stack, found by ASan). */
+static void test_more_stops_than_the_layer_holds(void **state)
+{
+    (void)state;
+    css_decl d[16];
+    int n = cm_expand("mask-image",
+                      "linear-gradient(#0000 0%, #000 10%, #000 20%, #000 30%, #000 40%, #000 50%, #000 60%, #0000 90%)",
+                      d, 16, 0);
+    assert_true(n > 0);
+    cm_layer l;
+    cm_decode_layer(val_of(d, n, P_MASK_L0A, 0), val_of(d, n, P_MASK_L0B, 0),
+                    val_of(d, n, P_MASK_L0C, 0), &l);
+    assert_int_equal(l.nst, 4);
+    assert_int_equal(l.alpha[3], 0);
+    assert_int_equal(l.pos[3], 900);
+}
+
 static void test_url_mask_is_unavailable_so_element_is_hidden(void **state)
 {
     (void)state;
@@ -204,6 +222,7 @@ int main(void)
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_prop_names),
         cmocka_unit_test(test_fade_gradient),
+        cmocka_unit_test(test_more_stops_than_the_layer_holds),
         cmocka_unit_test(test_url_mask_is_unavailable_so_element_is_hidden),
         cmocka_unit_test(test_gradient_border_technique),
         cmocka_unit_test(test_composite_vocabularies),

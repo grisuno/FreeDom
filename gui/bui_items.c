@@ -202,12 +202,15 @@ void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def) {
     bx->grad_n = def->grad_n; bx->grad_angle = def->grad_angle;
     bx->grad_c[0] = def->grad_c0; bx->grad_c[1] = def->grad_c1;
     bx->grad_c[2] = def->grad_c2; bx->grad_c[3] = def->grad_c3;
-    for (int k = 0; k < 4; ++k) bx->grad_pos[k] = def->bg_grad_pos[k];
+    memcpy(bx->grad_pos, def->bg_grad_pos, sizeof bx->grad_pos);
+    memcpy(bx->grad_c + 4, def->grad_more, sizeof def->grad_more);
     bx->grad_radial = def->bg_grad_radial;
     bx->rad_size = def->bg_rad_size; bx->rad_cx = def->bg_rad_cx; bx->rad_cy = def->bg_rad_cy;
     bx->rad_rx = def->bg_rad_rx; bx->rad_ry = def->bg_rad_ry;
     bx->canvas_bg = def->canvas_bg;
     bx->bg_size = def->bg_size; bx->bg_repeat = def->bg_repeat;
+    memcpy(bx->bg2_geo, def->bg2_geo, sizeof bx->bg2_geo);
+    bx->grad_behind = def->bg_image_url[0] != '\0';
     bx->bg_pos_x = def->bg_pos_x; bx->bg_pos_y = def->bg_pos_y;
     bx->bg_pos_x_pct = def->bg_pos_x_pct; bx->bg_pos_y_pct = def->bg_pos_y_pct;
     bx->bg_size_w = def->bg_size_w; bx->bg_size_h = def->bg_size_h;
@@ -483,14 +486,19 @@ static double replaced_item_width(cairo_t *cr, const browser_window *w, const rd
     }
     if (b->kind == RD_IMAGE) {
         double dw, dh;
-        /* A percentage width is cyclic in an intrinsic measurement and a replaced
-         * element is compressible: it contributes nothing (CSS Sizing 3 5.2.2),
-         * so a 100%-wide cover does not inflate its column's flex base. Its min-width
-         * still holds (addons.mozilla.org's QR card). */
         repl_edges ed = replaced_edges(w->doc, b, FLEX_MEASURE_W);
         if (b->box_w_pct > 0) {
+            /* A percentage width is cyclic here and counts as auto: the picture's own width, or the
+             * one its height gives (CSS Sizing 3 5.2.1). Its min-content is what is zero (5.2.2). */
+            rd_block own = *b;
             double least = image_min_width(w->doc, b);
-            return least > 0.0 ? least + repl_edges_x(&ed) : 0.0;
+            own.box_w_pct = 0;
+            own.video_w = -1;
+            if (!b->img_h_css) own.video_h = -1;   /* followed from the width that is not there */
+            dw = 0.0;
+            if (!image_display_size(w, &own, FLEX_MEASURE_W, &dw, &dh)) dw = 0.0;
+            if (dw < least) dw = least;
+            return dw > 0.0 ? dw + repl_edges_x(&ed) : 0.0;
         }
         if (image_display_size(w, b, FLEX_MEASURE_W, &dw, &dh))
             return dw + repl_edges_x(&ed);
@@ -550,6 +558,20 @@ static double sized_block_content_w(const rd_doc *doc, const rd_block *bk) {
     const pv_cont_def *cd = (bk->cont_id >= 0) ? rd_cont_at(doc, (size_t)bk->cont_id) : NULL;
     if (cd != NULL && cd->box_id == bk->block_id) return 0.0;
     return box_declared_content_w(rd_box_at(doc, (size_t)bk->block_id));
+}
+
+/* The px `min-width` of the box a run opens, a floor of what it contributes (Sizing 3 5.1): an empty
+ * `width:100%; min-width:600px` picture frame measured as nothing. Content px, 0 when there is none. */
+static double block_floor_w(const rd_doc *doc, const rd_block *bk) {
+    const pv_box_def *d = (bk->block_id >= 0 && bk->block_break) ? rd_box_at(doc, (size_t)bk->block_id) : NULL;
+    const pv_cont_def *cd = (bk->cont_id >= 0) ? rd_cont_at(doc, (size_t)bk->cont_id) : NULL;
+    if (d == NULL || d->box_min_w <= 0 || (cd != NULL && cd->box_id == bk->block_id) ||
+        (d->display != CSS_DISP_UNSET && d->display != CSS_DISP_BLOCK && d->display != CSS_DISP_LIST_ITEM)) return 0.0;
+    double v = (double)d->box_min_w;
+    if (d->box_sizing == CSS_BOXS_BORDER)
+        v -= box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
+           + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+    return (v > 0.0) ? v : 0.0;
 }
 
 /* The content width a block-level box declares in px, 0 when it declares none. */
@@ -670,7 +692,48 @@ int measure_flow(const rd_doc *doc, size_t b0, size_t b1, int root) {
     return bt_oof_anchor(doc->boxes, rd_box_count(doc), root >= 0 ? root : rd_at(doc, b0)->block_id);
 }
 
-/* The widest line of the runs, with the inline-level boxes between them and `root` (inline_chain). */
+/* The horizontal padding, border and margin of the boxes between run k and `root` that inline_chain leaves
+ * out (a padded `<a style=display:block>` inside an inline-block `<li>`). */
+static double run_inner_inset(const rd_doc *doc, size_t b0, size_t b1, size_t k, int root, int atoms) {
+    size_t nbox = rd_box_count(doc);
+    int stop = measure_root(doc, k, root);
+    if (stop < 0) return 0.0;
+    int chain[ICHAIN_MAX], id;
+    (void)inline_chain(doc, b0, b1, k, stop, atoms, chain, &id);
+    double acc = 0.0;
+    for (size_t steps = 0; id >= 0 && id != stop && (size_t)id < nbox && steps <= nbox; ++steps) {
+        item_sides sd = item_sides_from_box(doc, id, 0.0);
+        acc += sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
+        id = rd_box_at(doc, (size_t)id)->parent_id;
+    }
+    return id == stop ? acc : 0.0;
+}
+
+/* The widest of them over [b0, b1). */
+static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root, int atoms, int flow) {
+    double best = 0.0;
+    for (size_t k = b0; k < b1; ++k) {
+        const rd_block *bk = rd_at(doc, k);
+        if (block_leaves_flow(doc, bk) && bt_oof_anchor(doc->boxes, rd_box_count(doc), bk->block_id) != flow) continue;
+        double in = run_inner_inset(doc, b0, b1, k, root, atoms);
+        if (in > best) best = in;
+    }
+    return best;
+}
+
+/* The run at or after `from` whose text the fragment shows, or b1. */
+static size_t run_of_frag(const rd_doc *doc, size_t from, size_t b1, const rc_frag *f) {
+    const char *t = f->src != NULL ? f->src : f->text;
+    for (size_t k = from; k < b1 && t != NULL; ++k) {
+        const rd_block *bk = rd_at(doc, k);
+        if (bk->text != NULL && (uintptr_t)t >= (uintptr_t)bk->text &&
+            (uintptr_t)t <= (uintptr_t)bk->text + strlen(bk->text)) return k;
+    }
+    return b1;
+}
+
+/* The widest line of the runs, with the boxes between it and `root`: each line has its own, so the 40px of
+ * a nested list are not added to the long line above it. */
 static double measure_runs_w(cairo_t *cr, const browser_window *w,
                                 const ui_theme *th, const rd_doc *doc,
                                 size_t b0, size_t b1, double measure_w, int root, int atoms, int cell) {
@@ -738,6 +801,8 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
         double rw = replaced_item_width(cr, w, bk);
         double aw = (sized_ib > 0.0) ? sized_ib : empty_atom_outer_w(doc, bk);
         double dw = (cell >= 0 && bk->block_id == cell) ? 0.0 : sized_block_content_w(doc, bk);
+        double floor_w = (cell >= 0 && bk->block_id == cell) ? 0.0 : block_floor_w(doc, bk);
+        if (floor_w > repl_max) repl_max = floor_w;
         if (again) {
             /* spent by the run that opened it */
         } else if (dw > 0.0) {
@@ -790,7 +855,9 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
         }
     }
     flush_line(&M, &si, th);
-    double maxw = (repl_max > atom_line_max) ? repl_max : atom_line_max;
+    const double inset = item_inner_inset(doc, b0, b1, root, atoms, anchor0);
+    double maxw = ((repl_max > atom_line_max) ? repl_max : atom_line_max) + inset;
+    size_t run = b0;
     for (size_t r = 0; r < M.nrow; ++r) {
         const rc_row *rr = &M.rows[r];
         if (rr->count == 0 || rr->first + rr->count > M.nfrag) continue;
@@ -800,36 +867,15 @@ static double measure_runs_w(cairo_t *cr, const browser_window *w,
          * line still holds it where it was laid out, so the measure must too: slashdot's
          * `left:-5px` arrow made its "Firehose" label 5px short and pushed it to a 2nd line. */
         double lw = last->x - last->rel_dx + last->width;
+        if (inset > 0.0) {
+            size_t at = run_of_frag(doc, run, b1, last);
+            if (at < b1) run = at;
+            lw += at < b1 ? run_inner_inset(doc, b0, b1, at, root, atoms) : inset;
+        }
         if (lw > maxw) maxw = lw;
     }
     rc_free(&M);
     return maxw;
-}
-
-/* The horizontal padding, border and margin of the boxes between the runs and `root` that inline_chain leaves out (a
- * padded `<a style=display:block>` inside an inline-block `<li>`). The widest over the runs: exact for one
- * line, an upper bound when lines nest at different depths. */
-static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root, int atoms) {
-    size_t nbox = rd_box_count(doc);
-    int flow = measure_flow(doc, b0, b1, root);
-    double best = 0.0;
-    for (size_t k = b0; k < b1; ++k) {
-        const rd_block *bk = rd_at(doc, k);
-        if (block_leaves_flow(doc, bk) && bt_oof_anchor(doc->boxes, nbox, bk->block_id) != flow) continue;
-        int stop = measure_root(doc, k, root);
-        if (stop < 0) continue;
-        int chain[ICHAIN_MAX], id;
-        (void)inline_chain(doc, b0, b1, k, stop, atoms, chain, &id);
-        double acc = 0.0;
-        for (size_t steps = 0; id >= 0 && id != stop && (size_t)id < nbox && steps <= nbox; ++steps) {
-            const pv_box_def *d = rd_box_at(doc, (size_t)id);
-            item_sides sd = item_sides_from_box(doc, id, 0.0);
-            acc += sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
-            id = d->parent_id;
-        }
-        if (id == stop && acc > best) best = acc;
-    }
-    return best;
 }
 
 double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
@@ -839,8 +885,7 @@ double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
         double fl = measure_float_lines_w(cr, w, th, doc, b0, b1, root);
         if (fl >= 0.0) return fl;
     }
-    return measure_runs_w(cr, w, th, doc, b0, b1, measure_w, root, atoms, -1)
-         + item_inner_inset(doc, b0, b1, root, atoms);
+    return measure_runs_w(cr, w, th, doc, b0, b1, measure_w, root, atoms, -1);
 }
 
 /* What a table cell holds, its own declared width left out: the column algorithm weighs that one
@@ -848,8 +893,7 @@ double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
 double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
                       size_t b0, size_t b1, double measure_w, int cell) {
     int atoms = measure_w >= FLEX_MEASURE_W;
-    return measure_runs_w(cr, w, th, doc, b0, b1, measure_w, cell, atoms, cell)
-         + item_inner_inset(doc, b0, b1, cell, atoms);
+    return measure_runs_w(cr, w, th, doc, b0, b1, measure_w, cell, atoms, cell);
 }
 
 /* Lines block b takes when flowed alone at width W (scratch layout, the real
@@ -951,6 +995,18 @@ double item_declared_basis(const rd_doc *doc, const item_sides *sd,
     return decl;
 }
 
+/* The flex base size of an item in a row that declares its width: its max-width bounds the
+ * resolution, never the base (Flexbox 9.2, 9.7), or `width:100%; max-width:276px` beside a
+ * `width:100%` sibling shrank below the 276px it keeps. */
+double item_row_base(const rd_doc *doc, const item_sides *sd, double content_w) {
+    double decl = item_declared_basis(doc, sd, content_w);
+    if (decl <= 0.0) return decl;
+    const pv_box_def *d = rd_box_at(doc, (size_t)sd->box);
+    double own = bx_width_cap(d->box_w, d->box_w_pct, content_w);
+    if (d->box_sizing != CSS_BOXS_BORDER) own += sd->pl + sd->pr + sd->bl + sd->br;
+    return own > decl ? own : decl;
+}
+
 /* The box that bounds the items of container cd over runs [b0, b1): its own, or for a table (whose
  * synthesised grid may carry none) the one its cells share. Unbounded, the item-box walk climbs to the
  * page and an item answers with some ancestor's width. */
@@ -1016,6 +1072,10 @@ static double item_contribution(cairo_t *cr, const browser_window *w, const ui_t
         base = bx_flex_min_clamp(base, box_min_width(ibd, content_w),
                                  ibd->box_sizing == CSS_BOXS_BORDER,
                                  isd.pl + isd.pr + isd.bl + isd.br, isd.ml + isd.mr);
+    if (ibd != NULL && ibd->box_min_w_set == PV_MINW_MAX_CONTENT) {
+        double mx = item_max_content_outer(cr, w, th, doc, k, e, cid, bound, &isd, content_w, depth);
+        if (mx > base) base = mx;
+    }
     return base;
 }
 
@@ -1127,7 +1187,7 @@ double flex_item_basis(cairo_t *cr, const browser_window *w,
      * card claim the whole line). Only a box-less item reads its run. */
     double explicit_w;
     if (sd->box >= 0)
-        explicit_w = item_declared_basis(doc, sd, content_w);
+        explicit_w = row_axis ? item_row_base(doc, sd, content_w) : item_declared_basis(doc, sd, content_w);
     else
         explicit_w = (bx_width_cap(bk->box_w, bk->box_w_pct, content_w) > 0.0 && !item_run_floats(doc, bk))
                      ? run_width_cap(bk, content_w) : 0.0;
@@ -1153,8 +1213,7 @@ int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
     for (size_t k = run_i + 1; k < rd_count(doc); ++k) {
         const rd_block *nx = rd_at(doc, k);
         if (block_leaves_flow(doc, nx)) continue;
-        return nx->block_break == 0 && nx->kind != RD_IMAGE && nx->kind != RD_SVG &&
-               nx->kind != RD_VIDEO;
+        return nx->block_break == 0 && !is_picture(nx);
     }
     return 0;
 }
@@ -1163,7 +1222,7 @@ int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
  * what opens the line. Taking the mate's box instead lost the button altogether. */
 int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate) {
     const rd_block *b = rd_at(doc, run_i);
-    if (b->kind != RD_SVG && b->kind != RD_IMAGE) return -1;
+    if (!is_picture(b)) return -1;
     int mate_id = rd_at(doc, mate)->block_id;
     int id = b->block_id;
     for (int guard = 0; id >= 0 && guard < 256; ++guard) {
@@ -1175,8 +1234,10 @@ int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate) {
     }
     return -1;
 }
-/* Text the line can carry on with: plain or a link's own. */
-static int flows_as_text(const rd_block *b) { return b->kind == RD_PARAGRAPH || b->kind == RD_LINK; }
+/* Text the line can carry on with: plain, a link's or a heading's own. */
+static int flows_as_text(const rd_block *b) {
+    return b->kind == RD_PARAGRAPH || b->kind == RD_LINK || b->kind == RD_HEADING;
+}
 
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
     size_t n = rd_count(doc);
@@ -1194,8 +1255,7 @@ int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
         const rd_block *nx = rd_at(doc, k);
         if (block_leaves_flow(doc, nx)) continue;
         if (nx->kind == RD_INPUT && rd_input_invisible(nx->input_type)) continue;
-        return nx->block_break == 0 && (flows_as_text(nx) || nx->kind == RD_INPUT ||
-                                        nx->kind == RD_IMAGE || nx->kind == RD_SVG);
+        return nx->block_break == 0 && (flows_as_text(nx) || nx->kind == RD_INPUT || is_picture(nx));
     }
     return 0;
 }
@@ -1207,12 +1267,13 @@ int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
  * materialised on the PREVIOUS line. */
 int atom_opens_line(const rd_doc *doc, size_t i) {
     const rd_block *b = rd_at(doc, i);
-    if (b == NULL || !b->block_break || b->block_id < 0) return 0;
+    if (b == NULL || b->block_id < 0) return 0;
     const pv_box_def *d = rd_box_at(doc, (size_t)b->block_id);
     if (d == NULL) return 0;
     if (d->display == CSS_DISP_INLINE_BLOCK)
-        return empty_atom_continues_line(doc, i, b->block_id) || text_atom_continues_line(doc, i, b->block_id);
-    return d->display == CSS_DISP_INLINE_BOX &&
+        return b->block_break && (empty_atom_continues_line(doc, i, b->block_id) || text_atom_continues_line(doc, i, b->block_id));
+    /* The first run of an out-of-flow region starts its block without carrying a break. */
+    return (b->block_break || (i == 0 && doc->oof_view_root != 0)) && d->display == CSS_DISP_INLINE_BOX &&
            (b->kind == RD_PARAGRAPH || b->kind == RD_LINK || b->kind == RD_HEADING);
 }
 
@@ -1283,6 +1344,8 @@ int root_cont_of(const rd_doc *doc, int cid) {
     for (int guard = 0; c >= 0 && guard < PV_CONT_DEPTH + 2; ++guard) {
         const pv_cont_def *cd = rd_cont_at(doc, (size_t)c);
         if (cd == NULL || cd->parent_id < 0) return c;
+        /* A sub-view (a float, an out-of-flow box) never climbs to the container it hangs from. */
+        if (doc->oof_view_root > 0 && !cont_in_view(doc, cd->parent_id)) return c;
         c = cd->parent_id;
     }
     return cid;

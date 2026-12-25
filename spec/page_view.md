@@ -1974,3 +1974,22 @@ y `block_id`/`own_box_id`/`cont_box_id`/`float_box` pasan a apuntar a esa tabla 
   `clear_before`, y los flotantes de esos lados acaban por encima de él.
 - **Enlaces a ventana nueva.** `pv_links.blank` marca los `href` cuyo `target` es `_blank` o un nombre sin frame; el clic
   abre una pestaña (`rd_link_blank`).
+
+## Tanda 160
+
+- **Strut de un reemplazado.** En modo estándar, un `<img>`/`<svg>` en línea comparte su línea con el strut de su bloque
+  (`img_strut`): bajo la imagen queda el descendente de la fuente.
+- **`PV_BR_FLOAT`.** Un `<br>` justo después de un flotante es una línea vacía de su bloque, no un final de línea.
+- **`min-height` en %** de una caja absoluta viaja en `box_min_h_pct` (por mil) hasta la maquetación, que es la que conoce
+  el alto de su bloque contenedor.
+- `object-fit` y `object-position` valen igual para `<img>`, `<video>` y su `poster` (`place_object`).
+
+## Tanda 160
+
+- `background-color: currentColor` en `::before`/`::after` es el color del propio pseudo-elemento (iconos con `mask`):
+  `cached_pseudo_style`. `examples/pseudo-mask-icons.html`.
+- `pv_box_def.bg2_geo`: geometría de la segunda capa de fondo (`spec/css_bg_layers.md`).
+- **Replaced elements** (`img`, `svg`, …; not `<button>`): `display: flex|grid` says only their outer side, they open no
+  container (Display 3 §2.4); `getComputedStyle` still answers what was written (`css_style.replaced_items`). `<svg width="1.33em">`
+  is a CSS length (`parse_svg_dim`, SVG 2 §8.2). `pv_run.img_strut` = `PV_STRUT_BLOCK` marks a block-level one: its vertical
+  margins collapse with its neighbours' and its parent's (`emit_replaced_row`). Seen in `examples/replaced-display-margins.html`.

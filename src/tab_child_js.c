@@ -34,7 +34,7 @@ static int tab_mod_resolve(void *host, const char *base, const char *spec,
     /* A classic script's "base" is its display name ("inline #1", a file), not a URL: its base
      * URL is the document's (HTML 8.1.3.8), so a dynamic import() resolves against the page. A
      * base that IS a URL (a module, a data: URL) is left alone. */
-    if (!url_has_scheme(base) && cs != NULL && cs->page_url != NULL) base = cs->page_url;
+    if (!url_has_scheme(base) && cs != NULL && cs->page_url != NULL) base = child_base(cs);
     /* A data: importer has no hierarchical base (RFC 2397): relative specifiers cannot join
      * against it, but an absolute one needs no base -- the document stands in for it. */
     if (du_is_data_url(base) && url_has_scheme(spec) && cs != NULL && cs->page_url != NULL)
@@ -233,7 +233,7 @@ static void child_send_preview(int wfd, child_state *cs, const hp_script *script
     if (title == NULL) tl = 0;
     uint8_t tag = TAG_PREVIEW;
     (void)(tab_write_full(wfd, &tag, 1) == 0 && tab_write_full(wfd, &tl, sizeof tl) == 0
-           && (tl == 0 || tab_write_full(wfd, title, tl) == 0) && write_view(wfd, v) == 0);
+           && (tl == 0 || tab_write_full(wfd, title, tl) == 0) && child_write_view(wfd, cs, v) == 0);
     hp_free(title);
     pv_free(v);
 }
@@ -460,6 +460,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int css, int viewport_w, const char *page_url,
                               const char *storage, size_t storage_len) {
     double ph0 = prof_now_ms(), ph = ph0;
+    char address[URL_MAX_LEN + 2];
+    if (page_url != NULL && url_serialize(page_url, address, sizeof address) == URL_OK) page_url = address;
+    memset(cs->phase_us, 0, sizeof cs->phase_us);
+    shc_stats css0;
+    shc_stats_get(cs->sheets, &css0);
     cs->last_run_js = run_js;
     cs->last_net = net;
     cs->last_reader = reader;
@@ -475,6 +480,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     int32_t nav_replace = 0;
     int ok = (child_load(cs, html, len, run_js, net, page_url) == 0);
     prof_lap("child-load", &ph);
+    child_base_forget(cs);
     free(cs->page_url);
     cs->page_url = (page_url != NULL && page_url[0] != '\0') ? strdup(page_url) : NULL;
     if (ok && run_js) js_set_module_host(cs->js, tab_mod_resolve, tab_mod_fetch, cs);
@@ -488,6 +494,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     size_t wxn = 0;
     wx_item *wxi = ok ? child_ext_decode(cs, &wxn) : NULL;
     if (ok && !css && cs->ext_css_len > 0) child_ext_css_compose(cs);
+    if (ok && net && run_js) ok = child_csp_metas(cs) == 0;
     if (ok && css) {
         /* External stylesheets (Hito 27) come before the scripts, as a browser
          * fetches them. Independent of run_js: author CSS needs no JS. The parent
@@ -551,6 +558,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                          (void)jt_ws_event(cs->js, 0, JT_WSE_FRAME_MSG, 0, cs->frame_names, strlen(cs->frame_names));
                      prof_lap("en-frames", &ph);
                      (void)jt_enable_windows(cs->js, cs->frame_id == 0 && cs->has_opener);
+                     if (cs->inline_on) (void)jwb_install_inline(cs->js);
                      (void)jcb_install(cs->js);
                      if (cs->frame_id == 0) (void)jam_install(cs->js, page_url);
                      (void)jw_install(cs->js); prof_lap("en-wasm", &ph);
@@ -558,6 +566,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                      (void)jt_enable_observers(cs->js); prof_lap("en-observers", &ph);
                      (void)jd_set_computed(cs->js, child_computed, cs);
                      (void)jd_set_rect(cs->js, child_rect, cs);
+                     (void)jd_set_layout(cs->js, child_layout, cs);
                      (void)jd_set_point(cs->js, child_elements_at, cs); }
         /* Last install step, before any page script: the host surface describes itself as a
          * native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */
@@ -567,11 +576,17 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             cs->mse = jme_state_new(child_mse, cs);
             (void)jme_install(cs->js, cs->mse);   /* MediaSource, before the elements it drives (spec/mse.md) */
         }
+        if (net) {
+            jau_state_free(cs->audio);
+            cs->audio = jau_state_new(child_mse, child_media_pcm, cs);
+            (void)jau_install(cs->js, cs->audio);   /* Web Audio (spec/web_audio.md) */
+        }
         if (net) (void)jm_install(cs->js, child_media_frames, cs);   /* <video>/<audio> that load (spec/media_probe.md) */
         if (net) (void)child_links_install(cs);   /* <link>s a script inserts (spec/link_sheets.md) */
         prof_lap("en-canvas", &ph);
         if (net && cs->webgl) (void)jgl_install(cs->js, child_gl_exec, cs);   /* spec/webgl.md */
         prof_lap("en-webgl", &ph);
+        if (net && child_csp_install(cs) != 0) { hp_free_scripts(scripts, nscripts); scripts = NULL; nscripts = 0; }
         (void)jn_seal(cs->js);
         (void)jnm_install(cs->js);
         prof_lap("js-seal", &ph);
@@ -580,6 +595,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         /* Open the network window: XHR/fetch (if installed) may now reach the parent.
          * Closed again before deriving the view so a later REPL eval cannot use it. */
         cs->net_active = 1;
+        cs->lay_open = net;
         /* Execute the page's inline scripts in the sandboxed context, THEN derive
          * the view, so DOM mutations (document.title / textContent) are reflected.
          * Each <script> is run as its own program, exactly as a browser does: an
@@ -595,6 +611,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
          * Untrusted hosts get the default budget (1s) to limit abuse. */
         prof_lap("js-enable", &ph);
         uint64_t total_budget = net ? FC_TRUSTED_JS_BUDGET_MS : JS_DEFAULT_TIME_BUDGET;
+        if (cs->dbg_on) child_debug_attach(cs);        /* after every shim: only the page is instrumented */
         struct timespec t0;
         clock_gettime(CLOCK_MONOTONIC, &t0);
         /* R7: three-pass execution — sync first, async second, deferred last.
@@ -604,7 +621,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
          * (spec/import_map.md); it is data, never executed. */
         for (size_t i = 0; i < nscripts && cs->imap == NULL; i++)
             if (scripts[i].importmap && scripts[i].text != NULL && cs->page_url != NULL)
-                cs->imap = im_parse(scripts[i].text, scripts[i].len, cs->page_url,
+                cs->imap = im_parse(scripts[i].text, scripts[i].len, child_base(cs),
                                     tab_url_resolve, NULL);
         /* FREEDOM_JS_PRELUDE=file.js (read before the worker confined itself, see child main): a
          * debugging prelude evaluated before any page script, so a real site can be instrumented
@@ -634,12 +651,16 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             if (pass == 0 && (scripts[i].defer || scripts[i].async)) continue; /* first pass: sync only */
             if (pass == 1 && !scripts[i].async) continue;  /* second pass: async only */
             if (pass == 2 && !scripts[i].defer) continue;   /* third pass: deferred only */
-            uint64_t rem = budget_remaining_ms(&t0, total_budget);
+            uint64_t rem = budget_remaining_ms(&t0, total_budget + jdbg_paused_ms(cs->dbg));
             if (rem == 0) break; /* page JS budget spent; stop running scripts */
             js_set_time_budget(cs->js, rem);
             const char *code = scripts[i].text;
             size_t code_len  = scripts[i].len;
             char  *ext_body  = NULL;
+            if (!child_csp_script_ok(cs, &scripts[i])) {
+                if (scripts[i].src != NULL) jd_parser_script(cs->js, scripts[i].src, 0);
+                continue;
+            }
             /* Module policy by trust (plan B6): a host that can load modules (net)
              * skips the nomodule fallbacks, as a module-capable browser does; one that
              * cannot skips EXTERNAL modules and runs the author's nomodule fallback. */
@@ -673,7 +694,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                         named = 1;
                     } else {
                         named = cs->page_url != NULL
-                             && tab_url_resolve(NULL, cs->page_url, scripts[i].src, sname, sizeof sname) == 0;
+                             && tab_url_resolve(NULL, child_base(cs), scripts[i].src, sname, sizeof sname) == 0;
                         if (named) ext_body = tab_mod_fetch(cs, sname, &code_len);
                     }
                     if (!named || ext_body == NULL) {
@@ -733,6 +754,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                     log_external_skip(&cs->log, "script", why, scripts[i].src);
                     free(ext_body);
                     free(ctype);
+                    jd_parser_script(cs->js, scripts[i].src, 0);
                     continue;
                 }
                 free(ctype);
@@ -806,6 +828,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
              * element": they see it as currentScript (HTML 4.12.1.1). */
             (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
             js_set_current_script(cs->js, NULL, NULL);
+            if (scripts[i].src != NULL) jd_parser_script(cs->js, scripts[i].src, 1);
             free(ext_body);
             /* Custom elements: upgrade what this script defined, run the lifecycle. */
             child_js_flush(cs);
@@ -824,7 +847,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         /* Fire synthetic DOMContentLoaded/load handlers + flush queued timers once
          * (bounded; not a real event loop), so onload-wrapped code runs -- under the
          * same remaining page budget. */
-        uint64_t rem = budget_remaining_ms(&t0, total_budget);
+        uint64_t rem = budget_remaining_ms(&t0, total_budget + jdbg_paused_ms(cs->dbg));
         if (rem > 0) {
             js_set_time_budget(cs->js, rem);
             static const char fire[] = "if(typeof __fireDeferred==='function')__fireDeferred();";
@@ -899,9 +922,13 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             child_ext_run(cs, wxi, wxn, WX_RUN_IDLE);
         }
     }
+    uint64_t t_view = 0;
     if (ok) {
         child_js_flush(cs);
+        cs->lay_open = 0;
         prof_lap("scripts", &ph);
+        t_view = child_now_us();
+        cs->phase_us[TAB_PH_SCRIPT] = t_view - (uint64_t)(ph0 * 1000.0) - cs->phase_us[TAB_PH_PARSE];
         title = hp_get_title(cs->doc, &tl);
         text  = hp_extract_text(cs->doc, &xl);
         prof_lap("extract-text", &ph);
@@ -939,6 +966,13 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
      * ensures the preserved view gets the video only once (initial load). */
     inject_video_into_view(cs, &view);
     inject_video_into_view(cs, &cs->preserved_view);
+    if (t_view != 0) {
+        shc_stats css1;
+        shc_stats_get(cs->sheets, &css1);
+        uint64_t all = child_now_us() - t_view, sheets = css1.parse_us - css0.parse_us;
+        cs->phase_us[TAB_PH_STYLE] = sheets;          /* a script that asks for a computed style parses them earlier */
+        cs->phase_us[TAB_PH_VIEW] = all > sheets ? all - sheets : 0;
+    }
 
     pv_view *write_which = view;
     /* Prefer the post-script view for rendering. The preserved
@@ -963,7 +997,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             && (tl == 0 || tab_write_full(wfd, title, tl) == 0)
             && tab_write_full(wfd, &xl, sizeof xl) == 0
             && (xl == 0 || tab_write_full(wfd, text, xl) == 0)
-            && write_view(wfd, write_which) == 0
+            && child_write_view(wfd, cs, write_which) == 0
             && tab_write_full(wfd, &nlen, sizeof nlen) == 0
             && (nlen == 0 || tab_write_full(wfd, navbuf, nlen) == 0)
             && tab_write_full(wfd, &nav_replace, sizeof nav_replace) == 0
@@ -973,7 +1007,8 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             && write_storage(wfd, cs) == 0
             && write_console(wfd, &cs->log) == 0
             && tab_write_full(wfd, &next_ms, sizeof next_ms) == 0
-            && write_scroll(wfd, cs) == 0);
+            && write_scroll(wfd, cs) == 0
+            && tab_write_full(wfd, cs->phase_us, sizeof cs->phase_us) == 0);
     }
     prof_lap("write-response", &ph);
     if (prof_on()) fprintf(stderr, "tab-profile %-14s %7.1f ms\n", "WORKER-TOTAL", prof_now_ms() - ph0);

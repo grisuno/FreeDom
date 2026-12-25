@@ -6,6 +6,8 @@
  * <a><img></a>, on the padding of a button-like link or on an ::after stretched over a card has to
  * ask which hyperlink the element under it belongs to.
  */
+#define _POSIX_C_SOURCE 200809L
+
 #include "page_view.h"
 
 #include <stdlib.h>
@@ -85,4 +87,37 @@ int pv_links_copy(pv_links *dst, const pv_links *src) {
     for (size_t i = 0; i < src->nblank; ++i)
         if (pv_links_blank_add(dst, src->blank[i]) != 0) return -1;
     return 0;
+}
+
+/* The absolute form of ref in out, or NULL when it stays as written. */
+static const char *rebased(const char *ref, const char *base, pv_resolve_fn f, void *ctx, char *out, size_t cap) {
+    return ref != NULL && ref[0] != '\0' && f(ctx, base, ref, out, cap) == 0 ? out : NULL;
+}
+
+static void rebase_dup(char **s, const char *base, pv_resolve_fn f, void *ctx) {
+    char abs[FC_LINK_HREF_MAX + 1];
+    const char *a = rebased(*s, base, f, ctx, abs, sizeof abs);
+    char *d = a != NULL ? strdup(a) : NULL;
+    if (d == NULL) return;
+    free(*s);
+    *s = d;
+}
+
+void pv_rebase(pv_view *v, const char *base, pv_resolve_fn resolve, void *ctx) {
+    if (v == NULL || base == NULL || resolve == NULL) return;
+    for (size_t i = 0; i < v->count; ++i) {
+        pv_run *r = &v->runs[i];
+        rebase_dup(&r->href, base, resolve, ctx);
+        rebase_dup(&r->src, base, resolve, ctx);
+        rebase_dup(&r->poster_src, base, resolve, ctx);
+    }
+    for (size_t i = 0; i < v->links.nhref; ++i) rebase_dup(&v->links.href[i], base, resolve, ctx);
+    for (size_t i = 0; i < v->nbox; ++i) {
+        char *u[3] = { v->boxes[i].bg_image_url, v->boxes[i].bg_image_url2, v->boxes[i].mask_url };
+        char abs[PV_BG_URL_MAX];
+        for (size_t k = 0; k < 3; ++k) {
+            const char *a = rebased(u[k], base, resolve, ctx, abs, sizeof abs);
+            if (a != NULL) memcpy(u[k], a, strlen(a) + 1);
+        }
+    }
 }

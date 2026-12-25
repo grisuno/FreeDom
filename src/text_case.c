@@ -114,7 +114,7 @@ size_t tc_transform(const char *s, size_t n, int transform, int word_start,
     return n;
 }
 
-size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap) {
+size_t tc_smallcaps_runs(const char *s, size_t n, int all, tc_run *out, size_t cap) {
     if (s == NULL || out == NULL || n == 0 || cap == 0) return 0;
     const unsigned char *u = (const unsigned char *)s;
     size_t count = 0;
@@ -123,7 +123,7 @@ size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap) {
         size_t l = utf8_decode(u + i, n - i, &cp);
         int low = 0;
         if (l == 0) l = 1;
-        else low = tc_is_lower(cp);
+        else low = tc_is_lower(cp) || (all && tc_lower(cp) != cp);
         if (count > 0 && (out[count - 1].lowered == low || count == cap)) {
             out[count - 1].len += l;
         } else {

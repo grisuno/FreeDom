@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "ext_install.h"
+#include "utf8_step.h"
 
 static int stem_char(unsigned char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
@@ -36,8 +37,11 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         for (size_t i = 0; i + 4 < fl; ++i)
             if (!stem_char((unsigned char)in.file[i])) abort();
         if (strnlen(in.name, sizeof in.name) >= sizeof in.name) abort();
-        for (const unsigned char *p = (const unsigned char *)in.name; *p; ++p)
-            if (*p < 0x20 || *p == 0x7f) abort();
+        for (size_t i = 0, l = strlen(in.name), k; i < l; i += k) {
+            uint32_t cp = 0;
+            k = u8_decode(in.name + i, l - i, &cp);
+            if (k == 0 || u8_is_hidden(cp)) abort();
+        }
         if (strnlen(in.perms, sizeof in.perms) >= sizeof in.perms) abort();
         for (const unsigned char *p = (const unsigned char *)in.perms; *p; ++p)
             if (*p < 0x20 || *p >= 0x7f) abort();

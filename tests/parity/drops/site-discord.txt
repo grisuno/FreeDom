@@ -1,5 +1,5 @@
 Discord - Group Chat That’s All Fun & Games
-CSS drops: 192 declaration(s) dropped, 37 distinct
+CSS drops: 198 declaration(s) dropped, 35 distinct
   count  cause         property                     first value
      52  unknown-prop  -webkit-text-stroke-width    12px
      31  bad-value     content                      url("https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/62cb46f39e6ac4c46ce39566_ru...
@@ -7,13 +7,13 @@ CSS drops: 192 declaration(s) dropped, 37 distinct
      21  unknown-prop  perspective-origin           50%
      16  unknown-prop  transform-style              preserve-3d
       7  unknown-prop  -webkit-box-direction        normal
+      7  unknown-prop  stroke-dasharray             1,200
       5  bad-value     -webkit-text-fill-color      inherit
+      5  unknown-prop  stroke-dashoffset            0
       3  bad-value     grid-auto-rows               minmax(auto,420px)
       3  unknown-prop  perspective                  1000px
       2  bad-value     background-attachment        scroll,scroll
       2  unknown-prop  -webkit-box-flex             1
-      2  bad-value     -webkit-animation-delay      -.9s
-      2  bad-value     animation-delay              -.9s
       1  bad-value     grid-row-gap                 15%
       1  bad-value     -webkit-transform            translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(null) rotateZ(0deg) skew(0, 0)
       1  bad-value     -moz-transform               translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(null) rotateZ(0deg) skew(0, 0)
@@ -28,12 +28,10 @@ CSS drops: 192 declaration(s) dropped, 37 distinct
       1  unknown-prop  @custom-media --xl-and-up (min-width 1536px)
       1  unknown-prop  @custom-media --xxl-and-up (min-width 1800px)
       1  unknown-prop  @custom-media --max-and-up (min-width 2500px)
-      1  unknown-prop  position-anchor              none
-      1  bad-value     filter                       grayscale()brightness(10000%)
       1  bad-value     grid-auto-flow               dense
       1  bad-value     grid-column-gap              15%
-      1  unknown-prop  stroke-dasharray             1,200
-      1  unknown-prop  stroke-dashoffset            0
+      1  unknown-prop  position-anchor              none
+      1  bad-value     background-repeat            unset
       1  unknown-prop  stroke-miterlimit            10
       1  unknown-prop  stroke-linecap               round
       1  bad-value     background                   -webkit-gradient(linear,left top,left bottom,from(transparent),color-stop(130%,#1f1d5d))

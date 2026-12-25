@@ -14,3 +14,9 @@ Módulo `jds_` (`src/js_dynscript.c`). Es la base de todo cargador diferido (web
 - La red es la de siempre: el padre aplica la política; solo un tipo MIME de JavaScript se ejecuta.
 
 **Diferencia deliberada:** los errores de un script de otro origen no se ocultan a la página como `Script error.`
+
+## Scripts del parser (tanda 160)
+
+`jds_parser_done(ctx, src, ok)`: el `<script src>` que puso el parser también es un elemento con eventos.
+Tras ejecutarse recibe `load`; si no se pudo descargar, `error` (HTML §4.12.1.1). Sin esto un cargador
+que espera `onload` de un script del documento no arrancaba nunca.

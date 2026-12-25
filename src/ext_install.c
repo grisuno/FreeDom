@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "json_lite.h"
+#include "utf8_step.h"
 #include "webext.h"
 #include "zip_read.h"
 
@@ -65,19 +66,6 @@ int xi_stem(const char *src, char *out, size_t cap) {
     return 0;
 }
 
-/* Copies text without control characters, cut on a UTF-8 boundary. */
-static void copy_clean(char *dst, size_t cap, const char *src) {
-    size_t n = 0;
-    for (const unsigned char *p = (const unsigned char *)(src ? src : ""); *p != '\0'; ++p) {
-        if (*p < 0x20 || *p == 0x7f) continue;
-        if (n + 1 >= cap) break;
-        dst[n++] = (char)*p;
-    }
-    while (n > 0 && ((unsigned char)dst[n - 1] & 0xC0) == 0x80) --n;   /* drop a split tail */
-    if (n > 0 && (unsigned char)dst[n - 1] >= 0xC0) --n;
-    dst[n] = '\0';
-}
-
 /* 1 when the list out already names s. */
 static int perms_has(const char *out, const char *s, size_t len) {
     for (const char *p = out; *p != '\0';) {
@@ -89,58 +77,47 @@ static int perms_has(const char *out, const char *s, size_t len) {
     return 0;
 }
 
-/* Appends one permission (printable ASCII only) to out, ", "-separated, once; when it would not
- * fit, ends the text with "..." and returns 0. */
-static int perms_add(char *out, size_t cap, size_t *n, const char *s, size_t len) {
-    if (*n > 0 && out[*n - 1] == '.' && *n >= 3 && strcmp(out + *n - 3, "...") == 0) return 0;
-    if (perms_has(out, s, len)) return 1;
-    size_t need = len + (*n ? 2 : 0);
-    if (*n + need + 4 > cap) {
-        size_t k = *n;
-        if (k + 4 > cap) k = cap - 4;
-        memcpy(out + k, "...", 4);
-        *n = k + 3;
-        return 0;
-    }
-    if (*n) { out[(*n)++] = ','; out[(*n)++] = ' '; }
+/* Appends one permission (printable ASCII only) to the list, ", "-separated, once. One that does not
+ * fit whole is counted, never cut: half a host pattern reads as another host. */
+static void perms_add(xi_info *o, size_t *n, const char *s, size_t len) {
+    if (perms_has(o->perms, s, len)) return;
+    size_t sep = *n ? 2u : 0u;
+    if (o->perms_more > 0 || len + sep >= sizeof o->perms - *n) { ++o->perms_more; return; }
+    if (sep) { o->perms[(*n)++] = ','; o->perms[(*n)++] = ' '; }
     for (size_t i = 0; i < len; ++i) {
         unsigned char c = (unsigned char)s[i];
-        out[(*n)++] = (c >= 0x20 && c < 0x7f) ? (char)c : '?';
+        o->perms[(*n)++] = (c >= 0x20 && c < 0x7f) ? (char)c : '?';
     }
-    out[*n] = '\0';
-    return 1;
+    o->perms[*n] = '\0';
 }
 
-/* Adds the strings of array arr. 0 once the text is full. */
-static int perms_array(const jsl_doc *d, int arr, char *out, size_t cap, size_t *n) {
-    if (arr < 0 || jsl_type_of(d, arr) != JSL_ARRAY) return 1;
+static void perms_array(const jsl_doc *d, int arr, xi_info *o, size_t *n) {
+    if (arr < 0 || jsl_type_of(d, arr) != JSL_ARRAY) return;
     for (int c = jsl_first(d, arr); c >= 0; c = jsl_next(d, c)) {
         size_t l = 0;
         const char *s = jsl_type_of(d, c) == JSL_STRING ? jsl_str(d, c, &l) : NULL;
-        if (s != NULL && l > 0 && !perms_add(out, cap, n, s, l)) return 0;
+        if (s != NULL && l > 0) perms_add(o, n, s, l);
+        if (s != NULL && strcmp(s, "webRequestBlocking") == 0) o->holds_requests = 1;
     }
-    return 1;
 }
 
 /* What it asks for. The sites its content scripts run on are access to those sites too. */
-static void perms_of(const jsl_doc *d, char *out, size_t cap) {
+static void perms_of(const jsl_doc *d, xi_info *o) {
     static const char *const keys[] = { "permissions", "host_permissions" };
     size_t n = 0;
-    out[0] = '\0';
-    for (size_t k = 0; k < sizeof keys / sizeof keys[0]; ++k) {
-        if (!perms_array(d, jsl_get(d, jsl_root(d), keys[k]), out, cap, &n)) return;
-    }
+    for (size_t k = 0; k < sizeof keys / sizeof keys[0]; ++k)
+        perms_array(d, jsl_get(d, jsl_root(d), keys[k]), o, &n);
     int cs = jsl_get(d, jsl_root(d), "content_scripts");
     if (cs < 0 || jsl_type_of(d, cs) != JSL_ARRAY) return;
     for (int c = jsl_first(d, cs); c >= 0; c = jsl_next(d, c))
-        if (jsl_type_of(d, c) == JSL_OBJECT && !perms_array(d, jsl_get(d, c, "matches"), out, cap, &n)) return;
+        if (jsl_type_of(d, c) == JSL_OBJECT) perms_array(d, jsl_get(d, c, "matches"), o, &n);
 }
 
 /* The default locale's messages.json as canonical JSON text, or "{}". */
 static char *messages_of(const zr_archive *z, const jsl_doc *d, size_t *len) {
     const char *loc = jsl_get_str(d, jsl_root(d), "default_locale");
-    if (loc == NULL || loc[0] == '\0' || strchr(loc, '/') != NULL || strlen(loc) > 32) loc = "en";
-    char rel[64];
+    if (!wx_locale_ok(loc)) loc = "en";
+    char rel[WX_LOCALE_MAX + 32u];
     memcpy(rel, "_locales/", 9);
     size_t ll = strlen(loc);
     memcpy(rel + 9, loc, ll);
@@ -196,7 +173,7 @@ xi_status xi_check(const uint8_t *data, size_t len, xi_info *out) {
     msgs = messages_of(z, d, &msl);
     const char *raw_name = jsl_get_str(d, jsl_root(d), "name");
     shown = (raw_name != NULL && msgs != NULL) ? wx_i18n_expand(raw_name, msgs, msl) : NULL;
-    copy_clean(out->name, sizeof out->name, shown != NULL ? shown : raw_name);
+    (void)u8_label(shown != NULL ? shown : raw_name, out->name, sizeof out->name, NULL);
 
     char fallback[XI_STEM_MAX + 1];
     if (!xi_stem(out->name, fallback, sizeof fallback)) memcpy(fallback, "extension", 10);
@@ -205,12 +182,12 @@ xi_status xi_check(const uint8_t *data, size_t len, xi_info *out) {
 
     char stem[XI_STEM_MAX + 1];
     if (!xi_stem(m.id, stem, sizeof stem)) { st = XI_ERR_NAME; goto done; }
-    copy_clean(out->id, sizeof out->id, m.id);
-    copy_clean(out->version, sizeof out->version, m.version);
+    (void)u8_label(m.id, out->id, sizeof out->id, NULL);
+    (void)u8_label(m.version, out->version, sizeof out->version, NULL);
     size_t sl = strlen(stem);
     memcpy(out->file, stem, sl);
     memcpy(out->file + sl, is_crx ? ".crx" : ".xpi", 5);
-    perms_of(d, out->perms, sizeof out->perms);
+    perms_of(d, out);
     out->manifest_version = m.manifest_version;
     st = XI_OK;
 

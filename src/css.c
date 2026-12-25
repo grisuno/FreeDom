@@ -345,12 +345,34 @@ int interp_table_layout(const char *v) {
     return -1;
 }
 
-/* font-variant (subset: only small-caps). normal/small-caps. -1 unknown. */
+/* font-variant / font-variant-caps: only the capitals are drawn. Petite capitals fall back to small
+ * ones, as with any face that lacks them (CSS Fonts 4 6.6). The ligature, numeric, east-asian and
+ * position keywords are valid and change nothing here. -1 unknown. */
 int interp_font_variant(const char *v) {
-    if (csel_ci_eq(v, "normal"))     return CSS_FV_NORMAL;
-    if (csel_ci_eq(v, "small-caps")) return CSS_FV_SMALL_CAPS;
-    /* all-small-caps, petite-caps, etc: out of scope, fail closed */
-    return -1;
+    static const char *const other[] = {
+        "none", "unicase", "titling-caps", "common-ligatures", "no-common-ligatures",
+        "discretionary-ligatures", "no-discretionary-ligatures", "historical-ligatures",
+        "no-historical-ligatures", "contextual", "no-contextual", "lining-nums", "oldstyle-nums",
+        "proportional-nums", "tabular-nums", "diagonal-fractions", "stacked-fractions", "ordinal",
+        "slashed-zero", "historical-forms", "jis78", "jis83", "jis90", "jis04", "simplified",
+        "traditional", "full-width", "proportional-width", "ruby", "sub", "super", "text", "emoji",
+        "unicode",
+    };
+    char tok[40];
+    int out = -1;
+    if (csel_ci_eq(v, "normal")) return CSS_FV_NORMAL;
+    while (cb_next_ws_token(&v, tok, sizeof tok)) {
+        if (csel_ci_eq(tok, "small-caps") || csel_ci_eq(tok, "petite-caps")) { out = CSS_FV_SMALL_CAPS; continue; }
+        if (csel_ci_eq(tok, "all-small-caps") || csel_ci_eq(tok, "all-petite-caps")) {
+            out = CSS_FV_ALL_SMALL_CAPS;
+            continue;
+        }
+        size_t k = 0;
+        while (k < sizeof other / sizeof *other && !csel_ci_eq(tok, other[k])) ++k;
+        if (k == sizeof other / sizeof *other) return -1;
+        if (out < 0) out = CSS_FV_NORMAL;
+    }
+    return out;
 }
 
 /* hyphens: none/manual/auto. -1 unknown. */
@@ -524,29 +546,6 @@ int expand_background_layer(const char *val, css_decl *dst, int cap) {
     return n;
 }
 
-static int bg_to_mask_slot(int prop) {
-    if (prop == P_BG_REPEAT) return P_MASK_GEO0 + CSS_MG_REPEAT;
-    if (prop == P_BG_SIZE) return P_MASK_GEO0 + CSS_MG_SIZE;
-    if (prop == P_BG_SIZE_W) return P_MASK_GEO0 + CSS_MG_SIZE_W;
-    if (prop == P_BG_SIZE_H) return P_MASK_GEO0 + CSS_MG_SIZE_H;
-    if (prop == P_PCT_FIRST + CSS_PCT_BG_SIZE_W) return P_MASK_GEO0 + CSS_MG_SIZE_WP;
-    if (prop == P_PCT_FIRST + CSS_PCT_BG_SIZE_H) return P_MASK_GEO0 + CSS_MG_SIZE_HP;
-    if (prop == P_BG_POS_X) return P_MASK_GEO0 + CSS_MG_POS_X;
-    if (prop == P_BG_POS_Y) return P_MASK_GEO0 + CSS_MG_POS_Y;
-    if (prop == P_PCT_FIRST + CSS_PCT_BG_POS_X) return P_MASK_GEO0 + CSS_MG_POS_XP;
-    if (prop == P_PCT_FIRST + CSS_PCT_BG_POS_Y) return P_MASK_GEO0 + CSS_MG_POS_YP;
-    return -1;
-}
-
-static int remap_to_mask(css_decl *dst, int n) {
-    for (int k = 0; k < n; ++k) {
-        int m = bg_to_mask_slot(dst[k].prop);
-        if (m < 0) return 0;               /* an unexpected slot: drop rather than leak */
-        dst[k].prop = m;
-    }
-    return n;
-}
-
 int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap) {
     char first[CSS_VAL_TOK_MAX];
     first_comma_item(val, first, sizeof first);
@@ -559,7 +558,7 @@ int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int c
     }
     int n = (strcmp(prop, "mask-size") == 0) ? expand_bg_size(first, dst, cap)
                                              : expand_bg_position(first, dst, cap);
-    return remap_to_mask(dst, n);
+    return css_remap_layer(dst, n, P_MASK_GEO0);
 }
 
 /* mask / mask-image with a url(): the URL into the image pool (gated downstream like
@@ -580,7 +579,7 @@ int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap,
     }
     ++n;
     if (strcmp(prop, "mask") == 0 && !css_wide_keyword(val))
-        n += remap_to_mask(dst + n, expand_background_layer(val, dst + n, cap - n));
+        n += css_remap_layer(dst + n, expand_background_layer(val, dst + n, cap - n), P_MASK_GEO0);
     return n;
 }
 

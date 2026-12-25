@@ -70,6 +70,10 @@ En error `*out` queda a cero.
   (`fh_set_extensions`) pueden tenerlo todavía. Coste acotado por los clics del usuario.
 - La lista muestra el nombre del manifest (`wxs_name` por id = nombre del archivo sin sufijo).
 
+Un `.xpi`/`.crx` abierto desde el disco (`file://`, el botón «Install from file») pasa por el mismo panel
+que uno descargado (`addons_offer_file`): antes la ventana enseñaba sus bytes. Su procedencia es «a file on
+this computer».
+
 ## Dado-Cuando-Entonces
 
 - Dado un `.xpi` con `browser_specific_settings.gecko.id = "a@b"`, nombre `Demo`, versión
@@ -82,6 +86,21 @@ En error `*out` queda a cero.
 - Dado `id = "../../etc"`, entonces el `stem` no contiene `/` ni empieza por `.`.
 - Dado `url = https://x/a.xpi?x=.html`, `ctype = application/octet-stream`, entonces
   `xi_offer = 1`; dado `https://x/a.html?f=b.xpi`, entonces 0.
+
+## Procedencia y texto hostil (tanda 160)
+
+- **Nada invisible en el panel:** nombre, versión, host de origen y patrones pasan por `u8_label`
+  (`utf8_step.h`): controles, controles de dirección (U+202A–202E, U+2066–2069, marcas LRM/RLM/ALM) y anchos
+  cero se quitan. «Update‮…» no puede leerse al revés.
+- **`default_locale`** nombra un directorio de `_locales/`: solo letras, dígitos, `_`, `-` (`wx_locale_ok`);
+  `.`, `..`, `/`, `\\` y controles hacen el paquete inválido.
+- **Permisos que no caben:** se listan enteros y se cierra con «+N more» (`perms_more`); un patrón de host
+  nunca se corta con «...» (cortado, `*://*.bank.com` se lee como otra cosa).
+- **Pin** (`ext_pin`, `xpn_`, puro): por id se guarda versión, SHA-256 y procedencia, sellado en el perfil.
+  Primer uso = confianza (TOFU). Otro paquete con el mismo id avisa **antes** de Add si viene de otro sitio
+  (sin firma que lo pruebe), si dice la misma versión con otro contenido, si es una versión anterior o si
+  pide permisos que el instalado no tenía. Quitar la extensión olvida su pin.
+- El panel muestra siempre el SHA-256 del paquete y de dónde viene («a file on this computer» si es local).
 
 ## Fuera de alcance
 

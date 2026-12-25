@@ -320,6 +320,9 @@ struct JSRuntime {
     int in_throw_hook;
     /* Freedom patch: while set, a compiled function does not keep its source text, so
        Function.prototype.toString reports it as native (host platform code). */
+    JSDebugHandler *debug_fn; /* Freedom patch: JS_SetDebugHandler */
+    JSDebugLine *debug_line;
+    void *debug_opaque;
     bool hide_source;
 
     JSPromiseHook *promise_hook;
@@ -562,6 +565,7 @@ struct JSContext {
                              const char *input, size_t input_len,
                              const char *filename, int line, int flags, int scope_idx);
     void *user_opaque;
+    uint8_t codegen_denied; /* Freedom patch: JS_CODEGEN_* bits this realm lacks */
 };
 
 typedef union JSFloat64Union {
@@ -7696,6 +7700,94 @@ void JS_SetThrowHook(JSRuntime *rt, JSThrowHook *cb, void *opaque)
 }
 
 static bool gecko_key_hidden(JSContext *ctx, JSAtom atom);
+
+/* Freedom patch (2026-12-25, see VERSION.md). */
+void JS_SetDebugHandler(JSRuntime *rt, JSDebugHandler *fn, JSDebugLine *lines, void *opaque)
+{
+    rt->debug_fn = fn;
+    rt->debug_line = lines;
+    rt->debug_opaque = opaque;
+}
+
+static int find_line_num(JSContext *ctx, JSFunctionBytecode *b,
+                         uint32_t pc_value, int *col);
+
+static JSStackFrame *js_debug_frame(JSContext *ctx, int level, JSFunctionBytecode **pb, int *depth)
+{
+    JSStackFrame *sf;
+    int n = 0;
+    for (sf = ctx->rt->current_stack_frame; sf != NULL; sf = sf->prev_frame) {
+        JSObject *p;
+        if (JS_VALUE_GET_TAG(sf->cur_func) != JS_TAG_OBJECT)
+            continue;
+        p = JS_VALUE_GET_OBJ(sf->cur_func);
+        if (!js_class_has_bytecode(p->class_id) || p->u.func.function_bytecode->host_code)
+            continue;
+        if (n++ == level) {
+            *pb = p->u.func.function_bytecode;
+            return sf;
+        }
+    }
+    if (depth)
+        *depth = n;
+    return NULL;
+}
+
+int JS_DebugDepth(JSContext *ctx)
+{
+    JSFunctionBytecode *b;
+    int n = 0;
+    js_debug_frame(ctx, -1, &b, &n);
+    return n;
+}
+
+int JS_GetDebugFrame(JSContext *ctx, int level, JSDebugFrame *f)
+{
+    JSFunctionBytecode *b;
+    JSStackFrame *sf = level >= 0 ? js_debug_frame(ctx, level, &b, NULL) : NULL;
+    if (sf == NULL)
+        return -1;
+    f->name = b->func_name;
+    f->file = b->filename;
+    f->col = 1;
+    f->line = sf->cur_pc ? find_line_num(ctx, b, sf->cur_pc - b->byte_code_buf - 1, &f->col) : b->line_num;
+    return 0;
+}
+
+void JS_DebugVars(JSContext *ctx, int level, JSDebugVar *fn, void *opaque)
+{
+    JSFunctionBytecode *b;
+    JSStackFrame *sf = level >= 0 ? js_debug_frame(ctx, level, &b, NULL) : NULL;
+    JSVarRef **refs;
+    int i;
+    if (sf == NULL)
+        return;
+    for (i = 0; i < b->arg_count + b->var_count; i++) {
+        JSValue v = i < b->arg_count ? sf->arg_buf[i] : sf->var_buf[i - b->arg_count];
+        if (b->vardefs[i].var_name != JS_ATOM_NULL
+            && JS_VALUE_GET_TAG(v) != JS_TAG_UNINITIALIZED && JS_VALUE_GET_TAG(v) != JS_TAG_CATCH_OFFSET)
+            fn(opaque, ctx, b->vardefs[i].var_name, v, false);
+    }
+    refs = JS_VALUE_GET_OBJ(sf->cur_func)->u.func.var_refs;
+    for (i = 0; refs != NULL && i < b->closure_var_count; i++) {
+        int k = b->closure_var[i].closure_type;
+        if (k == JS_CLOSURE_GLOBAL_REF || k == JS_CLOSURE_GLOBAL_DECL || k == JS_CLOSURE_GLOBAL || refs[i] == NULL
+            || JS_VALUE_GET_TAG(*refs[i]->pvalue) == JS_TAG_UNINITIALIZED)
+            continue;
+        fn(opaque, ctx, b->closure_var[i].var_name, *refs[i]->pvalue, true);
+    }
+}
+
+/* Freedom patch (2026-12-25, see VERSION.md). */
+void JS_SetCodeGeneration(JSContext *ctx, int allowed)
+{
+    ctx->codegen_denied = (uint8_t)(~allowed & (JS_CODEGEN_EVAL | JS_CODEGEN_WASM));
+}
+
+int JS_GetCodeGeneration(JSContext *ctx)
+{
+    return ~ctx->codegen_denied & (JS_CODEGEN_EVAL | JS_CODEGEN_WASM);
+}
 
 /* Freedom patch (2026-11-11, see VERSION.md). Returns the previous setting. */
 bool JS_SetHideSource(JSRuntime *rt, bool hide)
@@ -20808,6 +20900,15 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
 
         CASE(OP_nop):
             BREAK;
+        CASE(OP_debug): /* Freedom patch */
+            {
+                uint32_t at = get_u32(pc);
+                pc += 4;
+                sf->cur_pc = pc;
+                if (rt->debug_fn && rt->debug_fn(ctx, rt->debug_opaque, b->filename, at >> 1, at & 1))
+                    goto exception;
+            }
+            BREAK;
         CASE(OP_is_undefined_or_null):
             if (JS_VALUE_GET_TAG(sp[-1]) == JS_TAG_UNDEFINED ||
                 JS_VALUE_GET_TAG(sp[-1]) == JS_TAG_NULL) {
@@ -20850,7 +20951,6 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
             JS_FreeValue(ctx, sp[-1]);
             sp[-1] = JS_FALSE;
             BREAK;
-        CASE(OP_invalid):
         DEFAULT:
             JS_ThrowInternalError(ctx, "invalid opcode: pc=%u opcode=0x%02x",
                                   (int)(pc - b->byte_code_buf - 1), opcode);
@@ -22348,6 +22448,7 @@ typedef struct JSParseState {
     JSFunctionDef *cur_func;
     bool is_module; /* parsing a module */
     bool allow_html_comments;
+    bool one_function; /* Freedom patch: the source must be "(function...)" and nothing else */
 } JSParseState;
 
 typedef struct JSOpCode {
@@ -22408,7 +22509,7 @@ static bool gk_operand_name(JSContext *ctx, int what, char *out)
     int d = 0;
     for (int pos = 0; pos < len; ) {
         int op = bc[pos];
-        if (op == 0 || op >= OP_COUNT) break;
+        if (op >= OP_COUNT) break;
         const JSOpCode *oi = &short_opcode_info(op);
         int size = oi->size, n_pop = oi->n_pop, n_push = oi->n_push;
         if (pos + size > len) break;
@@ -24082,7 +24183,7 @@ static void skip_shebang(const uint8_t **pp, const uint8_t *buf_end)
 
 static inline int get_prev_opcode(JSFunctionDef *fd) {
     if (fd->last_opcode_pos < 0 || dbuf_error(&fd->byte_code))
-        return OP_invalid;
+        return OP_debug;
     else
         return fd->byte_code.buf[fd->last_opcode_pos];
 }
@@ -27573,7 +27674,7 @@ static __exception int js_parse_postfix_expr(JSParseState *s, int parse_flags)
                     drop_count = 2;
                     break;
                 default:
-                    opcode = OP_invalid;
+                    opcode = OP_debug;
                     drop_count = 1;
                     break;
                 }
@@ -27582,7 +27683,7 @@ static __exception int js_parse_postfix_expr(JSParseState *s, int parse_flags)
                                         drop_count);
                 }
             } else {
-                opcode = OP_invalid;
+                opcode = OP_debug;
             }
 
             if (call_type == FUNC_CALL_TEMPLATE) {
@@ -28830,6 +28931,18 @@ static void emit_return(JSParseState *s, bool hasval)
 static __exception int js_parse_statement_or_decl(JSParseState *s,
                                                   int decl_mask);
 
+/* Freedom patch (JS_SetDebugHandler): what starts at the current token is somewhere a script can stop. */
+static void js_debug_statement(JSParseState *s)
+{
+    if (s->ctx->rt->debug_fn && !s->ctx->rt->hide_source) {
+        emit_source_loc(s);
+        emit_op(s, OP_debug);
+        emit_u32(s, (uint32_t)s->token.line_num << 1 | (s->token.val == TOK_DEBUGGER));
+        if (s->ctx->rt->debug_line)
+            s->ctx->rt->debug_line(s->ctx->rt->debug_opaque, s->filename, s->token.line_num);
+    }
+}
+
 static __exception int js_parse_statement(JSParseState *s)
 {
     return js_parse_statement_or_decl(s, 0);
@@ -29497,6 +29610,9 @@ static __exception int js_parse_statement_or_decl(JSParseState *s,
             goto done;
         }
     }
+
+    if (s->token.val != '{' && s->token.val != ';' && s->token.val != TOK_FUNCTION)
+        js_debug_statement(s);
 
     switch(tok = s->token.val) {
     case '{':
@@ -36640,7 +36756,7 @@ static __exception int compute_stack_size(JSContext *ctx,
     s->pc_stack_size = 0;
 
     /* breadth-first graph exploration */
-    if (ss_check(ctx, s, 0, OP_invalid, 0, -1))
+    if (ss_check(ctx, s, 0, OP_debug, 0, -1))
         goto fail;
 
     while (s->pc_stack_len > 0) {
@@ -36648,7 +36764,7 @@ static __exception int compute_stack_size(JSContext *ctx,
         stack_len = s->stack_level_tab[pos];
         catch_pos = s->catch_pos_tab[pos];
         op = bc_buf[pos];
-        if (op == 0 || op >= OP_COUNT) {
+        if (op >= OP_COUNT) {
             JS_ThrowInternalError(ctx, "invalid opcode (op=%d, pc=%d)", op, pos);
             goto fail;
         }
@@ -37664,6 +37780,7 @@ static __exception int js_parse_function_decl2(JSParseState *s,
             if (js_parse_function_check_names(s, fd, func_name))
                 goto fail;
 
+            js_debug_statement(s);
             if (js_parse_assign_expr(s))
                 goto fail;
 
@@ -37714,6 +37831,11 @@ static __exception int js_parse_function_decl2(JSParseState *s,
             }
         }
 
+        /* Freedom patch: Function("}); f(); ({") must not close the function it is the body of */
+        if (s->one_function && fd->parent && fd->parent->is_eval && s->buf_end - s->buf_ptr != 1) {
+            js_parse_error(s, "expected expression, got '}'");
+            goto fail;
+        }
         /* save the function source code */
         if (!ctx->rt->hide_source) { /* Freedom patch: host code keeps no source */
         fd->source_len = s->buf_ptr - ptr;
@@ -38059,6 +38181,7 @@ static JSValue __JS_EvalInternal(JSContext *ctx, JSValueConst this_obj,
     bool is_strict_mode;
 
     js_parse_init(ctx, s, input, input_len, filename, line);
+    s->one_function = (flags & JS_EVAL_FLAG_ONE_FUNCTION) != 0;
     skip_shebang(&s->buf_ptr, s->buf_end);
 
     eval_type = flags & JS_EVAL_TYPE_MASK;
@@ -38205,6 +38328,15 @@ static void gecko_eval_name(JSContext *ctx, char *buf, size_t cap, bool is_funct
     }
 }
 
+static JSValue JS_PRINTF_FORMAT_ATTR(2, 3) js_throw_eval_error(JSContext *ctx, JS_PRINTF_FORMAT const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    JSValue r = JS_ThrowError(ctx, JS_EVAL_ERROR, fmt, ap);
+    va_end(ap);
+    return r;
+}
+
 static JSValue JS_EvalObject2(JSContext *ctx, JSValueConst this_obj,
                               JSValueConst val, int flags, int scope_idx, bool is_function)
 {
@@ -38215,6 +38347,8 @@ static JSValue JS_EvalObject2(JSContext *ctx, JSValueConst this_obj,
 
     if (!JS_IsString(val))
         return js_dup(val);
+    if (ctx->codegen_denied & JS_CODEGEN_EVAL)
+        return js_throw_eval_error(ctx, "call to %s() blocked by CSP", is_function ? "Function" : "eval");
     str = JS_ToCStringLen(ctx, &len, val);
     if (!str)
         return JS_EXCEPTION;
@@ -42317,7 +42451,7 @@ static JSValue js_function_constructor(JSContext *ctx, JSValueConst new_target,
     if (JS_IsException(s))
         goto fail1;
 
-    obj = JS_EvalObject2(ctx, ctx->global_obj, s, JS_EVAL_TYPE_INDIRECT, -1, true);
+    obj = JS_EvalObject2(ctx, ctx->global_obj, s, JS_EVAL_TYPE_INDIRECT | JS_EVAL_FLAG_ONE_FUNCTION, -1, true);
     JS_FreeValue(ctx, s);
     if (JS_IsException(obj))
         goto fail1;

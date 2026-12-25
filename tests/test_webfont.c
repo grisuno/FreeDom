@@ -305,6 +305,59 @@ static void test_weight_names(void **state) {
     wf_list_free(&l);
 }
 
+static void test_new_faces_are_told_once(void **state) {
+    (void)state;
+    static const char A[] = "p{x:y}@font-face{font-family:a;src:url(a.woff2)} b{}@FONT-FACE { font-family:'}' ; src:url(b.woff2) }";
+    wf_seen *seen = (wf_seen *)calloc(1, sizeof *seen);
+    char *out = NULL;
+    assert_non_null(seen);
+    size_t n = wf_new_faces(A, sizeof A - 1, seen, &out);
+    assert_string_equal(out, "@font-face{font-family:a;src:url(a.woff2)}\n@FONT-FACE { font-family:'}' ; src:url(b.woff2) }\n");
+    assert_int_equal(n, strlen(out));
+    free(out);
+    assert_int_equal(wf_new_faces(A, sizeof A - 1, seen, &out), 0);
+    assert_null(out);
+    static const char B[] = "@font-face{font-family:a;src:url(a.woff2)}@font-face{font-family:c;src:url(c)}@font-face{open";
+    assert_true(wf_new_faces(B, sizeof B - 1, seen, &out) > 0);
+    assert_string_equal(out, "@font-face{font-family:c;src:url(c)}\n");
+    free(out);
+    free(seen);
+}
+
+static void test_only_the_faces_are_kept(void **state) {
+    (void)state;
+    static const char A[] = "p{x:y}@media print{@font-face{font-family:a}}b{}@font-face{src:url(b)}@font-face{open";
+    size_t n = 0;
+    char *t = wf_only_faces(A, sizeof A - 1, &n);
+    assert_string_equal(t, "@font-face{font-family:a}\n@font-face{src:url(b)}\n");
+    assert_int_equal(n, strlen(t));
+    free(t);
+    t = wf_only_faces("p{}", 3, &n);
+    assert_string_equal(t, "");
+    free(t);
+}
+
+/* A weight is wanted when a rule names it; what the faces themselves say is no use. */
+static void test_weights_used(void **state) {
+    (void)state;
+    static const struct { const char *css; unsigned want; } T[] = {
+        { "@font-face{font-family:A;font-weight:500;src:url(a)}h1{font-weight:600}", 1u << 6 },
+        { ":root{--font-weight-medium:500}.b{font: italic 300 12px/1 A}", 1u << 5 | 1u << 3 },
+        { "p{font:12px A;width:600px}i{font-weight:bold}", 0 },
+        { "p{font-weight:", 0 }, { "", 0 }, { "font-weight:900", 1u << 9 },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof T[0]; ++i)
+        assert_int_equal(wf_weights_used(T[i].css, strlen(T[i].css)), T[i].want);
+    assert_int_equal(wf_weights_used(NULL, 5), 0);
+    wf_list l;
+    static const char F[] = "@font-face{font-family:A;font-weight:600;src:url(a.woff2)}@font-face{font-family:A;src:url(b.woff2)}";
+    assert_int_equal(wf_scan(F, sizeof F - 1, &l), 0);
+    assert_int_equal(l.count, 2);
+    assert_int_equal(l.refs[0].weight, 600);
+    assert_int_equal(l.refs[1].weight, 0);
+    wf_list_free(&l);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_weight_names),
@@ -324,6 +377,9 @@ int main(void) {
         cmocka_unit_test(test_ref_move_transfers_bytes),
         cmocka_unit_test(test_name_hash),
         cmocka_unit_test(test_stray_brace_in_block_terminates),
+        cmocka_unit_test(test_new_faces_are_told_once),
+        cmocka_unit_test(test_weights_used),
+        cmocka_unit_test(test_only_the_faces_are_kept),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

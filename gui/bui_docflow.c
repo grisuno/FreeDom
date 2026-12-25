@@ -27,6 +27,12 @@ static int oof_depth(const rd_doc *doc, size_t a) {
     return d;
 }
 
+/* Box a is that of the picture its first run is. */
+static int abs_is_replaced(const rd_doc *doc, size_t run, int a) {
+    const rd_block *b = rd_at(doc, run);
+    return b != NULL && (b->kind == RD_IMAGE || b->kind == RD_SVG) && (b->own_box_id == a || b->block_id == a);
+}
+
 _Static_assert(CSS_AK_CENTER == 5 && CSS_AK_END == 4 && CSS_FD_COLUMN == 3 && CSS_FD_COLUMN_REVERSE == 4,
                "fx_abspos_static takes these by number");
 
@@ -115,6 +121,7 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
              * width); otherwise shrink-to-fit, the Stage 2d measurement (content
              * + padding + border) plus the horizontal margins. */
             int declared_w = (bd->box_w > 0 || bd->box_w_pct != 0);
+            const int replaced = abs_is_replaced(doc, first[a], (int)a);
             double W = avail_w;
             if (declared_w) {
                 /* A declared width wins over the room left by the insets
@@ -134,6 +141,10 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                         + box_edge_px(bd->bord_lw) + box_edge_px(bd->bord_rw);
                 if (dw > 0.0) W = dw;
             }
+            /* The measure of a picture is the picture: the frame is its box's (replaced_edges). */
+            if (replaced && !declared_w)
+                gw[a] += box_pad_px(bd->pad_l, bd->pad_l_pct, cbw) + box_pad_px(bd->pad_r, bd->pad_r_pct, cbw)
+                       + box_edge_px(bd->bord_lw) + box_edge_px(bd->bord_rw);
             if (!declared_w && !both_w) {
                 double pl = box_pad_px(bd->pad_l, bd->pad_l_pct, cbw);
                 double pr = box_pad_px(bd->pad_r, bd->pad_r_pct, cbw);
@@ -159,10 +170,31 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                     if (W < mnw) W = mnw;
                 }
             }
+            /* A picture takes its own size (CSS 2.1 10.3.8), and its margins only place it, below:
+             * its box must not spend them too. */
+            double rep_ml = 0.0, rep_mt = 0.0;
+            if (replaced) {
+                rep_ml = bx_lp_px(bd->box_l, bd->box_l_pct, cbw) - box_pad_px(bd->pad_l, bd->pad_l_pct, cbw);
+                rep_mt = (bd->box_mt != PV_LEN_UNSET && bd->box_mt != PV_LEN_AUTO)
+                         ? bx_lp_px(bd->box_mt, bd->box_mt_pct, cbw) : 0.0;
+                double rmr = bx_lp_px(bd->box_r, bd->box_r_pct, cbw) - box_pad_px(bd->pad_r, bd->pad_r_pct, cbw);
+                if (!declared_w && both_w && gw[a] < W) W = gw[a];
+                else if (!declared_w && !both_w) W -= fmax(rep_ml, 0.0) + fmax(rmr, 0.0);
+                vboxes[a].box_l = bd->pad_l; vboxes[a].box_l_pct = bd->pad_l_pct;
+                vboxes[a].box_r = bd->pad_r; vboxes[a].box_r_pct = bd->pad_r_pct;
+                vboxes[a].box_mt = vboxes[a].box_mb = PV_LEN_UNSET;
+                vboxes[a].box_mt_pct = vboxes[a].box_mb_pct = 0;
+                vboxes[a].box_center = 0;
+            }
             if (W < 1.0) W = 1.0;
             if (bd->box_min_w_pct != 0) {
                 vboxes[a].box_min_w = (int)(box_min_width(bd, cbw) + 0.5);
                 vboxes[a].box_min_w_pct = 0;
+            }
+            if (bd->box_min_h_pct > 0 && cbh > 0.0) {
+                double mnh = fmin(cbh * (double)bd->box_min_h_pct / 1000.0, (double)CSS_LEN_MAX);
+                vboxes[a].box_min_h = (int)(mnh + 0.5);
+                vboxes[a].box_min_h_pct = 0;
             }
             /* A max-width is a share of the containing block, not of the shrunk column. */
             if (bd->box_mw_pct != 0) {
@@ -182,7 +214,8 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
              * padding box, which this uses as its border box (exact unless that
              * ancestor has a border). */
             int pct_h = (bd->box_h_pct != 0 && bd->box_h == 0 && !bd->box_h_set);
-            if ((both_h || pct_h) && bd->box_h == 0 && !bd->box_h_set) {
+            /* A replaced box keeps its own height: `auto` there is not the room between the insets (10.6.5). */
+            if (((both_h && !replaced) || pct_h) && bd->box_h == 0 && !bd->box_h_set) {
                 double mt = (bd->box_mt != PV_LEN_UNSET)
                             ? bx_lp_px(bd->box_mt, bd->box_mt_pct, cbw) : 0.0;
                 double mb = (bd->box_mb != PV_LEN_UNSET)
@@ -267,11 +300,14 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                                        && bd->inset_bottom_pct == 0);
             double mr = bx_lp_px(bd->box_r, bd->box_r_pct, cbw) - box_pad_px(bd->pad_r, bd->pad_r_pct, cbw);
             double mb = (bd->box_mb != PV_LEN_UNSET) ? bx_lp_px(bd->box_mb, bd->box_mb_pct, cbw) : 0.0;
-            double dx = right_anchored ? px - bx0 - mr : px;
-            double dy = bottom_anchored ? py - by0 - mb : py;
-            if (both_w && declared_w && bd->box_center) dx += bt_abs_auto_shift(avail_w, W, 1);
-            if (both_h && bd->box_mt == PV_LEN_AUTO && bd->box_mb == PV_LEN_AUTO)
-                dy += bt_abs_auto_shift(avail_h, gh[a], 0);
+            double dx = right_anchored ? px - bx0 - mr : px + rep_ml;
+            double dy = bottom_anchored ? py - by0 - mb : py + rep_mt;
+            if (both_w && (declared_w || replaced))
+                dx += bt_abs_auto_offset(avail_w - gw[a] - ((bd->oof_mauto & PV_MAUTO_RIGHT) ? 0.0 : mr),
+                                         bd->oof_mauto & PV_MAUTO_LEFT, bd->oof_mauto & PV_MAUTO_RIGHT, 1);
+            if (both_h)
+                dy += bt_abs_auto_offset(avail_h - gh[a] - ((bd->oof_mauto & PV_MAUTO_BOTTOM) ? 0.0 : mb),
+                                         bd->oof_mauto & PV_MAUTO_TOP, bd->oof_mauto & PV_MAUTO_BOTTOM, 0);
             subs[a].L = Ls;
             subs[a].dx = dx;
             subs[a].dy = dy;
@@ -305,6 +341,31 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
     free(first); free(endb); free(vboxes); free(vw);
 }
 
+/* The lower edge of the rect (x, y, bw, bh) seen through m. */
+static double moved_bottom(const cairo_matrix_t *m, double x, double y, double bw, double bh) {
+    double low = -HUGE_VAL;
+    for (int k = 0; k < 4; ++k) {
+        double px = x + ((k & 1) ? bw : 0.0), py = y + ((k & 2) ? bh : 0.0);
+        cairo_matrix_transform_point(m, &px, &py);
+        low = fmax(low, py);
+    }
+    return low;
+}
+
+/* Whether a box around `id` cuts what leaves it, or is moving now: a page does not grow and shrink with an
+ * animation. */
+static int cut_or_moving(const rd_doc *doc, int id) {
+    size_t nbox = rd_box_count(doc);
+    for (size_t guard = 0; id >= 0 && (size_t)id < nbox && guard < nbox; ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d->mo != NULL && (d->mo->mask & CMO_G_TRANSFORM)) return 1;
+        id = d->parent_id;
+        const pv_box_def *up = (id >= 0 && (size_t)id < nbox) ? rd_box_at(doc, (size_t)id) : NULL;
+        if (up != NULL && ov_box_clips(up)) return 1;
+    }
+    return 0;
+}
+
 /* The document is as tall as its tallest THING, not as its root box: the scrollable
  * overflow of the page covers every box and positioned box (CSS Overflow 3 section 2.2).
  * `html, body { height: 100% }` ends the body box at the viewport height while its
@@ -312,24 +373,58 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
  * such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no
  * in-flow rows at all. Folded into total_h so the window, the PNG export, --dump-layout
  * and the geometry published to scripts all read ONE extent. */
-static void extend_total_to_overflow(rc_layout *L) {
+static void extend_total_to_overflow(const browser_window *w, rc_layout *L) {
     double h = L->total_h;
+    cairo_matrix_t m;
     for (size_t i = 0; i < L->nbox; ++i) {
         double bot = L->boxes[i].top + L->boxes[i].h;
-        if (bot > h && !L->boxes[i].view.on) h = bot;   /* reached by scrolling its container */
+        if (L->boxes[i].view.on) continue;              /* reached by scrolling its container */
+        if (bot > h) h = bot;
+        const rc_box *bx = &L->boxes[i];                /* and where its transforms put it (CSS Overflow 3 2.2) */
+        if (bx->w <= 0.0 || bx->h <= 0.0 || flow_matrix(w, L, bx->block_id, -1, 0.0, 0.0, &m) != FLOW_MOVED) continue;
+        bot = moved_bottom(&m, bx->x, bx->top, bx->w, bx->h);
+        if (bot > h && !cut_or_moving(w->doc, bx->block_id)) h = bot;
     }
     for (size_t i = 0; i < L->npositioned; ++i) {
-        double bot = L->positioned[i].y + L->positioned[i].h;
+        const bt_positioned *p = &L->positioned[i];
+        const pv_box_def *d = rd_box_at(w->doc, (size_t)p->box_index);
+        double bot = p->y + p->h;
+        if (d != NULL && box_is_transformed(d) && (d->mo == NULL || !(d->mo->mask & CMO_G_TRANSFORM)) &&
+            box_transform_matrix(d, p->x, p->y, p->w, p->h, &m)) bot = moved_bottom(&m, p->x, p->y, p->w, p->h);
         if (bot > h) h = bot;
     }
     L->total_h = h;
+}
+
+/* The lines an inline positioned box shares with text that is painted at another time. */
+static void collect_mixed_rows(rc_layout *L) {
+    free(L->mixed);
+    L->mixed = NULL;
+    L->nmixed = 0;
+    size_t cap = 0;
+    for (size_t i = 0; L->ndefer > 0 && i < L->nrow; ++i) {
+        const rc_row *r = &L->rows[i];
+        if (r->kind != RC_TEXT) continue;
+        int own = defer_root_of(L, row_owner_block_id(L, r)), mixed = 0;
+        for (size_t k = r->first; k < r->first + r->count && k < L->nfrag && !mixed; ++k)
+            mixed = defer_root_of(L, L->frags[k].block_id) != own;
+        if (!mixed) continue;
+        if (L->nmixed == cap) {
+            size_t nc = cap != 0 ? cap * 2 : 16;
+            size_t *g = (size_t *)realloc(L->mixed, nc * sizeof *g);   /* nc <= 2 * nrow */
+            if (g == NULL) return;
+            L->mixed = g;
+            cap = nc;
+        }
+        L->mixed[L->nmixed++] = i;
+    }
 }
 
 void position_doc(cairo_t *cr, const browser_window *w, double content_w,
                          double vp_h, rc_layout *L) {
     position_boxes(cr, w, content_w, vp_h, L);
     (void)iscroll_apply(w, L, 1);
-    extend_total_to_overflow(L);
+    extend_total_to_overflow(w, L);
     (void)sticky_apply(w, L, w->scroll - page_gutter(w), vp_h);
 }
 
@@ -536,6 +631,7 @@ static void position_boxes(cairo_t *cr, const browser_window *w, double content_
     if (bt_defer_roots(doc->boxes, nbox, L->positioned, L->npositioned, in_flow,
                        L->defer_root, L->defer_order) == 0)
         L->ndefer = 0;
+    collect_mixed_rows(L);
 }
 
 /* The deferred root (see rc_layout.defer_root) of box `bid`, or -1. */
@@ -552,6 +648,59 @@ int defer_wants(const rc_layout *L, int bid, int only_root) {
     return (only_root < 0) ? (r < 0) : (r == only_root);
 }
 
+/* Maps a replaced element's natural picture (nw x nh) into its box at the origin: object-fit and
+ * object-position (CSS Images 3 5.4-5.5). `unset` is what the element's UA rule says: fill for an
+ * image, contain for a video (HTML 15.4.1). The caller has clipped to the box. */
+void place_object(cairo_t *cr, const rd_block *blk, int unset, double nw, double nh, double dw, double dh) {
+    int of = blk->object_fit;
+    if (of == 0) of = unset;
+    /* object-position: the share of the free space before the image (0.5 =
+     * centred, the initial value; CSS Images 3 5.4). */
+    double opx = 0.5, opy = 0.5;
+    if (blk->object_pos != 0) {
+        opx = (double)CSS_OBJPOS_X(blk->object_pos) / 1000.0;
+        opy = (double)CSS_OBJPOS_Y(blk->object_pos) / 1000.0;
+    }
+    switch (of) {
+        case CSS_OFI_FILL:
+            /* Stretch to fill box, ignoring aspect ratio. */
+            cairo_scale(cr, dw / nw, dh / nh);
+            break;
+        case CSS_OFI_CONTAIN:
+            /* Fit within box, aspect preserved, centred. */
+            { double sx = dw / nw, sy = dh / nh;
+              double s = (sx < sy) ? sx : sy;
+              cairo_translate(cr, (dw - nw * s) * opx, (dh - nh * s) * opy);
+              cairo_scale(cr, s, s); }
+            break;
+        case CSS_OFI_COVER:
+            /* Fill box, aspect preserved, cropped. */
+            { double sx = dw / nw, sy = dh / nh;
+              double s = (sx > sy) ? sx : sy;
+              cairo_translate(cr, (dw - nw * s) * opx, (dh - nh * s) * opy);
+              cairo_scale(cr, s, s); }
+            break;
+        case CSS_OFI_NONE:
+            /* No scaling, centred in box. */
+            cairo_translate(cr, (dw - nw) * opx,
+                            (dh - nh) * opy);
+            break;
+        case CSS_OFI_SCALE_DOWN:
+            /* Like none or contain, whichever gives a SMALLER image. */
+            { double sx = dw / nw, sy = dh / nh;
+              double s = (sx < sy) ? sx : sy;
+              if (s > 1.0) { s = 1.0;
+                  cairo_translate(cr, (dw - nw) * opx,
+                                  (dh - nh) * opy);
+              } else {
+                  cairo_translate(cr, (dw - nw * s) * opx,
+                                  (dh - nh * s) * opy);
+              }
+              cairo_scale(cr, s, s); }
+            break;
+    }
+}
+
 /* Blits a decoded image into the (x, y, dw, dh) rect with the block's object-fit,
  * scaling filter and clipping. The size is the CALLER's (layout-resolved for rows,
  * frag-recorded for atomic inlines): this function never re-resolves a % width,
@@ -561,15 +710,6 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
     const ui_image *im = find_image(w, blk->href);
     if (im == NULL || im->surface == NULL) return;
     {
-        int of = blk->object_fit;
-        if (of == 0) of = CSS_OFI_FILL; /* unset = fill */
-        /* object-position: the share of the free space before the image (0.5 =
-         * centred, the initial value; CSS Images 3 5.4). */
-        double opx = 0.5, opy = 0.5;
-        if (blk->object_pos != 0) {
-            opx = (double)CSS_OBJPOS_X(blk->object_pos) / 1000.0;
-            opy = (double)CSS_OBJPOS_Y(blk->object_pos) / 1000.0;
-        }
         cairo_save(cr);
         cairo_translate(cr, x, y);
         cairo_rectangle(cr, 0.0, 0.0, dw, dh);
@@ -579,54 +719,11 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
             cairo_restore(cr);
             return;
         }
-        switch (of) {
-            case CSS_OFI_FILL:
-                /* Stretch to fill box, ignoring aspect ratio. */
-                cairo_scale(cr, dw / (double)im->nat_w, dh / (double)im->nat_h);
-                break;
-            case CSS_OFI_CONTAIN:
-                /* Fit within box, aspect preserved, centred. */
-                { double sx = dw / (double)im->nat_w, sy = dh / (double)im->nat_h;
-                  double s = (sx < sy) ? sx : sy;
-                  cairo_translate(cr, (dw - im->nat_w * s) * opx, (dh - im->nat_h * s) * opy);
-                  cairo_scale(cr, s, s); }
-                break;
-            case CSS_OFI_COVER:
-                /* Fill box, aspect preserved, cropped. */
-                { double sx = dw / (double)im->nat_w, sy = dh / (double)im->nat_h;
-                  double s = (sx > sy) ? sx : sy;
-                  cairo_translate(cr, (dw - im->nat_w * s) * opx, (dh - im->nat_h * s) * opy);
-                  cairo_scale(cr, s, s); }
-                break;
-            case CSS_OFI_NONE:
-                /* No scaling, centred in box. */
-                cairo_translate(cr, (dw - (double)im->nat_w) * opx,
-                                (dh - (double)im->nat_h) * opy);
-                break;
-            case CSS_OFI_SCALE_DOWN:
-                /* Like none or contain, whichever gives a SMALLER image. */
-                { double sx = dw / (double)im->nat_w, sy = dh / (double)im->nat_h;
-                  double s = (sx < sy) ? sx : sy;
-                  if (s > 1.0) { s = 1.0;
-                      cairo_translate(cr, (dw - (double)im->nat_w) * opx,
-                                      (dh - (double)im->nat_h) * opy);
-                  } else {
-                      cairo_translate(cr, (dw - im->nat_w * s) * opx,
-                                      (dh - im->nat_h * s) * opy);
-                  }
-                  cairo_scale(cr, s, s); }
-                break;
-        }
-        cairo_set_source_surface(cr, im->surface, 0.0, 0.0);
-        int nearest = (blk->image_rendering == CSS_IR_PIXELATED ||
-                       blk->image_rendering == CSS_IR_CRISP_EDGES);
-        cairo_pattern_set_filter(cairo_get_source(cr),
-                                 nearest ? CAIRO_FILTER_NEAREST : CAIRO_FILTER_GOOD);
-        /* The filter samples past the edge: the edge pixel itself, not transparency, or an enlarged
-         * picture fades out at its borders. */
-        cairo_pattern_set_extend(cairo_get_source(cr), CAIRO_EXTEND_PAD);
-        cairo_rectangle(cr, 0.0, 0.0, (double)im->nat_w, (double)im->nat_h);
-        cairo_fill(cr);
+        cairo_matrix_t box;
+        cairo_get_matrix(cr, &box);
+        place_object(cr, blk, CSS_OFI_FILL, (double)im->nat_w, (double)im->nat_h, dw, dh);
+        bui_draw_picture(cr, im->surface, (double)im->nat_w, (double)im->nat_h, &box, dw, dh,
+                         blk->image_rendering == CSS_IR_PIXELATED || blk->image_rendering == CSS_IR_CRISP_EDGES);
         cairo_restore(cr);
         return;
     }

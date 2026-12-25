@@ -104,6 +104,38 @@ static void test_blocking_background_page(void **state) {
     wxs_free(s);
 }
 
+/* A background that hangs costs the page one full wait, not one per request, and gets its time back
+ * once it answers (spec/web_request.md section 2: the budget). */
+static double secs(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
+static void test_hung_background_costs_one_wait(void **state) {
+    (void)state;
+    char root[64] = "/tmp/freedom-xh-XXXXXX", d[256], to[128];
+    assert_non_null(mkdtemp(root));
+    new_ext(root, "a", BLOCK, "\"scripts\":[\"a.js\"]", d);
+    wfile(d, "a.js", "browser.webRequest.onBeforeRequest.addListener(function(q){if(q.url.includes('hang'))"
+                     "return new Promise(function(){});if(q.url.includes('slow'))return new Promise(function(r){"
+                     "setTimeout(function(){r({});},600);});return {};},{urls:['<all_urls>']},['blocking']);");
+    wxs_store *s = wxs_load_root(root);
+    xh_group *g = xh_group_start(s, NULL, 0);
+    assert_non_null(g);
+    assert_int_equal(ask(g, "https://x.test/ok", to, sizeof to, NULL), WR_PASS);
+    wr_request r = { .url = "https://x.test/hang", .dest = RQM_SCRIPT, .tab = 1, .now_ms = 1.0, .id = 1 };
+    assert_int_equal(xh_web_request(g, WR_BEFORE_REQUEST, &r, 1500, NULL, to, sizeof to), WR_CANCEL);
+    double t0 = secs();
+    for (int i = 0; i < 4; ++i)
+        assert_int_equal(xh_web_request(g, WR_BEFORE_REQUEST, &r, 1500, NULL, to, sizeof to), WR_CANCEL);
+    assert_true(secs() - t0 < 3.0);
+    assert_int_equal(ask(g, "https://x.test/ok", to, sizeof to, NULL), WR_PASS);     /* answered: trusted with time again */
+    assert_int_equal(ask(g, "https://x.test/slow", to, sizeof to, NULL), WR_PASS);
+    xh_group_free(g);
+    wxs_free(s);
+}
+
 /* Every background script is a script of its own: its "use strict" rules it alone, a throw in one does
  * not stop the next, and what they declare is shared (HTML's classic scripts). */
 static void test_background_scripts_are_separate(void **state) {
@@ -393,6 +425,7 @@ int main(int argc, char **argv) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_blocking_background_page),
         cmocka_unit_test(test_background_scripts_are_separate),
+        cmocka_unit_test(test_hung_background_costs_one_wait),
         cmocka_unit_test(test_header_events),
         cmocka_unit_test(test_filter_body),
         cmocka_unit_test(test_gate_releases_waiters),

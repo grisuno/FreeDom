@@ -189,6 +189,7 @@ static void reload_host_list(browser_window *w, int sel) {
     } else {
         hb_free(w->hosts);
         w->hosts = build_host_filter();
+        hb_refuse_google(w->hosts, w->prefs.refuse_google);
     }
     net_ctx_unlock(w);
     if (sel == HOSTLIST_ALLOW) load_favorites(w);  /* refresh omnibox favorites */
@@ -481,19 +482,6 @@ int host_from_url(const char *url, char *out, size_t outsz) {
     out[len] = '\0';
     return 1;
 }
-/* Fullscreen toggle: ALT+ENTER switches the window between windowed and
- * compositor-managed fullscreen. ESC exits fullscreen. */
-void toggle_fullscreen(browser_window *w) {
-    if (w == NULL || w->xdg_toplevel == NULL) return;
-    if (w->fullscreen) {
-        xdg_toplevel_unset_fullscreen(w->xdg_toplevel);
-    } else {
-        xdg_toplevel_set_fullscreen(w->xdg_toplevel, NULL);
-    }
-    w->fullscreen = !w->fullscreen;
-    redraw(w);
-}
-
 /* An editable control gets a live text field; submit/button/hidden do not.
  * Checkboxes, radios, and selects are interactive (click toggles/opens) but
  * are not text-editable -- they are tracked via rebuild_inputs so clicks
@@ -591,6 +579,14 @@ double image_min_width(const rd_doc *doc, const rd_block *blk) {
     return (d != NULL && d->box_min_w > 0) ? (double)d->box_min_w : 0.0;
 }
 
+/* min-height over a used size (CSS 2.1 10.4, 10.7): an automatic width keeps the ratio. */
+static void image_floor_height(const rd_doc *doc, const rd_block *blk, double *dw, double *dh) {
+    const pv_box_def *d = (blk->own_box_id >= 0 && doc != NULL) ? rd_box_at(doc, (size_t)blk->own_box_id) : NULL;
+    if (d == NULL || d->box_min_h <= 0 || *dh >= (double)d->box_min_h || *dh <= 0.0) return;
+    if (blk->video_w <= 0 && blk->box_w_pct == 0) *dw = *dw * (double)d->box_min_h / *dh;
+    *dh = (double)d->box_min_h;
+}
+
 int image_display_size(const browser_window *w, const rd_block *blk,
                               double box_w, double *dw, double *dh) {
     const ui_image *im = find_image(w, blk->href);
@@ -610,6 +606,7 @@ int image_display_size(const browser_window *w, const rd_block *blk,
         const pv_box_def *pd = (blk->own_box_id >= 0 && w->doc != NULL)
                              ? rd_box_at(w->doc, (size_t)blk->own_box_id) : NULL;
         if (pd != NULL && pd->box_max_h > 0 && *dh > (double)pd->box_max_h) *dh = (double)pd->box_max_h;
+        image_floor_height(w->doc, blk, dw, dh);
         return 1;
     }
     if (box_w < 1.0) box_w = 1.0;
@@ -647,6 +644,7 @@ int image_display_size(const browser_window *w, const rd_block *blk,
         if (blk->video_h <= 0) *dh = *dh * least / *dw;
         *dw = least;
     }
+    image_floor_height(w->doc, blk, dw, dh);
     return 1;
 }
 
@@ -701,12 +699,14 @@ int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_
         *dw = fmax(box_w * (double)blk->box_w_pct / 1000.0, image_min_width(doc, blk));
         *dh = blk->img_h_css ? (double)blk->video_h
                              : *dw * (double)blk->video_h / (double)blk->video_w;
+        image_floor_height(doc, blk, dw, dh);
         return *dw >= 1.0 && *dh >= 1.0;
     }
     double base_w = (double)blk->video_w, base_h = (double)blk->video_h;
     double scale = (base_w > box_w) ? box_w / base_w : 1.0;
     *dw = base_w * scale;
     *dh = base_h * scale;
+    image_floor_height(doc, blk, dw, dh);
     return 1;
 }
 
@@ -828,6 +828,9 @@ void set_cache(browser_window *w, char *html, size_t len, const char *top) {
     w->cur_html_len = len;
     w->cur_top = (top != NULL) ? strdup(top) : NULL;
     w->cur_rpolicy = (int)rqm_rp_from_html(html, len);
+    w->cur_inline = 0;
+    free(w->cur_csp);
+    w->cur_csp = NULL;
     w->conn_known = 0;
     w->conn_downgrade = SF_DOWNGRADE_NONE;
     w->conn_tls[0] = w->conn_group[0] = '\0';
@@ -839,6 +842,9 @@ void set_cache(browser_window *w, char *html, size_t len, const char *top) {
 /* A decoded image's size in CSS px: its pixel size over its density. */
 uint32_t img_css_w(const tab_image *img) { return img->scale > 1u ? img->width / img->scale : img->width; }
 uint32_t img_css_h(const tab_image *img) { return img->scale > 1u ? img->height / img->scale : img->height; }
+
+/* Marks the surface of an image with proportions but no size of its own (tab_image.ratio_only). */
+static const cairo_user_data_key_t K_RATIO_ONLY;
 
 cairo_surface_t *surface_from_pixels(const tab_image *img) {
     if (img->data == NULL || img->width == 0 || img->height == 0) return NULL;
@@ -862,8 +868,12 @@ cairo_surface_t *surface_from_pixels(const tab_image *img) {
      * CSS size, so every consumer keeps working in CSS px. */
     if (img->scale > 1u)
         cairo_surface_set_device_scale(s, (double)img->scale, (double)img->scale);
+    if (img->ratio_only)
+        (void)cairo_surface_set_user_data(s, &K_RATIO_ONLY, s, NULL);
     return s;
 }
+
+int bui_picture_ratio_only(cairo_surface_t *s) { return cairo_surface_get_user_data(s, &K_RATIO_ONLY) != NULL; }
 
 /* Applies the realm route for url to cfg (proxy type + address). Returns the route;
  * NR_ROUTE_BLOCKED means the caller must NOT fetch (fail closed). */
@@ -1465,6 +1475,11 @@ int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
 
     /* Privacy by Default: consult the host filter before opening any socket. The
      * allowlist wins, so a re-enabled subdomain of a blocked domain still loads. */
+    if (have_host && w->prefs.refuse_google && hb_is_google(host)) {
+        snprintf(pr->err, sizeof pr->err, "Freedom refuses Google.\n\n'%s' is one of its servers, and Settings, Privacy, "
+                 "\"Refuse every Google server\" is on.", host);
+        return 0;
+    }
     if (have_host && hb_check(w->hosts, host) == HB_BLOCK) {
         snprintf(pr->err, sizeof pr->err,
             "Blocked '%s' by the host filter.\n\n"

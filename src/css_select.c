@@ -398,6 +398,7 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
     else if (csel_ci_eq(name, "defined"))          pm->kind = PSEUDO_DEFINED;
     else if (csel_ci_eq(name, "popover-open"))     pm->kind = PSEUDO_POPOVER_OPEN;
     else if (csel_ci_eq(name, "modal"))            pm->kind = PSEUDO_MODAL;
+    else if (csel_ci_eq(name, "fullscreen"))       pm->kind = PSEUDO_FULLSCREEN;
     else if (csel_ci_eq(name, "open"))             pm->kind = PSEUDO_OPEN;
     else if (csel_ci_eq(name, "lang"))             { pm->kind = PSEUDO_LANG; wants_arg = 3; }
     else return 0;   /* unknown pseudo-class: drop the selector */
@@ -489,7 +490,7 @@ static int simple_pseudo_kind(const char *nm) {
         { "last-of-type", PSEUDO_LAST_OF_TYPE }, { "only-of-type", PSEUDO_ONLY_OF_TYPE },
         { "empty", PSEUDO_EMPTY }, { "target", PSEUDO_TARGET }, { "scope", PSEUDO_SCOPE },
         { "defined", PSEUDO_DEFINED }, { "popover-open", PSEUDO_POPOVER_OPEN },
-        { "modal", PSEUDO_MODAL }, { "open", PSEUDO_OPEN },
+        { "modal", PSEUDO_MODAL }, { "fullscreen", PSEUDO_FULLSCREEN }, { "open", PSEUDO_OPEN },
     };
     for (size_t k = 0; k < sizeof T / sizeof T[0]; ++k)
         if (strcmp(nm, T[k].n) == 0) return T[k].k;
@@ -1161,9 +1162,10 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
         case PSEUDO_SCOPE:          return (el->state & CSEL_STATE_SCOPE) != 0;
         case PSEUDO_DEFINED:        return (el->state & CSEL_STATE_UNDEFINED) == 0;
         case PSEUDO_POPOVER_OPEN:
+        case PSEUDO_FULLSCREEN:
         case PSEUDO_MODAL: {
             const char *top = el_attr_value(el, CSEL_TOP_ATTR);
-            return top != NULL && strcmp(top, pm->kind == PSEUDO_MODAL ? "m" : "p") == 0;
+            return top != NULL && strcmp(top, pm->kind == PSEUDO_MODAL ? "m" : pm->kind == PSEUDO_FULLSCREEN ? "f" : "p") == 0;
         }
         case PSEUDO_OPEN:
             return el->tag != NULL && (csel_ci_eq(el->tag, "dialog") || csel_ci_eq(el->tag, "details")) &&

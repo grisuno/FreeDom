@@ -16,6 +16,7 @@
 #include <unistd.h>
 
 #include "media_decoder.h"
+#include "media_pcm.h"
 
 static int64_t now_ms(void) {
     struct timespec ts;
@@ -56,8 +57,8 @@ static int wr_all(int fd, const void *src, size_t n) {
     return 0;
 }
 
-/* Reads decoder responses until MD_EOS, keeping admitted frames. */
-static void collect(int fd, mf_set *out, int64_t deadline) {
+/* Reads decoder responses until MD_EOS, keeping admitted frames and, with pcm, the sound. */
+static void collect(int fd, mf_set *out, mpc_set *pcm, int64_t deadline) {
     for (;;) {
         uint8_t tag = 0;
         if (rd_until(fd, &tag, 1, deadline) != 0) return;
@@ -70,7 +71,7 @@ static void collect(int fd, mf_set *out, int64_t deadline) {
                 || rd_until(fd, &h, sizeof h, deadline) != 0 || rd_until(fd, &dlen, sizeof dlen, deadline) != 0)
                 return;
             if (dlen > (size_t)8192 * 8192 * 4) return;               /* the decoder's own bound */
-            int ok = w > 0 && h > 0 && dlen == (size_t)w * (size_t)h * 4u
+            int ok = out != NULL && w > 0 && h > 0 && dlen == (size_t)w * (size_t)h * 4u
                      && mf_admit(out, pts, (uint32_t)w, (uint32_t)h) == 1;
             uint8_t *px = ok ? (uint8_t *)malloc(dlen) : NULL;
             if (rd_until(fd, px, dlen, deadline) != 0) { free(px); return; }
@@ -82,31 +83,46 @@ static void collect(int fd, mf_set *out, int64_t deadline) {
             int64_t pts; int32_t rate, ch; size_t l = 0;
             if (rd_until(fd, &pts, sizeof pts, deadline) != 0 || rd_until(fd, &rate, sizeof rate, deadline) != 0
                 || rd_until(fd, &ch, sizeof ch, deadline) != 0 || rd_until(fd, &l, sizeof l, deadline) != 0
-                || l > ((size_t)64 << 20) || rd_until(fd, NULL, l, deadline) != 0)
+                || l > ((size_t)64 << 20))
                 return;
+            uint8_t *b = pcm != NULL && l > 0 ? (uint8_t *)malloc(l) : NULL;
+            if (rd_until(fd, b, l, deadline) != 0) { free(b); return; }
+            if (b != NULL) (void)mpc_push(pcm, (uint32_t)rate, (uint32_t)ch, b, l);
+            free(b);
         } else {
             return;
         }
     }
 }
 
-int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out) {
-    if (out == NULL) return -1;
-    mf_init(out);
+/* One run of a fresh decoder over the whole input. */
+static int run_decoder(const uint8_t *bytes, size_t len, mf_set *out, mpc_set *pcm, int64_t ms) {
     if (bytes == NULL || len == 0 || len > MF_MAX_INPUT || len > MD_MAX_SEGMENT_BYTES) return -1;
     pid_t pid = -1;
     int ofd = -1, cfd = -1;
     if (media_decoder_spawn(&pid, &ofd, &cfd) != 0) return -1;
-    int64_t deadline = now_ms() + MF_DEADLINE_MS;
+    int64_t deadline = now_ms() + ms;
     uint8_t dec = MD_DECODE, fl = MD_FLUSH, q = MD_QUIT;
     /* The decoder reads the whole segment before it writes anything, so writing first and
      * reading after cannot deadlock; a dead decoder is EPIPE (SIGPIPE is ignored by the caller). */
     int ok = wr_all(cfd, &dec, 1) == 0 && wr_all(cfd, &len, sizeof len) == 0 && wr_all(cfd, bytes, len) == 0
              && wr_all(cfd, &fl, 1) == 0 && wr_all(cfd, &q, 1) == 0;
-    if (ok) collect(ofd, out, deadline);
+    if (ok) collect(ofd, out, pcm, deadline);
     close(cfd);
     close(ofd);
     kill(pid, SIGKILL);
     while (waitpid(pid, NULL, 0) < 0 && errno == EINTR) {}
     return 0;
+}
+
+int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out) {
+    if (out == NULL) return -1;
+    mf_init(out);
+    return run_decoder(bytes, len, out, NULL, MF_DEADLINE_MS);
+}
+
+int mpc_decode_media(const uint8_t *bytes, size_t len, mpc_set *out) {
+    if (out == NULL) return -1;
+    mpc_init(out);
+    return run_decoder(bytes, len, NULL, out, MPC_DEADLINE_MS);
 }

@@ -13,4 +13,8 @@
 /* Call after jn_seal, once the interface chains are final; again is a no-op. 0 or -1. */
 int jnm_install(js_context *ctx);
 
+/* Before the document shim: what it builds forms and the document from, so document.login.user answers the
+ * field (HTML 3.1.7, 4.10.3). Names resolve once jnm_install ran. 0, or -1. */
+int jnm_prepare(js_context *ctx);
+
 #endif

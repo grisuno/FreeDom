@@ -928,7 +928,7 @@ static void video_frame_case(tab_media_fn dec, const char *want) {
     tab_set_net_allowed(top, 1);
     fh_host *h = fh_new("https://top.test/", vid_fetch, NULL, on_top_msg, NULL);
     fh_set_window_hooks(h, uid_src, win_sink, NULL);
-    fh_set_media_decoder(h, dec);
+    fh_set_media_decoder(h, dec, NULL);
     tab_page p;
     assert_int_equal(tab_load_full(top, VID_TOP, sizeof VID_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
     fh_apply_top(h, &p);

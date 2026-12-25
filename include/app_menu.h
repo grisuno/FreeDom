@@ -37,6 +37,7 @@ typedef enum am_action {
     AM_SAVE_PNG,
     AM_SITE_INFO,
     AM_FREEBUG,
+    AM_EXTENSIONS,
     AM_SETTINGS,
     AM_QUIT
 } am_action;

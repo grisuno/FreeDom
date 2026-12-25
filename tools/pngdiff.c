@@ -142,9 +142,15 @@ static double pd_lum(const png_byte *p) {
     return 0.2126 * (double)p[0] + 0.7152 * (double)p[1] + 0.0722 * (double)p[2];
 }
 
+/* The rows of an image that are page: a screenshot of a page shorter than the window goes on in blank
+ * down to its edge, and spreading the profile over that blank made identical pages differ. */
+static uint32_t pd_rows(const pd_reader *r, uint32_t limit) {
+    return (limit > 0 && limit < r->height) ? limit : r->height;
+}
+
 /* Pass 1: the modal luminance IS the page background. Taking the corner pixel
  * instead would misread any page whose top-left is a logo or a coloured header. */
-static int pd_background(const char *path, double *out_bg) {
+static int pd_background(const char *path, uint32_t limit, double *out_bg) {
     pd_reader r;
     if (pd_reader_open(&r, path) != 0) return -1;
     /* png_read_row may longjmp on a corrupt stream partway through the image. */
@@ -155,7 +161,7 @@ static int pd_background(const char *path, double *out_bg) {
     }
     uint64_t hist[256];
     memset(hist, 0, sizeof hist);
-    for (uint32_t y = 0; y < r.height; ++y) {
+    for (uint32_t y = 0; y < pd_rows(&r, limit); ++y) {
         png_read_row(r.png, r.row, NULL);
         for (uint32_t x = 0; x < r.width; ++x) {
             int b = (int)(pd_lum(&r.row[(size_t)x * 3u]) + 0.5);
@@ -172,9 +178,9 @@ static int pd_background(const char *path, double *out_bg) {
 }
 
 /* Pass 2: ink profiles against the background found in pass 1. */
-static int pd_profile_of(const char *path, pd_profile *out) {
+static int pd_profile_of(const char *path, uint32_t limit, pd_profile *out) {
     double bg;
-    if (pd_background(path, &bg) != 0) return -1;
+    if (pd_background(path, limit, &bg) != 0) return -1;
 
     pd_reader r;
     if (pd_reader_open(&r, path) != 0) return -1;
@@ -186,6 +192,7 @@ static int pd_profile_of(const char *path, pd_profile *out) {
     memset(out, 0, sizeof *out);
     out->width  = r.width;
     out->height = r.height;
+    const uint32_t rows = pd_rows(&r, limit);
 
     uint64_t colhit[PD_COLS];
     double   rowink[PD_ROWS];
@@ -193,9 +200,9 @@ static int pd_profile_of(const char *path, pd_profile *out) {
     memset(rowink, 0, sizeof rowink);
     uint64_t total_ink = 0;
 
-    for (uint32_t y = 0; y < r.height; ++y) {
+    for (uint32_t y = 0; y < pd_rows(&r, limit); ++y) {
         png_read_row(r.png, r.row, NULL);
-        size_t rb = (size_t)y * PD_ROWS / r.height;   /* < PD_ROWS: y < height */
+        size_t rb = (size_t)y * PD_ROWS / rows;   /* < PD_ROWS: y < height */
         for (uint32_t x = 0; x < r.width; ++x) {
             if (fabs(pd_lum(&r.row[(size_t)x * 3u]) - bg) <= PD_INK_DELTA) continue;
             colhit[(size_t)x * PD_COLS / r.width]++;
@@ -207,7 +214,7 @@ static int pd_profile_of(const char *path, pd_profile *out) {
     /* Column profile: fraction of this bucket's cells that carry ink, so a wide
      * image and a narrow one stay comparable. */
     for (size_t i = 0; i < PD_COLS; ++i) {
-        double cells = (double)r.width / (double)PD_COLS * (double)r.height;
+        double cells = (double)r.width / (double)PD_COLS * (double)rows;
         out->col[i] = (cells > 0.0) ? (double)colhit[i] / cells : 0.0;
         if (out->col[i] > 1.0) out->col[i] = 1.0;
     }
@@ -236,8 +243,9 @@ int main(int argc, char **argv) {
         return 1;
     }
     pd_profile fd, ff;
-    if (pd_profile_of(argv[1], &fd) != 0) return 1;
-    if (pd_profile_of(argv[2], &ff) != 0) return 1;
+    long real = (argc == 4) ? strtol(argv[3], NULL, 10) : 0;
+    if (pd_profile_of(argv[1], 0, &fd) != 0) return 1;
+    if (pd_profile_of(argv[2], real > 0 ? (uint32_t)real : 0, &ff) != 0) return 1;
 
     /* Firefox's headless full-page screenshot is unreliable for tall pages: its
      * width-only --window-size capture truncated the jkanime corpus page at ~2400px

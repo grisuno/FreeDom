@@ -4,6 +4,8 @@
  */
 
 #include "css_internal.h"
+#include <ctype.h>
+#include <strings.h>
 
 
 /* Properties that are valid CSS but change nothing in a static, non-interactive
@@ -290,7 +292,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     if (strcmp(prop, "transform") == 0) return expand_transform(val, dst, cap);
     if (strcmp(prop, "transform-origin") == 0) return expand_transform_origin(val, dst, cap);
     if (strcmp(prop, "clip") == 0)   return expand_clip(val, dst, cap);
-    if (strcmp(prop, "clip-path") == 0) return expand_clip_path(val, dst, cap);
+    if (strcmp(prop, "clip-path") == 0) return expand_clip_path(val, dst, cap, urltab, nurl, urlcap);
 
     /* Text-presentation extensions whose value may legitimately be 0 or negative
      * (so they bypass the generic ival<0 drop, like the box-model lengths). */
@@ -417,9 +419,8 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         return expand_mask_geometry(prop, val, dst, cap);
     if (strcmp(prop, "background") == 0)
     {
-        /* One background layer is painted: the first, the one background-image keeps too.
-         * The list is cut at its first top-level comma (a comma inside a function or a
-         * string is not a separator). */
+        /* The first layer, cut at the first top-level comma, then the second one that is painted
+         * (spec/css_bg_layers.md). */
         size_t vlen = strlen(val);
         char *layer = NULL;
         const char *whole = val;
@@ -431,14 +432,16 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         }
         int n = expand_background(val, dst, cap, urltab, nurl, urlcap);
         if (n > 0 && !css_wide_keyword(val)) n += expand_background_layer(val, dst + n, cap - n);
+        if (n > 0) n = cbl_second_of_shorthand(whole, dst, n, cap, urltab, nurl, urlcap);
         free(layer);
         if (n > 0) final_layer_color(whole, dst, n, urltab, nurl, urlcap);
         return n;
     }
     if (strcmp(prop, "background-image") == 0)
-        return expand_bg_image(val, dst, cap, urltab, nurl, urlcap);
+        return cbl_image(val, dst, cap, urltab, nurl, urlcap);
     if (strcmp(prop, "grid-template-columns") == 0)
-        return expand_grid_template_cols(val, dst, cap);
+        return expand_grid_names(val, dst, cap, expand_grid_template_cols(val, dst, cap),
+                                 P_GRID_COL_NAMES, contenttab, ncontent, contentcap);
 
     int prop_id, ival;
     if (strcmp(prop, "color") == 0) {
@@ -462,7 +465,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         int fs = interp_fontsize_ex(val, &fabs_flag);
         if (fs < 0) return 0;
         if (cap < 2) return 0;
-        dst[0].prop = P_FONTSIZE; dst[0].ival = fs;
+        dst[0].prop = P_FONTSIZE; dst[0].ival = fs; dst[0].emil = cb_fontsize_px_milli(val);
         dst[1].prop = P_FONTABS;  dst[1].ival = fabs_flag;
         return 2;
     }
@@ -471,7 +474,7 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         if (lh == -1 || cap < 1) return 0;
         dst[0].prop = P_LINEHEIGHT;
         dst[0].ival = lh;
-        dst[0].emil = cb_lineheight_is_length(val, lh);
+        dst[0].emil = cb_lineheight_em_milli(val, lh);
         return 1;
     }
     else if (strcmp(prop, "font-weight") == 0)       { prop_id = P_WEIGHT;   ival = interp_weight(val); }
@@ -601,7 +604,8 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         return 1;
     }
     else if (strcmp(prop, "grid-template-rows") == 0)
-        return cb_expand_grid_template_rows(val, dst, cap);
+        return expand_grid_names(val, dst, cap, cb_expand_grid_template_rows(val, dst, cap),
+                                 P_GRID_ROW_NAMES, contenttab, ncontent, contentcap);
     else if (strcmp(prop, "row-gap") == 0)             { prop_id = P_ROW_GAP;       ival = interp_gap(val); }
     else if (strcmp(prop, "grid-auto-flow") == 0)      { prop_id = P_GRID_FLOW;     ival = interp_grid_flow(val); }
     else if (strcmp(prop, "float") == 0)               { prop_id = P_FLOAT;         ival = interp_float(val); }
@@ -619,7 +623,8 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     else if (strcmp(prop, "empty-cells") == 0)           { prop_id = P_EMPTY_CELLS;     ival = interp_empty_cells(val); }
     else if (strcmp(prop, "caption-side") == 0)          { prop_id = P_CAPTION_SIDE;    ival = interp_caption_side(val); }
     else if (strcmp(prop, "table-layout") == 0)          { prop_id = P_TABLE_LAYOUT;    ival = interp_table_layout(val); }
-    else if (strcmp(prop, "font-variant") == 0)          { prop_id = P_FONT_VARIANT;    ival = interp_font_variant(val); }
+    else if (strcmp(prop, "font-variant") == 0 ||
+             strcmp(prop, "font-variant-caps") == 0)     { prop_id = P_FONT_VARIANT;    ival = interp_font_variant(val); }
     else if (strcmp(prop, "hyphens") == 0)               { prop_id = P_HYPHENS;         ival = interp_hyphens(val); }
     else if (strcmp(prop, "user-select") == 0)           { prop_id = P_USER_SELECT;     ival = interp_user_select(val); }
     else if (strcmp(prop, "caret-color") == 0) {
@@ -629,18 +634,9 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     }
     else if (strcmp(prop, "appearance") == 0)            { prop_id = P_APPEARANCE;      ival = interp_appearance(val); }
     else if (strcmp(prop, "pointer-events") == 0)        { prop_id = P_POINTER_EVENTS;  ival = interp_pointer_events(val); }
-    /* One background layer is painted: the first, the one background-image keeps
-     * too, so a multi-layer list's per-layer properties take their first item. */
-    else if (strcmp(prop, "background-repeat") == 0) {
-        char first[CSS_VAL_TOK_MAX];
-        first_comma_item(val, first, sizeof first);
-        prop_id = P_BG_REPEAT; ival = interp_bg_repeat2(first);
-    }
-    else if (strcmp(prop, "background-size") == 0) {
-        char first[CSS_VAL_TOK_MAX];
-        first_comma_item(val, first, sizeof first);
-        return expand_bg_size(first, dst, cap);
-    }
+    else if (strcmp(prop, "background-repeat") == 0 || strcmp(prop, "background-size") == 0 ||
+             strcmp(prop, "background-position") == 0)
+        return cbl_geometry(prop, val, dst, cap);
     else if (strcmp(prop, "background-clip") == 0 ||
              strcmp(prop, "-webkit-background-clip") == 0)
                                                         { prop_id = P_BG_CLIP;       ival = interp_bg_clip(val); }
@@ -715,11 +711,6 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
     else if (strcmp(prop, "backdrop-filter") == 0 ||
              strcmp(prop, "-webkit-backdrop-filter") == 0)
         return expand_backdrop_filter(val, dst, cap);
-    else if (strcmp(prop, "background-position") == 0) {
-        char first[CSS_VAL_TOK_MAX];
-        first_comma_item(val, first, sizeof first);
-        return expand_bg_position(first, dst, cap);
-    }
     else if (strcmp(prop, "text-underline-offset") == 0)
         return emit_len(dst, cap, P_TEXT_UL_OFFSET, val, CB_AUTO_VALUE, 1);
     else if (strncmp(prop, "scroll-margin", 13) == 0 || strncmp(prop, "scroll-padding", 14) == 0) {
@@ -1015,10 +1006,64 @@ int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl) {
     return (int)sh->nraw++;
 }
 
+/* A minified value leaves out the white space its tokens do not need (`minmax(140px,2fr)0`,
+ * `solid 3px#d33`, `attr(x)"y"`; CSS Syntax 3 9.2), and the interpreters below split on it. Writes
+ * val to out with a space put back at each such seam and returns its length; out == NULL measures.
+ * Strings and unquoted url()s are copied as they are. */
+static size_t space_tokens(const char *val, char *out) {
+    size_t o = 0;
+    char q = '\0', prev = ' ';
+    int raw_url = 0;
+    for (size_t i = 0; val[i] != '\0'; ++i) {
+        const char c = val[i];
+        const int word = isalnum((unsigned char)c) || c == '-' || c == '+' || c == '.' || c == '_';
+        const int quote = c == '"' || c == '\'';
+        const int after_word = isalnum((unsigned char)prev) || prev == '%';
+        if (q == '\0' && !raw_url &&
+            ((prev == ')' && (word || quote || c == '#')) || (after_word && (quote || c == '#')) ||
+             ((prev == '"' || prev == '\'') && (word || c == '#')))) {
+            if (out != NULL) out[o] = ' ';
+            ++o;
+        }
+        if (out != NULL) out[o] = c;
+        ++o;
+        if (c == '\\' && val[i + 1] != '\0') {
+            if (out != NULL) out[o] = val[i + 1];
+            ++o;
+            ++i;
+            prev = '_';
+            continue;
+        }
+        if (q != '\0') {
+            if (c == q) q = '\0';
+        } else if (raw_url) {
+            raw_url = c != ')';
+        } else if (quote) {
+            q = c;
+        } else if (c == '(' && i >= 3 && strncasecmp(val + i - 3, "url", 3) == 0) {
+            size_t k = i + 1;
+            while (val[k] == ' ' || val[k] == '\t' || val[k] == '\n') ++k;
+            raw_url = val[k] != '"' && val[k] != '\'';
+        }
+        prev = c;
+    }
+    if (out != NULL) out[o] = '\0';
+    return o;
+}
+
 int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
                            char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap,
                            char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap,
                            int *known) {
+    const size_t spaced = val != NULL ? space_tokens(val, NULL) : 0;
+    if (val != NULL && spaced != strlen(val)) {
+        char *t = (char *)malloc(spaced + 1);
+        if (t == NULL) return 0;
+        space_tokens(val, t);
+        int n = interpret_prop(prop, t, dst, cap, urltab, nurl, urlcap, contenttab, ncontent, contentcap, known);
+        free(t);
+        return n;
+    }
     int n = interpret_prop_value(prop, val, dst, cap, urltab, nurl, urlcap,
                                  contenttab, ncontent, contentcap, known);
     if (n > 0) settle_wide(val, dst, n);

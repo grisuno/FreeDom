@@ -1,5 +1,5 @@
 Hugging Face – The AI community building the future.
-CSS drops: 86 declaration(s) dropped, 29 distinct
+CSS drops: 87 declaration(s) dropped, 30 distinct
   count  cause         property                     first value
      33  bad-value     filter                               
       8  bad-value     transform                        
@@ -14,8 +14,9 @@ CSS drops: 86 declaration(s) dropped, 29 distinct
       2  bad-value     -webkit-mask                 radial-gradient(6px at 13px 5px,#0000 98%,#000)
       2  bad-value     background-color             oklab(29.7163% -4.47035e-8 2.98023e-8/.7)
       1  bad-value     touch-action                   
-      1  bad-value     color                        color-mix(in oklab, currentcolor 50%, transparent)
       1  bad-value     outline                      1px auto -webkit-focus-ring-color
+      1  bad-value     color                        color-mix(in oklab, currentcolor 50%, transparent)
+      1  bad-value     background-repeat            unset
       1  bad-value     list-style-type              "•"
       1  unknown-prop  overflow-clip-margin         3rem
       1  bad-value     background                   linear-gradient(45.4deg,#f700591a 0%,#52ff001a 22.65%,#1400ff13 46.82%,#ff00001a 67.96%,#ffe...

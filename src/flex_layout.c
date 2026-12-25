@@ -937,6 +937,36 @@ static int gl_int(const char *p, const char *end, long cap, long *out) {
     return 1;
 }
 
+#define GL_FNV_SEED 2166136261u
+
+/* The low 30 bits of the FNV-1a fx_grid_area_hash runs. FNV only multiplies and xors
+ * low bytes, so those bits depend on nothing above them: the hash of "a-start" can be
+ * continued from the hash of "a", with no text kept. */
+static unsigned gl_hash(unsigned h, const char *p, const char *end) {
+    for (; p < end; ++p) {
+        h ^= (unsigned char)*p;
+        h *= 16777619u;
+    }
+    return h & FX_GL_NAME_MASK;
+}
+
+/* A <custom-ident> filling [p, end) that may name a line: not span, auto or a CSS-wide
+ * keyword. Escapes are not taken: the name they spell is not the one written. */
+static int gl_ident(const char *p, const char *end) {
+    static const char *const no[] = { "auto", "span", "inherit", "initial", "unset", "revert",
+                                      "revert-layer", "default" };
+    if (p >= end || (*p >= '0' && *p <= '9')) return 0;
+    if (*p == '-' && (p + 1 == end || (p[1] >= '0' && p[1] <= '9'))) return 0;
+    for (const char *q = p; q < end; ++q) {
+        unsigned char c = (unsigned char)*q;
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+              c == '-' || c == '_' || c >= 0x80)) return 0;
+    }
+    for (size_t k = 0; k < sizeof no / sizeof no[0]; ++k)
+        if (gl_kw(p, end, no[k])) return 0;
+    return 1;
+}
+
 /* One side over [p, end), trimmed by the caller or not. */
 static int gl_side_range(const char *p, const char *end, int *out) {
     while (p < end && gl_ws(*p)) ++p;
@@ -953,6 +983,10 @@ static int gl_side_range(const char *p, const char *end, int *out) {
         long n;
         if (!gl_int(q, end, FX_GL_SPAN_MAX, &n) || n < 1) return 0;
         *out = FX_GL_SPAN_BASE + (int)n;
+        return 1;
+    }
+    if (gl_ident(p, end)) {
+        *out = FX_GL_NAME_BASE + (int)gl_hash(GL_FNV_SEED, p, end);
         return 1;
     }
     long n;
@@ -976,6 +1010,7 @@ int fx_grid_line_parse(const char *v, int *start, int *end) {
     int s, e = FX_GL_AUTO;
     if (slash == NULL) {
         if (!gl_side_range(v, stop, &s)) return 0;
+        if (s >= FX_GL_NAME_BASE) e = s;      /* 8.4: an omitted end repeats the name */
     } else {
         if (strchr(slash + 1, '/') != NULL) return 0;
         if (!gl_side_range(v, slash, &s) || !gl_side_range(slash + 1, stop, &e))
@@ -986,8 +1021,128 @@ int fx_grid_line_parse(const char *v, int *start, int *end) {
     return 1;
 }
 
-static int gl_is_span(int v) { return v > FX_GL_SPAN_BASE; }
-static int gl_is_line(int v) { return v != FX_GL_AUTO && !gl_is_span(v); }
+static int gl_is_span(int v) { return v > FX_GL_SPAN_BASE && v < FX_GL_NAME_BASE; }
+static int gl_is_line(int v) { return v != FX_GL_AUTO && v < FX_GL_SPAN_BASE; }
+
+/* One track list level: *line is the line before the next track. 0 = give up. */
+static int names_walk(const char *p, const char *end, int depth, int *line, fx_line_names *o) {
+    while (p < end) {
+        if (gl_ws(*p)) { ++p; continue; }
+        if (*p == '[') {
+            const char *q = ++p;
+            while (q < end && *q != ']') ++q;
+            if (q >= end) return 0;
+            while (p < q) {
+                while (p < q && gl_ws(*p)) ++p;
+                const char *b = p;
+                while (p < q && !gl_ws(*p)) ++p;
+                if (b == p) break;
+                if (!gl_ident(b, p) || o->n >= FX_LINE_NAMES_MAX) return 0;
+                o->name[o->n] = gl_hash(GL_FNV_SEED, b, p);
+                o->line[o->n++] = *line;
+            }
+            p = q + 1;
+            continue;
+        }
+        const char *b = p;
+        int par = 0;
+        for (; p < end; ++p) {
+            if (*p == '(') ++par;
+            else if (*p == ')') { if (--par < 0) return 0; }
+            else if (par == 0 && (gl_ws(*p) || *p == '[')) break;
+        }
+        if (par != 0) return 0;
+        static const char rep[] = "repeat(";
+        size_t k = 0;
+        while (k < sizeof rep - 1 && b + k < p && gl_lower(b[k]) == rep[k]) ++k;
+        if (k == sizeof rep - 1) {
+            const char *in = b + k, *comma = in, *stop = p - 1;
+            while (comma < stop && *comma != ',') ++comma;
+            const char *ce = comma;
+            while (in < ce && gl_ws(*in)) ++in;
+            while (ce > in && gl_ws(ce[-1])) --ce;
+            long reps;
+            if (depth > 0 || comma >= stop || !gl_int(in, ce, FX_GL_LINE_MAX, &reps) || reps < 1) return 0;
+            for (long r = 0; r < reps; ++r) {
+                int at = *line;
+                if (!names_walk(comma + 1, stop, depth + 1, line, o) || *line == at) return 0;
+            }
+        } else if (++*line > FX_GL_LINE_MAX) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void fx_line_names_parse(const char *tracks, fx_line_names *out) {
+    if (out == NULL) return;
+    out->n = 0;
+    if (tracks == NULL || strchr(tracks, '[') == NULL) return;
+    int line = 1;
+    if (!names_walk(tracks, tracks + strlen(tracks), 0, &line, out)) out->n = 0;
+}
+
+static int names_find(const fx_line_names *l, unsigned h) {
+    for (int i = 0; l != NULL && i < l->n && i < FX_LINE_NAMES_MAX; ++i)
+        if (l->name[i] == h) return l->line[i];
+    return 0;
+}
+
+static unsigned gl_suffix(unsigned h, int is_end) {
+    const char *s = is_end ? "-end" : "-start";
+    return gl_hash(h, s, s + strlen(s));
+}
+
+void fx_grid_area_side(const fx_line_names *names, unsigned area, int *start, int *end) {
+    unsigned h = area & FX_GL_NAME_MASK;
+    if (names == NULL || start == NULL || end == NULL) return;
+    if (names_find(names, h) == 0 && names_find(names, gl_suffix(h, 0)) == 0 &&
+        names_find(names, gl_suffix(h, 1)) == 0) return;
+    *start = *end = FX_GL_NAME_BASE + (int)h;
+}
+
+/* The line an area gives the name h: its own edge (h names the area), or the edge the
+ * implied `<area>-start` / `<area>-end` stands for. */
+static int area_line(const fx_area_map *m, int col, unsigned h, int is_end, int implied) {
+    int cells = (m != NULL && m->rows > 0 && m->cols > 0) ? m->rows * m->cols : 0;
+    for (int i = 0; i < cells; ++i) {
+        unsigned full = m->cell[i], a = full & FX_GL_NAME_MASK;
+        if (full == 0u || (i > 0 && m->cell[i - 1] == full)) continue;
+        int edge = is_end;
+        if (implied) {
+            if (gl_suffix(a, 0) == h) edge = 0;
+            else if (gl_suffix(a, 1) == h) edge = 1;
+            else continue;
+        } else if (a != h) {
+            continue;
+        }
+        int r, c, rs, cs;
+        if (fx_grid_area_rect(m, full, &r, &c, &rs, &cs) != FX_OK) continue;
+        return col ? c + 1 + (edge ? cs : 0) : r + 1 + (edge ? rs : 0);
+    }
+    return 0;
+}
+
+static int name_line(const fx_line_names *l, const fx_area_map *m, int col, int ntracks,
+                     int side, int is_end) {
+    if (side < FX_GL_NAME_BASE) return side;
+    unsigned h = (unsigned)(side - FX_GL_NAME_BASE);
+    int at = names_find(l, gl_suffix(h, is_end));
+    if (at == 0) at = area_line(m, col, h, is_end, 0);
+    if (at == 0) at = names_find(l, h);
+    if (at == 0) at = area_line(m, col, h, is_end, 1);
+    if (at != 0) return at;
+    /* 8.3: every implicit line is taken to carry the name; the first one follows the
+     * explicit grid. Under an unknown count there is no telling which that is. */
+    return (ntracks >= 0 && ntracks + 2 <= FX_GL_LINE_MAX) ? ntracks + 2 : FX_GL_AUTO;
+}
+
+void fx_grid_names_resolve(const fx_line_names *names, const fx_area_map *areas, int col,
+                           int ntracks, int *start, int *end) {
+    if (start == NULL || end == NULL) return;
+    *start = name_line(names, areas, col, ntracks, *start, 0);
+    *end = name_line(names, areas, col, ntracks, *end, 1);
+}
 
 void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span) {
     *pos0 = -1;

@@ -5,8 +5,10 @@
 
 #define _GNU_SOURCE
 
+#include "dbg_core.h"
 #include "file_grant.h"
 #include "tab_internal.h"
+#include <stdatomic.h>
 #include "gl_wire.h"
 #include "gpu_proc.h"
 
@@ -74,7 +76,8 @@ static int tab_submit_async(tab *t, int net_granted, int css_granted) {
     (void)tab_batch(t);
     int rc = -1;
     if (t->batch != NULL) {
-        int over = t->in_op && t->op_net_us >= tab_op_budget_us(t);
+        /* It costs this operation nothing: only a fetch the worker waits for spends its network time. */
+        int over = !t->batch_stable && t->in_op && t->op_net_us >= tab_op_budget_us(t);
         int refused = over || !tab_subreq_permitted(net_granted, css_granted, method)
                       || t->fetcher == NULL || url[0] == '\0' || hlen > RP_HDR_MAX_BYTES;
         char hdrs[RP_HDR_MAX_BYTES + 1];
@@ -122,24 +125,28 @@ static int tab_serve_netwait(tab *t) {
     return rc;
 }
 
-/* TAG_MEDIA: decodes the worker's media bytes only on a load the parent granted network to and
- * with a decoder installed; otherwise answers zero frames (the protocol stays in step). */
-static int tab_serve_media(tab *t, int net_granted) {
+/* TAG_MEDIA, TAG_PCM: decodes the worker's media bytes only on a load the parent granted network to
+ * and with a decoder installed; otherwise answers nothing decoded (the protocol stays in step). */
+static int tab_serve_media(tab *t, int net_granted, int sound) {
     size_t len = 0;
     if (tab_read_full(t->resp_fd, &len, sizeof len) != 0 || len == 0 || len > MF_MAX_INPUT) return -1;
     uint8_t *b = (uint8_t *)malloc(len);
     if (b == NULL || tab_read_full(t->resp_fd, b, len) != 0) { free(b); return -1; }
     mf_set fr;
+    mpc_set pcm;
     mf_init(&fr);
-    int over = t->in_op && t->op_net_us >= tab_op_budget_us(t);
+    mpc_init(&pcm);
+    int go = net_granted && !(t->in_op && t->op_net_us >= tab_op_budget_us(t));
     struct timespec f0, f1;
     clock_gettime(CLOCK_MONOTONIC, &f0);
-    if (net_granted && !over && t->media_dec != NULL && t->media_dec(b, len, &fr) != 0) mf_free(&fr);
+    if (go && !sound && t->media_dec != NULL && t->media_dec(b, len, &fr) != 0) mf_free(&fr);
+    if (go && sound && t->pcm_dec != NULL && t->pcm_dec(b, len, &pcm) != 0) mpc_free(&pcm);
     clock_gettime(CLOCK_MONOTONIC, &f1);
     if (t->in_op) t->op_net_us += (int64_t)(f1.tv_sec - f0.tv_sec) * 1000000 + (f1.tv_nsec - f0.tv_nsec) / 1000;
     free(b);
-    int rc = mf_write(fd_write_io, &t->req_fd, &fr);
+    int rc = sound ? mpc_write(fd_write_io, &t->req_fd, &pcm) : mf_write(fd_write_io, &t->req_fd, &fr);
     mf_free(&fr);
+    mpc_free(&pcm);
     return rc;
 }
 
@@ -159,6 +166,25 @@ static int tab_serve_text(tab *t, int net_granted) {
     int rc = tab_write_full(t->req_fd, &ok, sizeof ok) == 0 && (!ok || (tab_write_full(t->req_fd, &m, sizeof m) == 0 &&
              (m.npath == 0 || tab_write_full(t->req_fd, path, m.npath * sizeof *path) == 0))) ? 0 : -1;
     free(path);
+    return rc;
+}
+
+static int32_t *geometry_encode(const jg_table *g, size_t *words_out);
+
+/* TAG_LAYOUT: a load script measures the page (spec/js_geom.md 11). Same trust as OP_GEOM. */
+static int tab_serve_layout(tab *t, int net_granted) {
+    pv_view *v = NULL;
+    if (read_view(t->resp_fd, &v) != 0) return -1;
+    jg_table g;
+    jg_init(&g);
+    size_t n = 0;
+    int32_t *w = NULL;
+    if (net_granted && t->layout != NULL && t->layout(t->layout_ctx, v, &g) == 0) w = geometry_encode(&g, &n);
+    if (w == NULL) n = 0;
+    jg_free(&g);
+    pv_free(v);
+    int rc = tab_write_full(t->req_fd, &n, sizeof n) == 0 && (n == 0 || tab_write_full(t->req_fd, w, n * sizeof *w) == 0) ? 0 : -1;
+    free(w);
     return rc;
 }
 
@@ -223,6 +249,61 @@ static int tab_serve_cookie(tab *t, int net_granted) {
     return rc;
 }
 
+/* TAG_PAUSE: a script stopped. The text is the worker's: bounded, and only ever shown. */
+static int tab_serve_pause(tab *t) {
+    size_t n = 0;
+    if (tab_read_full(t->resp_fd, &n, sizeof n) != 0 || n > DBG_STATE_MAX) return -1;
+    char *state = (char *)malloc(n + 1);
+    if (state == NULL || (n != 0 && tab_read_full(t->resp_fd, state, n) != 0)) { free(state); return -1; }
+    state[n] = '\0';
+    char *cmd = t->dbg_pause != NULL && !tab_debug_must_go(t) ? t->dbg_pause(t->dbg_ctx, t, state, n) : NULL;
+    free(state);
+    size_t cl = cmd != NULL ? strlen(cmd) : 0;
+    if (cl > DBG_CMD_MAX) cl = 0;
+    int rc = tab_write_full(t->req_fd, &cl, sizeof cl) == 0 && (cl == 0 || tab_write_full(t->req_fd, cmd, cl) == 0) ? 0 : -1;
+    free(cmd);
+    return rc;
+}
+
+void tab_set_debugger(tab *t, tab_pause_fn pause, tab_poke_fn poke, void *ctx) {
+    if (t == NULL) return;
+    t->dbg_pause = pause;
+    t->dbg_poke = poke;
+    t->dbg_ctx = ctx;
+}
+
+int tab_debug_must_go(tab *t) {
+    return t == NULL || atomic_load(&t->dbg_go) || (t->cancel != NULL && t->cancel(t->cancel_ctx));
+}
+
+static int debug_send(tab *t, int on, const char *text, size_t n) {
+    uint8_t op = OP_DEBUG, flag = on ? 1 : 0;
+    return tab_write_full(t->req_fd, &op, 1) == 0 && tab_write_full(t->req_fd, &flag, 1) == 0
+        && tab_write_full(t->req_fd, &n, sizeof n) == 0 && (n == 0 || tab_write_full(t->req_fd, text, n) == 0) ? 0 : -1;
+}
+
+tab_status tab_set_breaks(tab *t, const char *text, size_t n) {
+    if (t == NULL || (text == NULL && n > 0)) return TAB_ERR_NULL_ARG;
+    if (n > DBG_TEXT_MAX) return TAB_ERR_TOO_LARGE;
+    if (tab_async_busy(t)) return TAB_ERR_BUSY;
+    tab_refresh_alive(t);
+    if (!t->alive) return TAB_ERR_DEAD;
+    return debug_send(t, t->dbg_pause != NULL, text, n) == 0 ? TAB_OK : io_failure(t);
+}
+
+tab_status tab_resize(tab *t, int w, int h) {
+    if (t == NULL) return TAB_ERR_NULL_ARG;
+    const int32_t vp = PV_VIEWPORT(w, h);
+    if (w <= 0 || vp == t->viewport_w) return TAB_OK;
+    if (tab_async_busy(t)) return TAB_ERR_BUSY;
+    tab_refresh_alive(t);
+    if (!t->alive) return TAB_ERR_DEAD;
+    const uint8_t op = OP_RESIZE;
+    if (tab_write_full(t->req_fd, &op, 1) != 0 || tab_write_full(t->req_fd, &vp, sizeof vp) != 0) return io_failure(t);
+    t->viewport_w = vp;
+    return TAB_OK;
+}
+
 static int tab_take_preview(tab *t) {
     char *title = NULL;
     size_t tl = 0;
@@ -243,7 +324,10 @@ static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) 
     if (tag == TAG_SUBREQ_ASYNC) return tab_submit_async(t, net_granted, css_granted) == 0 ? 1 : -1;
     if (tag == TAG_NETWAIT)      return tab_serve_netwait(t) == 0 ? 1 : -1;
     if (tag == TAG_PREVIEW)      return tab_take_preview(t) == 0 ? 1 : -1;
-    if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted) == 0 ? 1 : -1;
+    if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted, 0) == 0 ? 1 : -1;
+    if (tag == TAG_PAUSE)        return tab_serve_pause(t) == 0 ? 1 : -1;
+    if (tag == TAG_PCM)          return tab_serve_media(t, net_granted, 1) == 0 ? 1 : -1;
+    if (tag == TAG_LAYOUT)       return tab_serve_layout(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_TEXT)         return tab_serve_text(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_MSE)          return tab_serve_mse(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_COOKIE)       return tab_serve_cookie(t, net_granted) == 0 ? 1 : -1;
@@ -431,7 +515,7 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
         if (kind == TAB_WS_FORM_MULTIPART) upload = 1;      /* one per reply, on its own bound */
         else bytes += len;
         int ext_ok = kind == TAB_WS_EXT_MSG && id >= 0 && id < 64 && (((t->ext_mask | t->ext_injected) >> id) & 1u);
-        if (!ext_ok && (((kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST) && (kind < TAB_WS_CLIPBOARD || kind > TAB_WS_FORM_MULTIPART)) || !t->last_net_granted)) {
+        if (!ext_ok && (((kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST) && (kind < TAB_WS_CLIPBOARD || kind > TAB_WS_FULLSCREEN)) || !t->last_net_granted)) {
             free(d);
             continue;
         }
@@ -570,12 +654,13 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     t->lazy_ok = 0;
 
     /* OP_LOAD framing: [op][run_js:1][net:1][reader:1][dark:1][css:1][frame:1][vpw:4][url_len][url]
-     * [st_len][storage][id_len][identity][fn_len][frame names][ext_len][ext bundle][len][html] (the flags, viewport width and URL
+     * [st_len][storage][id_len][identity][fn_len][frame names][csp_len][policies][ext_len][ext bundle][len][html] (the flags, viewport width and URL
      * precede the payload so the html stays zero-copy). net grants XHR/fetch and is only
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
      * vpw is the @media render width. */
     uint8_t op = OP_LOAD, jflag = run_js ? (uint8_t)(t->preview != NULL ? 3 : 1) : 0,   /* bit 1: preview */
             nflag = (run_js && t->net_allowed) ? (uint8_t)(1u | (t->webgl ? TAB_NET_WEBGL_BIT : 0u)
+                                                        | (t->inline_handlers ? TAB_NET_INLINE_BIT : 0u)
                                                         | (t->live_frames ? TAB_NET_FRAMES_BIT : 0u)) : 0,
             rflag = reader ? 1 : 0, dflag = prefers_dark ? 1 : 0,
             cflag = t->css_allowed ? 1 : 0,
@@ -585,6 +670,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     /* localStorage seed: a trusted load only (the worker also re-checks net). */
     size_t stlen = (nflag && t->storage_in != NULL) ? t->storage_in_len : 0;
     size_t idlen = strlen(t->identity);
+    size_t cslen = (nflag && t->csp != NULL) ? strlen(t->csp) : 0;
     size_t fnlen = (nflag && t->frame_names != NULL) ? strlen(t->frame_names) : 0;
     if (tab_write_full(t->req_fd, &op, 1) != 0
      || tab_write_full(t->req_fd, &jflag, 1) != 0
@@ -602,6 +688,8 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      || (idlen != 0 && tab_write_full(t->req_fd, t->identity, idlen) != 0)
      || tab_write_full(t->req_fd, &fnlen, sizeof fnlen) != 0
      || (fnlen != 0 && tab_write_full(t->req_fd, t->frame_names, fnlen) != 0)
+     || tab_write_full(t->req_fd, &cslen, sizeof cslen) != 0
+     || (cslen != 0 && tab_write_full(t->req_fd, t->csp, cslen) != 0)
      || tab_write_full(t->req_fd, &t->ext_in_len, sizeof t->ext_in_len) != 0
      || (t->ext_in_len != 0 && tab_write_full(t->req_fd, t->ext_in, t->ext_in_len) != 0)
      || tab_write_full(t->req_fd, &len, sizeof len) != 0
@@ -712,7 +800,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
         fb_buffer_free(&console);
         return io_failure(t);
     }
-    if (read_scroll(t, out) != TAB_OK) {
+    if (read_scroll(t, out) != TAB_OK || tab_read_full(t->resp_fd, t->phase_us, sizeof t->phase_us) != 0) {
         free(title); free(text); free(navreq); pv_free(view);
         hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
         fb_buffer_free(&console);
@@ -936,6 +1024,7 @@ tab_status tab_read_view(tab *t, tab_page *out) {
 }
 static tab_status tab_await_result(tab *t) {
     t->in_op = 1;
+    t->batch_bytes = 0;            /* the cap is on what ONE operation is handed, not on a page's life */
     t->op_net_us = 0;
     tab_status rc = tab_await_result_inner(t);
     t->in_op = 0;
@@ -1129,17 +1218,18 @@ static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, siz
     if (tab_read_full(t->resp_fd, &ok, sizeof ok) != 0) return io_failure(t);
     if (!ok) return TAB_OK; /* not decodable: out stays zeroed, caller shows placeholder */
 
-    uint32_t w = 0, h = 0, stride = 0, scale = 0;
+    uint32_t w = 0, h = 0, stride = 0, scale = 0, ratio = 0;
     size_t dlen = 0;
     if (tab_read_full(t->resp_fd, &w, sizeof w) != 0
      || tab_read_full(t->resp_fd, &h, sizeof h) != 0
      || tab_read_full(t->resp_fd, &stride, sizeof stride) != 0
      || tab_read_full(t->resp_fd, &scale, sizeof scale) != 0
+     || tab_read_full(t->resp_fd, &ratio, sizeof ratio) != 0
      || tab_read_full(t->resp_fd, &dlen, sizeof dlen) != 0) {
         return io_failure(t);
     }
     /* The density is the worker's claim too: bounded, and it must divide the size. */
-    if (scale < 1u || scale > IMG_MAX_SCALE || w % scale != 0u || h % scale != 0u)
+    if (scale < 1u || scale > IMG_MAX_SCALE || w % scale != 0u || h % scale != 0u || ratio > 1u)
         return io_failure(t);
     /* Validate the worker's claims against the same anti-DoS bounds the decoder
      * enforces, so a hostile child cannot desync the stream or over-claim memory
@@ -1159,6 +1249,7 @@ static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, siz
     out->data = data;
     out->data_len = dlen;
     out->scale = scale;
+    out->ratio_only = ratio;
     return TAB_OK;
 }
 
@@ -1215,6 +1306,7 @@ void tab_close(tab *t) {
     gpu_client_free(t->gpu);
     free(t->gpu_exe);
     free(t->frame_names);
+    free(t->csp);
     free(t->page_url);
     free(t->storage_in);
     free(t->ext_in);
@@ -1340,12 +1432,20 @@ static void job_discard(tab *t) {
     t->in_async = 0;
 }
 
+/* Joins the running job; a script stopped in it goes on first. */
+static void job_join(tab *t) {
+    atomic_store(&t->dbg_go, 1);
+    if (t->dbg_poke != NULL) t->dbg_poke(t->dbg_ctx);
+    pthread_join(t->job_th, NULL);
+    atomic_store(&t->dbg_go, 0);
+}
+
 /* Waits for a running job and DISCARDS its result: any other worker call is about to change
  * the page, so the finished job's view would be stale. */
 static void tab_async_sync(tab *t) {
     if (t == NULL) return;
     if (t->job_running) {
-        pthread_join(t->job_th, NULL);
+        job_join(t);
         t->job_running = 0;
         t->job_ready = 1;
     }
@@ -1356,7 +1456,7 @@ static void tab_async_sync(tab *t) {
  * page as it is (decoding an image), so the job's posts, opens and console are not lost. */
 static void tab_async_join(tab *t) {
     if (t != NULL && t->job_running) {
-        pthread_join(t->job_th, NULL);
+        job_join(t);
         t->job_running = 0;
         t->job_ready = 1;
     }
@@ -1478,7 +1578,7 @@ tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *
     if (t == NULL || out == NULL || job_status == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     if (t->job_running) {
-        pthread_join(t->job_th, NULL);
+        job_join(t);
         t->job_running = 0;
         t->job_ready = 1;
     }

@@ -74,7 +74,7 @@ int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int cli
     if (jsctx == NULL) return 1;
     char src[160];
     int n = snprintf(src, sizeof src,
-                     "__dispatchEvent(%u,\"click\",{clientX:%d,clientY:%d,screenX:%d,screenY:%d,button:0,buttons:0})",
+                     "__topEvent(%u,\"click\",{clientX:%d,clientY:%d,screenX:%d,screenY:%d,button:0,buttons:0})",
                      (unsigned)node_id, client_x, client_y, client_x, client_y);
     if (n < 0 || (size_t)n >= sizeof src) return 1;
     return jd_eval_default_action(jsctx, src, (size_t)n, "<click-fire>");
@@ -88,7 +88,7 @@ int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id f
     if (jsctx == NULL) return 1;
     char src[160];
     int n = snprintf(src, sizeof src, "typeof __fireSubmit==='function'?__fireSubmit(%u,%u)"
-                     ":__dispatchEvent(%u,\"submit\",null)",
+                     ":__topEvent(%u,\"submit\",null)",
                      (unsigned)form_node_id, (unsigned)from, (unsigned)form_node_id);
     if (n < 0 || (size_t)n >= sizeof src) return 1;
     return jd_eval_default_action(jsctx, src, (size_t)n, "<submit-fire>");
@@ -99,7 +99,7 @@ int jd_fire_submit(js_context *ctx, dom_node_id form_node_id) {
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 1;
     char src[64];
-    int n = snprintf(src, sizeof src, "__dispatchEvent(%u,\"submit\",null)", (unsigned)form_node_id);
+    int n = snprintf(src, sizeof src, "__topEvent(%u,\"submit\",null)", (unsigned)form_node_id);
     if (n < 0 || (size_t)n >= sizeof src) return 1;
     return jd_eval_default_action(jsctx, src, (size_t)n, "<submit-fire>");
 }
@@ -149,6 +149,8 @@ int jd_wants_motion(js_context *ctx) {
  * the key may carry the window's selection, "key\tstart\tend" in UTF-16 units; an empty key is the
  * selection alone;
  * "hostselect": the option number key_code of the select `node` was picked.
+ * "hostmedia": the browser's controls of the media element `node`: key_code -1 = the button, 0-10000 =
+ * a place on its track, -2 = mute, 20000-30000 = the volume, -3 = fullscreen.
  * "hostselection": the user selected the text `value` from `node` on (spec/text_select.md).
  * "hostcaret": a key there that changes no text (arrows, Tab). "hostkeyup": the key was released.
  * 0 cancelled, 1 not cancelled, 2 taken by a text control (the window then neither scrolls nor runs
@@ -199,7 +201,7 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id,
     if (value == NULL || (key != NULL && key[0] != '\0'))
         JS_SetPropertyStr(jsctx, props, "keyCode", JS_NewInt32(jsctx, key_code));
     JSValue a[3] = { JS_NewUint32(jsctx, node_id), JS_NewString(jsctx, event_type), props };
-    return jd_call_host(jsctx, "__dispatchEvent", 3, a, 1) != 0;
+    return jd_call_host(jsctx, "__topEvent", 3, a, 1) != 0;
 }
 
 dom_node_id jd_focus_node(js_context *ctx) {
@@ -243,7 +245,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
         /* Only a press, a release and what they add up to name a button (UI Events 3.5): -1 for any
          * other pointer event, 0 for a mouse one. */
         "  if(!/(down|up|click|menu)$/.test(t)) o.button=ptr?-1:0;"
-        "  var d0=__dispatchEvent(%u,t,o); if(!d0) ok=false; if(up) b=0;"
+        "  var d0=__topEvent(%u,t,o); if(!d0) ok=false; if(up) b=0;"
         "  if(t==='mousedown'&&d0&&typeof __G.__focusFromPointer==='function') __G.__focusFromPointer(__G.__wrap(%u)); });"
         " __G.__ptrButtons=b; return ok; })()",
         button == 2 ? 2 : 1, event_type, client_x, client_y, client_x, client_y, button, (unsigned)node_id, (unsigned)node_id);

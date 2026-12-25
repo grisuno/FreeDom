@@ -138,6 +138,21 @@ size_t pt_format(const pt_trace *t, char *buf, size_t cap);
   hacer syscalls).
 - Persistencia de métricas entre procesos/sesiones.
 - Envío remoto de cualquier dato (prohibido por doctrina — Zero Knowledge).
-- Desglose de etapas internas del worker confinado (parse/style ya ocurren ahí;
-  llegan al padre recién cuando el framing IPC se rehaga en R2.5 — hasta
-  entonces `PT_IPC` incluye ese costo y así se documenta).
+
+## 7. Etapas del worker (tanda 160)
+
+`--dump-timings` separa lo que antes era un solo `ipc`:
+
+| Etapa | Qué mide | Quién la mide |
+| :-- | :-- | :-- |
+| `parse` | HTML → DOM → índice | worker |
+| `style` | parseo de las hojas (`shc_stats.parse_us`, con el reloj que le da `shc_set_clock`) | worker |
+| `script` | scripts de la página y su plataforma, menos `subreq` | worker |
+| `view` | cascada y display list | worker |
+| `subreq` | el worker esperando un subrecurso | padre |
+| `ipc` | lo que queda de la respuesta: arranque del worker, transporte, decodificación | padre |
+| `layout` | `layout_doc` + `position_doc` de `--download-png` | padre |
+| `paint` | pintar y codificar el PNG | padre |
+
+El worker las declara al final de su respuesta de carga (`TAB_PH_*`, `tab_last_phases`): son un diagnóstico, nada
+decide con ellas. `make bench` las imprime.

@@ -174,6 +174,32 @@ static void test_wire_round_trip(void **state) {
     assert_int_equal(rg.pos_us, 7);
 }
 
+/* A whole file of any container: one segment without an initialization of its own, alone in its track. */
+static void test_file_is_one_segment(void **state) {
+    (void)state;
+    mst_store s;
+    mst_open(&s, 32);
+    assert_int_equal(mst_set_file(&s, 5000000, DATA, 33), MST_ERR_QUOTA);
+    assert_int_equal(mst_set_file(&s, 0, DATA, 8), MST_ERR_ARG);
+    assert_int_equal(mst_set_init(&s, DATA, 4), MST_OK);
+    assert_int_equal(mst_add(&s, 9000000, 9500000, 0, DATA, 8), MST_OK);
+    assert_int_equal(mst_set_file(&s, 5000000, DATA, 32), MST_OK);
+    assert_int_equal(s.n, 1);
+    assert_int_equal(s.bytes, 32);
+    assert_true(s.seg[0].init == MST_NO_INIT);
+    assert_int_equal(mst_find(&s, 0), 0);
+    assert_int_equal(mst_find(&s, 4999999), 0);
+    assert_int_equal(mst_find(&s, 5000000), -1);
+    mst_close(&s);
+    uint8_t body[3] = { 1, 2, 3 };
+    mw_req q = { .op = MW_FILE, .a = 5000000, .len = 3, .bytes = body };
+    assert_true(mw_req_ok(&q));
+    q.a = 0;
+    assert_false(mw_req_ok(&q));
+    q.a = 1; q.len = 0;
+    assert_false(mw_req_ok(&q));
+}
+
 static void test_wire_refuses_out_of_bounds(void **state) {
     (void)state;
     mw_req q = { .op = MW_OP_END };
@@ -193,6 +219,7 @@ int main(void) {
         cmocka_unit_test(test_store_orders_and_merges),
         cmocka_unit_test(test_store_replaces_and_obeys_quota),
         cmocka_unit_test(test_wire_round_trip),
+        cmocka_unit_test(test_file_is_one_segment),
         cmocka_unit_test(test_wire_refuses_out_of_bounds),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

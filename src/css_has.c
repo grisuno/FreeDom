@@ -96,9 +96,10 @@ static int node_pseudo(int kind, node_ref n) {
         case PSEUDO_FOCUS_VISIBLE: return (csel_node_state(n) & CSEL_STATE_FOCUS_VISIBLE) != 0;
         case PSEUDO_TARGET:        return (csel_node_state(n) & CSEL_STATE_TARGET) != 0;
         case PSEUDO_POPOVER_OPEN:
+        case PSEUDO_FULLSCREEN:
         case PSEUDO_MODAL: {
             const char *top = attr(n, CSEL_TOP_ATTR, &l);
-            return top != NULL && l == 1 && top[0] == (kind == PSEUDO_MODAL ? 'm' : 'p');
+            return top != NULL && l == 1 && top[0] == (kind == PSEUDO_MODAL ? 'm' : kind == PSEUDO_FULLSCREEN ? 'f' : 'p');
         }
         case PSEUDO_OPEN:          return name_is(n, OPENERS) && attr(n, "open", &l) != NULL;
         case PSEUDO_FIRST_CHILD:   return is_edge(n, 0, 0);

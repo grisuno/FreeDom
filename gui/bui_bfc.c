@@ -21,7 +21,9 @@ static void reroot_run(rd_block *b, int key, int fbx) {
     b->float_oml = b->float_oml_pct = b->float_omr = b->float_omr_pct = 0;
     if (b->block_id == fbx) {   /* the root's width and insets are the column's */
         b->box_l = b->box_r = b->box_l_pct = b->box_r_pct = 0;
-        b->box_w = b->box_w_pct = b->box_mw = b->box_mw_pct = 0;
+        /* A replaced element's width is its own, whatever box holds it. */
+        if (b->kind != RD_IMAGE && b->kind != RD_SVG && b->kind != RD_VIDEO)
+            b->box_w = b->box_w_pct = b->box_mw = b->box_mw_pct = 0;
         b->box_center = 0;
     }
 }
@@ -248,14 +250,15 @@ static void lower_line(rc_layout *L, rc_state *s, rc_frag *line, size_t held) {
 }
 
 int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
-                      const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end) {
+                      const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end,
+                      int band_box) {
     const rd_block *b = rd_at(doc, start);
     if (!s->line_open || L->nfrag <= s->line_first || s->ibx_open > 0 || b->float_clear != 0) return 0;
     for (size_t k = start; k < end; ++k)
         if (rd_at(doc, k)->float_id != b->float_id || rd_at(doc, k)->float_oid >= 0) return 0;
-    if (s->float_base >= RC_FLOAT_MAX) return 0;
-    for (int f = s->float_base; f < s->nfloats; ++f)
-        if (s->floats[f].bottom > s->cur_top + 0.01) return 0;
+    if (s->nfloats >= RC_FLOAT_MAX) return 0;
+    double held_l = s->nfloats > s->float_base ? s->float_l : 0.0;     /* what the floats already there take */
+    double held_r = s->nfloats > s->float_base ? s->float_r : 0.0;
 
     size_t held;
     rc_frag *line = lift_line(L, s, &held);
@@ -268,7 +271,7 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
     t.nfloats = t.float_base = 0;
     t.pending_gap = 0.0;
     layout_float_band(cr, w, L, &t, th, content_w, doc, start, end,
-                      band_shared_box(doc, &t, start, end), -1, 0, 0, 0, 0);
+                      band_box, -1, 0, 0, 0, 0);
 
     double ctx_left, ctx_w;
     rc_box_context(s, content_w, &ctx_left, &ctx_w);
@@ -278,7 +281,7 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
         const fx_float_rect *fr = &t.floats[0];
         right = fr->side == 1;
         stolen = right ? ctx_left + ctx_w - fr->edge : fr->edge - ctx_left;
-        fits = s->pen_x - s->float_l + stolen <= ctx_w + 0.01;
+        fits = s->pen_x + held_r + stolen <= ctx_w + 0.01;
     }
     if (!fits) {
         L->nrow = row0;
@@ -289,17 +292,22 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
     lower_line(L, s, line, held);
     if (!fits) return 0;
 
-    double push = right ? 0.0 : stolen - s->float_l;
+    double dx = right ? -held_r : held_l;
+    for (size_t r = row0; r < L->nrow; ++r) L->rows[r].x_off += dx;
+    for (size_t k = box0; k < L->nbox; ++k) L->boxes[k].x += dx;
+    oof_static_shift(L, oof0, dx, 0.0);
+    t.floats[0].edge += dx;
+
+    double push = right ? 0.0 : stolen;
     for (size_t k = s->line_first; k < L->nfrag; ++k) L->frags[k].x += push;
     for (int k = 0; k < s->n_ibx; ++k) s->ibx[k].pen0 += push;
     s->pen_x += push;
-    s->floats[s->float_base] = t.floats[0];
-    s->nfloats = s->float_base + 1;
+    s->floats[s->nfloats++] = t.floats[0];
     s->float_depth = t.float_depth;
     s->float_avail = t.float_avail;
-    s->float_l = right ? 0.0 : stolen;
-    s->float_r = right ? stolen : 0.0;
-    s->float_line_avail = ctx_w - stolen;
+    s->float_l = held_l + (right ? 0.0 : stolen);
+    s->float_r = held_r + (right ? stolen : 0.0);
+    s->float_line_avail = ctx_w - s->float_l - s->float_r;
     return 1;
 }
 

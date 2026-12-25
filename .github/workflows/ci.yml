@@ -81,6 +81,52 @@ jobs:
       - name: Execute Test Suite
         run: make test
 
+  # 1b. PARIDAD CON FIREFOX: ninguna página del corpus puede alejarse, ni un clic llegar a otro elemento
+  render-parity:
+    name: Render & Event Parity Gate (Firefox)
+    runs-on: ubuntu-24.04
+    needs: native-build-and-test
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install Build Stack, Compositor and Reference Browser Driver
+        run: |
+          make deps
+          sudo apt-get install -y libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libjpeg-dev \
+            libwebp-dev pkg-config weston xvfb xdotool python3-pip fonts-liberation fonts-dejavu
+          python3 -m pip install --break-system-packages selenium pillow
+          firefox --version && geckodriver --version
+
+      # Both builds are scored here, against the same Firefox and fonts: only the change can move a page.
+      - name: Render parity against the previous commit
+        run: |
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE=HEAD~1
+          make parity-ab BASE="$BASE"
+
+      - name: Event parity (who gets the click)
+        run: make hitparity
+
+      - name: Publish the score
+        if: always()
+        run: |
+          make parity-publish && head -11 docs/PARITY.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity
+          path: |
+            docs/PARITY.md
+            build/parity-now.txt
+            build/parity-was.txt
+          retention-days: 30
+
   # 2. JOB DE DETERMINISMO Y CONTENEDORIZACIÓN (DOCKER)
   docker-security-build:
     name: Containerize & Sandbox Verification

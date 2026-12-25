@@ -47,7 +47,10 @@ typedef struct wf_cursor {
     size_t      total_bytes;
     int         fetches;
     int dry;                      /* download only: nothing is registered */
+    unsigned weights;             /* wf_weights_used of the document */
 } wf_cursor;
+
+#define WF_PASS_WEIGHT 2
 
 static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i) {
     for (size_t k = 0; k < nkeys; ++k)
@@ -82,14 +85,16 @@ static int resolve_ref(const char *base, const char *ref,
  * in-list fallback, https/data:-only resolution, caps on everything. */
 static void process_pass(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
                          const char *base_url, int subset, int exact) {
+    const int own = exact == WF_PASS_WEIGHT;     /* the faces of a weight of their own, under its name */
     for (size_t r = 0; r < nrefs; ++r) {
         const wf_ref *ref = &refs[r];
-        if (ref->subset != subset || ref->exact != exact) continue;
+        if (ref->subset != subset || (own ? ref->weight == 0 || !(cur->weights >> (ref->weight / 100) & 1u) : ref->exact != exact)) continue;
         /* data: refs carry bytes with an empty url slot (by design). */
         if (ref->family[0] == '\0') continue;
         if (!ref->is_data && ref->url[0] == '\0') continue;
         unsigned h = wf_name_hash(ref->family, strlen(ref->family));
         if (h == 0) continue;
+        if (own) h = wf_weight_face(h, ref->weight);
         int bb = ref->bold ? 1 : 0;
         int it = ref->italic ? 1 : 0;
         int ki = key_find(cur->keys, cur->nkeys, h, bb, it);
@@ -149,7 +154,7 @@ static void process_pass(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
             if (!is_data) free(fbytes);
             continue;
         }
-        if (cur->dry || tsh_webfont_register(ref->family, fbytes, fn, bb, it) == 0) {
+        if (cur->dry || tsh_webfont_register_weight(ref->family, fbytes, fn, bb, it, own ? ref->weight : 0) == 0) {
             cur->keys[ki].done = 1;
             cur->registered++;
             cur->total_bytes += fn;
@@ -168,6 +173,7 @@ static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs, const
     process_pass(cur, refs, nrefs, base_url, 0, 0);
     process_pass(cur, refs, nrefs, base_url, 1, 1);
     process_pass(cur, refs, nrefs, base_url, 1, 0);
+    process_pass(cur, refs, nrefs, base_url, 0, WF_PASS_WEIGHT);
 }
 
 /* Finds inline <style>...</style> bodies in html (case-insensitive tags) and
@@ -229,7 +235,7 @@ static void scan_inline(const char *html, size_t len, const char *page_url,
 
 static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
                          const wf_sheet *extern_sheets, size_t nextern,
-                         const char *html, size_t html_len, int dry) {
+                         const char *html, size_t html_len, unsigned weights, int dry) {
     /* Untrusted pages pass no fetcher: no-op. A NULL page (local file) still
      * runs in data:-only mode: data: faces decode locally while relative URLs
      * have no base and absolute https still goes through the fetch gate. */
@@ -242,6 +248,9 @@ static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
     cur.total_bytes = 0;
     cur.fetches = 0;
     cur.dry = dry;
+    cur.weights = weights | wf_weights_used(html, html_len);
+    for (size_t s = 0; extern_sheets != NULL && s < nextern; ++s)
+        cur.weights |= wf_weights_used(extern_sheets[s].text, extern_sheets[s].len);
     /* Worker sheet order is extern-then-inline (collect_page_css): scan the
      * same way so first-wins agrees on duplicate families. */
     if (extern_sheets != NULL) {
@@ -264,12 +273,12 @@ static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
 
 int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
                      const wf_sheet *extern_sheets, size_t nextern,
-                     const char *html, size_t html_len) {
-    return document_pass(fetch, fctx, page_url, extern_sheets, nextern, html, html_len, 0);
+                     const char *html, size_t html_len, unsigned weights) {
+    return document_pass(fetch, fctx, page_url, extern_sheets, nextern, html, html_len, weights, 0);
 }
 
 int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
                          const wf_sheet *extern_sheets, size_t nextern,
-                         const char *html, size_t html_len) {
-    return document_pass(fetch, fctx, page_url, extern_sheets, nextern, html, html_len, 1);
+                         const char *html, size_t html_len, unsigned weights) {
+    return document_pass(fetch, fctx, page_url, extern_sheets, nextern, html, html_len, weights, 1);
 }

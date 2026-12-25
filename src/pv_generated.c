@@ -19,6 +19,40 @@ int oof_line_step(oof_line *o, int oof, int *pending_break, const lxb_dom_node_t
     return opens;
 }
 
+void float_line_flag(oof_line *o, pv_view *v) {
+    if (o->mark != 0 && o->mark <= v->count) v->runs[o->mark - 1].br_line |= PV_BR_FLOAT;
+    o->mark = 0;
+}
+
+void float_line_step(oof_line *o, pv_view *v, const lxb_dom_node_t *n, const css_sheet *sheet,
+                     pv_style_cache *cache, int *pending_break, const lxb_dom_node_t **prev_block) {
+    float_line_flag(o, v);
+    if (o->in) return;
+    if (o->aside != NULL) {
+        for (const lxb_dom_node_t *p = n; p != NULL; p = p->parent)
+            if (p == o->aside) return;
+        o->aside = NULL;
+        *prev_block = o->aside_block;
+        *pending_break = 0;
+    }
+    if (*pending_break || *prev_block == NULL || v->count == 0) return;
+    const lxb_dom_node_t *fl = NULL;
+    for (const lxb_dom_node_t *p = n; p != NULL && p != *prev_block; p = p->parent) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        const css_style *cs = cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)p), sheet, cache);
+        if (cs->position == CSS_POS_ABSOLUTE || cs->position == CSS_POS_FIXED) return;
+        int breaks = causes_block_break(node_tag(p), cs->display);
+        if (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) fl = breaks ? p : NULL;
+        else if (breaks) fl = NULL;         /* a block between the float and the line */
+        if (p->parent == NULL) return;
+        if (p->parent == *prev_block && fl != NULL) {
+            o->aside = fl;
+            o->aside_block = *prev_block;
+            o->mark = v->count + 1;
+        }
+    }
+}
+
 static int blank(const char *s) {
     while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f') ++s;
     return *s == '\0';
@@ -110,6 +144,7 @@ static pv_status emit(pv_gen *g, lxb_dom_node_t *host, int which) {
     int host_oof = subtree_is_oof(host, g->sheet, g->cache), brk = 0;
     if (!oof) {
         int opens = oof_line_step(g->oofl, host_oof, g->pending_break, g->prev_block);
+        float_line_step(g->oofl, g->v, host, g->sheet, g->cache, g->pending_break, g->prev_block);
         brk = (blk || *g->pending_break || block != *g->prev_block) && !opens;
         *g->pending_break = blk;
         *g->prev_block = block;
@@ -139,6 +174,12 @@ static pv_status emit(pv_gen *g, lxb_dom_node_t *host, int which) {
 }
 
 pv_status pv_gen_enter(pv_gen *g, lxb_dom_node_t *host) {
+    const css_style *own = cached_element_style_ref(lxb_dom_interface_element(host), g->sheet, g->cache);
+    if (own->content_before_on && !pv_generates_items(own)) {
+        const css_style ps = cached_pseudo_style(lxb_dom_interface_element(host), g->sheet, g->cache, CSS_PSEUDO_BEFORE);
+        if (clears_floats(&ps) && !pseudo_is_oof(&ps) && (pseudo_is_block(&ps) || ps.display == CSS_DISP_TABLE))
+            pv_clear_gap_before(g->gap, g->v, host, ps.clear);
+    }
     const lxb_dom_node_t *c = host->first_child;
     while (c != NULL && c->type != LXB_DOM_NODE_TYPE_TEXT && c->type != LXB_DOM_NODE_TYPE_ELEMENT) c = c->next;
     if (c == NULL) return PV_OK;

@@ -19,7 +19,7 @@ uint32_t tc_lower(uint32_t cp);
 int      tc_is_lower(uint32_t cp);
 size_t   tc_transform(const char *s, size_t n, int transform, int word_start,
                       char *out, size_t cap);
-size_t   tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);
+size_t   tc_smallcaps_runs(const char *s, size_t n, int all, tc_run *out, size_t cap);
 ```
 
 - `tc_upper`/`tc_lower`: mapeo simple 1:1 (Unicode `UnicodeData` simple case
@@ -37,7 +37,7 @@ size_t   tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);
   `s`/`out` son NULL o `cap < n`. Un byte UTF-8 inválido se copia sin tocar.
 - `tc_smallcaps_runs`: parte `s[0,n)` en tramos maximales consecutivos de
   "minúsculas" (`lowered = 1`: se pintan en mayúscula a escala reducida) y "resto"
-  (`lowered = 0`). Los tramos cubren el texto entero, en orden, sin solaparse.
+  (`lowered = 0`). Con `all`, una mayúscula cuenta como minúscula. Los tramos cubren el texto entero, en orden, sin solaparse.
   Devuelve cuántos tramos escribió; si no caben en `cap`, el último tramo absorbe el
   resto con su `lowered` (nunca se pierde texto).
 
@@ -57,5 +57,5 @@ Puro, sin I/O, sin estado, sin asignaciones.
 ## Fuera de alcance
 
 Mapeos especiales de longitud variable (`ß`→`SS`, `ŉ`), reglas dependientes del
-idioma (turco `i`→`İ`), sigma final contextual, `smcp` real de OpenType y
-`all-small-caps`/`petite-caps`.
+idioma (turco `i`→`İ`), sigma final contextual y `smcp` real de OpenType: `petite-caps` se dibuja como
+`small-caps`, y `all-small-caps` (o `small-caps` con `text-transform: lowercase`) reduce todas las letras.

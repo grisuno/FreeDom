@@ -314,6 +314,32 @@ static void test_negated_entry_takes_out(void **state) {
     hb_free(s);
 }
 
+/* The veto wins over the allowlist and over a trusted page; a lookalike is nobody's. */
+static void test_google_veto(void **state) {
+    (void)state;
+    static const char *const OURS[] = { "google.com", "www.Google.com", "google.com.ar", "maps.google.co.uk", "google.es.",
+        "store.google", "gemini.google", "ajax.googleapis.com", "i.ytimg.com", "youtu.be", "1e100.net", "a.ytimg.com", "x.web.app" };
+    static const char *const NOT[] = { "google.evil.com", "notgoogle.com", "google.com.evil.org", "mygoogle.es", "example.com",
+        "googleapis.com.example.net", "", "google.gob.ar.example.com" };
+    for (size_t i = 0; i < sizeof OURS / sizeof *OURS; ++i) assert_true(hb_is_google(OURS[i]));
+    for (size_t i = 0; i < sizeof NOT / sizeof *NOT; ++i) assert_false(hb_is_google(NOT[i]));
+    assert_false(hb_is_google(NULL));
+    hb_set *s = hb_new();
+    assert_int_equal(hb_load(s, "google.com youtube.com lobste.rs", HB_LIST_ALLOW), HB_OK);
+    assert_int_equal(hb_check(s, "www.google.com"), HB_ALLOW);
+    hb_refuse_google(s, 1);
+    assert_int_equal(hb_check(s, "www.google.com"), HB_BLOCK);
+    assert_int_equal(hb_check_subresource(s, "www.youtube.com", 1), HB_BLOCK);
+    assert_false(hb_is_allowlisted(s, "google.com"));
+    assert_int_equal(hb_check(s, "lobste.rs"), HB_ALLOW);
+    assert_int_equal(hb_check_subresource(s, "cdn.example", 1), HB_ALLOW);
+    hb_refuse_google(s, 0);
+    assert_int_equal(hb_check(s, "www.google.com"), HB_ALLOW);
+    assert_true(hb_is_allowlisted(s, "google.com"));
+    hb_refuse_google(NULL, 1);
+    hb_free(s);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_tld_entry_blocks_every_host_under_it),
@@ -341,6 +367,7 @@ int main(void) {
         cmocka_unit_test(test_check_fail_open_edges),
         cmocka_unit_test(test_subresource_trusted_page_bypasses_blocklist),
         cmocka_unit_test(test_negated_entry_takes_out),
+        cmocka_unit_test(test_google_veto),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

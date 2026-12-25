@@ -53,4 +53,6 @@ posición. Se vuelven a pedir al cargar otra página. `freedom --as-gui --dump-p
 mismo panel sin ventana.
 
 ## Fuera de alcance (siguiente hito)
-Depurador con puntos de ruptura, edición en vivo desde el panel, tiempos de red, selección con el ratón.
+Depurador con puntos de ruptura, edición en vivo desde el panel, tiempos de red.
+
+`$0` es el elemento elegido (`spec/fb_panes.md`, «Elemento elegido»); `null` si no hay ninguno.

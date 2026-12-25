@@ -287,7 +287,10 @@ su ancestro.
   dibuja detrás del flujo (con su dueño, `negz_owner_box`). El subárbol de un contexto negativo se
   enraíza en él (no en los ancestros de ese contexto), o un hijo se ordenaría antes que su propio
   contexto (hallado por `fuzz-bt`).
-- El pintor salta solo el **prefijo** z<0 en la pasada posicionada; un hijo negativo que quedó
+- Lo que un contexto negativo contiene se pinta **con él**, detrás del flujo, sea cual sea su propio z
+  (`bt_behind_count`, `bt_behind_root`; tanda 160: el lienzo de anime.js tapaba el titular). Pintor, hit-test y
+  exportación usan el mismo prefijo.
+- El pintor salta solo ese **prefijo** en la pasada posicionada; un hijo negativo que quedó
   dentro de un contexto positivo se pinta en su lugar.
 - Profundidad de la cadena acotada (`BT_SC_DEPTH` 16, se conservan los niveles externos);
   sin memoria, queda el orden plano (falla abierto: el comportamiento anterior).
@@ -344,3 +347,18 @@ no abierto cuando se pinta algo suyo. `browser_window.fade_open` (hasta `UI_FADE
 
 Una caja en flujo con `opacity` y cajas dentro es además una raíz diferida (`bt_fades`, `spec/box_engine.md`): su subárbol
 entero se compone en UN grupo. Abierto: una caja atenuada anidada dentro de otra raíz atenuada.
+
+## Líneas compartidas entre pasadas (tanda 160)
+
+Una caja posicionada en línea tiene su texto en la misma línea que el texto de su padre, y cada uno se pinta en
+una pasada distinta. `rc_layout.mixed` lista esas líneas; cada pasada (`w->frag_pass`) pinta solo sus fragmentos.
+**Dado** `a <span style="position:relative">b</span> c`, **entonces** los tres se ven (antes `b` desaparecía).
+
+Las filas de una caja se pintan junto a ella solo si abre un grupo (opacidad, mezcla, filtro) y la línea no tiene
+texto de una caja interior: el rótulo de un botón quedaba debajo de su botón en todo contexto de apilamiento.
+
+## z negativo (tanda 160)
+
+`bt_behind_root`/`bt_behind_count` separan los contextos con z negativo del nivel raíz: se pintan tras el fondo del
+lienzo y antes del flujo. `bt_defer_roots` aplaza además un subárbol en flujo cuando contiene uno que debe ir
+después. Ejemplo: `examples/stack-behind.html`.

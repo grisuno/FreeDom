@@ -62,6 +62,7 @@ typedef struct img_pixels {
      * density to choose: svg_raster oversamples a small SVG so an icon scaled up by
      * mask-size/background-size stays sharp; its CSS size is width/scale. */
     uint32_t  scale;
+    int       ratio_only; /* a vector with proportions but no size of its own (an SVG with only a viewBox) */
 } img_pixels;
 
 #define IMG_MAX_SCALE 4u

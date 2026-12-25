@@ -70,6 +70,11 @@ def act(xenv, spec):
         time.sleep(float(arg))
     elif kind == "shot":
         subprocess.run(["import", "-window", "root", arg], env=xenv, check=False)
+    elif kind == "paste":                  # what the window put on the clipboard, into a file
+        with open(arg, "wb") as out:
+            types = subprocess.run(["wl-paste", "-l"], env=xenv, stdout=subprocess.PIPE, timeout=5, check=False)
+            sys.stdout.write("clipboard: " + " ".join(types.stdout.decode().split()) + "\n")
+            subprocess.run(["wl-paste", "-n"], env=xenv, stdout=out, timeout=5, check=False)
     elif kind == "keys":
         xdo(xenv, "key", "--delay", str(KEY_DELAY_MS), *arg.split(","))
     elif kind == "type":
@@ -139,7 +144,7 @@ def main():
                 shutil.copytree(a.profile, dst)
         else:
             renv["FREEDOM_HOSTS_DIR"] = hosts
-        xenv = dict(os.environ, DISPLAY=env["DISPLAY"])
+        xenv = dict(env)
         errf = open(a.log, "w") if a.log else subprocess.DEVNULL
         proc = subprocess.Popen([os.path.abspath(a.bin), a.urls[0]], env=renv, cwd=a.cwd,
                                 stdout=subprocess.DEVNULL, stderr=errf)

@@ -2,6 +2,8 @@
 #define FREEDOM_CSS_H
 
 #include <stddef.h>
+#include "clip_shape.h"
+#include "flex_layout.h"
 #include "css_motion.h"
 #include "css_color.h"
 #include "css_counter.h"
@@ -107,7 +109,7 @@ typedef enum css_justify {  /* justify-content (flex/grid main axis) */
  * against a grid the author never wrote. Sized for the real thing: the largest in
  * the measured corpus (Wikipedia's Vector page container) is 66 bytes. */
 #define CSS_GRID_AREAS_MAX 256
-#define CSS_GRAD_STOPS_MAX 4     /* cap on linear-gradient color stops (extra kept out) */
+#define CSS_GRAD_STOPS_MAX 8     /* cap on linear-gradient color stops (extra kept out) */
 #define CSS_LINE_MIN      1      /* line-height floor (percent): `line-height:0` is real */
 #define CSS_LINE_NORMAL   (-2)   /* an explicit `normal`, which stops an inherited value */
 #define CSS_LINE_MAX      400    /* line-height clamp ceiling (percent, anti-DoS) */
@@ -334,10 +336,10 @@ typedef enum css_table_layout {
     CSS_TL_UNSET = 0, CSS_TL_AUTO, CSS_TL_FIXED
 } css_table_layout;
 
-/* font-variant (subset: only small-caps). 0 unset; NONE is the explicit default;
- * SMALL_CAPS renders lowercase as small capitals. */
+/* font-variant (subset: the caps keywords). 0 unset; NORMAL is the explicit default;
+ * SMALL_CAPS renders lowercase as small capitals, ALL_SMALL_CAPS every letter. */
 typedef enum css_font_variant {
-    CSS_FV_UNSET = 0, CSS_FV_NORMAL, CSS_FV_SMALL_CAPS
+    CSS_FV_UNSET = 0, CSS_FV_NORMAL, CSS_FV_SMALL_CAPS, CSS_FV_ALL_SMALL_CAPS
 } css_font_variant;
 
 /* hyphens. 0 unset; MANUAL is the explicit default (hyphen only at &shy;);
@@ -515,6 +517,7 @@ typedef enum css_backface {
  * grid. And the minmax() minimums that are not a length (css_style.grid_col_min). */
 #define CSS_TRACK_MIN_CONTENT (CSS_LEN_MAX + 1)
 #define CSS_TRACK_MAX_CONTENT (CSS_LEN_MAX + 2)
+#define CSS_TRACK_ZERO        (CSS_LEN_MAX + 3)   /* `0`: a length, where 0 itself says auto */
 #define CSS_TRACK_PCT         (CSS_LEN_MAX + 1000)
 #define CSS_TRACK_PCT_MAX     10000
 #define CSS_TMIN_MIN_CONTENT  (CSS_LEN_MAX + 1)
@@ -712,6 +715,7 @@ typedef struct css_style {
      * resolved downstream exactly like background-image), and its geometry (CSS_MG_*). */
     char        mask_url[CSS_URL_MAX];
     int         mask_geo[CSS_MASK_GEO_N];
+    char        clip_shape[CSH_TEXT_MAX];  /* clip-path circle()/ellipse()/polygon(), "" = none (clip_shape.h) */
     char        content_str[CSS_URL_MAX];                   /* R8: ::before content (backward compat; synced from content_before_str or content_after_str) */
     char        content_before_str[CSS_URL_MAX];            /* R8: ::before{content:"X"} value */
     /* The winning `content` GENERATES a box (any string, `""` included) rather
@@ -771,6 +775,7 @@ typedef struct css_style {
      * so only resolved row/column numbers reach the painter. */
     char        grid_areas[CSS_GRID_AREAS_MAX];
     unsigned    grid_area_name;
+    fx_line_names grid_col_names, grid_row_names;   /* the `[name]` lines of a container */
     /* Author box model (px; NOT inherited — read from the element's own style).
      * margins: CSS_LEN_UNSET / CSS_LEN_AUTO / signed px. padding: CSS_LEN_UNSET /
      * px >= 0. width/max_width: CSS_LEN_UNSET / px > 0 (auto/none -> unset). */
@@ -943,6 +948,8 @@ typedef struct css_style {
     char        bg_image_url[CSS_URL_MAX];
     /* R5b: second background-image layer (painted behind the first). "" = none. */
     char        bg_image_url2[CSS_URL_MAX];
+    int         bg2_geo[CSS_MASK_GEO_N];      /* CSS_MG_*; read through cbl_resolve */
+    int         bg2_size_n, bg2_pos_n;        /* layers the winning -size / -position names */
     int         bg_clip;          /* css_bg_clip, 0 (unset) */
     /* -webkit-text-fill-color (2026-07-19, gradient text): packed 0xRRGGBB,
      * CC_COLOR_TRANSPARENT, or -1 (unset). With bg_clip == CSS_BGC_TEXT and a
@@ -1084,6 +1091,7 @@ typedef struct css_style {
     int         own_bg, own_bg_alpha;
     int         ua_flow;       /* PV_UA_FLOW_*: the insets here are the user agent's, not the author's */
     int         item_box;      /* 1: an in-flow child of a flex/grid container (the style cache sets it): its slot is its box */
+    int         replaced_items; /* a replaced element written flex 1, grid 2, inline-flex 3, inline-grid 4: display says its outer side */
     int         table_box;     /* 1: a <table> (pres_hints): auto margins move it, being shrink-to-fit */
     int         align_reset;   /* text_align is the initial value a quirks-mode table goes back to */
 } css_style;
@@ -1400,5 +1408,9 @@ void css_motion_x(const css_style *s, int32_t out[CMO_NX]);
  * the like) and its type, id and classes are el's. Conservative: attributes and structure are not
  * looked at. NULL sheet: 0. */
 int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);
+
+/* The geometry of the second background layer: its own, or the first one's where the author gave only
+ * one (spec/css_bg_layers.md). */
+void cbl_resolve(const css_style *cs, int geo[CSS_MASK_GEO_N]);
 
 #endif /* FREEDOM_CSS_H */

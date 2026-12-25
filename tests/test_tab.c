@@ -32,8 +32,10 @@
 #include <cmocka.h>
 
 #include "css.h"
+#include "dbg_core.h"
 #include "tab.h"
 #include "media_frames.h"
+#include "media_pcm.h"
 #include "tiny_mp4.h"
 #include "anchor.h"
 #include "freedom_config.h"
@@ -668,6 +670,25 @@ static void test_load_carries_node_id(void **state) {
 
 /* The oof_subtree flag crosses the worker IPC (write_view/read_view mirror):
  * an out-of-flow run arrives flagged, an in-flow one does not. */
+/* The worker accounts for each phase of the last load (spec/perf_trace.md). */
+static void test_load_reports_its_phases(void **state) {
+    (void)state;
+    static const char H[] =
+        "<style>p{color:red}</style><p>x<script>var t=Date.now();for(var i=0;i<3e5;i++)t+=i;</script>";
+    uint64_t us[TAB_PH_N] = { 1, 1, 1, 1 };
+    tab_last_phases(NULL, us);
+    assert_int_equal(us[TAB_PH_PARSE] + us[TAB_PH_SCRIPT], 0);
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, NULL, 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    tab_last_phases(t, us);
+    for (int i = 0; i < TAB_PH_N; ++i) assert_true(us[i] >= 1 && us[i] <= 60u * 1000000u);
+    assert_true(us[TAB_PH_SCRIPT] > us[TAB_PH_STYLE]);
+    tab_close(t);
+}
+
 static void test_load_carries_oof_flag(void **state) {
     (void)state;
     static const char H[] =
@@ -2631,6 +2652,57 @@ static void test_external_script_document_order(void **state) {
     tab_close(t);
 }
 
+/* A relative address leaves the worker absolute, against the document base (HTML 2.4.3): its own page, not
+ * the tab's -- the parent of an iframe only knows the tab's -- or its first <base href>. */
+static int stub_base_fetch(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
+                           int *st, char **ob, size_t *ol, char **oct) {
+    (void)method; (void)body; (void)body_len;
+    char *seen = (char *)ctx;
+    size_t n = strlen(seen);
+    snprintf(seen + n, 1024 - n, "%s ", url);
+    int css = strstr(url, ".css") != NULL;
+    *ob = strdup(css ? "p{color:red}" : "1;");
+    *oct = strdup(css ? "text/css" : "text/javascript");
+    *ol = strlen(*ob);
+    *st = 200;
+    return 0;
+}
+
+static void test_relative_addresses_use_the_document_base(void **state) {
+    (void)state;
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    char seen[1024] = "";
+    tab_set_fetcher(t, stub_base_fetch, seen);
+    tab_set_net_allowed(t, 1);
+    tab_set_css_allowed(t, 1);
+    static const char PLAIN[] = "<!DOCTYPE html><title>x</title><script src='a.js'></script><p>t";
+    static const char BASE[] = "<!DOCTYPE html><title>x</title><base target=_top><base href='/lib/'><base href='/no/'>"
+        "<link rel=stylesheet href='s.css'><script src='a.js'></script><p><a href='go'>link</a>"
+        "<a href='https://o.test/z'>abs</a><a href='javascript:1'>js</a><img src='i.png' width=9 height=9>"
+        "<form action='send'><input name=q></form>";
+    tab_page p;
+    assert_int_equal(tab_load_full(t, PLAIN, sizeof PLAIN - 1, "https://site.test/dir/page.html", 1, 0, 1, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_string_equal(seen, "https://site.test/dir/a.js ");
+    seen[0] = '\0';
+    assert_int_equal(tab_load_full(t, BASE, sizeof BASE - 1, "https://site.test/dir/page.html", 1, 0, 1, &p), TAB_OK);
+    assert_non_null(strstr(seen, "https://site.test/lib/a.js "));
+    assert_non_null(strstr(seen, "https://site.test/lib/s.css "));
+    assert_null(strstr(seen, "/dir/"));
+    int ok = 0;
+    for (size_t i = 0; i < pv_count(p.view); ++i) {
+        const pv_run *r = pv_at(p.view, i);
+        if (r->kind == PV_LINK && strcmp(r->text, "link") == 0) ok += strcmp(r->href, "https://site.test/lib/go") == 0;
+        if (r->kind == PV_LINK && strcmp(r->text, "abs") == 0) ok += strcmp(r->href, "https://o.test/z") == 0;
+        if (r->kind == PV_IMAGE) ok += strcmp(r->src, "https://site.test/lib/i.png") == 0;
+        if (r->kind == PV_INPUT) ok += strcmp(r->href, "https://site.test/lib/send") == 0;
+    }
+    assert_int_equal(ok, 4);
+    tab_page_free(&p);
+    tab_close(t);
+}
+
 /* Without the network grant an external script is SKIPPED (never fetched, never run):
  * the page still loads and a Freebug warn entry records the skip. The "external src
  * never runs" doctrine still holds for every host not in BOTH lists. */
@@ -2789,6 +2861,94 @@ static void test_link_sheet_rules(void **state) {
     assert_int_equal(r->text_align, CSS_ALIGN_RIGHT);
     tab_page_free(&p);
     expect_eval(t, "document.title", "1|p { text-align: center; }|true|SecurityError|2|true");
+    tab_close(t);
+}
+
+/* Freebug's CSS panel edits a sheet of any origin, and the page is laid out with the change; the page's own
+ * script still cannot read it (spec/fb_panes.md). */
+static void test_freebug_edits_a_foreign_sheet(void **state) {
+    (void)state;
+    static const char H[] = "<link rel=stylesheet href='https://cdn.test/center.css'><body><p>styled</p></body>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, stub_css_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_set_css_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    assert_int_equal(view_find_text(p.view, "styled")->text_align, CSS_ALIGN_CENTER);
+    tab_page_free(&p);
+    expect_eval(t, "var R=rules(document.querySelector('p')); cssLines([R[0],R[0].declarations[0]]); R[0].source", "center.css");
+    expect_eval(t, "cssEdit(1,'text-align: right',0)", "");
+    expect_eval(t, "getComputedStyle(document.querySelector('p')).textAlign", "right");
+    expect_eval(t, "try{document.styleSheets[0].cssRules.length}catch(e){e.name}", "SecurityError");
+    assert_int_equal(tab_tick(t, 0, &p), TAB_OK);
+    assert_int_equal(view_find_text(p.view, "styled")->text_align, CSS_ALIGN_RIGHT);
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* The debugger across the pipe (spec/debugger.md). */
+typedef struct stops { const char *cmd[8]; int n; char saw[8][4096]; int hold; _Atomic int in; } stops;
+
+static char *on_stopped(void *vs, tab *t, const char *state, size_t n) {
+    stops *s = (stops *)vs;
+    assert_true(s->n < 8);
+    size_t k = n < sizeof s->saw[0] - 1 ? n : sizeof s->saw[0] - 1;
+    memcpy(s->saw[s->n], state, k);
+    s->saw[s->n][k] = '\0';
+    const char *c = s->cmd[s->n++];
+    s->in = 1;
+    while (s->hold && !tab_debug_must_go(t)) usleep(1000);
+    return c != NULL ? strdup(c) : NULL;
+}
+
+static void on_poked(void *vs) { (void)vs; }
+
+static void test_debugger_stops_a_page(void **state) {
+    (void)state;
+    static const char H[] = "<body><p id=o>none</p>\n<script>\nvar a = 1;\nfunction f(x){\n  a += x;\n  return a; }\nf(4);\n"
+                            "setTimeout(function(){\n document.title = 'late'; }, 5);\n</script>";
+    static stops s;
+    memset(&s, 0, sizeof s);
+    s.cmd[0] = "ex + 100";
+    tab *t = NULL;
+    tab_page p;
+    tab_eval_result r;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_debugger(t, on_stopped, on_poked, &s);
+    static const char B[] = "5\thttps://site.test/\n";
+    assert_int_equal(tab_set_breaks(t, B, sizeof B - 1), TAB_OK);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    if (s.n != 2) {                      /* what the page's scripts are called */
+        assert_int_equal(tab_eval(t, "sources()[0].name + ' ' + sources()[0].line", 43, &r), TAB_OK);
+        fail_msg("%d stops; %s", s.n, r.value);
+    }
+    assert_non_null(strstr(s.saw[0], ">     5|   a += x;"));
+    assert_non_null(strstr(s.saw[0], "  x = 4\n"));
+    assert_non_null(strstr(s.saw[1], "  104\n"));
+    expect_eval(t, "a", "5");
+    expect_eval(t, "sources().length+' '+(sources(0).indexOf('var a')>=0)", "1 true");
+    /* A script stopped in the background goes on when the window needs its worker. */
+    static const char C[] = "9\thttps://site.test/\n";
+    assert_int_equal(tab_set_breaks(t, C, sizeof C - 1), TAB_OK);
+    s.hold = 1;
+    s.in = 0;
+    assert_int_equal(tab_tick_async(t, 50), TAB_OK);
+    assert_int_equal(tab_set_breaks(t, B, sizeof B - 1), TAB_ERR_BUSY);
+    for (int i = 0; i < 4000 && !s.in; ++i) usleep(1000);
+    assert_int_equal(s.in, 1);
+    expect_eval(t, "document.title", "late");
+    assert_int_equal(tab_set_breaks(t, B, (size_t)DBG_TEXT_MAX + 1), TAB_ERR_TOO_LARGE);
+    tab_close(t);
+    /* Without it, nothing stops and nothing is kept. */
+    assert_int_equal(tab_open(&t), TAB_OK);
+    static const char D[] = "<script>debugger; document.title='x'</script>";
+    assert_int_equal(tab_load_full(t, D, sizeof D - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    assert_string_equal(p.title, "x");
+    tab_page_free(&p);
+    expect_eval(t, "typeof sources", "undefined");
     tab_close(t);
 }
 
@@ -3184,6 +3344,35 @@ static int geom_load_and_measure(int net, char *out, size_t outsz) {
     return rc;
 }
 
+/* spec/js_geom.md 11: a load script that measures gets a layout of the page as it stands. */
+static int stub_layout(void *ctx, const pv_view *v, jg_table *out) {
+    ++*(int *)ctx;
+    const pv_run *r = view_find_text(v, "alpha");
+    if (r == NULL) return -1;
+    out->view_w = out->doc_w = 1000; out->view_h = 700; out->doc_h = 2000;
+    return jg_add_box(out, r->node_id, 8, 10, view_find_text(v, "wide") != NULL ? 300 : 160, 24, 0) != 0 || jg_finish(out) != 0;
+}
+
+static void test_load_script_measures(void **state) {
+    (void)state;
+    static const char H[] = "<html><body><p id=a>alpha</p><p id=b>narrow</p><script>"
+        "var o=[a.offsetWidth,a.offsetWidth];b.textContent='wide';"
+        "for(var t=Date.now(),i=0;i<4e5&&a.offsetWidth===160;i++);o.push(a.offsetWidth);window.__o=o.join()</script>";
+    for (int net = 0; net < 2; ++net) {
+        tab *t = NULL;
+        int asked = 0;
+        assert_int_equal(tab_open(&t), TAB_OK);
+        tab_set_net_allowed(t, net);
+        tab_set_layout(t, stub_layout, &asked);
+        tab_page p;
+        assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+        tab_page_free(&p);
+        expect_eval(t, "__o", net ? "160,160,300" : "0,0,0");
+        assert_int_equal(asked, net ? 2 : 0);
+        tab_close(t);
+    }
+}
+
 /* spec/hit_stack.md: elementsFromPoint over the installed geometry and the page's cascade. */
 static void test_elements_from_point(void **state) {
     (void)state;
@@ -3411,8 +3600,8 @@ static void test_page_copies_on_a_gesture(void **state) {
     tab_close(t);
 }
 
-/* A frame is loaded before anyone knows its box: vh and @media follow the box once it is laid out
- * (spec/frame_broker.md 9). A window's own page keeps the viewport it was loaded with. */
+/* A frame is loaded before anyone knows its box, and a window changes size under its page: vh and @media follow the
+ * box once it is laid out (spec/frame_broker.md 9, spec/tab.md "Cambio de tamaño"). */
 static void test_frame_viewport_is_its_box(void **state) {
     (void)state;
     static const char H[] = "<html><head><style>#a{margin:0;height:25vh;color:#111}@media (max-width:600px){#a{color:#0000ff}}"
@@ -3434,9 +3623,9 @@ static void test_frame_viewport_is_its_box(void **state) {
         assert_int_equal(tab_set_geometry(t, &g), TAB_OK);
         jg_free(&g);
         assert_int_equal(tab_tick(t, 16, &p), TAB_OK);
-        assert_int_equal(p.view != NULL && view_find_text(p.view, "alpha")->fg_rgb == 0x0000ff, frame);
+        assert_int_equal(p.view != NULL && view_find_text(p.view, "alpha")->fg_rgb == 0x0000ff, 1);
         tab_page_free(&p);
-        expect_eval(t, Q, frame ? "50px rgb(0, 0, 255)" : "270px rgb(17, 17, 17)");
+        expect_eval(t, Q, "50px rgb(0, 0, 255)");
         tab_close(t);
     }
 }
@@ -4883,6 +5072,34 @@ static void test_post_load_network_time_is_bounded_per_operation(void **state) {
     tab_page_free(&p2); tab_close(t);
 }
 
+/* A deferred request costs the operation that starts it nothing, so an operation that spent its network
+ * time waiting for others still gets it: refusing it failed the page's fetch for good. */
+static void test_spent_operation_still_starts_deferred_requests(void **state) {
+    (void)state;
+    static const char page[] =
+        "<html><head><title>-</title></head><body><script>setTimeout(function(){"
+        "for(var i=0;i<4;i++){ var x=new XMLHttpRequest(); x.open('GET','https://site.test/s'+i,false); x.send(); }"
+        "var y=new XMLHttpRequest(); y.open('GET','https://site.test/late');"
+        "y.onloadend=function(){ document.title=x.status+':'+y.status; }; y.send(); },10);</script></body></html>";
+    tab *t = NULL; tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, stub_slow_fetch, NULL);
+    tab_set_async_fetcher(t, stub_slow_fetch, NULL, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_set_op_net_budget_ms(t, 200);
+    assert_int_equal(tab_load_full(t, page, sizeof page - 1, "https://site.test/index.html", 1, 0, 0, &p), TAB_OK);
+    char title[32] = "-";
+    for (int i = 0; i < 40 && title[0] == '-'; ++i) {
+        tab_page_free(&p);
+        usleep(50 * 1000);
+        assert_int_equal(tab_tick(t, 50, &p), TAB_OK);
+        if (p.title != NULL) snprintf(title, sizeof title, "%s", p.title);
+    }
+    assert_string_equal(title, "0:200");
+    tab_page_free(&p);
+    tab_close(t);
+}
+
 /* A tick can run in the background (spec/tab.md async ticks): tab_tick_async returns at once, the
  * result arrives through an eventfd, and any OTHER worker call first waits for the job in flight
  * (the pipe is single-channel) and discards its stale view. This is what keeps the window alive
@@ -5139,6 +5356,240 @@ static int fake_media(const uint8_t *b, size_t n, mf_set *out) {
     return 0;
 }
 
+/* A plain <video src=clip.mp4> plays through the page's media engine (spec/mp4_remux.md): the worker
+ * hands it init and media segments, the end of the stream and the play order. */
+typedef struct engine_log { char ops[256]; int64_t from, to; int playing, refuse; } engine_log;
+
+static void fake_engine(void *ctx, const mw_req *q, mw_rep *rep) {
+    static const char L[] = "?OCADIMRPUSEL.WHF";
+    engine_log *e = (engine_log *)ctx;
+    size_t n = strlen(e->ops);
+    memset(rep, 0, sizeof *rep);
+    if (q->op != MW_STATUS && q->op != MW_LEVEL && n + 2 < sizeof e->ops && (n == 0 || e->ops[n - 1] != L[q->op])) {
+        e->ops[n] = L[q->op];
+        e->ops[n + 1] = '\0';
+    }
+    if (e->refuse && q->op == MW_ADD_SB) { rep->status = -1; return; }
+    if (q->op == MW_MEDIA) { if (e->to == 0) e->from = q->a; if (q->b > e->to) e->to = q->b; }
+    if (q->op == MW_FILE) e->to = q->a;
+    if (q->op == MW_PLAY) e->playing = 1;
+    if (q->op == MW_PAUSE) e->playing = 0;
+    rep->flags = e->playing ? MW_F_PLAYING : 0;
+    if (e->to > 0) { rep->n = 1; rep->r[0].start_us = e->from; rep->r[0].end_us = e->to; }
+}
+
+static int wav_fetch(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
+                     int *st, char **out, size_t *out_len, char **oct) {
+    (void)ctx; (void)method; (void)url; (void)body; (void)body_len;
+    enum { N = 44 + 16000 };                                    /* one second, 8 kHz mono S16 */
+    static const uint8_t H[44] = "RIFF\xa4\x3e\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x80\x3e\0\0\x02\0\x10\0data\x80\x3e\0";
+    uint8_t *w = (uint8_t *)calloc(1, N);
+    if (w == NULL) return -1;
+    memcpy(w, H, sizeof H);
+    *out = (char *)w;
+    *out_len = N;
+    *st = 200;
+    *oct = strdup("audio/wav");
+    return 0;
+}
+
+/* Any other container goes to the engine whole, to the track that needs it (spec/mse.md). */
+static void test_audio_file_goes_whole_to_the_engine(void **state) {
+    (void)state;
+    static const char H[] = "<html><head><title>T</title></head><body><audio id=v muted autoplay src='https://cdn.test/a.wav'></audio></body></html>";
+    engine_log e = { 0 };
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, wav_fetch, NULL);
+    tab_set_mse(t, fake_engine, &e, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    for (int i = 0; i < 6; ++i) { assert_int_equal(tab_tick(t, 100, &p), TAB_OK); tab_page_free(&p); }
+    assert_string_equal(e.ops, "OPAFE");
+    assert_int_equal(e.to, 1000000);
+    expect_eval(t, "[v.readyState,v.paused,v.duration,v.buffered.end(0)].join()", "4,false,1,1");
+    tab_close(t);
+}
+
+static void engine_case(const char *attrs, int refuse, const char *ops, const char *state_js) {
+    char h[512];
+    int hn = snprintf(h, sizeof h, "<html><head><title>T</title></head><body>"
+                      "<video id=v %s src='https://cdn.test/clip.mp4'></video></body></html>", attrs);
+    assert_true(hn > 0 && (size_t)hn < sizeof h);
+    engine_log e = { .refuse = refuse };
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, media_fetch, NULL);
+    tab_set_mse(t, fake_engine, &e, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, h, (size_t)hn, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    for (int i = 0; i < 6; ++i) {
+        assert_int_equal(tab_tick(t, 100, &p), TAB_OK);
+        tab_page_free(&p);
+    }
+    assert_string_equal(e.ops, ops);
+    expect_eval(t, "[v.readyState,v.paused,v.duration,v.videoWidth].join()", state_js);
+    expect_eval(t, "String(v.buffered)+(v.buffered instanceof TimeRanges)+v.played.length", "[object TimeRanges]true0");
+    if (ops[0] != '\0' && !refuse) { assert_int_equal(e.from, 0); assert_int_equal(e.to, 2000000); }
+    tab_close(t);
+}
+
+/* Web Audio (spec/web_audio.md): silent until the user acts, then PCM, then the player is let go. */
+typedef struct pcm_log { int pcm, hush, loud; size_t frames; int64_t rate; } pcm_log;
+
+static void pcm_engine(void *ctx, const mw_req *q, mw_rep *rep) {
+    pcm_log *l = (pcm_log *)ctx;
+    memset(rep, 0, sizeof *rep);
+    if (q->op == MW_HUSH) l->hush++;
+    if (q->op != MW_PCM) return;
+    l->pcm++;
+    l->rate = q->a;
+    l->frames += q->len / 4;
+    for (uint32_t i = 0; i + 1 < q->len; i += 2) l->loud |= q->bytes[i] | q->bytes[i + 1];
+}
+
+static int fake_pcm(const uint8_t *bytes, size_t len, struct mpc_set *out) {
+    static const int16_t two[4] = { 16384, -16384, 0, 8192 };
+    return len == 3 && bytes[0] == 7 ? mpc_push(out, 44100, 2, (const uint8_t *)two, sizeof two) : -1;
+}
+
+static void test_web_audio_waits_for_the_user_and_sounds(void **state) {
+    (void)state;
+    static const char H[] = "<html><head><title>T</title></head><body><button id=b>x</button><script>"
+        "var a=new AudioContext(), o=a.createOscillator(), got=[]; o.connect(a.destination); o.start(); o.stop(0.05);"
+        "o.onended=function(){ got.push('ended'); }; a.resume().then(function(){ got.push('resumed'); });"
+        "a.decodeAudioData(new Uint8Array([7,7,7]).buffer).then(function(b){ got.push([b.numberOfChannels,b.length,b.getChannelData(0)[0],b.getChannelData(1)[1]].join('/')); });"
+        "a.decodeAudioData(new ArrayBuffer(9)).catch(function(e){ got.push(e.name); });"
+        "</script></body></html>";
+    pcm_log l = { 0 };
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_mse(t, pcm_engine, &l, NULL);
+    tab_set_media_decoder(t, NULL, fake_pcm);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    for (int i = 0; i < 4; ++i) { assert_int_equal(tab_tick(t, 50, &p), TAB_OK); tab_page_free(&p); }
+    expect_eval(t, "a.state+got.join()", "suspended2/2/0.5/0.25,EncodingError");
+    assert_int_equal(l.pcm, 0);
+    expect_eval(t, "document.body.dispatchEvent(new MouseEvent('click',{bubbles:true})); a.state", "suspended");
+    tab_eval_result er;
+    static const char ID[] = "document.getElementById('b')._h";
+    assert_int_equal(tab_eval(t, ID, sizeof ID - 1, &er), TAB_OK);
+    dom_node_id b = (dom_node_id)strtoul(er.value, NULL, 10);
+    tab_eval_result_free(&er);
+    assert_int_equal(tab_click(t, b, &p), TAB_OK);
+    tab_page_free(&p);
+    for (int i = 0; i < 40; ++i) { assert_int_equal(tab_tick(t, 100, &p), TAB_OK); tab_page_free(&p); usleep(5000); }
+    expect_eval(t, "a.state+got.slice(2).join()", "runningresumed,ended");
+    assert_true(l.pcm > 0 && l.loud != 0 && l.rate == 44100 && l.frames >= 2205);
+    expect_eval(t, "a.close(); a.state", "closed");
+    assert_int_equal(l.hush, 1);
+    tab_close(t);
+
+    /* A page that is not trusted has none of it. */
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "typeof AudioContext+typeof OfflineAudioContext+typeof __waN", "undefinedundefinedundefined");
+    tab_close(t);
+}
+
+static void test_video_file_plays_through_engine(void **state) {
+    (void)state;
+    engine_case("autoplay muted", 0, "OPAIME", "4,false,2,64");
+    engine_case("preload=metadata muted", 0, "OAIME", "4,true,2,64");
+    engine_case("preload=none", 0, "", "0,true,NaN,0");
+    engine_case("autoplay muted", 1, "OPAC", "4,false,2,64");       /* refused: events and clock only */
+}
+
+static int inline_fetch(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
+                        int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)url; (void)body; (void)body_len;
+    *ob = strdup("var ran=1;");
+    *ol = 10;
+    *oct = strdup("text/javascript");
+    *st = 200;
+    return 0;
+}
+
+/* on<type>="..." attributes run on a trusted page whose policy admits them (spec/csp.md, spec/js_dom.md). */
+static const char INLINE_PAGE[] =
+    "<html><head>%s<title>T</title><script>var log=[]; var name='win'; function go(x){ log.push(x); }</script>"
+    "<script src='https://cdn.test/mod.js' onload='go(\"script\")'></script></head>"
+    "<body onload='go(\"load\"+(this===window))'>"
+    "<form id=f name=ff><input id=i name=q value=5 onclick='go(value+\":\"+q.id+\":\"+characterSet.length+\":\"+event.type+(this===i)); return false'></form>"
+    "<b id=bad onclick='}); go(\"escaped\"); ({'>x</b><p id=p onclick='go(1)'>y</p>"
+    "</body></html>";
+
+static tab *inline_tab(const char *head, int on) {
+    char h[2048];
+    int n = snprintf(h, sizeof h, INLINE_PAGE, head);
+    assert_true(n > 0 && (size_t)n < sizeof h);
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, inline_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_set_inline_handlers(t, on);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, h, (size_t)n, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    return t;
+}
+
+static void test_inline_handlers(void **state) {
+    (void)state;
+    tab *t = inline_tab("", 1);
+    expect_eval(t, "log.join()", "script,loadtrue");
+    expect_eval(t, "[typeof f.q,typeof f.elements.q,i.form===f,f.q===i].join()", "object,object,true,true");
+    expect_eval(t, "log=[]; var e=new MouseEvent('click',{bubbles:true,cancelable:true}); i.dispatchEvent(e); log.join()+e.defaultPrevented",
+                "5:i:5:clicktruetrue");                                   /* element, form, document, then the page */
+    expect_eval(t, "log=[]; bad.click(); String(bad.onclick)+log.length", "null0");
+    expect_eval(t, "log=[]; p.addEventListener('click',function(){ go(2); }); p.click(); p.setAttribute('onclick','go(3)'); p.click();"
+                   "p.onclick=null; p.click(); p.removeAttribute('onclick'); p.click(); log.join()", "1,2,3,2,2,2");
+    expect_eval(t, "typeof i.onclick+i.onclick.name+/go\\(value/.test(i.onclick)", "functiononclicktrue");
+    expect_eval(t, "log=[]; f.onclick=function(){ return false; }; var e=new MouseEvent('click',{bubbles:true,cancelable:true}); p.dispatchEvent(e);"
+                   "var e2=new MouseEvent('click',{bubbles:true,cancelable:true}); f.dispatchEvent(e2); ''+e.defaultPrevented+e2.defaultPrevented", "falsetrue");
+    tab_close(t);
+    /* refused by the response, or by the document's own <meta> */
+    t = inline_tab("", 0);
+    expect_eval(t, "p.click(); p.setAttribute('onclick','go(3)'); p.click(); log.join()", "");
+    tab_close(t);
+    t = inline_tab("<meta http-equiv='Content-Security-Policy' content=\"script-src 'self' 'nonce-a'\">", 1);
+    expect_eval(t, "p.click(); log.join()+p.hasAttribute('onclick')", "false");
+    tab_close(t);
+}
+
+/* document.<name>, form.<field> and a window name (HTML 3.1.7, 4.10.3, 7.2.2.3); the platform's members win. */
+static void test_named_access(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>T</title></head><body>"
+        "<form name=login action='/go'><input name=user value=ann><input id=pw value=x><input name=action value=evil>"
+        "<input type=radio name=r value=1><input type=radio name=r value=2 checked></form><img name=pic src='data:,'>"
+        "<script>document.title=[document.login.user.value,document.login.pw.id,typeof document.login.submit,"
+        "document.login.r.length,document.login.r.value,document.pic.tagName,login.user.name,'user' in document.login,"
+        "document.login.nada,document.login.action].join();</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    assert_string_equal(p.title, "ann,pw,function,2,2,IMG,user,true,,https://a.test/go");
+    tab_page_free(&p);
+    expect_eval(t, "var i=document.createElement('input'); i.name='late'; document.login.appendChild(i); [document.login.late===i,typeof late,"
+                   "Object.getPrototypeOf(document)===HTMLDocument.prototype,Object.prototype.toString.call(document.login),"
+                   "document.login===document.forms[0],document.login.name='z',typeof document.login,typeof document.z].join()",
+                "true,undefined,true,[object HTMLFormElement],true,z,undefined,object");
+    expect_eval(t, "document.foo=3; document.z.bar=4; ''+document.foo+document.z.bar+Object.keys(document.z).join()", "34bar");
+    tab_close(t);
+}
+
 static void test_video_frames_draw_into_canvas(void **state) {
     (void)state;
     static const char H[] =
@@ -5152,7 +5603,7 @@ static void test_video_frames_draw_into_canvas(void **state) {
     tab *t = NULL;
     assert_int_equal(tab_open(&t), TAB_OK);
     tab_set_fetcher(t, media_fetch, NULL);
-    tab_set_media_decoder(t, fake_media);
+    tab_set_media_decoder(t, fake_media, NULL);
     tab_set_net_allowed(t, 1);
     tab_page p;
     assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
@@ -6321,6 +6772,48 @@ static void test_dynamic_state_restyles(void **state) {
     tab_close(t);
 }
 
+static const tab_ws_op *faces_op(const tab_page *p) {
+    for (size_t i = 0; i < p->nws; ++i) if (p->ws[i].kind == TAB_WS_FACES) return &p->ws[i];
+    return NULL;
+}
+
+/* The faces scripts bring in: a <style>, an adopted sheet, a FontFace given as bytes; each told once
+ * and only by a page with the network (spec/webfont.md). */
+static void test_script_faces_reach_the_parent(void **state) {
+    (void)state;
+    static const char H[] = "<html><body><p>x</p></body></html>";
+    static const struct { const char *js, *out, *want; } k[] = {
+        { "setTimeout(function(){var s=document.createElement('style');s.textContent='@font-face{font-family:one;src:url(one.woff2)}';document.head.append(s)},1);1", "1", "one.woff2" },
+        { "setTimeout(function(){var c=new CSSStyleSheet();c.replaceSync('@font-face{font-family:two;src:url(two.woff2)}');document.adoptedStyleSheets=[c]},1);1", "1", "two.woff2" },
+        { "var f=new FontFace('three',new Uint8Array([119,79,70,50,0]).buffer);setTimeout(function(){document.fonts.add(f)},1);f.status", "loaded", "data:font/woff2;base64,d09GMgA=" },
+    };
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    assert_null(faces_op(&p));
+    tab_page_free(&p);
+    for (size_t i = 0; i < sizeof k / sizeof *k; ++i) {
+        expect_eval(t, k[i].js, k[i].out);
+        int got = 0;
+        for (int n = 0; n < 4 && !got; ++n) {
+            assert_int_equal(tab_tick(t, 50, &p), TAB_OK);
+            for (size_t o = 0; o < p.nws; ++o) {
+                if (p.ws[o].kind != TAB_WS_FACES) continue;
+                got |= strstr(p.ws[o].data, k[i].want) != NULL;
+                if (i > 0) assert_null(strstr(p.ws[o].data, k[i - 1].want));
+            }
+            tab_page_free(&p);
+        }
+        if (!got) fail_msg("face %zu", i);
+    }
+    expect_eval(t, "[document.fonts.size,document.fonts.has(f),document.fonts.check('12px three'),"
+                   "Object.prototype.toString.call(document.fonts),f.weight].join()", "1,true,true,[object FontFaceSet],normal");
+    expect_eval(t, "new FontFace('x','url(a)}p{color:red').status", "error");
+    tab_close(t);
+}
+
 int main(int argc, char **argv) {
     /* The worker re-execs /proc/self/exe (this very test binary), so the first thing
      * any tab-linking main() must do is run the worker when invoked as one. */
@@ -6336,7 +6829,10 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_load_basic),
         cmocka_unit_test(test_load_returns_view_with_link),
         cmocka_unit_test(test_link_sheet_rules),
+        cmocka_unit_test(test_freebug_edits_a_foreign_sheet),
+        cmocka_unit_test(test_debugger_stops_a_page),
         cmocka_unit_test(test_link_sheet_rules_in_extension_page),
+        cmocka_unit_test(test_load_script_measures),
         cmocka_unit_test(test_elements_from_point),
         cmocka_unit_test(test_load_returns_image_run),
         cmocka_unit_test(test_load_srcless_image_stays_image),
@@ -6349,6 +6845,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_load_carries_visibility_overflow_cursor_and_text_wrap),
         cmocka_unit_test(test_load_carries_cont_item),
         cmocka_unit_test(test_load_carries_node_id),
+        cmocka_unit_test(test_load_reports_its_phases),
         cmocka_unit_test(test_load_carries_oof_flag),
         cmocka_unit_test(test_click_runs_handler_and_returns_view),
         cmocka_unit_test(test_click_reports_default_prevented),
@@ -6418,6 +6915,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_xhr_blocked_host_refused_by_parent),
         cmocka_unit_test(test_external_script_executes_when_net_allowed),
         cmocka_unit_test(test_external_script_document_order),
+        cmocka_unit_test(test_relative_addresses_use_the_document_base),
         cmocka_unit_test(test_external_script_skipped_without_net),
         cmocka_unit_test(test_external_script_bad_ctype_not_executed),
         cmocka_unit_test(test_external_script_blocked_host_refused),
@@ -6481,6 +6979,11 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_image_decode_keeps_the_job_in_flight),
         cmocka_unit_test(test_video_loads_metadata_and_plays),
         cmocka_unit_test(test_video_frames_draw_into_canvas),
+        cmocka_unit_test(test_inline_handlers),
+        cmocka_unit_test(test_named_access),
+        cmocka_unit_test(test_video_file_plays_through_engine),
+        cmocka_unit_test(test_audio_file_goes_whole_to_the_engine),
+        cmocka_unit_test(test_web_audio_waits_for_the_user_and_sounds),
         cmocka_unit_test(test_native_classes_survive_mixed_loads),
         cmocka_unit_test(test_raf_is_frame_paced),
         cmocka_unit_test(test_raf_timestamp_is_frame_time),
@@ -6504,6 +7007,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_ajax_after_load_reaches_the_gated_fetcher),
         cmocka_unit_test(test_lazy_script_src_and_import_after_load),
         cmocka_unit_test(test_post_load_network_time_is_bounded_per_operation),
+        cmocka_unit_test(test_spent_operation_still_starts_deferred_requests),
         cmocka_unit_test(test_async_tick_returns_at_once_and_delivers_through_eventfd),
         cmocka_unit_test(test_load_ex_prescript_view_rebuilt_when_dom_shrinks),
         cmocka_unit_test(test_other_worker_calls_wait_for_the_job_and_discard_its_view),
@@ -6537,6 +7041,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_prewarm_is_consumed_by_open),
         cmocka_unit_test(test_prewarm_dead_spare_falls_back),
         cmocka_unit_test(test_shutdown_spare_is_safe_without_one),
+        cmocka_unit_test(test_script_faces_reach_the_parent),
     };
     if (getenv("FREEDOM_TEST_FILTER") != NULL) cmocka_set_test_filter(getenv("FREEDOM_TEST_FILTER"));
     return cmocka_run_group_tests(tests, NULL, NULL);

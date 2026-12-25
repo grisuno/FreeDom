@@ -140,6 +140,58 @@ static void test_webm(void **state) {
     assert_int_equal(in.has_video, 1);
 }
 
+static double length_of(const uint8_t *d, size_t n) {
+    mpr_info in;
+    assert_int_equal(mpr_probe(d, n, &in), MPR_OK);
+    assert_int_equal(in.container, MPR_AUDIO);
+    assert_true(in.has_audio && !in.has_video && in.width == 0);
+    return in.duration_s;
+}
+
+/* Sound files: the length comes from the headers (spec/media_probe.md "Audio"). */
+static void test_sound_files(void **state) {
+    (void)state;
+    static uint8_t b[40000];
+    static const uint8_t WAV[44] = "RIFF\0\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x80\x3e\0\0\x02\0\x10\0data\x40\x1f\0";
+    memcpy(b, WAV, sizeof WAV);
+    assert_true(length_of(b, 44 + 8000) == 0.5);
+    b[43] = 0xFF;                                               /* a size nobody wrote down: what is there */
+    assert_true(length_of(b, 44 + 16000) == 1.0);
+
+    static const uint8_t FLAC[] = "fLaC\x80\0\0\x22\x10\0\x10\0\0\0\0\0\0\0\x0a\xc4\x40\xf0\0\x01\x58\x88\0\0\0\0";   /* 44100 Hz, 88200 */
+    memset(b, 0, 64);
+    memcpy(b, FLAC, sizeof FLAC);
+    assert_true(length_of(b, 64) == 2.0);
+
+    /* CBR MP3 behind a tag, 128 kbps 44100 Hz: 417-byte frames; then the same with a Xing count. */
+    memset(b, 0, sizeof b);
+    memcpy(b, "ID3\x03\0\0\0\0\x01\0", 10);                   /* 128 bytes of tag */
+    size_t at = 138;
+    for (int i = 0; i < 40; ++i) memcpy(b + at + (size_t)i * 417, "\xFF\xFB\x90\x00", 4);
+    double s = length_of(b, at + 40 * 417);
+    assert_true(s > 1.04 && s < 1.05);
+    memcpy(b + at + 36, "Xing\0\0\0\x01\0\0\x01\x00", 12);
+    s = length_of(b, at + 40 * 417);
+    assert_true(s > 6.68 && s < 6.69);                          /* 256 * 1152 / 44100 */
+
+    /* ADTS: 10 frames of 100 bytes at 44100 Hz. */
+    memset(b, 0, 1000);
+    for (int i = 0; i < 10; ++i) memcpy(b + i * 100, "\xFF\xF1\x50\x80\x0C\x9F\xFC", 7);
+    s = length_of(b, 1000);
+    assert_true(s > 0.232 && s < 0.233);
+
+    /* Opus: 48000 granules a second after the pre-skip, from the last page of the stream. */
+    memset(b, 0, 400);
+    memcpy(b, "OggS", 4); b[14] = 7; b[26] = 1; b[27] = 19;
+    memcpy(b + 28, "OpusHead\x01\x01\x38\x01", 12);
+    memcpy(b + 200, "OggS", 4); b[214] = 7;
+    uint32_t g = 312 + 72000;
+    for (int i = 0; i < 4; ++i) b[206 + i] = (uint8_t)(g >> (8 * i));
+    memcpy(b + 300, "OggS", 4); b[314] = 9; b[306] = 1;          /* another stream's page */
+    assert_true(length_of(b, 400) == 1.5);
+    for (size_t n = 4; n < 400; ++n) { mpr_info in; (void)mpr_probe(b, n, &in); }
+}
+
 static void test_not_media(void **state) {
     (void)state;
     mpr_info in;
@@ -154,6 +206,7 @@ int main(void) {
         cmocka_unit_test(test_mp4_v0_and_v1),
         cmocka_unit_test(test_mp4_hostile_sizes),
         cmocka_unit_test(test_webm),
+        cmocka_unit_test(test_sound_files),
         cmocka_unit_test(test_not_media),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

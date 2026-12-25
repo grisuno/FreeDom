@@ -5,6 +5,7 @@
  */
 #define _GNU_SOURCE
 #include "ext_host.h"
+#include "freedom_config.h"
 
 #include <errno.h>
 #include <openssl/evp.h>
@@ -43,6 +44,7 @@ typedef struct xh_host {
     int             started;
     int             alive;     /* under g->mu */
     int             dead;      /* under g->mu: the thread ended */
+    int             late;      /* under g->mu: it let a question run out of time and has said nothing since */
     int             loaded;    /* under g->mu: its document ran (or never will) */
     xh_msg          in[XH_MAX_INBOX];
     size_t          nin;       /* under g->mu */
@@ -174,8 +176,8 @@ static int collect(xh_host *h, tab_page *p) {
     pthread_mutex_lock(&h->g->mu);
     for (size_t i = 0; i < p->nws; ++i)
         if (p->ws[i].kind == TAB_WS_EXT_MSG && p->ws[i].id == (int)h->ext) {
-            if (!web_request_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len))
-                emit_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len);
+            if (web_request_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len)) h->late = 0;   /* it runs again */
+            else emit_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len);
             ++nmsg;
             bytes += p->ws[i].len;
         }
@@ -443,11 +445,13 @@ static wr_verdict answered_locked(xh_host *h, xh_wait *w, uint64_t dl) {
     w->next = g->waits;
     g->waits = w;
     int late = 0;
+    if (h->late && dl > now_ms() + FC_WEBREQUEST_LATE_MS) dl = now_ms() + FC_WEBREQUEST_LATE_MS;
     while (!w->done && !h->dead && !g->stop && !late) late = !wait_answer(g, dl);
     for (xh_wait **p = &g->waits; *p != NULL; p = &(*p)->next)
         if (*p == w) { *p = w->next; break; }
     if (w->done) return w->v;
     if (h->dead || g->stop) return WR_PASS;
+    h->late = 1;
     fprintf(stderr, "freedom: extension background %s did not answer a request: cancelled\n", h->base);
     return WR_CANCEL;
 }

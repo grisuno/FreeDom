@@ -1,0 +1,12 @@
+<!DOCTYPE html><title>Background layers</title>
+<style>body{margin:8px;font:14px/20px sans-serif}div{width:180px;height:90px;float:left;margin:4px;border:1px solid #888;color:#000}</style>
+<div style="background-image:url(mask-icon.svg),url(bg-photo.png);background-size:24px,cover;background-position:90% 80%,0 0;background-repeat:no-repeat">two urls</div>
+<div style="background-image:linear-gradient(rgba(0,0,0,.6),rgba(255,255,255,.2)),url(bg-photo.png);background-size:cover">gradient over url</div>
+<div style="background:linear-gradient(90deg,#fff8,#0008),url(bg-photo.png) center/50px 50px">shorthand</div>
+<div style="background:url(mask-icon.svg) no-repeat right bottom,linear-gradient(#fd8,#8df)">url over gradient</div>
+<div style="background:url(mask-icon.svg) no-repeat 10px 30px,url(bg-photo.png) repeat-x 0 100% #cfc">colour last</div>
+<div style="background-image:url(mask-icon.svg),url(bg-photo.png);background-repeat:no-repeat,repeat-y">repeat list</div>
+<div style="background-image:url(mask-icon.svg),linear-gradient(#f00,#00f);background-size:auto,20px 20px">tiled behind</div>
+<div style="background-image:none,url(bg-photo.png);background-size:10px,contain;background-repeat:no-repeat">none first</div>
+<div class=o style="background-image:url(bg-photo\(1\).png),url(bg-photo.png)">escaped, missing</div>
+<style>.p{background-image:url(mask-icon.svg),url(bg-photo.png);background-size:30px,60px}div.p{background-size:20px;background-image:url(mask-icon.svg)}</style><div class=p>second reset</div>

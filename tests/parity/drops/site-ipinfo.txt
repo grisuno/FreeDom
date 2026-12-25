@@ -1,5 +1,5 @@
 IP Data Intelligence for Developers & Enterprises | IPinfo
-CSS drops: 67 declaration(s) dropped, 21 distinct
+CSS drops: 68 declaration(s) dropped, 21 distinct
   count  cause         property                     first value
      12  bad-value     filter                               
       6  unknown-prop  font-feature-settings        normal
@@ -8,6 +8,7 @@ CSS drops: 67 declaration(s) dropped, 21 distinct
       6  bad-value     backdrop-filter                      
       4  unknown-prop  perspective                  1400px
       3  unknown-prop  all                          unset
+      2  bad-value     background-repeat            unset
       2  bad-value     outline                      1px auto -webkit-focus-ring-color
       2  bad-value     margin                       bs
       2  unknown-prop  font-variant-numeric             
@@ -18,7 +19,6 @@ CSS drops: 67 declaration(s) dropped, 21 distinct
       2  bad-value     -webkit-mask-image           radial-gradient(120% 80% at 50% 100%,black,transparent 70%)
       2  bad-value     mask-image                   radial-gradient(120% 80% at 50% 100%,black,transparent 70%)
       2  unknown-prop  transform-style              preserve-3d
-      1  bad-value     overscroll-behavior          auto contain
       1  bad-value     overflow-y                   overlay
-      1  unknown-prop  animation-play-state         paused
       1  unknown-prop  stroke-dasharray             600
+      1  bad-value     overscroll-behavior          auto contain

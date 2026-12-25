@@ -102,6 +102,7 @@ img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out) {
     if (sv_parse((const char *)bytes, len, img) != SV_OK) { free(img); return IMG_ERR_DECODE; }
 
     double w = img->width, h = img->height;
+    int ratio_only = img->ratio_only;
     if (!(w > 0.0) || !(h > 0.0)) { w = SV_DEFAULT_W; h = SV_DEFAULT_H; }
     /* An SVG used as an image scales with its box even without a viewBox: one is synthesized from its
      * size (SVG 2 8.2). Inline markup does not. */
@@ -148,5 +149,6 @@ img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out) {
     out->stride = stride;
     out->data = data;
     out->scale = k;
+    out->ratio_only = ratio_only;
     return IMG_OK;
 }

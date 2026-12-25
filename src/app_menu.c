@@ -26,6 +26,7 @@ static const am_item AM_ITEMS[] = {
     { AM_SITE_INFO,     "Site information",      "",             0 },
     { AM_FREEBUG,       "Freebug console",       "F12",          1 },
     { AM_SEPARATOR,     "",                      "",             0 },
+    { AM_EXTENSIONS,    "Extensions",            "",             0 },
     { AM_SETTINGS,      "Settings",              "",             0 },
     { AM_QUIT,          "Quit",                  "Ctrl+Q",       0 },
 };

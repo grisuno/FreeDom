@@ -2,6 +2,7 @@
  * media_probe -- container metadata without decoding (spec/media_probe.md).
  */
 #include "media_probe.h"
+#include "media_probe_audio.h"
 
 #include <math.h>
 #include <string.h>
@@ -175,5 +176,10 @@ mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out) {
         mp4_walk(&wk, data, len, 0, NULL, NULL, NULL);
         return wk.have_meta ? MPR_OK : MPR_ERR_TRUNCATED;
     }
-    return MPR_ERR_FORMAT;
+    double s = 0.0;
+    if (!mpra_probe(data, len, &s)) return MPR_ERR_FORMAT;
+    out->container = MPR_AUDIO;
+    out->has_audio = 1;
+    set_duration(out, s);
+    return MPR_OK;
 }

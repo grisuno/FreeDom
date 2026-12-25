@@ -45,8 +45,7 @@ el hit-test de texto no encontró nada; las cajas salen del MISMO layout que se 
 
 ## Fuera de alcance
 
-- Oclusión exacta entre ramas posicionadas (un overlay posicionado sobre una caja en flujo más
-  pequeña de OTRA rama: gana la más pequeña).
+- Un descendiente con `z-index` negativo que pinta bajo el fondo de su ancestro sin contexto propio.
 
 ## Cajas transformadas (2026-12-20)
 
@@ -73,3 +72,23 @@ campo de usuario caía en el botón «Continue with Phone Number».
 - Una caja con `pointer-events:none` no tapa ni recibe.
 - Causa medida: en login.live.com y discord.com/login el campo no tomaba el foco porque lo ganaba el fondo.
 - Ejemplo: `examples/login-card.html`.
+
+## Gana la caja pintada encima (tanda 160)
+
+`make hitparity` halló que un ítem de rejilla con margen negativo pintado sobre su vecino perdía el clic
+porque el vecino era más estrecho. Con el nivel de cada caja (`level`: 0 en flujo; su `z-index`, uno más
+desde 0, si está posicionada), `bh_pick_rect` ya no mira áreas:
+
+- un descendiente gana a su ancestro;
+- dos ramas comparan el nivel que alcanza cada una bajo su ancestro común; a igual nivel, la posterior.
+
+Sin `level` se conserva la regla del área (no hay árbol que consultar).
+
+## La forma pintada (tanda 160)
+
+- `shape_misses`: el punto se lleva al espacio de la caja (`flow_unproject`) y se prueba contra su
+  rectángulo, sus radios (`hs_holds`) y su `clip-path` (`csh_text_holds`).
+- `clipped_away`: también las de cada ancestro que recorta (`overflow` o `clip-path`). Vale para cajas, texto
+  e imágenes: un texto recortado no se pulsa.
+- **Fondo vacío:** un clic donde no hay ninguna caja va a la página (`DOM_NODE_PAGE`); el worker responde con
+  `body`/`html` o el bloque sin caja que esté ahí. Antes la página no recibía el evento.

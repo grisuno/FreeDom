@@ -9,30 +9,34 @@ static const char *const TAB_LABEL[FBP_COUNT] = { "Console", "HTML", "CSS", "Scr
  * They read the page through the REPL command-line API (rules/styles/box/net), which exists
  * only in the REPL worker, and never write to the page or its console. */
 static const char JS_HTML[] =
-    "var d=document,e;try{e=q?d.querySelector(q):d.documentElement;}catch(z){return '(invalid selector '+q+')';}"
+    "var d=document,e;try{e=q==='$0'?$0:q?d.querySelector(q):d.documentElement;}catch(z){return '(invalid selector '+q+')';}"
     "if(!e)return '(no element matches '+q+')';"
-    "var L=[];"
+    "var L=[],N=[];"
     "function lb(n){var s='<'+(n.localName||String(n.tagName).toLowerCase()),a=n.attributes,i,v;"
-    "for(i=0;a&&i<a.length&&i<8;i++){v=String(a[i].value);if(v.length>48)v=v.slice(0,45)+'...';"
+    "for(i=0;a&&i<a.length&&i<8;i++){v=String(a[i].value).replace(/\\s+/g,' ');if(v.length>48)v=v.slice(0,45)+'...';"
     "s+=' '+a[i].name+'=\"'+v+'\"';}return s+'>';}"
     "function w(n,lv){if(L.length>=800)return;var p=new Array(lv+1).join('  ');"
     "if(n.nodeType===3){var t=String(n.data).replace(/\\s+/g,' ').trim();"
     "if(t)L.push(p+'\"'+(t.length>72?t.slice(0,69)+'...':t)+'\"');return;}"
-    "if(n.nodeType!==1)return;L.push(p+lb(n));if(lv>=24)return;"
+    "if(n.nodeType!==1)return;N[L.length]=n;L.push(p+lb(n));if(lv>=A.length+24)return;"
     "var c=n.childNodes;for(var i=0;i<c.length&&L.length<800;i++)w(c[i],lv+1);}"
-    "w(e,0);return L.join('\\n')+(L.length>=800?'\\n... (truncated)':'');";
+    /* The way down to the picked element, then the element with what it holds. */
+    "var A=[],a=q==='$0'?e.parentNode:null,k;for(;a&&a.nodeType===1&&A.length<24;a=a.parentNode)A.unshift(a);"
+    "for(k=0;k<A.length;k++){N[k]=A[k];L.push(new Array(k+1).join('  ')+lb(A[k]));}"
+    "w(e,A.length);try{treeLines(N);}catch(z){}return L.join('\\n')+(L.length>=800?'\\n... (truncated)':'');";
 
 static const char JS_CSS[] =
-    "var e;try{e=document.querySelector(q||'body');}catch(z){return '(invalid selector '+q+')';}"
+    "var e;try{e=q==='$0'?$0:document.querySelector(q||'body');}catch(z){return '(invalid selector '+q+')';}"
     "if(!e)return '(no element matches '+q+')';"
     "var o=[],r=[],i,j,k,x;"
-    "try{r=rules(e);}catch(z){}"
-    "o.push('== matched rules ('+r.length+') ==');"
-    "for(i=0;i<r.length;i++){o.push(r[i].selector+'  ['+r[i].source+(r[i].media?' @media '+r[i].media:'')"
+    "var M=[],W=function(s){return String(s).replace(/\\s+/g,' ');};"
+    "try{r=rules(e,true);}catch(z){}"
+    "o.push('== matched rules ('+(r.length-(r[0]&&r[0].source==='inline'&&!r[0].declarations.length?1:0))+') ==');"
+    "for(i=0;i<r.length;i++){M[o.length]=r[i];o.push(W(r[i].selector)+'  ['+r[i].source+(r[i].media?' '+W(r[i].media):'')"
     "+']  specificity '+r[i].specificity);"
-    "for(j=0;j<r[i].declarations.length;j++){k=r[i].declarations[j];"
-    "o.push('  '+(k.overridden?'~ ':'  ')+k.property+': '+k.value+(k.important?' !important':''));}}"
-    "o.push('== computed ==');"
+    "for(j=0;j<r[i].declarations.length;j++){k=r[i].declarations[j];M[o.length]=k;"
+    "o.push('  '+(k.disabled?'- ':k.overridden?'~ ':'  ')+k.property+': '+W(k.value)+(k.important?' !important':''));}}"
+    "try{cssLines(M);}catch(z){}o.push('== computed ==');"
     "var nc=0;try{x=styles(e);for(k in x){nc++;o.push('  '+k+': '+x[k]);}}catch(z){}"
     "if(!nc)o.push('  (none: computed styles are available on allow.conf + js.conf pages)');"
     "try{var b=box(e),f=function(s){return s.top+' '+s.right+' '+s.bottom+' '+s.left;};"
@@ -40,16 +44,26 @@ static const char JS_CSS[] =
     "o.push('  padding '+f(b.padding));o.push('  border  '+f(b.border));o.push('  margin  '+f(b.margin));}}catch(z){}"
     "return o.join('\\n');";
 
+/* "N" shows script N, "N:L" from its line L. With the debugger on, every script the page ran, with its text
+ * (spec/debugger.md); without it, what the document holds. Lines are the ones fbp_src_line reads. */
 static const char JS_SCRIPT[] =
-    "var s=document.scripts,o=[],i,x,n=q?parseInt(q,10):0;"
+    "var o=[],i,x,m=/^(\\d+)(?::(\\d+))?/.exec(q||''),n=m?+m[1]:0,from=m&&m[2]?+m[2]:0,S=typeof sources==='function'?sources():null;"
+    "function text(name,first,t,C){var ls=t.split('\\n'),k=Math.max(0,from-first);o.push('== source '+name+' ==');"
+    "for(i=k;i<ls.length&&i<k+2000;i++){var l=ls[i];o.push(' '+('      '+(i+first)).slice(-6)+(C&&C[i+first]?'| ':'  ')+(l.length>200?l.slice(0,197)+'...':l));}"
+    "if(i<ls.length)o.push('','(more: '+n+':'+(i+first)+')');return o.join('\\n');}"
+    "if(S){if(n>0){x=S[n-1];if(!x)return '(no script #'+n+')';var t=sources(n-1);"
+    "return t===null?'(too large to keep)':text(x.name,x.line,t,sources(n-1,true));}"
+    "o.push('debugger on: click a script, then a line to stop there');"
+    "for(i=0;i<S.length;i++)o.push((i+1)+'. '+S[i].name+(S[i].line>1?':'+S[i].line:'')+'  ('+S[i].chars+' bytes)');"
+    "return o.join('\\n');}"
+    "var s=document.scripts;"
     "if(n>0){x=s[n-1];if(!x)return '(no script #'+n+')';"
-    "var t=x.src?'/* external script: '+x.src+' (its source is not retained by the page) */':String(x.textContent||'');"
-    "var ls=t.split('\\n');for(i=0;i<ls.length&&i<2000;i++){var l=ls[i];"
-    "o.push(('     '+(i+1)).slice(-5)+'  '+(l.length>200?l.slice(0,197)+'...':l));}return o.join('\\n');}"
+    "return x.src?'(external script: '+x.src+' -- F5 here reloads the page with the debugger on and keeps its text)':text('inline #'+n,1,String(x.textContent||''));}"
+    "o.push('F5 here reloads the page with the debugger on');"
     "for(i=0;i<s.length&&i<256;i++){x=s[i];"
     "o.push((i+1)+'. '+(x.src?x.src:'inline, '+String(x.textContent||'').length+' chars')"
     "+(x.getAttribute('type')?'  type='+x.getAttribute('type'):'')+(x.defer?' defer':'')+(x.async?' async':''));}"
-    "return o.length?o.join('\\n'):'(no scripts)';";
+    "return s.length?o.join('\\n'):'(no scripts)';";
 
 static const char JS_NET[] =
     "var r;try{r=net(q||undefined);}catch(z){return '(net() unavailable)';}"
@@ -70,7 +84,7 @@ static const char JS_THROWS[] =
 
 /* Every read below is a plain property read or a getter of a standard host object; nothing writes. */
 static const char JS_DOM[] =
-    "var e;try{e=document.querySelector(q||'body');}catch(z){return '(invalid selector '+q+')';}"
+    "var e;try{e=q==='$0'?$0:document.querySelector(q||'body');}catch(z){return '(invalid selector '+q+')';}"
     "if(!e)return '(no element matches '+q+')';"
     "var o=[],i,a=e.attributes,k;"
     "o.push('<'+String(e.tagName).toLowerCase()+'>  nodeType '+e.nodeType+'  children '+(e.childElementCount|0));"
@@ -154,8 +168,8 @@ int fbp_tab_at(double px, double cell_w, double pad_cells) {
 
 int fbp_is_pane(int tab) { return tab_ok(tab) && tab != FBP_CONSOLE; }
 
-size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap) {
-    if (out == NULL || cap == 0 || (s == NULL && n > 0) || n > FBP_SELECTOR_MAX) return 0;
+static size_t quote(const char *s, size_t n, size_t max, char *out, size_t cap) {
+    if (out == NULL || cap == 0 || (s == NULL && n > 0) || n > max) return 0;
     size_t o = 0;
     if (o + 1 >= cap) return 0;
     out[o++] = '"';
@@ -183,6 +197,40 @@ size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap) {
     return o;
 }
 
+size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap) {
+    return quote(s, n, FBP_SELECTOR_MAX, out, cap);
+}
+
+fbp_css_kind fbp_css_line(const char *pane, long line, size_t *at, size_t *len) {
+    if (pane == NULL || at == NULL || len == NULL || line < 1) return FBP_CSS_NONE;   /* 0 is the heading */
+    const char *p = pane;
+    for (long i = 0; i < line; ++i) {
+        if (i > 0 && p[0] == '=' && p[1] == '=') return FBP_CSS_NONE;                 /* past the rules */
+        if ((p = strchr(p, '\n')) == NULL) return FBP_CSS_NONE;
+        ++p;
+    }
+    size_t n = strcspn(p, "\n");
+    if (n == 0 || (p[0] == '=' && p[1] == '=')) return FBP_CSS_NONE;
+    *at = (size_t)(p - pane);
+    *len = 0;
+    if (p[0] != ' ') return FBP_CSS_RULE;
+    if (n <= FBP_CSS_MARK_COLS || p[1] != ' ' || strchr(" ~-", p[2]) == NULL || p[3] != ' ') return FBP_CSS_NONE;
+    *at += FBP_CSS_MARK_COLS;
+    *len = n - FBP_CSS_MARK_COLS;
+    return FBP_CSS_DECL;
+}
+
+size_t fbp_css_edit_expr(long line, const char *text, size_t n, int toggle, char *out, size_t cap) {
+    if (out == NULL || line < 0) return 0;
+    int r = snprintf(out, cap, "cssEdit(%ld,", line);
+    if (r < 0 || (size_t)r >= cap) return 0;
+    size_t o = (size_t)r, q = quote(text, n, FBP_EDIT_MAX, out + o, cap - o);
+    if (q == 0) return 0;
+    o += q;
+    r = snprintf(out + o, cap - o, ",%d)", toggle ? 1 : 0);
+    return (r < 0 || (size_t)r >= cap - o) ? 0 : o + (size_t)r;
+}
+
 size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap) {
     if (out == NULL || !fbp_is_pane(tab) || (sel == NULL && n > 0)) return 0;
     char q[2 * FBP_SELECTOR_MAX * 3 + 8];
@@ -202,4 +250,117 @@ size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap) {
     out[o++] = ')';
     out[o] = '\0';
     return o;
+}
+
+size_t fbp_pick_expr(fbp_pick what, long n, int x, int y, char *out, size_t cap) {
+    if (out == NULL || cap == 0 || n < 0) return 0;
+    int r;
+    switch (what) {
+    case FBP_PICK_NODE:  r = snprintf(out, cap, "pickNode(%ld,%d,%d)", n, x, y); break;
+    case FBP_PICK_PEEK:  r = snprintf(out, cap, "pickNode(%ld,%d,%d,1)", n, x, y); break;
+    case FBP_PICK_LINE:  r = snprintf(out, cap, "pickLine(%ld)", n); break;
+    case FBP_PICK_WHERE: r = snprintf(out, cap, "pickedLine()"); break;
+    default: return 0;
+    }
+    return (r < 0 || (size_t)r >= cap) ? 0 : (size_t)r;
+}
+
+/* A decimal at *s, then the byte `end`. 0, or -1. */
+static int read_int(const char **s, long max, int neg_ok, char end, long *out) {
+    const char *p = *s;
+    int neg = neg_ok && *p == '-';
+    long v = 0;
+    if (neg) ++p;
+    if (*p < '0' || *p > '9') return -1;
+    for (; *p >= '0' && *p <= '9'; ++p) {
+        v = v * 10 + (*p - '0');
+        if (v > max) return -1;
+    }
+    if (*p != end) return -1;
+    *s = p + 1;
+    *out = neg ? -v : v;
+    return 0;
+}
+
+int fbp_pick_reply(const char *s, long *node, int box[4], char *label, size_t cap) {
+    if (s == NULL || node == NULL || box == NULL || label == NULL || cap == 0) return -1;
+    if (read_int(&s, 0x7FFFFFFL * 10, 0, '\t', node) != 0) return -1;
+    for (int k = 0; k < 4; ++k) {
+        long v;
+        if (read_int(&s, FBP_COORD_MAX, 1, k == 3 ? '\t' : ' ', &v) != 0) return -1;
+        box[k] = (int)v;
+    }
+    size_t i = *s == '<', n = 0;
+    for (; s[i] != '\0' && n + 1 < cap; ++i) {
+        unsigned char c = (unsigned char)s[i];
+        if (c >= 0x20 && c != 0x7F && !(c == '>' && s[i + 1] == '\0')) label[n++] = s[i];
+    }
+    if (s[i] != '\0')                          /* cut: never through a character */
+        while (n > 0 && ((unsigned char)s[i] & 0xC0u) == 0x80u) { --n; --i; }
+    label[n] = '\0';
+    return 0;
+}
+
+/* pane's line `line`, or NULL past the end. */
+static const char *pane_line(const char *pane, long line, size_t *n) {
+    if (pane == NULL || line < 0) return NULL;
+    for (; line > 0; --line) {
+        pane = strchr(pane, '\n');
+        if (pane == NULL) return NULL;
+        ++pane;
+    }
+    *n = strcspn(pane, "\n");
+    return pane;
+}
+
+/* Digits of p[0,n) from *i: a number of 1 to 8 digits, or 0. */
+static int digits(const char *p, size_t n, size_t *i) {
+    int v = 0, k = 0;
+    for (; *i < n && p[*i] >= '0' && p[*i] <= '9'; ++*i, ++k) {
+        if (k == 8) return 0;
+        v = v * 10 + (p[*i] - '0');
+    }
+    return v;
+}
+
+int fbp_src_line(const char *pane, long line, size_t *name_at, size_t *name_len) {
+    static const char HEAD[] = "== source ", TAIL[] = " ==";
+    const size_t H = sizeof HEAD - 1, T = sizeof TAIL - 1;
+    size_t n = 0, i = 1;
+    const char *p = pane_line(pane, line, &n);
+    if (p == NULL || n < 9 || (p[0] != ' ' && p[0] != '>')) return 0;
+    while (i < n && p[i] == ' ') ++i;
+    size_t from = i;
+    int num = digits(p, n, &i);
+    if (num <= 0 || i < 7 || (from > 1 && i != 7) || i + 2 > n || (p[i] != ' ' && p[i] != '|') || p[i + 1] != ' ') return 0;
+    /* The section it is in: only source lines may stand between them. */
+    while (p > pane) {
+        const char *q = p - 1;
+        while (q > pane && q[-1] != '\n') --q;
+        n = (size_t)(p - 1 - q);
+        p = q;
+        if (n >= 2 && p[0] == '=' && p[1] == '=') {
+            if (n <= H + T || memcmp(p, HEAD, H) != 0 || memcmp(p + n - T, TAIL, T) != 0) return 0;
+            *name_at = (size_t)(p - pane) + H;
+            *name_len = n - H - T;
+            return num;
+        }
+    }
+    return 0;
+}
+
+long fbp_src_code(const char *pane, long line) {
+    size_t at = 0, len = 0, n = 0;
+    for (; fbp_src_line(pane, line, &at, &len) > 0; ++line) {
+        const char *p = pane_line(pane, line, &n), *bar = memchr(p, '|', n < 10 ? n : 10);
+        if (bar != NULL && bar > p && bar[-1] >= '0' && bar[-1] <= '9') return line;
+    }
+    return -1;
+}
+
+int fbp_src_pick(const char *pane, long line) {
+    size_t n = 0, i = 0;
+    const char *p = pane_line(pane, line, &n);
+    int num = p != NULL ? digits(p, n, &i) : 0;
+    return num > 0 && i + 1 < n && p[i] == '.' && p[i + 1] == ' ' ? num : 0;
 }

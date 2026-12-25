@@ -9,6 +9,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "html_parse.h"
+
+#include "csp.h"
 #include "util.h"
 
 #include <stdlib.h>
@@ -230,6 +232,9 @@ hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count) {
         list[count].len  = tl;
         list[count].src  = src;
         list[count].type = type;
+        size_t nl = 0;
+        const lxb_char_t *nv = lxb_dom_element_get_attribute(lxb_dom_interface_element(n), (const lxb_char_t *)"nonce", 5, &nl);
+        list[count].nonce = nv != NULL ? dup_bytes(nv, nl) : NULL;
         int has_defer = 0;
         int has_async = 0;
         /* defer/async/nomodule are BOOLEAN attributes: present with no value, for
@@ -262,6 +267,7 @@ void hp_free_scripts(hp_script *scripts, size_t count) {
         free(scripts[i].text);
         free(scripts[i].src);
         free(scripts[i].type);
+        free(scripts[i].nonce);
     }
     free(scripts);
 }
@@ -344,6 +350,50 @@ void hp_free_stylesheets(hp_stylesheet *sheets, size_t count) {
     free(sheets);
 }
 
+/* The next <meta http-equiv=content-security-policy content> after *at (NULL = the start), or NULL. */
+static const lxb_char_t *next_meta_csp(lxb_html_document_t *document, lxb_dom_node_t **at, size_t *len) {
+    static const char NAME[] = "content-security-policy";
+    lxb_dom_node_t *root = lxb_dom_interface_node(document);
+    for (lxb_dom_node_t *n = *at != NULL ? node_next(*at, root) : root; n != NULL; n = node_next(n, root)) {
+        if (n->type != LXB_DOM_NODE_TYPE_ELEMENT || lxb_dom_node_tag_id(n) != LXB_TAG_META) continue;
+        size_t el = 0;
+        const lxb_char_t *eq = lxb_dom_element_get_attribute(lxb_dom_interface_element(n), (const lxb_char_t *)"http-equiv", 10, &el);
+        if (eq == NULL || el != sizeof NAME - 1 || !lexbor_str_data_ncasecmp(eq, (const lxb_char_t *)NAME, el)) continue;
+        const lxb_char_t *c = lxb_dom_element_get_attribute(lxb_dom_interface_element(n), (const lxb_char_t *)"content", 7, len);
+        if (c == NULL) continue;
+        *at = n;
+        return c;
+    }
+    return NULL;
+}
+
+/* Whether every such policy of the document admits them (spec/csp.md). */
+static int metas_admit_handlers(lxb_html_document_t *document) {
+    lxb_dom_node_t *at = NULL;
+    size_t n = 0;
+    for (const lxb_char_t *c; (c = next_meta_csp(document, &at, &n)) != NULL;)
+        if (!csp_inline_attr_ok((const char *)c, n)) return 0;
+    return 1;
+}
+
+char *hp_meta_csp(const hp_document *doc, int *bad) {
+    if (bad != NULL) *bad = 0;
+    if (doc == NULL || doc->doc == NULL) return NULL;
+    char *o = NULL;
+    size_t len = 0, n = 0;
+    lxb_dom_node_t *at = NULL;
+    for (const lxb_char_t *c; (c = next_meta_csp(doc->doc, &at, &n)) != NULL;) {
+        char *g = n < SIZE_MAX - len - 2 ? (char *)realloc(o, len + n + 2) : NULL;
+        if (g == NULL) { free(o); if (bad != NULL) *bad = 1; return NULL; }
+        o = g;
+        if (len > 0) o[len++] = ',';
+        memcpy(o + len, c, n);
+        len += n;
+        o[len] = '\0';
+    }
+    return o;
+}
+
 static void strip_event_handlers(lxb_html_document_t *document) {
     lxb_dom_node_t *root = lxb_dom_interface_node(document);
     for (lxb_dom_node_t *n = root; n != NULL; n = node_next(n, root)) {
@@ -408,7 +458,7 @@ hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_docume
     }
 
     if (local.strip_scripts) strip_scripts(document);
-    if (local.strip_event_handlers) strip_event_handlers(document);
+    if (local.strip_event_handlers || !metas_admit_handlers(document)) strip_event_handlers(document);
 
     hp_document *wrap = (hp_document *)malloc(sizeof *wrap);
     if (wrap == NULL) {

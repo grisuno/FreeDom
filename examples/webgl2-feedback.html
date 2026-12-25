@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WebGL 2: transform feedback particles and queries</title>
+<style>
+body { font: 16px sans-serif; margin: 20px; background: #fff; color: #222; }
+canvas { display: block; border: 1px solid #888; }
+li.bad { color: #b00; }
+</style>
+</head>
+<body>
+<h1>Transform feedback</h1>
+<canvas id="c" width="400" height="300"></canvas>
+<ul id="log"></ul>
+<script>
+const gl = document.getElementById('c').getContext('webgl2', { antialias: false });
+const log = (name, got, want) => {
+  const li = document.createElement('li');
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  li.textContent = name + ': ' + (ok ? 'ok' : JSON.stringify(got) + ' instead of ' + JSON.stringify(want));
+  li.className = ok ? 'ok' : 'bad';
+  document.getElementById('log').append(li);
+};
+function program(vs, fs, outs) {
+  const p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(t);
+    gl.shaderSource(sh, '#version 300 es\nprecision highp float;\n' + s);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) log('compile', gl.getShaderInfoLog(sh), '');
+    gl.attachShader(p, sh);
+  }
+  if (outs) gl.transformFeedbackVaryings(p, outs, gl.INTERLEAVED_ATTRIBS);
+  gl.linkProgram(p);
+  return p;
+}
+if (!gl) log('webgl2', null, 'a context');
+else {
+  const N = 2000, STEPS = 60;
+  // the state of a particle is position and speed; the shader falls and bounces them
+  const move = program(`layout(location=0) in vec4 s; out vec4 next;
+    void main(){ vec2 p = s.xy + s.zw * .01, v = s.zw + vec2(0., -.02);
+      if (p.y < -.95) { p.y = -.95; v.y = abs(v.y) * .8; } if (abs(p.x) > .95) v.x = -v.x;
+      next = vec4(p, v); gl_Position = vec4(0.); }`, 'out vec4 o; void main(){ o = vec4(0.); }', ['next']);
+  const draw = program(`layout(location=0) in vec4 s; out vec3 c;
+    void main(){ gl_Position = vec4(s.xy, 0., 1.); gl_PointSize = 3.; c = vec3(.5 + s.x * .5, .6, .5 - s.y * .5); }`,
+    'in vec3 c; out vec4 o; void main(){ o = vec4(c, 1.); }');
+  const info = gl.getTransformFeedbackVarying(move, 0);
+  log('getTransformFeedbackVarying', [info.name, info.size, info.type], ['next', 1, gl.FLOAT_VEC4]);
+  log('TRANSFORM_FEEDBACK_VARYINGS', gl.getProgramParameter(move, gl.TRANSFORM_FEEDBACK_VARYINGS), 1);
+  log('getFragDataLocation', gl.getFragDataLocation(draw, 'o'), 0);
+
+  const init = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    const a = i * 2.399963, r = Math.sqrt(i / N);
+    init.set([r * Math.cos(a) * .4, r * Math.sin(a) * .4 + .3, Math.cos(a) * r, Math.sin(a) * r], i * 4);
+  }
+  const buf = [gl.createBuffer(), gl.createBuffer()], vao = [], tfb = [];
+  buf.forEach((b, i) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, init, gl.DYNAMIC_COPY);
+    vao[i] = gl.createVertexArray(); gl.bindVertexArray(vao[i]);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    tfb[i] = gl.createTransformFeedback(); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfb[i]);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, b);
+  });
+  log('getIndexedParameter', gl.getIndexedParameter(gl.TRANSFORM_FEEDBACK_BUFFER_BINDING, 0) === buf[1], true);
+  gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+
+  const count = gl.createQuery(), seen = gl.createQuery(), hidden = gl.createQuery();
+  let at = 0;
+  gl.useProgram(move);
+  gl.enable(gl.RASTERIZER_DISCARD);
+  for (let k = 0; k < STEPS; k++) {
+    gl.bindVertexArray(vao[at]);
+    gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tfb[1 - at]);
+    if (!k) gl.beginQuery(gl.TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, count);
+    gl.beginTransformFeedback(gl.POINTS);
+    gl.drawArrays(gl.POINTS, 0, N);
+    gl.endTransformFeedback();
+    if (!k) gl.endQuery(gl.TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN);
+    at = 1 - at;
+  }
+  gl.disable(gl.RASTERIZER_DISCARD);
+  gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+
+  // the same motion in JavaScript: what came back from the GPU has to match it
+  let [x, y, vx, vy] = init.subarray(400, 404);
+  for (let k = 0; k < STEPS; k++) {
+    x += vx * .01; y += vy * .01; vy -= .02;
+    if (y < -.95) { y = -.95; vy = Math.abs(vy) * .8; } if (Math.abs(x) > .95) vx = -vx;
+  }
+  const back = new Float32Array(4);
+  gl.bindBuffer(gl.COPY_READ_BUFFER, buf[at]);
+  gl.getBufferSubData(gl.COPY_READ_BUFFER, 1600, back);
+  log('getBufferSubData', [back[0], back[1]].map((v, i) => Math.abs(v - [x, y][i]) < 1e-3), [true, true]);
+
+  gl.clearColor(.08, .08, .12, 1);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(draw);
+  gl.bindVertexArray(vao[at]);
+  gl.beginQuery(gl.ANY_SAMPLES_PASSED, seen);
+  gl.drawArrays(gl.POINTS, 0, N);
+  gl.endQuery(gl.ANY_SAMPLES_PASSED);
+  gl.depthFunc(gl.NEVER);
+  gl.beginQuery(gl.ANY_SAMPLES_PASSED, hidden);
+  log('getQuery', gl.getQuery(gl.ANY_SAMPLES_PASSED, gl.CURRENT_QUERY) === hidden, true);
+  gl.drawArrays(gl.POINTS, 0, N);
+  gl.endQuery(gl.ANY_SAMPLES_PASSED);
+  setTimeout(() => {
+    const r = q => gl.getQueryParameter(q, gl.QUERY_RESULT);
+    log('primitives written', r(count), N);
+    log('ANY_SAMPLES_PASSED', [!!r(seen), !!r(hidden)], [true, false]);
+    log('no error left', gl.getError(), gl.NO_ERROR);
+  }, 100);
+}
+</script>
+</body>
+</html>

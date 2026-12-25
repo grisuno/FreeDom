@@ -29,5 +29,14 @@ qué hay debajo del puntero no encontraban nada.
 `HS_MAX_ELEMS` elementos por consulta, `HS_MAX_CHAIN` contextos anidados y resultados.
 
 ## Fuera de alcance
-Recorte por `border-radius`/`clip-path`, `transform` (la geometría ya trae la caja transformada) y
-`z-index` de ítems flex/grid sin posicionar.
+`z-index` de ítems flex/grid sin posicionar y `clip-path: inset()`/`path()`.
+
+## Forma de cada caja (tanda 160)
+- El llamador entrega el punto **en el espacio de la caja sin transformar** (`lx`, `ly`; `jg_local`), su
+  tamaño ahí y sus radios: una caja girada contiene lo que se pinta, no su rectángulo envolvente.
+- `hs_holds(w, h, radius, x, y)`: dentro de la caja menos las esquinas que `border-radius` recorta (radios
+  reducidos a la vez cuando dos vecinos no caben, CSS Backgrounds 3 §5.5).
+- `cut`: el `clip-path` del elemento (`spec/clip_shape.md`) deja fuera el punto ⇒ fuera él y toda su
+  descendencia, también la posicionada (a diferencia de `overflow`).
+- El orden de los hijos es el del árbol plano: primero lo que trae el shadow root, luego los hijos propios.
+- Oráculo: `make hitparity` (`spec/hit_parity.md`).

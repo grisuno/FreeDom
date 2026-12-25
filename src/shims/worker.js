@@ -33,8 +33,9 @@
     const out = []; for (let k = 0; k < raw.length; k++) { const c = raw.charCodeAt(k); if (c < 256) out.push(c); else out.push(...new g.TextEncoder().encode(raw.charAt(k))); } return text(new Uint8Array(out));
   }
   function load(url, base, dest) {
+    if (g.__cspWorker && /^(?:data|blob):/i.test(url) && !g.__cspWorker(url)) throw K.err('SecurityError', 'The operation is insecure.');
     if (/^data:/i.test(url)) return data(url);
-    if (/^blob:/i.test(url)) { const b = g.__objectUrl && g.__objectUrl(url); if (!b || !b._b) throw K.err('NetworkError', 'A network error occurred.'); return text(b._b); }
+    if (/^blob:/i.test(url)) { const b = g.__objectUrl && g.__objectUrl(url); if (!b || !b.__b) throw K.err('NetworkError', 'A network error occurred.'); return text(b.__b); }
     const abs = new g.URL(url, base).href;
     /* moz-extension: only an extension's own page has such a base; the parent serves its own package alone */
     if (!(/^https:/i.test(abs) || (/^moz-extension:/i.test(abs) && /^moz-extension:/i.test(base))) || typeof g.__netGet !== 'function') throw K.err('SecurityError', 'The worker script cannot be loaded: ' + abs);

@@ -99,6 +99,7 @@ static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueCons
         JS_FreeValue(ctx, e);
         if (bad) return JS_EXCEPTION;
         /* ints may be negative (offsets, references): two's complement into 32 bits */
+        if (d != d) d = 0;                     /* an argument the page left out */
         a[i] = (d >= 0) ? (uint32_t)(d > 4294967295.0 ? 4294967295.0 : d) : (uint32_t)(int32_t)(d < -2147483648.0 ? -2147483648.0 : d);
     }
     const uint8_t *bp = NULL;
@@ -166,7 +167,53 @@ static JSValue n_flush(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
     return arr;
 }
 
+/* N.pix(rgba, w, h, [x, y, cw, ch], format, flip, premultiply) -> the bytes of that part of the picture in
+ * format (UNSIGNED_BYTE), or null. What is outside the picture is zero. */
+static JSValue n_pix(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    uint32_t w = 0, h = 0, f = 0, box[4] = { 0 };
+    const uint8_t *px = NULL;
+    const char *tmp = NULL;
+    size_t n = 0;
+    if (argc < 7 || JS_ToUint32(ctx, &w, argv[1]) != 0 || JS_ToUint32(ctx, &h, argv[2]) != 0 || JS_ToUint32(ctx, &f, argv[4]) != 0)
+        return JS_NULL;
+    for (uint32_t i = 0; i < 4; ++i) {
+        JSValue v = JS_GetPropertyUint32(ctx, argv[3], i);
+        int bad = JS_ToUint32(ctx, &box[i], v) != 0;
+        JS_FreeValue(ctx, v);
+        if (bad || box[i] > GLW_MAX_DIM) return JS_NULL;
+    }
+    int flip = JS_ToBool(ctx, argv[5]) == 1, mul = JS_ToBool(ctx, argv[6]) == 1;
+    size_t bytes = glw_image_bytes(box[2], box[3], f, 0x1401);
+    if (bytes == 0 || w > GLW_MAX_DIM || h > GLW_MAX_DIM) return JS_NULL;
+    uint8_t *out = (uint8_t *)calloc(bytes, 1);
+    if (out == NULL) return JS_NULL;
+    if (blob_of(ctx, argv[0], &px, &n, &tmp) != 0 || tmp != NULL || n < (size_t)w * h * 4u) {
+        if (tmp != NULL) JS_FreeCString(ctx, tmp);
+        free(out);
+        return JS_NULL;
+    }
+    size_t c = bytes / ((size_t)box[2] * box[3]);
+    for (uint32_t y = 0; y < box[3]; ++y) {
+        uint32_t sy = flip ? box[3] - 1u - y : y;
+        if (sy + box[1] >= h) continue;
+        uint8_t *o = out + (size_t)y * box[2] * c;
+        for (uint32_t x = 0; x < box[2] && x + box[0] < w; ++x, o += c) {
+            const uint8_t *p = px + ((size_t)(sy + box[1]) * w + x + box[0]) * 4u;
+            uint8_t v[4] = { p[0], p[1], p[2], p[3] };
+            if (mul && v[3] < 255) for (int k = 0; k < 3; ++k) v[k] = (uint8_t)((v[k] * v[3] + 127u) / 255u);
+            if (f == 0x1906) o[0] = v[3];                                /* ALPHA */
+            else if (f == 0x190A) { o[0] = v[0]; o[1] = v[3]; }          /* LUMINANCE_ALPHA */
+            else memcpy(o, v, c);
+        }
+    }
+    JSValue r = JS_NewUint8ArrayCopy(ctx, out, bytes);
+    free(out);
+    return r;
+}
+
 static const JSCFunctionListEntry NATIVES[] = {
+    JS_CFUNC_DEF("pix", 7, n_pix),
     JS_CFUNC_DEF("create", 1, n_create),
     JS_CFUNC_DEF("op", 4, n_op),
     JS_CFUNC_DEF("size", 1, n_size),
@@ -207,6 +254,53 @@ static const char *const OPN[GLW_OP_COUNT] = {
     [GLW_GET_PROGRAM_INFO_LOG] = "GET_PROGRAM_INFO_LOG", [GLW_GET_ATTRIB_LOCATION] = "GET_ATTRIB_LOCATION",
     [GLW_GET_UNIFORM_LOCATION] = "GET_UNIFORM_LOCATION", [GLW_GET_ACTIVE] = "GET_ACTIVE",
     [GLW_CHECK_FRAMEBUFFER] = "CHECK_FRAMEBUFFER", [GLW_READ_PIXELS] = "READ_PIXELS", [GLW_PRESENT] = "PRESENT",
+    [GLW_TEX_IMAGE_3D] = "TEX_IMAGE_3D",
+    [GLW_TEX_SUB_IMAGE_3D] = "TEX_SUB_IMAGE_3D",
+    [GLW_TEX_STORAGE_2D] = "TEX_STORAGE_2D",
+    [GLW_TEX_STORAGE_3D] = "TEX_STORAGE_3D",
+    [GLW_COPY_TEX_IMAGE_2D] = "COPY_TEX_IMAGE_2D",
+    [GLW_COPY_TEX_SUB_IMAGE_2D] = "COPY_TEX_SUB_IMAGE_2D",
+    [GLW_COPY_TEX_SUB_IMAGE_3D] = "COPY_TEX_SUB_IMAGE_3D",
+    [GLW_FRAMEBUFFER_TEXTURE_LAYER] = "FRAMEBUFFER_TEXTURE_LAYER",
+    [GLW_RENDERBUFFER_STORAGE_MS] = "RENDERBUFFER_STORAGE_MS",
+    [GLW_BLIT_FRAMEBUFFER] = "BLIT_FRAMEBUFFER",
+    [GLW_READ_BUFFER] = "READ_BUFFER",
+    [GLW_CLEAR_BUFFER] = "CLEAR_BUFFER",
+    [GLW_BIND_BUFFER_BASE] = "BIND_BUFFER_BASE",
+    [GLW_BIND_BUFFER_RANGE] = "BIND_BUFFER_RANGE",
+    [GLW_COPY_BUFFER_SUB_DATA] = "COPY_BUFFER_SUB_DATA",
+    [GLW_UNIFORM_BLOCK_BINDING] = "UNIFORM_BLOCK_BINDING",
+    [GLW_CREATE_SAMPLER] = "CREATE_SAMPLER",
+    [GLW_DELETE_SAMPLER] = "DELETE_SAMPLER",
+    [GLW_BIND_SAMPLER] = "BIND_SAMPLER",
+    [GLW_SAMPLER_PARAMETERI] = "SAMPLER_PARAMETERI",
+    [GLW_STENCIL_FUNC_SEPARATE] = "STENCIL_FUNC_SEPARATE",
+    [GLW_STENCIL_OP_SEPARATE] = "STENCIL_OP_SEPARATE",
+    [GLW_STENCIL_MASK_SEPARATE] = "STENCIL_MASK_SEPARATE",
+    [GLW_DEPTH_RANGE] = "DEPTH_RANGE",
+    [GLW_SAMPLE_COVERAGE] = "SAMPLE_COVERAGE",
+    [GLW_GET_UNIFORM_BLOCK_INDEX] = "GET_UNIFORM_BLOCK_INDEX",
+    [GLW_GET_UNIFORM_INDEX] = "GET_UNIFORM_INDEX",
+    [GLW_GET_UNIFORM_BLOCK_PARAM] = "GET_UNIFORM_BLOCK_PARAM",
+    [GLW_GET_UNIFORM_BLOCK_NAME] = "GET_UNIFORM_BLOCK_NAME",
+    [GLW_GET_ACTIVE_UNIFORM_PARAM] = "GET_ACTIVE_UNIFORM_PARAM",
+    [GLW_CREATE_QUERY] = "CREATE_QUERY",
+    [GLW_DELETE_QUERY] = "DELETE_QUERY",
+    [GLW_BEGIN_QUERY] = "BEGIN_QUERY",
+    [GLW_END_QUERY] = "END_QUERY",
+    [GLW_CREATE_TFB] = "CREATE_TFB",
+    [GLW_DELETE_TFB] = "DELETE_TFB",
+    [GLW_BIND_TFB] = "BIND_TFB",
+    [GLW_BEGIN_TFB] = "BEGIN_TFB",
+    [GLW_END_TFB] = "END_TFB",
+    [GLW_PAUSE_TFB] = "PAUSE_TFB",
+    [GLW_RESUME_TFB] = "RESUME_TFB",
+    [GLW_TFB_VARYINGS] = "TFB_VARYINGS",
+    [GLW_VERTEX_ATTRIB_I4] = "VERTEX_ATTRIB_I4",
+    [GLW_GET_QUERY_RESULT] = "GET_QUERY_RESULT",
+    [GLW_GET_TFB_VARYING] = "GET_TFB_VARYING",
+    [GLW_GET_FRAG_DATA_LOCATION] = "GET_FRAG_DATA_LOCATION",
+    [GLW_GET_BUFFER_SUB_DATA] = "GET_BUFFER_SUB_DATA",
     [GLW_FINISH] = "FINISH",
 };
 
@@ -221,10 +315,11 @@ static const char JGL_SHIM[] =
     "    Object.defineProperty(g,n,{value:C,writable:true,configurable:true,enumerable:false}); return C; }"
     "  var Buf=cls('WebGLBuffer'), Shd=cls('WebGLShader'), Prg=cls('WebGLProgram'), Tex=cls('WebGLTexture'),"
     "    Fbo=cls('WebGLFramebuffer'), Rbo=cls('WebGLRenderbuffer'), Loc=cls('WebGLUniformLocation'), Vao=cls('WebGLVertexArrayObject'),"
+    "    Smp=cls('WebGLSampler'), Syn=cls('WebGLSync'), Qry=cls('WebGLQuery'), Tfb=cls('WebGLTransformFeedback'),"
     "    AI=cls('WebGLActiveInfo'), SPF=cls('WebGLShaderPrecisionFormat'), GL1=cls('WebGLRenderingContext'), GL2=cls('WebGL2RenderingContext'),"
     "    CE=cls('WebGLContextEvent');"
     "  var OB=new WeakMap(), ST=new WeakMap();"
-    "  var KIND={b:Buf,s:Shd,p:Prg,t:Tex,f:Fbo,r:Rbo,v:Vao};"
+    "  var KIND={b:Buf,s:Shd,p:Prg,t:Tex,f:Fbo,r:Rbo,v:Vao,m:Smp,q:Qry,x:Tfb};"
     "  function st(o){ var s=ST.get(o); if(!s) throw new TypeError(\"'WebGLRenderingContext' method called on an incompatible receiver\"); return s; }"
     "  function err(s,e){ if(!s.err) s.err=e; }"
     "  function op(s,code,args,blob){ if(s.lost) return false;"
@@ -239,39 +334,138 @@ static const char JGL_SHIM[] =
     "    var r=OB.get(o); if(!r||r.k!==k){ throw new TypeError('Argument is not a '+KIND[k].name); }"
     "    if(r.s!==s||r.dead){ err(s,0x0502); return -1; } return r.id; }"
     "  function del(s,o,k,code){ if(o===null||o===undefined) return; var r=OB.get(o); if(!r||r.k!==k||r.s!==s||r.dead) return;"
-    "    r.dead=true; op(s,code,[r.id]); s.free[k].push(r.id); }"
-    "  function dirty(s){ if(s.dirty) return; s.dirty=true; var f=function(){ present(s); };"
+    "    r.dead=true; if(k==='b') for(var t in s.bind) if(s.bind[t]===o) s.bind[t]=null; op(s,code,[r.id]); s.free[k].push(r.id); }"
+    "  function dirty(s){ if(s.dirty||s.caps[0x8C89]) return; s.dirty=true; var f=function(){ present(s); };"
     "    if(typeof g.queueMicrotask==='function') g.queueMicrotask(f); else Promise.resolve().then(f); }"
     "  function present(s){ if(!s.dirty||s.lost) return; s.dirty=false; if(!op(s,'PRESENT',[])) return; var r=flush(s);"
     "    if(!r||!r.length) return; var px=r[r.length-1][1], w=Math.min(4096,s.el.width||1), h=Math.min(4096,s.el.height||1);"
     "    if(px&&typeof g.__c2dGLPut==='function') g.__c2dGLPut(s.el,px,w,h); }"
     /* pixel formats: bytes per pixel of (format, type) for uploads (same rules as gl_wire) */
-    "  function comps(f){ return f===0x1908?4:f===0x1907?3:(f===0x190A||f===0x8227||f===0x84F9)?2:1; }"
-    "  function bpp(f,t){ if(t===0x8363||t===0x8033||t===0x8034) return 2; if(t===0x84FA) return 4;"
-    "    var c=comps(f); return (t===0x1401)?c:(t===0x1403||t===0x140B||t===0x8D61)?c*2:c*4; }"
+    "  function comps(f){ return (f===0x1908||f===0x8D99)?4:(f===0x1907||f===0x8D98)?3:(f===0x190A||f===0x8227||f===0x8228||f===0x84F9)?2:1; }"
+    "  var TB={0x8363:2,0x8033:2,0x8034:2,0x84FA:4,0x8368:4,0x8C3B:4,0x8C3E:4,0x8DAD:8}, CB={0x1400:1,0x1401:1,0x1402:2,0x1403:2,0x140B:2,0x8D61:2,0x1404:4,0x1405:4,0x1406:4};"
+    "  function bpp(f,t){ return TB[t]||comps(f)*(CB[t]||4); }"
     "  function viewBytes(v){ return new Uint8Array(v.buffer,v.byteOffset,v.byteLength); }"
-    /* tight rows of w x h from an ArrayBufferView honoring UNPACK_ALIGNMENT, then flip/premultiply */
-    "  function packView(s,v,w,h,f,t){ var row=w*bpp(f,t), al=s.unpack.align, stride=Math.ceil(row/al)*al;"
-    "    var src=viewBytes(v); if(h>0&&src.length<stride*(h-1)+row){ err(s,0x0502); return null; }"
-    "    var out=new Uint8Array(row*h); for(var y=0;y<h;y++){ var sy=s.unpack.flip?(h-1-y):y; out.set(src.subarray(sy*stride,sy*stride+row),y*row); }"
-    "    if(s.unpack.premul&&f===0x1908&&t===0x1401) premul(out); return out; }"
+    /* tight images of w x h (x d) from an ArrayBufferView, honoring the unpack state, then flip/premultiply */
+    "  function packView(s,v,w,h,f,t,so,d){ var U=s.unpack, b=bpp(f,t), row=w*b, al=U.align, stride=Math.ceil((U.row||w)*b/al)*al, D=d||1;"
+    "    var img=stride*(d?(U.rows||h):h), at=(so||0)*(v.BYTES_PER_ELEMENT||1)+U.skipX*b+U.skipY*stride+(d?U.skipZ*img:0), src=viewBytes(v);"
+    "    if(h<=0||w<=0) return new Uint8Array(0);"
+    "    if(src.length<at+img*(D-1)+stride*(h-1)+row){ err(s,0x0502); return null; }"
+    "    var flip=U.flip&&!d, mul=U.premul&&f===0x1908&&t===0x1401;"
+    "    if(stride===row&&img===row*h&&!flip&&!mul) return src.subarray(at,at+row*h*D);"
+    "    var out=new Uint8Array(row*h*D);"
+    "    for(var z=0;z<D;z++) for(var y=0;y<h;y++){ var p=at+z*img+(flip?(h-1-y):y)*stride; out.set(src.subarray(p,p+row),(z*h+y)*row); }"
+    "    if(mul) premul(out); return out; }"
     "  function premul(u){ for(var i=0;i<u.length;i+=4){ var a=u[i+3]; if(a<255){ u[i]=(u[i]*a+127)/255|0; u[i+1]=(u[i+1]*a+127)/255|0; u[i+2]=(u[i+2]*a+127)/255|0; } } }"
-    /* a DOM source (img, canvas, ImageBitmap, video, ImageData) as RGBA, converted to f/t */
-    "  function domPixels(s,src,f,t){ var px=null, w=0, h=0;"
-    "    if(src&&src.data&&typeof src.width==='number'&&!(src instanceof g.HTMLElement)&&src.data.length!==undefined){ w=src.width; h=src.height; px=new Uint8Array(src.data.buffer,src.data.byteOffset,src.data.length); }"
+    /* a DOM source (img, canvas, ImageBitmap, video, ImageData), or its w x h part, converted to f */
+    "  function domPixels(s,src,f,t,cw,ch){ var px=null, w=0, h=0;"
+    "    if(src&&src.data&&typeof src.width==='number'&&!(src instanceof g.HTMLElement)&&src.data.length!==undefined){ w=src.width; h=src.height; px=viewBytes(src.data); }"
     "    else if(typeof g.__c2dRGBA==='function'){ var r=g.__c2dRGBA(src); if(r){ w=r.w; h=r.h; px=r.data; } }"
     "    if(!px){ err(s,0x0501); return null; }"
     "    if(t!==0x1401){ err(s,0x0502); return null; }"
-    "    var c=comps(f), out=new Uint8Array(w*h*c);"
-    "    for(var y=0;y<h;y++){ var sy=s.unpack.flip?(h-1-y):y; for(var x=0;x<w;x++){ var i=(sy*w+x)*4, o=(y*w+x)*c, a=px[i+3];"
-    "      var R=px[i],G=px[i+1],B=px[i+2]; if(s.unpack.premul&&a<255){ R=(R*a+127)/255|0; G=(G*a+127)/255|0; B=(B*a+127)/255|0; }"
-    "      if(f===0x1908){ out[o]=R; out[o+1]=G; out[o+2]=B; out[o+3]=a; } else if(f===0x1907){ out[o]=R; out[o+1]=G; out[o+2]=B; }"
-    "      else if(f===0x1909||f===0x1903){ out[o]=R; } else if(f===0x1906){ out[o]=a; } else if(f===0x190A||f===0x8227){ out[o]=R; out[o+1]=a; } } }"
-    "    return {w:w,h:h,data:out}; }"
-    "  var LIM={0x0D33:4096,0x84E8:4096,0x851C:4096,0x8869:16,0x8872:16,0x8B4D:32,0x8B4C:16,0x8DFB:1024,0x8DFD:1024,0x8DFC:30,"
+    "    var U=s.unpack, whole=cw===undefined; if(whole){ cw=w; ch=h; }"
+    "    var out=N.pix(px,w,h,[whole?0:U.skipX,whole?0:U.skipY,cw,ch],f,U.flip,U.premul);"
+    "    if(!out){ err(s,0x0501); return null; } return {w:cw,h:ch,data:out}; }"
+    "  var LIM={0x8073:2048,0x0D33:4096,0x84E8:4096,0x851C:4096,0x8869:16,0x8872:16,0x8B4D:32,0x8B4C:16,0x8DFB:1024,0x8DFD:1024,0x8DFC:30,"
     "    0x0D3A:[4096,4096],0x846E:[1,1],0x846D:[1,1024],0x0D50:4,0x0D52:8,0x0D53:8,0x0D54:8,0x0D55:8,0x0D56:24,0x0D57:8,0x80A9:0,0x80A8:0,"
-    "    0x8073:256,0x88FF:256,0x8CDF:8,0x8824:8,0x8D57:4,0x8A30:16384,0x8A2F:24,0x8A2B:12,0x8A2D:12,0x8A2E:24,0x8B4A:4096,0x8B49:4096,"
-    "    0x9122:64,0x9125:60,0x8905:7,0x8904:-8,0x8D6B:4294967295,0x84FD:2,0x8B4B:16};"
+    "    0x88FF:2048,0x8CDF:8,0x8824:8,0x8D57:4,0x8A30:16384,0x8A2F:24,0x8A2B:12,0x8A2D:12,0x8A2E:24,0x8B4A:4096,0x8B49:4096,"
+    "    0x9122:64,0x9125:60,0x8905:7,0x8904:-8,0x8D6B:4294967295,0x84FD:2,0x8B4B:16,0x8C8A:64,0x8C8B:4,0x8C80:4};"
+    "  function gl2(m){"
+    "    m('texImage3D',function(t,l,ifm,w,h,d,b,fm,ty,px,so){ var s=st(this); if(b!==0){ err(s,0x0501); return; } var A=[t,l,ifm,w,h,d,fm,ty];"
+    "      if(px===null||px===undefined){ op(s,'TEX_IMAGE_3D',A); return; } var u=volume(s,px,w,h,d,fm,ty,so); if(u) op(s,'TEX_IMAGE_3D',A,u); });"
+    "    m('texSubImage3D',function(t,l,x,y,z,w,h,d,fm,ty,px,so){ var s=st(this); if(px===null||px===undefined){ err(s,0x0501); return; }"
+    "      var u=volume(s,px,w,h,d,fm,ty,so); if(u) op(s,'TEX_SUB_IMAGE_3D',[t,l,x,y,z,w,h,d,fm,ty],u); });"
+    "    function volume(s,px,w,h,d,fm,ty,so){ if(typeof px==='number'){ err(s,0x0502); return null; }"
+    "      if(ArrayBuffer.isView(px)) return packView(s,px,w,h,fm,ty,so,d);"
+    "      if(d===1){ var r=domPixels(s,px,fm,ty,w,h); return r&&r.data; } err(s,0x0502); return null; }"
+    "    m('texStorage2D',function(t,lv,f,w,h){ op(st(this),'TEX_STORAGE_2D',[t,lv,f,w,h]); });"
+    "    m('texStorage3D',function(t,lv,f,w,h,d){ op(st(this),'TEX_STORAGE_3D',[t,lv,f,w,h,d]); });"
+    "    m('copyTexSubImage3D',function(t,l,dx,dy,dz,x,y,w,h){ var s=st(this); if(dx<0||dy<0||dz<0||w<0||h<0){ err(s,0x0501); return; } op(s,'COPY_TEX_SUB_IMAGE_3D',[t,l,dx,dy,dz,x|0,y|0,w,h]); });"
+    "    m('framebufferTextureLayer',function(t,at,x,l,z){ var s=st(this), id=idOf(s,x,'t',true); if(id>=0) op(s,'FRAMEBUFFER_TEXTURE_LAYER',[t,at,id,l,z]); });"
+    "    m('renderbufferStorageMultisample',function(t,n,f,w,h){ op(st(this),'RENDERBUFFER_STORAGE_MS',[t,n,f,w,h]); });"
+    "    m('getInternalformatParameter',function(t,f,p){ var s=st(this); if(t!==0x8D41||p!==0x80A9){ err(s,0x0500); return null; } return new Int32Array([4]); });"
+    "    m('blitFramebuffer',function(a,b,c,d,e,f,g2,h,mk,fl){ var s=st(this); if(!mk) return; if(op(s,'BLIT_FRAMEBUFFER',[a|0,b|0,c|0,d|0,e|0,f|0,g2|0,h|0,mk,fl])&&!s.fbo) dirty(s); });"
+    "    m('readBuffer',function(b){ op(st(this),'READ_BUFFER',[b]); });"
+    "    m('invalidateFramebuffer',function(){ st(this); }); m('invalidateSubFramebuffer',function(){ st(this); });"
+    "    function clearBuf(gl,b,d,k,v,so,C){ var s=st(gl), u=new Uint32Array(4), x=new C(u.buffer), n=b===0x1800?4:1; if(!v||v.length<(so||0)+n){ err(s,0x0501); return; }"
+    "      for(var i=0;i<n;i++) x[i]=v[(so||0)+i]; if(op(s,'CLEAR_BUFFER',[b,d,k,u[0],u[1],u[2],u[3]])&&!s.fbo) dirty(s); }"
+    "    m('clearBufferfv',function(b,d,v,so){ clearBuf(this,b,d,0,v,so,Float32Array); });"
+    "    m('clearBufferiv',function(b,d,v,so){ clearBuf(this,b,d,1,v,so,Int32Array); });"
+    "    m('clearBufferuiv',function(b,d,v,so){ clearBuf(this,b,d,2,v,so,Uint32Array); });"
+    "    m('clearBufferfi',function(b,d,z,v){ var s=st(this); if(op(s,'CLEAR_BUFFER',[b,d,3,fb(z),v|0,0,0])&&!s.fbo) dirty(s); });"
+    "    m('bindBufferBase',function(t,i,b){ var s=st(this), id=idOf(s,b,'b',true); if(id<0) return; if(op(s,'BIND_BUFFER_BASE',[t,i,id])) indexed(s,t,i,b,0,0); });"
+    "    m('bindBufferRange',function(t,i,b,o,n){ var s=st(this), id=idOf(s,b,'b',true); if(id<0) return;"
+    "      if(op(s,id?'BIND_BUFFER_RANGE':'BIND_BUFFER_BASE',id?[t,i,id,o,n]:[t,i,0])) indexed(s,t,i,b,o,n); });"
+    "    function tf(s){ return s.tfb?OB.get(s.tfb).tf:s.tf0; }"
+    "    function indexed(s,t,i,b,o,n){ s.bind[t]=b||null; (t===0x8C8E?tf(s).ix:s.ubo)[i]=b?[b,o,n]:null; }"
+    "    m('getIndexedParameter',function(p,i){ var s=st(this), u=p>=0x8A28&&p<=0x8A2A; if(!u&&!(p>=0x8C84&&p<=0x8C85)&&p!==0x8C8F){ err(s,0x0500); return null; }"
+    "      if(!(i>=0&&i<(u?24:4))){ err(s,0x0501); return null; } var e=(u?s.ubo:tf(s).ix)[i]||[null,0,0]; if(e[0]&&OB.get(e[0]).dead) e=[null,0,0];"
+    "      return p===0x8A28||p===0x8C8F?e[0]:p===0x8A29||p===0x8C84?e[1]:e[2]; });"
+    "    m('getSamplerParameter',function(o,p){ var s=st(this); if(idOf(s,o,'m')<0) return null;"
+    "      var D={0x2800:0x2601,0x2801:0x2702,0x2802:0x2901,0x2803:0x2901,0x8072:0x2901,0x813A:-1000,0x813B:1000,0x884C:0,0x884D:0x0203}, v=OB.get(o).par; if(!(p in D)){ err(s,0x0500); return null; } return v&&p in v?v[p]:D[p]; });"
+    "    m('getFragDataLocation',function(p,n){ var s=st(this), id=idOf(s,p,'p'); n=String(n); if(id<0||!n.length||n.length>256) return -1; var r=q(s,'GET_FRAG_DATA_LOCATION',[id],n); return r?r[0]:-1; });"
+    "    m('getBufferSubData',function(t,off,d,so,ln){ var s=st(this); if(!ArrayBuffer.isView(d)) throw new TypeError('getBufferSubData: argument 3 is not an ArrayBufferView');"
+    "      var e=d.BYTES_PER_ELEMENT||1, b=viewBytes(d), from=(so||0)*e, n=ln?ln*e:b.length-from; if(off<0||from>b.length||n<0||from+n>b.length){ err(s,0x0501); return; } if(!n) return;"
+    "      var r=q(s,'GET_BUFFER_SUB_DATA',[t,off,n]); if(r&&r[1]&&r[1].length===n) b.set(r[1],from); });"
+    "    [['i',0],['ui',1]].forEach(function(k){ function set(gl,i,v){ op(st(gl),'VERTEX_ATTRIB_I4',[i,k[1],v[0]|0,v[1]|0,v[2]|0,v[3]|0]); }"
+    "      m('vertexAttribI4'+k[0],function(i,x,y,z,w){ set(this,i,[x,y,z,w]); });"
+    "      m('vertexAttribI4'+k[0]+'v',function(i,v){ if(!v||v.length<4){ err(st(this),0x0501); return; } set(this,i,v); }); });"
+    /* queries: the answer is a count, never a time */
+    "    var QT=[0x8C2F,0x8D6A,0x8C88]; function slot(t){ return t===0x8D6A?0x8C2F:t; }"
+    "    m('createQuery',function(){ var s=st(this), o=mkobj(s,'q'); if(!o) return null; op(s,'CREATE_QUERY',[OB.get(o).id]); return o; });"
+    "    m('deleteQuery',function(o){ var s=st(this); for(var t in s.qa) if(o&&s.qa[t]===o) s.qa[t]=null; del(s,o,'q','DELETE_QUERY'); });"
+    "    m('isQuery',function(o){ var r=o&&OB.get(o); return !!(r&&r.k==='q'&&r.s===st(this)&&!r.dead&&r.t); });"
+    "    m('beginQuery',function(t,o){ var s=st(this), id=idOf(s,o,'q'); if(id<0) return; if(QT.indexOf(t)<0){ err(s,0x0500); return; } var r=OB.get(o);"
+    "      if(s.qa[slot(t)]||(r.t&&r.t!==t)||s.qa[slot(r.t)]===o){ err(s,0x0502); return; } if(op(s,'BEGIN_QUERY',[t,id])){ r.t=t; r.done=false; s.qa[slot(t)]=o; } });"
+    "    m('endQuery',function(t){ var s=st(this); if(QT.indexOf(t)<0){ err(s,0x0500); return; } var o=s.qa[slot(t)]; if(!o||OB.get(o).t!==t){ err(s,0x0502); return; }"
+    "      if(op(s,'END_QUERY',[t])){ s.qa[slot(t)]=null; OB.get(o).done=true; OB.get(o).v=undefined; } });"
+    "    m('getQuery',function(t,p){ var s=st(this); if(QT.indexOf(t)<0||p!==0x8865){ err(s,0x0500); return null; } var o=s.qa[slot(t)]; return o&&OB.get(o).t===t?o:null; });"
+    "    m('getQueryParameter',function(o,p){ var s=st(this); if(idOf(s,o,'q')<0) return null; var r=OB.get(o); if(p!==0x8866&&p!==0x8867){ err(s,0x0500); return null; }"
+    "      if(!r.done){ err(s,0x0502); return null; } if(p===0x8867) return true;"
+    "      if(r.v===undefined){ var a=q(s,'GET_QUERY_RESULT',[r.id]); if(!a) return null; r.v=a[0]>>>0; } return r.t===0x8C88?r.v:(r.v?1:0); });"
+    /* transform feedback */
+    "    m('createTransformFeedback',function(){ var s=st(this), o=mkobj(s,'x'); if(!o) return null; OB.get(o).tf={on:false,pause:false,ix:{}}; op(s,'CREATE_TFB',[OB.get(o).id]); return o; });"
+    "    m('deleteTransformFeedback',function(o){ var s=st(this), r=o&&OB.get(o); if(r&&r.k==='x'&&r.s===s&&r.tf.on){ err(s,0x0502); return; } if(o&&s.tfb===o) s.tfb=null; del(s,o,'x','DELETE_TFB'); });"
+    "    m('isTransformFeedback',function(o){ var r=o&&OB.get(o); return !!(r&&r.k==='x'&&r.s===st(this)&&!r.dead&&r.used); });"
+    "    m('bindTransformFeedback',function(t,o){ var s=st(this), id=idOf(s,o,'x',true); if(id<0) return; if(t!==0x8E22){ err(s,0x0500); return; }"
+    "      if(tf(s).on&&!tf(s).pause){ err(s,0x0502); return; } if(op(s,'BIND_TFB',[id])){ s.tfb=o||null; if(o) OB.get(o).used=true; } });"
+    "    m('beginTransformFeedback',function(md){ var s=st(this), T=tf(s); if(T.on||!s.prog){ err(s,0x0502); return; } if(op(s,'BEGIN_TFB',[md])) T.on=true; });"
+    "    m('endTransformFeedback',function(){ var s=st(this), T=tf(s); if(!T.on){ err(s,0x0502); return; } if(op(s,'END_TFB',[])) T.on=T.pause=false; });"
+    "    m('pauseTransformFeedback',function(){ var s=st(this), T=tf(s); if(!T.on||T.pause){ err(s,0x0502); return; } if(op(s,'PAUSE_TFB',[])) T.pause=true; });"
+    "    m('resumeTransformFeedback',function(){ var s=st(this), T=tf(s); if(!T.on||!T.pause){ err(s,0x0502); return; } if(op(s,'RESUME_TFB',[])) T.pause=false; });"
+    "    m('transformFeedbackVaryings',function(p,v,md){ var s=st(this), id=idOf(s,p,'p'); if(id<0) return; var a=Array.from(v,String);"
+    "      if(a.length>64||a.some(function(n){ return !n.length||n.length>256||n.indexOf('\0')>=0; })){ err(s,0x0501); return; }"
+    "      op(s,'TFB_VARYINGS',[id,md,a.length],new g.TextEncoder().encode(a.map(function(n){ return n+'\0'; }).join(''))); });"
+    "    m('getTransformFeedbackVarying',function(p,i){ var s=st(this), id=idOf(s,p,'p'); return id<0?null:info(q(s,'GET_TFB_VARYING',[id,i>>>0])); });"
+    "    m('compressedTexImage3D',function(){ err(st(this),0x0500); }); m('compressedTexSubImage3D',function(){ err(st(this),0x0500); });"
+    "    m('copyBufferSubData',function(r,w,a,b,n){ op(st(this),'COPY_BUFFER_SUB_DATA',[r,w,a,b,n]); });"
+    "    m('getUniformBlockIndex',function(p,n){ return indexOf(this,p,n,'GET_UNIFORM_BLOCK_INDEX'); });"
+    "    function indexOf(gl,p,n,o){ var s=st(gl), id=idOf(s,p,'p'); n=String(n); if(id<0||!n.length||n.length>256) return 0xFFFFFFFF; var r=q(s,o,[id],n); return r&&r[0]>=0?r[0]:0xFFFFFFFF; }"
+    "    m('getUniformIndices',function(p,names){ var gl=this; return Array.prototype.map.call(names,function(n){ return indexOf(gl,p,n,'GET_UNIFORM_INDEX'); }); });"
+    "    m('uniformBlockBinding',function(p,i,b){ var s=st(this), id=idOf(s,p,'p'); if(id>=0) op(s,'UNIFORM_BLOCK_BINDING',[id,i,b]); });"
+    "    m('getActiveUniformBlockParameter',function(p,i,pn){ var s=st(this), id=idOf(s,p,'p'); if(id<0) return null;"
+    "      if(pn===0x8A43){ var out=[], n=this.getProgramParameter(p,0x8B86)|0; for(var k=0;k<n;k++){ var a=q(s,'GET_ACTIVE_UNIFORM_PARAM',[id,k,0x8A3A]); if(a&&a[0]===i) out.push(k); } return new Uint32Array(out); }"
+    "      var r=q(s,'GET_UNIFORM_BLOCK_PARAM',[id,i,pn]); if(!r) return null; return (pn===0x8A44||pn===0x8A46)?!!r[0]:r[0]; });"
+    "    m('getActiveUniformBlockName',function(p,i){ var s=st(this), id=idOf(s,p,'p'); if(id<0) return null; var r=q(s,'GET_UNIFORM_BLOCK_NAME',[id,i]); return r&&r[1]?new g.TextDecoder().decode(r[1]):null; });"
+    "    m('getActiveUniforms',function(p,ix,pn){ var s=st(this), id=idOf(s,p,'p'); if(id<0) return null;"
+    "      return Array.prototype.map.call(ix,function(i){ var r=q(s,'GET_ACTIVE_UNIFORM_PARAM',[id,i,pn]); return !r?null:pn===0x8A3E?!!r[0]:r[0]; }); });"
+    "    m('createSampler',function(){ var s=st(this), o=mkobj(s,'m'); if(!o) return null; op(s,'CREATE_SAMPLER',[OB.get(o).id]); return o; });"
+    "    m('deleteSampler',function(o){ del(st(this),o,'m','DELETE_SAMPLER'); });"
+    "    m('isSampler',function(o){ var r=o&&OB.get(o); return !!(r&&r.k==='m'&&r.s===st(this)&&!r.dead); });"
+    "    m('bindSampler',function(u,o){ var s=st(this), id=idOf(s,o,'m',true); if(id>=0&&op(s,'BIND_SAMPLER',[u,id])) s.smp[u]=o||null; });"
+    "    m('samplerParameteri',function(o,p,v){ var s=st(this), id=idOf(s,o,'m'); if(id>=0&&op(s,'SAMPLER_PARAMETERI',[id,p,v|0])) keep(o,p,v|0); });"
+    "    function keep(o,p,v){ var r=OB.get(o); (r.par=r.par||{})[p]=v; }"
+    "    m('samplerParameterf',function(o,p,v){ var s=st(this), id=idOf(s,o,'m'); if(id>=0&&op(s,'SAMPLER_PARAMETERI',[id,p,Math.round(v)|0])) keep(o,p,v); });"
+    "    m('fenceSync',function(c,f){ var s=st(this); if(c!==0x9117||f!==0){ err(s,c!==0x9117?0x0500:0x0501); return null; } flush(s); var o=Object.create(Syn.prototype); OB.set(o,{s:s,id:1,k:'y',dead:false}); return o; });"
+    "    m('isSync',function(o){ var r=o&&OB.get(o); return !!(r&&r.k==='y'&&!r.dead); });"
+    "    m('deleteSync',function(o){ var r=o&&OB.get(o); if(r&&r.k==='y') r.dead=true; });"
+    "    m('clientWaitSync',function(o){ st(this); return 0x911A; });"
+    "    m('waitSync',function(){ st(this); });"
+    "    m('getSyncParameter',function(o,p){ return {0x9112:0x9116,0x9113:0x9117,0x9114:0x9119,0x9115:0}[p]; });"
+    "  }"
+    "  function info(r){ if(!r||r[0]<0||!r[1]) return null;"
+    "      var b=r[1], t=b[0]|(b[1]<<8)|(b[2]<<16)|(b[3]<<24), nm=new g.TextDecoder().decode(b.subarray(4));"
+    "      var o=Object.create(AI.prototype); Object.defineProperty(o,'size',{value:r[0],enumerable:true}); Object.defineProperty(o,'type',{value:t>>>0,enumerable:true});"
+    "      Object.defineProperty(o,'name',{value:nm,enumerable:true}); return o; }"
     "  function proto(C,K,two){ var P=C.prototype;"
     "    for(var k in K) { Object.defineProperty(P,k,{value:K[k],enumerable:true}); Object.defineProperty(C,k,{value:K[k],enumerable:true}); }"
     "    function m(n,f){ Object.defineProperty(P,n,{value:f,writable:true,configurable:true,enumerable:true}); }"
@@ -336,16 +530,13 @@ static const char JGL_SHIM[] =
     "      var o=Object.create(Loc.prototype); OB.set(o,{s:s,id:lid,k:'l',prog:p}); R.locs[n]=o; return o; });"
     "    m('getActiveUniform',function(p,i){ return active(this,p,i,1); });"
     "    m('getActiveAttrib',function(p,i){ return active(this,p,i,0); });"
-    "    function active(gl,p,i,u){ var s=st(gl), id=idOf(s,p,'p'); if(id<0) return null; var r=q(s,'GET_ACTIVE',[id,u,i>>>0]); if(!r||r[0]<0||!r[1]) return null;"
-    "      var b=r[1], t=b[0]|(b[1]<<8)|(b[2]<<16)|(b[3]<<24), nm=new g.TextDecoder().decode(b.subarray(4));"
-    "      var o=Object.create(AI.prototype); Object.defineProperty(o,'size',{value:r[0],enumerable:true}); Object.defineProperty(o,'type',{value:t>>>0,enumerable:true});"
-    "      Object.defineProperty(o,'name',{value:nm,enumerable:true}); return o; }"
+    "    function active(gl,p,i,u){ var s=st(gl), id=idOf(s,p,'p'); if(id<0) return null; return info(q(s,'GET_ACTIVE',[id,u,i>>>0])); }"
     "    m('getShaderPrecisionFormat',function(sh,pr){ var o=Object.create(SPF.prototype), i=(pr>=0x8DF3);"
     "      Object.defineProperty(o,'rangeMin',{value:i?31:127}); Object.defineProperty(o,'rangeMax',{value:i?30:127}); Object.defineProperty(o,'precision',{value:i?0:23}); return o; });"
     /* uniforms */
     "    function uni(gl,loc,kind,n,data,tr){ var s=st(gl); if(loc===null||loc===undefined) return; var r=OB.get(loc); if(!r||r.k!=='l'){ throw new TypeError('Argument 1 is not a WebGLUniformLocation'); }"
     "      if(r.s!==s){ err(s,0x0502); return; } if(r.prog!==s.prog){ err(s,0x0502); return; }"
-    "      var c=[1,2,3,4,1,2,3,4,4,9,16,1,2,3,4][kind], isI=(kind>=4&&kind<=7), isU=kind>=11;"
+    "      var c=[1,2,3,4,1,2,3,4,4,9,16,1,2,3,4,6,6,8,8,12,12][kind], isI=(kind>=4&&kind<=7), isU=(kind>=11&&kind<=14);"
     "      var arr=isU?new Uint32Array(data):isI?new Int32Array(data):new Float32Array(data); if(!arr.length||arr.length%c){ err(s,0x0501); return; }"
     "      op(s,'UNIFORM',[r.id,kind,arr.length/c,tr?1:0],arr); }"
     "    var UK={f:0,i:4,ui:11};"
@@ -354,8 +545,10 @@ static const char JGL_SHIM[] =
     "      m('uniform'+n+t+'v',function(loc,v,so,sl){ var a=(v&&v.length!==undefined)?Array.prototype.slice.call(v,so||0,sl?(so||0)+sl:undefined):[]; uni(this,loc,UK[t]+n-1,n,a); }); }); });"
     "    [2,3,4].forEach(function(n){ m('uniformMatrix'+n+'fv',function(loc,tr,v,so,sl){ var a=(v&&v.length!==undefined)?Array.prototype.slice.call(v,so||0,sl?(so||0)+sl:undefined):[];"
     "      if(tr&&!two){ err(st(this),0x0501); return; } uni(this,loc,6+n,n,a,tr); }); });"
+    "    if(two) ['2x3','3x2','2x4','4x2','3x4','4x3'].forEach(function(n,i){ m('uniformMatrix'+n+'fv',function(loc,tr,v,so,sl){"
+    "      uni(this,loc,15+i,0,(v&&v.length!==undefined)?Array.prototype.slice.call(v,so||0,sl?(so||0)+sl:undefined):[],tr); }); });"
     /* buffers and attributes */
-    "    m('bindBuffer',function(t,b){ var s=st(this), id=idOf(s,b,'b',true); if(id<0) return; if(t!==0x8892&&t!==0x8893&&!(two&&(t===0x8F36||t===0x8F37||t===0x8A11))){ err(s,0x0500); return; }"
+    "    m('bindBuffer',function(t,b){ var s=st(this), id=idOf(s,b,'b',true); if(id<0) return; if(t!==0x8892&&t!==0x8893&&!(two&&(t===0x8F36||t===0x8F37||t===0x8A11||t===0x8C8E))){ err(s,0x0500); return; }"
     "      if(op(s,'BIND_BUFFER',[t,id])) s.bind[t]=b||null; });"
     "    m('bufferData',function(t,d,u,so,ln){ var s=st(this); if(typeof d==='number'){ var n=Math.max(0,d|0); op(s,'BUFFER_DATA',[t,u,n]); return; }"
     "      if(d===null||d===undefined){ err(s,0x0501); return; } var b=(d instanceof ArrayBuffer)?new Uint8Array(d):viewBytes(d);"
@@ -371,6 +564,8 @@ static const char JGL_SHIM[] =
     "    [1,2,3,4].forEach(function(n){ function va(gl,i,v){ var x=[0,0,0,1]; for(var k=0;k<n;k++) x[k]=+v[k]; op(st(gl),'VERTEX_ATTRIB4F',[i,fb(x[0]),fb(x[1]),fb(x[2]),fb(x[3])]); }"
     "      m('vertexAttrib'+n+'f',function(i){ va(this,i,Array.prototype.slice.call(arguments,1)); });"
     "      m('vertexAttrib'+n+'fv',function(i,v){ va(this,i,v); }); });"
+    "    m('getVertexAttribOffset',function(){ return 0; });"
+    "    m('compressedTexImage2D',function(){ err(st(this),0x0500); }); m('compressedTexSubImage2D',function(){ err(st(this),0x0500); });"
     "    m('getVertexAttrib',function(){ return null; });"
     "    m('getBufferParameter',function(){ return null; });"
     /* textures */
@@ -381,26 +576,30 @@ static const char JGL_SHIM[] =
     "    m('getTexParameter',function(){ return null; });"
     "    m('generateMipmap',function(t){ op(st(this),'GENERATE_MIPMAP',[t]); });"
     "    m('pixelStorei',function(p,v){ var s=st(this); if(p===0x0CF5) s.unpack.align=(v===1||v===2||v===4||v===8)?v:s.unpack.align;"
-    "      else if(p===0x9240) s.unpack.flip=!!v; else if(p===0x9241) s.unpack.premul=!!v; else if(p===0x0D05) s.pack=v; });"
-    "    function fixFmt(f,t){ if(!two) return f; return f; }"
-    "    m('texImage2D',function(t,l,ifm,a,b,c,d,e,f){ var s=st(this);"
+    "      else if(p===0x9240) s.unpack.flip=!!v; else if(p===0x9241) s.unpack.premul=!!v; else if(p===0x0D05) s.pack=v;"
+    "      else if(two&&UP[p]){ if(v<0) err(s,0x0501); else s.unpack[UP[p]]=v|0; } });"
+    "    var UP={0x0CF2:'row',0x806E:'rows',0x0CF4:'skipX',0x0CF3:'skipY',0x806D:'skipZ'};"
+    "    function isView(p){ return ArrayBuffer.isView(p); }"
+    "    m('texImage2D',function(t,l,ifm,a,b,c,d,e,f,so){ var s=st(this);"
     "      if(arguments.length>=8){ var w=a,h=b,fm=d,ty=e,px=f; if(c!==0){ err(s,0x0501); return; }"
     "        if(px===null||px===undefined){ op(s,'TEX_IMAGE_2D',[t,l,ifm,w,h,fm,ty]); return; }"
-    "        var u=packView(s,px,w,h,fm,ty); if(u) op(s,'TEX_IMAGE_2D',[t,l,ifm,w,h,fm,ty],u); return; }"
+    "        if(typeof px==='number'){ err(s,0x0502); return; }"
+    "        if(!isView(px)){ var p=domPixels(s,px,fm,ty,w,h); if(p) op(s,'TEX_IMAGE_2D',[t,l,ifm,w,h,fm,ty],p.data); return; }"
+    "        var u=packView(s,px,w,h,fm,ty,so); if(u) op(s,'TEX_IMAGE_2D',[t,l,ifm,w,h,fm,ty],u); return; }"
     "      var r=domPixels(s,c,a,b); if(r) op(s,'TEX_IMAGE_2D',[t,l,ifm,r.w,r.h,a,b],r.data); });"
-    "    m('texSubImage2D',function(t,l,x,y,a,b,c,d,e){ var s=st(this);"
+    "    m('texSubImage2D',function(t,l,x,y,a,b,c,d,e,so){ var s=st(this);"
     "      if(arguments.length>=9){ var w=a,h=b,fm=c,ty=d,px=e; if(px===null||px===undefined){ err(s,0x0501); return; }"
-    "        var u=packView(s,px,w,h,fm,ty); if(u) op(s,'TEX_SUB_IMAGE_2D',[t,l,x,y,w,h,fm,ty],u); return; }"
+    "        if(typeof px==='number'){ err(s,0x0502); return; }"
+    "        if(!isView(px)){ var p=domPixels(s,px,fm,ty,w,h); if(p) op(s,'TEX_SUB_IMAGE_2D',[t,l,x,y,w,h,fm,ty],p.data); return; }"
+    "        var u=packView(s,px,w,h,fm,ty,so); if(u) op(s,'TEX_SUB_IMAGE_2D',[t,l,x,y,w,h,fm,ty],u); return; }"
     "      var r=domPixels(s,c,a,b); if(r) op(s,'TEX_SUB_IMAGE_2D',[t,l,x,y,r.w,r.h,a,b],r.data); });"
-    "    if(two){ m('texStorage2D',function(t,lv,ifm,w,h){ var s=st(this); for(var i=0;i<lv;i++){ op(s,'TEX_IMAGE_2D',[t,i,ifm,Math.max(1,w>>i),Math.max(1,h>>i),base(ifm),btype(ifm)]); } }); }"
-    "    function base(f){ var m2={0x8058:0x1908,0x8051:0x1907,0x8229:0x1903,0x822B:0x8227,0x881A:0x1908,0x8814:0x1908,0x822E:0x1903,0x8230:0x8227,0x822D:0x1903,0x822F:0x8227,0x8815:0x1907,0x881B:0x1907,0x81A5:0x1902,0x81A6:0x1902,0x88F0:0x84F9,0x8CAC:0x1902,0x8C43:0x1908,0x8C41:0x1907}; return m2[f]||f; }"
-    "    function btype(f){ var m2={0x881A:0x140B,0x8814:0x1406,0x822E:0x1406,0x8230:0x1406,0x822D:0x140B,0x822F:0x140B,0x8815:0x1406,0x881B:0x140B,0x81A5:0x1403,0x81A6:0x1405,0x88F0:0x84FA,0x8CAC:0x1406}; return m2[f]||0x1401; }"
+    "    m('copyTexImage2D',function(t,l,ifm,x,y,w,h,b){ var s=st(this); if(b!==0||w<0||h<0){ err(s,0x0501); return; } op(s,'COPY_TEX_IMAGE_2D',[t,l,ifm,x|0,y|0,w,h]); });"
+    "    m('copyTexSubImage2D',function(t,l,dx,dy,x,y,w,h){ var s=st(this); if(dx<0||dy<0||w<0||h<0){ err(s,0x0501); return; } op(s,'COPY_TEX_SUB_IMAGE_2D',[t,l,dx,dy,x|0,y|0,w,h]); });"
     /* framebuffers */
-    "    m('bindFramebuffer',function(t,f){ var s=st(this), id=idOf(s,f,'f',true); if(id<0) return; if(op(s,'BIND_FRAMEBUFFER',[t,id])) s.fbo=f||null; });"
+    "    m('bindFramebuffer',function(t,f){ var s=st(this), id=idOf(s,f,'f',true); if(id<0) return; if(op(s,'BIND_FRAMEBUFFER',[t,id])){ if(t!==0x8CA8) s.fbo=f||null; if(t!==0x8CA9) s.rfbo=f||null; } });"
     "    m('framebufferTexture2D',function(t,at,tt,x,l){ var s=st(this), id=idOf(s,x,'t',true); if(id>=0) op(s,'FRAMEBUFFER_TEXTURE_2D',[t,at,tt,id,l|0]); });"
     "    m('bindRenderbuffer',function(t,r){ var s=st(this), id=idOf(s,r,'r',true); if(id<0) return; if(op(s,'BIND_RENDERBUFFER',[t,id])) s.rbo=r||null; });"
     "    m('renderbufferStorage',function(t,f,w,h){ op(st(this),'RENDERBUFFER_STORAGE',[t,f,w,h]); });"
-    "    if(two) m('renderbufferStorageMultisample',function(t,n,f,w,h){ op(st(this),'RENDERBUFFER_STORAGE',[t,f,w,h]); });"
     "    m('framebufferRenderbuffer',function(t,at,rt,r){ var s=st(this), id=idOf(s,r,'r',true); if(id>=0) op(s,'FRAMEBUFFER_RENDERBUFFER',[t,at,rt,id]); });"
     "    m('checkFramebufferStatus',function(t){ var r=q(st(this),'CHECK_FRAMEBUFFER',[t]); return r?r[0]>>>0:0; });"
     "    if(two) m('drawBuffers',function(b){ var a=[0,0,0,0,0,0,0,0], n=Math.min(8,b.length); for(var i=0;i<n;i++) a[i]=b[i]; op(st(this),'DRAW_BUFFERS',[n].concat(a)); });"
@@ -421,19 +620,19 @@ static const char JGL_SHIM[] =
     "    m('blendColor',function(r,g2,b,a){ op(st(this),'BLEND_COLOR',[fb(r),fb(g2),fb(b),fb(a)]); });"
     "    m('depthFunc',function(f){ op(st(this),'DEPTH_FUNC',[f]); });"
     "    m('depthMask',function(f){ op(st(this),'DEPTH_MASK',[f?1:0]); });"
-    "    m('depthRange',function(){});"
+    "    m('depthRange',function(n,f){ op(st(this),'DEPTH_RANGE',[fb(n),fb(f)]); });"
     "    m('colorMask',function(r,g2,b,a){ op(st(this),'COLOR_MASK',[r?1:0,g2?1:0,b?1:0,a?1:0]); });"
     "    m('cullFace',function(f){ op(st(this),'CULL_FACE',[f]); });"
     "    m('frontFace',function(f){ op(st(this),'FRONT_FACE',[f]); });"
     "    m('lineWidth',function(w){ op(st(this),'LINE_WIDTH',[fb(w)]); });"
     "    m('polygonOffset',function(a,b){ op(st(this),'POLYGON_OFFSET',[fb(a),fb(b)]); });"
     "    m('stencilFunc',function(f,r,mk){ op(st(this),'STENCIL_FUNC',[f,r|0,mk>>>0]); });"
-    "    m('stencilFuncSeparate',function(fc,f,r,mk){ op(st(this),'STENCIL_FUNC',[f,r|0,mk>>>0]); });"
+    "    m('stencilFuncSeparate',function(fc,f,r,mk){ op(st(this),'STENCIL_FUNC_SEPARATE',[fc,f,r|0,mk>>>0]); });"
     "    m('stencilOp',function(a,b,c){ op(st(this),'STENCIL_OP',[a,b,c]); });"
-    "    m('stencilOpSeparate',function(fc,a,b,c){ op(st(this),'STENCIL_OP',[a,b,c]); });"
+    "    m('stencilOpSeparate',function(fc,a,b,c){ op(st(this),'STENCIL_OP_SEPARATE',[fc,a,b,c]); });"
     "    m('stencilMask',function(v){ op(st(this),'STENCIL_MASK',[v>>>0]); });"
-    "    m('stencilMaskSeparate',function(fc,v){ op(st(this),'STENCIL_MASK',[v>>>0]); });"
-    "    m('hint',function(){}); m('sampleCoverage',function(){});"
+    "    m('stencilMaskSeparate',function(fc,v){ op(st(this),'STENCIL_MASK_SEPARATE',[fc,v>>>0]); });"
+    "    m('hint',function(){}); m('sampleCoverage',function(v,i){ op(st(this),'SAMPLE_COVERAGE',[fb(v),i?1:0]); });"
     /* drawing */
     "    m('drawArrays',function(md,f,c){ var s=st(this); if(op(s,'DRAW_ARRAYS',[md,f|0,c|0])) dirty(s); });"
     "    m('drawElements',function(md,c,t,off){ var s=st(this); if(op(s,'DRAW_ELEMENTS',[md,c|0,t,off|0])) dirty(s); });"
@@ -452,12 +651,15 @@ static const char JGL_SHIM[] =
     "        case 0x0BA2: return new Int32Array(s.vp); case 0x0C10: return new Int32Array(s.sc); case 0x0C22: return new Float32Array(s.cc);"
     "        case 0x8B8D: return s.prog; case 0x8894: return s.bind[0x8892]||null; case 0x8895: return s.bind[0x8893]||null;"
     "        case 0x8069: return s.tex[s.unit+':'+0x0DE1]||null; case 0x8514: return s.tex[s.unit+':'+0x8513]||null; case 0x84E0: return s.unit;"
-    "        case 0x8CA6: return s.fbo; case 0x8CA7: return s.rbo; case 0x85B5: return s.vao;"
+    "        case 0x8CA6: return s.fbo; case 0x8CAA: return s.rfbo||null; case 0x8A28: return s.bind[0x8A11]||null; case 0x8C8F: return s.bind[0x8C8E]||null; case 0x8E25: return s.tfb; case 0x8E24: return !!(two&&(s.tfb?OB.get(s.tfb).tf:s.tf0).on); case 0x8E23: return !!(two&&(s.tfb?OB.get(s.tfb).tf:s.tf0).pause); case 0x8919: return s.smp[s.unit-0x84C0]||null;"
+    "        case 0x806A: return s.tex[s.unit+':'+0x806F]||null; case 0x8C1D: return s.tex[s.unit+':'+0x8C1A]||null;"
+    "        case 0x0CF2: return s.unpack.row; case 0x0CF3: return s.unpack.skipY; case 0x0CF4: return s.unpack.skipX; case 0x806D: return s.unpack.skipZ; case 0x806E: return s.unpack.rows; case 0x8CA7: return s.rbo; case 0x85B5: return s.vao;"
     "        case 0x9240: return s.unpack.flip; case 0x9241: return s.unpack.premul; case 0x0CF5: return s.unpack.align; case 0x0D05: return s.pack;"
     "        case 0x0BE2: case 0x0B44: case 0x0B71: case 0x0BD0: case 0x8037: case 0x0C11: case 0x0B90: return !!s.caps[pn];"
-    "        case 0x9243: return 0x9244; case 0x8B9B: return 0x8B9B; }"
+    "        case 0x86A3: return new Uint32Array(0); case 0x9243: return 0x9244; case 0x8B9B: return 0x8B9B; }"
     "      if(Object.prototype.hasOwnProperty.call(LIM,pn)){ var v=LIM[pn]; return Array.isArray(v)?(pn===0x0D3A?new Int32Array(v):new Float32Array(v)):v; }"
     "      err(s,0x0500); return null; });"
+    "    if(two) gl2(m);"
     "    m('getFramebufferAttachmentParameter',function(){ return null; });"
     "    m('getRenderbufferParameter',function(){ return null; });"
     "    m('getUniform',function(){ return null; });"
@@ -470,9 +672,9 @@ static const char JGL_SHIM[] =
     "      preserveDrawingBuffer:!!at.preserveDrawingBuffer,powerPreference:'default',failIfMajorPerformanceCaveat:false,desynchronized:false,xrCompatible:false};"
     "    var fl=(two?1:0)|(attrs.alpha?2:0)|(attrs.depth?4:0)|(attrs.stencil?8:0), id=N.create(fl); if(id<0) return null;"
     "    var gl=Object.create((two?GL2:GL1).prototype);"
-    "    ST.set(gl,{id:id,el:el,two:two,attrs:attrs,lost:false,err:0,dirty:false,next:{b:0,s:0,p:0,t:0,f:0,r:0,v:0},free:{b:[],s:[],p:[],t:[],f:[],r:[],v:[]},"
-    "      lnext:0,lfree:[],prog:null,bind:{},tex:{},unit:0x84C0,fbo:null,rbo:null,vao:null,caps:{0x0BD0:true},vp:[0,0,el.width,el.height],sc:[0,0,el.width,el.height],cc:[0,0,0,0],"
-    "      unpack:{align:4,flip:false,premul:false},pack:4,ext:{}});"
+    "    ST.set(gl,{id:id,el:el,two:two,attrs:attrs,lost:false,err:0,dirty:false,next:{b:0,s:0,p:0,t:0,f:0,r:0,v:0,m:0,q:0,x:0},free:{b:[],s:[],p:[],t:[],f:[],r:[],v:[],m:[],q:[],x:[]},"
+    "      lnext:0,lfree:[],prog:null,bind:{},tex:{},unit:0x84C0,fbo:null,rbo:null,vao:null,rfbo:null,smp:{},qa:{},ubo:{},tf0:{on:false,pause:false,ix:{}},tfb:null,caps:{0x0BD0:true},vp:[0,0,el.width,el.height],sc:[0,0,el.width,el.height],cc:[0,0,0,0],"
+    "      unpack:{align:4,flip:false,premul:false,row:0,rows:0,skipX:0,skipY:0,skipZ:0},pack:4,ext:{}});"
     "    return gl; };"
     " })";
 

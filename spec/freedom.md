@@ -133,6 +133,9 @@ SALIDA --dump-layout (stdout):
 scroll, el PNG su lienzo y `scrollHeight` su valor desde ESE único número: antes solo el PNG
 medía las cajas y la ventana se detenía en 1080 px (la portada de Wikipedia «cortada»).
 Candado: `test_dump_layout_total_h_covers_overflowing_content`.
+También cubre dónde **deja** cada caja su `transform` (tanda 160), salvo que una caja la recorte o que el
+`transform` se esté animando. Candado: `test_the_page_reaches_what_a_transform_moves`;
+`examples/transform-extent.html`.
 
 ### `--download-pdf` / `--download-png`: razón de ser (revisión visual)
 

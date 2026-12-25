@@ -66,6 +66,14 @@ static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double fre
     for (size_t k = 0; k < n; ++k) L->boxes[idx[k]].h += gpx[k];
 }
 
+/* The bottom margin of the last child, kept inside by a formatting context, border or padding: room
+ * under it, or, when negative, a content that ends above it (CSS 2.1 10.6.3, 10.6.7), never above top. */
+void spend_last_margin(rc_state *s, double top) {
+    if (s->prev_bottom > 0.0) s->cur_top += s->prev_bottom;
+    else if (s->prev_bottom < 0.0 && s->cur_top > top)
+        s->cur_top = (s->cur_top + s->prev_bottom > top) ? s->cur_top + s->prev_bottom : top;
+}
+
 void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
     if (s->box_depth <= 0) return;
     flush_line(L, s, th);
@@ -86,8 +94,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
      * arrives -- so a padded card ended exactly its last paragraph's margin short,
      * which is every card, panel and hero section on the web. */
     int keeps_mb = ob->bfc || !bf_margins_adjoin(ob->bb, ob->pb);
-    if (keeps_mb && s->prev_bottom > 0.0)
-        s->cur_top += s->prev_bottom;
+    if (keeps_mb) spend_last_margin(s, (ob->box_idx < L->nbox ? L->boxes[ob->box_idx].top - ob->rel_dy : 0.0) + ob->bt + ob->pt);
     if (ob->holds_floats && s->float_depth >= s->box_depth) rc_float_clear(s);
     s->cur_top += ob->pb + ob->bb;   /* bottom padding + border close the border box */
     if (ob->box_idx < L->nbox) {
@@ -221,6 +228,10 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
         double neg = (ob->margin_bottom < ob->chain_neg) ? ob->margin_bottom : ob->chain_neg;
         s->cur_top -= ob->chain_margin;
         s->prev_bottom = pos + neg;
+    }
+    if (ob->atom) {                          /* the margin box is what its line holds */
+        s->cur_top += s->prev_bottom;
+        s->prev_bottom = 0.0;
     }
     s->box_depth--;
     /* One whose top margin already met its parent's: the bottom one joins them, and the parent still
@@ -356,7 +367,8 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
     double chain_margin = 0.0, chain_pos = 0.0, chain_neg = 0.0;
     size_t chain_first = L->nbox;   /* the index rc_add_box will give this box */
     int collapsed_out = 0;
-    if (collapse_into_parent(L, s, my_mt)) {
+    const int atom = def->display == CSS_DISP_INLINE_BLOCK;   /* alone on its line: its margins meet no other */
+    if (!atom && collapse_into_parent(L, s, my_mt)) {
         const rc_open_box *par = &s->box_stack[s->box_depth - 1];
         chain_margin = par->chain_margin;
         chain_pos = par->chain_pos;
@@ -376,7 +388,7 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
          * formatting context and nothing collapses with the canvas (CSS 2.1
          * 8.3.1), so `body{margin:8px}` puts the page 8px down, as in Firefox. */
         int in_column = s->box_depth > 0 && s->box_stack[s->box_depth - 1].holds_floats == 3;
-        double gap = in_column ? s->prev_bottom + my_mt : bf_collapse(s->prev_bottom, my_mt);
+        double gap = (in_column || atom) ? s->prev_bottom + my_mt : bf_collapse(s->prev_bottom, my_mt);
         s->cur_top += gap;
         chain_margin = gap;
         chain_pos = (s->prev_bottom > my_mt) ? s->prev_bottom : my_mt;
@@ -585,7 +597,8 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc
         ob->float_base = s->float_base;
         if (ob->holds_floats >= 2) s->float_base = s->nfloats;
         /* A generated `display:table` (the clearfix ::before) keeps the margins around it apart. */
-        ob->bfc = founder || def->holds_floats >= 2 || region_root || def->display == CSS_DISP_TABLE;
+        ob->bfc = founder || def->holds_floats >= 2 || region_root || def->display == CSS_DISP_TABLE || atom;
+        ob->atom = atom;
         ob->clamp_lines = (def->line_clamp > 0) ? def->line_clamp : 0;
         /* Resolved here because ctx_w -- the containing block width the percentage
          * half measures against -- is only in hand at open time. */
@@ -1066,7 +1079,8 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
         int ib_atom = (d->display == CSS_DISP_INLINE_BLOCK &&
                        s->line_open && (L->nfrag > s->line_first || s->ibx_open > 0));
         int ib_empty = (!ib_atom && d->display == CSS_DISP_INLINE_BLOCK && k == n - 1 &&
-                        empty_atom_continues_line(doc, run_i, path[k]));
+                        (empty_atom_continues_line(doc, run_i, path[k]) ||
+                         (run_i < rd_count(doc) && rd_at(doc, run_i)->kind == RD_PARAGRAPH && rd_at(doc, run_i)->img_strut == 1)));
         int ib_lead = (!ib_atom && !ib_empty && d->display == CSS_DISP_INLINE_BLOCK &&
                        s->ibx_open == 0 &&
                        (s->icon_lead ||
@@ -1085,8 +1099,6 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
              * author margin is what is left once the padding is taken back out. */
             double iml = bx_lp_px(d->box_l, d->box_l_pct, ictx_w) - ipl;
             double imr = bx_lp_px(d->box_r, d->box_r_pct, ictx_w) - ipr;
-            if (iml < 0.0) iml = 0.0;
-            if (imr < 0.0) imr = 0.0;
             /* An atom that does not fit what is left of the line goes whole to the next one. */
             if (ib_atom && !ib_block && !inside_atom(s) && !s->nowrap && cr != NULL &&
                 (L->nfrag > s->line_first || s->line_atoms > 0)) {
@@ -1144,6 +1156,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                 if (ib->min_w < floor_w) ib->min_w = floor_w;
                 if (ib->min_w < 0.0) ib->min_w = 0.0;
                 if (ib->min_h < 0.0) ib->min_h = 0.0;
+                if (k == n - 1) line_note_strut(cr, s, th, rd_at(doc, run_i));
             }
             s->ibx_open = s->n_ibx;
             /* Its content flows from the left padding edge; only an EMPTY atom has no

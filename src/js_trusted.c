@@ -311,6 +311,7 @@ static const char JT_WS_SHIM[] =
     "    if(pr!=='wss:') throw err('SecurityError','Only wss: WebSocket connections are allowed');"
     "    if(nlive>=MAXS) throw err('SecurityError','Too many WebSocket connections');"
     "    var href='wss:'+u.href.slice(u.protocol.length);"
+    "    if(g.__cspConnect&&!g.__cspConnect(href)) throw err('SecurityError','The operation is insecure.');"
     "    var id=++seq, self=this; nlive++;"
     "    live[id]=this; g.__objRegister(id,this);"
     "    Object.defineProperty(this,'url',{value:href});"
@@ -426,7 +427,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
             size_t n = 0;
             const char *str = NULL;
             if (JS_ToInt32(jsctx, &kind, kv) == 0 && JS_ToInt32(jsctx, &id, iv) == 0
-                && ((kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST) || (kind >= JT_WS_CLIPBOARD && kind <= JT_WS_FILES)))
+                && ((kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST) || (kind >= JT_WS_CLIPBOARD && kind <= JT_WS_FILES) || kind == JT_WS_FACES || kind == JT_WS_FULLSCREEN))
                 str = JS_ToCStringLen(jsctx, &n, dv);
             if (kind == JT_WS_FORM_MULTIPART && !upload && JS_GetTypedArrayType(dv) == JS_TYPED_ARRAY_UINT8) {
                 const uint8_t *u8 = JS_GetUint8Array(jsctx, &n, dv);
@@ -461,12 +462,12 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
 }
 
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len) {
-    if (ctx == NULL || kind < JT_WSE_OPEN || (kind > JT_WSE_PORT_MSG && kind != JT_WSE_ADDONS && kind != JT_WSE_FILES)) return 0;
+    if (ctx == NULL || kind < JT_WSE_OPEN || (kind > JT_WSE_PORT_MSG && kind != JT_WSE_ADDONS && kind != JT_WSE_FILES && kind != JT_WSE_FULLSCREEN)) return 0;
     if (data == NULL) len = 0;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 0;
     JSValue global = JS_GetGlobalObject(jsctx);
-    JSValue fn = JS_GetPropertyStr(jsctx, global, kind == JT_WSE_FILES ? "__filesPicked" : "__wsEvent");
+    JSValue fn = JS_GetPropertyStr(jsctx, global, kind == JT_WSE_FILES ? "__filesPicked" : kind == JT_WSE_FULLSCREEN ? "__fsEvent" : "__wsEvent");
     int delivered = 0;
     if (JS_IsFunction(jsctx, fn)) {
         JSValue payload = (kind == JT_WSE_BINARY)

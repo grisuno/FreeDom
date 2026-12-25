@@ -15,6 +15,7 @@ typedef enum ab_page {
     AB_NONE = 0,       /* not an internal page */
     AB_BLANK,          /* about:blank */
     AB_PREFERENCES,    /* about:preferences (aliases: about:settings, about:config) */
+    AB_ADDONS,         /* about:addons: the settings, open at the extensions */
     AB_BOOKMARKS       /* about:bookmarks (alias: about:history) */
 } ab_page;
 

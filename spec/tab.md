@@ -537,3 +537,38 @@ manejadores de eventos entraban a QuickJS por `jn_host_eval`, sin plazo armado: 
 `OP_TICK_LAZY`: vale para tick, clic, evento, ratón, popstate y mensaje. Un `mouseover` que no tocó el DOM
 re-derivaba la vista entera (GitHub: ~400 ms por movimiento de puntero). `OP_ANCHOR` nunca es perezoso:
 `:target` cambia la cascada sin mutar el árbol. Las garantías son las de «Tick sin cambios».
+
+## URL base del documento (`tab_child_base`, 2026-12-25)
+
+Toda dirección relativa se resuelve contra la **URL base del documento** (HTML §4.2.3), en un solo
+sitio: `child_abs`. La base es la del primer `<base href>` válido resuelto contra la dirección del
+documento, o la dirección del documento si no hay. Se guarda por generación del DOM y se olvida al
+cargar otro documento (`child_base_forget`).
+
+- **Dado** un iframe `https://a/x/` dentro de `https://b/` **cuando** pide `<script src="m.js">`
+  **entonces** la dirección es `https://a/x/m.js`. Antes era `https://b/m.js`: el padre la resolvía contra
+  la página de la pestaña (los iframes de Stripe daban 404).
+- **Dado** `<base href="/v2/">` **entonces** scripts, hojas, imágenes, enlaces, formularios y fondos la
+  usan (`pv_rebase` sobre la vista ya construida); `#fragmento` sigue siendo de este documento.
+- Un `<base>` con un esquema que no es http(s) se ignora. La base solo cambia **qué** se pide: el padre
+  sigue juzgando la dirección absoluta con toda su política y el origen que él conoce.
+
+Verificación: `test_relative_addresses_use_the_document_base` (`tests/test_tab.c`).
+
+## `TAG_LAYOUT` (11) — medir durante la carga
+
+Un script que lee `offsetWidth` antes de la primera vista recibe geometría real: el worker manda su vista, el padre la
+maqueta y devuelve las cajas. Solo con red concedida; contrato y topes en `spec/js_geom.md` §11.
+
+## `TAB_NET_INLINE_BIT` de `OP_LOAD`
+
+El padre dice si la respuesta que entregó el documento admite manejadores en línea (`tab_set_inline_handlers`, apagado
+por defecto; `spec/csp.md`). Sin red concedida el bit no existe.
+
+## Cambio de tamaño (`OP_RESIZE`, tanda 160)
+
+`tab_resize(t, w, h)` manda `[viewport:int32]` sin respuesta: el worker marca la vista como vieja y el siguiente tick la
+trae con `@media`, `vw` y los porcentajes de la raíz al tamaño nuevo. Antes la página conservaba el del momento de la
+carga para siempre. La ventana lo manda cuando el borde lleva `VIEW_SETTLE_MS` quieto y nunca con un trabajo en curso
+(`TAB_ERR_BUSY`). Una página sin confianza solo recibe el ancho: el alto real es identidad. En una de confianza la
+geometría (`OP_GEOM`) trae el mismo dato y además dispara `resize`.

@@ -53,7 +53,7 @@ static const kw KW[] = {
     { "empty-cells", AT(empty_cells), { NULL, "show", "hide" } },
     { "caption-side", AT(caption_side), { NULL, "top", "bottom" } },
     { "table-layout", AT(table_layout), { NULL, "auto", "fixed" } },
-    { "font-variant-caps", AT(font_variant), { NULL, "normal", "small-caps" } },
+    { "font-variant-caps", AT(font_variant), { NULL, "normal", "small-caps", "all-small-caps" } },
     { "hyphens", AT(hyphens), { NULL, "none", "manual", "auto" } },
     { "user-select", AT(user_select), { NULL, "none", "text", "all", "auto" } },
     { "appearance", AT(appearance), { NULL, "auto", "none" } },
@@ -191,6 +191,7 @@ static void background_image(const css_style *s, wr *w) {
         if (!even && s->bg_grad_pos[i] >= 0) add(w, " %g%%", s->bg_grad_pos[i] / 10.0);
     }
     add(w, ")");
+    if (s->bg_image_url2[0] != '\0') add(w, ", url(\"%s\")", s->bg_image_url2);
 }
 
 static void tracks(wr *w, int n, const int *t) {

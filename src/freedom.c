@@ -13,8 +13,11 @@
 #include <unistd.h>
 
 #include "download.h"
+#include "freedom_build.h"
 #include "dom_debug.h"
 #include "html_parse.h"
+#include "csp.h"
+#include "csp_match.h"
 #include "freebug.h"
 #include "fb_panes.h"
 #include "hostblock.h"
@@ -82,7 +85,7 @@ static void print_usage(FILE *fp, const char *prog) {
     fprintf(fp, "  --dump-css: headless, print the resolved CSS property dump (boxes + block properties) to stdout\n");
     fprintf(fp, "  --dump-layout: headless, print the resolved layout (box rects + positioned boxes) to stdout\n");
     fprintf(fp, "  --dump-css-drops: headless, list the author-CSS declarations the parser discarded (property + cause)\n");
-  fprintf(fp, "  --dump-timings: headless, print per-stage render timings (fetch/ipc/rd_build/paint) to stdout\n");
+  fprintf(fp, "  --dump-timings: headless, print per-stage render timings (fetch/parse/style/script/view/subreq/ipc/rd_build/layout/paint) to stdout\n");
     fprintf(fp, "  --dump-video-url: headless, print the first detected video source URL to stdout (no truncation)\n");
     fprintf(fp, "  --dump-video=PATH: headless download and save video stream from a URL to PATH\n");
     fprintf(fp, "                     ('-' for stdout, pipable to ffplay -i pipe:0)\n");
@@ -194,6 +197,8 @@ static int g_dump_video_url = 0;
 /* When nonzero, the headless render runs the page's inline JS (tab_load_full run_js).
  * Set by --dump-console and by --js resolving to "on". Default off (Secure by Default). */
 static int g_headless_js = 0;
+static int g_headless_inline = 0;    /* its Content-Security-Policy admits inline handlers (spec/csp.md) */
+static char *g_headless_csp = NULL;  /* the policies it came with */
 static int g_headless_rpolicy = 0;   /* the document's Referrer Policy (spec/req_meta.md) */
 
 /* HTTP Basic Authentication for headless mode. Set by --user=username:password. */
@@ -680,6 +685,7 @@ typedef struct {
     char       *text[HL_FONT_MAX_SHEETS];
     size_t      len[HL_FONT_MAX_SHEETS];
     size_t      n, bytes;
+    unsigned    weights;
 } hl_font_stash;
 
 static void hl_font_stash_free(hl_font_stash *s) {
@@ -701,6 +707,7 @@ static void hl_css_sink(void *vctx, const char *url,
     hl_font_stash *s = (hl_font_stash *)vctx;
     (void)ctype;   /* tab_serve_subreq only calls us for 2xx CSS bodies */
     if (s == NULL || url == NULL || body == NULL || len == 0) return;
+    s->weights |= wf_weights_used(body, len);
     if (!wf_declares_face(body, len)) return;
     if (s->n >= HL_FONT_MAX_SHEETS) return;
     if (len > HL_FONT_MAX_BYTES - s->bytes) return;
@@ -740,6 +747,17 @@ static int hl_font_fetch(void *vctx, const char *url,
     const char *top = (s != NULL) ? s->top_url : NULL;
     return headless_fetch((void *)(uintptr_t)top, "GET", url, NULL, 0,
                           out_status, out_body, out_len, out_ctype);
+}
+
+typedef struct hl_layout { wc_caps wc; const char *top_url; } hl_layout;
+
+/* tab_layout_fn: the page as a load script finds it, laid out as the export would be. */
+static int hl_measure(void *ctx, const pv_view *view, jg_table *out) {
+    const hl_layout *h = (const hl_layout *)ctx;
+    rd_doc *doc = NULL;
+    int ok = rd_build(view, wc_render_caps(h->wc), h->top_url, &doc) == RD_OK && ui_page_geometry(doc, out) == UI_OK;
+    rd_free(doc);
+    return ok ? 0 : -1;
 }
 
 /* Lays the page out as the export will paint it and hands that geometry to a trusted page's JS
@@ -793,6 +811,8 @@ static int render_page(const char *html, size_t len, const char *top_url,
     if (dl_is_image_page(html, len)) wc.images = true;
     wc.ext_styles = wxs_styles(g_webext, top_url, 0);   /* the user's styles: presentation only */
     tab_set_net_allowed(t, wc.net);
+    tab_set_inline_handlers(t, g_headless_inline);
+    if (tab_set_csp(t, g_headless_csp) != 0) wc.net = 0;
     (void)tab_set_webgl(t, 1, "/proc/self/exe");   /* served only on allow∩js loads (spec/webgl.md) */
     tab_set_identity(t, g_identity_ser);
     tab_set_css_allowed(t, wc.css);
@@ -829,13 +849,22 @@ static int render_page(const char *html, size_t len, const char *top_url,
     tab_set_viewport_w(t, ui_render_viewport_w());
     timings_ensure_init();
     uint64_t ipc_t0 = now_us();
+    hl_layout lay = { wc, top_url };
+    tab_set_layout(t, hl_measure, &lay);
     ts = tab_load_full(t, html, len, top_url, wc.js, 0, 0, &page);
-    pt_record(&g_timings, PT_IPC, pt_elapsed_us(ipc_t0, now_us()));
+    tab_set_layout(t, NULL, NULL);
     if (timings_enabled()) {
-        size_t sn = 0;
-        uint64_t sus = 0;
-        tab_last_subreq_stats(t, &sn, &sus);
-        fprintf(stderr, "stage=subreq n=%zu total_us=%llu\n", sn, (unsigned long long)sus);
+        static const pt_stage stage_of[TAB_PH_N] = { PT_PARSE, PT_STYLE, PT_SCRIPT, PT_VIEW };
+        uint64_t left = pt_elapsed_us(ipc_t0, now_us()), waited = 0, us[TAB_PH_N];
+        tab_last_subreq_stats(t, NULL, &waited);
+        tab_last_phases(t, us);
+        us[TAB_PH_SCRIPT] = pt_elapsed_us(waited, us[TAB_PH_SCRIPT]);   /* the wait has its own line */
+        for (int i = 0; i < TAB_PH_N; ++i) {
+            pt_record(&g_timings, stage_of[i], us[i]);
+            left = pt_elapsed_us(us[i], left);
+        }
+        pt_record(&g_timings, PT_SUBREQ, waited);
+        pt_record(&g_timings, PT_IPC, pt_elapsed_us(waited, left));
     }
 
     /* The prefetch window ends with the load: rebind the direct fetcher and drop
@@ -864,7 +893,7 @@ static int render_page(const char *html, size_t len, const char *top_url,
             sheets[i].url = fstash.url[i];
         }
         (void)wf_load_document(hl_font_fetch, &fstash, top_url,
-                               sheets, fstash.n, html, len);
+                               sheets, fstash.n, html, len, fstash.weights);
     }
     hl_font_stash_free(&fstash);
 
@@ -966,13 +995,18 @@ static int render_page(const char *html, size_t len, const char *top_url,
         if (rs == RD_OK && rd_count(doc) > 0) {
             long img_h = 0;
             uint64_t paint_t0 = now_us();
-            ui_status ur = caps.images
+            double layout_ms = 0.0;
+            ui_status ur = (caps.images || timings_enabled())   /* no image is allowed in doc without caps.images */
                 ? ui_render_png_frames(doc, t, top_url, img_fetch, img_ctx, hframes.host,
-                                       g_png_out, &img_h)
+                                       g_png_out, &img_h, &layout_ms)
                 : ui_render_png(doc, g_png_out, &img_h);
-            pt_record(&g_timings, PT_PAINT, pt_elapsed_us(paint_t0, now_us()));
+            pt_record(&g_timings, PT_LAYOUT, (uint64_t)(layout_ms * 1000.0));
+            pt_record(&g_timings, PT_PAINT, pt_elapsed_us(paint_t0 + (uint64_t)(layout_ms * 1000.0), now_us()));
             if (ur != UI_OK) {
                 fprintf(stderr, "freedom: could not write PNG to '%s'\n", g_png_out);
+                out_rc = EXIT_ERROR;
+            } else if (img_h <= 0) {       /* a page of nothing but undrawn boxes: no file was written */
+                fprintf(stderr, "freedom: nothing to render to PNG for this page\n");
                 out_rc = EXIT_ERROR;
             } else {
                 printf("Saved PNG (%ld px): %s\n", img_h, g_png_out);
@@ -1149,6 +1183,11 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
         return EXIT_ERROR;
     }
     g_headless_rpolicy = (int)rqm_rp_from_html((const char *)resp.body, resp.body_len);
+    g_headless_inline = csp_headers_inline_attr_ok(resp.headers);
+    int no_mem = 0;
+    free(g_headless_csp);
+    g_headless_csp = cspm_from_headers(resp.headers, &no_mem);
+    if (no_mem) { sf_response_free(&resp); return EXIT_ERROR; }
     size_t shown_len = 0;
     char *shown = shown_page((const char *)resp.body, resp.body_len, resp.content_type != NULL ? resp.content_type : "",
                              NULL, doc_url, &shown_len);
@@ -1214,6 +1253,7 @@ static int render_local(const char *target, int hop) {
         if (on > 0 && (size_t)on < sizeof origin) top = origin;
     }
     char *nav = NULL;
+    g_headless_inline = 1;   /* a file has no response headers; its <meta> still counts */
     int rc = render_page(html, len, top, g_headless_js ? &nav : NULL);
     free(html);
     if (nav == NULL) return rc;
@@ -1476,7 +1516,7 @@ int main(int argc, char **argv) {
             return EXIT_OK;
         }
         if (strcmp(arg, "--version") == 0 || strcmp(arg, "-V") == 0) {
-            printf("Freedom 0.5.0\n");
+            printf("Freedom %s\n", freedom_build);
             return EXIT_OK;
         }
         if (strcmp(arg, "--headless") == 0 || strcmp(arg, "-H") == 0) {

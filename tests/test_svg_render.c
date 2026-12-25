@@ -534,6 +534,22 @@ static void test_clip_mask_image(void **state) {
     free(im);
 }
 
+static void test_stroke_dashes(void **state) {
+    (void)state;
+    static const char M[] = "<svg viewBox='0 0 9 9'><g stroke-dasharray='4px, 2 1' stroke-dashoffset='-3'><path d='M0 0L9 9'/>"
+        "<path d='M0 0L9 9' stroke-dasharray='none'/></g><path d='M0 0L9 9' style='stroke-dasharray:5'/>"
+        "<path d='M0 0L9 9' stroke-dasharray='0 0'/><path d='M0 0L9 9' stroke-dasharray='1 -1'/>"
+        "<path d='M0 0L9 9' stroke-dasharray='1 2 3 4 5 6 7 8 9'/><path d='M0 0L9 9' stroke-dasharray='10% 2'/></svg>";
+    static const int want[] = { 3, 0, 1, 0, 0, 0, 0 };
+    sv_image *im = (sv_image *)calloc(1, sizeof *im);
+    assert_non_null(im);
+    assert_int_equal(sv_parse(M, sizeof M - 1, im), SV_OK);
+    assert_int_equal(im->nshape, 7);
+    for (int i = 0; i < 7; ++i) assert_int_equal(im->shapes[i].ndash, want[i]);
+    assert_true(im->shapes[0].dash[0] == 4.0 && im->shapes[0].dash[2] == 1.0 && im->shapes[0].dash_offset == -3.0);
+    free(im);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_gradients),
@@ -560,6 +576,7 @@ int main(void) {
         cmocka_unit_test(test_fit_without_viewbox_is_one_to_one),
         cmocka_unit_test(test_inline_root_style_belongs_to_the_box),
         cmocka_unit_test(test_internal_style_sheet_cmocka),
+        cmocka_unit_test(test_stroke_dashes),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

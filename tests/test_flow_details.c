@@ -337,6 +337,101 @@ static void test_store_page_details(void **state) {
     check(T, sizeof T / sizeof *T);
 }
 
+static void test_atoms_alone_and_ratio_items(void **state) {
+    (void)state;
+    static const flow_case T[] = {
+        { "the margins of a lone inline-block stay inside its block",
+          ".a{background:#eee;margin-bottom:9px}.i{display:inline-block;background:#ccf;margin:25px 10px 15px}",
+          "<div class=a><p class=i>x</p><div>d</div></div><div class=a>e</div>",
+          { "x=0.0 top=0.0 w=1000.0 h=80.0", "x=10.0 top=25.0", "x=0.0 top=89.0 w=1000.0 h=20.0" } },
+        { "an item is as tall as its aspect-ratio says", ".f{display:flex;width:600px}.t{width:70%;background:#eee}"
+          ".q{width:30%;aspect-ratio:1/1;background:#ccf}", "<div class=f><p class=t>x</p><div class=q></div></div><p>y</p>",
+          { "x=0.0 top=0.0 w=420.0 h=180.0", "x=420.0 top=0.0 w=180.0 h=180.0", "total_h=200.0" } },
+        { "a template and a datalist are no items", ".f{display:flex;justify-content:space-between;width:300px}"
+          "p{width:50px;background:#eee}", "<div class=f><p>x</p><p>y</p><template>t</template><datalist></datalist></div>",
+          { "x=250.0 top=0.0 w=50.0 h=20.0" } },
+    };
+    check(T, sizeof T / sizeof *T);
+}
+
+static void test_floats_met_in_a_line(void **state) {
+    (void)state;
+    static const char CSS[] = ".a{width:600px;background:#eee;overflow:hidden}.r{float:right;background:#fcc;width:24px}"
+                              ".l{float:left;background:#cfc;width:18px}";
+    static const flow_case T[] = {
+        { "a float after text goes beside its line", CSS, "<div class=a>x<div class=r>dd</div></div>",
+          { "x=0.0 top=0.0 w=600.0 h=20.0", "x=576.0 top=0.0 w=24.0 h=20.0" } },
+        { "the text after it stays on the line", CSS, "<div class=a>x<div class=l>dd</div> y</div>",
+          { "total_h=20.0", "x=0.0 top=0.0 w=18.0" } },
+        { "several pack from the edge", CSS, "<div class=a>x<div class=r>a</div><div class=r>b</div>y</div>",
+          { "total_h=20.0", "x=576.0 top=0.0", "x=552.0 top=0.0" } },
+        { "a block ends the line first", CSS, "<div class=a><p>x</p><div class=r>a</div>y</div>",
+          { "x=576.0 top=20.0", "total_h=40.0" } },
+    };
+    check(T, sizeof T / sizeof *T);
+}
+
+static void test_floats_inside_a_flex_item(void **state) {
+    (void)state;
+    static const char CSS[] = "*{box-sizing:border-box}.f{display:flex;width:600px}.c{flex:0 0 100%;background:#eee}"
+        "h4{margin:0 0 10px;font:inherit}.t{margin-bottom:12px;position:relative;background:#ddd}"
+        ".i{float:right;margin-top:-30px;background:#cfc}.b{display:inline-block;width:80px;background:#fcc}"
+        ".v{display:inline-block;width:100%;margin:25px 10px;background:#ccf}";
+    static const flow_case T[] = {
+        { "its margin pulls it over the block before, whose own margin stays",
+          CSS, "<div class=f><section class=c><div class=t><h4>x</h4><div class=i><a class=b>y</a></div></div>"
+               "<p>z</p></section></div>",
+          { "x=0.0 top=0.0 w=600.0 h=20.0", "x=520.0 top=0.0 w=80.0 h=20.0", "total_h=52.0" } },
+        { "a full-width inline-block overflows by its margins", CSS,
+          "<div class=f><section class=c><p class=v>z</p></section></div>", { "x=10.0 top=25.0 w=600.0 h=20.0" } },
+    };
+    check(T, sizeof T / sizeof *T);
+}
+
+static void test_empty_atoms_and_static_positions(void **state) {
+    (void)state;
+    static const char CSS[] = ".f{font:14px/20px sans-serif}.b{display:inline-block;width:120px;height:30px}"
+        ".c{width:200px;text-align:center;background:#eee}.w{display:inline-block;position:relative;width:120px;"
+        "height:30px}.a{position:absolute;inset:0}.i{display:block;width:100%;height:100%;background:red}"
+        ".k{font-size:20px;line-height:1.5;height:calc(1lh + 4px);background:#cfc}"
+        ".s::after{content:'';position:absolute;width:16px;height:16px;background:red}"
+        ".g{display:grid;grid-template-columns:100px 1fr}.l{float:left;width:700px}";
+    static const flow_case T[] = {
+        { "the strut of the line under an empty inline-block", CSS, "<div class=f><span class=b></span></div><p>y</p>",
+          { "row[0] top=35.0" } },
+        { "and text-align moves it", CSS, "<div class='f c'><span class=b></span></div>",
+          { "w=200.0 h=35.0", "x=40.0 top=0.0 w=120.0 h=30.0" } },
+        { "margins outside an absolute box stay outside", CSS,
+          "<blockquote>T <span class=w><a class=a><span class=i></span></a></span></blockquote>",
+          { "bid=1 x=53.0 top=16.0 w=120.0 h=30.0", "bid=2 x=53.0 top=16.0 w=120.0 h=30.0" } },
+        { "lh inside calc()", CSS, "<div class=k></div>", { "w=1000.0 h=34.0" } },
+        { "a bare <audio> is not rendered", CSS, "<p>x</p><audio></audio><p>y</p>", { "total_h=40.0" } },
+        { "an absolute ::after stays after its text", CSS, "<p>text <a class=s>link</a> more</p>",
+          { "x=59.6 y=0.0 w=16.0 h=16.0" } },
+        { "in a grid item", CSS, "<div class=g><i></i><p>text <a class=s>link</a> more</p></div>",
+          { "x=159.6 y=0.0 w=16.0 h=16.0" } },
+        { "in a float", CSS, "<div class=l><p>text <a class=s>link</a> more</p></div>",
+          { "x=59.6 y=0.0 w=16.0 h=16.0" } },
+    };
+    check(T, sizeof T / sizeof *T);
+}
+
+static void test_the_page_reaches_what_a_transform_moves(void **state) {
+    (void)state;
+    static const char CSS[] = "div{width:60px;height:40px;background:red}.h{overflow:hidden;position:relative}"
+        ".a{position:absolute}";
+    static const flow_case T[] = {
+        { "down", CSS, "<div style='transform:translateY(100px)'></div>", { "total_h=140.0" } },
+        { "inside a box that cuts", CSS, "<div class=h><div style='transform:translateY(400px)'></div></div>",
+          { "total_h=40.0" } },
+        { "an absolute box, up", CSS, "<div class=a style='top:300px;transform:translateY(-100%)'></div>",
+          { "total_h=300.0" } },
+        { "and turned", CSS, "<div class=a style='top:200px;transform:translateY(200%) rotate(45deg)'></div>",
+          { "total_h=335.4" } },
+    };
+    check(T, sizeof T / sizeof *T);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_generated_boxes_are_items),
@@ -356,6 +451,11 @@ int main(void) {
         cmocka_unit_test(test_empty_blocks_and_ceilings),
         cmocka_unit_test(test_table_columns_and_rows),
         cmocka_unit_test(test_store_page_details),
+        cmocka_unit_test(test_atoms_alone_and_ratio_items),
+        cmocka_unit_test(test_floats_met_in_a_line),
+        cmocka_unit_test(test_floats_inside_a_flex_item),
+        cmocka_unit_test(test_empty_atoms_and_static_positions),
+        cmocka_unit_test(test_the_page_reaches_what_a_transform_moves),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

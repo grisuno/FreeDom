@@ -52,17 +52,34 @@ static int16_t to_s16(float v) {
     return (int16_t)(v * MCV_S16_MAX);
 }
 
+/* Sample i of a packed run in fmt; an unknown format is silence. */
+static int16_t sample(const uint8_t *in, int fmt, size_t i) {
+    float f;
+    double d;
+    int32_t w;
+    int16_t h;
+    switch (fmt) {
+    case AV_SAMPLE_FMT_FLT: memcpy(&f, in + i * sizeof f, sizeof f); return to_s16(f);
+    case AV_SAMPLE_FMT_DBL: memcpy(&d, in + i * sizeof d, sizeof d); return to_s16((float)d);
+    case AV_SAMPLE_FMT_S16: memcpy(&h, in + i * sizeof h, sizeof h); return h;
+    case AV_SAMPLE_FMT_S32: memcpy(&w, in + i * sizeof w, sizeof w); return (int16_t)(w / 65536);
+    case AV_SAMPLE_FMT_U8:  return (int16_t)((in[i] - 128) * 256);
+    default: return 0;
+    }
+}
+
 void mcv_audio(const AVFrame *f, uint8_t *dst, int channels) {
     if (f == NULL || dst == NULL) return;
     size_t bytes = mcv_pcm_bytes(f->nb_samples, channels);
     memset(dst, 0, bytes);
-    if (bytes == 0 || f->format != AV_SAMPLE_FMT_FLTP || f->extended_data == NULL) return;
+    int fmt = av_get_packed_sample_fmt((enum AVSampleFormat)f->format), planar = av_sample_fmt_is_planar((enum AVSampleFormat)f->format);
+    if (bytes == 0 || f->extended_data == NULL || fmt == AV_SAMPLE_FMT_NONE) return;
     int have = f->ch_layout.nb_channels;
     for (int c = 0; c < channels && c < have; ++c) {
-        const float *in = (const float *)(const void *)f->extended_data[c];
+        const uint8_t *in = f->extended_data[planar ? c : 0];
         if (in == NULL) continue;
         for (int s = 0; s < f->nb_samples; ++s) {
-            uint16_t u = (uint16_t)to_s16(in[s]);
+            uint16_t u = (uint16_t)sample(in, fmt, planar ? (size_t)s : (size_t)s * (size_t)have + (size_t)c);
             size_t at = ((size_t)s * (size_t)channels + (size_t)c) * sizeof u;
             dst[at] = (uint8_t)(u & 0xffu);
             dst[at + 1u] = (uint8_t)(u >> 8);

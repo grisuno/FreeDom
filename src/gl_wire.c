@@ -10,8 +10,10 @@
  *   i any 32 bits   f float bits   n id 1..MAX   z id 0..MAX   d side 0..MAX_DIM
  *   x attrib index  k uniform kind l mip level   s buffer size o 0/1   r stride 0..255
  *   c components 1..4   q count >= 1   e draw-buffer count 0..8
+ *   v layers 0..MAX_DEPTH   g storage levels   y samples   t uniform buffer index   u texture unit
+ *   w varying count
  *   uppercase: an enumeration set (see in_set). */
-typedef enum blob_kind { B_NONE = 0, B_SRC, B_NAME, B_IMG, B_SUBIMG, B_BUF, B_SUB, B_UNI } blob_kind;
+typedef enum blob_kind { B_NONE = 0, B_SRC, B_NAME, B_IMG, B_SUBIMG, B_IMG3, B_SUBIMG3, B_BUF, B_SUB, B_UNI, B_NAMES } blob_kind;
 
 typedef struct op_def { const char *args; uint8_t blob; uint8_t query; } op_def;
 
@@ -100,6 +102,53 @@ static const op_def OPS[GLW_OP_COUNT] = {
     [GLW_READ_PIXELS]             = { "iidd", B_NONE, 1 },
     [GLW_PRESENT]                 = { "", B_NONE, 1 },
     [GLW_FINISH]                  = { "", B_NONE, 0 },
+    [GLW_TEX_IMAGE_3D]            = { "JlFddvRY", B_IMG3, 0 },
+    [GLW_TEX_SUB_IMAGE_3D]        = { "JlddvddvRY", B_SUBIMG3, 0 },
+    [GLW_TEX_STORAGE_2D]          = { "jgadd", B_NONE, 0 },
+    [GLW_TEX_STORAGE_3D]          = { "Jgaddv", B_NONE, 0 },
+    [GLW_COPY_TEX_IMAGE_2D]       = { "IlFiidd", B_NONE, 0 },
+    [GLW_COPY_TEX_SUB_IMAGE_2D]   = { "Ilddiidd", B_NONE, 0 },
+    [GLW_COPY_TEX_SUB_IMAGE_3D]   = { "Jlddviidd", B_NONE, 0 },
+    [GLW_FRAMEBUFFER_TEXTURE_LAYER] = { "GHzlv", B_NONE, 0 },
+    [GLW_RENDERBUFFER_STORAGE_MS] = { "OyQdd", B_NONE, 0 },
+    [GLW_BLIT_FRAMEBUFFER]        = { "iiiiiiiimb", B_NONE, 0 },
+    [GLW_READ_BUFFER]             = { "N", B_NONE, 0 },
+    [GLW_CLEAR_BUFFER]            = { "1i3iiii", B_NONE, 0 },
+    [GLW_BIND_BUFFER_BASE]        = { "4tz", B_NONE, 0 },
+    [GLW_BIND_BUFFER_RANGE]       = { "4tnis", B_NONE, 0 },
+    [GLW_COPY_BUFFER_SUB_DATA]    = { "TTiis", B_NONE, 0 },
+    [GLW_UNIFORM_BLOCK_BINDING]   = { "nit", B_NONE, 0 },
+    [GLW_CREATE_SAMPLER]          = { "n", B_NONE, 0 },
+    [GLW_DELETE_SAMPLER]          = { "n", B_NONE, 0 },
+    [GLW_BIND_SAMPLER]            = { "uz", B_NONE, 0 },
+    [GLW_SAMPLER_PARAMETERI]      = { "nPi", B_NONE, 0 },
+    [GLW_STENCIL_FUNC_SEPARATE]   = { "KDii", B_NONE, 0 },
+    [GLW_STENCIL_OP_SEPARATE]     = { "KZZZ", B_NONE, 0 },
+    [GLW_STENCIL_MASK_SEPARATE]   = { "Ki", B_NONE, 0 },
+    [GLW_DEPTH_RANGE]             = { "ff", B_NONE, 0 },
+    [GLW_SAMPLE_COVERAGE]         = { "fo", B_NONE, 0 },
+    [GLW_GET_UNIFORM_BLOCK_INDEX] = { "n", B_NAME, 1 },
+    [GLW_GET_UNIFORM_INDEX]       = { "n", B_NAME, 1 },
+    [GLW_GET_UNIFORM_BLOCK_PARAM] = { "ni5", B_NONE, 1 },
+    [GLW_GET_UNIFORM_BLOCK_NAME]  = { "ni", B_NONE, 1 },
+    [GLW_GET_ACTIVE_UNIFORM_PARAM] = { "ni6", B_NONE, 1 },
+    [GLW_CREATE_QUERY]            = { "n", B_NONE, 0 },
+    [GLW_DELETE_QUERY]            = { "n", B_NONE, 0 },
+    [GLW_BEGIN_QUERY]             = { "7n", B_NONE, 0 },
+    [GLW_END_QUERY]               = { "7", B_NONE, 0 },
+    [GLW_CREATE_TFB]              = { "n", B_NONE, 0 },
+    [GLW_DELETE_TFB]              = { "n", B_NONE, 0 },
+    [GLW_BIND_TFB]                = { "z", B_NONE, 0 },
+    [GLW_BEGIN_TFB]               = { "8", B_NONE, 0 },
+    [GLW_END_TFB]                 = { "", B_NONE, 0 },
+    [GLW_PAUSE_TFB]               = { "", B_NONE, 0 },
+    [GLW_RESUME_TFB]              = { "", B_NONE, 0 },
+    [GLW_TFB_VARYINGS]            = { "n9w", B_NAMES, 0 },
+    [GLW_VERTEX_ATTRIB_I4]        = { "xoiiii", B_NONE, 0 },
+    [GLW_GET_QUERY_RESULT]        = { "n", B_NONE, 1 },
+    [GLW_GET_TFB_VARYING]         = { "ni", B_NONE, 1 },
+    [GLW_GET_FRAG_DATA_LOCATION]  = { "n", B_NAME, 1 },
+    [GLW_GET_BUFFER_SUB_DATA]     = { "Tis", B_NONE, 1 },
 };
 
 static int any_of(uint32_t v, const uint32_t *set, size_t n) {
@@ -109,30 +158,60 @@ static int any_of(uint32_t v, const uint32_t *set, size_t n) {
 #define ANY(v, ...) any_of((v), (const uint32_t[]){ __VA_ARGS__ }, \
                            sizeof((const uint32_t[]){ __VA_ARGS__ }) / sizeof(uint32_t))
 
+/* {sized internal format, format, type}: what ES 3.0 (table 3.2) accepts for each. */
+static const uint16_t SIZED[][3] = {
+    { 0x8229, 0x1903, 0x1401 }, { 0x8F94, 0x1903, 0x1400 }, { 0x822D, 0x1903, 0x140B }, { 0x822E, 0x1903, 0x1406 },
+    { 0x8232, 0x8D94, 0x1401 }, { 0x8231, 0x8D94, 0x1400 }, { 0x8234, 0x8D94, 0x1403 }, { 0x8233, 0x8D94, 0x1402 },
+    { 0x8236, 0x8D94, 0x1405 }, { 0x8235, 0x8D94, 0x1404 },
+    { 0x822B, 0x8227, 0x1401 }, { 0x8F95, 0x8227, 0x1400 }, { 0x822F, 0x8227, 0x140B }, { 0x8230, 0x8227, 0x1406 },
+    { 0x8238, 0x8228, 0x1401 }, { 0x8237, 0x8228, 0x1400 }, { 0x823A, 0x8228, 0x1403 }, { 0x8239, 0x8228, 0x1402 },
+    { 0x823C, 0x8228, 0x1405 }, { 0x823B, 0x8228, 0x1404 },
+    { 0x8051, 0x1907, 0x1401 }, { 0x8C41, 0x1907, 0x1401 }, { 0x8D62, 0x1907, 0x1401 }, { 0x8F96, 0x1907, 0x1400 },
+    { 0x8C3A, 0x1907, 0x1406 }, { 0x8C3D, 0x1907, 0x1406 }, { 0x881B, 0x1907, 0x140B }, { 0x8815, 0x1907, 0x1406 },
+    { 0x8D7D, 0x8D98, 0x1401 }, { 0x8D8F, 0x8D98, 0x1400 }, { 0x8D77, 0x8D98, 0x1403 }, { 0x8D89, 0x8D98, 0x1402 },
+    { 0x8D71, 0x8D98, 0x1405 }, { 0x8D83, 0x8D98, 0x1404 },
+    { 0x8058, 0x1908, 0x1401 }, { 0x8C43, 0x1908, 0x1401 }, { 0x8F97, 0x1908, 0x1400 }, { 0x8057, 0x1908, 0x1401 },
+    { 0x8056, 0x1908, 0x1401 }, { 0x8059, 0x1908, 0x8368 }, { 0x881A, 0x1908, 0x140B }, { 0x8814, 0x1908, 0x1406 },
+    { 0x8D7C, 0x8D99, 0x1401 }, { 0x8D8E, 0x8D99, 0x1400 }, { 0x906F, 0x8D99, 0x8368 }, { 0x8D76, 0x8D99, 0x1403 },
+    { 0x8D88, 0x8D99, 0x1402 }, { 0x8D70, 0x8D99, 0x1405 }, { 0x8D82, 0x8D99, 0x1404 },
+    { 0x81A5, 0x1902, 0x1403 }, { 0x81A6, 0x1902, 0x1405 }, { 0x8CAC, 0x1902, 0x1406 },
+    { 0x88F0, 0x84F9, 0x84FA }, { 0x8CAD, 0x84F9, 0x8DAD },
+};
+
+int glw_sized_format(uint32_t ifmt, uint32_t *format, uint32_t *type) {
+    for (size_t i = 0; i < sizeof SIZED / sizeof SIZED[0]; ++i) {
+        if (SIZED[i][0] != ifmt) continue;
+        if (format != NULL) *format = SIZED[i][1];
+        if (type != NULL) *type = SIZED[i][2];
+        return 1;
+    }
+    return 0;
+}
+
 static int in_set(char k, uint32_t v) {
     switch (k) {
-    /* buffer targets: no PIXEL_PACK/UNPACK (a blob pointer would become an offset) and no
-     * transform feedback (out of scope) */
-    case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11);
+    /* buffer targets: no PIXEL_PACK/UNPACK (a blob pointer would become an offset) */
+    case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11, 0x8C8E);
     case 'U': return ANY(v, 0x88E0, 0x88E1, 0x88E2, 0x88E4, 0x88E5, 0x88E6, 0x88E8, 0x88E9, 0x88EA);
     case 'S': return ANY(v, 0x8B30, 0x8B31);
-    case 'X': return ANY(v, 0x0DE1, 0x8513);
+    case 'X': return ANY(v, 0x0DE1, 0x8513, 0x806F, 0x8C1A);
+    case 'J': return ANY(v, 0x806F, 0x8C1A);
+    case 'j': return ANY(v, 0x0DE1, 0x8513);
+    case 'a': return glw_sized_format(v, NULL, NULL);
     case 'I': return v == 0x0DE1 || (v >= 0x8515 && v <= 0x851A);
     case 'P': return ANY(v, 0x2800, 0x2801, 0x2802, 0x2803, 0x8072, 0x813A, 0x813B, 0x813C, 0x813D,
                          0x884C, 0x884D);
-    case 'F': return ANY(v, 0x1906, 0x1907, 0x1908, 0x1909, 0x190A, 0x1903, 0x8227, 0x1902, 0x84F9,
-                         0x8058, 0x8051, 0x8229, 0x822B, 0x881A, 0x8814, 0x822E, 0x8230, 0x822D,
-                         0x822F, 0x8815, 0x881B, 0x81A5, 0x81A6, 0x88F0, 0x8CAC, 0x8C43, 0x8C41,
-                         0x8D62, 0x8056, 0x8057, 0x8C3A, 0x8C3D);
-    case 'R': return ANY(v, 0x1906, 0x1907, 0x1908, 0x1909, 0x190A, 0x1903, 0x8227, 0x1902, 0x84F9);
-    case 'Y': return ANY(v, 0x1401, 0x1403, 0x1405, 0x1406, 0x140B, 0x8D61, 0x8363, 0x8033, 0x8034,
-                         0x84FA);
+    case 'F': return ANY(v, 0x1906, 0x1907, 0x1908, 0x1909, 0x190A, 0x1903, 0x8227, 0x1902, 0x84F9)
+                     || glw_sized_format(v, NULL, NULL);
+    case 'R': return ANY(v, 0x1906, 0x1907, 0x1908, 0x1909, 0x190A, 0x1903, 0x8227, 0x1902, 0x84F9,
+                         0x8D94, 0x8228, 0x8D98, 0x8D99);
+    case 'Y': return ANY(v, 0x1400, 0x1401, 0x1402, 0x1403, 0x1404, 0x1405, 0x1406, 0x140B, 0x8D61, 0x8363,
+                         0x8033, 0x8034, 0x84FA, 0x8368, 0x8C3B, 0x8C3E, 0x8DAD);
     case 'A': return v >= 0x84C0 && v < 0x84C0 + GLW_MAX_UNITS;
     case 'G': return ANY(v, 0x8D40, 0x8CA8, 0x8CA9);
     case 'H': return (v >= 0x8CE0 && v <= 0x8CE7) || ANY(v, 0x8D00, 0x8D20, 0x821A);
     case 'O': return v == 0x8D41;
-    case 'Q': return ANY(v, 0x8056, 0x8D62, 0x8057, 0x81A5, 0x8D48, 0x84F9, 0x88F0, 0x8058, 0x81A6,
-                         0x8CAC, 0x8051, 0x8229, 0x822B, 0x8C43);
+    case 'Q': return ANY(v, 0x8D48, 0x84F9) || glw_sized_format(v, NULL, NULL);
     case 'V': return ANY(v, 0x1400, 0x1401, 0x1402, 0x1403, 0x1404, 0x1405, 0x1406, 0x140B);
     case 'M': return v <= 6;
     case 'E': return ANY(v, 0x1401, 0x1403, 0x1405);
@@ -146,7 +225,16 @@ static int in_set(char k, uint32_t v) {
     case 'Z': return ANY(v, 0x1E00, 0, 0x1E01, 0x1E02, 0x1E03, 0x150A, 0x8507, 0x8508);
     case 'N': return v == 0 || v == 0x0405 || (v >= 0x8CE0 && v <= 0x8CE7);
     case 'h': return ANY(v, 0x8B4F, 0x8B80, 0x8B81);
-    case 'p': return ANY(v, 0x8B80, 0x8B82, 0x8B83, 0x8B85, 0x8B89, 0x8B86);
+    case 'p': return ANY(v, 0x8B80, 0x8B82, 0x8B83, 0x8B85, 0x8B89, 0x8B86, 0x8C83, 0x8C7F);
+    case 'b': return ANY(v, 0x2600, 0x2601);
+    case '1': return ANY(v, 0x1800, 0x1801, 0x1802, 0x84F9);
+    case '3': return v <= 3;
+    case '4': return ANY(v, 0x8A11, 0x8C8E);
+    case '5': return ANY(v, 0x8A3F, 0x8A40, 0x8A42, 0x8A44, 0x8A46);
+    case '6': return ANY(v, 0x8A37, 0x8A38, 0x8A3A, 0x8A3B, 0x8A3C, 0x8A3D, 0x8A3E);
+    case '7': return ANY(v, 0x8C2F, 0x8D6A, 0x8C88);   /* occlusion and primitives written: never time */
+    case '8': return ANY(v, 0, 1, 4);
+    case '9': return ANY(v, 0x8C8C, 0x8C8D);
     case 'm': return v != 0 && (v & ~(uint32_t)(0x4000 | 0x0100 | 0x0400)) == 0;
     default:  return 0;
     }
@@ -158,6 +246,11 @@ static glw_status arg_ok(char k, uint32_t v) {
     case 'n': return (v >= 1 && v <= GLW_MAX_OBJECTS) ? GLW_OK : GLW_ERR_ID;
     case 'z': return v <= GLW_MAX_OBJECTS ? GLW_OK : GLW_ERR_ID;
     case 'd': return v <= GLW_MAX_DIM ? GLW_OK : GLW_ERR_SIZE;
+    case 'v': return v <= GLW_MAX_DEPTH ? GLW_OK : GLW_ERR_SIZE;
+    case 'g': return (v >= 1 && v <= GLW_MAX_LEVELS) ? GLW_OK : GLW_ERR_SIZE;
+    case 'y': return v <= GLW_MAX_SAMPLES ? GLW_OK : GLW_ERR_SIZE;
+    case 't': return v < GLW_MAX_BINDINGS ? GLW_OK : GLW_ERR_SIZE;
+    case 'u': return v < GLW_MAX_UNITS ? GLW_OK : GLW_ERR_SIZE;
     case 'x': return v < GLW_MAX_ATTRIBS ? GLW_OK : GLW_ERR_ENUM;
     case 'k': return v < GLW_UKIND_COUNT ? GLW_OK : GLW_ERR_ENUM;
     case 'l': return v <= 12 ? GLW_OK : GLW_ERR_SIZE;
@@ -166,6 +259,7 @@ static glw_status arg_ok(char k, uint32_t v) {
     case 'r': return v <= 255 ? GLW_OK : GLW_ERR_ENUM;
     case 'c': return (v >= 1 && v <= 4) ? GLW_OK : GLW_ERR_ENUM;
     case 'q': return (v >= 1 && v <= GLW_MAX_UNIFORM) ? GLW_OK : GLW_ERR_SIZE;
+    case 'w': return v <= GLW_MAX_VARYINGS ? GLW_OK : GLW_ERR_SIZE;
     case 'e': return v <= 8 ? GLW_OK : GLW_ERR_SIZE;
     default:  return in_set(k, v) ? GLW_OK : GLW_ERR_ENUM;
     }
@@ -181,20 +275,23 @@ static void wr32(uint8_t *p, uint32_t v) {
 size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type) {
     uint32_t comps;
     switch (format) {
-    case 0x1906: case 0x1909: case 0x1903: case 0x1902: comps = 1; break;
-    case 0x190A: case 0x8227: case 0x84F9:              comps = 2; break;
-    case 0x1907:                                        comps = 3; break;
-    case 0x1908:                                        comps = 4; break;
+    case 0x1906: case 0x1909: case 0x1903: case 0x1902: case 0x8D94: comps = 1; break;
+    case 0x190A: case 0x8227: case 0x84F9: case 0x8228: comps = 2; break;
+    case 0x1907: case 0x8D98:                           comps = 3; break;
+    case 0x1908: case 0x8D99:                           comps = 4; break;
     default: return 0;
     }
     uint64_t px;
     switch (type) {
-    case 0x1401: px = comps; break;
-    case 0x1403: case 0x140B: case 0x8D61: px = (uint64_t)comps * 2u; break;
-    case 0x1405: case 0x1406: px = (uint64_t)comps * 4u; break;
+    case 0x1400: case 0x1401: px = comps; break;
+    case 0x1402: case 0x1403: case 0x140B: case 0x8D61: px = (uint64_t)comps * 2u; break;
+    case 0x1404: case 0x1405: case 0x1406: px = (uint64_t)comps * 4u; break;
     case 0x8363: if (format != 0x1907) return 0; px = 2; break;
     case 0x8033: case 0x8034: if (format != 0x1908) return 0; px = 2; break;
     case 0x84FA: if (format != 0x84F9) return 0; px = 4; break;   /* UNSIGNED_INT_24_8 */
+    case 0x8DAD: if (format != 0x84F9) return 0; px = 8; break;   /* FLOAT_32_UNSIGNED_INT_24_8_REV */
+    case 0x8368: if (format != 0x1908 && format != 0x8D99) return 0; px = 4; break;
+    case 0x8C3B: case 0x8C3E: if (format != 0x1907) return 0; px = 4; break;
     default: return 0;
     }
     if (w > GLW_MAX_DIM || h > GLW_MAX_DIM) return 0;
@@ -203,8 +300,15 @@ size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type) {
     return (size_t)n;
 }
 
+size_t glw_volume_bytes(uint32_t w, uint32_t h, uint32_t d, uint32_t format, uint32_t type) {
+    size_t one = glw_image_bytes(w, h, format, type);
+    if (one == 0 || d == 0 || d > GLW_MAX_DEPTH) return 0;
+    if ((uint64_t)w * h * d > GLW_MAX_TEXELS || one > GLW_MAX_STREAM / d) return 0;
+    return one * d;
+}
+
 uint32_t glw_uniform_comps(uint32_t kind) {
-    static const uint8_t C[GLW_UKIND_COUNT] = { 1, 2, 3, 4, 1, 2, 3, 4, 4, 9, 16, 1, 2, 3, 4 };
+    static const uint8_t C[GLW_UKIND_COUNT] = { 1, 2, 3, 4, 1, 2, 3, 4, 4, 9, 16, 1, 2, 3, 4, 6, 6, 8, 8, 12, 12 };
     return kind < GLW_UKIND_COUNT ? C[kind] : 0;
 }
 
@@ -213,6 +317,18 @@ int glw_is_query(uint16_t op) { return op < GLW_OP_COUNT && OPS[op].query; }
 static int has_nul(const uint8_t *b, uint32_t n) {
     for (uint32_t i = 0; i < n; ++i) if (b[i] == 0) return 1;
     return 0;
+}
+
+/* Exactly count names of 1..GLW_MAX_NAME bytes, each closed by a NUL. */
+static int names_ok(const uint8_t *b, uint32_t n, uint32_t count) {
+    uint32_t seen = 0, run = 0;
+    for (uint32_t i = 0; i < n; ++i) {
+        if (b[i] != 0) { if (++run > GLW_MAX_NAME) return 0; continue; }
+        if (run == 0) return 0;
+        run = 0;
+        ++seen;
+    }
+    return run == 0 && seen == count;
 }
 
 /* Blob rule of a decoded record (args already range-checked). */
@@ -232,8 +348,16 @@ static glw_status blob_ok(const glw_cmd *c) {
         if (want == 0 && (c->a[4] != 0 && c->a[5] != 0)) return GLW_ERR_ENUM;
         return n == want ? GLW_OK : GLW_ERR_BLOB;
     }
+    case B_IMG3: case B_SUBIMG3: {
+        const uint32_t *a = OPS[c->op].blob == B_IMG3 ? &c->a[3] : &c->a[5];     /* w, h, d, fmt, type */
+        if (a[0] == 0 || a[1] == 0 || a[2] == 0) return n == 0 ? GLW_OK : GLW_ERR_BLOB;
+        size_t want = glw_volume_bytes(a[0], a[1], a[2], a[3], a[4]);
+        if (want == 0) return GLW_ERR_SIZE;
+        return (n == want || (n == 0 && OPS[c->op].blob == B_IMG3)) ? GLW_OK : GLW_ERR_BLOB;
+    }
     case B_BUF:  return (n == 0 || n == c->a[2]) ? GLW_OK : GLW_ERR_BLOB;
     case B_SUB:  return (n >= 1 && n <= GLW_MAX_BUFFER) ? GLW_OK : GLW_ERR_BLOB;
+    case B_NAMES: return names_ok(c->blob, n, c->a[2]) ? GLW_OK : GLW_ERR_BLOB;
     case B_UNI: {
         uint64_t want = (uint64_t)c->a[2] * glw_uniform_comps(c->a[1]) * 4u;
         return (want <= GLW_MAX_UNIFORM && n == want) ? GLW_OK : GLW_ERR_BLOB;
@@ -271,6 +395,7 @@ int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out) {
         for (uint32_t i = out->a[0]; i < 8; ++i)
             if (out->a[1 + i] != 0) return -(int)GLW_ERR_ENUM;   /* unused slots are NONE */
     }
+    if (op == GLW_TEX_STORAGE_3D && (uint64_t)out->a[3] * out->a[4] * out->a[5] > GLW_MAX_TEXELS) return -(int)GLW_ERR_SIZE;
     glw_status s = blob_ok(out);
     if (s != GLW_OK) return -(int)s;
     *pos = p;

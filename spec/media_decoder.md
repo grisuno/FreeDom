@@ -37,6 +37,7 @@ Comandos (`cmd_fd`, parent→decoder):
 | :-- | :-- |
 | `MD_DECODE` | `[len:size_t][bytes]` — un segmento TS completo (≤ `MD_MAX_SEGMENT_BYTES`, 32 MiB) |
 | `MD_FLUSH` | — drena los decoders y emite `MD_EOS` |
+| `MD_ONLY` (6) | 1 byte: 1 = solo imagen, 2 = solo sonido; un fichero entero alimenta un proceso por pista |
 | `MD_QUIT` | — salida ordenada |
 
 Respuestas (`out_fd`, decoder→parent):

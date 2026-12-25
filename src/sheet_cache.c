@@ -32,6 +32,7 @@ struct shc_cache {
     shc_sheet *entry;
     size_t     max_text;
     shc_stats  stats;
+    uint64_t (*now_us)(void);
 };
 
 /* Records what the root matcher is asked and what it answers. The parse depends on the
@@ -114,6 +115,12 @@ const css_sheet *shc_current(const shc_cache *c) {
     return (c != NULL) ? shc_css(c->entry) : NULL;
 }
 
+const char *shc_current_text(const shc_cache *c, size_t *len) {
+    const shc_sheet *e = (c != NULL) ? c->entry : NULL;
+    *len = (e != NULL && e->text != NULL) ? e->len : 0;
+    return (e != NULL) ? e->text : NULL;
+}
+
 void shc_stats_get(const shc_cache *c, shc_stats *out) {
     if (out == NULL) return;
     if (c == NULL) { memset(out, 0, sizeof *out); return; }
@@ -166,6 +173,10 @@ static int shc_key_store(shc_sheet *s, const shc_key *k) {
     return 0;
 }
 
+void shc_set_clock(shc_cache *c, uint64_t (*now_us)(void)) {
+    if (c != NULL) c->now_us = now_us;
+}
+
 shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key) {
     if (key == NULL || key->len == (size_t)-1) return NULL;
     if (key->text == NULL && key->len != 0) return NULL;
@@ -196,7 +207,9 @@ shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key) {
         }
         s->has_matcher = 1;
     }
+    uint64_t t0 = cache != NULL && cache->now_us != NULL ? cache->now_us() : 0;
     (void)css_parse_scoped(key->text, key->len, mp, key->root_scope, &s->css);
+    if (cache != NULL && cache->now_us != NULL) cache->stats.parse_us += cache->now_us() - t0;
     s->queries = probe.q;
     s->nqueries = probe.n;
 

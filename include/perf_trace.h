@@ -19,8 +19,11 @@
 typedef enum {
     PT_FETCH = 0,
     PT_PARSE,
-    PT_STYLE,
-    PT_IPC,
+    PT_STYLE,       /* the page's stylesheets, parsed */
+    PT_SCRIPT,
+    PT_VIEW,        /* cascade and display list */
+    PT_SUBREQ,      /* the worker waiting for a subresource */
+    PT_IPC,         /* what is left of the worker's answer: transport, decoding, the rest */
     PT_RD_BUILD,
     PT_LAYOUT,
     PT_PAINT,

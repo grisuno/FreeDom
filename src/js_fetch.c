@@ -143,7 +143,16 @@ static const char JD_XHR_SHIM[] =
     /* Request log for the Freebug Network panel: bounded, closure-held; the REPL shim takes
      * the reader once and deletes the global (a page that asks first only sees its own
      * requests -- no timing, Date is normalized). */
-    "var NLOG=[]; function HF(m,u,b,h,d){ var r; try{ r=HF0(m,u,b,':'+(d||'fetch')+'\\n'+(h||'')); }catch(e){ r=null; }"
+    "var NLOG=[];"
+    /* A blob: or data: URL (Fetch 4.3) holds its own answer: undefined = any other URL, null = an error. */
+    "function local(m,u){ var k=/^(blob|data):/i.exec(u); if(!k) return undefined; var t='', y, i;"
+    "  try{ if(k[1].toLowerCase()==='blob'){ var o=__G.__objectUrl&&__G.__objectUrl(u.split('#')[0]); if(!(o instanceof Blob)||m!=='GET') return null; t=o.type; y=new Uint8Array(o.__b); }"
+    "    else{ u=u.split('#')[0]; i=u.indexOf(','); if(i<0) return null; t=u.slice(5,i).trim(); var b64=/;\\s*base64$/i.test(t); if(b64) t=t.replace(/;\\s*base64$/i,'');"
+    "      var s=unescape(unescape(encodeURIComponent(u.slice(i+1))).replace(/%(?![0-9a-f]{2})/gi,'%25')); if(b64) s=__G.atob(s);"
+    "      y=Uint8Array.from(s,function(c){ return c.charCodeAt(0); }); if(t===''||t[0]===';') t='text/plain'+(t||';charset=US-ASCII'); }"
+    "  }catch(e){ return null; }"
+    "  return {status:200,contentType:t,headers:'',ms:0,bodyRaw:y.buffer,get body(){ return new TextDecoder().decode(y); }}; }"
+    "function HF(m,u,b,h,d){ var r=local(m,String(u)); if(r===null) throw new Error('fetch'); if(r) return r; try{ r=HF0(m,u,b,':'+(d||'fetch')+'\\n'+(h||'')); }catch(e){ r=null; }"
     "  if(NLOG.length<512) NLOG.push({method:String(m),url:String(u),status:r?(r.status|0):0,"
     "    size:r&&r.body?r.body.length:0,type:r&&r.contentType?String(r.contentType):'',ms:-1,"
     "    reqHeaders:String(h||''),respHeaders:r&&r.headers?String(r.headers):''});"
@@ -154,7 +163,7 @@ static const char JD_XHR_SHIM[] =
      * XHR/fetch keep the synchronous round trip. */
     "var HFA0=__G.__hostFetchAsync, NQ=[]; try{ delete __G.__hostFetchAsync; }catch(e){}"
     "var HAS_ASYNC=(typeof HFA0==='function');"
-    "function HFA(m,u,b,h,cb,d){ var q=false; try{ q=HFA0(m,u,b,':'+(d||'fetch')+'\\n'+(h||'')); }catch(e){}"
+    "function HFA(m,u,b,h,cb,d){ var l=local(m,String(u)); if(l!==undefined){ __G.__later(function(){ cb(l); },0); return; } var q=false; try{ q=HFA0(m,u,b,':'+(d||'fetch')+'\\n'+(h||'')); }catch(e){}"
     "  if(q){ NQ.push({cb:cb,m:m,u:u,h:String(h||'')}); return; }"
     "  __G.__later(function(){ cb(null); },0); }"
     "if(HAS_ASYNC) Object.defineProperty(__G,'__netDeliver',{configurable:true,writable:true,enumerable:false,value:function(r){"
@@ -269,7 +278,7 @@ static const char JD_XHR_SHIM[] =
     "function bodyText(b){ if(b==null) return '';"
     "  if(typeof b==='string') return b;"
     "  if(typeof URLSearchParams!=='undefined'&&b instanceof URLSearchParams) return b.toString();"
-    "  if(typeof Blob!=='undefined'&&b instanceof Blob) return new TextDecoder().decode(b._b);"
+    "  if(typeof Blob!=='undefined'&&b instanceof Blob) return new TextDecoder().decode(b.__b);"
     "  if(b instanceof ArrayBuffer) return new TextDecoder().decode(new Uint8Array(b));"
     "  if(ArrayBuffer.isView(b)) return new TextDecoder().decode(new Uint8Array(b.buffer,b.byteOffset,b.byteLength));"
     "  if(typeof FormData!=='undefined'&&b instanceof FormData){ var q=new URLSearchParams();"
@@ -279,7 +288,7 @@ static const char JD_XHR_SHIM[] =
     "function bodyInit(b){ var T='application/x-www-form-urlencoded;charset=UTF-8';"
     "  if(b==null) return ['','']; if(typeof b==='string') return [b,'text/plain;charset=UTF-8'];"
     "  if(typeof URLSearchParams!=='undefined'&&b instanceof URLSearchParams) return [b.toString(),T];"
-    "  if(typeof Blob!=='undefined'&&b instanceof Blob) return [new Uint8Array(b._b),b.type||''];"
+    "  if(typeof Blob!=='undefined'&&b instanceof Blob) return [new Uint8Array(b.__b),b.type||''];"
     "  if(b instanceof ArrayBuffer) return [new Uint8Array(b),''];"
     "  if(ArrayBuffer.isView(b)) return [new Uint8Array(b.buffer,b.byteOffset,b.byteLength),''];"
     "  if(typeof FormData!=='undefined'&&b instanceof FormData) return multipart(b);"
@@ -292,7 +301,7 @@ static const char JD_XHR_SHIM[] =
     "    parts.push('--'+bd+'\\r\\nContent-Disposition: form-data; name=\"'+q(e[0])+'\"'"
     "      +(f?'; filename=\"'+q(v.name)+'\"\\r\\nContent-Type: '+(v.type||'application/octet-stream'):'')+'\\r\\n\\r\\n');"
     "    parts.push(f?v:String(v).replace(/\\r\\n|\\r|\\n/g,'\\r\\n'),'\\r\\n'); });"
-    "  parts.push('--'+bd+'--\\r\\n'); return [new Blob(parts)._b,'multipart/form-data; boundary='+bd]; }"
+    "  parts.push('--'+bd+'--\\r\\n'); return [new Blob(parts).__b,'multipart/form-data; boundary='+bd]; }"
     "Object.defineProperty(__G,'__multipart',{configurable:true,writable:true,enumerable:false,value:multipart});"
     "function Request(input,init){ init=init||{}; var src=(input instanceof Request)?input:null;"
     "  this.url=src?src.url:absUrl(input&&input.href!==undefined?input.href:input);"

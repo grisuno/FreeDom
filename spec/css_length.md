@@ -508,3 +508,13 @@ declaración por elemento.
 (`CSS_FONT_SCALE_MIN` = 1/160 de 16 px = 0,1 px): ni el texto ni el espacio entre `inline-block`
 ocupan sitio visible. Con el mínimo anterior (1,6 px) la cabecera oculta de la tabla de GitHub dejaba
 una raya sobre la primera fila.
+
+## `em` y `lh` en `transform`, `calc()` y pseudo-elementos (tanda 160)
+
+- `translate*()` guarda la parte relativa a la fuente (`emil`, `lhil`) y se dobla donde todas (§8.5): antes 1em
+  eran siempre 16 px.
+- `lh` es una componente más de `calc()`; en `min()`/`max()`/`clamp()` sigue la regla de §8.8.
+- `cch_pseudo_style` recibe el `line-height` computado del elemento: es el que hereda su `::before`.
+
+Candados: `test_empty_atoms_and_static_positions`, `test_png_mask_moves_with_transform`;
+`examples/font-units-in-transform.html`.

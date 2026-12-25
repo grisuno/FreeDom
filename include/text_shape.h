@@ -114,6 +114,10 @@ tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,
 int tsh_webfont_register(const char *name,
                          const unsigned char *bytes, size_t nbytes,
                          int bold, int italic);
+/* The same for the face the family declares at one weight of its own (500, 600...): a run asks for it by
+ * wf_weight_face. weight 0 or 400/700 is tsh_webfont_register. */
+int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes,
+                                int bold, int italic, int weight);
 
 /* Advances whenever a face text is measured with may have been added, freed or replaced
  * (a webfont registered or cleared, the local family lists or fallback faces dropped): a

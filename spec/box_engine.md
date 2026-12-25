@@ -1270,3 +1270,76 @@ cajas interiores (`item_inner_inset`).
 - Un ítem flex/grid contiene a sus flotantes: es un contexto de formato propio y mide hasta el final de ellos.
 - Los arreglos grandes de `rc_layout` van al final de la estructura y `rc_layout_reset` solo limpia la cabecera: maquetar
   un ítem ya no borra megabytes.
+
+## Reemplazados: tamaño natural y márgenes negativos (2026-12-25)
+
+- Un `<svg>` con alto declarado y sin ancho mide `alto × proporción` y puede salirse de su columna, como
+  uno con ancho declarado; antes se encogía a la columna (mandala de MDN: 335 px en vez de 560).
+- `width:auto; height:auto` del autor quita el tamaño de los atributos, no el **natural**: un `<svg
+  width=16 height=16>` sigue midiendo 16 (el icono de Codeberg medía 1280 y empujaba la lista fuera).
+- El margen vertical negativo de un reemplazado (`repl_edges.pull_t/pull_b`) lo sube, a él y a lo que
+  sigue.
+- El margen inferior de un contenedor flex/grid con caja propia se gasta una vez, fuera de su caja.
+
+Geometría medida en Firefox: `examples/replaced-natural.html`.
+
+## Tanda 160 — ancho por proporción, `<br>` y cajas en línea
+
+- **Ancho desde `aspect-ratio`.** `width` automático (o `fit-content`/`max-content`) con alto definido, declarado o
+  estirado por su fila, es el alto por la proporción, sobre la caja que nombra `box-sizing` (`pv_width_from_ratio`).
+  Un ítem de columna que se estira conserva el ancho de su contenedor. Ejemplo: `examples/aspect-width.html`.
+- **`<br>` termina su línea antes de abrir la caja que lo sigue** (`end_line_before`): un `inline-block` justo
+  detrás de un `<br>` perdía su caja. Ejemplo: `examples/inline-breaks.html`.
+- Un bloque con márgenes que solo contiene un `inline-block` tiene caja propia: su margen se pintaba dentro del botón.
+- Los márgenes horizontales negativos de un átomo en línea lo acercan a sus vecinos.
+- **Base flexible sin recortar.** En una fila, la base de un ítem con ancho declarado no pasa por su `max-width`: el tope
+  acota la resolución (Flexbox §9.2, §9.7). `width:100%; max-width:276px` junto a otro `width:100%` conserva sus 276 px
+  (medía 193). En columna y en el mínimo automático el recorte sigue. Ejemplo: `examples/flex-shrink-max.html`.
+
+## Line height, percentage heights and clear (tanda 160)
+
+- **Line box** (CSS 2.1 10.8.1): each inline box contributes its ascent and descent plus half its
+  leading; the line spans the highest top to the lowest bottom, starting from the block's strut. A
+  replaced element contributes its margin box, on the baseline, with no leading (`line_note_box`).
+- **`height: N%` of an automatic height is `auto`** (10.5), and it is still a declaration: the `height`
+  attribute of an `<img>` stays out of it (`height_auto`), and the picture keeps its ratio.
+- **An `<img>` with a percentage width**: its max-content width is that of the picture, its min-content
+  width is zero (CSS Sizing 3 5.2.1, 5.2.2).
+- **`clear` moves the element** (9.5.2): when the element is not the block of its first text, or is a
+  flex or grid container, it gets a box so the clearance has something to move.
+
+Example compared with Firefox: `examples/image-percent-height.html`.
+- **A negative bottom margin of the last child**, kept inside by a formatting context, a border or a
+  padding, makes the content that much shorter (10.6.3, 10.6.7), never less than zero
+  (`spend_last_margin`). Example compared with Firefox: `examples/negative-last-margin.html`.
+- **What fits exactly fits**: a line has `LINE_FIT_SLACK` of room, because a shrink-to-fit box loses and
+  recovers its padding in floating point and its own text could wrap.
+
+## Tanda 160: márgenes auto e imágenes fuera de flujo
+
+- **Eje transversal de una fila flex** (`BT_MAUTO_TOP`/`BOTTOM`, Flexbox §8.1): un margen auto se queda el espacio
+  libre diga lo que diga `align-*`, y el ítem no se estira. En una columna, un margen horizontal auto hace lo mismo.
+- **Absolutos con los dos insets** (`bt_abs_auto_offset`, `pv_box_def.oof_mauto`, CSS 2.1 §10.3.7 y §10.6.4): el hueco
+  va a los márgenes auto; a uno solo, entero; si falta sitio en horizontal, se pega al inicio.
+- **Una imagen absoluta** se mide sola (§10.3.8, §10.6.5: `auto` no es el hueco entre insets). Su caja sí se abre: ella
+  pinta marco y relleno, y los márgenes solo la colocan. `examples/abs-image-margins.html`.
+- **Marcadores de lista** (`rc_frag.bullet`): disco, círculo y cuadrado son formas de 0,33 em centradas a 0,68 em del
+  texto y 0,29 em sobre la línea base, como en Firefox, no el glifo de la fuente.
+- **Medida max-content**: cada línea suma los bordes y márgenes de SUS cajas (`run_inner_inset`). Dado un `<li>` largo con
+  un `<ul>` anidado corto, entonces el flotante mide la línea larga, no la línea más los 40 px del anidado.
+- **`aspect-ratio` de un contenedor flex/grid sin alto** da un alto definido a su alineación (`laid_inner_h`, Sizing 4 §5.1).
+
+## Tanda 160: átomos vacíos y posición estática
+
+- **Una línea que solo lleva un `inline-block` vacío mide también su puntal** (CSS 2.1 §10.8.1): ascendente y
+  descendente de la fuente del bloque, `line-height` incluido. `pv_run.img_strut` lo pide y lo aplican la línea
+  (`line_note_strut`) y la fila anónima de átomos (`strut_extents`). No en modo quirks. `text-align` la mueve
+  aunque no tenga texto (`rc_row.trail`). `examples/empty-atom-strut.html`.
+- **Los márgenes de un bloque no cruzan una caja fuera de flujo:** el contenido de un absoluto dentro de un
+  `<blockquote>` no recibe el margen de este.
+- **La posición estática de un `::before`/`::after` absoluto en línea** es el punto de la línea donde estaría, con
+  la caja en línea de su elemento ya cerrada; igual en el flujo, en un ítem y en un flotante.
+  `examples/pseudo-static-position.html`.
+- `audio:not([controls])` es `display:none` (HTML, Rendering 15.4.1).
+
+Candado: `test_empty_atoms_and_static_positions` (valores medidos en Firefox).

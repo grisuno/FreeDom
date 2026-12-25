@@ -79,3 +79,36 @@ Sintaxis de grupos (`:n`, `*`, `{}`, `(regex)`, `?*+`) por componente.
 Una conexión es una petición: los eventos llegan cuando el servidor la cierra, y se reconecta tras
 `retry`. Un servidor que nunca cierra no entrega hasta el límite de la petición (abierto: necesita
 respuestas por partes en el puente padre-worker).
+
+## 11. `scheduler` (tanda 160)
+
+`postTask(f, {priority, signal, delay})` y `yield()`: una tarea por turno, primero la más urgente y, a igualdad, la más
+antigua. `TaskController`/`TaskSignal` cambian la prioridad de lo que espera; `signal` retira la tarea y rechaza con su motivo.
+
+## 12. Miembros sueltos del DOM (`dom_more.js`, tanda 160)
+
+`<meter>` y `<progress>` con sus valores acotados, `HTMLScriptElement.supports`, `<datalist>.options`, `<map>.areas`,
+`username`/`password` de un enlace, `getVideoPlaybackQuality` (fotogramas nominales a 30 por segundo: no se expone el
+recuento real), ARIA en `ElementInternals` y por referencia a elementos, y `getClientRects()` como `DOMRectList`.
+`make api-gaps` compara la superficie entera con la de Firefox.
+
+`Document.replaceChildren`/`moveBefore`, los colores heredados (`bgColor`…), `DOMPointReadOnly` → `DOMPoint` con `toJSON`
+y `PermissionStatus` (siempre `denied`). Un documento de `createHTMLDocument` tiene su propio árbol:
+
+- **Dado** ese documento, **cuando** se llama a `appendChild`, `insertBefore`, `removeChild`, `replaceChild`, `append` o
+  `replaceChildren`, **entonces** cambia ese documento y nunca el de la página (antes insertaban en la página viva), y un
+  segundo elemento raíz es `HierarchyRequestError`.
+
+## 13. Atributos SVG (`svg_attrs.js`, tanda 160)
+
+Una tabla sobre los atributos, sin estado propio: `baseVal`/`animVal` leen y escriben el atributo. Longitudes, números,
+enteros, booleanos, listas de números, ángulos y enumerados de filtros, degradados, patrones, máscaras, marcadores,
+`stop`, `clipPath` y texto, con sus constantes. `animVal` es siempre `baseVal` (no hay SMIL). Un enumerado fuera de
+rango lanza `TypeError`; un índice fuera de una lista, `IndexSizeError`. Las listas `x`/`y`/`dx`/`dy`/`rotate` del texto
+y las consultas de carácter (`getStartPositionOfChar`…) no existen: necesitan la fuente, que el worker no tiene.
+
+## 14. Miembros sin motor (`members.js`, tanda 160)
+
+Reflexiones antiguas (`<font>`, `<marquee>`, `<frame>`, tablas), constantes `DOM_VK_*`, alias `moz*` y lo que contesta un
+navegador cuando lo que hay detrás no está: `requestPictureInPicture`, `setSinkId`, `ScreenOrientation.lock` rechazan con
+el error de Firefox. Nada aquí finge una capacidad: un miembro que no podría cumplir su contrato no se declara.

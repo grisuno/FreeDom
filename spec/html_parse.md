@@ -206,3 +206,12 @@ Con JS apagado el fallback (y su estilo) se sigue aplicando.
 siguiente aparición de `needle` a partir de `*from` y avanza `*from`; 0 si no aparece. El worker
 la usa para nombrar cada `<script>` en línea con la URL de la página y su línea (forma de Firefox
 en `stack`/`fileName`/`lineNumber`). Sin red, sin asignaciones.
+
+## Manejadores en línea y CSP (tanda 160)
+
+`strip_event_handlers` = 1 (por defecto) quita todo `on*`. Con 0 (solo un documento allow∩js con JS) se
+conservan, salvo que un `<meta http-equiv=Content-Security-Policy>` del propio documento los prohíba
+(`csp_inline_attr_ok`, `spec/csp.md`): entonces se quitan todos, como hace la cabecera HTTP en el padre.
+
+Dado un documento de confianza con un `<meta>` CSP sin `'unsafe-inline'`, cuando se parsea, entonces
+ningún elemento conserva un atributo `on*`.

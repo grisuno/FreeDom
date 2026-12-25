@@ -54,3 +54,8 @@ decodifican también en el worker (`du_decode`); el padre solo valida la forma.
 
 Texto, `<image>`, `<use>`, filtros, máscaras y gradientes SVG (lo que `svg_render` no
 modela). Rasterizado a la densidad de pantalla (se pinta a 1×, como Firefox a DPR 1).
+
+## Solo proporción (`ratio_only`, 2026-12-25)
+Un SVG con `viewBox` y sin `width`/`height` no tiene tamaño, solo proporción (CSS Images 3 §4.1). El dato viaja del
+worker (un `u32` más, validado ≤ 1) al pintor: con `background-size: auto` encaja como `contain` en vez de medir su
+`viewBox`. Los iconos de howlerjs.com salían a otro tamaño.

@@ -26,9 +26,13 @@
 #define JG_COORD_MAX  (1 << 24)   /* |coordinate| and size bound, px */
 #define JG_HEADER_N   6u          /* scroll_x, scroll_y, view_w, view_h, doc_w, doc_h */
 #define JG_RECT_N     10u         /* node, x, y, w, h, flags, scroll_top, scroll_max, lw, lh */
+#define JG_MOVED_N    10u         /* what a JG_MOVED rect adds: fx, fy, fw, fh, q[6] */
+#define JG_SUB        16          /* q is in 1/JG_SUB px */
 
 #define JG_BOX 1                  /* the element's own laid-out box: its descendants never grow it */
 #define JG_OOF 2                  /* absolute/fixed: never grows a boxless ancestor */
+#define JG_MOVED 16                /* a transform moved it: fx..fh and q say from where */
+#define JG_SETTLED 32             /* the reader already asked for its block (never on the wire) */
 #define JG_SCROLL 8               /* a scroll container: what overflows it is not its ancestors' */
 
 typedef struct jg_rect {
@@ -38,6 +42,8 @@ typedef struct jg_rect {
     int32_t     ex, ey, ew, eh;   /* the rect and everything below it (scrollWidth/Height) */
     int32_t     scroll_top, scroll_max;   /* JG_SCROLL: its offset and the largest it takes */
     int32_t     lw, lh;           /* w, h before any transform: offsetWidth (CSSOM View 7) */
+    int32_t     fx, fy, fw, fh;   /* the room it takes in the flow: the rect without its OWN transform */
+    int32_t     q[6];             /* JG_MOVED: where its top-left, top-right and bottom-left corners are */
 } jg_rect;
 
 typedef struct jg_table {
@@ -66,6 +72,15 @@ int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, doub
  * there or a value out of range. */
 void jg_scroller(jg_table *t, size_t i, double top, double max);
 
+/* Rect i painted through the affine m = {xx, yx, xy, yy, x0, y0}; `around` is m without the element's own
+ * transform (== m for what lies inside the transformed box): transforms do not move the flow, so a boxless
+ * ancestor grows by that one. Applies on top of earlier calls. No-op on NULL or a rect that is not there. */
+void jg_move(jg_table *t, size_t i, const double m[6], const double around[6]);
+
+/* The point (px, py) in r's own box, (0, 0) its top-left corner and (lw, lh) its bottom-right, whatever
+ * transform it is painted through. 0 when r is NULL or painted flat. */
+int jg_local(const jg_rect *r, double px, double py, double *lx, double *ly);
+
 /* Sorts by node and merges rects of the same node into their bounding box; a JG_BOX rect
  * stands for the node whatever its text fragments say. Returns 0, or -1 on NULL. */
 int jg_finish(jg_table *t);
@@ -81,7 +96,7 @@ const jg_rect *jg_find(const jg_table *t, dom_node_id node);
  * table then holds every rect it could fit, finished). */
 int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);
 
-/* Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N. */
+/* Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N, and JG_MOVED_N per moved rect. */
 size_t jg_wire_len(const jg_table *t);
 
 /* Serializes into out (cap int32 values). Returns 0, or -1 on NULL / too small. */

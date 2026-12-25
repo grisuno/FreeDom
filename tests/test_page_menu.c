@@ -37,6 +37,15 @@ static void test_groups(void **state) {
     assert_string_equal(show(&c, NULL, 0, 800), "Open Link in New Tab|Copy Link|-|Developer Console");
     c = (pm_ctx){ .image = 1 };
     assert_string_equal(show(&c, NULL, 0, 800), "Copy Image Link|-|Developer Console");
+    c.image_pixels = 1;                                  /* decoded: a data: or local picture */
+    assert_string_equal(show(&c, NULL, 0, 800), "Save Image As\xE2\x80\xA6|Copy Image|Copy Image Link|-|Developer Console");
+    c = (pm_ctx){ .link = 1, .element = 1 };             /* something to look at: the tools open on it */
+    assert_string_equal(show(&c, NULL, 0, 800), "Open Link in New Tab|Copy Link|-|Inspect Element");
+    c = (pm_ctx){ .image_pixels = 1 };                   /* a canvas has no address */
+    assert_string_equal(show(&c, NULL, 0, 800), "Save Image As\xE2\x80\xA6|Copy Image|-|Developer Console");
+    c = (pm_ctx){ .image = 1, .image_fetchable = 1, .image_pixels = 1 };
+    assert_string_equal(show(&c, NULL, 0, 800),
+        "Open Image in New Tab|Save Image As\xE2\x80\xA6|Copy Image|Copy Image Link|-|Developer Console");
     c = (pm_ctx){ .editable = 1, .selection = "x" };
     assert_string_equal(show(&c, NULL, 0, 800), "Copy|Paste");
     assert_int_equal(R[0].enabled, 0);

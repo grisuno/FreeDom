@@ -75,7 +75,9 @@ typedef enum tab_ws_kind {
     TAB_WS_CLIPBOARD = 16,  /* data: text for the clipboard; the parent checks the gesture (spec/js_clipboard.md) */
     TAB_WS_ADDONS = 17,     /* id: request, data: one addon_api request (spec/ext_prompt.md) */
     TAB_WS_FILES = 18,      /* id: <input type=file>; "?0|1\naccept" or "=label" (spec/js_blob.md) */
-    TAB_WS_FORM_MULTIPART = 19 /* "action\n" + a multipart/form-data body */
+    TAB_WS_FORM_MULTIPART = 19, /* "action\n" + a multipart/form-data body */
+    TAB_WS_FACES = 20,      /* data: @font-face blocks this response shows first (spec/webfont.md) */
+    TAB_WS_FULLSCREEN = 21  /* id: request, data: "1" enter, "0" leave (spec/fullscreen.md) */
 } tab_ws_kind;
 
 typedef enum tab_ws_event_kind {
@@ -87,7 +89,8 @@ typedef enum tab_ws_event_kind {
     TAB_WSE_EXT_MSG = 10,   /* id = extension index, data one ext_msg wire message: to that
                              * extension's code in the page (any page), or to its background */
     TAB_WSE_ADDONS = 11,    /* id: request (0 = a change), data: the answer (spec/ext_prompt.md) */
-    TAB_WSE_FILES = 12      /* id: the control, data: tab_grant_file lines ("" = cancelled) */
+    TAB_WSE_FILES = 12,     /* id: the control, data: tab_grant_file lines ("" = cancelled) */
+    TAB_WSE_FULLSCREEN = 13 /* id: request (0 = the window took the screen back), data: "1" or "0" */
 } tab_ws_event_kind;
 
 typedef struct tab_ws_op {
@@ -194,6 +197,7 @@ typedef struct tab_image {
     uint8_t *data;
     size_t   data_len;  /* stride * height when data != NULL, else 0 */
     uint32_t scale;     /* device px per CSS px, 1..IMG_MAX_SCALE (img_pixels.scale) */
+    uint32_t ratio_only;   /* 0 or 1 (img_pixels.ratio_only) */
 } tab_image;
 
 #define TAB_MAX_INPUT ((size_t)(32u * 1024u * 1024u))
@@ -254,12 +258,21 @@ typedef int (*tab_text_fn)(const struct cvt_req *q, const char *family, const ch
                            struct cvt_metrics *m, float **path);
 void tab_set_text(tab *t, tab_text_fn fn);
 
+/* Lays out the page as it stands while its load scripts run, for one that measures
+ * (spec/js_geom.md 11). Fills out (finished) and returns 0, or non-zero to refuse. Runs on the thread
+ * that serves the load; asked only on a load granted network. NULL (the default) = refused. */
+typedef int (*tab_layout_fn)(void *ctx, const pv_view *view, jg_table *out);
+void tab_set_layout(tab *t, tab_layout_fn fn, void *ctx);
+
 /* Video frames for drawImage(video) on a trusted page (spec/media_frames.md): decodes the media
  * bytes the worker sends into bounded frames, in the trusted parent (mf_decode_media runs the
  * isolated decoder process). NULL (the default) = the worker gets no frames. */
 struct mf_set;
 typedef int (*tab_media_fn)(const uint8_t *bytes, size_t len, struct mf_set *out);
-void tab_set_media_decoder(tab *t, tab_media_fn fn);
+/* The sound of a file for decodeAudioData (spec/web_audio.md), the same way (mpc_decode_media). */
+struct mpc_set;
+typedef int (*tab_pcm_fn)(const uint8_t *bytes, size_t len, struct mpc_set *out);
+void tab_set_media_decoder(tab *t, tab_media_fn fn, tab_pcm_fn pcm);
 
 /* MediaSource (spec/mse.md): answers the worker's validated requests; called on whatever thread
  * serves the operation, only for a page the parent granted network to. NULL fn (the default): the
@@ -273,6 +286,14 @@ void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));
  * close). exe = binary run with --gpu-process (NULL = fork without exec: tests only). Off by
  * default: the worker's getContext('webgl') then answers null. Returns 0, -1 on OOM. */
 int tab_set_webgl(tab *t, int on, const char *exe);
+
+/* on = 1: a trusted load may run its on<type>="..." attributes, because the response that delivered
+ * the document admits them (csp_headers_inline_attr_ok). Off by default: they are removed. */
+void tab_set_inline_handlers(tab *t, int on);
+
+/* The policies the document came with (cspm_from_headers), copied; NULL = none. Enforced on a trusted load. Returns 0, or
+ * -1 (no memory, over CSPM_LIST_MAX): do not load the document. */
+int tab_set_csp(tab *t, const char *list);
 
 /* on = 1: the caller runs the page's iframes itself (frame_host), so the worker must not fetch
  * each one a second time to look for a video (a one-time frame URL would be spent twice). */
@@ -297,6 +318,10 @@ char *tab_take_final_url(void);
  * the page's XHR/fetch may read. Copied (bounded); the fetcher keeps ownership of `lines`. Outside
  * a fetcher call it is a no-op. */
 void tab_report_response_headers(const char *lines);
+/* For a caller that runs a tab_fetch_fn itself: watch before the call, take after it (owned; NULL when
+ * the fetcher reported none). Same thread. */
+void tab_watch_response_headers(void);
+char *tab_take_response_headers(void);
 
 /* Installs a served-stylesheet sink (NULL clears it): after the parent serves a
  * 2xx subresource whose content type is CSS, tab calls fn(url, body, len, ctype)
@@ -393,6 +418,10 @@ void tab_set_viewport_w(tab *t, int px);
  * innerHeight while loading). The worker ignores it on a load without page network (untrusted). */
 void tab_set_viewport(tab *t, int w, int h);
 
+/* The window changed size: the loaded page's @media, vw and root percentages follow it from the next tick
+ * on, whose reply carries the new view. TAB_ERR_BUSY while a job runs; a size it already has sends nothing. */
+tab_status tab_resize(tab *t, int w, int h);
+
 /* Marks the next load as an iframe document (id 1..15, the frame_broker id) so the worker installs
  * window.parent/top as message proxies; 0 (default) is a top document. Meaningful only for a
  * trusted load (net granted). */
@@ -426,6 +455,11 @@ void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);
  * worker spent blocked on them, in microseconds. A diagnostic (FREEDOM_PERF): it
  * separates "the page's JS is slow" from "the page waited on the network". */
 void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);
+
+/* Where the worker spent the last load, in microseconds, by its own account: a diagnostic
+ * (--dump-timings, spec/perf_trace.md), never an input to anything. */
+typedef enum { TAB_PH_PARSE = 0, TAB_PH_STYLE, TAB_PH_SCRIPT, TAB_PH_VIEW, TAB_PH_N } tab_phase;
+void tab_last_phases(const tab *t, uint64_t us[TAB_PH_N]);
 
 /* Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants for
  * this load, never the worker's claims): net_allowed permits any well-formed method;
@@ -609,6 +643,17 @@ void tab_close(tab *t);
 /* Idempotent releasers for the result structs. Safe on NULL / zeroed structs. */
 void tab_page_free(tab_page *p);
 void tab_eval_result_free(tab_eval_result *r);
+
+/* The debugger (spec/debugger.md). With pause set and tab_set_breaks sent, the next load can be stopped: when
+ * one of its scripts stops, pause runs on the thread that waits for the worker and returns the user's command
+ * (dbg_core.h, malloc'd) or NULL to go on. It must return NULL at once on a thread that may not wait, and soon
+ * after tab_debug_must_go(t) says so; poke is called when that starts. NULL pause = off. */
+typedef char *(*tab_pause_fn)(void *ctx, struct tab *t, const char *state, size_t n);
+typedef void (*tab_poke_fn)(void *ctx);
+void tab_set_debugger(tab *t, tab_pause_fn pause, tab_poke_fn poke, void *ctx);
+int  tab_debug_must_go(tab *t);
+/* The breakpoints from now on (dbg_breaks_write). TAB_ERR_BUSY while a job runs: retry. */
+tab_status tab_set_breaks(tab *t, const char *text, size_t n);
 void tab_image_free(tab_image *img);
 
 #endif /* FREEDOM_TAB_H */

@@ -29,14 +29,13 @@ sigue viendo ceros: la tabla nunca se le envía.
 - La cabecera lleva `scroll_x/scroll_y`, `view_w/view_h` (viewport real) y `doc_w/doc_h`
   (tamaño del documento).
 
-**Temporalidad (honesta):** los scripts de carga corren **antes** del primer layout y siguen
-viendo ceros; la geometría existe desde el primer pintado, así que un listener, un timer o un
-`rAF` posterior la ven real. No hay layout síncrono forzado (fuera de alcance, §7).
+**Temporalidad:** la geometría existe desde el primer pintado; un script de carga que mide antes la pide
+(§11). Después de la carga no hay layout síncrono forzado (§7).
 
 **Headless (`--js=on`, confianza del operador):** como un navegador maqueta antes de que
 disparen los timers, el export headless maqueta **una vez tras la carga y antes de bombear
 los timers** (`ui_page_geometry`, mismo layout que `ui_render_png`: ancho `FC_PNG_PAGE_W`,
-viewport `FC_HEADLESS_VIEW_H` 768, scroll 0) y entrega la tabla. Un `setTimeout` que mide un
+viewport `FC_HEADLESS_VIEW_H` 1080, el mismo al que se normaliza `vh`, scroll 0) y entrega la tabla. Un `setTimeout` que mide un
 `<div style="width:300px;height:80px">` obtiene 300×80, igual que Firefox.
 `tab_set_geometry` no envía nada si la carga no tuvo `net` (sin `--js=on`).
 
@@ -107,11 +106,9 @@ Sin tabla: todo exactamente como antes (ceros y viewport normalizado 1920×1080)
 
 ## 7. Fuera de alcance
 
-- Layout síncrono forzado (leer `offsetHeight` tras mutar el DOM devuelve el valor del
-  último pintado, no el nuevo).
+- Layout síncrono forzado **después de la carga** (leer `offsetHeight` tras mutar el DOM devuelve el valor
+  del último pintado, no el nuevo). Durante la carga, §11.
 - La barra de scroll de una caja interior en `client*` (la de la ventana flota sobre la página y no le quita ancho).
-- Transformaciones de cajas EN FLUJO (las de cajas posicionadas sí se aplican, `spec/box_hit.md`
-  «Cajas transformadas»).
 
 ## 8. Dado-Cuando-Entonces
 
@@ -136,3 +133,32 @@ El pintor solo registra caja para lo que pinta o mueve algo; un bloque sin decor
 Un hijo en flujo de un contenedor flex/grid tiene **siempre** caja (`css_style.item_box`): su hueco es su caja, tenga o no decoración.
 
 - **Dado** `<div style="display:flex"><div id=f style="flex:1">x</div></div>` en 1000 px **cuando** se lee `f.offsetWidth` **entonces** es el hueco entero, no el ancho de la «x».
+
+Un contenedor flex/grid contiene los márgenes de sus ítems (Flexbox §4.2: no colapsan a través de él): su caja
+se extiende hasta el borde de margen de cada uno (`hold_item_margins`).
+
+## 10. Cajas transformadas (tanda 160)
+
+- Un registro con `JG_MOVED` lleva además la caja sin transformar (`fx,fy,fw,fh`) y la matriz inversa `q[6]`:
+  `getBoundingClientRect` lee la envolvente; `jg_local` devuelve el punto en el espacio de la caja para el
+  hit-test. Los registros sin mover no crecen: la tabla es de longitud variable y el lector acota cada uno.
+- Un ancestro sin caja crece con el rectángulo **en flujo** de su hijo, nunca con el transformado: una
+  transformación no cambia la maquetación (CSS Transforms 1 §3).
+
+## 11. Medir durante la carga (`TAG_LAYOUT`)
+
+Una animación, un carrusel o un menú se dimensionan en su script de arranque: con ceros quedaban mal para siempre
+(anime.js calculaba un recorrido de 0 px y dejaba su velo negro sobre la página).
+
+- Solo en una carga con `net` (allow∩js). El primer `rect` que pide un script de carga deriva la vista actual, la manda
+  al padre y espera la tabla. El hilo de carga la construye y la **ventana** la maqueta (las cachés de fuentes son
+  suyas); la espera se abandona si la navegación se cancela o a los `FC_LAYOUT_WAIT_MS`.
+- Se vuelve a pedir solo si el árbol cambió y pasaron `FC_LAYOUT_SPACING` veces lo que costó la anterior: un bucle
+  que escribe y mide no puede gastar más de una fracción de la carga. Entre medias lee la última tabla.
+- Sin quien maquete (`tab_set_layout` sin llamar) todo sigue como antes: ceros. El padre comprueba el permiso de red
+  y valida la vista como cualquier otra; el worker valida la tabla (`jg_decode`).
+- Las imágenes aún no cargadas miden lo que su marcado declara.
+
+- **Dado** un `<nav style="width:160px">` y un script de carga **cuando** lee `offsetWidth` **entonces** obtiene 160.
+- **Dado** que el script lo ensancha a 300 px y vuelve a medir pasado el intervalo **entonces** obtiene 300.
+- **Dado** un host sin confianza **entonces** obtiene 0 y no se envía ninguna vista.

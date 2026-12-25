@@ -32,7 +32,9 @@ enum md_cmd {
     MD_QUIT   = 3,    /* no payload — terminate */
     MD_NEW_STREAM = 4, /* no payload — hand out what the codecs hold and forget them: the next
                         * segment may have another codec configuration (MSE quality switch) */
-    MD_OFFSET = 5     /* payload: [us:int64] — added to every PTS from here on (MSE timestampOffset) */
+    MD_OFFSET = 5,    /* payload: [us:int64] — added to every PTS from here on (MSE timestampOffset) */
+    MD_ONLY = 6       /* payload: [kind:uint8] -- 1 the picture, 2 the sound: the other stream of every
+                       * segment from here on is left alone (one file fed to two decoders) */
 };
 
 /* Response tags (decoder → parent). Protocol v2: all PTS travel in

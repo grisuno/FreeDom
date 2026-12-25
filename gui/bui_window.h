@@ -48,6 +48,7 @@
 #include "media_decoder.h"
 #include "canvas_text.h"
 #include "media_frames.h"
+#include "media_pcm.h"
 #include "mse_player.h"
 #include "net_realm.h"
 #include "pdf_export.h"
@@ -139,6 +140,12 @@
  * `padding-inline-start: 40px` (HTML rendering 15.3.7). A level whose padding the
  * author declared does not count (page_view), its padding goes through the box model. */
 #define UI_LIST_INDENT 40.0
+/* A disc, circle or square marker in em, as Firefox draws it: its size, and its centre before the text
+ * and above the baseline. */
+#define UI_BULLET_SIZE   0.33
+#define UI_BULLET_CENTRE 0.68
+#define UI_BULLET_RISE   0.29
+#define UI_BULLET_STROKE 0.022
 
 /* The vertical scrollbar, over the content's right edge: it takes no width from the page. */
 #define UI_SCROLLBAR_W   12.0  /* open, under the pointer; also what a press on it covers */
@@ -244,6 +251,17 @@ typedef struct ui_input_state {
  * bounds the decoded pixels further). Keeps a hostile server from streaming forever. */
 #define UI_IMAGE_MAX_BODY ((size_t)(8u * 1024u * 1024u))
 
+/* The browser's controls of one media element of the page's engine, as painted. */
+#define UI_MAX_MEDIA_BARS 32
+typedef struct ui_media_bar {
+    dom_node_id node;
+    vcl_rect    rect;              /* window coordinates */
+    vcl_geom    geom;
+    int         audio, playing, shown, volume;
+    long        second;
+    double      total_s;
+} ui_media_bar;
+
 /* A decoded image for one RD_IMAGE block of the current doc. surface owns the
  * pixels (ARGB32) and is NULL when the image was blocked, not fetched, or could
  * not be decoded (the placeholder is drawn instead). nat_w/nat_h are the natural
@@ -299,6 +317,8 @@ typedef struct ui_bg_image {
  * belongs to that realm. The foreground tab's lives in browser_window.live; a parked tab keeps its
  * own in tab_ctx.live, so leaving a tab no longer kills its scripts (an OAuth opener must still
  * be alive when its popup answers). */
+#define UI_FACES_MAX ((size_t)2 << 20)   /* bytes of script-made @font-face text waiting */
+
 typedef struct page_live {
     struct mo_state   *motion;     /* its CSS animations and transitions, NULL until something moves */
     struct tab        *tab_worker; /* forward-declared; tab.h is included further down */
@@ -306,6 +326,8 @@ typedef struct page_live {
     uint64_t        key_wait_ms;   /* when the page was last asked about a key, 0 = answered */
     iq_item         input_now;     /* the one its worker is handling, for its default action */
     pgl_fonts      *fonts;         /* the page's web fonts, re-registered when it comes back on screen */
+    char           *faces;         /* @font-face text scripts brought in, not looked at yet */
+    size_t          faces_len;
     struct il_loader *imgs;        /* this page's images, fetched and decoded off this thread */
     size_t          imgs_pending;
     struct gui_net_ctx *net_ctx;   /* the live page's deferred-XHR context (owned by tab_worker) */
@@ -319,6 +341,7 @@ typedef struct page_live {
     uint64_t geom_hash;
     uint64_t geom_page_ms;
     uint64_t geom_sent_ms;
+    int      geom_w, geom_h;     /* the viewport it was measured in */
     /* The page's WebSockets (trusted host only), held on this side (spec/ws_hub.md). */
     struct wh_hub *ws_hub;   /* forward-declared; ws_hub.h is included further down */
     /* The page's iframes (trusted host only), routed by frame_host (spec/frame_broker.md).
@@ -359,7 +382,7 @@ typedef struct tab_ctx {
     ui_input_state *inputs; size_t input_count; int focused_input;
     ui_image       *images; size_t image_count;
     ui_bg_image    *bg_images; size_t bg_image_count;
-    char           *cur_html; size_t cur_html_len; char *cur_top; int cur_rpolicy;
+    char           *cur_html; size_t cur_html_len; char *cur_top; char *cur_csp; int cur_rpolicy, cur_inline;
     int             conn_known, conn_downgrade; /* transport of cur_html (identity badge) */
     char            conn_tls[24], conn_group[48]; /* negotiated TLS version / KE group */
     int             loading;
@@ -494,6 +517,8 @@ typedef struct browser_window {
     xj_table  *xinj;    /* executeScript waiting for its windows (spec/ext_inject.md) */
     xm_router *xmr;     /* runtime messages in flight between pages and backgrounds */
     xa_state  *xapi;    /* storage, registrations, rulesets: the APIs that outlive a worker */
+    struct xpn_list *ext_pins; /* what was installed under each id (spec/ext_install.md), NULL until needed */
+    int        ext_pins_ro;   /* their sealed file did not open: never written over this session */
     uint64_t   xp_dirty;      /* extensions whose storage.local/sync changed since the last save */
     uint64_t   xp_off;        /* extensions whose sealed file did not open: never written this session */
     uint64_t   xp_last_ms;    /* when the storage was last saved (spec/ext_background.md 4b) */
@@ -508,6 +533,13 @@ typedef struct browser_window {
     double    content_total_h;  /* full height of the laid-out content, cached each paint */
      int       maximized;        /* toplevel currently maximized (from xdg states) */
      int       fullscreen;       /* toplevel currently fullscreen */
+     int       fs_user, fs_video, fs_reveal, fs_seen;  /* F11 asked; the video fills it; chrome shown; compositor agreed */
+     int       fs_back_w, fs_back_h;                   /* the window's size before it */
+     uint32_t  fs_page_uid;                            /* the page that asked, 0 = none (spec/fullscreen.md) */
+     int       fs_answer;                              /* its request, answered once the page has its new size */
+     uint64_t  fs_asked_ms, resize_ms;                 /* when; and when the window last changed size */
+     int       resize_w, resize_h;
+     uint64_t  fs_page_doc;
      int       scroll_hot;       /* the scrollbar was last painted open */
      int       dragging_scroll;  /* the scrollbar thumb is being dragged */
     double    scroll_grab_dy;   /* pointer offset within the thumb at drag start */
@@ -565,6 +597,7 @@ typedef struct browser_window {
     ui_input_state *inputs;
     size_t          input_count;
     int             focused_input; /* index into inputs, or -1 */
+    double          layout_ms;     /* what the last headless layout took */
     jg_table       *paint_geom;    /* painter scratch: paint_doc_surface fills it from its layout */
     imc_cache      *img_memo;      /* painter scratch: decoded images reused by URL (borrowed) */
     struct browser_window *painter;   /* set on a frame's private window: who fetches its images */
@@ -579,6 +612,9 @@ typedef struct browser_window {
         double clx, cly, clw, clh;
     } sub_defer[16];
     int             nsub_defer;
+    /* The pass painting the flow of layout L right now: one deferred subtree or the rest. A line
+     * whose inline boxes belong to another pass shows only its own fragments (frag_in_pass). */
+    struct frag_pass { const struct rc_layout *L; const struct rc_oof_sub *sub; int root, anchor; } frag_pass;
 
     /* Decoded images of the current page (rebuilt with the doc; one per RD_IMAGE). */
     ui_image       *images;
@@ -610,6 +646,8 @@ typedef struct browser_window {
     char  *cur_html;
     size_t cur_html_len;
     char  *cur_top;
+    char  *cur_csp;      /* the policies it came with, owned; NULL = none */
+    int    cur_inline;   /* its policy admits inline handlers; only what delivered it says so (spec/csp.md) */
     int    cur_rpolicy;  /* the document's Referrer Policy (rqm_rpolicy, spec/req_meta.md) */
     /* How cur_html arrived (spec/chrome_layout.md): set only by the fetch that delivered
      * this document; any other document change clears it (fail-closed badge). */
@@ -665,6 +703,8 @@ typedef struct browser_window {
     char     incoming_mime[64]; /* preferred text mime while scanning the incoming offer */
     struct wl_data_source *copy_source; /* our active copy offer, or NULL */
     uint64_t activation_ms;             /* last press or key the user gave to page content */
+    char    *copy_png;                  /* the image exposed instead, or NULL (owned) */
+    size_t   copy_png_len;
     char    *copy_text;                 /* text exposed for copy (owned) */
     uint32_t last_serial;               /* latest input-event serial, for set_selection */
 
@@ -729,6 +769,12 @@ typedef struct browser_window {
      * first opened). kbd_focus/ptr_focus track which surface holds input focus, so the
      * shared seat listeners route keys/pointer to the right window. */
     struct freebug_window *freebug;
+    struct debug_hub *debug;     /* bui_debug.c; NULL until the first time */
+    dom_node_id insp_node;       /* the element Freebug looks at, outlined on the page (bui_inspect.c) */
+    dom_node_id insp_hover;      /* ...and the one under the pointer while one is being picked */
+    int         insp_picking;
+    int         insp_box[4];     /* where the page says it is (document px): for an element without a box here */
+    char        insp_label[96];
     struct wl_surface *kbd_focus;
     struct wl_surface *ptr_focus;
 
@@ -754,6 +800,7 @@ typedef struct browser_window {
     char         *video_base_url;  /* m3u8 base URL for segment resolution (owned) */
     char         *video_host_href; /* freedom-frame: href of the live frame box the playback is
                                     * painted in (owned; NULL = the <video> row), spec/video_pick.md */
+    char         *video_row_href;  /* else the <video> row it is painted in (owned) */
     int           video_eof;       /* feeder thread has sent MD_FLUSH */
     pthread_t     video_thread;    /* feeder thread handle */
     int           video_evfd;      /* eventfd: feeder thread → main thread wake */
@@ -769,6 +816,8 @@ typedef struct browser_window {
     int64_t       video_pts0_us;   /* PTS of the first frame since (re)start */
     int64_t       video_pts_us;    /* PTS of the frame on screen */
     int           video_pts0_set;
+    ui_media_bar  mbar[UI_MAX_MEDIA_BARS];   /* the bars of the last painted frame */
+    size_t        nmbar;
     vcl_rect      video_rect;      /* last painted video rect, window coordinates */
     int           video_rect_ok;   /* nonzero once painted this playback */
     /* Audio output: aplay subprocess for PCM S16LE playback. Spawned on first
@@ -834,6 +883,7 @@ typedef struct fip_hit {
 /* Freebug second-window forward declarations (defined further down, but referenced
  * by render_current_ex, the menu and the input listeners above their definition). */
 typedef struct freebug_window freebug_window;
+typedef struct debug_hub debug_hub;
 /* The kind of a WIN_ACT_NAV an extension asked for (tabs.update): no page is behind it. */
 #define WIN_NAV_BROWSER 1
 enum { WIN_ACT_EVENT = 1, WIN_ACT_CLOSE, WIN_ACT_FOCUS, WIN_ACT_NAV, WIN_ACT_TICK, WIN_ACT_OPEN,
@@ -872,6 +922,7 @@ enum { LIST_APPENDED = 1, LIST_DUPLICATE = 0, LIST_ERR_HOST = -1, LIST_ERR_DIR =
  * (the wikipedia thumbnail frame). All zero without an own box. */
 typedef struct repl_edges {
     double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;
+    double pull_t, pull_b;      /* a negative margin: how far it draws in what is beside it (<= 0) */
 } repl_edges;
 
 /* Navigability fallbacks live in secure_fetch (sf_get_follow_navigable /
@@ -968,6 +1019,8 @@ typedef struct fetch_job {
     char     *ext_to;            /* where an extension's webRequest sends it instead (owned) */
     char     *location;          /* POST redirect target (owned), or NULL */
     char     *resp_ctype;        /* response Content-Type (owned), or NULL */
+    char         *csp;           /* the policies of the response, NULL = none (spec/csp.md) */
+    int           inline_ok;     /* the response admits inline event handlers (spec/csp.md) */
     char         *resp_disp;     /* response Content-Disposition (owned, hostile), or NULL */
 
     /* Later stages of the same navigation (spec/page_load.md), posted through the same pipe. */
@@ -976,6 +1029,7 @@ typedef struct fetch_job {
     pgl_fonts       *fonts;      /* its web fonts, downloaded */
     pv_view         *preview;    /* the document before its scripts (first paint) */
     char            *preview_title;
+    struct layout_ask *ask;      /* a load script measures the page (gui/bui_measure.c) */
     int              addon;      /* an extension package for gui/bui_addons.c */
     int              save;       /* bytes the user asked to keep: written to disk, never shown */
     int              panel;      /* an extension popup's load, with its fonts (gui/bui_popup.c) */

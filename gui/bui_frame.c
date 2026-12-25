@@ -19,34 +19,24 @@ static void geom_add_replaced(const browser_window *w, const rd_block *b, double
 /* A getBoundingClientRect is the box AFTER its transforms and its ancestors' (CSSOM View 6.1): the rects
  * added from index `first` on go through the matrix the painter puts on them, or a `translateY(-50%)`
  * login modal reported its fields half its height low and the page aimed every click
- * (elementFromPoint, its own hit-testing) at what is painted above them. */
-static void geom_map_range(jg_table *g, size_t first, const cairo_matrix_t *m) {
-    for (size_t i = first; i < g->n; ++i) {
-        jg_rect *r = &g->r[i];
-        double xs[4] = { r->x, r->x + r->w, r->x, r->x + r->w };
-        double ys[4] = { r->y, r->y, r->y + r->h, r->y + r->h };
-        double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-        for (int k = 0; k < 4; ++k) {
-            cairo_matrix_transform_point(m, &xs[k], &ys[k]);
-            if (k == 0 || xs[k] < x0) x0 = xs[k];
-            if (k == 0 || ys[k] < y0) y0 = ys[k];
-            if (k == 0 || xs[k] > x1) x1 = xs[k];
-            if (k == 0 || ys[k] > y1) y1 = ys[k];
-        }
-        int32_t dx = (int32_t)lround(x0) - r->x, dyy = (int32_t)lround(y0) - r->y;
-        r->x += dx; r->y += dyy;
-        r->w = (int32_t)lround(x1 - x0); r->h = (int32_t)lround(y1 - y0);
-        r->ex += dx; r->ey += dyy;
-    }
+ * (elementFromPoint, its own hit-testing) at what is painted above them. The one at `self` is the
+ * transformed element's own box, whose place in the flow only `around` moves. */
+static void geom_map_range(jg_table *g, size_t first, const cairo_matrix_t *m, size_t self, const cairo_matrix_t *around) {
+    const double all[6] = { m->xx, m->yx, m->xy, m->yy, m->x0, m->y0 };
+    const double out[6] = { around->xx, around->yx, around->xy, around->yy, around->x0, around->y0 };
+    for (size_t i = first; i < g->n; ++i) jg_move(g, i, all, i == self ? out : all);
 }
 
-/* The flow transforms around box `id` up to the subtree's anchor, on what was added from `first` on. A
- * box that renders nothing keeps its rects. */
+/* geom_map_range over the transforms in L of box `id` and those around it, up to `anchor` (exclusive); a
+ * box that renders nothing keeps its rects. own: the rect at `first` is box id's. */
 static void geom_flow_range(const browser_window *w, const rc_layout *L, int id, int anchor, double left,
-                            double origin, jg_table *g, size_t first) {
-    cairo_matrix_t m;
-    if (g->n > first && flow_matrix(w, L, id, anchor, left, origin, &m) == FLOW_MOVED)
-        geom_map_range(g, first, &m);
+                            double origin, jg_table *g, size_t first, int own) {
+    cairo_matrix_t m, around;
+    if (g->n <= first || flow_matrix(w, L, id, anchor, left, origin, &m) != FLOW_MOVED) return;
+    around = m;
+    const pv_box_def *d = own ? rd_box_at(w->doc, (size_t)id) : NULL;
+    if (d != NULL && flow_matrix(w, L, d->parent_id, anchor, left, origin, &around) == FLOW_NOT_RENDERED) around = m;
+    geom_map_range(g, first, &m, own ? first : SIZE_MAX, &around);
 }
 
 /* The rects of one row's content, in document coordinates. */
@@ -80,12 +70,12 @@ static void geom_add_row(const browser_window *w, const rc_layout *L, const rc_r
             double asc = (f->repl_asc > 0.0) ? f->repl_asc : f->repl_h;
             geom_add_replaced(w, f->repl, left + r->x_off + ax + f->x,
                               top0 + r->top + r->ascent - asc + f->repl_dy, f->repl_w, f->repl_h, g);
-            if (moved) geom_map_range(g, first, &fm);
+            if (moved) geom_map_range(g, first, &fm, SIZE_MAX, &fm);
             continue;
         }
         (void)jg_add(g, f->node_id, left + r->x_off + ax + f->x, top0 + r->top,
                      f->width, r->height);
-        if (moved) geom_map_range(g, first, &fm);
+        if (moved) geom_map_range(g, first, &fm, SIZE_MAX, &fm);
     }
 }
 
@@ -98,7 +88,7 @@ static void geom_add_layout(const browser_window *w, const rc_layout *L, double 
         const rc_row *r = &L->rows[i];
         size_t first = g->n;
         geom_add_row(w, L, r, left, top0, content_w, g);
-        geom_flow_range(w, L, row_owner_block_id(L, r), anchor, left, top0, g, first);
+        geom_flow_range(w, L, row_owner_block_id(L, r), anchor, left, top0, g, first, 0);
     }
     for (size_t i = 0; i < L->nbox; ++i) {
         const rc_box *b = &L->boxes[i];
@@ -109,7 +99,7 @@ static void geom_add_layout(const browser_window *w, const rc_layout *L, double 
         if (bd != NULL)
             (void)jg_add_box(g, bd->node_id, left + b->x, top0 + b->top, b->w, b->h, 0);
         jg_scroller(g, first, b->scroll_y, b->scroll_max);
-        geom_flow_range(w, L, b->block_id, anchor, left, top0, g, first);
+        geom_flow_range(w, L, b->block_id, anchor, left, top0, g, first, bd != NULL);
     }
 }
 
@@ -140,9 +130,12 @@ void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
         if (sub != NULL && sub->L != NULL)
             geom_add_layout(w, sub->L, left + sub->dx, top0 + dy + sub->dy, sub->w,
                             (int)pb->box_index, g);
-        cairo_matrix_t m;
+        cairo_matrix_t m, around;
         int any = 0;
-        if (positioned_matrix(w, L, pb, left, top0 + dy, &m, &any) && any) geom_map_range(g, first, &m);
+        if (positioned_matrix(w, L, pb, left, top0 + dy, &m, &any) && any) {
+            if (bd == NULL || flow_matrix(w, L, bd->parent_id, -1, left, top0 + dy, &around) == FLOW_NOT_RENDERED) around = m;
+            geom_map_range(g, first, &m, bd != NULL ? first : SIZE_MAX, &around);
+        }
     }
     (void)jg_finish(g);
 }
@@ -173,7 +166,10 @@ static void publish_geometry(browser_window *w, const rc_layout *L, double left,
          * server must not freeze the window. BUSY (a tick is running) = try again next paint. */
         if (tab_geometry_async(w->live.tab_worker, &g) == TAB_OK) {
             w->live.geom_hash = h;
+            freebug_geometry_sent(w);
             w->live.geom_sent_ms = now_ms();
+            w->live.geom_w = g.view_w;
+            w->live.geom_h = g.view_h;
             w->live.geom_page_ms = w->page_load_mono_ms;
             /* Observer callbacks (lazy loaders) may have mutated the DOM: pull the
              * refreshed view on the next loop pass without advancing the virtual clock. */
@@ -365,8 +361,7 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
     /* Only the leading z<0 run was painted behind the flow: a negative child nested in a
      * positive context sorts after that context (bt_resolve_positioning_ex) and paints
      * here, inside it. */
-    size_t neg_prefix = 0;
-    while (neg_prefix < L->npositioned && L->positioned[neg_prefix].z_index < 0) ++neg_prefix;
+    size_t neg_prefix = behind_count(w, L);
     for (size_t i = neg_prefix; i < L->npositioned; ++i) {
         const bt_positioned *pb = &L->positioned[i];
         size_t root;
@@ -490,8 +485,8 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
     const double content_w = c->content_w;
     /* Overflow clip state: stores block_id of each active overflow:hidden box
      * whose content rect is applied as a cairo clip. clip_depth = number of
-     * active saves. Box decorations (borders/bg/shadow) are NOT clipped —
-     * CSS paints those outside the padding box; children are clipped inside. */
+     * active saves. A box's own decoration is outside its overflow clip (CSS paints it
+     * outside the padding box) and inside those of the boxes around it. */
     int ov_stack[OV_MAX_DEPTH] = {0};
     int ov_depth = 0;
 
@@ -517,6 +512,8 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         nrsel = c->drow_offs[only_root + 1] - c->drow_offs[only_root];
     }
     int others_marked = (bsel == NULL);
+    struct frag_pass outer_pass = w->frag_pass;
+    w->frag_pass = (struct frag_pass){ Lp, NULL, only_root, -1 };
     flow_fade whole = { 1.0, w->nfade_open };   /* the deferred root's own opacity: opened by the first item in sight */
     int whole_open = (only_root < 0), gone = 0;
     if (box_done != NULL && bsel == NULL)
@@ -536,7 +533,9 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
 
         flow_fade fade;
         if (!whole_open) { whole_open = 1; gone = !flow_root_open(cr, w, only_root, &whole); }
-        if (gone || !flow_group_open(cr, w, bid, -1, &fade)) continue;
+        if (gone) continue;
+        ov_reconcile_box(cr, ov_stack, &ov_depth, w, bid, -1, Lp, origin, left);
+        if (!flow_group_open(cr, w, bid, -1, &fade)) continue;
         if (is_sc) {
             if (!others_marked && box_done != NULL) {
                 for (size_t k = 0; k < Lp->nbox; ++k)
@@ -553,7 +552,7 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
             paint_nested_children(cr, w, Lp, bid, left, origin, content_w,
                                   content_top, content_h, box_done, row_done);
             bui_group_end(cr, w, group, bx, left, origin,
-                                    &(bui_mask_ctx){ Lp, w->doc, w });
+                                    &(bui_mask_ctx){ Lp, w->doc, w, -1 });
         } else {
             paint_box_and_direct_rows(cr, w, Lp, bx, left, origin, content_w,
                                        (double)w->width, content_top, content_h,
@@ -562,12 +561,13 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         flow_group_close(cr, w, &fade);
     }
     for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass)
-    for (size_t ii = 0; ii < nrsel && !gone; ++ii) {
-        size_t i = (rsel != NULL) ? rsel[ii] : ii;
-        if (row_done != NULL && row_done[i]) continue;
+    for (size_t ii = 0; ii < nrsel + (pass == ROW_PAINT_CONTENT ? Lp->nmixed : 0) && !gone; ++ii) {
+        int shared = ii >= nrsel;    /* another pass's line: only the fragments that are ours */
+        size_t i = shared ? Lp->mixed[ii - nrsel] : (rsel != NULL) ? rsel[ii] : ii;
+        if (!shared && row_done != NULL && row_done[i]) continue;
         const rc_row *r = &Lp->rows[i];
         int row_bid = row_owner_block_id(Lp, r);
-        if (!defer_wants(Lp, row_bid, only_root)) continue;
+        if (defer_wants(Lp, row_bid, only_root) == shared || (shared && !row_in_pass(w, Lp, r))) continue;
         /* Skip rows wholly past the bottom of their OWN box when it has overflow:hidden
          * and a declared height (including 0px); one that crosses it is cut by the clip. */
         int skip_overflowed = 0;
@@ -599,6 +599,7 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
         }
         cairo_restore(cr);
     }
+    w->frag_pass = outer_pass;
     free(row_done);
     free(box_done);
     /* Pop all overflow clips before painting positioned boxes. */
@@ -849,6 +850,7 @@ rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
 /* Releases the retained layout (window teardown). Idempotent. */
 void layout_cache_free(browser_window *w) {
     fip_clear_hits(w);
+    w->nmbar = 0;
     if (w->lc_layout == NULL) return;
     rc_free(w->lc_layout);
     free(w->lc_layout);
@@ -906,7 +908,7 @@ void paint_structured(cairo_t *cr, browser_window *w, double content_top,
         paint_canvas_background(cr, Lp);
         int neg_ov_stack[OV_MAX_DEPTH] = {0};
         int neg_ov_depth = 0;
-        for (size_t i = 0; i < Lp->npositioned && Lp->positioned[i].z_index < 0; ++i) {
+        for (size_t i = 0, behind = behind_count(w, Lp); i < behind; ++i) {
             if (negz_owner_box(w, Lp, &Lp->positioned[i]) >= 0) continue;
             paint_positioned_one(cr, w, th, &Lp->positioned[i], left, origin,
                                  content_top, content_h, (double)w->width,

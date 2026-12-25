@@ -32,11 +32,11 @@ ui_theme ui_theme_default(void) {
 
     t.window_bg      = (ui_rgb){ 0.96, 0.96, 0.96 };
     t.content_bg     = (ui_rgb){ 1.00, 1.00, 1.00 };
-    t.text           = (ui_rgb){ 0.10, 0.10, 0.10 };
+    t.text           = (ui_rgb){ 0.00, 0.00, 0.00 };   /* CanvasText */
     /* CSS `color` inherits and the user-agent sheet gives a heading none of its
      * own: a heading paints in the SAME ink as body text unless the author says
      * otherwise. The field stays per-palette so dark/sepia can tint both together. */
-    t.heading        = (ui_rgb){ 0.10, 0.10, 0.10 };
+    t.heading        = (ui_rgb){ 0.00, 0.00, 0.00 };
     t.link           = (ui_rgb){ 0.10, 0.33, 0.80 };
     t.notice_bg      = (ui_rgb){ 1.00, 0.95, 0.70 };
     t.notice_text    = (ui_rgb){ 0.40, 0.28, 0.00 };

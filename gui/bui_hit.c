@@ -5,7 +5,9 @@
 
 #define _GNU_SOURCE
 
+#include <limits.h>
 #include "bui_shared.h"
+#include "hit_stack.h"
 
 static int box_pointer_events_none(const rd_doc *doc, int block_id);
 static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py,
@@ -79,6 +81,10 @@ static int row_picture_rect(const browser_window *w, const rc_row *r, double lef
     if (r->kind == RC_IMAGE)
         return !is_frame_href(r->blk->href)
                && image_row_rect(w, r->blk, left + r->x_off, top, cw, r->flexed, x, y, dw, dh, &pending);
+    if (r->kind == RC_VIDEO) {
+        video_row_rect(w, r->blk, left + r->x_off, top, cw, x, y, dw, dh);
+        return 1;
+    }
     *x = left + r->x_off; *y = top; *dw = r->bg_w; *dh = r->height;
     return r->kind == RC_SVG;
 }
@@ -101,18 +107,21 @@ static int surface_at(const browser_window *w, const rc_layout *L, size_t i, dou
     return px >= x0 && px < x0 + b->w && py >= y0 && py < y0 + b->h;
 }
 
+static int own_level(const pv_box_def *d) {
+    if (d->position == CSS_POS_UNSET || d->position == CSS_POS_STATIC) return 0;
+    int z = (d->z_index == CSS_LEN_UNSET) ? 0 : d->z_index;
+    return (z < 0) ? z : (z < INT_MAX ? z + 1 : z);
+}
+
 /* Paint level of box id among the boxes beside `other` (CSS 2.1 App E): 0 in flow, above it for a
  * positioned one by its z-index, below it for a negative one. */
-static long paint_level(const rd_doc *doc, int id, int other) {
-    long level = 0;
+static int paint_level(const rd_doc *doc, int id, int other) {
+    int level = 0;
     size_t guard = rd_box_count(doc);
     for (; id >= 0 && !box_within(doc, other, id) && guard > 0; --guard) {
         const pv_box_def *d = rd_box_at(doc, (size_t)id);
         if (d == NULL) break;
-        if (d->position != CSS_POS_UNSET && d->position != CSS_POS_STATIC) {
-            int z = (d->z_index == CSS_LEN_UNSET) ? 0 : d->z_index;
-            level = (z < 0) ? z : (long)z + 1;
-        }
+        if (own_level(d) != 0) level = own_level(d);
         id = d->parent_id;
     }
     return level;
@@ -192,9 +201,9 @@ static int walk_frags(const browser_window *w, const rc_layout *L, double px, do
                       double origin, double left, double content_w, double scroll,
                       hit_frag_fn fn, void *ctx) {
     size_t nbox = rd_box_count(w->doc);
-    for (size_t i = L->npositioned; i > 0; --i) {
+    size_t behind = behind_count(w, L);        /* these paint under the flow */
+    for (size_t i = L->npositioned; i > behind; --i) {
         const bt_positioned *pb = &L->positioned[i - 1];
-        if (pb->z_index < 0) break;            /* the negative prefix paints under the flow */
         if (pb->box_index >= nbox || bt_box_hidden(w->doc->boxes, nbox, pb->box_index))
             continue;
         double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
@@ -219,16 +228,56 @@ static int walk_frags(const browser_window *w, const rc_layout *L, double px, do
 static bh_rect box_rect_at(const browser_window *w, const rc_layout *L, double px, double py,
                            double origin, double left, double scroll);
 
+/* A point over a painted layout, in the window. */
+typedef struct {
+    const rc_layout *L;
+    double           px, py, origin, left, scroll;
+} hit_spot;
+
+/* Whether the spot is outside box `id` as it is painted: through its transforms and those around it, and
+ * without the corners its border-radius cuts off (spec/box_hit.md «La forma pintada»). */
+static int shape_misses(const browser_window *w, const hit_spot *at, int id) {
+    const pv_box_def *d = rd_box_at(w->doc, (size_t)id);
+    rc_box b;
+    if (d == NULL || !ov_box_bounds(w->doc, at->L, id, &b)) return 0;
+    double x = at->px, y = at->py, o = at->origin + pinned_dy_at(w, id, at->scroll);
+    if (!flow_unproject(w, at->L, id, -1, at->left, o, &x, &y)) return 1;
+    const int px[4] = { d->border_radius, d->border_radius_tr, d->border_radius_br, d->border_radius_bl };
+    const int pm[4] = { d->radius_tl_pct, d->radius_tr_pct, d->radius_br_pct, d->radius_bl_pct };
+    double r[4];
+    for (int k = 0; k < 4; ++k) r[k] = box_edge_px(px[k]) + pm[k] / 1000.0 * fmin(b.w, b.h);
+    x -= at->left + b.x;
+    y -= o + b.top;
+    return !hs_holds(b.w, b.h, r, x, y) || !csh_text_holds(d->clip_shape, b.w, b.h, x, y);
+}
+
+/* Whether an ancestor's overflow or clip-path cuts the content of box `id` off at the spot. */
+static int clipped_away(const browser_window *w, const hit_spot *at, int id) {
+    int chain[OV_MAX_DEPTH], n = ov_collect_chain(w->doc, id, chain, OV_MAX_DEPTH);
+    for (int k = 0; k < n; ++k)
+        if (chain[k] != id && shape_misses(w, at, chain[k])) return 1;
+    size_t left = rd_box_count(w->doc);
+    const pv_box_def *d = rd_box_at(w->doc, (size_t)id);
+    for (int up = d != NULL ? d->parent_id : -1; up >= 0 && left > 0; --left) {
+        if ((d = rd_box_at(w->doc, (size_t)up)) == NULL) break;
+        if (d->clip_shape[0] != '\0' && shape_misses(w, at, up)) return 1;
+        up = d->parent_id;
+    }
+    return 0;
+}
+
 typedef struct {
     hit_frag_fn fn;
     void       *ctx;
     int         top;    /* the innermost box under the point, -1 none */
+    hit_spot    at;
 } pic_guard;
 
 /* A picture under a box that paints over it is not what the point hits: a card on a full-page
  * backdrop (login.live.com). Equal levels paint in tree order. */
 static int guard_picture(void *ctx, const browser_window *w, const rc_frag *f) {
     const pic_guard *g = (const pic_guard *)ctx;
+    if (f->block_id >= 0 && clipped_away(w, &g->at, (int)f->block_id)) return 0;
     if (f->repl != NULL && f->len == 0 && g->top >= 0) {
         int pic = (f->repl->own_box_id >= 0) ? (int)f->repl->own_box_id : (int)f->repl->block_id;
         int paints = 0;
@@ -240,7 +289,7 @@ static int guard_picture(void *ctx, const browser_window *w, const rc_frag *f) {
             c = d->parent_id;
         }
         if (paints) {
-            long pl = paint_level(w->doc, pic, g->top), cl = paint_level(w->doc, g->top, pic);
+            int pl = paint_level(w->doc, pic, g->top), cl = paint_level(w->doc, g->top, pic);
             if (cl > pl || (cl == pl && g->top > pic)) return 0;
         }
     }
@@ -250,7 +299,7 @@ static int guard_picture(void *ctx, const browser_window *w, const rc_frag *f) {
 static int hit_text_frags(const browser_window *w, const rc_layout *L, double px, double py,
                           double origin, double left, double content_w, double scroll,
                           hit_frag_fn fn, void *ctx) {
-    pic_guard g = { fn, ctx, box_rect_at(w, L, px, py, origin, left, scroll).box };
+    pic_guard g = { fn, ctx, box_rect_at(w, L, px, py, origin, left, scroll).box, { L, px, py, origin, left, scroll } };
     return walk_frags(w, L, px, py, origin, left, content_w, scroll, guard_picture, &g);
 }
 
@@ -328,6 +377,12 @@ static const char *doc_first_video(const rd_doc *doc) {
     return NULL;
 }
 
+/* The stream the window's own player opens for this element, or NULL: while the page plays it itself
+ * the click is the page's (spec/video_pick.md). */
+static const char *own_player_url(browser_window *w, const rd_block *b) {
+    return vpk_playable(b->href) && !msp_get_state(w->live.mse, (int)b->node_id).known ? b->href : NULL;
+}
+
 /* The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or a live
  * frame box (an embedded player) whose frame -- else the top document -- carries a video.
  * *host_out is the frame block's href the playback paints in (NULL for a <video> row); both
@@ -355,11 +410,25 @@ const char *video_at_point(browser_window *w, double px, double py,
     const char *hit = NULL;
     for (size_t i = 0; i < Lp->nrow && hit == NULL; ++i) {
         const rc_row *r = &Lp->rows[i];
-        if (r->blk == NULL) continue;
         double ry = origin + r->top;
         if (py < ry || py > ry + r->height) continue;
+        if (r->kind == RC_TEXT) {             /* one in the line of its text */
+            double ax = row_align_offset(Lp, r, content_w);
+            for (size_t k = r->first; k < r->first + r->count && k < Lp->nfrag && hit == NULL; ++k) {
+                const rc_frag *f = &Lp->frags[k];
+                double x = left + r->x_off + ax + f->x;
+                if (f->repl == NULL || f->repl->kind != RD_VIDEO || px < x || px > x + f->repl_w) continue;
+                hit = own_player_url(w, f->repl);
+            }
+            continue;
+        }
+        if (r->blk == NULL) continue;
         if (r->kind == RC_VIDEO) {
-            if (vpk_playable(r->blk->href)) hit = r->blk->href;
+            /* Only on the picture itself: a button beside it is the page's. */
+            double cw = (r->bg_w > 0.0) ? r->bg_w : content_w, vx, vy, vw, vh;
+            video_row_rect(w, r->blk, left + r->x_off, ry, cw, &vx, &vy, &vw, &vh);
+            if (px < vx || px > vx + vw || py < vy || py > vy + vh) continue;
+            hit = own_player_url(w, r->blk);
         } else if (r->kind == RC_IMAGE && is_frame_href(r->blk->href)) {
             double x0 = left + r->x_off;
             double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
@@ -489,6 +558,16 @@ static int hit_node(void *ctx, const browser_window *w, const rc_frag *f) {
     return 1;
 }
 
+/* What a pointer event at (px, py) is about: an element, or the page itself where nothing is laid out --
+ * the worker, which has the tree, names the element of that point (spec/box_hit.md «El punto vacío»). */
+dom_node_id event_node_at(browser_window *w, double px, double py) {
+    double top, h;
+    content_geometry(w, &top, &h);
+    if (w->doc == NULL || py < top || py >= top + h || px < 0 || px >= w->width) return DOM_NODE_NONE;
+    dom_node_id n = node_at_point(w, px, py);
+    return n != DOM_NODE_NONE ? n : DOM_NODE_PAGE;
+}
+
 dom_node_id frag_at_point(browser_window *w, double px, double py,
                                  int *out_block_id) {
     if (out_block_id != NULL) *out_block_id = -1;
@@ -564,12 +643,13 @@ static size_t box_rects(const browser_window *w, const rc_layout *L, double orig
         if (xf != NULL) r[n] = rect_through(r[n], xf);
         ++n;
     }
+    size_t behind = behind_count(w, L);
     for (size_t i = 0; i < L->npositioned && n < cap; ++i) {
         const bt_positioned *pb = &L->positioned[i];
         if (pb->box_index >= nbox || bt_box_hidden(w->doc->boxes, nbox, pb->box_index)) continue;
         const pv_box_def *bd = rd_box_at(w->doc, pb->box_index);
         double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
-        int pl = pb->z_index < 0 ? -1 : 1;
+        int pl = i < behind ? -1 : 1;
         cairo_matrix_t pm;
         int moved = 0;
         if (!positioned_matrix(w, L, pb, left, o, &pm, &moved)) continue;   /* renders nothing */
@@ -586,6 +666,20 @@ static size_t box_rects(const browser_window *w, const rc_layout *L, double orig
     return n;
 }
 
+/* Whether box `id` is painted as something else than its upright rectangle. */
+static int box_is_shaped(const rd_doc *doc, int id) {
+    for (int c = id, n = 0; c >= 0 && n < RC_BOX_STACK_MAX; ++n) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)c);
+        if (d == NULL) return 0;
+        if (box_is_transformed(d)) return 1;
+        if (c == id && (d->clip_shape[0] != '\0' || box_edge_px(d->border_radius) > 0 || box_edge_px(d->border_radius_tr) > 0 || box_edge_px(d->border_radius_br) > 0
+                        || box_edge_px(d->border_radius_bl) > 0 || d->radius_tl_pct > 0 || d->radius_tr_pct > 0 || d->radius_br_pct > 0 || d->radius_bl_pct > 0))
+            return 1;
+        c = d->parent_id;
+    }
+    return 0;
+}
+
 /* The element whose laid-out box holds the point when no text fragment does (spec/box_hit.md): an
  * empty decorated box (a custom checkbox, a toggle) is a click target in Firefox too. */
 static bh_rect box_rect_at(const browser_window *w, const rc_layout *L, double px, double py,
@@ -598,12 +692,19 @@ static bh_rect box_rect_at(const browser_window *w, const rc_layout *L, double p
     if (r == NULL) return none;
     size_t n = box_rects(w, L, origin, left, scroll, 0, -1, NULL, r, 0, BOX_HIT_MAX);
     size_t nbox = rd_box_count(w->doc);
-    int *parent = (nbox != 0) ? (int *)calloc(nbox, sizeof *parent) : NULL;
+    int *parent = (nbox != 0) ? (int *)calloc(nbox * 2, sizeof *parent) : NULL;
+    int *level = (parent != NULL) ? parent + nbox : NULL;
     for (size_t i = 0; parent != NULL && i < nbox; ++i) {
         const pv_box_def *bd = rd_box_at(w->doc, i);
         parent[i] = (bd != NULL) ? bd->parent_id : -1;
+        level[i] = (bd != NULL) ? own_level(bd) : 0;
     }
-    const bh_rect *hit = bh_pick_rect(r, n, px, py, parent, (parent != NULL) ? nbox : 0);
+    const hit_spot at = { L, px, py, origin, left, scroll };
+    for (size_t i = 0; i < n; ++i)
+        if (px >= r[i].x && py >= r[i].y && px < r[i].x + r[i].w && py < r[i].y + r[i].h
+            && ((box_is_shaped(w->doc, r[i].box) && shape_misses(w, &at, r[i].box)) || clipped_away(w, &at, r[i].box)))
+            r[i].node = DOM_NODE_NONE;
+    const bh_rect *hit = bh_pick_rect(r, n, px, py, parent, level, (parent != NULL) ? nbox : 0);
     if (hit != NULL) none = *hit;
     free(parent);
     free(r);
@@ -743,9 +844,9 @@ static int frame_target_at(browser_window *w, double px, double py, frame_tgt *o
     double origin = content_top + page_gutter(w) - scroll;
     int found = 0, occluder = -1;
     size_t nbox = rd_box_count(w->doc);
-    for (size_t i = L->npositioned; i > 0 && !found; --i) {
+    size_t behind = behind_count(w, L);
+    for (size_t i = L->npositioned; i > behind && !found; --i) {
         const bt_positioned *pb = &L->positioned[i - 1];
-        if (pb->z_index < 0) break;
         if (pb->box_index >= nbox || bt_box_hidden(w->doc->boxes, nbox, pb->box_index)) continue;
         double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
         double qx = px, qy = py;

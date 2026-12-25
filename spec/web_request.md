@@ -38,6 +38,11 @@ el cableado en `webext`/`webext_store` y en el punto único de red del padre
   en el hilo del fondo. Un oyente se registra antes de que la ventana sepa nada.
 - **Fallo cerrado mientras el bloqueador vive:** un fondo vivo que no contesta en
   `FC_WEBREQUEST_TIMEOUT_MS` ⇒ la petición se cancela. Un fondo caído o parado ⇒ pasa (Firefox).
+- **Presupuesto (tanda 160):** agotar el plazo lo paga una petición, no todas: hasta que ese fondo vuelva a contestar
+  algo, las siguientes esperan `FC_WEBREQUEST_LATE_MS` y se cancelan. Con la primera respuesta recupera su plazo.
+- **Opt-in informado:** el panel de instalación dice qué significa `webRequestBlocking` antes de *Add*
+  (`xi_info.holds_requests`). El camino rápido es `declarativeNetRequest`: reglas en el padre, sin JS por petición
+  (~10 µs), y se decide **antes** de preguntar a ningún fondo.
 - **Arranque:** con un fondo cuya extensión declara `webRequestBlocking`, las peticiones esperan a
   que su documento haya cargado (Firefox: *startup blocking*), con el mismo tope; vencido, pasan.
 - **Una lista de cabeceras es una diferencia, no una petición nueva** (`wr_answer_headers`): lo que falta se
@@ -108,6 +113,7 @@ Detalles: `requestId`, `url`, `method`, `type`, `tabId`, `frameId`, `parentFrame
 | `https://ok.test/r` redirige a un host bloqueado (lista, DNR u oyente) | se sigue la redirección | no sale nada hacia él |
 | ídem, con un oyente que redirige el salto | — | se pide la dirección del oyente, desde el principio |
 | el fondo no contesta | vence el plazo | se cancela; el siguiente sigue preguntando |
+| el fondo se cuelga con cinco peticiones en fila | — | una espera entera y cuatro cortas |
 | el fondo muere con una pregunta viva | — | la petición pasa |
 
 **Navegación desviada (tanda 158).** `redirectUrl` sobre el documento conserva la causa original

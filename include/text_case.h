@@ -36,8 +36,8 @@ typedef struct {
 } tc_run;
 
 /* Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest,
- * covering the whole text in order. Returns the runs written; when cap is too
+ * covering the whole text in order; with `all`, capital letters count as lowercase ones. Returns the runs written; when cap is too
  * small the last run absorbs the remainder. 0 for NULL/empty input or cap 0. */
-size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);
+size_t tc_smallcaps_runs(const char *s, size_t n, int all, tc_run *out, size_t cap);
 
 #endif

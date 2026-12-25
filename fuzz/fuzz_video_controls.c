@@ -23,10 +23,20 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     vcl_geom g;
     vcl_rect v = { x, y, w, h };
     int has = vcl_layout(x, y, w, h, &g);
+    vcl_geom ga;
+    if (vcl_layout_audio(x, y, w, h, &ga)) {
+        if (!(ga.bar.x >= x && ga.bar.h > 0.0 && ga.track.w >= 1.0)) abort();
+        double fa = -1.0;
+        if (vcl_hit(&ga, &v, px, py, &fa) == VCL_HIT_SEEK && !(fa >= 0.0 && fa <= 1.0)) abort();
+        vcl_add_buttons(&ga, 1, 0);
+        (void)vcl_hit(&ga, &v, px, py, &fa);
+        if (!(fa >= 0.0 && fa <= 1.0) || !(ga.track.w >= 1.0)) abort();
+    }
+    if (has) vcl_add_buttons(&g, (size & 1u) != 0, (size & 2u) != 0);
     double f = -1.0;
     vcl_hit_kind k = vcl_hit(has ? &g : NULL, &v, px, py, &f);
-    if (k == VCL_HIT_SEEK && !(f >= 0.0 && f <= 1.0)) abort();
-    if (k != VCL_HIT_SEEK && f != 0.0) abort();
+    if ((k == VCL_HIT_SEEK || k == VCL_HIT_VOLUME) && !(f >= 0.0 && f <= 1.0)) abort();
+    if (k != VCL_HIT_SEEK && k != VCL_HIT_VOLUME && f != 0.0) abort();
 
     size_t cnt = n / sizeof(double);
     hls_segment *segs = calloc(cnt ? cnt : 1, sizeof *segs);

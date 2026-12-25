@@ -1161,6 +1161,33 @@ static void test_build_bg_inline_flag(void **state) {
     hp_document_free(doc);
 }
 
+/* An auto width is the definite height through aspect-ratio (CSS Sizing 4 5.1), unless a column stretches it. */
+static void test_build_width_from_aspect_ratio(void **state) {
+    (void)state;
+    static const struct { const char *css; int w; } k[] = {
+        { "#c{height:60px;aspect-ratio:2/1;background:#eee}", 120 },
+        { "#c{height:60px;aspect-ratio:1;box-sizing:border-box;padding:5px;background:#eee}", 60 },
+        { "#c{height:60px;aspect-ratio:1;padding:5px;background:#eee}", 60 },
+        { "#c{height:60px;aspect-ratio:1;width:fit-content;background:#eee}", 60 },
+        { "#c{height:60px;aspect-ratio:1;width:90px;background:#eee}", 90 },
+        { "#p{display:flex;height:50px}#c{aspect-ratio:1;background:#eee}", 50 },
+        { "#p{display:flex;flex-direction:column}#c{height:60px;aspect-ratio:1;background:#eee}", 0 },
+        { "#p{display:flex;flex-direction:column;align-items:center}#c{height:60px;aspect-ratio:1;background:#eee}", 60 },
+        { "#c{min-height:60px;aspect-ratio:1;background:#eee}", 0 },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof *k; ++i) {
+        hp_document *doc = parse("<body><div id=p><div id=c>word</div></div></body>");
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, k[i].css, strlen(k[i].css), 0, &v), PV_OK);
+        const pv_run *r = find_text(v, "word");
+        assert_non_null(r);
+        assert_true(r->block_id >= 0);
+        assert_int_equal(pv_box_at(v, (size_t)r->block_id)->box_w, k[i].w);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
 /* `width:0` is a width; a min-width beats it, percentages included. */
 static void test_build_zero_width_takes_min_width(void **state) {
     (void)state;
@@ -2204,6 +2231,71 @@ static void test_build_clear_of_empty_elements(void **state) {
         assert_non_null(a);
         assert_non_null(b);
         assert_int_equal(a->clear_before, 0);
+        assert_int_equal(b->clear_before, CASES[i].want);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* A ::before that clears and shows nothing does the same, in front of its element's content. */
+/* A replaced element holds no items whatever its display says, and an <svg> is sized in CSS lengths. */
+static void test_build_replaced_display(void **state) {
+    (void)state;
+    static const char H[] = "<!DOCTYPE html><body><svg width='2em' height='1.5em' viewBox='0 0 4 3'><rect width='4' height='3'/></svg>"
+                            "<div><img src='a.png' width='9' height='9'></div>";
+    static const char C[] = "svg{display:flex;font-size:20px}img{display:block;margin:5px 0}";
+    hp_document *doc = NULL;
+    assert_int_equal(hp_parse(H, sizeof H - 1, NULL, &doc), HP_OK);
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, C, sizeof C - 1, 0, &v), PV_OK);
+    int svg = 0, img = 0;
+    for (size_t i = 0; i < v->count; ++i) {
+        if (v->runs[i].kind == PV_SVG) {
+            svg = 1;
+            assert_int_equal(v->runs[i].cont_id, -1);
+            assert_int_equal(v->runs[i].img_w, 40);
+            assert_int_equal(v->runs[i].img_h, 30);
+        }
+        if (v->runs[i].kind == PV_IMAGE) { img = 1; assert_int_equal(v->runs[i].img_strut, PV_STRUT_BLOCK); }
+    }
+    assert_true(svg && img);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A class list too long for the inline buffer keeps its last class, white space after it or not. */
+static void test_build_long_class_list_trailing_space(void **state) {
+    (void)state;
+    static const char C[] = ".last{color:#010203}";
+    char h[512];
+    for (int sp = 0; sp < 2; ++sp) {
+        int n = snprintf(h, sizeof h, "<!DOCTYPE html><body><p class='%0300d last%s'>x</p>", 7, sp ? " " : "");
+        hp_document *doc = NULL;
+        assert_int_equal(hp_parse(h, (size_t)n, NULL, &doc), HP_OK);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, C, sizeof C - 1, 0, &v), PV_OK);
+        assert_true(v->count > 0);
+        assert_int_equal(v->runs[0].fg_rgb, 0x010203);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+static void test_build_clear_of_before(void **state) {
+    (void)state;
+    static const struct { const char *css, *html; int want; } CASES[] = {
+        { ".m::before{content:'';clear:both;display:block}", "<p>a</p><div class=m><p>b</p></div>", CSS_CLEAR_BOTH },
+        { ".m::before{content:'';clear:left;display:table}", "<p>a</p><div class=m>b</div>", CSS_CLEAR_LEFT },
+        { ".m::before{content:'';clear:both}", "<p>a</p><div class=m>b</div>", 0 },             /* inline */
+        { ".m::before{content:'';clear:both;display:block;position:absolute}", "<p>a</p><div class=m>b</div>", 0 },
+        { ".m{display:flex}.m::before{content:'';clear:both;display:block}", "<p>a</p><div class=m><p>b</p></div>", 0 },
+    };
+    for (size_t i = 0; i < sizeof CASES / sizeof CASES[0]; ++i) {
+        hp_document *doc = parse(CASES[i].html);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, CASES[i].css, strlen(CASES[i].css), 0, &v), PV_OK);
+        const pv_run *b = find_text(v, "b");
+        assert_non_null(b);
         assert_int_equal(b->clear_before, CASES[i].want);
         pv_free(v);
         hp_document_free(doc);
@@ -3944,11 +4036,32 @@ static void test_build_box_leaf_inline(void **state) {
     hp_document_free(doc);
 }
 
+/* Quirks mode (HTML 15.3.10): the default margin that opens <body> or a cell, or closes a cell, is
+ * not there; one the author wrote stays, and so does everything in a standards page. */
+static void test_quirk_margins(void **state) {
+    (void)state;
+    static const char B[] = "<body><p>one</p><p>two</p><table><tr><td><p>cell</p></td></tr></table></body>";
+    for (int std = 0; std < 2; ++std) {
+        char h[256];
+        (void)snprintf(h, sizeof h, "%s%s", std ? "<!doctype html>" : "", B);
+        hp_document *doc = parse(h);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build(doc, &v), PV_OK);
+        const int none = std ? PV_LEN_UNSET : 0;
+        assert_int_equal(find_text(v, "one")->box_mt, none);
+        assert_int_equal(find_text(v, "one")->box_mb, PV_LEN_UNSET);
+        assert_int_equal(find_text(v, "two")->box_mt, PV_LEN_UNSET);
+        assert_int_equal(find_text(v, "cell")->box_mb, none);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
 /* A run with no author box carries the neutral defaults; pv_set_box fixes the
  * last run and is NULL-safe. */
 static void test_box_defaults_and_setter(void **state) {
     (void)state;
-    hp_document *doc = parse("<body><p>plain</p></body>");
+    hp_document *doc = parse("<!doctype html><body><p>plain</p></body>");
     pv_view *v = NULL;
     assert_int_equal(pv_build(doc, &v), PV_OK);
     const pv_run *p = find_text(v, "plain");
@@ -5267,6 +5380,32 @@ static void test_grid_line_placement_plain_item(void **state) {
     assert_int_equal(w->grid_span, 12);
     assert_int_equal(a->grid_col_start, -1);
     assert_int_equal(a->grid_span, 6);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* Named lines: the item's sides are resolved in the worker, so only numbers leave it. */
+static void test_grid_line_names_reach_the_run(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><div class='g'><p class='a'>A</p><p class='b'>B</p><p class='c'>C</p>"
+                             "<div class='d'><b>D</b></div></div></body>");
+    static const char CSS[] =
+        ".g{display:grid;grid-template-columns:[full-start] 1rem [body-start] minmax(0,48rem) [body-end] 1fr [full-end];"
+        "grid-template-rows:[top] auto [mid] auto [end]}"
+        ".a{grid-column:body}.b{grid-column:full;grid-row:mid}.c{grid-area:body}"
+        ".d{display:flex;grid-column:body-start / full-end}";
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    const pv_run *a = find_text(v, "A"), *b = find_text(v, "B"), *c = find_text(v, "C"), *d = find_text(v, "D");
+    assert_true(a != NULL && b != NULL && c != NULL && d != NULL);
+    assert_int_equal(a->grid_col_start, 1); assert_true(a->grid_span <= 1);
+    assert_int_equal(b->grid_col_start, 0); assert_int_equal(b->grid_span, 3);
+    assert_int_equal(b->grid_row_start, 1);
+    assert_int_equal(c->grid_col_start, 1);
+    const pv_cont_def *cd = pv_cont_at(v, (size_t)d->cont_id);
+    assert_non_null(cd);
+    assert_int_equal(cd->item_col_start, 1);
+    assert_int_equal(cd->item_col_span, 2);
     pv_free(v);
     hp_document_free(doc);
 }
@@ -7089,6 +7228,28 @@ static void test_pseudo_before_fires_with_nested_text(void **state) {
     hp_document_free(doc);
 }
 
+/* `background-color: currentColor` with a mask is how icon buttons are drawn: with no `color` declared
+ * anywhere it is still the initial colour, never "no background". */
+static void test_pseudo_background_current_color(void **state) {
+    (void)state;
+    static const char *const color[] = { "", "p{color:#112233}", "p::before{color:#445566}" };
+    static const int want[] = { 0x000000, 0x112233, 0x445566 };
+    for (size_t k = 0; k < sizeof want / sizeof *want; ++k) {
+        char css[300];
+        int n = snprintf(css, sizeof css, "p::before{content:'';display:block;width:20px;height:20px;"
+                         "background-color:currentcolor}%s", color[k]);
+        hp_document *doc = parse("<body><p>x</p></body>");
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, css, (size_t)n, 0, &v), PV_OK);
+        int found = 0;
+        for (size_t i = 0; i < pv_box_count(v); ++i)
+            if (v->boxes[i].box_w == 20) { found = 1; assert_int_equal(v->boxes[i].bg_rgb, want[k]); }
+        assert_int_equal(found, 1);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
 static void test_pseudo_no_content_no_run(void **state) {
     (void)state;
     hp_document *doc = parse("<body><div>real</div></body>");
@@ -7305,6 +7466,31 @@ static void test_build_caret_color_inherited(void **state) {
 
 /* --- video model tests --- */
 
+/* What the page asks of the browser's media controls crosses with the run; an <audio> without them has
+ * no box at all (HTML 15.4.1). */
+static void test_build_media_controls(void **state) {
+    (void)state;
+    hp_document *doc = parse("<!doctype html><body><p>a <audio controls src=x.mp3></audio> <audio src=y.mp3></audio>"
+                             "<video controls src=z.mp4></video> <video src=w.mp4></video></p></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    int seen[3] = { 0 }, n = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind != PV_VIDEO) continue;
+        assert_int_equal(r->block_break, 0);
+        assert_int_equal(r->img_strut, 1);
+        assert_true(n < 3);
+        seen[n++] = r->media;
+    }
+    assert_int_equal(n, 3);
+    assert_int_equal(seen[0], PV_MEDIA_CONTROLS | PV_MEDIA_AUDIO);
+    assert_int_equal(seen[1], PV_MEDIA_CONTROLS);
+    assert_int_equal(seen[2], 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_append_video_copies_fields(void **state) {
     (void)state;
     pv_view *v = pv_new();
@@ -7437,7 +7623,7 @@ static void test_build_video_without_src_ignored(void **state) {
 static void test_build_audio_as_video_kind(void **state) {
     (void)state;
     hp_document *doc = parse(
-        "<body><audio src='https://e.example/sound.mp3'></audio></body>");
+        "<body><audio controls src='https://e.example/sound.mp3'></audio></body>");
     pv_view *v = NULL;
     assert_int_equal(pv_build(doc, &v), PV_OK);
     const pv_run *a = find_video(v, "https://e.example/sound.mp3");
@@ -7700,6 +7886,37 @@ static void test_select_options_with_groups(void **state) {
     hp_document_free(doc);
 }
 
+/* `height:100%` of an auto-height block is `auto` (CSS 2.1 10.5), never the height attribute. */
+static void test_build_percent_height_beats_the_attribute(void **state) {
+    (void)state;
+    hp_document *doc = parse("<style>img{width:100%;height:100%}.h{height:70px}</style><body>"
+                             "<div><img src=\"https://e.example/a.png\" width=100 height=100></div>"
+                             "<div class=h><img src=\"https://e.example/b.png\" width=100 height=100></div></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *a = find_image(v, "https://e.example/a.png"), *b = find_image(v, "https://e.example/b.png");
+    assert_non_null(a);
+    assert_non_null(b);
+    assert_int_equal(a->img_h_css, 0);
+    assert_int_equal(b->img_h_css, 1);
+    assert_int_equal(b->img_h, 70);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+static void test_build_clear_of_a_flex_container_has_a_box(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><p style=\"float:left\">f</p>"
+                             "<div style=\"clear:both;display:flex\"><p>one</p><p>two</p></div></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    int found = 0;
+    for (size_t i = 0; i < pv_box_count(v); ++i) found |= pv_box_at(v, i)->clear == CSS_CLEAR_BOTH;
+    assert_true(found);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_select_options_with_groups),
@@ -7713,6 +7930,7 @@ int main(void) {
         cmocka_unit_test(test_append_copies_fields),
         cmocka_unit_test(test_append_image_copies_fields),
         cmocka_unit_test(test_append_image_null_args),
+        cmocka_unit_test(test_build_media_controls),
         cmocka_unit_test(test_append_video_copies_fields),
         cmocka_unit_test(test_append_video_no_poster),
         cmocka_unit_test(test_append_video_null_args),
@@ -7781,8 +7999,12 @@ int main(void) {
         cmocka_unit_test(test_build_oof_inline_static_flag),
         cmocka_unit_test(test_build_holds_floats_flag),
         cmocka_unit_test(test_build_clear_of_empty_elements),
+        cmocka_unit_test(test_build_long_class_list_trailing_space),
+        cmocka_unit_test(test_build_replaced_display),
+        cmocka_unit_test(test_build_clear_of_before),
         cmocka_unit_test(test_oof_region_blocks_break),
         cmocka_unit_test(test_style_media_gates),
+        cmocka_unit_test(test_build_width_from_aspect_ratio),
         cmocka_unit_test(test_build_zero_width_takes_min_width),
         cmocka_unit_test(test_build_img_css_auto_beats_attributes),
         cmocka_unit_test(test_build_pre_trailing_newline_breaks),
@@ -7886,6 +8108,7 @@ int main(void) {
         cmocka_unit_test(test_container_defaults),
         cmocka_unit_test(test_build_box_wrapper_centering_from_sheet),
         cmocka_unit_test(test_build_box_leaf_inline),
+        cmocka_unit_test(test_quirk_margins),
         cmocka_unit_test(test_box_defaults_and_setter),
         cmocka_unit_test(test_build_boxdeco_border_padding),
         cmocka_unit_test(test_build_boxdeco_h_margin_alone_creates_box),
@@ -7990,6 +8213,7 @@ int main(void) {
         cmocka_unit_test(test_pseudo_before_escape_end_to_end),
         cmocka_unit_test(test_pseudo_after_on_whitespace_only_fires_once),
         cmocka_unit_test(test_pseudo_before_fires_with_nested_text),
+        cmocka_unit_test(test_pseudo_background_current_color),
         cmocka_unit_test(test_pseudo_no_content_no_run),
         cmocka_unit_test(test_build_reader_skips_boilerplate),
         cmocka_unit_test(test_set_node_id_model),
@@ -8000,6 +8224,7 @@ int main(void) {
         cmocka_unit_test(test_build_image_rendering_inherited),
         cmocka_unit_test(test_build_caret_color_inherited),
         cmocka_unit_test(test_grid_line_placement_plain_item),
+        cmocka_unit_test(test_grid_line_names_reach_the_run),
         cmocka_unit_test(test_grid_line_placement_nested_container_item),
         cmocka_unit_test(test_table_container_links_to_enclosing_grid),
         cmocka_unit_test(test_block_table_keeps_grid_and_links_to_container),
@@ -8015,6 +8240,8 @@ int main(void) {
         cmocka_unit_test(test_build_cached_reuses_sheet_and_tracks_root_attributes),
         cmocka_unit_test(test_build_quotation_marks),
         cmocka_unit_test(test_build_blank_nodes_of_a_heading),
+        cmocka_unit_test(test_build_percent_height_beats_the_attribute),
+        cmocka_unit_test(test_build_clear_of_a_flex_container_has_a_box),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

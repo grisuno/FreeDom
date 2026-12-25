@@ -9,17 +9,21 @@ puntero, dónde se pinta cada una y qué fila toca el puntero o el teclado. La v
 | Bajo el puntero | Filas |
 | :-- | :-- |
 | enlace | Open Link in New Tab, Save Link As…, Copy Link |
-| imagen | Open Image in New Tab, Save Image As…, Copy Image Link |
+| imagen | Open Image in New Tab (https), Save Image As…, Copy Image (si está decodificada), Copy Image Link |
+| `<canvas>` | Save Image As…, Copy Image |
 | selección | Copy, Search *buscador* for “…” |
 | campo de texto o barra de direcciones | Cut (si se puede), Copy, Paste, Select All (barra) |
 | nada de lo anterior | Back, Forward, Reload, Bookmark Page, Save Page As…, Save Page as PDF, Select All |
 | botón de una extensión | los elementos `action` de esa extensión y Manage Extensions |
 
 Los grupos presentes se suman, separados por una línea. Después van las filas de las extensiones
-(`spec/ext_menu.md`) y, en la página, Developer Console. Una extensión con más de un elemento de
+(`spec/ext_menu.md`) y, en la página, Inspect Element (`Ctrl+Shift+C`; Developer Console si no hay elemento bajo el puntero). Una extensión con más de un elemento de
 primer nivel lleva una cabecera con su nombre y los suyos con sangría (no hay submenús). Guardar
-pide una dirección https: un `mailto:` o una imagen `data:` o local solo se copian (el lado confiable
-no decodifica contenido).
+un enlace pide una dirección https: un `mailto:` solo se copia. Copiar una imagen, o guardar una que no
+tiene dirección https (`data:`, local, lienzo), usa los píxeles que ya decodificó el worker confinado,
+vueltos a codificar en PNG (≤ `FC_IMAGE_PNG_MAX`): el lado confiable no decodifica nada y los metadatos
+del archivo (EXIF, posición de la cámara) no viajan. El portapapeles ofrece `image/png`; un hilo escribe
+en la tubería del programa que pega, así que uno que no lee no detiene la ventana.
 Si no caben todas las filas, las que faltan son las últimas de las extensiones.
 
 ## Geometría y teclado

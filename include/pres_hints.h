@@ -29,7 +29,7 @@ int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille);
 /* Applies the hints of element `tag` (lower-case, NUL-terminated) to *cs; flags is a set of
  * PH_*. No-op on a NULL tag, getter or style. */
 /* The UA sheet's box of a dialog or a popover (HTML 15.3.10, 15.3.3), on what the author left unset. */
-typedef enum ph_top { PH_TOP_NONE = 0, PH_TOP_DIALOG, PH_TOP_MODAL, PH_TOP_POPOVER } ph_top;
+typedef enum ph_top { PH_TOP_NONE = 0, PH_TOP_DIALOG, PH_TOP_MODAL, PH_TOP_POPOVER, PH_TOP_FULLSCREEN } ph_top;
 /* em: the element's font-size in px. backdrop: its resolved ::backdrop, or NULL; the backdrop is
  * painted as one more outer shadow layer, wide enough to cover any window. */
 void ph_top_layer(css_style *cs, ph_top kind, int em, const css_style *backdrop);

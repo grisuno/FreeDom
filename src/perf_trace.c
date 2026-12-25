@@ -92,6 +92,9 @@ const char *pt_stage_name(pt_stage stage) {
         case PT_PARSE:    return "parse";
         case PT_STYLE:    return "style";
         case PT_IPC:      return "ipc";
+        case PT_SCRIPT:   return "script";
+        case PT_VIEW:     return "view";
+        case PT_SUBREQ:   return "subreq";
         case PT_RD_BUILD: return "rd_build";
         case PT_LAYOUT:   return "layout";
         case PT_PAINT:    return "paint";

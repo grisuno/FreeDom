@@ -273,6 +273,13 @@ estática, no un tramo de `url`), `host`/`hostname`/`port` vacíos, luego `pathn
 https. Un `file://host/` se rechaza. **Solo** para `location` (worker y `dom.histTarget`): toda
 decisión de red o de almacenamiento sigue usando `url_split` (solo https, falla cerrado).
 
+### `url_serialize` — la dirección que ve la página (tanda 160)
+
+Una URL jerárquica sin ruta tiene la ruta `/` (WHATWG URL §4.3). **Dado** `https://react.dev` tecleado **cuando** se
+crea la entrada del historial o se carga el documento **entonces** la dirección es `https://react.dev/`. Sin la barra,
+`location.href` no coincidía con la que el servidor había usado y el enrutador de una SPA elegía otra página (React
+#418 en react.dev). Candado: `test_serialize_gives_an_empty_path_its_slash`.
+
 ## 3. Garantías
 
 - **Pureza / Zero Trust:** sin I/O, sin estado global, reentrante. Falla cerrado: ante cualquier

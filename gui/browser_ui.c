@@ -127,7 +127,7 @@ static int any_tab_loading(const browser_window *w) {
 
 /* Applies the appropriate Wayland cursor for the given CSS cursor value.
  * A no-op when no themed cursor is available (the compositor keeps its own default). */
-static void set_cursor(browser_window *w, int cur_kind) {
+void set_cursor(browser_window *w, int cur_kind) {
     if (w->pointer == NULL || w->cursor_surface == NULL) return;
     struct wl_cursor *c = w->cursor_default;
     switch (cur_kind) {
@@ -193,6 +193,7 @@ void update_hover(browser_window *w) {
 static void update_hover_inner(browser_window *w) {
     if (pagemenu_motion(w, w->ptr_x, w->ptr_y)) return;
     if (select_motion(w, w->ptr_x, w->ptr_y)) return;
+    if (inspect_motion(w, w->ptr_x, w->ptr_y)) return;
     if (picker_shown(w)) {
         int pc = picker_hover(w, w->ptr_x, w->ptr_y);
         w->hover_href = NULL;
@@ -260,7 +261,7 @@ static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
     if (freebug_owns_surface(w, sf)) return;
     update_hover(w);
     /* Dispatch mouseenter on the element under the pointer. */
-    dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
+    dom_node_id nid = event_node_at(w, w->ptr_x, w->ptr_y);
     if (nid != DOM_NODE_NONE) {
         w->live.mouse_hover_node = nid;
         dispatch_mouse_event(w, nid, IQ_T_OVER, (int)w->ptr_x, (int)w->ptr_y, -1);
@@ -290,6 +291,7 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
     w->ptr_x = wl_fixed_to_double(x);
     w->ptr_y = wl_fixed_to_double(y);
     if (freebug_owns_surface(w, w->ptr_focus)) { freebug_pointer_motion(w); return; }
+    fullscreen_pointer(w);
     if (w->dragging_scroll) { scrollbar_drag_to(w); return; }
     if (scrollbar_hot(w) != w->scroll_hot) redraw(w);
     if (w->iscroll_drag) { iscroll_drag_to(w); return; }
@@ -303,7 +305,7 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
      * move (merged in the queue, spec/input_queue.md). Only over the page, never the chrome. */
     if (w->caps.js && w->live.tab_worker != NULL) {
         dom_node_id nid = (w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H)
-                              ? node_at_point(w, w->ptr_x, w->ptr_y) : DOM_NODE_NONE;
+                              ? event_node_at(w, w->ptr_x, w->ptr_y) : DOM_NODE_NONE;
         if (nid != w->live.mouse_hover_node) {
             if (w->live.mouse_hover_node != DOM_NODE_NONE)
                 dispatch_mouse_event(w, w->live.mouse_hover_node, IQ_T_OUT, (int)w->ptr_x, (int)w->ptr_y,
@@ -457,7 +459,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
         if (w->caps.js && w->live.tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)
             && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open
             && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE)
-            up_nid = node_at_point(w, w->ptr_x, w->ptr_y);
+            up_nid = event_node_at(w, w->ptr_x, w->ptr_y);
         dispatch_mouse_release(w, up_nid, (int)w->ptr_x, (int)w->ptr_y);
         if (w->press_twice && up_nid != DOM_NODE_NONE)
             dispatch_mouse_event(w, up_nid, "dblclick", (int)w->ptr_x, (int)w->ptr_y, 0);
@@ -468,6 +470,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
      * inside it goes to its worker, outside it dismisses it (spec/ext_pages.md 7). */
     if (pagemenu_press(w, w->ptr_x, w->ptr_y)) return;
     if (select_press(w, w->ptr_x, w->ptr_y)) return;
+    if (inspect_press(w, w->ptr_x, w->ptr_y)) return;
     if (picker_shown(w) && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H) {
         int c = w->xkb_state != NULL && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_CTRL, XKB_STATE_MODS_EFFECTIVE) > 0;
         int s = w->xkb_state != NULL && xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_SHIFT, XKB_STATE_MODS_EFFECTIVE) > 0;
@@ -486,7 +489,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
         if (w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open
             && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
             const rd_block *pressed = input_at_point(w, w->ptr_x, w->ptr_y);
-            dom_node_id nid = (pressed != NULL) ? pressed->node_id : node_at_point(w, w->ptr_x, w->ptr_y);
+            dom_node_id nid = (pressed != NULL) ? pressed->node_id : event_node_at(w, w->ptr_x, w->ptr_y);
             uint64_t at = now_ms();
             w->press_twice = at - w->press_ms < UI_DBLCLICK_MS && fabs(w->ptr_x - w->press_x) < 4.0 && fabs(w->ptr_y - w->press_y) < 4.0;
             w->press_ms = w->press_twice ? 0 : at;      /* a third press starts again */
@@ -747,7 +750,8 @@ static void smooth_scroll_sync(browser_window *w) {
 static int smooth_scroll_step(browser_window *w) {
     smooth_scroll_sync(w);
     if (!sms_active(&w->sscroll)) return 0;
-    w->scroll = sms_sample(&w->sscroll, (double)now_ms());
+    /* On whole pixels: between two, every glyph and picture of the page is resampled in each frame. */
+    w->scroll = round(sms_sample(&w->sscroll, (double)now_ms()));
     redraw(w);
     smooth_scroll_sync(w); /* paint clamped it at the end of the page */
     return sms_active(&w->sscroll);
@@ -764,6 +768,7 @@ double scroll_goal(browser_window *w) {
  * disabled. */
 void scroll_animate_to_ms(browser_window *w, double target, double dur_ms) {
     double mx = scroll_max(w);
+    target = round(target);
     if (target > mx) target = mx;
     if (target < 0.0) target = 0.0;
     if (w->smooth_off) {
@@ -817,10 +822,10 @@ static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
 
     /* Dispatch wheel + scroll events to the element under the pointer. */
     if (w->caps.js && w->live.tab_worker != NULL) {
-        dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
+        dom_node_id nid = event_node_at(w, w->ptr_x, w->ptr_y);
         if (nid != DOM_NODE_NONE) {
             dispatch_mouse_event(w, nid, "wheel", (int)w->ptr_x, (int)w->ptr_y, -1);
-            dispatch_js_event(w, nid, "scroll", NULL, 0, NULL);
+            if (nid != DOM_NODE_PAGE) dispatch_js_event(w, nid, "scroll", NULL, 0, NULL);
         }
     }
 }
@@ -960,40 +965,48 @@ static void eval_dump_render_tree(const browser_window *w) {
     free(buf);
 }
 
+static uint64_t env_ms(const char *name, uint64_t dflt) {
+    const char *am = getenv(name);
+    char *end = NULL;
+    unsigned long v = am != NULL ? strtoul(am, &end, 10) : 0;
+    return am != NULL && end != am && *end == '\0' && v <= 600000ul ? (uint64_t)v : dflt;
+}
+
+/* FREEDOM_GUI_EVAL runs once after the load; FREEDOM_GUI_EVAL2, when set, once more later, to read what the first one left
+ * running in the page. The consoles are written after the last. */
 static int gui_eval_step(browser_window *w, uint64_t now) {
-    if (w->gui_eval_done) return -1;
-    const char *expr = getenv("FREEDOM_GUI_EVAL");
+    if (w->gui_eval_done >= 2) return -1;
+    int second = w->gui_eval_done;
+    const char *expr = getenv(second ? "FREEDOM_GUI_EVAL2" : "FREEDOM_GUI_EVAL"), *later = getenv("FREEDOM_GUI_EVAL2");
     const char *out = getenv("FREEDOM_GUI_EVAL_OUT");
     if (expr == NULL || expr[0] == '\0' || out == NULL || out[0] == '\0') {
-        w->gui_eval_done = 1;
+        w->gui_eval_done = 2;
         return -1;
     }
-    uint64_t after = GUI_EVAL_DEFAULT_AFTER_MS;
-    const char *am = getenv("FREEDOM_GUI_EVAL_AFTER_MS");
-    if (am != NULL) {
-        char *end = NULL;
-        unsigned long v = strtoul(am, &end, 10);
-        if (end != am && *end == '\0' && v <= 600000ul) after = (uint64_t)v;
-    }
+    uint64_t after = env_ms("FREEDOM_GUI_EVAL_AFTER_MS", GUI_EVAL_DEFAULT_AFTER_MS);
+    if (second) after = env_ms("FREEDOM_GUI_EVAL2_AFTER_MS", after + GUI_EVAL_DEFAULT_AFTER_MS);
     if (w->page_load_mono_ms == 0 || w->live.tab_worker == NULL) return 100;
     if (now < w->page_load_mono_ms || now - w->page_load_mono_ms < after) return 100;
-    w->gui_eval_done = 1;
+    w->gui_eval_done = second + 1;
     tab_eval_result r;
-    FILE *fp = fopen(out, "w");
+    FILE *fp = fopen(out, second ? "a" : "w");
     if (fp == NULL) return -1;
     tab_status es = tab_eval(w->live.tab_worker, expr, strlen(expr), &r);
     if (es == TAB_OK) {
         fprintf(fp, "%s%s\n", r.is_exception ? "EXCEPTION: " : "", r.value != NULL ? r.value : "");
         tab_eval_result_free(&r);
+        freebug_touch_page(w);
     } else {
         fprintf(fp, "(evaluation failed: tab status %d)\n", (int)es);
     }
-    /* The consoles follow, the page's and its frames' (spec/frame_broker.md section 7): an error on a
-     * live site is otherwise invisible outside the Freebug window. */
-    eval_dump_console(fp, "page", &w->live.console);
-    eval_dump_console(fp, "frame", fh_console(w->live.frames));
+    if (second || later == NULL || later[0] == '\0') {
+        /* The page's console and its frames' (spec/frame_broker.md section 7): an error on a live site is
+         * otherwise invisible outside the Freebug window. */
+        eval_dump_console(fp, "page", &w->live.console);
+        eval_dump_console(fp, "frame", fh_console(w->live.frames));
+        eval_dump_render_tree(w);
+    }
     fclose(fp);
-    eval_dump_render_tree(w);
     return -1;
 }
 
@@ -1095,6 +1108,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.live.uid = ++w.next_tab_uid;
     w.live.mouse_hover_node = DOM_NODE_NONE;
     w.pm_node = DOM_NODE_NONE;
+    inspect_reset(&w);
     pl_init(&w.popups);
     mp_init(&w.ports);
     w.tab_press = -1;
@@ -1236,6 +1250,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     /* Host filter (blocklist + allowlist) ready before the first fetch. Placed after
      * the fallible Wayland setup so its error returns above never leak it. */
     w.hosts = build_host_filter();
+    hb_refuse_google(w.hosts, w.prefs.refuse_google);
     w.js_hosts = build_js_filter();        /* per-host JS allowlist (js.conf) */
     {   /* the user's WebExtensions (spec/webext.md): <dir>/extensions/<name>/ */
         hcf_dirs wd;
@@ -1330,6 +1345,9 @@ ui_status ui_run_browser(const char *start_url_arg) {
             timeout = (exp > t) ? (int)(exp - t) : 0;
         }
         {
+            int fs = fullscreen_step(&w), vw = viewport_step(&w);
+            if (fs >= 0 && (timeout < 0 || fs < timeout)) timeout = fs;
+            if (vw >= 0 && (timeout < 0 || vw < timeout)) timeout = vw;
             int pv = preview_step(&w, t), kw = key_wait_step(&w, t), ts = textsel_step(&w), pm = pagemenu_step(&w, t);
             if (pm >= 0 && (timeout < 0 || pm < timeout)) timeout = pm;
             if (ts >= 0 && (timeout < 0 || ts < timeout)) timeout = ts;
@@ -1400,7 +1418,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
         /* Poll the Wayland fd, the key-repeat timer, the async-fetch result pipe,
          * and the video decoder + feeder-thread eventfds together. */
-        struct pollfd pfds[10 + WH_MAX];
+        struct pollfd pfds[11 + WH_MAX];
         int ws_ids[WH_MAX];
         int nfds = 0;
         pfds[nfds].fd = wl_display_get_fd(w.display); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0; nfds++;
@@ -1445,6 +1463,11 @@ ui_status ui_run_browser(const char *start_url_arg) {
         if (ext_panel_fd(&w) >= 0) {        /* the extension popup's worker answered */
             pfds[nfds].fd = ext_panel_fd(&w); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
             xp_idx = nfds++;
+        }
+        int dbg_idx = -1;
+        if (debug_fd(&w) >= 0) {
+            pfds[nfds].fd = debug_fd(&w); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
+            dbg_idx = nfds++;
         }
         int ws_notify_idx = -1, ws_first = nfds;
         size_t ws_n = 0;
@@ -1497,6 +1520,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
         /* The background tick/geometry job finished: apply it on this (main) thread. */
         if (pr > 0 && async_idx >= 0 && (pfds[async_idx].revents & POLLIN)) on_tab_async(&w);
 
+        if (pr > 0 && dbg_idx >= 0 && (pfds[dbg_idx].revents & POLLIN)) debug_wake(&w);
+
         if (pr > 0 && xp_idx >= 0 && (pfds[xp_idx].revents & POLLIN)) ext_panel_async(&w);
 
         /* One or more fetches completed: render them on this (main) thread. */
@@ -1522,6 +1547,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
             }
         }
 
+        freebug_idle(&w);
+        debug_idle(&w);
         if (sms_active(&w.iscroll_anim)) iscroll_step(&w);
         smooth_scroll_step(&w); /* animated scroll: next frame (no-op when idle) */
 
@@ -1596,6 +1623,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     profile_sync(&w);  /* final state (zoom/toggles) sealed before teardown */
 
     destroy_buffer(&w);
+    debug_watch(&w, 0);
     freebug_destroy(&w);                       /* tear down the console window if open */
     net_ctx_lock(&w);
     g_net_closed = 1;                          /* no fetch thread touches the closing window */
@@ -1605,6 +1633,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     wst_free(w.web_store);
     if (w.copy_source) wl_data_source_destroy(w.copy_source);
     free(w.copy_text);
+    free(w.copy_png);
     if (w.selection_offer) wl_data_offer_destroy(w.selection_offer);
     if (w.data_device) wl_data_device_destroy(w.data_device);
     if (w.data_device_manager) wl_data_device_manager_destroy(w.data_device_manager);
@@ -1662,6 +1691,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     free(w.favorites);
     free(w.cur_html);
     free(w.cur_top);
+    free(w.cur_csp);
     free(w.auth_host);
     free(w.auth_user);
     free(w.auth_pass);

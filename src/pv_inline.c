@@ -259,6 +259,11 @@ static int flex_column_flows_as_block_uncached(const lxb_dom_node_t *el, const c
         if (ccs->align_self != CSS_AK_UNSET && ccs->align_self != CSS_AK_AUTO &&
             ccs->align_self != CSS_AK_STRETCH) return 0;
         if (column_item_gives_way(cs, ccs)) return 0;
+        /* A horizontal auto margin shrink-wraps the item just the same (Flexbox 8.1). One that says how
+         * wide it is, or may be, is placed alike by the block flow. */
+        if ((ccs->margin_left == CSS_LEN_AUTO || ccs->margin_right == CSS_LEN_AUTO) && !is_out_of_flow(ccs) &&
+            ccs->width == CSS_LEN_UNSET && ccs->max_width == CSS_LEN_UNSET &&
+            ccs->pct[CSS_PCT_WIDTH] == 0 && ccs->pct[CSS_PCT_MAX_WIDTH] == 0) return 0;
         /* A growing item or a vertical auto margin (the sticky footer) does NOT
          * leave block flow: the column's free space is handed to the painter as
          * each child's share (col_free_share) and spent when the column's box
@@ -663,10 +668,14 @@ static int is_plain_wrapper(const lxb_dom_node_t *c, const css_style *cs) {
     switch (lxb_dom_node_tag_id((lxb_dom_node_t *)c)) {
         case LXB_TAG_DIV: case LXB_TAG_SPAN: case LXB_TAG_SECTION: case LXB_TAG_ARTICLE:
         case LXB_TAG_HEADER: case LXB_TAG_FOOTER: case LXB_TAG_ASIDE: case LXB_TAG_FIGURE:
+        case LXB_TAG_NAV: case LXB_TAG_MAIN: case LXB_TAG_SLOT: case LXB_TAG_A: case LXB_TAG_B:
+        case LXB_TAG_I: case LXB_TAG_EM: case LXB_TAG_STRONG: case LXB_TAG_SMALL: case LXB_TAG_LABEL:
             break;
         default:
             return 0;
     }
+    /* An icon font's <i> is its generated glyph. */
+    if (cs->content_before_on || cs->content_after_on) return 0;
     return !css_has_boxdeco(cs) && cs->height <= 0 && cs->min_height <= 0 && cs->width <= 0 &&
            cs->aspect_num <= 0;
 }
@@ -716,18 +725,28 @@ int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet,
     return element_is_content_leaf_d(n, sheet, cache, 0);
 }
 
-/* Named placement (CSS Grid 1 8.4): the lines gl (column start/end, row start/end) of an item whose
- * `grid-area: <name>` is in the template of container cs. The sides the author left auto take the
- * area's. Resolved in the worker: only numbers cross the codec. A name the template does not hold
- * leaves the item on auto-placement. */
-static void area_lines(const css_style *cs, unsigned name, int gl[4]) {
+/* The placement sides gl (column start/end, row start/end) of an item in container cs, as
+ * numbers: the lines its `grid-area: <name>` spans, where the author left them auto, and the
+ * lines the names of the template stand for. Resolved in the worker: only numbers cross the
+ * codec. An area the template does not hold leaves the item on auto-placement. */
+static void area_lines(const css_style *cs, const pv_cont_def *cd, unsigned name, int gl[4]) {
     fx_area_map am;
+    int named = 0;
+    for (int k = 0; k < 4; ++k) named |= gl[k] >= FX_GL_NAME_BASE;
+    if (name == 0u && !named) return;
+    int areas = cs->grid_areas[0] != '\0' && fx_grid_areas_parse(cs->grid_areas, &am) == FX_OK;
+    const fx_line_names *names[2] = { &cs->grid_col_names, &cs->grid_row_names };
+    const int count[2] = { cd->cols, cd->rows };
     int at[2], span[2];     /* column, row */
-    if (name == 0u || cs->grid_areas[0] == '\0' || fx_grid_areas_parse(cs->grid_areas, &am) != FX_OK ||
-        fx_grid_area_rect(&am, name, &at[1], &at[0], &span[1], &span[0]) != FX_OK) return;
+    int found = name != 0u && areas &&
+                fx_grid_area_rect(&am, name, &at[1], &at[0], &span[1], &span[0]) == FX_OK;
     for (int k = 0; k < 2; ++k) {
-        if (gl[2 * k] == FX_GL_AUTO) gl[2 * k] = at[k] + 1;
-        if (gl[2 * k + 1] == FX_GL_AUTO) gl[2 * k + 1] = at[k] + span[k] + 1;
+        int *s = &gl[2 * k];
+        if (found && s[0] == FX_GL_AUTO) s[0] = at[k] + 1;
+        if (found && s[1] == FX_GL_AUTO) s[1] = at[k] + span[k] + 1;
+        if (name != 0u && !found && s[0] == FX_GL_AUTO && s[1] == FX_GL_AUTO && names[k]->n > 0)
+            fx_grid_area_side(names[k], name, &s[0], &s[1]);
+        fx_grid_names_resolve(names[k], areas ? &am : NULL, k == 0, count[k], &s[0], &s[1]);
     }
 }
 
@@ -929,6 +948,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                is_inline_block_row(p, sheet, style_cache));
             int p_is_container = (reg != NULL) &&
                                  (is_real_cont || is_anon_cont || is_table_cont);
+            int crossed_below = crossed_container;
             if (p_is_container) crossed_container = 1;
             if (!got_li && t == LXB_TAG_LI) { *li = p; got_li = 1; }
             if (t == LXB_TAG_UL || t == LXB_TAG_OL || t == LXB_TAG_MENU) {
@@ -975,7 +995,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
              * <summary> of lobste.rs' inline-block `details.caches` broke the byline
              * into three lines. (v1: a multi-block inline-block inside a sentence
              * flattens into the line.) */
-            if (got_block && *block != p && cs->display == CSS_DISP_INLINE_BLOCK &&
+            if (got_block && !oof_seen && *block != p && cs->display == CSS_DISP_INLINE_BLOCK &&
                 !is_out_of_flow(cs) && in_mixed_line(p, sheet, style_cache)) {
                 got_block = own_margins = 0;
                 /* A heading seen on the way up lives INSIDE this atom: its margin is the
@@ -1203,12 +1223,21 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                     if ((cs->width > 0 || cs->pct[CSS_PCT_WIDTH] > 0 || has_bg) &&
                         node_table_role((const lxb_dom_node_t *)p, flowreg) == BX_TROLE_CELL) sized = 1;
                     /* An undecorated item that holds a box needs its own: the outermost box of an item is
-                     * the one its container stretches and places, and that is not a descendant's. */
-                    int holds = prev_box_id >= 0 && !crossed_container &&
-                                (is_layout_item(p, sheet, style_cache) || tcell == p ||
-                                 node_table_role((const lxb_dom_node_t *)p, flowreg) == BX_TROLE_CELL) &&
+                     * the one its container stretches and places, and that is not a descendant's. So does a
+                     * block that is one inline-block: its margins stay out of the atom's. */
+                    int one_atom = prev_box_id >= 0 && !crossed_below && block_set_here &&
+                                   ua_tag_of(t) != BX_UA_NONE &&
+                                   box_reg->def[prev_box_id].display == CSS_DISP_INLINE_BLOCK;
+                    int holds = prev_box_id >= 0 &&
+                                (one_atom || (!crossed_container &&
+                                 (is_layout_item(p, sheet, style_cache) || tcell == p ||
+                                  (block_set_here && box_reg->def[prev_box_id].display == CSS_DISP_INLINE_BLOCK) ||
+                                  node_table_role((const lxb_dom_node_t *)p, flowreg) == BX_TROLE_CELL))) &&
                                 holds_only(p, box_reg->node[prev_box_id], sheet, style_cache);
-                    want_box = sized || holds || is_flow_column_item(p, sheet, style_cache) ||
+                    /* `clear` moves the element, not the blocks inside it (CSS 2.1 9.5.2): when it is
+                     * not the block of this text, only its box can carry it. */
+                    int clears = gen && clears_floats(cs) && (!block_set_here || cs->display == CSS_DISP_FLEX || cs->display == CSS_DISP_GRID);
+                    want_box = sized || holds || clears || is_flow_column_item(p, sheet, style_cache) ||
                                (cs->display == CSS_DISP_FLEX &&
                                 flex_column_flows_as_block(p, cs, sheet, style_cache)) ||
                                ((has_deco || has_bg || css_has_hmargin(cs)) &&
@@ -1223,10 +1252,13 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                     if (!got_boxdeco) {
                         *block_id_out = bid;
                         got_boxdeco = 1;
+                    }
+                    {
                         /* A margin belongs to an ELEMENT and is applied exactly once,
                          * where that element's box begins -- OUTSIDE its border box.
-                         * When this very ancestor is both the run's nearest block and
-                         * the owner of the run's box, the box def already carries these
+                         * When this very ancestor is the run's nearest block and has a
+                         * box (its own, or one around the inline-level box the run is in),
+                         * the box def already carries these
                          * margins (boxdef_from_style) and the painter applies them when
                          * it opens the box. Leaving them on the run too would apply the
                          * same margin a second time INSIDE the box, which is where the
@@ -1482,7 +1514,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             cont->anc_item_gl[a][1]  = item_props ? prev_gce : FX_GL_AUTO;
                             cont->anc_item_gl[a][2]  = item_props ? prev_grs : FX_GL_AUTO;
                             cont->anc_item_gl[a][3]  = item_props ? prev_gre : FX_GL_AUTO;
-                            if (item_props) area_lines(cs, prev_area_name, cont->anc_item_gl[a]);
+                            if (item_props) area_lines(cs, cd, prev_area_name, cont->anc_item_gl[a]);
                             /* A cell that is itself a container (it holds a nested table)
                              * sits in its table by its row and column, as grid lines. */
                             pv_slot slot;
@@ -1560,7 +1592,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                                      * tracks; an auto-fill count (negative marker) is
                                      * only known at layout, so it passes as unknown. */
                                     int gl[4] = { prev_gcs, prev_gce, prev_grs, prev_gre }, span;
-                                    area_lines(cs, prev_area_name, gl);
+                                    area_lines(cs, cd, prev_area_name, gl);
                                     fx_grid_line_resolve(gl[0], gl[1], cd->cols > 0 ? cd->cols : 0,
                                                          &cont->grid_col_start, &span);
                                     cont->col_span = (span > 1) ? span : 0;
@@ -1700,6 +1732,21 @@ int pv_frame_marked(const lxb_dom_node_t *n) {
     /* A blank frame is an empty box of its size, not a link to follow. */
     if (src == NULL || sl == 0 || (sl >= 11 && strncasecmp((const char *)src, "about:blank", 11) == 0)) return 1;
     return f != NULL && fl > 0;
+}
+
+/* The width/height of an <svg> are CSS lengths (SVG 2 8.2), `em` ones included. */
+int parse_svg_dim(const lxb_char_t *s, size_t len, double font_px) {
+    char v[32];
+    int px = parse_dim(s, len);
+    if (px < 0 && (s == NULL || len == 0 || s[0] != '.')) return px;
+    if (len >= sizeof v || !isalpha((unsigned char)s[len - 1])) return px;
+    memcpy(v, s, len);
+    v[len] = '\0';
+    cl_ctx cx = cl_ctx_initial();
+    double used = 0.0;
+    if (font_px > 0.0) cx.font_size = font_px;
+    if (cl_resolve(v, &cx, &used) != CL_OK || !(used > 0.0)) return px;
+    return used < PV_MAX_DIM ? (int)(used + 0.5) : PV_MAX_DIM;
 }
 
 int parse_dim(const lxb_char_t *s, size_t len) {

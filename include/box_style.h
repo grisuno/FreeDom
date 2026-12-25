@@ -328,6 +328,7 @@ double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
 typedef struct bx_bg_layer {
     double nat_w, nat_h;      /* the image's intrinsic size, px */
     double area_w, area_h;    /* the background positioning area, px */
+    int    ratio_only;        /* proportions without a size: `auto auto` fits it like `contain` (3.9) */
     int    size_kw;           /* css_bg_size */
     int    size_w, size_h;    /* px / CSS_LEN_AUTO / CSS_LEN_UNSET */
     int    size_w_pct, size_h_pct;   /* per-mille of the area */

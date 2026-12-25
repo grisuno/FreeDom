@@ -70,7 +70,7 @@ static long write_doc_pdf(browser_window *w, const char *path) {
                 paint_canvas_background(cr, &L);
                 int neg_ov_stack[OV_MAX_DEPTH] = {0};
                 int neg_ov_depth = 0;
-                for (size_t i = 0; i < L.npositioned && L.positioned[i].z_index < 0; ++i) {
+                for (size_t i = 0, behind = behind_count(w, &L); i < behind; ++i) {
                     paint_positioned_one(cr, w, th, &L.positioned[i], PDF_MARGIN, PDF_MARGIN,
                                          -1e9, 2e9, PDF_PAGE_W,
                                          neg_ov_stack, &neg_ov_depth, &L);
@@ -119,7 +119,7 @@ static long write_doc_pdf(browser_window *w, const char *path) {
             int pdf_pos_ov_stack[OV_MAX_DEPTH] = {0};
             int pdf_pos_ov_depth = 0;
             size_t pdf_neg = 0;
-            while (pdf_neg < L.npositioned && L.positioned[pdf_neg].z_index < 0) ++pdf_neg;
+            pdf_neg = behind_count(w, &L);
             for (size_t pi = pdf_neg; pi < L.npositioned; ++pi) {
                 const bt_positioned *pb = &L.positioned[pi];
                 paint_positioned_one(cr, w, th, pb, PDF_MARGIN, PDF_MARGIN,
@@ -201,23 +201,30 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
     char *row_done = (L->nrow > 0) ? (char *)calloc(L->nrow, 1) : NULL;
     flow_fade whole;
     if (!flow_root_open(cr, w, only_root, &whole)) { free(row_done); return; }
+    struct frag_pass outer_pass = w->frag_pass;
+    w->frag_pass = (struct frag_pass){ L, NULL, only_root, -1 };
+    int bx_stack[OV_MAX_DEPTH] = {0}, bx_depth = 0;
     for (size_t bi = 0; bi < L->nbox; ++bi) {
         if (!defer_wants(L, L->boxes[bi].block_id, only_root)) continue;
         flow_fade fade;
+        ov_reconcile_box(cr, bx_stack, &bx_depth, w, L->boxes[bi].block_id, -1, L, c->margin, c->left);
         if (!flow_group_open(cr, w, L->boxes[bi].block_id, -1, &fade)) continue;
         paint_box_and_direct_rows(cr, w, L, &L->boxes[bi], c->left, c->margin,
                                   c->content_w, c->page_w, c->no_cull_top, c->no_cull_h,
                                   -1, row_done);
         flow_group_close(cr, w, &fade);
     }
+    while (bx_depth > 0) { cairo_restore(cr); --bx_depth; }
     for (int pass = ROW_PAINT_BAND; pass <= ROW_PAINT_CONTENT; ++pass) {
         int ov_stack[OV_MAX_DEPTH] = {0};
         int ov_depth = 0;
-        for (size_t i = 0; i < L->nrow; ++i) {
-            if (row_done != NULL && row_done[i]) continue;
+        for (size_t ii = 0; ii < L->nrow + (pass == ROW_PAINT_CONTENT ? L->nmixed : 0); ++ii) {
+            int shared = ii >= L->nrow;    /* another pass's line: only the fragments that are ours */
+            size_t i = shared ? L->mixed[ii - L->nrow] : ii;
+            if (!shared && row_done != NULL && row_done[i]) continue;
             const rc_row *r = &L->rows[i];
             int row_bid = row_owner_block_id(L, r);
-            if (!defer_wants(L, row_bid, only_root)) continue;
+            if (defer_wants(L, row_bid, only_root) == shared || (shared && !row_in_pass(w, L, r))) continue;
             /* (origin, left): the row paints at y = c->margin + top, x = c->left. */
             cairo_matrix_t around;
             if (flow_matrix(w, L, row_bid, -1, c->left, c->margin, &around) == FLOW_NOT_RENDERED) continue;
@@ -234,6 +241,7 @@ static void paint_png_inflow(const png_flow_ctx *c, int only_root) {
         }
         while (ov_depth > 0) { cairo_restore(cr); ov_depth--; }
     }
+    w->frag_pass = outer_pass;
     flow_group_close(cr, w, &whole);
     free(row_done);
 }
@@ -287,7 +295,7 @@ void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left,
     paint_canvas_background(cr, L);
     int neg_ov_stack[OV_MAX_DEPTH] = {0};
     int neg_ov_depth = 0;
-    for (size_t i = 0; i < L->npositioned && L->positioned[i].z_index < 0; ++i) {
+    for (size_t i = 0, behind = behind_count(w, L); i < behind; ++i) {
         if (negz_owner_box(w, L, &L->positioned[i]) >= 0) continue;
         paint_positioned_one(cr, w, th, &L->positioned[i], left, origin,
                              no_cull_top, no_cull_h, page_w,
@@ -322,10 +330,12 @@ static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, doub
     cairo_surface_t *meas = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
     cairo_t *mcr = cairo_create(meas);
     rc_layout L;
+    double t0 = gui_prof_now_ms();
     layout_doc(mcr, w, content_w, &L);
     /* The headless viewport (a fixed box's containing block): the same height
      * window.innerHeight reports and the parity reference renders at. */
     position_doc(mcr, w, content_w, view_h, &L);
+    w->layout_ms = gui_prof_now_ms() - t0;
     double content_h = L.total_h;   /* position_doc folded the overflow extent in */
     cairo_destroy(mcr);
     cairo_surface_destroy(meas);
@@ -791,7 +801,7 @@ ui_status ui_page_geometry(const rd_doc *doc, jg_table *out) {
  * load_images and is released before returning. */
 static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_url,
                                    tab_fetch_fn img_fetch, void *fetch_ctx, struct fh_host *frames,
-                                   const char *out_path, int as_pdf, long *out_metric) {
+                                   const char *out_path, int as_pdf, long *out_metric, double *layout_ms) {
     if (out_metric != NULL) *out_metric = 0;
     if (doc == NULL || out_path == NULL || rd_count(doc) == 0) return UI_ERR_NULL_ARG;
 
@@ -817,6 +827,7 @@ static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_ur
     free_bg_images(&w);
     free(w.cur_top);
     w.live.frames = NULL;
+    if (layout_ms != NULL) *layout_ms = w.layout_ms;
     if (metric < 0) return UI_ERR_INTERNAL;
     if (out_metric != NULL) *out_metric = metric;
     return UI_OK;
@@ -825,19 +836,19 @@ static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_ur
 ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url,
                                tab_fetch_fn img_fetch, void *fetch_ctx,
                                const char *out_path, long *out_h) {
-    return render_doc_images(doc, t, top_url, img_fetch, fetch_ctx, NULL, out_path, 0, out_h);
+    return render_doc_images(doc, t, top_url, img_fetch, fetch_ctx, NULL, out_path, 0, out_h, NULL);
 }
 
 ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url,
                                tab_fetch_fn img_fetch, void *fetch_ctx, struct fh_host *frames,
-                               const char *out_path, long *out_h) {
-    return render_doc_images(doc, t, top_url, img_fetch, fetch_ctx, frames, out_path, 0, out_h);
+                               const char *out_path, long *out_h, double *layout_ms) {
+    return render_doc_images(doc, t, top_url, img_fetch, fetch_ctx, frames, out_path, 0, out_h, layout_ms);
 }
 
 ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url,
                                tab_fetch_fn img_fetch, void *fetch_ctx,
                                const char *out_path, long *out_pages) {
-    return render_doc_images(doc, t, top_url, img_fetch, fetch_ctx, NULL, out_path, 1, out_pages);
+    return render_doc_images(doc, t, top_url, img_fetch, fetch_ctx, NULL, out_path, 1, out_pages, NULL);
 }
 
 /* Headless layout dump: runs the same layout_doc + position_doc pass as the

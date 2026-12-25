@@ -35,6 +35,8 @@ typedef uint32_t dom_node_id;
 
 /* "No such node" sentinel returned by lookups and navigation. */
 #define DOM_NODE_NONE ((dom_node_id)0xFFFFFFFFu)
+/* Not a handle: in a pointer event, the point itself -- the reader looks up what is there. */
+#define DOM_NODE_PAGE ((dom_node_id)0xFFFFFFFEu)
 
 /* Opaque queryable index. */
 typedef struct dom_index dom_index;
@@ -200,6 +202,7 @@ void dom_set_focus(dom_index *idx, dom_node_id node, int visible);
 /* node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md). An
  * invalid id is a no-op. */
 void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);
+int dom_is_shadow_top(const dom_index *idx, dom_node_id node);
 
 /* Replaces node's children with a single text node carrying text[0..len) (an empty
  * text clears the children). node invalid => DOM_ERR_NULL_ARG; OOM => DOM_ERR_OOM. */
