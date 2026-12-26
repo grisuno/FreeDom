@@ -18,6 +18,17 @@ classDiagram
     <<struct>> bbc_cache
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_blur_cache_c__bbc_free(["bbc_free"])
+    n_src_shims_storage_js__drop["storage.drop"]
+    n_src_blur_cache_c__bbc_free -.-> n_src_shims_storage_js__drop
+```
+
 ## Structs
 
 <a id="bbc_entry"></a>
@@ -90,6 +101,8 @@ void bbc_free(bbc_cache *c)
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `c` | `bbc_cache *` |  |  |
+
+*Calls:* [`drop`](src.shims.storage.js.md#drop)
 
 ---
 

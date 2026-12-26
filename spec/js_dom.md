@@ -883,3 +883,14 @@ página NO lo hace: su pila no está vacía. Antes dos `setTimeout` vencidos a l
 ## `blob:` y `data:` en `fetch`/XHR (2026-12-25)
 Los responde el worker (`local()` en `js_fetch.c`): estado 200, el tipo del `Blob` o del `data:`, bytes intactos. Un
 `blob:` revocado, un método distinto de GET sobre él o un base64 inválido son error de red. Nunca cruzan al padre.
+
+## Fuzzing (`make fuzz-jsdom`, `FUZZ_TIME=segundos`)
+
+- Arrancar el motor cuesta mucho más que un script, así que una página atiende 200 entradas y se renueva; las fugas
+  se comprueban al soltarla. Una entrada es un script o una cinta: `DRIVER` recorre las propiedades de los objetos
+  de la página y las llama con argumentos hostiles (nodos, `Proxy`, conversores que vacían el documento a mitad).
+- `fuzz/lexbor_quarantine.h`: Lexbor recicla sus nodos en bloques propios y ASan no ve un uso tras liberar. El
+  arnés envenena lo que la biblioteca libera. Sin esto, cambiar `remove` por `destroy` en `dom_remove_child` no se
+  detectaba. También en `fuzz`, `fuzz-dom` y `fuzz-pv`.
+- Un fallo puede depender de entradas anteriores: quedan en `build/jsdom_trail.bin` y
+  `FUZZ_TRAIL=build/jsdom_trail.bin build/fuzz_js_dom -runs=1` las repite.

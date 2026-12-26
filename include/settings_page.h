@@ -56,6 +56,7 @@ typedef enum stp_opt {
     STP_OPT_I2P,
     STP_OPT_IMPERSONATE,
     STP_OPT_NO_GOOGLE,
+    STP_OPT_DOH,
     STP_OPT_COUNT
 } stp_opt;
 
@@ -100,7 +101,7 @@ typedef enum stp_store { STP_STORE_FIREFOX = 0, STP_STORE_CHROME, STP_STORE_COUN
 const char *stp_store_url(int store);   /* NULL out of range */
 
 typedef enum stp_kind {
-    STP_K_NAV = 0,          /* sidebar entry; arg is also its icon */
+    STP_K_NAV = 0,          /* sidebar entry */
     STP_K_H1, STP_K_H2, STP_K_TEXT, STP_K_HINT,
     STP_K_CARD,             /* the panel behind a group; before its contents */
     STP_K_SWITCH, STP_K_RADIO,
@@ -109,8 +110,16 @@ typedef enum stp_kind {
     STP_K_HOST,             /* a host row (text only) */
     STP_K_REMOVE,           /* the cross of a host row */
     STP_K_FACT,             /* a check mark and a sentence */
-    STP_K_KEY               /* a shortcut: sub is the keys */
+    STP_K_KEY,              /* a shortcut: sub is the keys */
+    STP_K_ROW,              /* an entry of a list: icon, label, sub dimmed at the right */
+    STP_K_ICON              /* a button with only an icon */
 } stp_kind;
+
+/* The line icon of an item. The first ones are those of the settings categories, in order. */
+typedef enum stp_icon {
+    STP_ICON_INFO = STP_CAT_ABOUT,
+    STP_ICON_STAR, STP_ICON_CLOCK, STP_ICON_FOLDER, STP_ICON_PAGE, STP_ICON_EDIT, STP_ICON_UP
+} stp_icon;
 
 typedef enum stp_font { STP_FONT_BODY = 0, STP_FONT_SMALL, STP_FONT_H1, STP_FONT_H2, STP_FONT_COUNT } stp_font;
 
@@ -122,8 +131,9 @@ typedef struct stp_rect { double x, y, w, h; } stp_rect;
 /* Strings are borrowed: literals of the module or the caller's state. */
 typedef struct stp_item {
     stp_kind    kind;
-    stp_act     act;        /* STP_ACT_NONE: not interactive */
+    int         act;        /* stp_act, or bkp_act in the bookmarks panels; 0: not interactive */
     int         arg;
+    int         icon;       /* stp_icon of a nav entry, row or icon button */
     stp_rect    r;          /* on screen, relative to the content area's corner */
     double      text_w;     /* width label and sub wrap at */
     int         fixed;      /* the sidebar: does not scroll */
@@ -182,7 +192,7 @@ const stp_item *stp_hit(const stp_layout *l, double x, double y);
 int stp_step(const stp_layout *l, int from, int dir);
 
 /* The item that does (act, arg), or -1. */
-int stp_find(const stp_layout *l, stp_act act, int arg);
+int stp_find(const stp_layout *l, int act, int arg);
 
 /* First line of s at width w: returns where the next line starts, *len is what this line
  * shows. Breaks at spaces; a word wider than w is cut at a character. 0 only for "". */

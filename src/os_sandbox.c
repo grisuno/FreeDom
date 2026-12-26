@@ -14,6 +14,21 @@
 
 #include "os_sandbox.h"
 
+#include <string.h>
+
+int os_cmdline_is_helper(const char *cmdline, size_t n) {
+    static const char *const ROLE[] = { "--tab-worker", "--media-decoder", "--gpu-process" };
+    const char *z = cmdline != NULL ? (const char *)memchr(cmdline, '\0', n) : NULL;
+    if (z == NULL) return 0;
+    const char *arg = z + 1;
+    const size_t left = n - (size_t)(arg - cmdline);
+    for (size_t i = 0; i < sizeof ROLE / sizeof ROLE[0]; ++i) {
+        const size_t len = strlen(ROLE[i]);
+        if (left >= len && memcmp(arg, ROLE[i], len) == 0 && (left == len || arg[len] == '\0')) return 1;
+    }
+    return 0;
+}
+
 #if defined(__linux__)
 #include <errno.h>
 #include <sched.h>
@@ -462,4 +477,20 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n) {
     (void)rules; (void)n; return OS_ERR_UNSUPPORTED;
 }
 
+#endif
+
+#if defined(__linux__)
+#include <fcntl.h>
+#include <unistd.h>
+
+int os_is_helper_image(void) {
+    char head[256];                                      /* a role is argv[1], right after our own "freedom" */
+    int fd = open("/proc/self/cmdline", O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return 1;
+    ssize_t n = read(fd, head, sizeof head);
+    close(fd);
+    return n < 0 || os_cmdline_is_helper(head, (size_t)n);
+}
+#else
+int os_is_helper_image(void) { return 1; }
 #endif

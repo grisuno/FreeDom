@@ -31,8 +31,11 @@ flowchart LR
     n_src_media_decoder_c__media_decoder_run(["media_decoder_run"])
     n_include_util_h__read_full["util.read_full"]
     n_include_util_h__write_full["util.write_full"]
+    n_src_media_decoder_c__media_decoder_spawn(["media_decoder_spawn"])
+    n_include_os_sandbox_h__os_is_helper_image["os_sandbox.os_is_helper_image"]
     n_src_media_decoder_c__media_decoder_run -.-> n_include_util_h__read_full
     n_src_media_decoder_c__media_decoder_run -.-> n_include_util_h__write_full
+    n_src_media_decoder_c__media_decoder_spawn -.-> n_include_os_sandbox_h__os_is_helper_image
 ```
 
 ## Structs
@@ -83,7 +86,7 @@ typedef struct decoder_ctx { int out_fd;
 
 ### `av_rescale_q`
 
-`function` | [src/media_decoder.c:252](../../src/media_decoder.c#L252)
+`function` | [src/media_decoder.c:253](../../src/media_decoder.c#L253)
 
 ```c
 return av_rescale_q(f->pts, tb, (AVRational)
@@ -104,7 +107,7 @@ return av_rescale_q(f->pts, tb, (AVRational)
 
 ### `dropped`
 
-`function` | [src/media_decoder.c:388](../../src/media_decoder.c#L388)
+`function` | [src/media_decoder.c:389](../../src/media_decoder.c#L389)
 
 ```c
 * the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a couple of seconds then stops"). * Reorder-buffered frames flush with the next segment's p
@@ -124,7 +127,7 @@ return av_rescale_q(f->pts, tb, (AVRational)
 
 ### `media_decoder_run`
 
-`function` | [src/media_decoder.c:446](../../src/media_decoder.c#L446)
+`function` | [src/media_decoder.c:449](../../src/media_decoder.c#L449)
 
 ```c
 void media_decoder_run(int out_fd, int cmd_fd)
@@ -141,7 +144,7 @@ Called from main() when argv matches "--media-decoder <out_fd> <cmd_fd>". Reads 
 | `out_fd` | `int` |  |  |
 | `cmd_fd` | `int` |  |  |
 
-> **Inherited:** Documentation from [`media_decoder_run`](#media_decoder_run) (include/media_decoder.h:102).
+> **Inherited:** Documentation from [`media_decoder_run`](#media_decoder_run) (include/media_decoder.h:104).
 
 *Calls:* [`read_full`](include.util.h.md#read_full), [`write_full`](include.util.h.md#write_full)
 
@@ -151,7 +154,7 @@ Called from main() when argv matches "--media-decoder <out_fd> <cmd_fd>". Reads 
 
 ### `media_decoder_spawn`
 
-`function` | [src/media_decoder.c:511](../../src/media_decoder.c#L511)
+`function` | [src/media_decoder.c:519](../../src/media_decoder.c#L519)
 
 ```c
 int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)
@@ -171,7 +174,9 @@ On success stores child pid in *pid, the read-end of the child's output pipe in 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`media_decoder_spawn`](#media_decoder_spawn) (include/media_decoder.h:107).
+> **Inherited:** Documentation from [`media_decoder_spawn`](#media_decoder_spawn) (include/media_decoder.h:109).
+
+*Calls:* [`os_is_helper_image`](include.os_sandbox.h.md#os_is_helper_image)
 
 ---
 
@@ -179,7 +184,7 @@ On success stores child pid in *pid, the read-end of the child's output pipe in 
 
 ### `fd`
 
-`function` | [src/media_decoder.c:531](../../src/media_decoder.c#L531)
+`function` | [src/media_decoder.c:540](../../src/media_decoder.c#L540)
 
 ```c
 * prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd would be leaked to the * decoder child and, if accidentally written to (e.g. by an FFmpe

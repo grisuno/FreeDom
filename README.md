@@ -31,6 +31,13 @@ trusted.
 - **The web cannot reach your LAN.** A page (or a redirect it controls) is refused any
   private, loopback or link-local address, judged on the resolved IP before a socket is
   opened, so DNS rebinding does not get around it. You can still browse to your own router.
+- **Links do not carry your identity.** Click identifiers (`fbclid`, `gclid`, `mc_eid`...) are removed from every
+  page address, and again whenever a redirect crosses to another site.
+- **Sites' own defences are enforced.** Subresource Integrity, `X-Frame-Options`, `frame-ancestors`, `frame-src` and
+  `<iframe sandbox>`: a tampered CDN script does not run and a page that forbids framing is not framed. So are
+  `nosniff`, `Cross-Origin-Resource-Policy` and `Cross-Origin-Opener-Policy`.
+- **Encrypted name lookups, if you want them.** *Settings → Network* sends DNS over HTTPS to Quad9, with no fallback
+  to your provider's resolver. Off by default, because it names a third party.
 - **Own rendering engine.** It has a CSS cascade with a rule index, plus flex, grid,
   floats, margin collapsing, multicol, CSS Nesting, `:is()`/`:where()` (Tailwind v4 variants), counters, `@layer`/`@supports`/media queries, `@import`
   (fetched like any `<link>`, through the same gated parent), custom
@@ -46,12 +53,22 @@ trusted.
   accent-insensitive, invisible to the page), reopen closed tab (`Ctrl+Shift+T`, kept in
   memory only), Stop (`Esc` or the reload button, which cuts the transfer and leaves no
   ghost history entry), a built-in player bar for HLS video and for any `<video controls>`/`<audio controls>` (pause, seek, time; `Space`,
-  arrow keys), smooth scrolling (wheel and keys; touchpads scroll by pixel), a bookmark star in
-  the URL bar and Firefox's keyboard shortcuts. The hamburger menu works like Firefox's (zoom
-  row included, keyboard-driven), and **Settings is a page**: `about:preferences` (also
-  `about:config`) is an HTML/CSS/JS page of the browser's own, with categories, Find in
-  Settings and changes that apply at once. It runs sandboxed like any page, without network,
-  and only accepts submissions that carry a per-process random token.
+  arrow keys), smooth scrolling (wheel and keys; touchpads scroll by pixel), a star in
+  the URL bar that keeps the page and, with a separate switch, trusts its site, and Firefox's keyboard shortcuts. The hamburger menu works like Firefox's (zoom
+  row included, keyboard-driven), and **Settings** (`about:preferences`) is
+  a native panel, not a web page: categories, search, site lists, and changes that apply at once.
+- **A tracker cannot follow you from site to site.** Cookies live in one jar per site in the address bar, as
+  in Firefox's Total Cookie Protection: the same third party sees a different visitor on each. Remembered
+  redirects, cached files and open connections are kept apart the same way, and cookies are never written to disk.
+  Over Tor, each site gets its own circuit.
+- **Another page cannot act as you.** `SameSite` cookies stay home when a different site submits a form to, frames or
+  navigates a site where you are signed in.
+- **Bookmarks you can take with you.** `about:bookmarks` (`Ctrl+Shift+O`) has folders, search, move, sort,
+  undo and the history. It imports the HTML file every browser exports, Firefox backups (`.json`,
+  `.jsonlz4`) and the `Bookmarks` file of Chrome, Brave, Edge, Vivaldi and Opera, straight from the browsers
+  on this computer when you press Import; it exports the HTML file they all import. Bookmarks are encrypted
+  in the profile; the exported file is not, and Freedom says so. A saved page is not a trusted one: trust is
+  its own switch.
 - **You can see the page loading.** A progress bar under the address bar, a spinner in the tab, a status
   line that says what Freedom is waiting for, and a busy cursor; `Esc` stops it.
 - **Install from addons.mozilla.org.** Press "Add to Firefox" on the extension's page: Freedom asks with the

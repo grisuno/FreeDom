@@ -59,18 +59,37 @@ int write_ws(int wfd, child_state *cs) {
     return rc;
 }
 
-/* Writes the localStorage block of a response: [dirty:int32][len][snapshot]. */
+/* Writes the storage block of a response, one per area: [dirty:int32][len][snapshot]. */
 int write_storage(int wfd, child_state *cs) {
-    char *blob = NULL;
-    size_t len = 0;
-    int32_t dirty = (cs->js != NULL && jt_take_storage(cs->js, &blob, &len)) ? 1 : 0;
-    if (dirty && len > TAB_MAX_STORAGE) { dirty = 0; len = 0; }
-    if (!dirty) len = 0;
-    int rc = (tab_write_full(wfd, &dirty, sizeof dirty) == 0
+    int rc = 0;
+    for (int a = 0; a < WST_AREAS && rc == 0; ++a) {
+        char *blob = NULL;
+        size_t len = 0;
+        int32_t dirty = (cs->js != NULL && jt_take_storage(cs->js, (wst_area)a, &blob, &len)) ? 1 : 0;
+        if (dirty && len > TAB_MAX_STORAGE) dirty = 0;
+        if (!dirty) len = 0;
+        rc = (tab_write_full(wfd, &dirty, sizeof dirty) == 0
            && tab_write_full(wfd, &len, sizeof len) == 0
            && (len == 0 || tab_write_full(wfd, blob, len) == 0)) ? 0 : -1;
-    free(blob);
+        free(blob);
+    }
     return rc;
+}
+
+static void stored_free(tab_stored *s) {
+    for (int a = 0; a < WST_AREAS; ++a) { free(s[a].blob); s[a].blob = NULL; s[a].len = 0; }
+}
+
+/* The storage seeds of OP_LOAD, one per area: [len][snapshot]. -1: *s may hold what was read. */
+static int read_seeds(int rfd, tab_stored *s) {
+    for (int a = 0; a < WST_AREAS; ++a) {
+        size_t n = 0;
+        if (tab_read_full(rfd, &n, sizeof n) != 0 || n > TAB_MAX_STORAGE) return -1;
+        if (n == 0) continue;
+        if ((s[a].blob = (char *)malloc(n)) == NULL || tab_read_full(rfd, s[a].blob, n) != 0) return -1;
+        s[a].len = n;
+    }
+    return 0;
 }
 
 /* Writes the window.open block of a response: [len][targets "url\n"...]. */
@@ -161,6 +180,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
         child_net_drain(cs, FC_NET_TICK_SETTLE_MS);
         child_js_flush(cs);
         if (cs->js != NULL && jc_take_dirty(cs->js)) dom_note_repaint(cs->idx);  /* canvas pixels */
+        if (!cs->view_gen_ok || dom_mutation_count(cs->idx) != cs->view_gen) jt_scan_frames(cs->js);
         uint64_t gen_now = dom_mutation_count(cs->idx);
         if (cs->view_gen_ok && child_state_stale(cs)) cs->view_gen_ok = 0;
         if (cs->op_lazy && cs->view_gen_ok && gen_now == cs->view_gen) {
@@ -835,8 +855,8 @@ void tab_worker_run(int rfd, int wfd) {
          * the page URL (for the real location), before length+payload. */
         uint8_t run_js = 0, net = 0, reader = 0, dark = 0, css = 0, fid = 0;
         int32_t vpw = 0;
-        char *url = NULL, *storage = NULL;
-        size_t storage_len = 0;
+        char *url = NULL;
+        tab_stored storage[WST_AREAS] = { { NULL, 0 } };
         if (op == OP_LOAD) {
             if (tab_read_full(rfd, &run_js, 1) != 0
              || tab_read_full(rfd, &net, 1) != 0
@@ -863,43 +883,35 @@ void tab_worker_run(int rfd, int wfd) {
             if (url == NULL) break;
             if (ulen != 0 && tab_read_full(rfd, url, ulen) != 0) { free(url); break; }
             url[ulen] = '\0';
-            if (tab_read_full(rfd, &storage_len, sizeof storage_len) != 0) { free(url); break; }
-            if (storage_len > TAB_MAX_STORAGE) { free(url); break; }
-            if (storage_len != 0) {
-                storage = (char *)malloc(storage_len);
-                if (storage == NULL) { free(url); break; }
-                if (tab_read_full(rfd, storage, storage_len) != 0) {
-                    free(storage); free(url); break;
-                }
-            }
+            if (read_seeds(rfd, storage) != 0) { stored_free(storage); free(url); break; }
             size_t idlen = 0;
             if (tab_read_full(rfd, &idlen, sizeof idlen) != 0 || idlen >= sizeof cs.identity) {
-                free(storage); free(url); break;
+                stored_free(storage); free(url); break;
             }
             if (idlen != 0 && tab_read_full(rfd, cs.identity, idlen) != 0) {
-                free(storage); free(url); break;
+                stored_free(storage); free(url); break;
             }
             cs.identity[idlen] = '\0';
             size_t fnlen = 0;
             if (tab_read_full(rfd, &fnlen, sizeof fnlen) != 0 || fnlen > TAB_MAX_FRAME_NAMES) {
-                free(storage); free(url); break;
+                stored_free(storage); free(url); break;
             }
             static const char FN_HEAD[] = "null\nn\n\n";   /* the same message a later change arrives in */
             cs.frame_names[0] = '\0';
             if (fnlen != 0) {
                 memcpy(cs.frame_names, FN_HEAD, sizeof FN_HEAD - 1);
                 if (tab_read_full(rfd, cs.frame_names + sizeof FN_HEAD - 1, fnlen) != 0) {
-                    free(storage); free(url); break;
+                    stored_free(storage); free(url); break;
                 }
                 cs.frame_names[sizeof FN_HEAD - 1 + fnlen] = '\0';
             }
             size_t cslen = 0;
             free(cs.csp);
             cs.csp = NULL;
-            if (tab_read_full(rfd, &cslen, sizeof cslen) != 0 || cslen > CSPM_LIST_MAX) { free(storage); free(url); break; }
+            if (tab_read_full(rfd, &cslen, sizeof cslen) != 0 || cslen > CSPM_LIST_MAX) { stored_free(storage); free(url); break; }
             if (cslen != 0) {
                 if ((cs.csp = (char *)calloc(cslen + 1, 1)) == NULL || tab_read_full(rfd, cs.csp, cslen) != 0) {
-                    free(storage); free(url); break;
+                    stored_free(storage); free(url); break;
                 }
             }
             size_t exlen = 0;
@@ -907,34 +919,34 @@ void tab_worker_run(int rfd, int wfd) {
             cs.ext = NULL;
             cs.ext_len = 0;
             if (tab_read_full(rfd, &exlen, sizeof exlen) != 0 || exlen > WX_MAX_BUNDLE) {
-                free(storage); free(url); break;
+                stored_free(storage); free(url); break;
             }
             if (exlen != 0) {
                 if ((cs.ext = (uint8_t *)malloc(exlen)) == NULL
                     || tab_read_full(rfd, cs.ext, exlen) != 0) {
-                    free(storage); free(url); break;
+                    stored_free(storage); free(url); break;
                 }
                 cs.ext_len = exlen;
             }
         }
 
         size_t len = 0;
-        if (tab_read_full(rfd, &len, sizeof len) != 0) { free(url); break; }
-        if (len > TAB_MAX_INPUT) { free(url); break; } /* parent enforces; defensive */
-        if (len == (size_t)-1) { free(url); break; }
+        if (tab_read_full(rfd, &len, sizeof len) != 0) { stored_free(storage); free(url); break; }
+        if (len > TAB_MAX_INPUT) { stored_free(storage); free(url); break; } /* parent enforces; defensive */
+        if (len == (size_t)-1) { stored_free(storage); free(url); break; }
 
         char *buf = (char *)malloc(len + 1);
-        if (buf == NULL) { free(url); break; }
-        if (len != 0 && tab_read_full(rfd, buf, len) != 0) { free(buf); free(url); break; }
+        if (buf == NULL) { stored_free(storage); free(url); break; }
+        if (len != 0 && tab_read_full(rfd, buf, len) != 0) { free(buf); stored_free(storage); free(url); break; }
         buf[len] = '\0';
 
-        if (op == OP_LOAD)                   child_handle_load(wfd, &cs, buf, len, run_js, net, reader, dark, css, (int)vpw, url, storage, storage_len);
+        if (op == OP_LOAD)                   child_handle_load(wfd, &cs, buf, len, run_js, net, reader, dark, css, (int)vpw, url, storage);
         else if (op == OP_EVAL)              child_handle_eval(wfd, &cs, buf, len);
         else if (op == OP_DECODE_IMAGE)      child_handle_decode_image(wfd, buf, len);
         else /* OP_DECODE_IMAGE_DATA */      child_handle_decode_image_data(wfd, buf, len);
         free(buf);
         free(url);
-        free(storage);
+        stored_free(storage);
     }
 
     child_reset_page(&cs);

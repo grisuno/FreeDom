@@ -27,7 +27,7 @@ typedef struct ab_name
 
 ### `ab_classify`
 
-`function` | [src/about_page.c:37](../../src/about_page.c#L37)
+`function` | [src/about_page.c:38](../../src/about_page.c#L38)
 
 ```c
 ab_page ab_classify(const char *url, const char **query)
@@ -50,7 +50,7 @@ ab_page ab_classify(const char *url, const char **query)
 
 ### `ab_query_len`
 
-`function` | [src/about_page.c:54](../../src/about_page.c#L54)
+`function` | [src/about_page.c:55](../../src/about_page.c#L55)
 
 ```c
 unsigned long ab_query_len(const char *query)
@@ -66,7 +66,7 @@ Length of the query ab_classify returned (stops at '#' or the end); 0 for NULL.
 
 **Returns:** `unsigned long`
 
-> **Inherited:** Documentation from [`ab_query_len`](#ab_query_len) (include/about_page.h:28).
+> **Inherited:** Documentation from [`ab_query_len`](#ab_query_len) (include/about_page.h:29).
 
 ---
 
@@ -74,7 +74,7 @@ Length of the query ab_classify returned (stops at '#' or the end); 0 for NULL.
 
 ### `ab_canonical`
 
-`function` `const` | [src/about_page.c:61](../../src/about_page.c#L61)
+`function` `const` | [src/about_page.c:62](../../src/about_page.c#L62)
 
 ```c
 const char *ab_canonical(ab_page p)
@@ -90,6 +90,6 @@ The canonical address of an internal page ("about:preferences"), or NULL for AB_
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`ab_canonical`](#ab_canonical) (include/about_page.h:31).
+> **Inherited:** Documentation from [`ab_canonical`](#ab_canonical) (include/about_page.h:32).
 
 ---

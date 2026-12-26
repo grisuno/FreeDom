@@ -13,7 +13,7 @@ enum { FS_REVEAL_PX = 2,         /* the pointer against the top edge brings the 
 int chrome_hidden(const browser_window *w) {
     if (!w->fullscreen) return 0;
     if (w->fs_page_uid != 0) return 1;
-    return !(w->fs_reveal || w->url_bar_focused || w->menu_open || w->site_panel_open);
+    return !(w->fs_reveal || w->url_bar_focused || w->menu_open || w->site_panel_open || star_shown(w));
 }
 
 static void set_fullscreen(browser_window *w, int on) {

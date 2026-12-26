@@ -13,8 +13,10 @@ written from scratch in **pure C11**, built on Zero Trust and Zero Knowledge. No
 telemetry, no backdoors, no implicit trust. What cannot be audited does not get in.
 
 **Freedom** = *Free* (libre, open source) + *DOM* (and domain-level control).
-**Freedom officially bans Google:** its services cannot be implemented without
-telemetry, mandatory API keys or hidden solver workers.
+**Google is a switch, not a slogan:** *Settings → Privacy → Refuse every Google server* blocks all of them, for
+every site and above every list. It ships off, because the default trusted list includes `google.com` and YouTube;
+with it off, Google's analytics and advertising hosts are still blocked by `config/block.conf` on sites you have not
+trusted.
 
 ## Highlights
 
@@ -29,6 +31,13 @@ telemetry, mandatory API keys or hidden solver workers.
 - **The web cannot reach your LAN.** A page (or a redirect it controls) is refused any
   private, loopback or link-local address, judged on the resolved IP before a socket is
   opened, so DNS rebinding does not get around it. You can still browse to your own router.
+- **Links do not carry your identity.** Click identifiers (`fbclid`, `gclid`, `mc_eid`...) are removed from every
+  page address, and again whenever a redirect crosses to another site.
+- **Sites' own defences are enforced.** Subresource Integrity, `X-Frame-Options`, `frame-ancestors`, `frame-src` and
+  `<iframe sandbox>`: a tampered CDN script does not run and a page that forbids framing is not framed. So are
+  `nosniff`, `Cross-Origin-Resource-Policy` and `Cross-Origin-Opener-Policy`.
+- **Encrypted name lookups, if you want them.** *Settings → Network* sends DNS over HTTPS to Quad9, with no fallback
+  to your provider's resolver. Off by default, because it names a third party.
 - **Own rendering engine.** It has a CSS cascade with a rule index, plus flex, grid,
   floats, margin collapsing, multicol, CSS Nesting, `:is()`/`:where()` (Tailwind v4 variants), counters, `@layer`/`@supports`/media queries, `@import`
   (fetched like any `<link>`, through the same gated parent), custom
@@ -43,13 +52,23 @@ telemetry, mandatory API keys or hidden solver workers.
   site's permissions; find in page (`Ctrl+F`, case- and
   accent-insensitive, invisible to the page), reopen closed tab (`Ctrl+Shift+T`, kept in
   memory only), Stop (`Esc` or the reload button, which cuts the transfer and leaves no
-  ghost history entry), a built-in player bar for HLS video (pause, seek, time; `Space`,
-  arrow keys), smooth scrolling (wheel and keys; touchpads scroll by pixel), a bookmark star in
-  the URL bar and Firefox's keyboard shortcuts. The hamburger menu works like Firefox's (zoom
-  row included, keyboard-driven), and **Settings is a page**: `about:preferences` (also
-  `about:config`) is an HTML/CSS/JS page of the browser's own, with categories, Find in
-  Settings and changes that apply at once. It runs sandboxed like any page, without network,
-  and only accepts submissions that carry a per-process random token.
+  ghost history entry), a built-in player bar for HLS video and for any `<video controls>`/`<audio controls>` (pause, seek, time; `Space`,
+  arrow keys), smooth scrolling (wheel and keys; touchpads scroll by pixel), a star in
+  the URL bar that keeps the page and, with a separate switch, trusts its site, and Firefox's keyboard shortcuts. The hamburger menu works like Firefox's (zoom
+  row included, keyboard-driven), and **Settings** (`about:preferences`) is
+  a native panel, not a web page: categories, search, site lists, and changes that apply at once.
+- **A tracker cannot follow you from site to site.** Cookies live in one jar per site in the address bar, as
+  in Firefox's Total Cookie Protection: the same third party sees a different visitor on each. Remembered
+  redirects, cached files and open connections are kept apart the same way, and cookies are never written to disk.
+  Over Tor, each site gets its own circuit.
+- **Another page cannot act as you.** `SameSite` cookies stay home when a different site submits a form to, frames or
+  navigates a site where you are signed in.
+- **Bookmarks you can take with you.** `about:bookmarks` (`Ctrl+Shift+O`) has folders, search, move, sort,
+  undo and the history. It imports the HTML file every browser exports, Firefox backups (`.json`,
+  `.jsonlz4`) and the `Bookmarks` file of Chrome, Brave, Edge, Vivaldi and Opera, straight from the browsers
+  on this computer when you press Import; it exports the HTML file they all import. Bookmarks are encrypted
+  in the profile; the exported file is not, and Freedom says so. A saved page is not a trusted one: trust is
+  its own switch.
 - **You can see the page loading.** A progress bar under the address bar, a spinner in the tab, a status
   line that says what Freedom is waiting for, and a busy cursor; `Esc` stops it.
 - **Install from addons.mozilla.org.** Press "Add to Firefox" on the extension's page: Freedom asks with the
@@ -84,8 +103,11 @@ telemetry, mandatory API keys or hidden solver workers.
   and opens its popup as a panel. See `spec/webext.md` and `spec/ext_background.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
-- **Tested and fuzzed.** 165 CMocka suites, ASan/UBSan, 96 libFuzzer targets, and
-  measured parity against Firefox (`make parity`, `make wpt`).
+- **Tested and fuzzed.** 183 CMocka suites, ASan/UBSan, 109 libFuzzer targets, and
+  measured parity against Firefox (`make parity`, `make wpt`). The score and the corpus size are
+  published in [docs/PARITY.md](docs/PARITY.md), and `make parity-gate` fails when a page gets worse.
+- **Extension provenance.** Installing a package shows its SHA-256 and the host it came from. The hash
+  is remembered per extension, and an "update" that changes it says so.
 
 ## Quick start
 
@@ -171,7 +193,8 @@ network). Regenerated by `make fbench`; method in [spec/parity.md](spec/parity.m
 
 ## License
 
-**AGPL-3.0**. See [LICENSE](LICENSE).
+**AGPL-NOAI-1.0**: the GNU Affero GPL v3 with additional terms that exclude Anthropic, OpenAI, Google and xAI.
+It is not the plain AGPL-3.0. The terms are in [LICENSE](LICENSE).
 
 <img width="300" height="124" alt="logo" src="https://github.com/user-attachments/assets/db766969-44c2-4466-9529-5aef9908bdc8" />
 
@@ -179,7 +202,7 @@ network). Regenerated by `make fbench`; method in [spec/parity.md](spec/parity.m
 
 For more information, visit the [GitHub repository](https://github.com/grisuno/FreeDom).
 
-![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![Shell Script](https://img.shields.io/badge/shell_script-%23121011.svg?style=for-the-badge&logo=gnu-bash&logoColor=white) [![License: AGPL v3](https://img.shields.io/badge/License-AGPLv3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![Shell Script](https://img.shields.io/badge/shell_script-%23121011.svg?style=for-the-badge&logo=gnu-bash&logoColor=white) [![License: AGPL-NOAI-1.0](https://img.shields.io/badge/License-AGPL--NOAI--1.0-blue.svg)](LICENSE)
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Y8Y2Z73AV)
 ---

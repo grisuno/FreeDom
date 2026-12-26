@@ -39,4 +39,4 @@ Los manejadores en sí: `spec/js_dom.md` «Manejadores en línea».
 
 ## Fuera de alcance
 
-El resto de CSP (`frame-ancestors`, `report-uri`, `sandbox`…).
+`report-uri`/`report-to` y el resto de directivas no citadas. `frame-ancestors`, `sandbox` y `frame-src`: `spec/frame_policy.md`.

@@ -1471,6 +1471,12 @@ void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet,
     }
 }
 
+void frame_zero_size(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, int *iw, int *ih) {
+    const css_style *own = cached_element_style_ref(el, sheet, cache);
+    if (*iw == 0 || (own->width == 0 && own->pct[CSS_PCT_WIDTH] == 0 && !own->width_auto)) *iw = 1;
+    if (*ih == 0 || (own->height == 0 && own->pct[CSS_PCT_HEIGHT] == 0 && !own->height_auto)) *ih = 1;
+}
+
 /* 1 when the element's height is a CSS px length (apply_css_replaced_size took it). */
 int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet,
                                 pv_style_cache *cache) {

@@ -254,10 +254,10 @@ The site identity panel (spec/site_panel.md); hot_action = action under the poin
 
 ### `bui_paint_video_bar`
 
-`function` | [gui/bui_chrome.c:1022](../../gui/bui_chrome.c#L1022)
+`function` | [gui/bui_chrome.c:1063](../../gui/bui_chrome.c#L1063)
 
 ```c
-void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total)
+void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total, double volume, int full)
 ```
 
 The browser's player bar over a playing video (spec/video_controls.md), drawn in the geometry g the pointer hit-tests; pos/total in seconds (total 0 = no seek track fill).
@@ -271,6 +271,8 @@ The browser's player bar over a playing video (spec/video_controls.md), drawn in
 | `paused` | `int` |  |  |
 | `pos` | `double` |  |  |
 | `total` | `double` |  |  |
+| `volume` | `double` |  |  |
+| `full` | `int` |  |  |
 
 > **Inherited:** Documentation from [`bui_paint_video_bar`](#bui_paint_video_bar) (gui/browser_ui_internal.h:190).
 
@@ -282,7 +284,7 @@ The browser's player bar over a playing video (spec/video_controls.md), drawn in
 
 ### `bui_link_status_flips`
 
-`function` | [gui/bui_chrome.c:1081](../../gui/bui_chrome.c#L1081)
+`function` | [gui/bui_chrome.c:1135](../../gui/bui_chrome.c#L1135)
 
 ```c
 int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y)
@@ -310,7 +312,7 @@ Whether the pointer sits over the strip's left placement `zone` (left, top, righ
 
 ### `bui_paint_link_status`
 
-`function` | [gui/bui_chrome.c:1085](../../gui/bui_chrome.c#L1085)
+`function` | [gui/bui_chrome.c:1139](../../gui/bui_chrome.c#L1139)
 
 ```c
 double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double bottom, double ptr_x, double ptr_y, double zone[3])
@@ -660,7 +662,7 @@ unplayed part of the track
 
 ### `BUI_LS_PAD_X`
 
-`macro` | [gui/bui_chrome.c:1075](../../gui/bui_chrome.c#L1075)
+`macro` | [gui/bui_chrome.c:1129](../../gui/bui_chrome.c#L1129)
 
 ```c
 #define BUI_LS_PAD_X
@@ -672,7 +674,7 @@ unplayed part of the track
 
 ### `BUI_LS_PAD_Y`
 
-`macro` | [gui/bui_chrome.c:1076](../../gui/bui_chrome.c#L1076)
+`macro` | [gui/bui_chrome.c:1130](../../gui/bui_chrome.c#L1130)
 
 ```c
 #define BUI_LS_PAD_Y
@@ -684,7 +686,7 @@ unplayed part of the track
 
 ### `BUI_LS_RADIUS`
 
-`macro` | [gui/bui_chrome.c:1077](../../gui/bui_chrome.c#L1077)
+`macro` | [gui/bui_chrome.c:1131](../../gui/bui_chrome.c#L1131)
 
 ```c
 #define BUI_LS_RADIUS
@@ -696,7 +698,7 @@ unplayed part of the track
 
 ### `BUI_LS_MAX_FRAC`
 
-`macro` | [gui/bui_chrome.c:1078](../../gui/bui_chrome.c#L1078)
+`macro` | [gui/bui_chrome.c:1132](../../gui/bui_chrome.c#L1132)
 
 ```c
 #define BUI_LS_MAX_FRAC
@@ -708,7 +710,7 @@ unplayed part of the track
 
 ### `BUI_LS_FONT`
 
-`macro` | [gui/bui_chrome.c:1079](../../gui/bui_chrome.c#L1079)
+`macro` | [gui/bui_chrome.c:1133](../../gui/bui_chrome.c#L1133)
 
 ```c
 #define BUI_LS_FONT

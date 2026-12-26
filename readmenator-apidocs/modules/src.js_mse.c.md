@@ -47,7 +47,7 @@ flowchart LR
 
 ### `parser`
 
-`struct` | [src/js_mse.c:17](../../src/js_mse.c#L17)
+`struct` | [src/js_mse.c:18](../../src/js_mse.c#L18)
 
 ```c
 typedef struct parser
@@ -59,7 +59,7 @@ typedef struct parser
 
 ### `jme_state`
 
-`struct` | [src/js_mse.c:25](../../src/js_mse.c#L25)
+`struct` | [src/js_mse.c:26](../../src/js_mse.c#L26)
 
 ```c
 struct jme_state
@@ -71,7 +71,7 @@ struct jme_state
 
 ### `window`
 
-`struct` | [src/js_mse.c:112](../../src/js_mse.c#L112)
+`struct` | [src/js_mse.c:113](../../src/js_mse.c#L113)
 
 ```c
 typedef struct window { int64_t offset, from, to; } window;
@@ -85,7 +85,7 @@ typedef struct window { int64_t offset, from, to; } window;
 
 ### `init`
 
-`type_alias` | [src/js_mse.c:16](../../src/js_mse.c#L16)
+`type_alias` | [src/js_mse.c:17](../../src/js_mse.c#L17)
 
 ```c
 typedef struct parser { f4_init init;
@@ -99,7 +99,7 @@ define US 1e6
 
 ### `to`
 
-`type_alias` | [src/js_mse.c:111](../../src/js_mse.c#L111)
+`type_alias` | [src/js_mse.c:112](../../src/js_mse.c#L112)
 
 ```c
 typedef struct window { int64_t offset, from, to;
@@ -113,7 +113,7 @@ typedef struct window { int64_t offset, from, to;
 
 ### `jme_state_new`
 
-`function` | [src/js_mse.c:31](../../src/js_mse.c#L31)
+`function` | [src/js_mse.c:32](../../src/js_mse.c#L32)
 
 ```c
 jme_state *jme_state_new(jme_request_fn fn, void *ctx)
@@ -134,7 +134,7 @@ jme_state *jme_state_new(jme_request_fn fn, void *ctx)
 
 ### `jme_state_free`
 
-`function` | [src/js_mse.c:39](../../src/js_mse.c#L39)
+`function` | [src/js_mse.c:40](../../src/js_mse.c#L40)
 
 ```c
 void jme_state_free(jme_state *s)
@@ -152,7 +152,7 @@ void jme_state_free(jme_state *s)
 
 ### `jme_install`
 
-`function` | [src/js_mse.c:330](../../src/js_mse.c#L330)
+`function` | [src/js_mse.c:375](../../src/js_mse.c#L375)
 
 ```c
 jd_status jme_install(js_context *jc, jme_state *s)
@@ -179,7 +179,7 @@ jd_status jme_install(js_context *jc, jme_state *s)
 
 ### `US`
 
-`macro` | [src/js_mse.c:15](../../src/js_mse.c#L15)
+`macro` | [src/js_mse.c:16](../../src/js_mse.c#L16)
 
 ```c
 #define US

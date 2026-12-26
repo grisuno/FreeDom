@@ -15,10 +15,13 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_ext_install_c__xi_check(["xi_check"])
     n_src_ext_install_c__xi_stem(["xi_stem"])
+    n_src_ext_install_c___POSIX_C_SOURCE(["_POSIX_C_SOURCE"])
+    n_src_csp_internal_h__lower["csp_internal.lower"]
     n_include_json_lite_h__jsl_free["json_lite.jsl_free"]
     n_include_json_lite_h__jsl_get_str["json_lite.jsl_get_str"]
     n_include_json_lite_h__jsl_parse["json_lite.jsl_parse"]
     n_include_json_lite_h__jsl_root["json_lite.jsl_root"]
+    n_include_utf8_step_h__u8_label["utf8_step.u8_label"]
     n_include_webext_h__wx_i18n_expand["webext.wx_i18n_expand"]
     n_include_webext_h__wx_manifest_free["webext.wx_manifest_free"]
     n_include_zip_read_h__zr_crx_payload["zip_read.zr_crx_payload"]
@@ -30,10 +33,12 @@ flowchart LR
     n_src_webext_c__wx_manifest_parse["webext.wx_manifest_parse"]
     n_src_zip_read_c__zr_extract["zip_read.zr_extract"]
     n_src_ext_install_c__xi_check --> n_src_ext_install_c__xi_stem
+    n_src_ext_install_c___POSIX_C_SOURCE -.-> n_src_csp_internal_h__lower
     n_src_ext_install_c__xi_check -.-> n_include_json_lite_h__jsl_free
     n_src_ext_install_c__xi_check -.-> n_include_json_lite_h__jsl_get_str
     n_src_ext_install_c__xi_check -.-> n_include_json_lite_h__jsl_parse
     n_src_ext_install_c__xi_check -.-> n_include_json_lite_h__jsl_root
+    n_src_ext_install_c__xi_check -.-> n_include_utf8_step_h__u8_label
     n_src_ext_install_c__xi_check -.-> n_include_webext_h__wx_i18n_expand
     n_src_ext_install_c__xi_check -.-> n_include_webext_h__wx_manifest_free
     n_src_ext_install_c__xi_check -.-> n_include_zip_read_h__zr_crx_payload
@@ -52,7 +57,7 @@ flowchart LR
 
 ### `xi_offer`
 
-`function` | [src/ext_install.c:33](../../src/ext_install.c#L33)
+`function` | [src/ext_install.c:34](../../src/ext_install.c#L34)
 
 ```c
 int xi_offer(const char *url, const char *content_type)
@@ -71,7 +76,7 @@ NULL-safe.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xi_offer`](#xi_offer) (include/ext_install.h:44).
+> **Inherited:** Documentation from [`xi_offer`](#xi_offer) (include/ext_install.h:46).
 
 ---
 
@@ -79,7 +84,7 @@ NULL-safe.
 
 ### `xi_stem`
 
-`function` | [src/ext_install.c:50](../../src/ext_install.c#L50)
+`function` | [src/ext_install.c:51](../../src/ext_install.c#L51)
 
 ```c
 int xi_stem(const char *src, char *out, size_t cap)
@@ -107,7 +112,7 @@ src as a file stem: outside the alphabet becomes '_', no leading '.', bounded.
 
 ### `xi_status_text`
 
-`function` `const` | [src/ext_install.c:163](../../src/ext_install.c#L163)
+`function` `const` | [src/ext_install.c:140](../../src/ext_install.c#L140)
 
 ```c
 const char *xi_status_text(xi_status st)
@@ -123,7 +128,7 @@ A fixed English sentence for st (never NULL).
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`xi_status_text`](#xi_status_text) (include/ext_install.h:54).
+> **Inherited:** Documentation from [`xi_status_text`](#xi_status_text) (include/ext_install.h:56).
 
 ---
 
@@ -131,7 +136,7 @@ A fixed English sentence for st (never NULL).
 
 ### `xi_check`
 
-`function` | [src/ext_install.c:175](../../src/ext_install.c#L175)
+`function` | [src/ext_install.c:152](../../src/ext_install.c#L152)
 
 ```c
 xi_status xi_check(const uint8_t *data, size_t len, xi_info *out)
@@ -147,7 +152,7 @@ xi_status xi_check(const uint8_t *data, size_t len, xi_info *out)
 
 **Returns:** `xi_status`
 
-*Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get_str`](include.json_lite.h.md#jsl_get_str), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`wx_i18n_expand`](include.webext.h.md#wx_i18n_expand), [`wx_manifest_free`](include.webext.h.md#wx_manifest_free), [`zr_crx_payload`](include.zip_read.h.md#zr_crx_payload), [`zr_find`](include.zip_read.h.md#zr_find), [`zr_free`](include.zip_read.h.md#zr_free), [`zr_open`](include.zip_read.h.md#zr_open), [`xi_stem`](#xi_stem), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of) and 3 more
+*Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_get_str`](include.json_lite.h.md#jsl_get_str), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`jsl_root`](include.json_lite.h.md#jsl_root), [`u8_label`](include.utf8_step.h.md#u8_label), [`wx_i18n_expand`](include.webext.h.md#wx_i18n_expand), [`wx_manifest_free`](include.webext.h.md#wx_manifest_free), [`zr_crx_payload`](include.zip_read.h.md#zr_crx_payload), [`zr_find`](include.zip_read.h.md#zr_find), [`zr_free`](include.zip_read.h.md#zr_free), [`zr_open`](include.zip_read.h.md#zr_open), [`xi_stem`](#xi_stem) and 4 more
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_install.c.md#llvmfuzzertestoneinput)
 
@@ -164,5 +169,7 @@ xi_status xi_check(const uint8_t *data, size_t len, xi_info *out)
 ```c
 #define _POSIX_C_SOURCE
 ```
+
+*Calls:* [`lower`](src.csp_internal.h.md#lower)
 
 ---

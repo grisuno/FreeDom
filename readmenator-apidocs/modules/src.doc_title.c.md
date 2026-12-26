@@ -12,13 +12,24 @@ Contract and rationale: spec/doc_title.md.
 - **Functions:** [`dt_scan`](#dt_scan)
 - **Macros:** [`DT_REPLACEMENT`](#dt_replacement), [`DT_MAX_CP`](#dt_max_cp), [`DT_REF_DIGITS`](#dt_ref_digits)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_doc_title_c__dt_scan(["dt_scan"])
+    n_src_csp_internal_h__lower["csp_internal.lower"]
+    n_src_doc_title_c__dt_scan -.-> n_src_csp_internal_h__lower
+```
+
 ## Structs
 
 <a id="dt_writer"></a>
 
 ### `dt_writer`
 
-`struct` | [src/doc_title.c:12](../../src/doc_title.c#L12)
+`struct` | [src/doc_title.c:14](../../src/doc_title.c#L14)
 
 ```c
 typedef struct dt_writer
@@ -32,7 +43,7 @@ typedef struct dt_writer
 
 ### `dt_scan`
 
-`function` | [src/doc_title.c:131](../../src/doc_title.c#L131)
+`function` | [src/doc_title.c:116](../../src/doc_title.c#L116)
 
 ```c
 int dt_scan(const char *html, size_t len, char *out, size_t cap)
@@ -55,6 +66,8 @@ Returns 1 when a non-empty title was written, 0 otherwise (out is "" whenever ca
 
 > **Inherited:** Documentation from [`dt_scan`](#dt_scan) (include/doc_title.h:20).
 
+*Calls:* [`lower`](src.csp_internal.h.md#lower)
+
 ---
 
 ## Macros
@@ -63,7 +76,7 @@ Returns 1 when a non-empty title was written, 0 otherwise (out is "" whenever ca
 
 ### `DT_REPLACEMENT`
 
-`macro` | [src/doc_title.c:8](../../src/doc_title.c#L8)
+`macro` | [src/doc_title.c:10](../../src/doc_title.c#L10)
 
 ```c
 #define DT_REPLACEMENT
@@ -75,7 +88,7 @@ Returns 1 when a non-empty title was written, 0 otherwise (out is "" whenever ca
 
 ### `DT_MAX_CP`
 
-`macro` | [src/doc_title.c:9](../../src/doc_title.c#L9)
+`macro` | [src/doc_title.c:11](../../src/doc_title.c#L11)
 
 ```c
 #define DT_MAX_CP
@@ -87,7 +100,7 @@ Returns 1 when a non-empty title was written, 0 otherwise (out is "" whenever ca
 
 ### `DT_REF_DIGITS`
 
-`macro` | [src/doc_title.c:10](../../src/doc_title.c#L10)
+`macro` | [src/doc_title.c:12](../../src/doc_title.c#L12)
 
 ```c
 #define DT_REF_DIGITS

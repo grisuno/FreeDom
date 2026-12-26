@@ -1,13 +1,13 @@
 # `src/gpu_exec.c`
 
-> Source: [src/gpu_exec.c:1](../../src/gpu_exec.c#L1) | language `c` | coverage 23.1% | [API index](../index.md)
+> Source: [src/gpu_exec.c:1](../../src/gpu_exec.c#L1) | language `c` | coverage 28.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ulocation`](#ulocation), [`gctx`](#gctx), [`gpu_exec`](#gpu_exec)
 - **Type Aliases:** [`loc`](#loc), [`live`](#live)
 - **Functions:** [`process`](#process), [`gpu_exec_open`](#gpu_exec_open), [`gpu_exec_close`](#gpu_exec_close), [`gpu_exec_run`](#gpu_exec_run)
-- **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`CREATE`](#create), [`DELETE`](#delete)
+- **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`TFB_BUFFERS`](#tfb_buffers), [`CREATE`](#create), [`DELETE`](#delete)
 
 ## Type Diagram
 
@@ -35,13 +35,17 @@ flowchart LR
     n_src_gpu_exec_c__gpu_exec_run(["gpu_exec_run"])
     n_src_gpu_exec_c__CREATE(["CREATE"])
     n_src_gpu_exec_c__DELETE(["DELETE"])
+    n_include_gl_wire_h__glw_image_bytes["gl_wire.glw_image_bytes"]
     n_include_gl_wire_h__glw_next["gl_wire.glw_next"]
+    n_include_gl_wire_h__glw_volume_bytes["gl_wire.glw_volume_bytes"]
     n_src_gl_wire_c__glw_read_hdr["gl_wire.glw_read_hdr"]
     n_src_pv_media_c__present["pv_media.present"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_gpu_exec_c__gpu_exec_run --> n_src_gpu_exec_c__CREATE
     n_src_gpu_exec_c__gpu_exec_run --> n_src_gpu_exec_c__DELETE
+    n_src_gpu_exec_c__gpu_exec_run -.-> n_include_gl_wire_h__glw_image_bytes
     n_src_gpu_exec_c__gpu_exec_run -.-> n_include_gl_wire_h__glw_next
+    n_src_gpu_exec_c__gpu_exec_run -.-> n_include_gl_wire_h__glw_volume_bytes
     n_src_gpu_exec_c__gpu_exec_run -.-> n_src_gl_wire_c__glw_read_hdr
     n_src_gpu_exec_c__gpu_exec_run -.-> n_src_pv_media_c__present
     n_src_gpu_exec_c__gpu_exec_run -.-> n_src_wamr_glue_c__memcpy
@@ -53,7 +57,7 @@ flowchart LR
 
 ### `ulocation`
 
-`struct` | [src/gpu_exec.c:29](../../src/gpu_exec.c#L29)
+`struct` | [src/gpu_exec.c:35](../../src/gpu_exec.c#L35)
 
 ```c
 typedef struct ulocation { GLint loc; uint32_t prog; } ulocation;
@@ -65,7 +69,7 @@ typedef struct ulocation { GLint loc; uint32_t prog; } ulocation;
 
 ### `gctx`
 
-`struct` | [src/gpu_exec.c:31](../../src/gpu_exec.c#L31)
+`struct` | [src/gpu_exec.c:37](../../src/gpu_exec.c#L37)
 
 ```c
 typedef struct gctx
@@ -77,7 +81,7 @@ typedef struct gctx
 
 ### `gpu_exec`
 
-`struct` | [src/gpu_exec.c:44](../../src/gpu_exec.c#L44)
+`struct` | [src/gpu_exec.c:52](../../src/gpu_exec.c#L52)
 
 ```c
 struct gpu_exec
@@ -91,11 +95,13 @@ struct gpu_exec
 
 ### `loc`
 
-`type_alias` | [src/gpu_exec.c:28](../../src/gpu_exec.c#L28)
+`type_alias` | [src/gpu_exec.c:34](../../src/gpu_exec.c#L34)
 
 ```c
 typedef struct ulocation { GLint loc;
 ```
+
+MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS every ES 3.0 driver has
 
 ---
 
@@ -103,7 +109,7 @@ typedef struct ulocation { GLint loc;
 
 ### `live`
 
-`type_alias` | [src/gpu_exec.c:30](../../src/gpu_exec.c#L30)
+`type_alias` | [src/gpu_exec.c:36](../../src/gpu_exec.c#L36)
 
 ```c
 typedef struct gctx { int live;
@@ -137,7 +143,7 @@ typedef struct gctx { int live;
 
 ### `gpu_exec_open`
 
-`function` | [src/gpu_exec.c:57](../../src/gpu_exec.c#L57)
+`function` | [src/gpu_exec.c:65](../../src/gpu_exec.c#L65)
 
 ```c
 gpu_exec *gpu_exec_open(void)
@@ -157,7 +163,7 @@ NULL when unavailable.
 
 ### `gpu_exec_close`
 
-`function` | [src/gpu_exec.c:88](../../src/gpu_exec.c#L88)
+`function` | [src/gpu_exec.c:96](../../src/gpu_exec.c#L96)
 
 ```c
 void gpu_exec_close(gpu_exec *x)
@@ -175,7 +181,7 @@ void gpu_exec_close(gpu_exec *x)
 
 ### `gpu_exec_run`
 
-`function` | [src/gpu_exec.c:293](../../src/gpu_exec.c#L293)
+`function` | [src/gpu_exec.c:538](../../src/gpu_exec.c#L538)
 
 ```c
 int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)
@@ -200,7 +206,7 @@ Executes a stream that passed glw_check; appends reply records.
 
 > **Inherited:** Documentation from [`gpu_exec_run`](#gpu_exec_run) (include/gpu_proc.h:56).
 
-*Calls:* [`glw_next`](include.gl_wire.h.md#glw_next), [`glw_read_hdr`](src.gl_wire.c.md#glw_read_hdr), [`CREATE`](#create), [`DELETE`](#delete), [`present`](src.pv_media.c.md#present), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`glw_image_bytes`](include.gl_wire.h.md#glw_image_bytes), [`glw_next`](include.gl_wire.h.md#glw_next), [`glw_volume_bytes`](include.gl_wire.h.md#glw_volume_bytes), [`glw_read_hdr`](src.gl_wire.c.md#glw_read_hdr), [`CREATE`](#create), [`DELETE`](#delete), [`present`](src.pv_media.c.md#present), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -210,7 +216,7 @@ Executes a stream that passed glw_check; appends reply records.
 
 ### `_POSIX_C_SOURCE`
 
-`macro` | [src/gpu_exec.c:15](../../src/gpu_exec.c#L15)
+`macro` | [src/gpu_exec.c:19](../../src/gpu_exec.c#L19)
 
 ```c
 #define _POSIX_C_SOURCE
@@ -226,8 +232,24 @@ WebGL rules enforced here because GLES would otherwise read client memory:
   - drawElements with no ELEMENT_ARRAY_BUFFER bound is INVALID_OPERATION;
   - unpack/pack alignment are pinned to 1 and the stream has no pixelStore: every pixel blob is
     exactly the tight size gl_wire checked.
+  - storage the page asked for without giving its pixels is filled with zeros, and a copy from the
+    framebuffer never takes pixels outside it: GLES leaves both undefined, which is whatever the
+    GPU's memory held before;
+  - a draw whose program reads a uniform block with no buffer behind it is INVALID_OPERATION.
 Out-of-range reads inside buffers are left to robust buffer access (required at context
 creation; without it there is no executor).
+
+---
+
+<a id="tfb_buffers"></a>
+
+### `TFB_BUFFERS`
+
+`macro` | [src/gpu_exec.c:33](../../src/gpu_exec.c#L33)
+
+```c
+#define TFB_BUFFERS
+```
 
 ---
 
@@ -235,7 +257,7 @@ creation; without it there is no executor).
 
 ### `CREATE`
 
-`macro` | [src/gpu_exec.c:308](../../src/gpu_exec.c#L308)
+`macro` | [src/gpu_exec.c:553](../../src/gpu_exec.c#L553)
 
 ```c
 #define CREATE(KIND, GEN)
@@ -249,7 +271,7 @@ creation; without it there is no executor).
 
 ### `DELETE`
 
-`macro` | [src/gpu_exec.c:310](../../src/gpu_exec.c#L310)
+`macro` | [src/gpu_exec.c:555](../../src/gpu_exec.c#L555)
 
 ```c
 #define DELETE(KIND, DEL)

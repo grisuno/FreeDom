@@ -95,6 +95,8 @@ rdp_caps wc_render_caps(wc_caps c)
 
 **Returns:** `rdp_caps`
 
+*Called by:* [`measure_here`](gui.bui_measure.c.md#measure_here), [`measure_page`](gui.bui_measure.c.md#measure_page)
+
 ---
 
 <a id="wc_tick_quota"></a>

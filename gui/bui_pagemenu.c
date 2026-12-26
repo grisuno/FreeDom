@@ -160,7 +160,7 @@ void pagemenu_open(browser_window *w, double x, double y, int force) {
     pagemenu_close(w);
     select_close(w);
     w->menu_open = 0;
-    if (w->site_panel_open || ext_panel_action(w) >= 0) return;     /* they have the pointer */
+    if (w->site_panel_open || star_shown(w) || ext_panel_action(w) >= 0) return;     /* they have the pointer */
     struct page_menu *m = (struct page_menu *)calloc(1, sizeof *m);
     if (m == NULL) return;
     w->pmenu = m;
@@ -170,7 +170,7 @@ void pagemenu_open(browser_window *w, double x, double y, int force) {
     m->page = at != NULL ? strdup(at) : NULL;
     redraw(w);
     if (y < toolbar_top(w) + UI_TOOLBAR_H) { open_chrome(w, m); return; }
-    if (settings_shown(w) || fip_hot_at(w, x, y) != CHL_FIND_NONE) { pagemenu_close(w); return; }
+    if (panel_shown(w) || fip_hot_at(w, x, y) != CHL_FIND_NONE) { pagemenu_close(w); return; }
 
     const rd_block *ctl = input_at_point(w, x, y), *img = image_at_point(w, x, y);
     dom_node_id node = ctl != NULL ? ctl->node_id : event_node_at(w, x, y);
@@ -279,7 +279,7 @@ static void take(browser_window *w, int row) {
     case PM_BACK:        history_step(w, -1); break;
     case PM_FORWARD:     history_step(w, 1); break;
     case PM_RELOAD:      load_current(w); break;
-    case PM_BOOKMARK:    bookmark_toggle_current(w); break;
+    case PM_BOOKMARK:    star_open(w); break;
     case PM_SAVE_PAGE:   save_current_page(w); break;
     case PM_SAVE_PDF:    export_pdf(w); break;
     case PM_EXTENSION:   ext_menu_clicked(w, (size_t)r.ext, r.id, &c); break;

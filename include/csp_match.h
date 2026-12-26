@@ -34,11 +34,16 @@ int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const
 int cspm_eval_ok(const char *list);
 int cspm_wasm_ok(const char *list);
 
+/* frame-ancestors: whether a policy of list declares it, and whether every one that does admits a document whose
+ * origin is ancestor ("null" = opaque: only a list that declares none) above the document at self. */
+int cspm_has_ancestors(const char *list);
+int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self);
+
 /* The directive that refuses k in list, for a message: "script-src", ... */
 const char *cspm_directive(cspm_kind k);
 
 /* The policies of response header lines ("name: value\n") as one list, owned by the caller. NULL: none, or no
- * memory (*bad = 1). A set longer than CSPM_LIST_MAX becomes "default-src 'none'". */
+ * memory (*bad = 1). A set longer than CSPM_LIST_MAX becomes one that shuts everything. */
 char *cspm_from_headers(const char *lines, int *bad);
 
 #endif /* FREEDOM_CSP_MATCH_H */

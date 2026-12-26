@@ -16,10 +16,13 @@ flowchart LR
     n_src_pdf_export_c__pe_safe_basename(["pe_safe_basename"])
     n_src_pdf_export_c__pe_build_path(["pe_build_path"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_pdf_export_c__pe_paginate(["pe_paginate"])
+    n_src_shims_fullscreen_js__top["fullscreen.top"]
     n_src_pdf_export_c__pe_build_path_ext --> n_src_pdf_export_c__pe_safe_basename
     n_src_pdf_export_c__pe_build_path --> n_src_pdf_export_c__pe_build_path_ext
     n_src_pdf_export_c__pe_safe_basename -.-> n_src_wamr_glue_c__memcpy
     n_src_pdf_export_c__pe_build_path_ext -.-> n_src_wamr_glue_c__memcpy
+    n_src_pdf_export_c__pe_paginate -.-> n_src_shims_fullscreen_js__top
 ```
 
 ## Functions
@@ -133,5 +136,7 @@ Writes out_page[i] (0-based page index) and out_page_y[i] (y within that page) f
 **Returns:** `size_t`
 
 > **Inherited:** Documentation from [`pe_paginate`](#pe_paginate) (include/pdf_export.h:70).
+
+*Calls:* [`top`](src.shims.fullscreen.js.md#top)
 
 ---

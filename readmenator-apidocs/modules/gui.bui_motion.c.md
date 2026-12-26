@@ -40,7 +40,7 @@ gui/bui_motion.c (spec/motion.md 4): the clock of CSS animations and transitions
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`motion_document`](#motion_document) (gui/bui_shared.h:754).
+> **Inherited:** Documentation from [`motion_document`](#motion_document) (gui/bui_shared.h:857).
 
 *Calls:* [`now_ms`](gui.bui_shared.h.md#now_ms)
 
@@ -64,7 +64,7 @@ w->doc has just changed
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`motion_forget`](#motion_forget) (gui/bui_shared.h:755).
+> **Inherited:** Documentation from [`motion_forget`](#motion_forget) (gui/bui_shared.h:858).
 
 ---
 
@@ -88,7 +88,7 @@ the next document is another page
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`motion_frame`](#motion_frame) (gui/bui_shared.h:756).
+> **Inherited:** Documentation from [`motion_frame`](#motion_frame) (gui/bui_shared.h:859).
 
 *Calls:* [`now_ms`](gui.bui_shared.h.md#now_ms)
 
@@ -113,7 +113,7 @@ what this frame shows; 1 while something moves
 | `def` | `pv_box_def *` |  |  |
 | `bx` | `rc_box *` |  |  |
 
-> **Inherited:** Documentation from [`motion_background`](#motion_background) (gui/bui_shared.h:757).
+> **Inherited:** Documentation from [`motion_background`](#motion_background) (gui/bui_shared.h:860).
 
 ---
 

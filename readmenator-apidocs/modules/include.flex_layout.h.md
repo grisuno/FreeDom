@@ -1,14 +1,14 @@
 # `include/flex_layout.h`
 
-> Source: [include/flex_layout.h:1](../../include/flex_layout.h#L1) | language `h` | coverage 55.1% | [API index](../index.md)
+> Source: [include/flex_layout.h:1](../../include/flex_layout.h#L1) | language `h` | coverage 56.1% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`fx_item`](#fx_item), [`fx_result`](#fx_result), [`fx_area_map`](#fx_area_map), [`fx_float_rect`](#fx_float_rect)
+- **Structs:** [`fx_item`](#fx_item), [`fx_result`](#fx_result), [`fx_area_map`](#fx_area_map), [`fx_line_names`](#fx_line_names), [`fx_float_rect`](#fx_float_rect)
 - **Enums:** [`fx_justify`](#fx_justify), [`fx_status`](#fx_status)
-- **Type Aliases:** [`basis`](#basis), [`cols`](#cols), [`bottom`](#bottom)
-- **Functions:** [`fx_abspos_static`](#fx_abspos_static), [`fx_hypothetical`](#fx_hypothetical), [`size`](#size), [`out`](#out), [`fx_grid_cell`](#fx_grid_cell), [`shrunk`](#shrunk), [`number`](#number), [`fx_grid_line_parse`](#fx_grid_line_parse), [`fx_grid_line_resolve`](#fx_grid_line_resolve), [`fx_autofill_count`](#fx_autofill_count), [`fx_grid_column_count`](#fx_grid_column_count), [`fx_grid_area_hash`](#fx_grid_area_hash), [`offset`](#offset), [`required`](#required), [`widths`](#widths), [`stored`](#stored), [`FX_ERR_NULL_ARG`](#fx_err_null_arg), [`space`](#space), [`fx_auto_min_size`](#fx_auto_min_size), [`fx_justify_name`](#fx_justify_name), [`height`](#height), [`it`](#it), [`win`](#win), [`fx_cross_offset`](#fx_cross_offset)
-- **Macros:** [`FX_MAX_ITEMS`](#fx_max_items), [`FX_GL_AUTO`](#fx_gl_auto), [`FX_GL_SPAN_BASE`](#fx_gl_span_base), [`FX_GL_SPAN_MAX`](#fx_gl_span_max), [`FX_GL_LINE_MAX`](#fx_gl_line_max), [`FX_GRID_COLS_MAX`](#fx_grid_cols_max), [`FX_AREA_MAX_ROWS`](#fx_area_max_rows), [`FX_AREA_MAX_COLS`](#fx_area_max_cols), [`FX_AREA_MAX_CELLS`](#fx_area_max_cells), [`FX_AREA_NAME_MAX`](#fx_area_name_max), [`FX_FLOAT_MIN_LINE`](#fx_float_min_line), [`FX_MAX_COLUMNS`](#fx_max_columns), [`FX_MAUTO_TOP`](#fx_mauto_top), [`FX_MAUTO_BOTTOM`](#fx_mauto_bottom)
+- **Type Aliases:** [`basis`](#basis), [`cols`](#cols), [`n`](#n), [`bottom`](#bottom)
+- **Functions:** [`fx_abspos_static`](#fx_abspos_static), [`fx_hypothetical`](#fx_hypothetical), [`size`](#size), [`out`](#out), [`fx_grid_cell`](#fx_grid_cell), [`shrunk`](#shrunk), [`number`](#number), [`fx_grid_line_parse`](#fx_grid_line_parse), [`fx_grid_line_resolve`](#fx_grid_line_resolve), [`fx_autofill_count`](#fx_autofill_count), [`fx_grid_column_count`](#fx_grid_column_count), [`fx_grid_area_hash`](#fx_grid_area_hash), [`empty`](#empty), [`fx_grid_area_side`](#fx_grid_area_side), [`fx_grid_names_resolve`](#fx_grid_names_resolve), [`offset`](#offset), [`required`](#required), [`widths`](#widths), [`stored`](#stored), [`FX_ERR_NULL_ARG`](#fx_err_null_arg), [`space`](#space), [`fx_auto_min_size`](#fx_auto_min_size), [`fx_justify_name`](#fx_justify_name), [`height`](#height), [`it`](#it), [`win`](#win), [`fx_cross_offset`](#fx_cross_offset)
+- **Macros:** [`FX_MAX_ITEMS`](#fx_max_items), [`FX_GL_AUTO`](#fx_gl_auto), [`FX_GL_SPAN_BASE`](#fx_gl_span_base), [`FX_GL_SPAN_MAX`](#fx_gl_span_max), [`FX_GL_LINE_MAX`](#fx_gl_line_max), [`FX_GL_NAME_BASE`](#fx_gl_name_base), [`FX_GL_NAME_MASK`](#fx_gl_name_mask), [`FX_GRID_COLS_MAX`](#fx_grid_cols_max), [`FX_AREA_MAX_ROWS`](#fx_area_max_rows), [`FX_AREA_MAX_COLS`](#fx_area_max_cols), [`FX_AREA_MAX_CELLS`](#fx_area_max_cells), [`FX_AREA_NAME_MAX`](#fx_area_name_max), [`FX_LINE_NAMES_MAX`](#fx_line_names_max), [`FX_FLOAT_MIN_LINE`](#fx_float_min_line), [`FX_MAX_COLUMNS`](#fx_max_columns), [`FX_MAUTO_TOP`](#fx_mauto_top), [`FX_MAUTO_BOTTOM`](#fx_mauto_bottom)
 
 ## Type Diagram
 
@@ -31,6 +31,10 @@ classDiagram
     <<type_alias>> cols
     class fx_area_map
     <<struct>> fx_area_map
+    class n
+    <<type_alias>> n
+    class fx_line_names
+    <<struct>> fx_line_names
     class bottom
     <<type_alias>> bottom
     class fx_float_rect
@@ -91,7 +95,7 @@ One resolved item: main-axis offset from the container content start, and size.
 
 ### `fx_area_map`
 
-`struct` | [include/flex_layout.h:183](../../include/flex_layout.h#L183)
+`struct` | [include/flex_layout.h:187](../../include/flex_layout.h#L187)
 
 ```c
 typedef struct fx_area_map
@@ -103,11 +107,23 @@ A parsed grid-template-areas: a rows x cols grid of NAME HASHES in row-major ord
 
 ---
 
+<a id="fx_line_names"></a>
+
+### `fx_line_names`
+
+`struct` | [include/flex_layout.h:213](../../include/flex_layout.h#L213)
+
+```c
+typedef struct fx_line_names
+```
+
+---
+
 <a id="fx_float_rect"></a>
 
 ### `fx_float_rect`
 
-`struct` | [include/flex_layout.h:263](../../include/flex_layout.h#L263)
+`struct` | [include/flex_layout.h:292](../../include/flex_layout.h#L292)
 
 ```c
 typedef struct fx_float_rect
@@ -167,7 +183,7 @@ Negative fields are treated as 0.
 
 ### `cols`
 
-`type_alias` | [include/flex_layout.h:183](../../include/flex_layout.h#L183)
+`type_alias` | [include/flex_layout.h:187](../../include/flex_layout.h#L187)
 
 ```c
 typedef struct fx_area_map { int rows, cols;
@@ -179,11 +195,27 @@ A parsed grid-template-areas: a rows x cols grid of NAME HASHES in row-major ord
 
 ---
 
+<a id="n"></a>
+
+### `n`
+
+`type_alias` | [include/flex_layout.h:212](../../include/flex_layout.h#L212)
+
+```c
+typedef struct fx_line_names { int n;
+```
+
+The rectangle of the named area: the smallest rect covering every cell with that name.
+
+FX_ERR_RANGE (outputs untouched) when the name is absent, is 0, or its cells do not form a filled rectangle -- the caller then auto-places the item, * which is what a browser does with a grid-area that names nothing. fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name, int *row, int *col, int *row_span, int *col_span); /* --- line names (CSS Grid 1 7.2 + 8.3): spec/grid_areas.md section 7 ---------- define FX_LINE_NAMES_MAX 24
+
+---
+
 <a id="bottom"></a>
 
 ### `bottom`
 
-`type_alias` | [include/flex_layout.h:263](../../include/flex_layout.h#L263)
+`type_alias` | [include/flex_layout.h:292](../../include/flex_layout.h#L292)
 
 ```c
 typedef struct fx_float_rect { double top, bottom;
@@ -264,6 +296,8 @@ Sizes are OUTER ones: an empty item with a negative margin has a negative basis 
 ```
 
 **Returns:** `* content`
+
+*Called by:* [`CSS_COLUMN_COUNT_MAX`](include.css.h.md#css_column_count_max)
 
 ---
 
@@ -354,13 +388,13 @@ Row and column of the index-th item placed row-major into ncols columns. ncols =
 
 ### `fx_grid_line_parse`
 
-`function` | [include/flex_layout.h:146](../../include/flex_layout.h#L146)
+`function` | [include/flex_layout.h:150](../../include/flex_layout.h#L150)
 
 ```c
 int fx_grid_line_parse(const char *v, int *start, int *end);
 ```
 
-The shorthand `<side> [ / <side> ]` (no slash => end is auto).
+The shorthand `<side> [ / <side> ]` (no slash => end is auto, or the same name).
 
 1 or 0 (both outputs untouched on 0).
 
@@ -374,13 +408,15 @@ The shorthand `<side> [ / <side> ]` (no slash => end is auto).
 
 **Returns:** `int`
 
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_grid_names.c.md#llvmfuzzertestoneinput)
+
 ---
 
 <a id="fx_grid_line_resolve"></a>
 
 ### `fx_grid_line_resolve`
 
-`function` | [include/flex_layout.h:151](../../include/flex_layout.h#L151)
+`function` | [include/flex_layout.h:155](../../include/flex_layout.h#L155)
 
 ```c
 void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);
@@ -400,13 +436,15 @@ Never fails: anything unresolvable falls back to auto placement.
 | `pos0` | `int *` |  |  |
 | `span` | `int *` |  |  |
 
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_grid_names.c.md#llvmfuzzertestoneinput)
+
 ---
 
 <a id="fx_autofill_count"></a>
 
 ### `fx_autofill_count`
 
-`function` | [include/flex_layout.h:158](../../include/flex_layout.h#L158)
+`function` | [include/flex_layout.h:162](../../include/flex_layout.h#L162)
 
 ```c
 size_t fx_autofill_count(double avail, double gap, double minw);
@@ -432,7 +470,7 @@ Pure: floor((avail+gap)/(min+gap)) clamped to [1, FX_MAX_ITEMS]. Non-positive/Na
 
 ### `fx_grid_column_count`
 
-`function` | [include/flex_layout.h:168](../../include/flex_layout.h#L168)
+`function` | [include/flex_layout.h:172](../../include/flex_layout.h#L172)
 
 ```c
 int fx_grid_column_count(int flow, int cols, int rows, size_t items);
@@ -459,7 +497,7 @@ With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, i
 
 ### `fx_grid_area_hash`
 
-`function` | [include/flex_layout.h:192](../../include/flex_layout.h#L192)
+`function` | [include/flex_layout.h:196](../../include/flex_layout.h#L196)
 
 ```c
 unsigned fx_grid_area_hash(const char *name);
@@ -479,11 +517,85 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ---
 
+<a id="empty"></a>
+
+### `empty`
+
+`function` | [include/flex_layout.h:221](../../include/flex_layout.h#L221)
+
+```c
+* table empty (no names: the side falls to auto), never half a table. */ void fx_line_names_parse(const char *tracks, fx_line_names *out);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `auto` | `no names: the side falls to` |  |  |
+
+**Returns:** `* table`
+
+---
+
+<a id="fx_grid_area_side"></a>
+
+### `fx_grid_area_side`
+
+`function` | [include/flex_layout.h:226](../../include/flex_layout.h#L226)
+
+```c
+void fx_grid_area_side(const fx_line_names *names, unsigned area, int *start, int *end);
+```
+
+`grid-area: <name>` where only line names define the area ([name-start] ...
+
+[name-end]): both sides, written only when the table names one of them.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `names` | `fx_line_names *` |  |  |
+| `area` | `unsigned` |  |  |
+| `start` | `int *` |  |  |
+| `end` | `int *` |  |  |
+
+---
+
+<a id="fx_grid_names_resolve"></a>
+
+### `fx_grid_names_resolve`
+
+`function` | [include/flex_layout.h:231](../../include/flex_layout.h#L231)
+
+```c
+void fx_grid_names_resolve(const fx_line_names *names, const fx_area_map *areas, int col, int ntracks, int *start, int *end);
+```
+
+Turns the named sides of one axis into line numbers. col != 0: the column axis of `areas` (NULL = none), whose names also name lines. ntracks < 0 = count unknown.
+
+Sides that are not names stay as they are.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `names` | `fx_line_names *` |  |  |
+| `areas` | `fx_area_map *` |  |  |
+| `col` | `int` |  |  |
+| `ntracks` | `int` |  |  |
+| `start` | `int *` |  |  |
+| `end` | `int *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_grid_names.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="offset"></a>
 
 ### `offset`
 
-`function` | [include/flex_layout.h:210](../../include/flex_layout.h#L210)
+`function` | [include/flex_layout.h:239](../../include/flex_layout.h#L239)
 
 ```c
 * offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would overflow still gets a clamped position. Pure, no allocation. * n == 0 is a no-op (poin
@@ -504,7 +616,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ### `required`
 
-`function` | [include/flex_layout.h:223](../../include/flex_layout.h#L223)
+`function` | [include/flex_layout.h:252](../../include/flex_layout.h#L252)
 
 ```c
 * out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);
@@ -524,7 +636,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ### `widths`
 
-`function` | [include/flex_layout.h:233](../../include/flex_layout.h#L233)
+`function` | [include/flex_layout.h:262](../../include/flex_layout.h#L262)
 
 ```c
 * the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens it) with the wrap cursor discipline, then * reports the BORDER x (packed outer posi
@@ -546,7 +658,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ### `stored`
 
-`function` | [include/flex_layout.h:247](../../include/flex_layout.h#L247)
+`function` | [include/flex_layout.h:276](../../include/flex_layout.h#L276)
 
 ```c
 * stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the overshoot is within the SUM of the quanta of the * items on that row, itself included. qua
@@ -566,7 +678,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ### `FX_ERR_NULL_ARG`
 
-`function` | [include/flex_layout.h:277](../../include/flex_layout.h#L277)
+`function` | [include/flex_layout.h:306](../../include/flex_layout.h#L306)
 
 ```c
 * Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);
@@ -586,7 +698,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ### `space`
 
-`function` | [include/flex_layout.h:283](../../include/flex_layout.h#L283)
+`function` | [include/flex_layout.h:312](../../include/flex_layout.h#L312)
 
 ```c
 * line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin (auto_l[i]/auto_r[i] non-zero), which overrides justify-content. With no * auto margin or no positiv
@@ -606,7 +718,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 ### `fx_auto_min_size`
 
-`function` | [include/flex_layout.h:314](../../include/flex_layout.h#L314)
+`function` | [include/flex_layout.h:343](../../include/flex_layout.h#L343)
 
 ```c
 double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);
@@ -650,7 +762,7 @@ Pure, total, no allocation. The result is never negative.
 
 ### `fx_justify_name`
 
-`function` `const` | [include/flex_layout.h:370](../../include/flex_layout.h#L370)
+`function` `const` | [include/flex_layout.h:399](../../include/flex_layout.h#L399)
 
 ```c
 const char *fx_justify_name(fx_justify j);
@@ -674,7 +786,7 @@ Never NULL; an unknown enum value yields "start".
 
 ### `height`
 
-`function` | [include/flex_layout.h:376](../../include/flex_layout.h#L376)
+`function` | [include/flex_layout.h:405](../../include/flex_layout.h#L405)
 
 ```c
 * used height (h_out);
@@ -688,7 +800,7 @@ Never NULL; an unknown enum value yields "start".
 
 ### `it`
 
-`function` | [include/flex_layout.h:393](../../include/flex_layout.h#L393)
+`function` | [include/flex_layout.h:422](../../include/flex_layout.h#L422)
 
 ```c
 * children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else equally among the auto margins in * mauto[i] (FX_MAUTO_TOP -> before[i], FX_MAUTO_BOTT
@@ -709,7 +821,7 @@ Never NULL; an unknown enum value yields "start".
 
 ### `win`
 
-`function` | [include/flex_layout.h:401](../../include/flex_layout.h#L401)
+`function` | [include/flex_layout.h:430](../../include/flex_layout.h#L430)
 
 ```c
 * margins win (both = centre, left only = end);
@@ -729,7 +841,7 @@ Never NULL; an unknown enum value yields "start".
 
 ### `fx_cross_offset`
 
-`function` | [include/flex_layout.h:403](../../include/flex_layout.h#L403)
+`function` | [include/flex_layout.h:432](../../include/flex_layout.h#L432)
 
 ```c
 double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);
@@ -826,11 +938,39 @@ line number (negative counts from the end).
 
 ---
 
+<a id="fx_gl_name_base"></a>
+
+### `FX_GL_NAME_BASE`
+
+`macro` | [include/flex_layout.h:142](../../include/flex_layout.h#L142)
+
+```c
+#define FX_GL_NAME_BASE
+```
+
+A <custom-ident>: FX_GL_NAME_BASE + fx_gl_name(ident).
+
+Means nothing until fx_grid_names_resolve turns it into a number against its container.
+
+---
+
+<a id="fx_gl_name_mask"></a>
+
+### `FX_GL_NAME_MASK`
+
+`macro` | [include/flex_layout.h:143](../../include/flex_layout.h#L143)
+
+```c
+#define FX_GL_NAME_MASK
+```
+
+---
+
 <a id="fx_grid_cols_max"></a>
 
 ### `FX_GRID_COLS_MAX`
 
-`macro` | [include/flex_layout.h:161](../../include/flex_layout.h#L161)
+`macro` | [include/flex_layout.h:165](../../include/flex_layout.h#L165)
 
 ```c
 #define FX_GRID_COLS_MAX
@@ -844,7 +984,7 @@ Upper bound of grid columns the engine places (BT_MAX_CHILDREN, box_tree.h).
 
 ### `FX_AREA_MAX_ROWS`
 
-`macro` | [include/flex_layout.h:175](../../include/flex_layout.h#L175)
+`macro` | [include/flex_layout.h:179](../../include/flex_layout.h#L179)
 
 ```c
 #define FX_AREA_MAX_ROWS
@@ -860,7 +1000,7 @@ The template is author CSS -- i.e. attacker chosen -- so every one of these is c
 
 ### `FX_AREA_MAX_COLS`
 
-`macro` | [include/flex_layout.h:176](../../include/flex_layout.h#L176)
+`macro` | [include/flex_layout.h:180](../../include/flex_layout.h#L180)
 
 ```c
 #define FX_AREA_MAX_COLS
@@ -872,7 +1012,7 @@ The template is author CSS -- i.e. attacker chosen -- so every one of these is c
 
 ### `FX_AREA_MAX_CELLS`
 
-`macro` | [include/flex_layout.h:177](../../include/flex_layout.h#L177)
+`macro` | [include/flex_layout.h:181](../../include/flex_layout.h#L181)
 
 ```c
 #define FX_AREA_MAX_CELLS
@@ -884,7 +1024,7 @@ The template is author CSS -- i.e. attacker chosen -- so every one of these is c
 
 ### `FX_AREA_NAME_MAX`
 
-`macro` | [include/flex_layout.h:178](../../include/flex_layout.h#L178)
+`macro` | [include/flex_layout.h:182](../../include/flex_layout.h#L182)
 
 ```c
 #define FX_AREA_NAME_MAX
@@ -892,11 +1032,25 @@ The template is author CSS -- i.e. attacker chosen -- so every one of these is c
 
 ---
 
+<a id="fx_line_names_max"></a>
+
+### `FX_LINE_NAMES_MAX`
+
+`macro` | [include/flex_layout.h:211](../../include/flex_layout.h#L211)
+
+```c
+#define FX_LINE_NAMES_MAX
+```
+
+--- line names (CSS Grid 1 7.2 + 8.3): spec/grid_areas.md section 7 ----------
+
+---
+
 <a id="fx_float_min_line"></a>
 
 ### `FX_FLOAT_MIN_LINE`
 
-`macro` | [include/flex_layout.h:257](../../include/flex_layout.h#L257)
+`macro` | [include/flex_layout.h:286](../../include/flex_layout.h#L286)
 
 ```c
 #define FX_FLOAT_MIN_LINE
@@ -912,7 +1066,7 @@ A float wider than its container must still leave a usable line rather than a ze
 
 ### `FX_MAX_COLUMNS`
 
-`macro` | [include/flex_layout.h:319](../../include/flex_layout.h#L319)
+`macro` | [include/flex_layout.h:348](../../include/flex_layout.h#L348)
 
 ```c
 #define FX_MAX_COLUMNS
@@ -928,7 +1082,7 @@ A larger `column-count` is clamped to it; real stylesheets ask for two to four.
 
 ### `FX_MAUTO_TOP`
 
-`macro` | [include/flex_layout.h:386](../../include/flex_layout.h#L386)
+`macro` | [include/flex_layout.h:415](../../include/flex_layout.h#L415)
 
 ```c
 #define FX_MAUTO_TOP
@@ -942,7 +1096,7 @@ As fx_column_place, plus each item's main-axis auto margins (mauto[i]: bits FX_M
 
 ### `FX_MAUTO_BOTTOM`
 
-`macro` | [include/flex_layout.h:387](../../include/flex_layout.h#L387)
+`macro` | [include/flex_layout.h:416](../../include/flex_layout.h#L416)
 
 ```c
 #define FX_MAUTO_BOTTOM

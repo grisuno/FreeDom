@@ -10,6 +10,17 @@ Static inline so each compilation unit gets its own copy without adding link dep
 
 - **Functions:** [`write_full`](#write_full), [`read_full`](#read_full), [`mem_contains_ci`](#mem_contains_ci), [`utf8_seq_len`](#utf8_seq_len), [`fnv1a`](#fnv1a)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_include_util_h__read_full(["read_full"])
+    n_src_shims_dom_more_js__read["dom_more.read"]
+    n_include_util_h__read_full -.-> n_src_shims_dom_more_js__read
+```
+
 ## Functions
 
 <a id="write_full"></a>
@@ -56,7 +67,9 @@ static inline int read_full(int fd, void *buf, size_t n)
 
 **Returns:** `int`
 
-*Called by:* [`ds_read`](src.disk_store.c.md#ds_read), [`media_decoder_run`](src.media_decoder.c.md#media_decoder_run), [`GET`](src.mse_player.c.md#get), [`tab_read_full`](src.tab.c.md#tab_read_full)
+*Calls:* [`read`](src.shims.dom_more.js.md#read)
+
+*Called by:* [`ds_read`](src.disk_store.c.md#ds_read), [`media_decoder_run`](src.media_decoder.c.md#media_decoder_run), [`GET`](src.mse_player.c.md#get), [`tab_read_full`](src.tab_wire.c.md#tab_read_full)
 
 ---
 

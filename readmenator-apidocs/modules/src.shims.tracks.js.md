@@ -84,6 +84,9 @@ flowchart LR
     n_src_shims_tracks_js__AnimationPlaybackEvent_constructor(["AnimationPlaybackEvent.constructor"])
     n_src_shims_tracks_js__value_149(["value"])
     n_src_shims_tracks_js__value(["value"])
+    n_src_shims_tracks_js__list(["list"])
+    n_src_shims_dom_more_js__read["dom_more.read"]
+    n_src_shims_web_audio_js__C["web_audio.C"]
     n_src_js_webgl_c__exec["js_webgl.exec"]
     n_src_shims_tracks_js__TextTrackCue_startTime --> n_src_shims_tracks_js__time
     n_src_shims_tracks_js__TextTrackCue_endTime --> n_src_shims_tracks_js__time
@@ -103,6 +106,8 @@ flowchart LR
     n_src_shims_tracks_js__MediaMetadata_artwork_123 --> n_src_shims_tracks_js__MediaMetadata_artwork
     n_src_shims_tracks_js__AnimationPlaybackEvent_constructor --> n_src_shims_tracks_js__TextTrackCue_constructor
     n_src_shims_tracks_js__value_149 --> n_src_shims_tracks_js__value
+    n_src_shims_tracks_js__list -.-> n_src_shims_dom_more_js__read
+    n_src_shims_tracks_js__list -.-> n_src_shims_web_audio_js__C
     n_src_shims_tracks_js__parse -.-> n_src_js_webgl_c__exec
 ```
 
@@ -652,6 +657,8 @@ function list(C, read)
 |---|---|---|---|
 | `C` |  |  |  |
 | `read` |  |  |  |
+
+*Calls:* [`read`](src.shims.dom_more.js.md#read), [`C`](src.shims.web_audio.js.md#c)
 
 ---
 

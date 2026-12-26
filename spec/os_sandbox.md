@@ -325,3 +325,19 @@ cascada, lienzos, WAMR). Una página hostil no puede elegir cuánta memoria del 
 - Nunca SUBE un límite ya más bajo (un operador con `ulimit -d` manda).
 - Bajo ASan es un no-op que devuelve `OS_OK`: la sombra de ASan reserva terabytes y contaría.
 - `bytes == 0` o `setrlimit` fallido ⇒ `OS_ERR_RLIMIT`. No-Linux ⇒ `OS_ERR_UNSUPPORTED`.
+
+## 15. Un ayudante nunca lanza ayudantes (2026-12-26)
+
+El worker de pestaña, el decodificador y el proceso GPU son **este mismo binario** relanzado por
+`/proc/self/exe` con un papel en `argv[1]`. Un `main()` que olvida `tab_worker_dispatch` vuelve a
+ejecutar el programa entero dentro del «worker», que abre sus propios workers, y así sin fin: una
+bomba de forks que tumbó el equipo del dueño desde dos suites de pruebas.
+
+- `os_cmdline_is_helper(cmdline, n)` (pura): 1 si el **segundo** argumento es `--tab-worker`,
+  `--media-decoder` o `--gpu-process`, exacto. Una URL o el nombre del programa no cuentan.
+- `os_is_helper_image()`: lo mismo para este proceso; una línea de órdenes ilegible es 1 (falla cerrado).
+- **Dado** un proceso con papel de ayudante, **cuando** llega a `spawn_worker`, `media_decoder_spawn` o
+  al arranque del proceso GPU, **entonces** se niega antes del `fork`. La recursión termina en el primer nivel.
+- `make drift` rechaza una suite que abre pestañas sin despachar, y `make test`/`asan-run` corren cada
+  suite en un *scope* de systemd con tope de procesos y memoria cuando el equipo lo ofrece.
+- **No se prueba con un binario roto**: la decisión es pura y se prueba como tal.

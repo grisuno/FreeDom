@@ -22,11 +22,14 @@ flowchart LR
     n_src_hls_c__hls_parse["hls.hls_parse"]
     n_src_hls_c__hls_resolve_url["hls.hls_resolve_url"]
     n_src_video_controls_c__vcl_segment_at["video_controls.vcl_segment_at"]
-    n_gui_bui_media_c__video_stop_420(["video_stop"])
+    n_gui_bui_media_c__video_stop_422(["video_stop"])
     n_src_hls_c__hls_mirror_url["hls.hls_mirror_url"]
     n_src_hls_c__hls_segment_payload["hls.hls_segment_payload"]
     n_gui_bui_shared_h__find_image["bui_shared.find_image"]
+    n_gui_bui_shared_h__paint_media_bar["bui_shared.paint_media_bar"]
     n_gui_bui_shared_h__paint_mse_frame["bui_shared.paint_mse_frame"]
+    n_gui_bui_shared_h__place_object["bui_shared.place_object"]
+    n_include_video_pick_h__vpk_playable["video_pick.vpk_playable"]
     n_gui_bui_media_c__video_play --> n_gui_bui_media_c__video_stop
     n_gui_bui_media_c__video_seek_to --> n_gui_bui_media_c__video_stop
     n_gui_bui_media_c__paint_video_row --> n_gui_bui_media_c__blit_video_frame
@@ -34,11 +37,15 @@ flowchart LR
     n_gui_bui_media_c__video_play -.-> n_src_hls_c__hls_parse
     n_gui_bui_media_c__video_play -.-> n_src_hls_c__hls_resolve_url
     n_gui_bui_media_c__video_seek_to -.-> n_src_video_controls_c__vcl_segment_at
-    n_gui_bui_media_c__video_stop_420 -.-> n_src_hls_c__hls_mirror_url
-    n_gui_bui_media_c__video_stop_420 -.-> n_src_hls_c__hls_resolve_url
-    n_gui_bui_media_c__video_stop_420 -.-> n_src_hls_c__hls_segment_payload
+    n_gui_bui_media_c__video_stop_422 -.-> n_src_hls_c__hls_mirror_url
+    n_gui_bui_media_c__video_stop_422 -.-> n_src_hls_c__hls_resolve_url
+    n_gui_bui_media_c__video_stop_422 -.-> n_src_hls_c__hls_segment_payload
     n_gui_bui_media_c__paint_video_row -.-> n_gui_bui_shared_h__find_image
+    n_gui_bui_media_c__paint_video_row -.-> n_gui_bui_shared_h__page_trusted
+    n_gui_bui_media_c__paint_video_row -.-> n_gui_bui_shared_h__paint_media_bar
     n_gui_bui_media_c__paint_video_row -.-> n_gui_bui_shared_h__paint_mse_frame
+    n_gui_bui_media_c__paint_video_row -.-> n_gui_bui_shared_h__place_object
+    n_gui_bui_media_c__paint_video_row -.-> n_include_video_pick_h__vpk_playable
 ```
 
 ## Functions
@@ -87,7 +94,7 @@ void video_stop(browser_window *w)
 
 ### `hb_is_allowlisted`
 
-`function` | [gui/bui_media.c:236](../../gui/bui_media.c#L236)
+`function` | [gui/bui_media.c:238](../../gui/bui_media.c#L238)
 
 ```c
 have_host && hb_is_allowlisted(w->js_hosts, host), w != NULL && w->impersonate_optin);
@@ -113,7 +120,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `video_play`
 
-`function` | [gui/bui_media.c:275](../../gui/bui_media.c#L275)
+`function` | [gui/bui_media.c:277](../../gui/bui_media.c#L277)
 
 ```c
 int video_play(browser_window *w, const char *m3u8_url)
@@ -140,7 +147,7 @@ Fetches the playlist, parses it, handles multi-variant master playlists, spawns 
 
 ### `blocking`
 
-`function` | [gui/bui_media.c:374](../../gui/bui_media.c#L374)
+`function` | [gui/bui_media.c:376](../../gui/bui_media.c#L376)
 
 ```c
 * are blocking (POLLIN guaranteed data is available). */ int flags = fcntl(out_fd, F_GETFL, 0);
@@ -160,7 +167,7 @@ Fetches the playlist, parses it, handles multi-variant master playlists, spawns 
 
 ### `video_seek_to`
 
-`function` | [gui/bui_media.c:390](../../gui/bui_media.c#L390)
+`function` | [gui/bui_media.c:392](../../gui/bui_media.c#L392)
 
 ```c
 void video_seek_to(browser_window *w, double t)
@@ -185,7 +192,7 @@ The last frame stays on screen meanwhile.
 
 ### `video_position_s`
 
-`function` | [gui/bui_media.c:398](../../gui/bui_media.c#L398)
+`function` | [gui/bui_media.c:400](../../gui/bui_media.c#L400)
 
 ```c
 double video_position_s(const browser_window *w)
@@ -207,7 +214,7 @@ Current playback position, seconds.
 
 ### `video_toggle_pause`
 
-`function` | [gui/bui_media.c:405](../../gui/bui_media.c#L405)
+`function` | [gui/bui_media.c:407](../../gui/bui_media.c#L407)
 
 ```c
 void video_toggle_pause(browser_window *w)
@@ -227,7 +234,7 @@ Pause stops reading the decoder (backpressure stalls decoder and feeder) and dro
 
 ### `video_stop`
 
-`function` | [gui/bui_media.c:420](../../gui/bui_media.c#L420)
+`function` | [gui/bui_media.c:422](../../gui/bui_media.c#L422)
 
 ```c
 * each segment loop so a video_stop() in the main thread (which sets it to 0 * then calls pthrea...
@@ -243,7 +250,7 @@ Pause stops reading the decoder (backpressure stalls decoder and feeder) and dro
 
 ### `blit_video_frame`
 
-`function` | [gui/bui_media.c:536](../../gui/bui_media.c#L536)
+`function` | [gui/bui_media.c:538](../../gui/bui_media.c#L538)
 
 ```c
 int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h)
@@ -270,7 +277,7 @@ int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double 
 
 ### `paint_video_row`
 
-`function` | [gui/bui_media.c:564](../../gui/bui_media.c#L564)
+`function` | [gui/bui_media.c:566](../../gui/bui_media.c#L566)
 
 ```c
 void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w, double row_h)
@@ -288,7 +295,7 @@ void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double
 | `content_w` | `double` |  |  |
 | `row_h` | `double` |  |  |
 
-*Calls:* [`blit_video_frame`](#blit_video_frame), [`find_image`](gui.bui_shared.h.md#find_image), [`paint_mse_frame`](gui.bui_shared.h.md#paint_mse_frame)
+*Calls:* [`blit_video_frame`](#blit_video_frame), [`find_image`](gui.bui_shared.h.md#find_image), [`page_trusted`](gui.bui_shared.h.md#page_trusted), [`paint_media_bar`](gui.bui_shared.h.md#paint_media_bar), [`paint_mse_frame`](gui.bui_shared.h.md#paint_mse_frame), [`place_object`](gui.bui_shared.h.md#place_object), [`vpk_playable`](include.video_pick.h.md#vpk_playable)
 
 ---
 
@@ -296,7 +303,7 @@ void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double
 
 ### `row_line_slack`
 
-`function` | [gui/bui_media.c:636](../../gui/bui_media.c#L636)
+`function` | [gui/bui_media.c:642](../../gui/bui_media.c#L642)
 
 ```c
 double row_line_slack(const rc_layout *L, const rc_row *r, double content_w)

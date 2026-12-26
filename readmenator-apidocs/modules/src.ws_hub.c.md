@@ -34,15 +34,19 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_ws_hub_c__wh_free(["wh_free"])
     n_src_ws_hub_c__wh_close_all(["wh_close_all"])
+    n_src_shims_dom_more_js__read["dom_more.read"]
     n_src_ws_hub_c__wh_open_async(["wh_open_async"])
     n_src_secure_fetch_c__sf_config_default["secure_fetch.sf_config_default"]
+    n_src_ws_hub_c__wh_on_notify(["wh_on_notify"])
     n_src_ws_hub_c__wh_send(["wh_send"])
     n_src_secure_fetch_c__sf_ws_send["secure_fetch.sf_ws_send"]
     n_src_ws_hub_c__wh_on_readable(["wh_on_readable"])
     n_src_secure_fetch_c__sf_ws_recv["secure_fetch.sf_ws_recv"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_ws_hub_c__wh_free --> n_src_ws_hub_c__wh_close_all
+    n_src_ws_hub_c__wh_free -.-> n_src_shims_dom_more_js__read
     n_src_ws_hub_c__wh_open_async -.-> n_src_secure_fetch_c__sf_config_default
+    n_src_ws_hub_c__wh_on_notify -.-> n_src_shims_dom_more_js__read
     n_src_ws_hub_c__wh_send -.-> n_src_secure_fetch_c__sf_ws_send
     n_src_ws_hub_c__wh_on_readable -.-> n_src_secure_fetch_c__sf_ws_recv
     n_src_ws_hub_c__wh_on_readable -.-> n_src_wamr_glue_c__memcpy
@@ -164,7 +168,7 @@ Pending opens finish on their own threads and discard their result. NULL is a no
 
 > **Inherited:** Documentation from [`wh_free`](#wh_free) (include/ws_hub.h:38).
 
-*Calls:* [`wh_close_all`](#wh_close_all)
+*Calls:* [`read`](src.shims.dom_more.js.md#read), [`wh_close_all`](#wh_close_all)
 
 ---
 
@@ -240,6 +244,8 @@ void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)
 | `h` | `wh_hub *` |  |  |
 | `emit` | `wh_emit_fn` |  |  |
 | `ctx` | `void *` |  |  |
+
+*Calls:* [`read`](src.shims.dom_more.js.md#read)
 
 *Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
 

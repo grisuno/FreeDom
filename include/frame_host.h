@@ -43,12 +43,24 @@ void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);
  * first fh_apply_top. */
 /* Who shapes each frame's canvas text (tab_set_text); NULL = nobody. */
 void fh_set_text(fh_host *h, tab_text_fn fn);
+
+/* Lays out the frame document `view` in the box of the <iframe src> `src` for a script that measures while it loads
+ * (spec/js_geom.md 11); view NULL = only the box, in out->view_w/h. 0, or -1 when nobody can tell. Runs on the frame's
+ * loading thread. */
+typedef int (*fh_layout_fn)(void *ctx, const char *src, const pv_view *view, jg_table *out);
+void fh_set_layout(fh_host *h, fh_layout_fn fn, void *ctx);
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn, tab_pcm_fn pcm);
 
 /* The user's WebExtensions (spec/webext.md): each frame document gets the content scripts whose
  * entry says all_frames. s must outlive the host; NULL = none. Set before the first fh_apply_top. */
 struct wxs_store;
 void fh_set_extensions(fh_host *h, const struct wxs_store *s);
+
+/* How the painter names a frame: "3.1:https://…", the tokens its <iframe>s carry (data-fzf) from the
+ * tab's page down, so two frames of one address stay two (spec/frame_broker.md section 14). Every
+ * `url` below takes such a name; a bare URL is the first frame loaded from it. fh_name_url is the
+ * address in a name, borrowed. */
+const char *fh_name_url(const char *name);
 
 /* Each frame worker's MediaSource engine (spec/mse.md): `open` wires one to a worker about to load
  * and returns it (NULL = that frame has none; may run on a frame's loading thread); `close` ends it

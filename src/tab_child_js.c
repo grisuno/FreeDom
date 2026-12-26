@@ -458,7 +458,7 @@ void child_ext_inject(child_state *cs, uint16_t ext, const char *data, size_t le
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int run_js, int net, int reader, int prefers_dark,
                               int css, int viewport_w, const char *page_url,
-                              const char *storage, size_t storage_len) {
+                              const tab_stored *storage) {
     double ph0 = prof_now_ms(), ph = ph0;
     char address[URL_MAX_LEN + 2];
     if (page_url != NULL && url_serialize(page_url, address, sizeof address) == URL_OK) page_url = address;
@@ -486,9 +486,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     if (ok && run_js) js_set_module_host(cs->js, tab_mod_resolve, tab_mod_fetch, cs);
     /* document.cookie through the parent's jar, only on a trusted load (spec/cookie.md). */
     if (ok && net && run_js) (void)jck_install(cs->js, child_cookie, cs);
-    /* In-memory localStorage (spec/web_storage.md): trusted host only, seeded from
-     * the parent's store for this origin before any script runs. */
-    if (ok && net && run_js) (void)jt_enable_storage(cs->js, storage, storage_len);
+    /* localStorage and sessionStorage (spec/web_storage.md): trusted host only, seeded from
+     * the parent's stores for this origin before any script runs. */
+    if (ok && net && run_js && jt_enable_storage(cs->js) == JD_OK)
+        for (int a = 0; a < WST_AREAS; ++a)
+            (void)jt_seed_storage(cs->js, (wst_area)a, storage[a].blob, storage[a].len);
     /* WebExtension content scripts (spec/webext.md): the sheets lead the external CSS whether or
      * not author sheets are fetched; the scripts run only where the page's own JS runs. */
     size_t wxn = 0;
@@ -700,6 +702,12 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                     if (!named || ext_body == NULL) {
                         log_external_skip(&cs->log, "module", "unresolvable or refused",
                                           scripts[i].src);
+                        jd_parser_script(cs->js, scripts[i].src, 0);
+                        continue;
+                    }
+                    if (!child_sri_ok(cs, scripts[i].integrity, ext_body, code_len, scripts[i].src)) {
+                        free(ext_body);
+                        jd_parser_script(cs->js, scripts[i].src, 0);
                         continue;
                     }
                     code = ext_body;
@@ -722,6 +730,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                                           "data:");
                         continue;
                     }
+                    if (!child_sri_ok(cs, scripts[i].integrity, ext_body, code_len, "data:")) {
+                        free(ext_body);
+                        jd_parser_script(cs->js, scripts[i].src, 0);
+                        continue;
+                    }
                     code = ext_body;
                     int sn_r = snprintf(sname, sizeof sname, "inline data: #%zu", i + 1);
                     if (sn_r < 0 || (size_t)sn_r >= sizeof sname) sname[sizeof sname - 1] = '\0';
@@ -735,7 +748,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                 /* <script async src>: never blocks the scripts after it (HTML 4.12.1). It goes
                  * through the dynamic-script loader -- the same gated deferred fetch as XHR --
                  * and runs when it lands, before `load` if it lands within the plazo. */
-                if (pass == 1 && cs->net_active && child_start_parser_async(cs, scripts[i].src) == 0)
+                if (pass == 1 && cs->net_active && child_start_parser_async(cs, scripts[i].src, scripts[i].integrity) == 0)
                     continue;
                 int st = 0;
                 size_t blen = 0;
@@ -758,6 +771,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                     continue;
                 }
                 free(ctype);
+                if (!child_sri_ok(cs, scripts[i].integrity, ext_body, blen, scripts[i].src)) {
+                    free(ext_body);
+                    jd_parser_script(cs->js, scripts[i].src, 0);
+                    continue;
+                }
                 code = ext_body;
                 code_len = blen;
                 int sn_r = snprintf(sname, sizeof sname, "%s", scripts[i].src);
@@ -926,6 +944,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     if (ok) {
         child_js_flush(cs);
         cs->lay_open = 0;
+        jt_scan_frames(cs->js);
         prof_lap("scripts", &ph);
         t_view = child_now_us();
         cs->phase_us[TAB_PH_SCRIPT] = t_view - (uint64_t)(ph0 * 1000.0) - cs->phase_us[TAB_PH_PARSE];

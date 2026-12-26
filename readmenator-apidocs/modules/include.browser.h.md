@@ -22,6 +22,17 @@ classDiagram
     <<struct>> browser_closed
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_include_browser_h__BROWSER_STATUS_DURATION_MS(["BROWSER_STATUS_DURATION_MS"])
+    n_src_bookmark_io_c__entry["bookmark_io.entry"]
+    n_include_browser_h__BROWSER_STATUS_DURATION_MS -.-> n_src_bookmark_io_c__entry
+```
+
 ## Structs
 
 <a id="browser_state"></a>
@@ -86,7 +97,7 @@ typedef enum browser_status
 
 **Returns:** `*`
 
-*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`BaseAudioContext.destination`](src.shims.web_audio.js.md#baseaudiocontext-destination)
 
 ---
 
@@ -545,6 +556,8 @@ Transient status line (toast): capacity and how long it stays visible.
 ```c
 #define BROWSER_STATUS_DURATION_MS
 ```
+
+*Calls:* [`entry`](src.bookmark_io.c.md#entry)
 
 ---
 

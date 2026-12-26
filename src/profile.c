@@ -109,41 +109,45 @@ static profile_status map_ds(ds_status ds) {
     }
 }
 
-profile_status profile_load(const profile_ctx *ctx, prefs_state *out) {
-    if (ctx == NULL || out == NULL || !ctx->ready) return PROFILE_ERR_NULL_ARG;
+profile_status profile_read(const profile_ctx *ctx, const char *name, uint8_t **out, size_t *len) {
+    if (ctx == NULL || name == NULL || out == NULL || len == NULL || !ctx->ready) return PROFILE_ERR_NULL_ARG;
+    *out = NULL;
+    *len = 0;
     char path[1088];
-    if (join_path(ctx, PROFILE_PREFS_FILE, path, sizeof path) != 0)
-        return PROFILE_ERR_DIR;
+    if (strchr(name, '/') != NULL || join_path(ctx, name, path, sizeof path) != 0) return PROFILE_ERR_DIR;
     struct stat st;
-    if (stat(path, &st) != 0) {
-        if (errno == ENOENT) return PROFILE_OK;  /* first launch: defaults */
-        return PROFILE_ERR_IO;
-    }
+    if (stat(path, &st) != 0) return errno == ENOENT ? PROFILE_OK : PROFILE_ERR_IO;
+    return map_ds(ds_read(path, ctx->key, out, len));
+}
+
+profile_status profile_write(const profile_ctx *ctx, const char *name, const void *data, size_t len) {
+    if (ctx == NULL || name == NULL || data == NULL || !ctx->ready) return PROFILE_ERR_NULL_ARG;
+    char path[1088];
+    if (strchr(name, '/') != NULL || join_path(ctx, name, path, sizeof path) != 0) return PROFILE_ERR_DIR;
+    return map_ds(ds_write(path, ctx->key, LS_AEAD_AES256_GCM, (const uint8_t *)data, len));
+}
+
+profile_status profile_load(const profile_ctx *ctx, prefs_state *out) {
+    if (out == NULL) return PROFILE_ERR_NULL_ARG;
     uint8_t *pt = NULL;
     size_t pt_len = 0;
-    ds_status ds = ds_read(path, ctx->key, &pt, &pt_len);
-    if (ds != DS_OK) return map_ds(ds);
+    profile_status st = profile_read(ctx, PROFILE_PREFS_FILE, &pt, &pt_len);
+    if (st != PROFILE_OK || pt == NULL) return st;               /* first launch: defaults */
     prefs_status ps = prefs_parse((const char *)pt, pt_len, out);
     ds_free(pt, pt_len);
     if (ps == PREFS_ERR_OOM) return PROFILE_ERR_OOM;
-    if (ps != PREFS_OK) return PROFILE_ERR_FORMAT;
-    return PROFILE_OK;
+    return ps == PREFS_OK ? PROFILE_OK : PROFILE_ERR_FORMAT;
 }
 
 profile_status profile_save(const profile_ctx *ctx, const prefs_state *p) {
     if (ctx == NULL || p == NULL || !ctx->ready) return PROFILE_ERR_NULL_ARG;
-    char path[1088];
-    if (join_path(ctx, PROFILE_PREFS_FILE, path, sizeof path) != 0)
-        return PROFILE_ERR_DIR;
     char *text = NULL;
     size_t len = 0;
     prefs_status ps = prefs_format(p, &text, &len);
-    if (ps != PREFS_OK)
-        return (ps == PREFS_ERR_OOM) ? PROFILE_ERR_OOM : PROFILE_ERR_FORMAT;
-    ds_status ds = ds_write(path, ctx->key, LS_AEAD_AES256_GCM,
-                            (const uint8_t *)text, len);
+    if (ps != PREFS_OK) return ps == PREFS_ERR_OOM ? PROFILE_ERR_OOM : PROFILE_ERR_FORMAT;
+    profile_status st = profile_write(ctx, PROFILE_PREFS_FILE, text, len);
     ls_free((uint8_t *)text, len);  /* secure wipe of the plaintext */
-    return map_ds(ds);
+    return st;
 }
 
 void profile_close(profile_ctx *ctx) {

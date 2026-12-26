@@ -17,10 +17,11 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_find_text_c__ft_compile(["ft_compile"])
     n_src_find_text_c__ft_fold(["ft_fold"])
+    n_src_csp_internal_h__is_ws["csp_internal.is_ws"]
     n_src_find_text_c__ft_search(["ft_search"])
-    n_src_shims_waapi_js__settle["waapi.settle"]
     n_src_find_text_c__ft_compile --> n_src_find_text_c__ft_fold
-    n_src_find_text_c__ft_search -.-> n_src_shims_waapi_js__settle
+    n_src_find_text_c__ft_compile -.-> n_src_csp_internal_h__is_ws
+    n_src_find_text_c__ft_search -.-> n_src_csp_internal_h__is_ws
 ```
 
 ## Functions
@@ -78,7 +79,7 @@ Returns the number of code points written (<= cap, <= FT_QUERY_MAX); 0 for an em
 
 > **Inherited:** Documentation from [`ft_compile`](#ft_compile) (include/find_text.h:39).
 
-*Calls:* [`ft_fold`](#ft_fold)
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws), [`ft_fold`](#ft_fold)
 
 ---
 
@@ -107,7 +108,7 @@ ft_status ft_search(const ft_piece *pieces, size_t n, const uint32_t *q, size_t 
 
 **Returns:** `ft_status`
 
-*Calls:* [`settle`](src.shims.waapi.js.md#settle)
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_find_text.c.md#llvmfuzzertestoneinput), [`fip_sync`](gui.bui_paint.c.md#fip_sync)
 

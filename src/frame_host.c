@@ -13,6 +13,7 @@
 #include "req_meta.h"
 #include "video_scan.h"
 
+#include <errno.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +21,7 @@
 #include <time.h>
 
 #include "frame_broker.h"
+#include "frame_policy.h"
 #include "freebug.h"
 
 /* One frame load: fetch + confined worker + its first load. Run inline (headless) or on its own
@@ -44,11 +46,18 @@ typedef struct fh_job {
     char         video[VSC_URL_MAX]; /* stream the document names, "" = none */
     char        *names;      /* frame_names() at open time (owned) */
     tab         *t;
+    fh_layout_fn layout;     /* fh_set_layout */
+    char        *name;       /* what the window calls this frame */
+    void        *layout_ctx;
     fh_engine_open  engine_open;
     fh_engine_close engine_close;
     void        *engine;     /* its MediaSource engine until integrate() hands it to the slot */
     tab_page     pg;
     int          ok;
+    unsigned     keeps;      /* FRP_*: what its sandbox leaves it (spec/frame_policy.md) */
+    char         up[FBK_MAX_DEPTH + 1][FBK_ORIGIN_MAX]; /* the origins above it, up to the tab */
+    size_t       nup;
+    int          refused;    /* its own headers do not let this page embed it */
 } fh_job;
 
 typedef struct fh_slot {
@@ -56,6 +65,8 @@ typedef struct fh_slot {
     tab *t;
     char name[FBK_NAME_MAX];   /* window.name: the <iframe name> it was opened with */
     int  names_stale;    /* the named windows it can reach changed since it was told */
+    unsigned asked;      /* FRP_*: its <iframe sandbox> crossed with what its parent keeps */
+    unsigned keeps;      /* asked crossed with the sandbox of its own document's policy */
     int  token;          /* the token the PARENT document's JS gave this <iframe> */
     int  next_timer_ms;  /* -1 when none */
     pv_view *view;       /* the frame document as its worker last built it (owned) */
@@ -83,6 +94,8 @@ struct fh_host {
     tab_text_fn   text;    /* canvas text (spec/canvas_text.md) */
     tab_media_fn  media;   /* video frames for drawImage(video) (spec/media_frames.md) */
     tab_pcm_fn    pcm;     /* decodeAudioData (spec/web_audio.md) */
+    fh_layout_fn  layout;  /* what a loading frame's script measures (spec/js_geom.md) */
+    void         *layout_ctx;
     const wxs_store *wx;   /* the user's extensions (spec/webext.md) */
     fh_engine_open  engine_open;   /* MediaSource per frame (spec/mse.md) */
     fh_engine_close engine_close;
@@ -138,6 +151,13 @@ static void take_console(fh_host *h, fh_slot *sl, const fb_buffer *log) {
     sl->con_seen = n;
 }
 
+/* What a sandboxed frame asked of windows it may not touch never reaches the owner. */
+static void sandbox_page(unsigned keeps, tab_page *pg) {
+    if ((keeps & FRP_POPUPS) == 0) tab_page_drop_opens(pg);
+    for (size_t i = 0; (keeps & FRP_TOP_NAV) == 0 && i < pg->nws; ++i)
+        if (pg->ws[i].kind == TAB_WS_WIN_NAV && pg->ws[i].id < 0) pg->ws[i].kind = 0;     /* no such operation */
+}
+
 static void frame_result(fh_host *h, int id, tab_page *pg) {
     fh_slot *sl = &h->slot[id];
     take_console(h, sl, &pg->console);
@@ -150,6 +170,7 @@ static void frame_result(fh_host *h, int id, tab_page *pg) {
     }
     if (pg->nav_url != NULL) frame_wants(sl, pg->nav_url, NULL, 0);
     if (fbk_origin(&h->tbl, id) != NULL) apply_ops(h, id, pg->ws, pg->nws);
+    sandbox_page(sl->keeps, pg);
     if (h->sink != NULL && sl->t != NULL && sl->uid != 0 && sl->url != NULL)
         h->sink(h->win_ctx, sl->uid, sl->url, pg);
 }
@@ -185,6 +206,12 @@ void fh_set_extensions(fh_host *h, const struct wxs_store *s) {
 }
 
 void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn) { if (h != NULL) h->cookie = fn; }
+
+void fh_set_layout(fh_host *h, fh_layout_fn fn, void *ctx) {
+    if (h == NULL) return;
+    h->layout = fn;
+    h->layout_ctx = ctx;
+}
 
 void fh_set_text(fh_host *h, tab_text_fn fn) {
     if (h != NULL) h->text = fn;
@@ -235,8 +262,33 @@ static void job_destroy(fh_job *j) {
     free(j->src);
     free(j->final);
     free(j->names);
+    free(j->name);
     pthread_mutex_destroy(&j->mu);
     free(j);
+}
+
+/* Whether the document that arrived lets the windows above it embed it. */
+static int embed_ok(const fh_job *j, const char *hdrs, const char *csp) {
+    char self[FBK_ORIGIN_MAX];
+    const char *up[FBK_MAX_DEPTH + 1];
+    if (fbk_origin_of(j->final != NULL ? j->final : j->url, self, sizeof self) != 0) return 0;
+    for (size_t i = 0; i < j->nup; ++i) up[i] = j->up[i];
+    return frp_embed_ok(hdrs, csp, self, up, j->nup);
+}
+
+/* tab_layout_fn over a job: the painter knows the frame by what its <iframe> asked for. */
+static int job_layout(void *ctx, const pv_view *view, jg_table *out) {
+    const fh_job *j = (const fh_job *)ctx;
+    return j->layout(j->layout_ctx, j->name, view, out);
+}
+
+/* The frame's box is its viewport from its first script on. */
+static void job_viewport(fh_job *j) {
+    jg_table g;
+    jg_init(&g);
+    if (job_layout(j, NULL, &g) == 0 && g.view_w > 0 && g.view_h > 0) tab_set_viewport(j->t, g.view_w, g.view_h);
+    jg_free(&g);
+    tab_set_layout(j->t, job_layout, j);
 }
 
 /* Fetch the frame document and load it into a fresh confined worker (no host state touched). */
@@ -255,14 +307,17 @@ static void job_run(fh_job *j) {
     int handlers = csp_headers_inline_attr_ok(hdrs);
     int no_mem = 0;
     char *csp = cspm_from_headers(hdrs, &no_mem);
-    free(hdrs);
     if (frc != 0 || no_mem
         || status < 200 || status >= 300 || body == NULL || blen == 0 || blen > TAB_MAX_INPUT) {
-        free(body); free(ctype); free(csp);
+        free(body); free(ctype); free(csp); free(hdrs);
         return;
     }
     free(ctype);
     j->final = tab_take_final_url();
+    j->keeps &= frp_sandbox_csp(csp);
+    j->refused = !embed_ok(j, hdrs, csp);
+    free(hdrs);
+    if (j->refused) { free(body); free(csp); return; }
     char landed[FBK_URL_MAX];
     if (j->final != NULL && url_document(j->url, j->final, landed, sizeof landed) >= 0) {
         char *own = strdup(landed);
@@ -275,10 +330,11 @@ static void job_run(fh_job *j) {
     if (held != 0) { free(body); return; }
     tab_set_lazy_ticks(j->t, 1);   /* fh_tick keeps the frame's last view when a tick sends none */
     tab_set_net_allowed(j->t, 1);
-    tab_set_inline_handlers(j->t, handlers);
+    const int scripts = (j->keeps & FRP_SCRIPTS) != 0;
+    tab_set_inline_handlers(j->t, handlers && scripts);
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
-    tab_set_cookie_jar(j->t, j->cookie);
+    tab_set_cookie_jar(j->t, (j->keeps & FRP_SAME_ORIGIN) != 0 ? j->cookie : NULL, j->nup > 0 ? j->up[j->nup - 1] : NULL);
     tab_set_text(j->t, j->text);
     tab_set_media_decoder(j->t, j->media, j->pcm);
     if (j->engine_open != NULL) j->engine = j->engine_open(j->t);
@@ -293,7 +349,9 @@ static void job_run(fh_job *j) {
     }
     (void)vsc_document(body, blen, j->video, sizeof j->video);
     memset(&j->pg, 0, sizeof j->pg);
-    j->ok = (tab_load_full(j->t, body, blen, doc_url, 1, 0, 0, &j->pg) == TAB_OK);
+    if (j->layout != NULL && j->name != NULL) job_viewport(j);
+    j->ok = (tab_load_full(j->t, body, blen, doc_url, scripts, 0, 0, &j->pg) == TAB_OK);
+    tab_set_layout(j->t, NULL, NULL);
     free(body);
 }
 
@@ -399,10 +457,19 @@ static void frame_leaves(fh_host *h, int id) {
     sl->next_timer_ms = -1;
 }
 
+/* The URL whose origin a frame speaks with: an opaque one without allow-same-origin. */
+static const char *frame_origin_url(unsigned keeps, const char *url) {
+    return (keeps & FRP_SAME_ORIGIN) != 0 ? url : "data:,";
+}
+
 /* Installs a finished load into slot `id` and processes the ops of its load. A failed load, or a
  * frame no longer in the table, leaves no frame (fail-closed, no hole in the tree). */
 static void integrate(fh_host *h, fh_job *j) {
     int id = j->id;
+    if (j->refused) {
+        static const char why[] = "The page cannot be displayed in a frame: its X-Frame-Options or frame-ancestors policy forbids it.";
+        (void)fb_buffer_push_loc(&h->console, FB_ERROR, why, sizeof why - 1, j->final != NULL ? j->final : j->url, 0, 0);
+    }
     if (j->src != NULL && fbk_origin(&h->tbl, id) != NULL) {     /* the frame navigated: section 12 */
         if (!j->ok || j->t == NULL) { job_destroy(j); return; }  /* it keeps the document it had */
         frame_leaves(h, id);
@@ -428,12 +495,13 @@ static void integrate(fh_host *h, fh_job *j) {
     j->url = NULL;
     j->final = NULL;
     /* A redirected frame speaks with the origin of the document it got. */
-    if (h->slot[id].url == NULL || fbk_set_url(&h->tbl, id, h->slot[id].url) != 0) {
+    if (h->slot[id].url == NULL || fbk_set_url(&h->tbl, id, frame_origin_url(j->keeps, h->slot[id].url)) != 0) {
         fbk_remove(&h->tbl, id);
         job_destroy(j);
         reap(h);
         return;
     }
+    h->slot[id].keeps = j->keeps;
     h->slot[id].uid = (h->uid_fn != NULL) ? h->uid_fn(h->win_ctx) : 0;
     h->gen++;
     frame_result(h, id, &j->pg);
@@ -494,6 +562,54 @@ static void sync_names(fh_host *h, int id) {
     free(names);
 }
 
+static int find_child(const fh_host *h, int parent, int token) {
+    for (int i = 1; i < FBK_MAX_FRAMES; ++i)
+        if (h->tbl.f[i].used && h->tbl.f[i].parent == parent && h->slot[i].token == token) return i;
+    return -1;
+}
+
+const char *fh_name_url(const char *name) {
+    if (name == NULL) return NULL;
+    size_t n = strspn(name, "0123456789.");
+    return n > 0 && name[n] == ':' ? name + n + 1 : name;
+}
+
+/* The slot a painter's name stands for (include/frame_host.h), 0 = none. */
+static int slot_named(const fh_host *h, const char *name) {
+    if (h == NULL || name == NULL) return 0;
+    if (fh_name_url(name) == name) {
+        for (int i = 1; i < FBK_MAX_FRAMES; ++i)
+            if (h->slot[i].t != NULL && h->slot[i].src != NULL && strcmp(h->slot[i].src, name) == 0) return i;
+        return 0;
+    }
+    int at = 0;
+    for (const char *p = name;;) {
+        char *end = NULL;
+        errno = 0;
+        long token = strtol(p, &end, 10);
+        if (end == p || errno != 0 || token <= 0 || token > INT32_MAX) return 0;
+        at = find_child(h, at, (int)token);
+        if (at <= 0) return 0;
+        if (*end == ':') return h->slot[at].t != NULL ? at : 0;
+        p = end + 1;
+    }
+}
+
+/* Frame id's name for the window (owned by the caller). */
+static char *frame_name(const fh_host *h, int id, const char *url) {
+    int up[FBK_MAX_FRAMES], n = 0;
+    for (int a = id; a > 0 && n < FBK_MAX_FRAMES; a = h->tbl.f[a].parent) up[n++] = h->slot[a].token;
+    size_t cap = strlen(url) + (size_t)n * 12 + 1, len = 0;
+    char *out = (char *)malloc(cap);
+    while (out != NULL && n-- > 0) {
+        int w = snprintf(out + len, cap - len, "%d%c", up[n], n > 0 ? '.' : ':');
+        if (w < 0 || (size_t)w >= cap - len) { free(out); return NULL; }
+        len += (size_t)w;
+    }
+    if (out != NULL) memcpy(out + len, url, strlen(url) + 1);
+    return out;
+}
+
 /* Loads the document of frame `id` (already registered in the table): inline, or on a thread
  * that fh_tick collects (fh_set_async). */
 static void load_frame(fh_host *h, int id, const char *url, const char *body, const char *src) {
@@ -515,11 +631,17 @@ static void load_frame(fh_host *h, int id, const char *url, const char *body, co
     j->pcm = h->pcm;
     j->text = h->text;
     j->cookie = h->cookie;
+    j->layout = h->layout;
+    j->layout_ctx = h->layout_ctx;
+    if (j->layout != NULL) j->name = frame_name(h, id, src != NULL ? src : url);
     j->wx = h->wx;
     j->engine_open = h->engine_open;
     j->engine_close = h->engine_close;
     j->fetch_ctx = h->fetch_ctx;
     j->id = id;
+    j->keeps = h->slot[id].asked;
+    for (int a = h->tbl.f[id].parent; a >= 0 && j->nup < FBK_MAX_DEPTH + 1; a = h->tbl.f[a].parent)
+        memcpy(j->up[j->nup++], h->tbl.f[a].origin, FBK_ORIGIN_MAX);
     j->names = frame_names(h, id);
     if (h->async) {
         j->threaded = 1;
@@ -549,12 +671,6 @@ static int collect_jobs(fh_host *h) {
 
 void fh_set_async(fh_host *h, int on) {
     if (h != NULL) h->async = on ? 1 : 0;
-}
-
-static int find_child(const fh_host *h, int parent, int token) {
-    for (int i = 1; i < FBK_MAX_FRAMES; ++i)
-        if (h->tbl.f[i].used && h->tbl.f[i].parent == parent && h->slot[i].token == token) return i;
-    return -1;
 }
 
 /* Token a receiving frame knows `from` by: from's own token when it is a direct child, otherwise
@@ -656,10 +772,14 @@ static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n) {
             if (name != NULL) *name++ = '\0';
             char *body = (name != NULL) ? strchr(name, '\n') : NULL;   /* a targeted form's POST */
             if (body != NULL) *body++ = '\0';
+            char *box = strchr(op->data, '\t');         /* "url\tSANDBOX" (spec/frame_policy.md) */
+            if (box != NULL) *box++ = '\0';
+            const unsigned asked = frp_sandbox(box, box != NULL ? strlen(box) : 0) & (from != 0 ? h->slot[from].keeps : FRP_ALL);
             if (strlen(op->data) >= FBK_URL_MAX) continue;
             if (from != 0 && h->slot[from].t == NULL) continue;
             if (find_child(h, from, op->id) >= 0) continue;
-            if (fbk_add(&h->tbl, from, op->data, &id) != 0) continue;
+            if (fbk_add(&h->tbl, from, frame_origin_url(asked, op->data), &id) != 0) continue;
+            h->slot[id].asked = h->slot[id].keeps = asked;
             h->slot[id].token = op->id;
             h->slot[id].name[0] = '\0';
             if (name != NULL && strlen(name) < FBK_NAME_MAX && strpbrk(name, "\r\n") == NULL)
@@ -672,7 +792,7 @@ static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n) {
             if (c > 0) { fbk_remove(&h->tbl, c); reap(h); names_changed(h); }
         } else if (op->kind == TAB_WS_FRAME_POST && op->data != NULL) {
             post_op(h, from, op);
-        } else if (op->kind == TAB_WS_FORM_POST && from != 0 && op->data != NULL) {
+        } else if (op->kind == TAB_WS_FORM_POST && from != 0 && op->data != NULL && (h->slot[from].keeps & FRP_FORMS) != 0) {
             char *b = strchr(op->data, '\n');
             if (b == NULL) continue;
             *b++ = '\0';
@@ -727,26 +847,23 @@ static int tick_frame(fh_host *h, int i, int elapsed_ms) {
 }
 
 int fh_set_geometry(fh_host *h, const char *url, const jg_table *g) {
-    if (h == NULL || url == NULL || g == NULL) return -1;
-    for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
-        fh_slot *sl = &h->slot[i];
-        if (sl->t == NULL || sl->src == NULL || strcmp(sl->src, url) != 0) continue;
-        uint64_t hh = jg_hash(g);
-        if (sl->geom_hash != 0 && hh == sl->geom_hash) return 0;
-        size_t n = jg_wire_len(g);
-        int32_t *buf = (n > 0) ? (int32_t *)calloc(n, sizeof *buf) : NULL;
-        jg_table copy;
-        jg_init(&copy);
-        int ok = buf != NULL && jg_encode(g, buf, n) == 0 && jg_decode(buf, n, &copy) == 0;
-        free(buf);
-        if (!ok) { jg_free(&copy); return -1; }
-        jg_free(&sl->geom);
-        sl->geom = copy;
-        sl->geom_hash = hh;
-        sl->geom_pending = 1;
-        return 1;
-    }
-    return -1;
+    int i = g != NULL ? slot_named(h, url) : 0;
+    if (i <= 0) return -1;
+    fh_slot *sl = &h->slot[i];
+    uint64_t hh = jg_hash(g);
+    if (sl->geom_hash != 0 && hh == sl->geom_hash) return 0;
+    size_t n = jg_wire_len(g);
+    int32_t *buf = (n > 0) ? (int32_t *)calloc(n, sizeof *buf) : NULL;
+    jg_table copy;
+    jg_init(&copy);
+    int ok = buf != NULL && jg_encode(g, buf, n) == 0 && jg_decode(buf, n, &copy) == 0;
+    free(buf);
+    if (!ok) { jg_free(&copy); return -1; }
+    jg_free(&sl->geom);
+    sl->geom = copy;
+    sl->geom_hash = hh;
+    sl->geom_pending = 1;
+    return 1;
 }
 
 /* Starts the navigation frame i asked for, once its worker is free. The old document stays until the
@@ -789,16 +906,10 @@ unsigned fh_generation(const fh_host *h) { return h != NULL ? h->gen : 0; }
 const fb_buffer *fh_console(const fh_host *h) { return h != NULL ? &h->console : NULL; }
 
 const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out) {
-    if (t_out != NULL) *t_out = NULL;
-    if (h == NULL || url == NULL) return NULL;
-    for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
-        const fh_slot *sl = &h->slot[i];
-        if (sl->t != NULL && sl->view != NULL && sl->src != NULL && strcmp(sl->src, url) == 0) {
-            if (t_out != NULL) *t_out = sl->t;
-            return sl->view;
-        }
-    }
-    return NULL;
+    int i = slot_named(h, url);
+    if (i > 0 && h->slot[i].view == NULL) i = 0;
+    if (t_out != NULL) *t_out = i > 0 ? h->slot[i].t : NULL;
+    return i > 0 ? h->slot[i].view : NULL;
 }
 
 
@@ -807,21 +918,13 @@ void *fh_engine_at(const fh_host *h, int i) {
 }
 
 void *fh_frame_engine(const fh_host *h, const char *url) {
-    for (int i = 1; h != NULL && url != NULL && i < FBK_MAX_FRAMES; ++i) {
-        const fh_slot *sl = &h->slot[i];
-        if (sl->t != NULL && sl->src != NULL && strcmp(sl->src, url) == 0) return sl->engine;
-    }
-    return NULL;
+    int i = slot_named(h, url);
+    return i > 0 ? h->slot[i].engine : NULL;
 }
 
 const char *fh_frame_video(const fh_host *h, const char *url) {
-    if (h == NULL || url == NULL) return NULL;
-    for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
-        const fh_slot *sl = &h->slot[i];
-        if (sl->t != NULL && sl->src != NULL && strcmp(sl->src, url) == 0)
-            return sl->video[0] != '\0' ? sl->video : NULL;
-    }
-    return NULL;
+    int i = slot_named(h, url);
+    return i > 0 && h->slot[i].video[0] != '\0' ? h->slot[i].video : NULL;
 }
 
 /* --- frames as windows (spec/frame_broker.md section 6) --- */
@@ -841,11 +944,8 @@ static int slot_of_uid(const fh_host *h, uint32_t uid) {
 }
 
 uint32_t fh_frame_uid(const fh_host *h, const char *url) {
-    if (h == NULL || url == NULL) return 0;
-    for (int i = 1; i < FBK_MAX_FRAMES; ++i)
-        if (h->slot[i].t != NULL && h->slot[i].src != NULL && strcmp(h->slot[i].src, url) == 0)
-            return h->slot[i].uid;
-    return 0;
+    int i = slot_named(h, url);
+    return i > 0 ? h->slot[i].uid : 0;
 }
 
 const char *fh_window_url(const fh_host *h, uint32_t uid) {

@@ -1,6 +1,6 @@
 # `src/shims/svg_dom.js`
 
-> Source: [src/shims/svg_dom.js:1](../../src/shims/svg_dom.js#L1) | language `js` | coverage 7.8% | [API index](../index.md)
+> Source: [src/shims/svg_dom.js:1](../../src/shims/svg_dom.js#L1) | language `js` | coverage 8.9% | [API index](../index.md)
 
 SVG 2 DOM (spec/js_web.md 5): interfaces per tag, lengths, transforms, points, path geometry and the matrices between an element and the screen, computed from the attributes.
 
@@ -332,7 +332,7 @@ convertToSpecifiedUnits(u) { const o = owner.get(this), n = UNITS[u] || '', x = 
 
 ### `SVGRect`
 
-`class` | [src/shims/svg_dom.js:59](../../src/shims/svg_dom.js#L59)
+`class` | [src/shims/svg_dom.js:60](../../src/shims/svg_dom.js#L60)
 
 ```javascript
 class SVGRect { constructor(k, e) { K.guard(k); owner.set(this, e); } }
@@ -344,7 +344,7 @@ class SVGRect { constructor(k, e) { K.guard(k); owner.set(this, e); } }
 
 ### `SVGPreserveAspectRatio`
 
-`class` | [src/shims/svg_dom.js:65](../../src/shims/svg_dom.js#L65)
+`class` | [src/shims/svg_dom.js:66](../../src/shims/svg_dom.js#L66)
 
 ```javascript
 class SVGPreserveAspectRatio { constructor(k, e) { K.guard(k); owner.set(this, e); } get align() { return ratio(owner.get(this)).align; } get meetOrSlice() { return ratio(owner.get(this)).slice ? 2 : 1; } }
@@ -356,7 +356,7 @@ class SVGPreserveAspectRatio { constructor(k, e) { K.guard(k); owner.set(this, e
 
 ### `SVGTransform`
 
-`class` | [src/shims/svg_dom.js:76](../../src/shims/svg_dom.js#L76)
+`class` | [src/shims/svg_dom.js:77](../../src/shims/svg_dom.js#L77)
 
 ```javascript
 class SVGTransform
@@ -375,7 +375,7 @@ class SVGTransform
 
 #### `SVGTransform.constructor`
 
-`method` | [src/shims/svg_dom.js:77](../../src/shims/svg_dom.js#L77)
+`method` | [src/shims/svg_dom.js:78](../../src/shims/svg_dom.js#L78)
 
 ```javascript
 constructor(k, t, m, a, list) { if (k !== K.KEY) K.guard(k); tdata.set(this, { t, m, a, list: list || null }); }
@@ -397,7 +397,7 @@ constructor(k, t, m, a, list) { if (k !== K.KEY) K.guard(k); tdata.set(this, { t
 
 #### `SVGTransform.type`
 
-`method` | [src/shims/svg_dom.js:78](../../src/shims/svg_dom.js#L78)
+`method` | [src/shims/svg_dom.js:79](../../src/shims/svg_dom.js#L79)
 
 ```javascript
 get type() { return tdata.get(this).t; } get matrix() { return tdata.get(this).m; } get angle() { return tdata.get(this).a; }
@@ -411,7 +411,7 @@ get type() { return tdata.get(this).t; } get matrix() { return tdata.get(this).m
 
 #### `SVGTransform.setMatrix`
 
-`method` | [src/shims/svg_dom.js:79](../../src/shims/svg_dom.js#L79)
+`method` | [src/shims/svg_dom.js:80](../../src/shims/svg_dom.js#L80)
 
 ```javascript
 setMatrix(m) { set(this, 1, new g.DOMMatrix(m), 0); } setTranslate(x, y) { set(this, 2, I().translate(+x, +y), 0); } setScale(x, y) { set(this, 3, I().scale(+x, +y), 0); }
@@ -423,11 +423,13 @@ setMatrix(m) { set(this, 1, new g.DOMMatrix(m), 0); } setTranslate(x, y) { set(t
 |---|---|---|---|
 | `m` |  |  |  |
 
+*Calls:* [`I`](src.js_webaudio.c.md#i)
+
 <a id="svgtransform-setrotate"></a>
 
 #### `SVGTransform.setRotate`
 
-`method` | [src/shims/svg_dom.js:80](../../src/shims/svg_dom.js#L80)
+`method` | [src/shims/svg_dom.js:81](../../src/shims/svg_dom.js#L81)
 
 ```javascript
 setRotate(a, x, y) { set(this, 4, I().translate(+x, +y).rotate(+a).translate(-x, -y), +a); } setSkewX(a) { set(this, 5, I().skewX(+a), +a); } setSkewY(a) { set(this, 6, I().skewY(+a), +a); }
@@ -441,13 +443,15 @@ setRotate(a, x, y) { set(this, 4, I().translate(+x, +y).rotate(+a).translate(-x,
 | `x` |  |  |  |
 | `y` |  |  |  |
 
+*Calls:* [`I`](src.js_webaudio.c.md#i)
+
 ---
 
 <a id="svgtransformlist"></a>
 
 ### `SVGTransformList`
 
-`class` | [src/shims/svg_dom.js:93](../../src/shims/svg_dom.js#L93)
+`class` | [src/shims/svg_dom.js:94](../../src/shims/svg_dom.js#L94)
 
 ```javascript
 class SVGTransformList
@@ -473,7 +477,7 @@ class SVGTransformList
 
 #### `SVGTransformList.constructor`
 
-`method` | [src/shims/svg_dom.js:95](../../src/shims/svg_dom.js#L95)
+`method` | [src/shims/svg_dom.js:96](../../src/shims/svg_dom.js#L96)
 
 ```javascript
 constructor(k, e, attr) { K.guard(k); this.#e = e; this.#attr = attr; }
@@ -495,7 +499,7 @@ e; #attr; #seen = null; #l = [];
 
 #### `SVGTransformList.numberOfItems`
 
-`method` | [src/shims/svg_dom.js:99](../../src/shims/svg_dom.js#L99)
+`method` | [src/shims/svg_dom.js:100](../../src/shims/svg_dom.js#L100)
 
 ```javascript
 get numberOfItems() { return this.#read().length; } get length() { return this.#read().length; }
@@ -505,7 +509,7 @@ read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen)
 
 **Returns:** `get`
 
-*Calls:* [`length`](#length)
+*Calls:* [`read`](src.shims.dom_more.js.md#read), [`length`](#length)
 
 *Called by:* [`SVGPointList.numberOfItems`](#svgpointlist-numberofitems), [`SVGStringList.length`](#svgstringlist-length)
 
@@ -513,11 +517,13 @@ read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen)
 
 #### `SVGTransformList.clear`
 
-`method` | [src/shims/svg_dom.js:100](../../src/shims/svg_dom.js#L100)
+`method` | [src/shims/svg_dom.js:101](../../src/shims/svg_dom.js#L101)
 
 ```javascript
 clear() { this.#read(); this.#l = []; this.#write(); }
 ```
+
+*Calls:* [`read`](src.shims.dom_more.js.md#read)
 
 *Called by:* [`SVGPointList.clear`](#svgpointlist-clear), [`SVGStringList.clear`](#svgstringlist-clear)
 
@@ -525,7 +531,7 @@ clear() { this.#read(); this.#l = []; this.#write(); }
 
 #### `SVGTransformList.initialize`
 
-`method` | [src/shims/svg_dom.js:101](../../src/shims/svg_dom.js#L101)
+`method` | [src/shims/svg_dom.js:102](../../src/shims/svg_dom.js#L102)
 
 ```javascript
 initialize(t) { this.#read(); this.#l = [this.#own(t)]; this.#write(); return this.#l[0]; }
@@ -537,7 +543,7 @@ initialize(t) { this.#read(); this.#l = [this.#own(t)]; this.#write(); return th
 |---|---|---|---|
 | `t` |  |  |  |
 
-*Calls:* [`own`](#own)
+*Calls:* [`read`](src.shims.dom_more.js.md#read), [`own`](#own)
 
 *Called by:* [`SVGPointList.clear`](#svgpointlist-clear)
 
@@ -545,7 +551,7 @@ initialize(t) { this.#read(); this.#l = [this.#own(t)]; this.#write(); return th
 
 #### `SVGTransformList.getItem`
 
-`method` | [src/shims/svg_dom.js:102](../../src/shims/svg_dom.js#L102)
+`method` | [src/shims/svg_dom.js:103](../../src/shims/svg_dom.js#L103)
 
 ```javascript
 getItem(i) { const l = this.#read(); if (!(i >= 0 && i < l.length)) throw K.err('IndexSizeError', 'Index or size is negative or greater than the allowed amount'); return l[i]; }
@@ -557,13 +563,15 @@ getItem(i) { const l = this.#read(); if (!(i >= 0 && i < l.length)) throw K.err(
 |---|---|---|---|
 | `i` |  |  |  |
 
+*Calls:* [`read`](src.shims.dom_more.js.md#read)
+
 *Called by:* [`SVGPointList.getItem`](#svgpointlist-getitem), [`SVGStringList.getItem`](#svgstringlist-getitem), [`SVGTransformList.removeItem`](#svgtransformlist-removeitem), [`SVGTransformList.replaceItem`](#svgtransformlist-replaceitem)
 
 <a id="svgtransformlist-insertitembefore"></a>
 
 #### `SVGTransformList.insertItemBefore`
 
-`method` | [src/shims/svg_dom.js:103](../../src/shims/svg_dom.js#L103)
+`method` | [src/shims/svg_dom.js:104](../../src/shims/svg_dom.js#L104)
 
 ```javascript
 insertItemBefore(t, i) { const l = this.#read(), o = this.#own(t); l.splice(Math.min(i, l.length), 0, o); this.#write(); return o; }
@@ -576,7 +584,7 @@ insertItemBefore(t, i) { const l = this.#read(), o = this.#own(t); l.splice(Math
 | `t` |  |  |  |
 | `i` |  |  |  |
 
-*Calls:* [`own`](#own)
+*Calls:* [`read`](src.shims.dom_more.js.md#read), [`own`](#own)
 
 *Called by:* [`SVGPointList.insertItemBefore`](#svgpointlist-insertitembefore)
 
@@ -584,7 +592,7 @@ insertItemBefore(t, i) { const l = this.#read(), o = this.#own(t); l.splice(Math
 
 #### `SVGTransformList.replaceItem`
 
-`method` | [src/shims/svg_dom.js:104](../../src/shims/svg_dom.js#L104)
+`method` | [src/shims/svg_dom.js:105](../../src/shims/svg_dom.js#L105)
 
 ```javascript
 replaceItem(t, i) { this.getItem(i); const o = this.#own(t); this.#l[i] = o; this.#write(); return o; }
@@ -605,7 +613,7 @@ replaceItem(t, i) { this.getItem(i); const o = this.#own(t); this.#l[i] = o; thi
 
 #### `SVGTransformList.removeItem`
 
-`method` | [src/shims/svg_dom.js:105](../../src/shims/svg_dom.js#L105)
+`method` | [src/shims/svg_dom.js:106](../../src/shims/svg_dom.js#L106)
 
 ```javascript
 removeItem(i) { const o = this.getItem(i); this.#l.splice(i, 1); this.#write(); return o; }
@@ -625,7 +633,7 @@ removeItem(i) { const o = this.getItem(i); this.#l.splice(i, 1); this.#write(); 
 
 #### `SVGTransformList.appendItem`
 
-`method` | [src/shims/svg_dom.js:106](../../src/shims/svg_dom.js#L106)
+`method` | [src/shims/svg_dom.js:107](../../src/shims/svg_dom.js#L107)
 
 ```javascript
 appendItem(t) { const l = this.#read(), o = this.#own(t); l.push(o); this.#write(); return o; }
@@ -637,7 +645,7 @@ appendItem(t) { const l = this.#read(), o = this.#own(t); l.push(o); this.#write
 |---|---|---|---|
 | `t` |  |  |  |
 
-*Calls:* [`own`](#own)
+*Calls:* [`read`](src.shims.dom_more.js.md#read), [`own`](#own)
 
 *Called by:* [`SVGPointList.appendItem`](#svgpointlist-appenditem), [`SVGStringList.appendItem`](#svgstringlist-appenditem)
 
@@ -645,7 +653,7 @@ appendItem(t) { const l = this.#read(), o = this.#own(t); l.push(o); this.#write
 
 #### `SVGTransformList.createSVGTransformFromMatrix`
 
-`method` | [src/shims/svg_dom.js:107](../../src/shims/svg_dom.js#L107)
+`method` | [src/shims/svg_dom.js:108](../../src/shims/svg_dom.js#L108)
 
 ```javascript
 createSVGTransformFromMatrix(m) { return new SVGTransform(K.KEY, 1, new g.DOMMatrix(m), 0); }
@@ -665,13 +673,13 @@ createSVGTransformFromMatrix(m) { return new SVGTransform(K.KEY, 1, new g.DOMMat
 
 #### `SVGTransformList.consolidate`
 
-`method` | [src/shims/svg_dom.js:108](../../src/shims/svg_dom.js#L108)
+`method` | [src/shims/svg_dom.js:109](../../src/shims/svg_dom.js#L109)
 
 ```javascript
 consolidate() { const l = this.#read(); if (!l.length) return null; let m = I(); for (const t of l) m = m.multiply(tdata.get(t).m); this.#l = [new SVGTransform(K.KEY, 1, m, 0, () => this.#write())]; this.#write(); return this.#l[0]; }
 ```
 
-*Calls:* [`SVGTransform`](#svgtransform)
+*Calls:* [`I`](src.js_webaudio.c.md#i), [`read`](src.shims.dom_more.js.md#read), [`SVGTransform`](#svgtransform)
 
 ---
 
@@ -679,7 +687,7 @@ consolidate() { const l = this.#read(); if (!l.length) return null; let m = I();
 
 ### `SVGPointList`
 
-`class` | [src/shims/svg_dom.js:225](../../src/shims/svg_dom.js#L225)
+`class` | [src/shims/svg_dom.js:227](../../src/shims/svg_dom.js#L227)
 
 ```javascript
 class SVGPointList
@@ -701,7 +709,7 @@ class SVGPointList
 
 #### `SVGPointList.numberOfItems`
 
-`method` | [src/shims/svg_dom.js:228](../../src/shims/svg_dom.js#L228)
+`method` | [src/shims/svg_dom.js:230](../../src/shims/svg_dom.js#L230)
 
 ```javascript
 get numberOfItems() { return points(this.#e).length; } get length() { return points(this.#e).length; }
@@ -717,7 +725,7 @@ e; constructor(k, e) { K.guard(k); this.#e = e; } put(l) { this.#e.setAttribute(
 
 #### `SVGPointList.clear`
 
-`method` | [src/shims/svg_dom.js:229](../../src/shims/svg_dom.js#L229)
+`method` | [src/shims/svg_dom.js:231](../../src/shims/svg_dom.js#L231)
 
 ```javascript
 clear() { this.#put([]); } initialize(p) { this.#put([[p.x, p.y]]); return p; }
@@ -729,7 +737,7 @@ clear() { this.#put([]); } initialize(p) { this.#put([[p.x, p.y]]); return p; }
 
 #### `SVGPointList.getItem`
 
-`method` | [src/shims/svg_dom.js:230](../../src/shims/svg_dom.js#L230)
+`method` | [src/shims/svg_dom.js:232](../../src/shims/svg_dom.js#L232)
 
 ```javascript
 getItem(i) { const p = points(this.#e)[i]; if (!p) throw K.err('IndexSizeError', 'Index or size is negative or greater than the allowed amount'); return new g.DOMPoint(p[0], p[1]); }
@@ -747,7 +755,7 @@ getItem(i) { const p = points(this.#e)[i]; if (!p) throw K.err('IndexSizeError',
 
 #### `SVGPointList.appendItem`
 
-`method` | [src/shims/svg_dom.js:231](../../src/shims/svg_dom.js#L231)
+`method` | [src/shims/svg_dom.js:233](../../src/shims/svg_dom.js#L233)
 
 ```javascript
 appendItem(p) { this.#put(points(this.#e).concat([[p.x, p.y]])); return p; }
@@ -765,7 +773,7 @@ appendItem(p) { this.#put(points(this.#e).concat([[p.x, p.y]])); return p; }
 
 #### `SVGPointList.insertItemBefore`
 
-`method` | [src/shims/svg_dom.js:232](../../src/shims/svg_dom.js#L232)
+`method` | [src/shims/svg_dom.js:234](../../src/shims/svg_dom.js#L234)
 
 ```javascript
 insertItemBefore(p, i) { const l = points(this.#e); l.splice(i, 0, [p.x, p.y]); this.#put(l); return p; }
@@ -784,7 +792,7 @@ insertItemBefore(p, i) { const l = points(this.#e); l.splice(i, 0, [p.x, p.y]); 
 
 #### `SVGPointList.replaceItem`
 
-`method` | [src/shims/svg_dom.js:233](../../src/shims/svg_dom.js#L233)
+`method` | [src/shims/svg_dom.js:235](../../src/shims/svg_dom.js#L235)
 
 ```javascript
 replaceItem(p, i) { this.getItem(i); const l = points(this.#e); l[i] = [p.x, p.y]; this.#put(l); return p; }
@@ -803,7 +811,7 @@ replaceItem(p, i) { this.getItem(i); const l = points(this.#e); l[i] = [p.x, p.y
 
 #### `SVGPointList.removeItem`
 
-`method` | [src/shims/svg_dom.js:234](../../src/shims/svg_dom.js#L234)
+`method` | [src/shims/svg_dom.js:236](../../src/shims/svg_dom.js#L236)
 
 ```javascript
 removeItem(i) { const o = this.getItem(i), l = points(this.#e); l.splice(i, 1); this.#put(l); return o; }
@@ -823,7 +831,7 @@ removeItem(i) { const o = this.getItem(i), l = points(this.#e); l.splice(i, 1); 
 
 ### `SVGStringList`
 
-`class` | [src/shims/svg_dom.js:267](../../src/shims/svg_dom.js#L267)
+`class` | [src/shims/svg_dom.js:269](../../src/shims/svg_dom.js#L269)
 
 ```javascript
 class SVGStringList
@@ -842,7 +850,7 @@ class SVGStringList
 
 #### `SVGStringList.length`
 
-`method` | [src/shims/svg_dom.js:270](../../src/shims/svg_dom.js#L270)
+`method` | [src/shims/svg_dom.js:272](../../src/shims/svg_dom.js#L272)
 
 ```javascript
 get length() { return this.#get().length; } get numberOfItems() { return this.#get().length; }
@@ -852,13 +860,13 @@ e; #a; constructor(k, e, a) { K.guard(k); this.#e = e; this.#a = a; } get() { re
 
 **Returns:** `get`
 
-*Calls:* [`SVGTransformList.numberOfItems`](#svgtransformlist-numberofitems), [`length`](#length), [`get`](src.shims.worker.js.md#get)
+*Calls:* [`SVGTransformList.numberOfItems`](#svgtransformlist-numberofitems), [`length`](#length)
 
 <a id="svgstringlist-getitem"></a>
 
 #### `SVGStringList.getItem`
 
-`method` | [src/shims/svg_dom.js:271](../../src/shims/svg_dom.js#L271)
+`method` | [src/shims/svg_dom.js:273](../../src/shims/svg_dom.js#L273)
 
 ```javascript
 getItem(i) { const v = this.#get()[i]; if (v === undefined) throw K.err('IndexSizeError', 'Index or size is negative or greater than the allowed amount'); return v; }
@@ -870,13 +878,13 @@ getItem(i) { const v = this.#get()[i]; if (v === undefined) throw K.err('IndexSi
 |---|---|---|---|
 | `i` |  |  |  |
 
-*Calls:* [`SVGTransformList.getItem`](#svgtransformlist-getitem), [`get`](src.shims.worker.js.md#get)
+*Calls:* [`SVGTransformList.getItem`](#svgtransformlist-getitem)
 
 <a id="svgstringlist-appenditem"></a>
 
 #### `SVGStringList.appendItem`
 
-`method` | [src/shims/svg_dom.js:272](../../src/shims/svg_dom.js#L272)
+`method` | [src/shims/svg_dom.js:274](../../src/shims/svg_dom.js#L274)
 
 ```javascript
 appendItem(v) { this.#e.setAttribute(this.#a, this.#get().concat(String(v)).join(' ')); return String(v); }
@@ -888,13 +896,13 @@ appendItem(v) { this.#e.setAttribute(this.#a, this.#get().concat(String(v)).join
 |---|---|---|---|
 | `v` |  |  |  |
 
-*Calls:* [`SVGTransformList.appendItem`](#svgtransformlist-appenditem), [`get`](src.shims.worker.js.md#get)
+*Calls:* [`SVGTransformList.appendItem`](#svgtransformlist-appenditem)
 
 <a id="svgstringlist-clear"></a>
 
 #### `SVGStringList.clear`
 
-`method` | [src/shims/svg_dom.js:273](../../src/shims/svg_dom.js#L273)
+`method` | [src/shims/svg_dom.js:275](../../src/shims/svg_dom.js#L275)
 
 ```javascript
 clear() { this.#e.setAttribute(this.#a, ''); }
@@ -922,6 +930,8 @@ const link = (p, q) => { if (Object.getPrototypeOf(p) !== q) Object.setPrototype
 |---|---|---|---|
 | `p` |  |  |  |
 | `q` |  |  |  |
+
+*Called by:* [`shared`](src.shims.svg_attrs.js.md#shared)
 
 ---
 
@@ -1011,8 +1021,6 @@ const once = (e, k, make) => { let m = cache.get(e); if (!m) cache.set(e, m = {}
 | `k` |  |  |  |
 | `make` |  |  |  |
 
-*Calls:* [`make`](include.webext_store.h.md#make)
-
 *Called by:* [`lengths`](#lengths), [`pathLength`](#pathlength), [`preserveAspectRatio`](#preserveaspectratio), [`text`](#text), [`tlist`](#tlist), [`viewBox`](#viewbox)
 
 ---
@@ -1042,11 +1050,13 @@ const lengths = (p, spec) => { for (const s of spec.split(' ')) { const [k, dim,
 
 ### `text`
 
-`function` `const` | [src/shims/svg_dom.js:55](../../src/shims/svg_dom.js#L55)
+`function` `const` | [src/shims/svg_dom.js:56](../../src/shims/svg_dom.js#L56)
 
 ```javascript
 const text = (k, a) => ({ get [k]() { return once(this, k, () => pair.String(() => { const v = this.getAttribute(a); return v === null ? a === 'href' ? this.getAttribute('xlink:href') || '' : '' : v; }, v => this.setAttribute(a, String(v)))); } });
 ```
+
+svg_attrs.js
 
 **Parameters**
 
@@ -1063,7 +1073,7 @@ const text = (k, a) => ({ get [k]() { return once(this, k, () => pair.String(() 
 
 ### `box`
 
-`function` | [src/shims/svg_dom.js:62](../../src/shims/svg_dom.js#L62)
+`function` | [src/shims/svg_dom.js:63](../../src/shims/svg_dom.js#L63)
 
 ```javascript
 function box(e) { const n = String(e.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number); return n.length === 4 && n.every(isFinite) ? n : null; }
@@ -1083,7 +1093,7 @@ function box(e) { const n = String(e.getAttribute('viewBox') || '').trim().split
 
 ### `ratio`
 
-`function` | [src/shims/svg_dom.js:64](../../src/shims/svg_dom.js#L64)
+`function` | [src/shims/svg_dom.js:65](../../src/shims/svg_dom.js#L65)
 
 ```javascript
 function ratio(e) { const p = K.lc(e.getAttribute('preserveAspectRatio') || 'xMidYMid meet').trim().split(/\s+/); return { align: Math.max(0, ALIGN.indexOf(p[0])), slice: p[1] === 'slice' }; }
@@ -1103,7 +1113,7 @@ function ratio(e) { const p = K.lc(e.getAttribute('preserveAspectRatio') || 'xMi
 
 ### `M`
 
-`function` `const` | [src/shims/svg_dom.js:73](../../src/shims/svg_dom.js#L73)
+`function` `const` | [src/shims/svg_dom.js:74](../../src/shims/svg_dom.js#L74)
 
 ```javascript
 const M = (a, b, c, e, f, h) => new g.DOMMatrix([a, b, c, e, f, h]), I = () => new g.DOMMatrix();
@@ -1130,7 +1140,7 @@ const M = (a, b, c, e, f, h) => new g.DOMMatrix([a, b, c, e, f, h]), I = () => n
 
 ### `set`
 
-`function` | [src/shims/svg_dom.js:83](../../src/shims/svg_dom.js#L83)
+`function` | [src/shims/svg_dom.js:84](../../src/shims/svg_dom.js#L84)
 
 ```javascript
 function set(o, t, m, a) { const s = tdata.get(o); s.t = t; s.m = m; s.a = a; if (s.list) s.list(); }
@@ -1151,7 +1161,7 @@ function set(o, t, m, a) { const s = tdata.get(o); s.t = t; s.m = m; s.a = a; if
 
 ### `transforms`
 
-`function` | [src/shims/svg_dom.js:84](../../src/shims/svg_dom.js#L84)
+`function` | [src/shims/svg_dom.js:85](../../src/shims/svg_dom.js#L85)
 
 ```javascript
 function transforms(v)
@@ -1163,7 +1173,7 @@ function transforms(v)
 |---|---|---|---|
 | `v` |  |  |  |
 
-*Calls:* [`M`](#m)
+*Calls:* [`I`](src.js_webaudio.c.md#i), [`M`](#m)
 
 ---
 
@@ -1171,7 +1181,7 @@ function transforms(v)
 
 ### `tlist`
 
-`function` `const` | [src/shims/svg_dom.js:112](../../src/shims/svg_dom.js#L112)
+`function` `const` | [src/shims/svg_dom.js:113](../../src/shims/svg_dom.js#L113)
 
 ```javascript
 const tlist = (p, k, attr) => K.mix(p, { get [k]() { return once(this, k, () => { const l = new SVGTransformList(K.KEY, this, attr); return pair.TransformList(() => l); }); } });
@@ -1193,7 +1203,7 @@ const tlist = (p, k, attr) => K.mix(p, { get [k]() { return once(this, k, () => 
 
 ### `own`
 
-`function` | [src/shims/svg_dom.js:114](../../src/shims/svg_dom.js#L114)
+`function` | [src/shims/svg_dom.js:116](../../src/shims/svg_dom.js#L116)
 
 ```javascript
 function own(e) { let m = I(); for (const t of transforms(e.getAttribute('transform'))) m = m.multiply(t[1]); return m; }
@@ -1205,6 +1215,8 @@ function own(e) { let m = I(); for (const t of transforms(e.getAttribute('transf
 |---|---|---|---|
 | `e` |  |  |  |
 
+*Calls:* [`I`](src.js_webaudio.c.md#i)
+
 *Called by:* [`SVGTransformList.appendItem`](#svgtransformlist-appenditem), [`SVGTransformList.initialize`](#svgtransformlist-initialize), [`SVGTransformList.insertItemBefore`](#svgtransformlist-insertitembefore), [`SVGTransformList.replaceItem`](#svgtransformlist-replaceitem), [`bounds`](#bounds), [`ctm`](#ctm)
 
 ---
@@ -1213,7 +1225,7 @@ function own(e) { let m = I(); for (const t of transforms(e.getAttribute('transf
 
 ### `fit`
 
-`function` | [src/shims/svg_dom.js:115](../../src/shims/svg_dom.js#L115)
+`function` | [src/shims/svg_dom.js:117](../../src/shims/svg_dom.js#L117)
 
 ```javascript
 function fit(e)
@@ -1225,7 +1237,7 @@ function fit(e)
 |---|---|---|---|
 | `e` |  |  |  |
 
-*Calls:* [`M`](#m), [`box`](#box), [`ratio`](#ratio), [`size`](#size)
+*Calls:* [`I`](src.js_webaudio.c.md#i), [`M`](#m), [`box`](#box), [`ratio`](#ratio), [`size`](#size)
 
 *Called by:* [`ctm`](#ctm)
 
@@ -1235,7 +1247,7 @@ function fit(e)
 
 ### `ctm`
 
-`function` | [src/shims/svg_dom.js:121](../../src/shims/svg_dom.js#L121)
+`function` | [src/shims/svg_dom.js:123](../../src/shims/svg_dom.js#L123)
 
 ```javascript
 function ctm(e, screen)
@@ -1248,7 +1260,7 @@ function ctm(e, screen)
 | `e` |  |  |  |
 | `screen` |  |  |  |
 
-*Calls:* [`fit`](#fit), [`length`](#length), [`own`](#own)
+*Calls:* [`I`](src.js_webaudio.c.md#i), [`fit`](#fit), [`length`](#length), [`own`](#own)
 
 ---
 
@@ -1256,7 +1268,7 @@ function ctm(e, screen)
 
 ### `arc`
 
-`function` | [src/shims/svg_dom.js:133](../../src/shims/svg_dom.js#L133)
+`function` | [src/shims/svg_dom.js:135](../../src/shims/svg_dom.js#L135)
 
 ```javascript
 function arc(out, x0, y0, rx, ry, phi, large, sweep, x, y)
@@ -1285,7 +1297,7 @@ function arc(out, x0, y0, rx, ry, phi, large, sweep, x, y)
 
 ### `k`
 
-`function` `const` | [src/shims/svg_dom.js:137](../../src/shims/svg_dom.js#L137)
+`function` `const` | [src/shims/svg_dom.js:139](../../src/shims/svg_dom.js#L139)
 
 ```javascript
 const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * Y * Y - ry * ry * X * X) / (rx * rx * Y * Y + ry * ry * X * X))), cX = k * rx * Y / ry, cY = -k * ry * X / rx;
@@ -1303,7 +1315,7 @@ const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry 
 
 ### `flatten`
 
-`function` | [src/shims/svg_dom.js:143](../../src/shims/svg_dom.js#L143)
+`function` | [src/shims/svg_dom.js:145](../../src/shims/svg_dom.js#L145)
 
 ```javascript
 function flatten(ds)
@@ -1327,7 +1339,7 @@ A path as polylines, one per subpath.
 
 ### `to`
 
-`function` `const` | [src/shims/svg_dom.js:155](../../src/shims/svg_dom.js#L155)
+`function` `const` | [src/shims/svg_dom.js:157](../../src/shims/svg_dom.js#L157)
 
 ```javascript
 const to = (X, Y) => { if (!cur) { cur = [[x, y]]; subs.push(cur); } cur.push([X, Y]); x = X; y = Y; total++; };
@@ -1348,7 +1360,7 @@ const to = (X, Y) => { if (!cur) { cur = [[x, y]]; subs.push(cur); } cur.push([X
 
 ### `cubic`
 
-`function` `const` | [src/shims/svg_dom.js:156](../../src/shims/svg_dom.js#L156)
+`function` `const` | [src/shims/svg_dom.js:158](../../src/shims/svg_dom.js#L158)
 
 ```javascript
 const cubic = (a, b, c, e, X, Y) => { const x0 = x, y0 = y; for (let i = 1; i <= STEPS; i++) { const t = i / STEPS, u = 1 - t; to(u * u * u * x0 + 3 * u * u * t * a + 3 * u * t * t * c + t * t * t * X, u * u * u * y0 + 3 * u * u * t * b + 3 * u * t * t * e + t * t * t * Y); } x = X; y = Y; };
@@ -1375,7 +1387,7 @@ const cubic = (a, b, c, e, X, Y) => { const x0 = x, y0 = y; for (let i = 1; i <=
 
 ### `quad`
 
-`function` `const` | [src/shims/svg_dom.js:157](../../src/shims/svg_dom.js#L157)
+`function` `const` | [src/shims/svg_dom.js:159](../../src/shims/svg_dom.js#L159)
 
 ```javascript
 const quad = (a, b, X, Y) => { const x0 = x, y0 = y; for (let i = 1; i <= STEPS; i++) { const t = i / STEPS, u = 1 - t; to(u * u * x0 + 2 * u * t * a + t * t * X, u * u * y0 + 2 * u * t * b + t * t * Y); } x = X; y = Y; };
@@ -1400,7 +1412,7 @@ const quad = (a, b, X, Y) => { const x0 = x, y0 = y; for (let i = 1; i <= STEPS;
 
 ### `n`
 
-`function` `const` | [src/shims/svg_dom.js:175](../../src/shims/svg_dom.js#L175)
+`function` `const` | [src/shims/svg_dom.js:177](../../src/shims/svg_dom.js#L177)
 
 ```javascript
 const points = e => { const n = (String(e.getAttribute('points') || '').match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || []).map(Number), o = []; for (let i = 0; i + 1 < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; };
@@ -1420,7 +1432,7 @@ const points = e => { const n = (String(e.getAttribute('points') || '').match(/[
 
 ### `ring`
 
-`function` `const` | [src/shims/svg_dom.js:176](../../src/shims/svg_dom.js#L176)
+`function` `const` | [src/shims/svg_dom.js:178](../../src/shims/svg_dom.js#L178)
 
 ```javascript
 const ring = (cx, cy, rx, ry) => { const o = [], N = 256; for (let i = 0; i <= N; i++) { const a = 2 * Math.PI * i / N; o.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return [o]; };
@@ -1443,7 +1455,7 @@ const ring = (cx, cy, rx, ry) => { const o = [], N = 256; for (let i = 0; i <= N
 
 ### `outline`
 
-`function` | [src/shims/svg_dom.js:177](../../src/shims/svg_dom.js#L177)
+`function` | [src/shims/svg_dom.js:179](../../src/shims/svg_dom.js#L179)
 
 ```javascript
 function outline(e)
@@ -1465,7 +1477,7 @@ function outline(e)
 
 ### `L`
 
-`function` `const` | [src/shims/svg_dom.js:178](../../src/shims/svg_dom.js#L178)
+`function` `const` | [src/shims/svg_dom.js:180](../../src/shims/svg_dom.js#L180)
 
 ```javascript
 const L = (a, dim, v) => length(e, a, dim, v || '0');
@@ -1489,7 +1501,7 @@ const L = (a, dim, v) => length(e, a, dim, v || '0');
 
 ### `join`
 
-`function` `const` | [src/shims/svg_dom.js:190](../../src/shims/svg_dom.js#L190)
+`function` `const` | [src/shims/svg_dom.js:192](../../src/shims/svg_dom.js#L192)
 
 ```javascript
 const join = (r, x, y) => { if (!r) return [x, y, x, y]; if (x < r[0]) r[0] = x; if (y < r[1]) r[1] = y; if (x > r[2]) r[2] = x; if (y > r[3]) r[3] = y; return r; };
@@ -1511,7 +1523,7 @@ const join = (r, x, y) => { if (!r) return [x, y, x, y]; if (x < r[0]) r[0] = x;
 
 ### `textBox`
 
-`function` | [src/shims/svg_dom.js:193](../../src/shims/svg_dom.js#L193)
+`function` | [src/shims/svg_dom.js:195](../../src/shims/svg_dom.js#L195)
 
 ```javascript
 function textBox(e)
@@ -1533,7 +1545,7 @@ function textBox(e)
 
 ### `bounds`
 
-`function` | [src/shims/svg_dom.js:200](../../src/shims/svg_dom.js#L200)
+`function` | [src/shims/svg_dom.js:202](../../src/shims/svg_dom.js#L202)
 
 ```javascript
 function bounds(e, depth)
@@ -1546,7 +1558,7 @@ function bounds(e, depth)
 | `e` |  |  |  |
 | `depth` |  |  |  |
 
-*Calls:* [`join`](#join), [`length`](#length), [`outline`](#outline), [`own`](#own), [`textBox`](#textbox)
+*Calls:* [`I`](src.js_webaudio.c.md#i), [`join`](#join), [`length`](#length), [`outline`](#outline), [`own`](#own), [`textBox`](#textbox)
 
 ---
 
@@ -1554,7 +1566,7 @@ function bounds(e, depth)
 
 ### `step`
 
-`function` `const` | [src/shims/svg_dom.js:213](../../src/shims/svg_dom.js#L213)
+`function` `const` | [src/shims/svg_dom.js:215](../../src/shims/svg_dom.js#L215)
 
 ```javascript
 const step = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1575,7 +1587,7 @@ const step = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 ### `measure`
 
-`function` | [src/shims/svg_dom.js:214](../../src/shims/svg_dom.js#L214)
+`function` | [src/shims/svg_dom.js:216](../../src/shims/svg_dom.js#L216)
 
 ```javascript
 function measure(e)
@@ -1597,7 +1609,7 @@ function measure(e)
 
 ### `even`
 
-`function` | [src/shims/svg_dom.js:222](../../src/shims/svg_dom.js#L222)
+`function` | [src/shims/svg_dom.js:224](../../src/shims/svg_dom.js#L224)
 
 ```javascript
 isPointInFill(q) { let w = 0; const even = (this.getAttribute('fill-rule') || '') === 'evenodd'; for (const p of outline(this)) for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if ((a[1] <= q.y) !== (b[1] <= q.y) && q.x < a[0] + (q.y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) w += a[1] < b[1] ? 1 : -1; } return even ? (w & 1) === 1 : w !== 0; },
@@ -1617,7 +1629,7 @@ isPointInFill(q) { let w = 0; const even = (this.getAttribute('fill-rule') || ''
 
 ### `w`
 
-`function` | [src/shims/svg_dom.js:223](../../src/shims/svg_dom.js#L223)
+`function` | [src/shims/svg_dom.js:225](../../src/shims/svg_dom.js#L225)
 
 ```javascript
 isPointInStroke(q) { const w = (parseFloat(g.getComputedStyle(this).strokeWidth) || 1) / 2; for (const p of outline(this)) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = step(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a[0]) * (b[0] - a[0]) + (q.y - a[1]) * (b[1] - a[1])) / (l * l))); if (Math.hypot(q.x - a[0] - t * (b[0] - a[0]), q.y - a[1] - t * (b[1] - a[1])) <= w) return true; } return false; }
@@ -1641,7 +1653,7 @@ isPointInStroke(q) { const w = (parseFloat(g.getComputedStyle(this).strokeWidth)
 
 ### `iface0`
 
-`function` | [src/shims/svg_dom.js:252](../../src/shims/svg_dom.js#L252)
+`function` | [src/shims/svg_dom.js:254](../../src/shims/svg_dom.js#L254)
 
 ```javascript
 function iface0(n) { if (typeof g[n] !== 'function') { const F = { [n]: function () { throw new TypeError('Illegal constructor.'); } }[n]; Object.defineProperty(g, n, { value: F, writable: true, configurable: true }); } return g[n].prototype; }
@@ -1663,7 +1675,7 @@ function iface0(n) { if (typeof g[n] !== 'function') { const F = { [n]: function
 
 ### `viewBox`
 
-`method` | [src/shims/svg_dom.js:68](../../src/shims/svg_dom.js#L68)
+`method` | [src/shims/svg_dom.js:69](../../src/shims/svg_dom.js#L69)
 
 ```javascript
 get viewBox() { return once(this, 'viewBox', () => { const r = new SVGRect(K.KEY, this); return pair.Rect(() => r); }); },
@@ -1679,7 +1691,7 @@ get viewBox() { return once(this, 'viewBox', () => { const r = new SVGRect(K.KEY
 
 ### `preserveAspectRatio`
 
-`method` | [src/shims/svg_dom.js:69](../../src/shims/svg_dom.js#L69)
+`method` | [src/shims/svg_dom.js:70](../../src/shims/svg_dom.js#L70)
 
 ```javascript
 get preserveAspectRatio() { return once(this, 'par', () => { const r = new SVGPreserveAspectRatio(K.KEY, this); return pair.PreserveAspectRatio(() => r); }); }
@@ -1695,7 +1707,7 @@ get preserveAspectRatio() { return once(this, 'par', () => { const r = new SVGPr
 
 ### `pathLength`
 
-`method` | [src/shims/svg_dom.js:219](../../src/shims/svg_dom.js#L219)
+`method` | [src/shims/svg_dom.js:221](../../src/shims/svg_dom.js#L221)
 
 ```javascript
 get pathLength() { return once(this, 'pathLength', () => pair.Number(() => +this.getAttribute('pathLength') || 0, v => this.setAttribute('pathLength', String(+v)))); },
@@ -1711,7 +1723,7 @@ get pathLength() { return once(this, 'pathLength', () => pair.Number(() => +this
 
 ### `getTotalLength`
 
-`method` | [src/shims/svg_dom.js:220](../../src/shims/svg_dom.js#L220)
+`method` | [src/shims/svg_dom.js:222](../../src/shims/svg_dom.js#L222)
 
 ```javascript
 getTotalLength() { return measure(this); },
@@ -1725,7 +1737,7 @@ getTotalLength() { return measure(this); },
 
 ### `getPointAtLength`
 
-`method` | [src/shims/svg_dom.js:221](../../src/shims/svg_dom.js#L221)
+`method` | [src/shims/svg_dom.js:223](../../src/shims/svg_dom.js#L223)
 
 ```javascript
 getPointAtLength(at) { at = Math.max(0, +at || 0); let last = [0, 0]; for (const p of outline(this)) for (let i = 1; i < p.length; i++) { const n = step(p[i - 1], p[i]); last = p[i]; if (n && at <= n) return new g.DOMPoint(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * at / n, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * at / n); at -= n; } return new g.DOMPoint(last[0], last[1]); },
@@ -1745,7 +1757,7 @@ getPointAtLength(at) { at = Math.max(0, +at || 0); let last = [0, 0]; for (const
 
 ### `isPointInFill`
 
-`method` | [src/shims/svg_dom.js:222](../../src/shims/svg_dom.js#L222)
+`method` | [src/shims/svg_dom.js:224](../../src/shims/svg_dom.js#L224)
 
 ```javascript
 isPointInFill(q) { let w = 0; const even = (this.getAttribute('fill-rule') || '') === 'evenodd'; for (const p of outline(this)) for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if ((a[1] <= q.y) !== (b[1] <= q.y) && q.x < a[0] + (q.y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) w += a[1] < b[1] ? 1 : -1; } return even ? (w & 1) === 1 : w !== 0; },
@@ -1765,7 +1777,7 @@ isPointInFill(q) { let w = 0; const even = (this.getAttribute('fill-rule') || ''
 
 ### `isPointInStroke`
 
-`method` | [src/shims/svg_dom.js:223](../../src/shims/svg_dom.js#L223)
+`method` | [src/shims/svg_dom.js:225](../../src/shims/svg_dom.js#L225)
 
 ```javascript
 isPointInStroke(q) { const w = (parseFloat(g.getComputedStyle(this).strokeWidth) || 1) / 2; for (const p of outline(this)) for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = step(a, b) || 1, t = Math.max(0, Math.min(1, ((q.x - a[0]) * (b[0] - a[0]) + (q.y - a[1]) * (b[1] - a[1])) / (l * l))); if (Math.hypot(q.x - a[0] - t * (b[0] - a[0]), q.y - a[1] - t * (b[1] - a[1])) <= w) return true; } return false; }
@@ -1785,7 +1797,7 @@ isPointInStroke(q) { const w = (parseFloat(g.getComputedStyle(this).strokeWidth)
 
 ### `getNumberOfChars`
 
-`method` | [src/shims/svg_dom.js:240](../../src/shims/svg_dom.js#L240)
+`method` | [src/shims/svg_dom.js:242](../../src/shims/svg_dom.js#L242)
 
 ```javascript
 getNumberOfChars() { return String(this.textContent || '').length; }, getComputedTextLength() { const b = textBox(this); return b ? b[2] - b[0] : 0; },
@@ -1799,7 +1811,7 @@ getNumberOfChars() { return String(this.textContent || '').length; }, getCompute
 
 ### `getSubStringLength`
 
-`method` | [src/shims/svg_dom.js:241](../../src/shims/svg_dom.js#L241)
+`method` | [src/shims/svg_dom.js:243](../../src/shims/svg_dom.js#L243)
 
 ```javascript
 getSubStringLength(i, n) { const s = String(this.textContent || ''); return s.length ? this.getComputedTextLength() * s.substr(i, n).length / s.length : 0; }
@@ -1818,11 +1830,13 @@ getSubStringLength(i, n) { const s = String(this.textContent || ''); return s.le
 
 ### `createSVGPoint`
 
-`method` | [src/shims/svg_dom.js:245](../../src/shims/svg_dom.js#L245)
+`method` | [src/shims/svg_dom.js:247](../../src/shims/svg_dom.js#L247)
 
 ```javascript
 createSVGPoint() { return new g.DOMPoint(0, 0); }, createSVGMatrix() { return I(); }, createSVGRect() { return new g.DOMRect(0, 0, 0, 0); }, createSVGNumber() { return { value: 0 }; },
 ```
+
+*Calls:* [`I`](src.js_webaudio.c.md#i)
 
 ---
 
@@ -1830,7 +1844,7 @@ createSVGPoint() { return new g.DOMPoint(0, 0); }, createSVGMatrix() { return I(
 
 ### `createSVGLength`
 
-`method` | [src/shims/svg_dom.js:246](../../src/shims/svg_dom.js#L246)
+`method` | [src/shims/svg_dom.js:248](../../src/shims/svg_dom.js#L248)
 
 ```javascript
 createSVGLength() { const e = d.createElementNS('http://www.w3.org/2000/svg', 'rect'); return new SVGLength(K.KEY, e, 'width', 'x', '0'); }, createSVGAngle() { return { unitType: 1, value: 0, valueInSpecifiedUnits: 0, valueAsString: '0' }; },
@@ -1844,12 +1858,12 @@ createSVGLength() { const e = d.createElementNS('http://www.w3.org/2000/svg', 'r
 
 ### `createSVGTransform`
 
-`method` | [src/shims/svg_dom.js:247](../../src/shims/svg_dom.js#L247)
+`method` | [src/shims/svg_dom.js:249](../../src/shims/svg_dom.js#L249)
 
 ```javascript
 createSVGTransform() { return new SVGTransform(K.KEY, 1, I(), 0); }, createSVGTransformFromMatrix(m) { return new SVGTransform(K.KEY, 1, new g.DOMMatrix(m), 0); }, get currentTranslate() { return new g.DOMPoint(0, 0); }
 ```
 
-*Calls:* [`SVGTransform`](#svgtransform), [`SVGTransformList.createSVGTransformFromMatrix`](#svgtransformlist-createsvgtransformfrommatrix)
+*Calls:* [`I`](src.js_webaudio.c.md#i), [`SVGTransform`](#svgtransform), [`SVGTransformList.createSVGTransformFromMatrix`](#svgtransformlist-createsvgtransformfrommatrix)
 
 ---

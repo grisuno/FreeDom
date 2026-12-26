@@ -1,13 +1,13 @@
 # `include/chrome_layout.h`
 
-> Source: [include/chrome_layout.h:1](../../include/chrome_layout.h#L1) | language `h` | coverage 60.0% | [API index](../index.md)
+> Source: [include/chrome_layout.h:1](../../include/chrome_layout.h#L1) | language `h` | coverage 60.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`chl_rect`](#chl_rect), [`chl_layout`](#chl_layout), [`chl_findbar`](#chl_findbar)
 - **Enums:** [`chl_status`](#chl_status), [`chl_part`](#chl_part), [`chl_find_part`](#chl_find_part), [`chl_identity`](#chl_identity)
 - **Type Aliases:** [`h`](#h), [`width`](#width), [`close`](#close)
-- **Functions:** [`chl_set_actions`](#chl_set_actions), [`chl_set_offer`](#chl_set_offer), [`chl_tab_rect`](#chl_tab_rect), [`chl_tab_close_rect`](#chl_tab_close_rect), [`chl_rect_has`](#chl_rect_has), [`chl_tab_drop_index`](#chl_tab_drop_index), [`chl_move_index`](#chl_move_index), [`chl_tab_for_digit`](#chl_tab_for_digit), [`chl_tab_fallback_title`](#chl_tab_fallback_title), [`chl_identity_label`](#chl_identity_label)
+- **Functions:** [`chl_set_actions`](#chl_set_actions), [`chl_set_offer`](#chl_set_offer), [`chl_hide`](#chl_hide), [`chl_tab_rect`](#chl_tab_rect), [`chl_tab_close_rect`](#chl_tab_close_rect), [`chl_rect_has`](#chl_rect_has), [`chl_tab_drop_index`](#chl_tab_drop_index), [`chl_move_index`](#chl_move_index), [`chl_tab_for_digit`](#chl_tab_for_digit), [`chl_tab_fallback_title`](#chl_tab_fallback_title), [`chl_identity_label`](#chl_identity_label)
 - **Macros:** [`CHL_PAD`](#chl_pad), [`CHL_TAB_TOP_GAP`](#chl_tab_top_gap), [`CHL_TAB_MIN_W`](#chl_tab_min_w), [`CHL_TAB_MAX_W`](#chl_tab_max_w), [`CHL_TAB_GAP`](#chl_tab_gap), [`CHL_TAB_CLOSE`](#chl_tab_close), [`CHL_TAB_CLOSE_MIN_W`](#chl_tab_close_min_w), [`CHL_NEWTAB_W`](#chl_newtab_w), [`CHL_WIN_BTN_W`](#chl_win_btn_w), [`CHL_DRAG_MIN`](#chl_drag_min), [`CHL_BTN`](#chl_btn), [`CHL_BTN_GAP`](#chl_btn_gap), [`CHL_ID_W`](#chl_id_w), [`CHL_STAR_W`](#chl_star_w), [`CHL_OFFER_W`](#chl_offer_w), [`CHL_OFFER_MIN_URL`](#chl_offer_min_url), [`CHL_STAR_MIN_URL`](#chl_star_min_url), [`CHL_MORE_W`](#chl_more_w), [`CHL_DRAG_THRESHOLD`](#chl_drag_threshold), [`CHL_MAX_ACTIONS`](#chl_max_actions), [`CHL_ACTIONS_MIN_URL`](#chl_actions_min_url), [`CHL_FIND_FIELD_W`](#chl_find_field_w), [`CHL_FIND_BTN`](#chl_find_btn), [`CHL_FIND_COUNT_W`](#chl_find_count_w)
 
 ## Type Diagram
@@ -67,7 +67,7 @@ typedef struct chl_layout
 
 ### `chl_findbar`
 
-`struct` | [include/chrome_layout.h:147](../../include/chrome_layout.h#L147)
+`struct` | [include/chrome_layout.h:150](../../include/chrome_layout.h#L150)
 
 ```c
 typedef struct chl_findbar
@@ -105,7 +105,7 @@ typedef enum chl_part
 
 ### `chl_find_part`
 
-`enum` | [include/chrome_layout.h:138](../../include/chrome_layout.h#L138)
+`enum` | [include/chrome_layout.h:141](../../include/chrome_layout.h#L141)
 
 ```c
 typedef enum chl_find_part
@@ -117,7 +117,7 @@ typedef enum chl_find_part
 
 ### `chl_identity`
 
-`enum` | [include/chrome_layout.h:160](../../include/chrome_layout.h#L160)
+`enum` | [include/chrome_layout.h:163](../../include/chrome_layout.h#L163)
 
 ```c
 typedef enum chl_identity
@@ -155,7 +155,7 @@ typedef struct chl_layout { double width;
 
 ### `close`
 
-`type_alias` | [include/chrome_layout.h:146](../../include/chrome_layout.h#L146)
+`type_alias` | [include/chrome_layout.h:149](../../include/chrome_layout.h#L149)
 
 ```c
 typedef struct chl_findbar { chl_rect bar, field, prev, next, count, close;
@@ -209,11 +209,31 @@ The chip in the pill, left of its star (after chl_set_actions). on = 0 takes it 
 
 ---
 
+<a id="chl_hide"></a>
+
+### `chl_hide`
+
+`function` | [include/chrome_layout.h:104](../../include/chrome_layout.h#L104)
+
+```c
+void chl_hide(chl_layout *l);
+```
+
+No chrome at all (spec/fullscreen.md): every part is empty and every point is the page's.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `chl_layout *` |  |  |
+
+---
+
 <a id="chl_tab_rect"></a>
 
 ### `chl_tab_rect`
 
-`function` | [include/chrome_layout.h:104](../../include/chrome_layout.h#L104)
+`function` | [include/chrome_layout.h:107](../../include/chrome_layout.h#L107)
 
 ```c
 int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);
@@ -241,7 +261,7 @@ Tab i's rectangle / its close button.
 
 ### `chl_tab_close_rect`
 
-`function` | [include/chrome_layout.h:105](../../include/chrome_layout.h#L105)
+`function` | [include/chrome_layout.h:108](../../include/chrome_layout.h#L108)
 
 ```c
 int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);
@@ -263,7 +283,7 @@ int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);
 
 ### `chl_rect_has`
 
-`function` | [include/chrome_layout.h:108](../../include/chrome_layout.h#L108)
+`function` | [include/chrome_layout.h:111](../../include/chrome_layout.h#L111)
 
 ```c
 int chl_rect_has(chl_rect r, double x, double y);
@@ -289,7 +309,7 @@ int chl_rect_has(chl_rect r, double x, double y);
 
 ### `chl_tab_drop_index`
 
-`function` | [include/chrome_layout.h:116](../../include/chrome_layout.h#L116)
+`function` | [include/chrome_layout.h:119](../../include/chrome_layout.h#L119)
 
 ```c
 int chl_tab_drop_index(const chl_layout *l, double x);
@@ -314,7 +334,7 @@ Absolute index of the visible tab slot under x (clamped to the visible tabs): wh
 
 ### `chl_move_index`
 
-`function` | [include/chrome_layout.h:120](../../include/chrome_layout.h#L120)
+`function` | [include/chrome_layout.h:123](../../include/chrome_layout.h#L123)
 
 ```c
 int chl_move_index(int i, int from, int to);
@@ -342,7 +362,7 @@ The single remapping for every index the GUI keeps.
 
 ### `chl_tab_for_digit`
 
-`function` | [include/chrome_layout.h:123](../../include/chrome_layout.h#L123)
+`function` | [include/chrome_layout.h:126](../../include/chrome_layout.h#L126)
 
 ```c
 int chl_tab_for_digit(int digit, int tab_count);
@@ -365,7 +385,7 @@ Ctrl+<digit>: 1..8 select that tab, 9 the last one (Firefox). -1 when there is n
 
 ### `chl_tab_fallback_title`
 
-`function` | [include/chrome_layout.h:128](../../include/chrome_layout.h#L128)
+`function` | [include/chrome_layout.h:131](../../include/chrome_layout.h#L131)
 
 ```c
 void chl_tab_fallback_title(const char *url, char *out, size_t cap);
@@ -391,7 +411,7 @@ Writes "" for NULL/empty. Truncates on a UTF-8 boundary; out is always NUL-termi
 
 ### `chl_identity_label`
 
-`function` `const` | [include/chrome_layout.h:179](../../include/chrome_layout.h#L179)
+`function` `const` | [include/chrome_layout.h:182](../../include/chrome_layout.h#L182)
 
 ```c
 const char *chl_identity_label(chl_identity id);
@@ -701,7 +721,7 @@ extension action buttons (spec/ext_pages.md 7)
 
 ### `CHL_FIND_FIELD_W`
 
-`macro` | [include/chrome_layout.h:133](../../include/chrome_layout.h#L133)
+`macro` | [include/chrome_layout.h:136](../../include/chrome_layout.h#L136)
 
 ```c
 #define CHL_FIND_FIELD_W
@@ -715,7 +735,7 @@ bar height
 
 ### `CHL_FIND_BTN`
 
-`macro` | [include/chrome_layout.h:135](../../include/chrome_layout.h#L135)
+`macro` | [include/chrome_layout.h:138](../../include/chrome_layout.h#L138)
 
 ```c
 #define CHL_FIND_BTN
@@ -727,7 +747,7 @@ bar height
 
 ### `CHL_FIND_COUNT_W`
 
-`macro` | [include/chrome_layout.h:136](../../include/chrome_layout.h#L136)
+`macro` | [include/chrome_layout.h:139](../../include/chrome_layout.h#L139)
 
 ```c
 #define CHL_FIND_COUNT_W

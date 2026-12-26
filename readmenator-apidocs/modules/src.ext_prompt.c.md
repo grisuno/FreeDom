@@ -18,10 +18,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_ext_prompt_c__xpr_build(["xpr_build"])
     n_include_ext_prompt_h__text["ext_prompt.text"]
-    n_src_shims_platform_js__clean["platform.clean"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_ext_prompt_c__xpr_build -.-> n_include_ext_prompt_h__text
-    n_src_ext_prompt_c__xpr_build -.-> n_src_shims_platform_js__clean
     n_src_ext_prompt_c__xpr_build -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -31,7 +29,7 @@ flowchart LR
 
 ### `build`
 
-`struct` | [src/ext_prompt.c:144](../../src/ext_prompt.c#L144)
+`struct` | [src/ext_prompt.c:111](../../src/ext_prompt.c#L111)
 
 ```c
 typedef struct build
@@ -45,7 +43,7 @@ typedef struct build
 
 ### `xpr_permission_text`
 
-`function` | [src/ext_prompt.c:131](../../src/ext_prompt.c#L131)
+`function` | [src/ext_prompt.c:98](../../src/ext_prompt.c#L98)
 
 ```c
 size_t xpr_permission_text(const char *p, size_t n, char *out, size_t cap)
@@ -66,7 +64,7 @@ What permission p lets an extension do, in Firefox's words, into out.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`xpr_permission_text`](#xpr_permission_text) (include/ext_prompt.h:77).
+> **Inherited:** Documentation from [`xpr_permission_text`](#xpr_permission_text) (include/ext_prompt.h:80).
 
 ---
 
@@ -74,7 +72,7 @@ What permission p lets an extension do, in Firefox's words, into out.
 
 ### `xpr_build`
 
-`function` | [src/ext_prompt.c:284](../../src/ext_prompt.c#L284)
+`function` | [src/ext_prompt.c:249](../../src/ext_prompt.c#L249)
 
 ```c
 int xpr_build(const xpr_in *in, double win_w, double win_h, double anchor_x, double top, xpr_measure measure, void *ctx, xpr_panel *out)
@@ -99,9 +97,9 @@ Lays the panel out under y = top, at anchor_x when it fits.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xpr_build`](#xpr_build) (include/ext_prompt.h:67).
+> **Inherited:** Documentation from [`xpr_build`](#xpr_build) (include/ext_prompt.h:70).
 
-*Calls:* [`text`](include.ext_prompt.h.md#text), [`clean`](src.shims.platform.js.md#clean), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`text`](include.ext_prompt.h.md#text), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -109,7 +107,7 @@ Lays the panel out under y = top, at anchor_x when it fits.
 
 ### `xpr_hit`
 
-`function` | [src/ext_prompt.c:356](../../src/ext_prompt.c#L356)
+`function` | [src/ext_prompt.c:327](../../src/ext_prompt.c#L327)
 
 ```c
 int xpr_hit(const xpr_panel *p, double x, double y)
@@ -131,7 +129,7 @@ int xpr_hit(const xpr_panel *p, double x, double y)
 
 ### `xpr_armed`
 
-`function` | [src/ext_prompt.c:363](../../src/ext_prompt.c#L363)
+`function` | [src/ext_prompt.c:334](../../src/ext_prompt.c#L334)
 
 ```c
 int xpr_armed(uint64_t shown_ms, uint64_t now_ms)
@@ -148,7 +146,7 @@ int xpr_armed(uint64_t shown_ms, uint64_t now_ms)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xpr_armed`](#xpr_armed) (include/ext_prompt.h:73).
+> **Inherited:** Documentation from [`xpr_armed`](#xpr_armed) (include/ext_prompt.h:76).
 
 ---
 

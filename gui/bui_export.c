@@ -311,6 +311,7 @@ void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left,
                            page_w, paint_png_deferred, &pfc);
 }
 
+/* max_h 0 = only the geometry asked for in w->paint_geom. */
 static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, double png_margin,
                                           double view_h, long max_h, long *out_h) {
     *out_h = 0;
@@ -350,7 +351,7 @@ static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, doub
         geom_from_layout(w, &L, png_left, png_margin, content_w, 0.0, g);
     }
 
-    if (content_h <= 0.0) { rc_free(&L); w->theme = saved; return NULL; }
+    if (max_h <= 0 || content_h <= 0.0) { rc_free(&L); w->theme = saved; return NULL; }
 
     long img_h = (long)(content_h + 2.0 * png_margin + 0.5);
     if (img_h > max_h) img_h = max_h;
@@ -379,13 +380,42 @@ static long write_doc_png(browser_window *w, const char *path) {
     return (st == CAIRO_STATUS_SUCCESS) ? img_h : -1;
 }
 
+/* A frame document's window: its own page, light, nothing focused. */
+static void frame_window(browser_window *fw, rd_doc *doc, jg_table *geom) {
+    memset(fw, 0, sizeof *fw);
+    fw->theme = ui_theme_for(UI_THEME_LIGHT);
+    fw->doc = doc;
+    fw->focused_input = -1;
+    fw->paint_geom = geom;
+}
+
+void frame_window_in(browser_window *fw, const browser_window *outer, rd_doc *doc, const char *name) {
+    frame_window(fw, doc, NULL);
+    const char *url = fh_name_url(name);
+    fw->cur_top = strdup(url);
+    if (url == name || (size_t)(url - name) > sizeof fw->frame_path) return;
+    memcpy(fw->frame_path, name, (size_t)(url - name) - 1);
+    fw->live.frames = outer->live.frames;
+}
+
+int frame_doc_geometry(rd_doc *doc, int bw, int bh, jg_table *out) {
+    browser_window fw;
+    long h = 0;
+    frame_window(&fw, doc, out);
+    (void)paint_doc_surface(&fw, (double)bw, 0.0, (double)bh, 0, &h);
+    return out->view_w > 0 ? 0 : -1;
+}
+
+/* Brings the frames' next tick forward to due (0 = no need). */
+static void frames_soon(browser_window *w, uint64_t due) {
+    if (due != 0 && (w->live.frames_due_ms == 0 || w->live.frames_due_ms > due)) w->live.frames_due_ms = due;
+}
+
 /* Renders a frame's document at its box size: a white canvas bw x bh with the page laid out at
  * that width from the top-left, clipped to the box (what an <iframe> with no scrolling shows). */
-static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,
-                                             int bw, int bh,
-                                             tab_fetch_fn img_fetch, void *fetch_ctx,
-                                             jg_table *geom, imc_cache *memo, browser_window *painter,
-                                             msp_hub *mse) {
+static cairo_surface_t *render_frame_surface(browser_window *w, const pv_view *view, tab *ft, const char *name,
+                                             int bw, int bh, tab_fetch_fn img_fetch, void *fetch_ctx,
+                                             jg_table *geom) {
     cairo_surface_t *out = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, bw, bh);
     if (cairo_surface_status(out) != CAIRO_STATUS_SUCCESS) {
         cairo_surface_destroy(out);
@@ -399,21 +429,19 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
     caps.images = true;
     caps.css = true;
     rd_doc *doc = NULL;
-    if (rd_build(view, caps, url, &doc) == RD_OK && rd_count(doc) > 0) {
+    if (rd_build(view, caps, fh_name_url(name), &doc) == RD_OK && rd_count(doc) > 0) {
         if (doc->canvas_bg >= 0) {     /* the root's background covers the canvas, past a short page */
             set_rgb(cr, rgb_from_packed(doc->canvas_bg));
             cairo_paint(cr);
         }
         browser_window fw;
-        memset(&fw, 0, sizeof fw);
-        fw.theme = ui_theme_for(UI_THEME_LIGHT);
-        fw.doc = doc;
-        fw.focused_input = -1;
+        frame_window_in(&fw, w, doc, name);
         fw.paint_geom = geom;
-        fw.img_memo = memo;
-        fw.painter = painter;
-        fw.live.mse = mse;   /* borrowed: the pictures of the frame's own MediaSources */
-        fw.cur_top = strdup(url);
+        fw.img_memo = fw.live.frame_imgs = w->live.frame_imgs;
+        fw.painter = (w->display != NULL) ? w : w->painter;
+        fw.live.mse = (msp_hub *)fh_frame_engine(w->live.frames, name);   /* borrowed: its MediaSources' pictures */
+        fw.frame_fetch = img_fetch;
+        fw.frame_fetch_ctx = fetch_ctx;
         if (ft != NULL && img_fetch != NULL) {
             load_images(&fw, ft, img_fetch, fetch_ctx, 0);
             load_bg_images(&fw, ft, img_fetch, fetch_ctx, 0);   /* a frame's CSS backgrounds too */
@@ -428,6 +456,7 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
         free_images(&fw);
         free_bg_images(&fw);
         free(fw.cur_top);
+        frames_soon(w, fw.live.frames_due_ms);   /* a frame inside it was measured */
     }
     rd_free(doc);
     cairo_destroy(cr);
@@ -438,16 +467,35 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
  * resolves against the top document like any subresource. */
 const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft,
                                       char abs[URL_MAX_LEN + 1]) {
-    if (w->live.frames == NULL || w->cur_top == NULL || !is_frame_href(href)) return NULL;
+    return frame_href_abs(w, href, abs) ? fh_frame_view(w->live.frames, abs, ft) : NULL;
+}
+
+int frame_href_token(const char *href) {
+    if (!is_frame_href(href)) return 0;
     const char *raw = href + sizeof PV_FRAME_SCHEME - 1;
-    if (url_resolve_https(w->cur_top, raw, abs, URL_MAX_LEN + 1) != URL_OK) {
+    size_t n = strspn(raw, "0123456789");
+    return n > 0 && n < 10 && raw[n] == ':' ? atoi(raw) : 0;
+}
+
+int frame_href_abs(const browser_window *w, const char *href, char abs[URL_MAX_LEN + 1]) {
+    if (w->live.frames == NULL || w->cur_top == NULL || !is_frame_href(href)) return 0;
+    const char *raw = href + sizeof PV_FRAME_SCHEME - 1;
+    int token = frame_href_token(href);
+    size_t at = 0;
+    if (token > 0) {
+        int n = snprintf(abs, URL_MAX_LEN + 1, "%s%s%d:", w->frame_path, w->frame_path[0] != '\0' ? "." : "", token);
+        if (n < 0 || (size_t)n > URL_MAX_LEN) return 0;
+        at = (size_t)n;
+        raw = strchr(raw, ':') + 1;
+    }
+    if (url_resolve_https(w->cur_top, raw, abs + at, URL_MAX_LEN + 1 - at) != URL_OK) {
         /* A local (file://) page has no https base to resolve against: an absolute https src is
          * its own resolution, anything else cannot name a frame. */
         size_t rl = strlen(raw);
-        if (strncmp(raw, "https://", 8) != 0 || rl > URL_MAX_LEN) return NULL;
-        memcpy(abs, raw, rl + 1);
+        if (strncmp(raw, "https://", 8) != 0 || rl > URL_MAX_LEN - at) return 0;
+        memcpy(abs + at, raw, rl + 1);
     }
-    return fh_frame_view(w->live.frames, abs, ft);
+    return 1;
 }
 
 /* The viewport of the live frame in block b: the box it was last painted in, or the size it
@@ -463,14 +511,18 @@ void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *b
 
 /* Blits a live frame over its box dw x dh; a box of another size than its picture asks for a new
  * one at that size on the next loop pass. */
-void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh) {
+void blit_frame_box(cairo_t *cr, browser_window *w, const rd_block *b, const ui_image *im, double dw, double dh) {
     int sw = cairo_image_surface_get_width(im->surface), sh = cairo_image_surface_get_height(im->surface);
     int bw = (int)lround(fmin(dw, FRAME_BOX_MAX)), bh = (int)lround(fmin(dh, FRAME_BOX_MAX));
     if (w->live.frames != NULL && bw > 0 && bh > 0 && (bw != im->box_w || bh != im->box_h)) {
         ui_image *slot = (ui_image *)im;
         slot->box_w = bw;
         slot->box_h = bh;
-        if (bw != sw || bh != sh) {
+        if (w->frame_path[0] != '\0') {   /* nobody paints this window twice: its picture is drawn now */
+            fill_frame_slot(w, b, slot, w->frame_fetch, w->frame_fetch_ctx);
+            sw = cairo_image_surface_get_width(im->surface);
+            sh = cairo_image_surface_get_height(im->surface);
+        } else if (bw != sw || bh != sh) {
             w->live.frames_gen = ~fh_generation(w->live.frames);
             w->live.frames_due_ms = now_ms() + 1;
         }
@@ -488,20 +540,20 @@ void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
     if (v == NULL) return;
     int bw = 0, bh = 0;
     frame_view_size(w, b, &bw, &bh);
-    jg_table g;
-    jg_init(&g);
-    if (w->live.frames != NULL && w->live.frame_imgs == NULL)
-        w->live.frame_imgs = imc_new(FC_FRAME_IMG_MEMO_ENTRIES, FC_FRAME_IMG_MEMO_BYTES, memo_surface_free);
-    cairo_surface_t *surf = render_frame_surface(v, ft, abs, bw, bh, img_fetch, fetch_ctx, &g,
-                                                 w->live.frame_imgs, (w->display != NULL) ? w : NULL,
-                                                 (msp_hub *)fh_frame_engine(w->live.frames, abs));
-    /* The frame's JS measures itself on the layout just painted (spec/frame_broker.md 9): a new
-     * table is delivered on the frames' next tick, which is brought forward. */
-    if (fh_set_geometry(w->live.frames, abs, &g) == 1) {
-        uint64_t soon = now_ms() + 16;
-        if (w->live.frames_due_ms == 0 || w->live.frames_due_ms > soon) w->live.frames_due_ms = soon;
+    cairo_surface_t *surf = NULL;
+    if (w->frame_path[0] != '\0' && slot->box_w <= 0) {   /* inside a frame: blit_frame_box knows the box */
+        surf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
+    } else {
+        jg_table g;
+        jg_init(&g);
+        if (w->live.frames != NULL && w->live.frame_imgs == NULL && w->frame_path[0] == '\0')
+            w->live.frame_imgs = imc_new(FC_FRAME_IMG_MEMO_ENTRIES, FC_FRAME_IMG_MEMO_BYTES, memo_surface_free);
+        surf = render_frame_surface(w, v, ft, abs, bw, bh, img_fetch, fetch_ctx, &g);
+        /* The frame's JS measures itself on the layout just painted (spec/frame_broker.md 9): a new
+         * table is delivered on the frames' next tick, which is brought forward. */
+        if (fh_set_geometry(w->live.frames, abs, &g) == 1) frames_soon(w, now_ms() + 16);
+        jg_free(&g);
     }
-    jg_free(&g);
     if (surf == NULL) return;
     if (slot->surface != NULL) cairo_surface_destroy(slot->surface);
     slot->surface = surf;
@@ -554,6 +606,28 @@ static int ensure_image_slots(browser_window *w) {
     return added;
 }
 
+/* One more waiting slot of the CSS-background table, unless url has one. Takes url. */
+static void bg_slot_add(browser_window *w, char *url) {
+    size_t k = w->bg_image_count;
+    ui_bg_image *g = NULL;
+    if (url != NULL && find_bg_image(w, url) == NULL && k < SIZE_MAX / sizeof *g - 1)
+        g = (ui_bg_image *)realloc(w->bg_images, (k + 1) * sizeof *g);
+    if (g == NULL) { free(url); return; }
+    w->bg_images = g;
+    memset(&g[k], 0, sizeof g[k]);
+    g[k].url = url;
+    g[k].box = -1;
+    g[k].deferred = IMG_DEFERRED;
+    w->bg_image_count++;
+}
+
+void svg_picture_slots(browser_window *w) {
+    for (size_t i = 0; i < rd_count(w->doc); ++i) {
+        char *url[SVG_EMBEDDED_MAX];
+        for (int k = 0, n = svg_embedded(rd_at(w->doc, i), url); k < n; ++k) bg_slot_add(w, url[k]);
+    }
+}
+
 /* The same for CSS backgrounds: a class a script set can name an image nothing asked for yet. Box
  * ids are the new document's, so the slots still waiting are re-aimed. */
 static void ensure_bg_slots(browser_window *w) {
@@ -572,18 +646,11 @@ static void ensure_bg_slots(browser_window *w) {
                 if (w->bg_images[k].box < 0) w->bg_images[k].box = (int)i;
                 continue;
             }
-            if (w->bg_image_count >= SIZE_MAX / sizeof *w->bg_images - 1) return;
-            ui_bg_image *g = (ui_bg_image *)realloc(w->bg_images, (w->bg_image_count + 1) * sizeof *g);
-            if (g == NULL) return;
-            w->bg_images = g;
-            memset(&g[k], 0, sizeof g[k]);
-            g[k].url = strdup(u);
-            g[k].box = (int)i;
-            if (g[k].url == NULL) return;
-            g[k].deferred = IMG_DEFERRED;
-            w->bg_image_count++;
+            bg_slot_add(w, strdup(u));
+            if (w->bg_image_count > k) w->bg_images[k].box = (int)i;
         }
     }
+    svg_picture_slots(w);
 }
 
 /* Settles every slot of one page that waits for r. */

@@ -35,9 +35,9 @@ static int css_text_emit(void *ctx, const char *s, size_t n) {
 }
 
 /* GETs one stylesheet through the trusted parent (TAG_SUBREQ: the full network
- * policy applies) and accepts it only as a 2xx CSS body. Returns the owned body or
- * NULL (logged). */
-static char *child_get_sheet(child_state *cs, const char *kind, const char *url, size_t *len) {
+ * policy applies) and accepts it only as a 2xx CSS body its integrity (NULL = none)
+ * admits. Returns the owned body or NULL (logged). */
+static char *child_get_sheet(child_state *cs, const char *kind, const char *url, const char *integrity, size_t *len) {
     int st = 0;
     char *body = NULL, *ctype = NULL;
     size_t blen = 0;
@@ -68,6 +68,10 @@ static char *child_get_sheet(child_state *cs, const char *kind, const char *url,
         return NULL;
     }
     free(ctype);
+    if (!child_sri_ok(cs, integrity, body, blen, url)) {
+        free(body);
+        return NULL;
+    }
     *len = blen;
     return body;
 }
@@ -121,7 +125,7 @@ static int sheet_expand(child_state *cs, const char *base, const char *body, siz
         if (base != NULL && tab_url_resolve(NULL, base, ims[i].url, url, sizeof url) == 0)
             target = url;
         size_t clen = 0;
-        char *cbody = child_get_sheet(cs, "@import", target, &clen);
+        char *cbody = child_get_sheet(cs, "@import", target, NULL, &clen);
         if (cbody == NULL) continue;
         css_text sub = { NULL, 0, 0 };
         if (sheet_expand(cs, target, cbody, clen, depth + 1, 1, left, &sub) != 0
@@ -375,7 +379,8 @@ void child_fetch_stylesheets(child_state *cs) {
         size_t blen = 0;
         uint32_t id = e->id;
         cs->csp_who.nonce = dom_get_attribute(cs->idx, e->node, "nonce", NULL);
-        char *body = (e->kind == LKS_SHEET) ? child_get_sheet(cs, "stylesheet", e->url, &blen) : NULL;
+        char *body = (e->kind == LKS_SHEET)
+            ? child_get_sheet(cs, "stylesheet", e->url, dom_get_attribute(cs->idx, e->node, "integrity", NULL), &blen) : NULL;
         int ok = body != NULL && sheet_text(cs, e->url, body, blen, &t) == 0;
         cs->csp_who.nonce = NULL;
         if (lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n) == 0 && ok)
@@ -417,11 +422,18 @@ static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
                       const char *body, size_t len) {
     child_state *cs = (child_state *)vctx;
     const char *url = "link";
+    const char *meta = NULL;
     lks_kind kind = LKS_SHEET;
-    for (size_t i = 0; i < lks_count(cs->links); ++i)
-        if (lks_at(cs->links, i)->id == id) { url = lks_at(cs->links, i)->url; kind = lks_at(cs->links, i)->kind; }
+    for (size_t i = 0; i < lks_count(cs->links); ++i) {
+        const lks_entry *e = lks_at(cs->links, i);
+        if (e->id != id) continue;
+        url = e->url;
+        kind = e->kind;
+        meta = dom_get_attribute(cs->idx, e->node, "integrity", NULL);
+    }
     int ok = status >= 200 && status < 300 && (kind != LKS_SHEET || ctype_is_css(ctype));
     if (!ok) log_external_skip(&cs->log, "stylesheet", status == 0 ? "blocked or failed" : "refused", url);
+    else if (kind == LKS_SHEET) ok = child_sri_ok(cs, meta, body, len, url);
     return link_accept(cs, id, ok ? body : NULL, len);
 }
 
@@ -442,7 +454,7 @@ void child_links_sync(child_state *cs) {
         cs->csp_who.nonce = dom_get_attribute(cs->idx, node, "nonce", NULL);
         if (du_is_data_url(e->url)) {          /* the sheet is in the URL: no request */
             size_t blen = 0;
-            char *body = child_get_sheet(cs, "stylesheet", e->url, &blen);
+            char *body = child_get_sheet(cs, "stylesheet", e->url, dom_get_attribute(cs->idx, node, "integrity", NULL), &blen);
             int r = link_accept(cs, id, body, blen);
             free(body);
             if (r >= 0) (void)jl_fire(cs->js, node, r);

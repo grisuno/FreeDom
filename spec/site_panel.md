@@ -7,8 +7,8 @@ Un navegador cuya misión es la seguridad tiene que poder **explicar** cómo lle
 versión de TLS, grupo de intercambio de claves negociado (¿híbrido post-cuántico?), si el
 certificado se verificó, por dónde se enrutó (directo / Tor / I2P) y qué permisos tiene el
 sitio (allow, JS, terceros, cookies). Firefox lo muestra en el panel del candado; Freedom lo
-muestra en un panel anclado a la insignia, con las dos acciones de soberanía del usuario
-(confiar en el sitio, activar JS) a un clic, sin atajos que recordar.
+muestra en un panel anclado a la insignia, con la acción de soberanía del usuario
+(confiar en el sitio o dejar de hacerlo) a un clic, sin atajos que recordar.
 
 ## Contrato (puro: sin I/O, sin Cairo, sin estado de ventana)
 
@@ -28,7 +28,7 @@ muestra en un panel anclado a la insignia, con las dos acciones de soberanía de
 | `identity` | `chl_identity_of` | lado confiable |
 | `tls_version`, `group` | `sf_response` del fetch que entregó ESTE documento | OpenSSL; igual se sanea |
 | `route` | `SP_ROUTE_DIRECT/TOR/I2P` | `net_realm` |
-| `allowlisted`, `js_site`, `trusted` | filtros de `allow.conf`/`js.conf` | lado confiable |
+| `listed`, `js_site`, `trusted` | filtros de `allow.conf`/`js.conf` | lado confiable |
 | `listable` | `he_make_line` sobre el host | lado confiable |
 
 ### Salida
@@ -47,8 +47,10 @@ muestra en un panel anclado a la insignia, con las dos acciones de soberanía de
   5. **Third parties** — `trusted` ⇒ `"Allowed (site trusted)"`, si no `"Blocked"`.
   6. **JavaScript** — `js_site` ⇒ `"On for this site"`, si no `"Off"`.
   7. **Cookies** — `trusted` ⇒ `"Session only, in memory"`, si no `"None"`.
-- Acciones (solo con host de red que `hostedit` acepta, `listable`): `SP_ACT_ALLOW` si
-  `!allowlisted`, `SP_ACT_JS` si `!js_site`. Un botón que no puede hacer nada no se ofrece
+- Una acción (solo con host de red que `hostedit` acepta, `listable`): `SP_ACT_TRUST` («Trust this
+  site») si falta en alguna de las dos listas, `SP_ACT_UNTRUST` («Stop trusting this site») si está
+  en ambas (`listed`). `allow.conf` sin `js.conf`, o al revés, no servía para usar un sitio: eran dos
+  botones y había que pulsar los dos. Un botón que no puede hacer nada no se ofrece
   (`localhost`, una IP literal entre corchetes).
 - Tono del titular: `GOOD` solo para `PQ`; `BAD` para `UNVERIFIED`/`INSECURE`; `WARN` para
   `CLASSICAL`/`WEAK`/`UNKNOWN`; `NEUTRAL` el resto. **Nunca verde por omisión.**
@@ -58,9 +60,10 @@ muestra en un panel anclado a la insignia, con las dos acciones de soberanía de
 - Ningún byte de la URL llega al pintor sin sanear (no hay control/escape/UTF-8 crudo).
 - El panel no afirma post-cuántico sin `identity == PQ`: un grupo `X25519MLKEM768` con una
   identidad desconocida no produce la fila híbrida.
-- Las acciones solo **añaden** a la lista (mismo `list_append_host` validado por `hostedit`);
-  quitar un host sigue siendo editar el archivo (falla cerrado: un clic no puede des-confiar
-  ni des-bloquear por accidente algo que el usuario escribió a mano).
+- La acción toca las dos listas o ninguna (`site_trust`): si la segunda no se puede escribir, la
+  primera se deshace. Dejar de confiar quita el host y el dominio superior que lo cubra, primero de
+  `js.conf`: lo que quede si algo falla es el permiso menor. Es el mismo interruptor del panel de la
+  estrella (`spec/bookmarks.md` §5).
 - Geometría: todo rectángulo es finito, de tamaño no negativo y queda dentro de la ventana
   cuando la ventana es mayor que `2·SP_MARGIN`.
 
@@ -68,7 +71,7 @@ muestra en un panel anclado a la insignia, con las dos acciones de soberanía de
 
 - **Dado** `https://example.org/x`, PQ, `TLSv1.3`/`X25519MLKEM768`, no allow, no js,
   **cuando** se construye, **entonces** título `example.org`, tono `GOOD`, fila Key exchange
-  híbrida, Certificate `Verified`, Third parties `Blocked`, y dos acciones (allow, js).
+  híbrida, Certificate `Verified`, Third parties `Blocked`, y una acción (`SP_ACT_TRUST`).
 - **Dado** la misma URL con identidad `UNKNOWN`, **entonces** no hay fila híbrida y el tono es
   `WARN`.
 - **Dado** `file:///tmp/a.html`, **entonces** título `Local file`, Connection `No network`,

@@ -3971,6 +3971,17 @@ static void test_dump_layout_empty_auto_float_has_zero_width(void **state) {
     assert_non_null(strstr(out, "total_h=20.0"));
 }
 
+/* A declared width is not cut to the line it is in, whatever it holds (CSS 2.1 10.3.9): Google's sign-in button. */
+static void test_dump_layout_declared_width_around_a_flex_overflows(void **state) {
+    (void)state;
+    char out[16384];
+    layout_flags("<html><head><style>body{margin:0}.p{width:184px}.i{display:inline-block}"
+              ".b{width:368px;height:20px}.f{display:flex}</style></head><body><div class=\"p\"><div class=\"i\">"
+              "<div class=\"b\"><div class=\"f\"><span>Continue</span></div></div></div></div></body></html>",
+              "--author-css", out, sizeof out);
+    assert_non_null(strstr(out, "x=0.0 top=0.0 w=368.0 h=20.0"));
+}
+
 /* spec/table_layout.md "Ancho declarado": the declared width of a table is a minimum. */
 static void test_dump_layout_table_grows_to_its_columns(void **state) {
     (void)state;
@@ -5289,6 +5300,7 @@ int main(void) {
         cmocka_unit_test(test_dump_layout_float_two_columns),
         cmocka_unit_test(test_dump_layout_float_holding_floats_beside_sibling_float),
         cmocka_unit_test(test_dump_layout_empty_auto_float_has_zero_width),
+        cmocka_unit_test(test_dump_layout_declared_width_around_a_flex_overflows),
         cmocka_unit_test(test_dump_layout_pulled_rail_single_margin),
         cmocka_unit_test(test_dump_layout_table_grows_to_its_columns),
         cmocka_unit_test(test_dump_layout_float_table_holding_a_float),

@@ -401,13 +401,13 @@ struct tab {
     int            last_net_granted; /* the current page was loaded with net granted */
     uint64_t       ext_mask;         /* extensions (bit = index) this load was given: only they may speak */
     uint64_t       ext_injected;     /* ...and those the parent injected into it since (spec/ext_inject.md) */
-    char          *storage_in;    /* localStorage seed for the next load (owned) */
+    tab_stored     storage_in[WST_AREAS];   /* storage seeds for the next load (owned) */
     uint8_t       *ext_in;        /* WebExtension bundle for the next load only (owned, spec/webext.md) */
     size_t         ext_in_len;
-    size_t         storage_in_len;
     char          *page_url;      /* current page URL (owned): base that gates JS navigation */
     int            page_rpolicy;  /* its Referrer Policy (rqm_rpolicy, spec/req_meta.md) */
     tab_cookie_fn  cookie;       /* the jar behind document.cookie (trusted loads) */
+    char          *cookie_top;   /* the page of the tab a frame is in, NULL = this is it */
     sqb           *batch;        /* deferred subrequests in flight (spec/subreq_async.md), lazily made */
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */
     tab_fetch_fn   fetcher;
@@ -498,7 +498,9 @@ int child_mse(void *vctx, const mw_req *q, mw_rep *rep);
 int child_media_pcm(void *vctx, const uint8_t *bytes, size_t len, mpc_set *out);
 int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);
 void child_net_drain(child_state *cs, int settle_ms);
-int child_start_parser_async(child_state *cs, const char *src);
+int child_start_parser_async(child_state *cs, const char *src, const char *integrity);
+/* Whether bytes that arrived are the ones integrity names (spec/sri.md); a refusal is logged. */
+int child_sri_ok(child_state *cs, const char *integrity, const char *body, size_t len, const char *url);
 double prof_now_ms(void);
 uint64_t child_now_us(void);
 /* The view just derived starts or stops animations: their events (spec/motion.md 5). */
@@ -551,7 +553,7 @@ int write_scroll(int wfd, child_state *cs);
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int run_js, int net, int reader, int prefers_dark,
                               int css, int viewport_w, const char *page_url,
-                              const char *storage, size_t storage_len);
+                              const tab_stored *storage);
 int write_ws(int wfd, child_state *cs);
 int write_storage(int wfd, child_state *cs);
 int write_opens(int wfd, child_state *cs);

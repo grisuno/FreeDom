@@ -231,7 +231,7 @@ offer:
 /* No control of the window holds the keyboard, so a paste goes where the keys go: the element the
  * page itself focused (an editor, a frame's field). */
 static int paste_to_page(browser_window *w) {
-    if (w->focused_input >= 0 || w->url_bar_focused || w->fip_focused || settings_field(w) != NULL) return 0;
+    if (w->focused_input >= 0 || w->url_bar_focused || w->fip_focused || panel_field(w) != NULL) return 0;
     if (w->live.fkey_uid != 0 && w->live.frames != NULL) return 1;
     return w->caps.js && w->live.tab_worker != NULL;
 }
@@ -272,22 +272,22 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
         free(t);
         return;
     }
-    if (!(w->fip_focused && w->fip_open) && settings_field(w) == NULL && !w->url_bar_focused
+    if (!(w->fip_focused && w->fip_open) && panel_field(w) == NULL && !w->url_bar_focused
         && field_paste(w, text, len)) return;
     for (size_t i = 0; i < len; ++i) {
         unsigned char c = (unsigned char)text[i];
         if (c < 0x20 || c == 0x7f) continue;
         if (w->fip_focused && w->fip_open) {
             fip_type(w, (const char *)&text[i], 1);
-        } else if (settings_field(w) != NULL) {
-            tf_insert(settings_field(w), (char)c);
+        } else if (panel_field(w) != NULL) {
+            tf_insert(panel_field(w), (char)c);
         } else if (w->url_bar_focused) {
             browser_url_bar_insert(&w->bs, (char)c);
         } else {
             return; /* nothing focused: paste goes nowhere */
         }
     }
-    if (settings_field(w) != NULL) settings_field_changed(w);
+    if (panel_field(w) != NULL) panel_field_changed(w);
 }
 
 /* Ctrl+V: pull the clipboard's text and insert it at the focused field's cursor.
@@ -297,7 +297,7 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
 void clipboard_paste(browser_window *w) {
     if (w->selection_offer == NULL || !w->selection_offer_has_text) return;
     /* Only paste when a text field is focused, else the bytes have nowhere to go. */
-    if (!ext_panel_editing(w) && !paste_to_page(w) && w->url_bar_focused == 0 && settings_field(w) == NULL && !(w->fip_open && w->fip_focused) &&
+    if (!ext_panel_editing(w) && !paste_to_page(w) && w->url_bar_focused == 0 && panel_field(w) == NULL && !(w->fip_open && w->fip_focused) &&
         !(w->focused_input >= 0 && (size_t)w->focused_input < w->input_count))
         return;
 
@@ -343,8 +343,8 @@ void clipboard_copy(browser_window *w) {
     char selbuf[BROWSER_URL_MAX];
     if (w->fip_open && w->fip_focused) {
         text = tf_text(&w->fip_field);
-    } else if (settings_field(w) != NULL) {
-        text = tf_text(settings_field(w));
+    } else if (panel_field(w) != NULL) {
+        text = tf_text(panel_field(w));
     } else if (field_focused(w) != NULL && !w->url_bar_focused) {
         char *t = field_selected(w);
         clipboard_set(w, t);
@@ -410,7 +410,7 @@ void clipboard_from_page(browser_window *w, const tab_page *page) {
 
 /* Copies the selection of the focused field, or of the URL bar, and removes it. */
 void clipboard_cut(browser_window *w) {
-    if (!w->url_bar_focused) { if (!w->fip_focused && settings_field(w) == NULL) field_cut(w); return; }
+    if (!w->url_bar_focused) { if (!w->fip_focused && panel_field(w) == NULL) field_cut(w); return; }
     if (!browser_url_bar_selection(&w->bs, NULL, NULL)) return;
     clipboard_copy(w);                       /* copies just the selection */
     browser_url_bar_delete_selection(&w->bs);
@@ -803,7 +803,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
     /* Find in page: Ctrl+F opens/refocuses the bar, F3 / Shift+F3 step through matches,
      * and the focused field takes the rest (spec/find_text.md). */
     if (ctrl && !shift && (sym == XKB_KEY_f || sym == XKB_KEY_F)) {
-        if (settings_shown(w)) settings_focus_search(w);
+        if (panel_shown(w)) panel_focus_search(w);
         else fip_open_bar(w);
         return;
     }
@@ -848,6 +848,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         redraw(w);
         return;
     }
+    if (star_key(w, sym, utf8, n, ctrl)) return;
     if (field_key(w, sym, utf8, n, ctrl, shift)) return;     /* the focused field edits itself */
     /* Ctrl+A selects all of the URL bar when it is focused. */
     if (ctrl && !shift && (sym == XKB_KEY_a || sym == XKB_KEY_A) && w->url_bar_focused) {
@@ -856,7 +857,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         return;
     }
     if (ctrl && !shift && (sym == XKB_KEY_a || sym == XKB_KEY_A) && w->focused_input < 0
-        && !settings_shown(w) && !w->live.js_edit_focus) {
+        && !panel_shown(w) && !w->live.js_edit_focus) {
         textsel_all(w);
         return;
     }
@@ -884,11 +885,9 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         return;
     }
 
-    /* Ctrl+B toggles a bookmark for the current page (title from the page). The
-     * bookmarks live encrypted in the profile; browse them via the menu's
-     * "Bookmarks & history" (about:bookmarks). */
+    /* Ctrl+B keeps the page in the bookmarks and shows the star panel (spec/bookmarks.md 5). */
     if (ctrl && !shift && (sym == XKB_KEY_b || sym == XKB_KEY_B)) {
-        bookmark_toggle_current(w);
+        star_open(w);
         return;
     }
 
@@ -1070,7 +1069,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
     }
 
     /* The settings panel: its fields and its focused control. The arrows still scroll it. */
-    if (settings_shown(w) && !w->url_bar_focused && settings_key(w, sym, utf8, n, ctrl)) {
+    if (panel_shown(w) && !w->url_bar_focused && panel_key(w, sym, utf8, n, ctrl)) {
         redraw(w);
         return;
     }

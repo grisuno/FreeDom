@@ -58,7 +58,7 @@ static int write_file_atomic(const char *path, const void *bytes, size_t len) {
 /* Saves a fetched resource to ~/Downloads/freedom instead of rendering it. The
  * filename is derived fail-closed from the hostile Content-Disposition / URL
  * (download module); the body is size-capped. The current page stays on screen. */
-static void save_download(browser_window *w, const char *url, const char *bytes,
+void save_download(browser_window *w, const char *url, const char *bytes,
                           size_t len, const char *ctype, const char *disp) {
     if (dl_check_size(len) != DL_OK) {
         browser_set_status(&w->bs, "Download refused: exceeds the size cap.", now_ms());
@@ -159,6 +159,7 @@ static void adopt_document(browser_window *w, fetch_job *j) {
 
     /* Image policy resolves srcs against this origin (the requested URL, as before). */
     set_cache(w, html, len, j->url);
+    coop_adopt(w, &j->coop_via, j->coop, j->url);
     w->cur_inline = j->inline_ok;
     w->cur_csp = j->csp;             /* set_cache dropped the previous one */
     j->csp = NULL;
@@ -243,7 +244,9 @@ static void ext_navigation_stopped(browser_window *w, fetch_job *j) {
             && browser_redirect_entry(&w->bs, j->ext_to) == BROWSER_OK) {
             int hops = w->ext_hops + 1;
             w->nav_redirect_from = j->url;
+            nav_by(w, j->nav_from, j->share_referrer);
             do_load_as(w, j->ext_to, job_cause(j));
+            nav_by(w, NULL, 0);
             w->nav_redirect_from = NULL;
             w->ext_hops = hops;
             redraw(w);
@@ -317,7 +320,9 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
                 /* The server sent us there, not the user: a POST answered with a
                  * redirect to a private address is refused like any other hop. */
                 w->nav_redirect_from = j->url;
+                nav_by(w, j->nav_from, j->share_referrer);
                 do_load_as(w, next, job_cause(j));
+                nav_by(w, NULL, 0);
                 w->nav_redirect_from = NULL;
             }
             redraw(w);
@@ -382,7 +387,7 @@ void drain_fetch_results(browser_window *w) {
     fetch_job *j;
     while (read(w->fetch_pipe[0], &j, sizeof j) == (ssize_t)sizeof j) {
         if (j->ask != NULL) {              /* its script is waiting; a navigation given up needs none */
-            if (!nt_cancelled(j->nav)) measure_answer(w, j->ask);
+            if (measure_wanted(j)) measure_answer(w, j->ask);
             fetch_job_free(j);
             continue;
         }
@@ -584,7 +589,7 @@ static unsigned menu_checked_bits(const browser_window *w) {
     if ((r = am_row_of(AM_READER)) >= 0 && w->reader) b |= 1u << (unsigned)r;
     if ((r = am_row_of(AM_FREEBUG)) >= 0 && freebug_is_open(w)) b |= 1u << (unsigned)r;
     if ((r = am_row_of(AM_BOOKMARK_PAGE)) >= 0
-        && prefs_bookmark_index(&w->prefs, browser_current_url(&w->bs)) >= 0) b |= 1u << (unsigned)r;
+        && bookmark_star_state(w) == 2) b |= 1u << (unsigned)r;
     return b;
 }
 
@@ -606,7 +611,7 @@ void menu_activate(browser_window *w, int row, am_part part) {
         case AM_NEW_TAB:       tab_new(w, NULL); break;
         case AM_REOPEN_TAB:    reopen_closed_tab(w); break;
         case AM_OPEN_FILE:     open_file_dialog(w); break;
-        case AM_BOOKMARK_PAGE: bookmark_toggle_current(w); break;
+        case AM_BOOKMARK_PAGE: star_open(w); break;
         case AM_BOOKMARKS:     open_internal(w, "about:bookmarks"); break;
         case AM_FIND:          fip_open_bar(w); break;
         case AM_READER:        toggle_reader(w); break;
@@ -630,7 +635,7 @@ static void draw_menu(cairo_t *cr, browser_window *w) {
         .hot_row = w->menu_hot_row,
         .hot_part = w->menu_hot_part,
         .zoom_pct = w->zoom_pct,
-        .bookmarked = prefs_bookmark_index(&w->prefs, browser_current_url(&w->bs)) >= 0,
+        .bookmarked = bookmark_star_state(w) == 2,
         .checked = menu_checked_bits(w),
     };
     bui_paint_menu(cr, &w->theme, &v);
@@ -725,12 +730,11 @@ int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g) {
     f.group = (w->conn_group[0] != '\0') ? w->conn_group : NULL;
     nr_route r = (w->cur_top != NULL) ? nr_route_for(w->cur_top, w->net_cfg) : NR_ROUTE_DIRECT;
     f.route = (r == NR_ROUTE_TOR) ? SP_ROUTE_TOR : (r == NR_ROUTE_I2P) ? SP_ROUTE_I2P : SP_ROUTE_DIRECT;
-    f.allowlisted = page_host_allowlisted(w);
     f.js_site = page_js_host_allowlisted(w);
     f.trusted = page_trusted(w);
-    char host[HE_MAX_HOST + 1], line[HE_MAX_HOST + 2];
-    f.listable = rp_host_of(browser_current_url(&w->bs), host, sizeof host) == 0
-              && he_make_line(host, line, sizeof line) == HE_OK;
+    char host[HE_MAX_HOST + 1];
+    f.listable = page_listable_host(w, host, sizeof host);
+    f.listed = f.listable && site_trusted(w, host);
     if (sp_build(&f, p) != SP_OK) return 0;
     chl_layout l = chrome_of(w);
     return sp_layout(p, l.identity, (double)w->width, (double)w->height, g) == SP_OK;
@@ -743,11 +747,11 @@ static void draw_site_panel(cairo_t *cr, browser_window *w) {
     if (site_panel_now(w, &p, &g)) bui_paint_site_panel(cr, &w->theme, &p, &g, w->site_panel_hot);
 }
 
-/* A panel action: add the host to its list and reload so the permission applies now. */
+/* The panel's action: the site goes on both lists or off both, and the page reloads under that. */
 void site_panel_act(browser_window *w, sp_action a) {
-    int sel = (a == SP_ACT_ALLOW) ? HOSTLIST_ALLOW : (a == SP_ACT_JS) ? HOSTLIST_JS : -1;
-    if (sel < 0) return;
-    if (add_current_host_to_list(w, sel)) load_current(w);
+    char host[HE_MAX_HOST + 1];
+    if (a == SP_ACT_NONE || !page_listable_host(w, host, sizeof host)) return;
+    if (site_trust(w, host, a == SP_ACT_TRUST)) load_current(w);
 }
 
 /* Gathers what the chrome painter shows; titles/loading must hold UI_MAX_TABS. */
@@ -887,8 +891,8 @@ static void paint(browser_window *w) {
     cairo_clip(cr);
 
     w->content_total_h = 0.0;  /* each branch sets the real height; 0 => no scrollbar */
-    if (settings_shown(w)) {
-        settings_paint(cr, w, content_top, content_h);
+    if (panel_shown(w)) {
+        panel_paint(cr, w, content_top, content_h);
     } else if (w->doc != NULL) {
         textsel_sync(w);
         w->fip_painting = 1;
@@ -953,6 +957,7 @@ static void paint(browser_window *w) {
     draw_load_bar(cr, w);
     draw_menu(cr, w);
     draw_site_panel(cr, w);
+    star_paint(cr, w);
     ext_panel_paint(cr, w);
     addons_paint(cr, w);
     select_paint(cr, w);

@@ -93,7 +93,7 @@ Compose against white rather than dropping alpha: a transparent region of a scre
 
 ### `main`
 
-`function` | [tools/pngdiff.c:233](../../tools/pngdiff.c#L233)
+`function` | [tools/pngdiff.c:240](../../tools/pngdiff.c#L240)
 
 ```c
 int main(int argc, char **argv)

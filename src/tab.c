@@ -200,6 +200,7 @@ static int g_have_spare;
  * are close-on-exec so no other child inherits a way to talk to (or keep alive) this worker. */
 static tab_status spawn_worker(tab_spawned *sp) {
     int req[2], resp[2];
+    if (os_is_helper_image()) return TAB_ERR_SPAWN;
     if (pipe2(req, O_CLOEXEC) != 0) return TAB_ERR_SPAWN;
     if (pipe2(resp, O_CLOEXEC) != 0) {
         close(req[0]); close(req[1]);
@@ -483,7 +484,12 @@ void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len) {
     t->ext_in_len = len;
 }
 
-void tab_set_cookie_jar(tab *t, tab_cookie_fn fn) { if (t != NULL) t->cookie = fn; }
+void tab_set_cookie_jar(tab *t, tab_cookie_fn fn, const char *top) {
+    if (t == NULL) return;
+    free(t->cookie_top);
+    t->cookie_top = top != NULL ? strdup(top) : NULL;
+    t->cookie = top == NULL || t->cookie_top != NULL ? fn : NULL;     /* never another site's jar */
+}
 
 int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method) {
     if (method == NULL || method[0] == '\0') return 0; /* malformed: fail closed */

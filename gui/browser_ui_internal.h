@@ -216,7 +216,7 @@ typedef struct bui_menu_view {
     int      hot_row;        /* row under the pointer or the keyboard focus, -1 none */
     am_part  hot_part;       /* which part of the hot row (zoom buttons) */
     int      zoom_pct;
-    int      bookmarked;     /* the bookmark row reads "Remove bookmark" */
+    int      bookmarked;     /* the bookmark row reads "Edit bookmark" */
     unsigned checked;        /* bit per row index: checkable rows that are on */
 } bui_menu_view;
 

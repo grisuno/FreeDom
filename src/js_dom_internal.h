@@ -14,4 +14,8 @@ dom_index *jd_idx(JSContext *ctx);
 int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out);
 JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h);
 
+/* The host key __intact(integrity, bytes or text, url) -> may it be used (spec/sri.md); a refusal is a console
+ * error. Idempotent. 0, or -1. */
+int jd_install_intact(JSContext *ctx);
+
 #endif /* FREEDOM_JS_DOM_INTERNAL_H */

@@ -1,480 +1,440 @@
-# API (page 24 of 28)
+# API (page 24 of 32)
 Previous: [API_p23.md](API_p23.md)
 
-## src/request_policy.c
-Depends on: `include/psl_data.h`, `include/request_policy.h`
-- `lower` (function) `src/request_policy.c:22` `static char lower(char c)`
-- `ci_starts_with` (function) `src/request_policy.c:26` `static int ci_starts_with(const char *s, const char *prefix)`
-- `psl_cmp` (function) `src/request_policy.c:36` `static int psl_cmp(const void *key, const void *elem)`
-- `psl_in` (function) `src/request_policy.c:40` `static int psl_in(const char *const *arr, size_t n, const char *key)`
-- `public_suffix_labels` (function) `src/request_policy.c:48` `static size_t public_suffix_labels(const char *host, const size_t *off, size_t n)` -- Number of labels of the public suffix (eTLD) of a lowercased host, applying the full PSL algorithm: exception rules...
-- `rp_host_of` (function) `src/request_policy.c:76` `int rp_host_of(const char *url, char *out, size_t out_size)`
-- `rp_site_of` (function) `src/request_policy.c:102` `int rp_site_of(const char *host, char *out, size_t out_size)`
-- `rp_same_site` (function) `src/request_policy.c:134` `int rp_same_site(const char *top_level_url, const char *request_url)`
-- `rp_evaluate` (function) `src/request_policy.c:143` `rp_decision rp_evaluate(const char *top_level_url, const char *request_url)`
-- `hdr_lower` (function) `src/request_policy.c:162` `static int hdr_lower(int c)`
-- `hdr_name_ieq` (function) `src/request_policy.c:164` `static int hdr_name_ieq(const char *a, size_t alen, const char *lit)`
-- `hdr_name_has_prefix` (function) `src/request_policy.c:171` `static int hdr_name_has_prefix(const char *a, size_t alen, const char *lit)`
-- `hdr_token_char` (function) `src/request_policy.c:178` `static int hdr_token_char(unsigned char c)`
-- `hdr_forbidden` (function) `src/request_policy.c:184` `static int hdr_forbidden(const char *n, size_t len)` -- static int hdr_name_has_prefix(const char *a, size_t alen, const char *lit) { size_t n = strlen(lit); if (alen < n)...
-- `rp_sanitize_request_headers` (function) `src/request_policy.c:197` `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap)`
-- `rp_headers_drop` (function) `src/request_policy.c:247` `void rp_headers_drop(char *lines, const char *name)`
-- `rp_method_ok` (function) `src/request_policy.c:263` `int rp_method_ok(const char *m)`
-- `rp_redirect_to_get` (function) `src/request_policy.c:274` `int rp_redirect_to_get(long code, const char *method)`
+## src/link_nav.c
+Depends on: `include/link_nav.h`, `include/url.h`
+- `clean_href` (function) `src/link_nav.c:19` `static int clean_href(const char *href, char *out, size_t outsz)` -- Removes tab/newline/CR anywhere and trims leading/trailing spaces, in place * into out.
+- `ci_prefix` (function) `src/link_nav.c:38` `static int ci_prefix(const char *s, const char *prefix)` -- if (o + 1 >= outsz) return -1; out[o++] = (char)c; } out[o] = '\0'; size_t start = 0; while (out[start] == ' ')...
+- `classify_block` (function) `src/link_nav.c:62` `static ln_block_reason classify_block(const char *ref)` -- Splits the fragment (everything after the first '#') out of ref: copies the fragment id (without '#') into frag...
+- `file_dir_len` (function) `src/link_nav.c:69` `static size_t file_dir_len(const char *base)` -- const char *f = hash + 1; size_t fl = strlen(f); if (fl + 1 <= fragsz) memcpy(frag, f, fl + 1); hash = '\0'; } /*...
+- `last_seg_is_dotdot` (function) `src/link_nav.c:79` `static int last_seg_is_dotdot(const char *body, size_t blen)` -- return LN_BLOCK_UNSUPPORTED; } /* Length of base up to and including the last '/'; 0 when base has no '/'. static...
+- `append_seg` (function) `src/link_nav.c:86` `static int append_seg(char *body, size_t bodysz, size_t *blen,
+                      const char *...` -- for (size_t i = 0; base[i] != '\0'; ++i) { if (base[i] == '/') { last = i; found = 1; } } return found ? last + 1...
+- `pop_seg` (function) `src/link_nav.c:98` `static void pop_seg(char *body, size_t *blen)` -- /* Appends seg to body (with a '/' separator when non-empty).
+- `resolve_file` (function) `src/link_nav.c:149` `static int resolve_file(const char *base, const char *ref, char *out, size_t outsz)` -- Resolves a local file reference (relative or absolute path) against base into * out.
+- `ln_resolve` (function) `src/link_nav.c:172` `ln_status ln_resolve(const char *base, const char *href, ln_result *out)`
+- `ln_block_reason_text` (function) `src/link_nav.c:241` `const char *ln_block_reason_text(ln_block_reason reason)`
 
-## src/scroll_req.c
-Depends on: `include/scroll_req.h`
-- `clamp_coord` (function) `src/scroll_req.c:10` `static int32_t clamp_coord(double v)`
-- `clamp_count` (function) `src/scroll_req.c:17` `static int32_t clamp_count(size_t n)`
-- `srq_encode` (function) `src/scroll_req.c:21` `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N])`
-- `coord_ok` (function) `src/scroll_req.c:33` `static int coord_ok(int32_t v)`
-- `srq_decode` (function) `src/scroll_req.c:37` `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out)`
-- `element_scroll` (function) `src/scroll_req.c:60` `static double element_scroll(int block, double cur, double h, double pt, double pb,
-             ...` -- The element's scroll for one block alignment inside the optimal viewing region * [scroll + pt, scroll + h - pb]...
-- `srq_target` (function) `src/scroll_req.c:80` `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom,
-            ...`
-- `srq_smooth` (function) `src/scroll_req.c:110` `int srq_smooth(const srq_req *r, int root_smooth)`
+## src/link_preview.c
+Depends on: `include/link_nav.h`, `include/link_preview.h`
+- `put_raw` (function) `src/link_preview.c:17` `static void put_raw(lp_sink *s, const char *src, size_t n)`
+- `put_escaped` (function) `src/link_preview.c:22` `static void put_escaped(lp_sink *s, const char *src, size_t n)`
+- `host_span` (function) `src/link_preview.c:37` `static void host_span(const char *s, size_t n, size_t *off, size_t *len)` -- static const char hex[] = "0123456789ABCDEF"; for (size_t i = 0; i < n; ++i) { unsigned char c = (unsigned...
+- `fit` (function) `src/link_preview.c:64` `static void fit(const char *s, size_t n, size_t hoff, size_t hlen, lp_preview *out)` -- Copies s[0..n) into out->text, eliding the middle of the path when it does not fit * and keeping scheme + host (+...
+- `frag_free_len` (function) `src/link_preview.c:100` `static size_t frag_free_len(const char *base)`
+- `lp_describe` (function) `src/link_preview.c:105` `lp_status lp_describe(const char *base, const char *href, lp_preview *out)`
 
-## src/secure_fetch.c
-Depends on: `include/anti_fp.h`, `include/cookie.h`, `include/header_ops.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/wire_tls.h`, `include/xfer_loop.h`
-- `ci_starts_with` (function) `src/secure_fetch.c:53` `static int ci_starts_with(const char *haystack, const char *prefix)` -- /* --- small helpers (no libc locale dependence) --- static int ci_equal(const char *a, const char *b) { while (*a...
-- `ci_index` (function) `src/secure_fetch.c:65` `static long ci_index(const char *haystack, const char *needle)` -- /* Case-insensitive: does haystack start with prefix? static int ci_starts_with(const char *haystack, const char...
-- `sf_share_lock` (function) `src/secure_fetch.c:81` `static void sf_share_lock(CURL *handle, curl_lock_data data,
-                          curl_lock_...`
-- `sf_share_unlock` (function) `src/secure_fetch.c:87` `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)`
-- `sf_global_init` (function) `src/secure_fetch.c:94` `void sf_global_init(void)`
-- `sf_url_host_path` (function) `src/secure_fetch.c:117` `static int sf_url_host_path(const char *url, char *host, size_t hostsz,
-                         ...` -- Extracts host + path from a validated https url into caller buffers (path defaults * to "/").
-- `jar_open` (function) `src/secure_fetch.c:135` `static CURL *jar_open(void)` -- || p.hostname_len >= hostsz) return -1; memcpy(host, p.hostname, p.hostname_len); host[p.hostname_len] = '\0'; if...
-- `sf_cookie_lines` (function) `src/secure_fetch.c:143` `char **sf_cookie_lines(size_t *n)`
-- `sf_cookie_lines_free` (function) `src/secure_fetch.c:159` `void sf_cookie_lines_free(char **v, size_t n)`
-- `sf_cookie_store` (function) `src/secure_fetch.c:164` `int sf_cookie_store(const char *line)`
-- `cookies_for` (function) `src/secure_fetch.c:175` `static char *cookies_for(const char *url, int http_only)`
-- `sf_cookie_sent_for` (function) `src/secure_fetch.c:185` `size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz)`
-- `sf_document_cookie` (function) `src/secure_fetch.c:196` `char *sf_document_cookie(const char *url, const char *set)`
-- `sf_config_default` (function) `src/secure_fetch.c:212` `sf_config sf_config_default(void)`
-- `header_value_clean` (function) `src/secure_fetch.c:245` `static int header_value_clean(const char *s)` -- c.nav_scripted = 0; c.share_referrer = 0; c.progress_ctx = NULL; c.progress_cb = NULL; c.cancel_ctx = NULL...
-- `sf_user_agent_or_default` (function) `src/secure_fetch.c:251` `const char *sf_user_agent_or_default(const char *ua)`
-- `sf_accept_language_or_default` (function) `src/secure_fetch.c:255` `const char *sf_accept_language_or_default(const char *lang)`
-- `sf_impersonate_kex_groups` (function) `src/secure_fetch.c:259` `const char *sf_impersonate_kex_groups(void)`
-- `sf_impersonate_tls13_ciphers` (function) `src/secure_fetch.c:260` `const char *sf_impersonate_tls13_ciphers(void)`
-- `sf_validate_url` (function) `src/secure_fetch.c:264` `sf_status sf_validate_url(const char *url)`
-- `sf_url_is_http` (function) `src/secure_fetch.c:272` `static int sf_url_is_http(const char *url)` -- Nonzero iff url is "http://host..." (case-insensitive) with a non-empty host.
-- `sf_check_tls_version` (function) `src/secure_fetch.c:284` `sf_status sf_check_tls_version(const char *negotiated_version)`
-- `sf_check_group_is_pq` (function) `src/secure_fetch.c:289` `sf_status sf_check_group_is_pq(const char *negotiated_group)`
-- `sf_check_chain_policy` (function) `src/secure_fetch.c:298` `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
-- `sf_enforce_policy` (function) `src/secure_fetch.c:308` `sf_status sf_enforce_policy(const char *tls_version, const char *group,
-                         ...`
-- `copy_checked` (function) `src/secure_fetch.c:339` `static int copy_checked(char *dst, size_t dstsz, const char *src)`
-- `sf_is_redirect_code` (function) `src/secure_fetch.c:348` `int sf_is_redirect_code(long http_code)`
-- `sf_document_url` (function) `src/secure_fetch.c:355` `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
-- `sf_header_value` (function) `src/secure_fetch.c:359` `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
-- `sf_parse_location_header` (function) `src/secure_fetch.c:381` `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
-- `sf_resolve_redirect` (function) `src/secure_fetch.c:399` `sf_status sf_resolve_redirect(const char *base_url, const char *location,
-                       ...`
-- `module` (function) `src/secure_fetch.c:404` `* pure url module (DRY);`
-- `sf_ci_prefix` (function) `src/secure_fetch.c:411` `static int sf_ci_prefix(const char *s, const char *p)` -- Reference resolution + the https-only / no-downgrade policy live in the pure url module (DRY); a redirect is just a...
-- `sf_response_free` (function) `src/secure_fetch.c:451` `void sf_response_free(sf_response *resp)`
-- `progress` (function) `src/secure_fetch.c:490` `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
-- `copy_bounded` (function) `src/secure_fetch.c:543` `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
-- `get_negotiated_group_name` (function) `src/secure_fetch.c:554` `static const char *get_negotiated_group_name(SSL *ssl)` -- static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len); static void...
-- `database` (function) `src/secure_fetch.c:558` `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
-- `group` (function) `src/secure_fetch.c:572` `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
-- `tls_capture_try` (function) `src/secure_fetch.c:587` `static void tls_capture_try(tls_capture *cap)` -- nid = SSL_get_shared_group(ssl, 0); #endif if (nid == 0) { return NULL; /* There is no negotiated group (e.g., TLS...
-- `tls_capture_from_ssl` (function) `src/secure_fetch.c:597` `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` -- static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl); /* Idempotent: takes the TLS snapshot the first time...
-- `this` (function) `src/secure_fetch.c:604` `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
-- `header_cb` (function) `src/secure_fetch.c:623` `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` -- Fires for every HTTP response (status line + headers) even when there is no * body, so it is the reliable point to...
-- `write_cb` (function) `src/secure_fetch.c:680` `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
-- `name_is_pq_sig` (function) `src/secure_fetch.c:712` `static int name_is_pq_sig(int pknid)` -- if (grown == NULL) { sink->overflow = 2; /* OOM marker return 0; } sink->data = grown; sink->cap = newcap; }...
-- `inspect_chain` (function) `src/secure_fetch.c:722` `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` -- Walks the verified chain into *info. sigbuf receives the leaf signature alg name. * Returns 0 on success, nonzero if...
-- `refused` (function) `src/secure_fetch.c:780` `* a private peer is then refused (fail closed). */
-static void sf_guard_init(fetch_ctx *ctx, cons...`
-- `sf_guard_opensocket` (function) `src/secure_fetch.c:807` `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
-                   ...` -- CURLOPT_OPENSOCKETFUNCTION: judged on the RESOLVED address before a socket exists, so a refused request sends...
-- `sf_guard_prereq` (function) `src/secure_fetch.c:834` `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
-           ...` -- CURLOPT_PREREQFUNCTION: the same decision on the peer of the connection actually used, which covers one REUSED from...
-- `add_header` (function) `src/secure_fetch.c:910` `static int add_header(struct curl_slist **h, const char *line)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
-- `sf_accept_encoding` (function) `src/secure_fetch.c:918` `static const char *sf_accept_encoding(void)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
-- `add_header_kv` (function) `src/secure_fetch.c:924` `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
-- `sf_add_request_meta` (function) `src/secure_fetch.c:933` `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...` -- What the request is for and who asks (spec/req_meta.md): Referer, Origin, Sec-Fetch-*, Priority. * A redirect hop...
-- `sf_trace_headers` (function) `src/secure_fetch.c:960` `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)` -- } else if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val) && add_header_kv(hdrs...
-- `sf_ssl_ctx_cb` (function) `src/secure_fetch.c:972` `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)` -- Every connection's SSL_CTX: Firefox's ClientHello, and for a WebSocket the TLS snapshot hook. * A profile OpenSSL...
-- `sf_setup_handle` (function) `src/secure_fetch.c:990` `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
-           ...` -- The ONE place a curl handle is configured for a request (spec/secure_fetch.md): URL, realm proxy, TLS floor + KE...
-- `list` (function) `src/secure_fetch.c:1026` `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
-- `redirect` (function) `src/secure_fetch.c:1075` `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
-     * different orig...`
-- `lines_put` (function) `src/secure_fetch.c:1128` `static void lines_put(char *out, size_t cap, size_t *n, const char *name, const char *value)`
-- `sf_header_lines` (function) `src/secure_fetch.c:1135` `static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local)` -- p = (eol != NULL) ? eol + 1 : p + n; } } return sf_add_request_meta(hdrs, url, local, method) == 0 ?
-- `sf_perform_once` (function) `src/secure_fetch.c:1188` `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
-       ...` -- The shared request engine for sf_get and sf_post.
-- `strcmp` (function) `src/secure_fetch.c:1253` `&& strcmp(method, "PATCH") != 0)`
-- `configuration` (function) `src/secure_fetch.c:1303` `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
-- `sf_perform` (function) `src/secure_fetch.c:1400` `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
-            ...` -- A served delegated credential aborts the handshake (OpenSSL cannot verify one): try once more * without announcing it.
-- `sf_get` (function) `src/secure_fetch.c:1409` `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
-- `sf_post` (function) `src/secure_fetch.c:1413` `sf_status sf_post(const char *url, const sf_config *cfg,
-                  const void *body, size...`
-- `sf_rcache_clear` (function) `src/secure_fetch.c:1443` `void sf_rcache_clear(void)`
-- `sf_rcache_set_backing` (function) `src/secure_fetch.c:1454` `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
-- `rcache_put_ram` (function) `src/secure_fetch.c:1462` `static int rcache_put_ram(const char *from, const char *to, time_t now)`
-- `sf_rcache_put` (function) `src/secure_fetch.c:1481` `int sf_rcache_put(const char *from, const char *to, time_t now)`
-- `sf_rcache_get` (function) `src/secure_fetch.c:1491` `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
-- `hop_drop_header` (function) `src/secure_fetch.c:1527` `static int hop_drop_header(sf_hop *h, const char *name)`
-- `hop_to` (function) `src/secure_fetch.c:1541` `static sf_status hop_to(sf_hop *h, const char *from, const char *to, const char *method, const sf...` -- The request goes on from `from` to `to`, asked with `method`: remote content caused it, not the user, and what...
-- `sf_get_follow` (function) `src/secure_fetch.c:1556` `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
-                ...`
-- `get_follow` (function) `src/secure_fetch.c:1566` `static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects)`
-- `ws_ssl_info_cb` (function) `src/secure_fetch.c:1632` `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` -- An upgraded (CONNECT_ONLY) connection never runs the header callback that snapshots TLS for a fetch, and curl no...
-- `sf_ws_url_check` (function) `src/secure_fetch.c:1647` `sf_status sf_ws_url_check(const char *url)`
-- `ws_free` (function) `src/secure_fetch.c:1659` `static void ws_free(sf_ws *ws)`
-- `sf_ws_open` (function) `src/secure_fetch.c:1668` `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
-- `sf_ws_send` (function) `src/secure_fetch.c:1728` `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
-- `sf_ws_recv` (function) `src/secure_fetch.c:1751` `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
-- `sf_ws_fd` (function) `src/secure_fetch.c:1773` `int sf_ws_fd(const sf_ws *ws)`
-- `sf_ws_close` (function) `src/secure_fetch.c:1780` `void sf_ws_close(sf_ws *ws)`
-- `sf_may_resend` (function) `src/secure_fetch.c:1791` `int sf_may_resend(int idempotent, int request_sent)`
-- `sf_fallback_policy` (function) `src/secure_fetch.c:1795` `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
-- `sf_downgrade_of` (function) `src/secure_fetch.c:1816` `static int sf_downgrade_of(sf_policy p)`
-- `sf_attempt_get` (function) `src/secure_fetch.c:1825` `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
-        ...`
-- `sf_attempt_post` (function) `src/secure_fetch.c:1831` `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
-       ...`
-- `sf_navigable` (function) `src/secure_fetch.c:1836` `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
+## src/link_sheets.c
+Depends on: `include/link_sheets.h`
+- `lower` (function) `src/link_sheets.c:17` `static char lower(char c)`
+- `is_space` (function) `src/link_sheets.c:19` `static int is_space(char c)`
+- `has_token` (function) `src/link_sheets.c:24` `static int has_token(const char *list, const char *want)` -- struct lks_set { lks_entry e[LKS_MAX]; size_t    n; uint32_t  next_id; }; static char lower(char c) { return (c >=...
+- `lks_classify` (function) `src/link_sheets.c:36` `lks_kind lks_classify(const char *rel, const char *href, const char *as)`
+- `entry_clear` (function) `src/link_sheets.c:46` `static void entry_clear(lks_entry *e)`
+- `lks_new` (function) `src/link_sheets.c:54` `lks_set *lks_new(void)`
+- `lks_free` (function) `src/link_sheets.c:60` `void lks_free(lks_set *s)`
+- `same_text` (function) `src/link_sheets.c:66` `static int same_text(const char *a, const char *b)`
+- `lks_applies` (function) `src/link_sheets.c:70` `int lks_applies(const lks_entry *e)`
+- `find_entry` (function) `src/link_sheets.c:74` `static size_t find_entry(const lks_set *s, const lks_item *it, const unsigned char *used, size_t ...`
+- `composition_differs` (function) `src/link_sheets.c:84` `static int composition_differs(const lks_entry *a, size_t na, const lks_entry *b, size_t nb)` -- int lks_applies(const lks_entry *e) { return e != NULL && e->kind == LKS_SHEET && e->state == LKS_READY &&...
+- `lks_sync` (function) `src/link_sheets.c:96` `int lks_sync(lks_set *s, const lks_item *items, size_t n)`
+- `lks_count` (function) `src/link_sheets.c:144` `size_t lks_count(const lks_set *s)`
+- `lks_at` (function) `src/link_sheets.c:146` `const lks_entry *lks_at(const lks_set *s, size_t i)`
+- `lks_take_new` (function) `src/link_sheets.c:150` `const lks_entry *lks_take_new(lks_set *s)`
+- `dup_text` (function) `src/link_sheets.c:159` `static char *dup_text(const char *text, size_t len)`
+- `lks_deliver` (function) `src/link_sheets.c:168` `int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len)`
+- `ready_sheet` (function) `src/link_sheets.c:182` `static lks_entry *ready_sheet(lks_set *s, uint32_t id)`
+- `lks_keep_source` (function) `src/link_sheets.c:188` `int lks_keep_source(lks_set *s, uint32_t id, const char *src, size_t len)`
+- `lks_replace` (function) `src/link_sheets.c:199` `int lks_replace(lks_set *s, uint32_t id, const char *text, size_t len)`
+
+## src/load_status.c
+Depends on: `include/load_status.h`
+- `lds_step` (function) `src/load_status.c:18` `double lds_step(lds_state *st, uint64_t nav, lds_phase phase, int64_t now, int64_t total, uint64_...`
+- `lds_alpha` (function) `src/load_status.c:47` `double lds_alpha(const lds_state *st, uint64_t t_ms)`
+- `host_text` (function) `src/load_status.c:55` `static size_t host_text(const char *url, char *out, size_t cap)` -- if (phase == LDS_RECEIVE && total > 0 && now >= 0 && now <= total) k = (double)now / (double)total; double f =...
+- `lds_text` (function) `src/load_status.c:81` `size_t lds_text(lds_phase phase, const char *url, int64_t now, char *out, size_t cap)`
+
+## src/local_store.c
+Depends on: `include/local_store.h`
+- `cipher_for` (function) `src/local_store.c:69` `static const EVP_CIPHER *cipher_for(ls_aead aead)`
+- `argon2id_derive` (function) `src/local_store.c:79` `static ls_status argon2id_derive(const uint8_t *pass, size_t pass_len,
+                          ...`
+- `ls_derive_key` (function) `src/local_store.c:108` `ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len,
+                        const...`
+- `aead_encrypt` (function) `src/local_store.c:117` `static ls_status aead_encrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+- `aead_decrypt` (function) `src/local_store.c:143` `static ls_status aead_decrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+- `seal_core` (function) `src/local_store.c:171` `static ls_status seal_core(const uint8_t *key, ls_aead aead, uint8_t kdf_id,
+                    ...`
+- `decrypt_blob` (function) `src/local_store.c:208` `static ls_status decrypt_blob(const uint8_t *key, const uint8_t *blob, size_t blob_len,
+         ...`
+- `ls_seal` (function) `src/local_store.c:239` `ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead,
+                  const uint8_t *p...`
+- `ls_open` (function) `src/local_store.c:252` `ls_status ls_open(const uint8_t key[LS_KEY_LEN],
+                  const uint8_t *blob, size_t bl...`
+- `ls_seal_passphrase` (function) `src/local_store.c:263` `ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead aead,
+          ...`
+- `ls_open_passphrase` (function) `src/local_store.c:284` `ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len,
+                        ...`
+- `ls_free` (function) `src/local_store.c:304` `void ls_free(uint8_t *buf, size_t len)`
+
+## src/mask_cache.c
+Depends on: `include/mask_cache.h`
+- `key_eq` (function) `src/mask_cache.c:22` `static int key_eq(const mkc_key *a, const mkc_key *b)` -- mkc_key        key; unsigned char *buf; size_t         bytes; int            stride; uint64_t       tick; }...
+- `drop` (function) `src/mask_cache.c:28` `static void drop(mkc_cache *c, mkc_entry *e)`
+- `find` (function) `src/mask_cache.c:36` `static mkc_entry *find(mkc_cache *c, const mkc_key *k)`
+- `oldest` (function) `src/mask_cache.c:42` `static mkc_entry *oldest(mkc_cache *c)`
+- `mkc_new` (function) `src/mask_cache.c:49` `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries)`
+- `mkc_clear` (function) `src/mask_cache.c:60` `void mkc_clear(mkc_cache *c)`
+- `mkc_free` (function) `src/mask_cache.c:65` `void mkc_free(mkc_cache *c)`
+- `mkc_get` (function) `src/mask_cache.c:72` `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride)`
+- `mkc_put` (function) `src/mask_cache.c:81` `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride)`
+- `mkc_bytes` (function) `src/mask_cache.c:111` `size_t mkc_bytes(const mkc_cache *c)`
+- `mkc_count` (function) `src/mask_cache.c:113` `size_t mkc_count(const mkc_cache *c)`
+
+## src/media_convert.c
+Depends on: `include/media_convert.h`
+- `dim_ok` (function) `src/media_convert.c:15` `static int dim_ok(int v)`
+- `row_stride` (function) `src/media_convert.c:17` `static size_t row_stride(int w)`
+- `mcv_video_bytes` (function) `src/media_convert.c:21` `size_t mcv_video_bytes(int w, int h)`
+- `mcv_video` (function) `src/media_convert.c:26` `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h)`
+- `mcv_pcm_bytes` (function) `src/media_convert.c:43` `size_t mcv_pcm_bytes(int samples, int channels)`
+- `to_s16` (function) `src/media_convert.c:48` `static int16_t to_s16(float v)`
+- `sample` (function) `src/media_convert.c:56` `static int16_t sample(const uint8_t *in, int fmt, size_t i)` -- size_t mcv_pcm_bytes(int samples, int channels) { if (samples < 1 || samples > MCV_MAX_SAMPLES || channels < 1 ||...
+- `mcv_audio` (function) `src/media_convert.c:71` `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels)`
+
+## src/media_decoder.c
+Depends on: `include/media_convert.h`, `include/media_decoder.h`, `include/os_sandbox.h`, `include/util.h`
+- `send_error` (function) `src/media_decoder.c:46` `static void send_error(int fd, const char *msg)` -- #include <signal.h> #include <stdint.h> #include <stdio.h> #include <stdlib.h> #include <string.h> #include...
+- `mem_read` (function) `src/media_decoder.c:58` `static int mem_read(void *o, uint8_t *buf, int n)`
+- `mem_seek` (function) `src/media_decoder.c:68` `static int64_t mem_seek(void *o, int64_t off, int whence)`
+- `mem_pb_free` (function) `src/media_decoder.c:81` `static void mem_pb_free(AVIOContext *pb)` -- Frees what mem_open attached to a context (the copy and the AVIO); the context itself is the * caller's (avformat...
+- `mem_close` (function) `src/media_decoder.c:89` `static void mem_close(AVFormatContext **f)`
+- `mem_open` (function) `src/media_decoder.c:97` `static AVFormatContext *mem_open(const uint8_t *data, size_t len)` -- mem_src *m = (mem_src *)pb->opaque; if (m != NULL) { free(m->d); free(m); } av_freep(&pb->buffer)...
+- `decoder_close` (function) `src/media_decoder.c:151` `static void decoder_close(decoder_ctx *dc)` -- struct SwsContext *sws;  /* colour converter AVPacket        *pkt; uint8_t          only;          /* MD_ONLY: 0...
+- `video_init` (function) `src/media_decoder.c:167` `static int video_init(decoder_ctx *dc)` -- free(dc->rgb); av_frame_free(&dc->frame); av_frame_free(&dc->audio_frame)...
+- `decoder_init` (function) `src/media_decoder.c:190` `static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len)` -- Initialises the decoder from the first TS segment bytes.
+- `frame_pts_us` (function) `src/media_decoder.c:251` `static int64_t frame_pts_us(const AVFrame *f, AVRational tb, int64_t fallback)` -- Rescales a decoded frame's PTS to microseconds using the time base of the * stream it came from; frames without a...
+- `av_rescale_q` (function) `src/media_decoder.c:253` `return av_rescale_q(f->pts, tb, (AVRational)`
+- `shifted` (function) `src/media_decoder.c:257` `static int64_t shifted(int64_t pts_us, int64_t by_us)` -- Rescales a decoded frame's PTS to microseconds using the time base of the * stream it came from; frames without a...
+- `send_video_frame` (function) `src/media_decoder.c:263` `static void send_video_frame(decoder_ctx *dc, int64_t pts_us)` -- Converts the current dc->frame (YUV) to BGRA and sends it as MD_FRAME with * the given PTS in microseconds.
+- `send_audio_frame` (function) `src/media_decoder.c:281` `static void send_audio_frame(decoder_ctx *dc, int64_t pts_us)` -- Converts the current dc->audio_frame to interleaved S16LE PCM and sends it as MD_AUDIO_FRAME with the given PTS in...
+- `decode_segment` (function) `src/media_decoder.c:304` `static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len)` -- Decodes one segment of TS data and sends frames.
+- `dropped` (function) `src/media_decoder.c:389` `* the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a...`
+- `drain` (function) `src/media_decoder.c:398` `static void drain(decoder_ctx *dc)` -- v2: NO per-segment codec drain. v1 sent a NULL packet here, which put the codec in permanent EOF state: every...
+- `restart` (function) `src/media_decoder.c:418` `static void restart(decoder_ctx *dc)` -- dc->pts_offset_us = pts + 40000; av_frame_unref(dc->frame); } } if (dc->audio_codec_ctx != NULL) {...
+- `decoder_confine` (function) `src/media_decoder.c:437` `static int decoder_confine(void)`
+- `media_decoder_run` (function) `src/media_decoder.c:449` `void media_decoder_run(int out_fd, int cmd_fd)`
+- `media_decoder_spawn` (function) `src/media_decoder.c:519` `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)`
+- `fd` (function) `src/media_decoder.c:540` `* prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd...`
+
+## src/media_frames.c
+Depends on: `include/media_frames.h`
+- `mf_init` (function) `src/media_frames.c:10` `void mf_init(mf_set *s)`
+- `mf_free` (function) `src/media_frames.c:14` `void mf_free(mf_set *s)`
+- `frame_bytes` (function) `src/media_frames.c:20` `static size_t frame_bytes(uint32_t w, uint32_t h)`
+- `mf_admit` (function) `src/media_frames.c:22` `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h)`
+- `mf_push` (function) `src/media_frames.c:32` `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb)`
+- `mf_at` (function) `src/media_frames.c:40` `int mf_at(const mf_set *s, int64_t t_us)`
+- `mf_write` (function) `src/media_frames.c:48` `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s)`
+- `mf_read` (function) `src/media_frames.c:63` `int mf_read(mf_io_fn rd, void *ctx, mf_set *out)`
+
+## src/media_frames_run.c
+Depends on: `include/media_decoder.h`, `include/media_frames.h`, `include/media_pcm.h`
+- `now_ms` (function) `src/media_frames_run.c:21` `static int64_t now_ms(void)`
+- `rd_until` (function) `src/media_frames_run.c:28` `static int rd_until(int fd, void *dst, size_t n, int64_t deadline)` -- #include <sys/wait.h> #include <time.h> #include <unistd.h> #include "media_decoder.h" #include "media_pcm.h" static...
+- `wr_all` (function) `src/media_frames_run.c:49` `static int wr_all(int fd, const void *src, size_t n)`
+- `collect` (function) `src/media_frames_run.c:61` `static void collect(int fd, mf_set *out, mpc_set *pcm, int64_t deadline)` -- } static int wr_all(int fd, const void *src, size_t n) { const uint8_t *p = (const uint8_t *)src; while (n > 0) {...
+- `run_decoder` (function) `src/media_frames_run.c:99` `static int run_decoder(const uint8_t *bytes, size_t len, mf_set *out, mpc_set *pcm, int64_t ms)` -- || rd_until(fd, &ch, sizeof ch, deadline) != 0 || rd_until(fd, &l, sizeof l, deadline) != 0 || l > ((size_t)64 <<...
+- `mf_decode_media` (function) `src/media_frames_run.c:118` `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out)`
+- `mpc_decode_media` (function) `src/media_frames_run.c:124` `int mpc_decode_media(const uint8_t *bytes, size_t len, mpc_set *out)`
+
+## src/media_pcm.c
+Depends on: `include/media_pcm.h`
+- `mpc_init` (function) `src/media_pcm.c:9` `void mpc_init(mpc_set *s)`
+- `mpc_free` (function) `src/media_pcm.c:11` `void mpc_free(mpc_set *s)`
+- `format_ok` (function) `src/media_pcm.c:17` `static int format_ok(uint32_t rate, uint32_t ch, uint64_t bytes)`
+- `mpc_push` (function) `src/media_pcm.c:22` `int mpc_push(mpc_set *s, uint32_t rate, uint32_t ch, const uint8_t *b, size_t n)`
+- `mpc_write` (function) `src/media_pcm.c:40` `int mpc_write(mf_io_fn wr, void *ctx, const mpc_set *s)`
+- `mpc_read` (function) `src/media_pcm.c:49` `int mpc_read(mf_io_fn rd, void *ctx, mpc_set *out)`
+
+## src/media_probe.c
+Depends on: `include/media_probe.h`, `include/media_probe_audio.h`
+- `be32` (function) `src/media_probe.c:10` `static uint32_t be32(const uint8_t *p)`
+- `be64` (function) `src/media_probe.c:13` `static uint64_t be64(const uint8_t *p)`
+- `set_duration` (function) `src/media_probe.c:17` `static void set_duration(mpr_info *o, double d)`
+- `set_dims` (function) `src/media_probe.c:20` `static void set_dims(mpr_info *o, uint32_t w, uint32_t h)`
+- `mp4_walk` (function) `src/media_probe.c:29` `static void mp4_walk(walk *wk, const uint8_t *p, size_t n, int depth, uint32_t *tw, uint32_t *th,...` -- typedef struct walk { int boxes; mpr_info *out; int have_meta; } walk; static void set_duration(mpr_info *o, double...
+- `is_mp4` (function) `src/media_probe.c:78` `static int is_mp4(const uint8_t *d, size_t n)`
+- `vint` (function) `src/media_probe.c:88` `static size_t vint(const uint8_t *p, size_t n, uint64_t *v, int keep_marker, int *unknown)` -- off += (size_t)size; } } static int is_mp4(const uint8_t *d, size_t n) { if (n < 8) return 0; const uint8_t *t = d +...
+- `ebml_uint` (function) `src/media_probe.c:102` `static uint64_t ebml_uint(const uint8_t *p, size_t n)`
+- `ebml_float` (function) `src/media_probe.c:108` `static double ebml_float(const uint8_t *p, size_t n)`
+- `mkv_walk` (function) `src/media_probe.c:116` `static void mkv_walk(walk *wk, mkv *m, const uint8_t *p, size_t n, int depth,
+                   ...`
+- `mpr_probe` (function) `src/media_probe.c:162` `mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out)`
+
+## src/media_probe_audio.c
+Depends on: `include/media_probe_audio.h`
+- `le32` (function) `src/media_probe_audio.c:8` `static uint32_t le32(const uint8_t *p)`
+- `be32` (function) `src/media_probe_audio.c:9` `static uint32_t be32(const uint8_t *p)`
+- `le64` (function) `src/media_probe_audio.c:10` `static uint64_t le64(const uint8_t *p)`
+- `wav` (function) `src/media_probe_audio.c:14` `static double wav(const uint8_t *d, size_t n)`
+- `flac_info` (function) `src/media_probe_audio.c:32` `static double flac_info(const uint8_t *p)` -- const uint8_t *b = d + at + 8; size_t left = n - at - 8; if (memcmp(d + at, "fmt ", 4) == 0 && left >= 16) rate =...
+- `ogg` (function) `src/media_probe_audio.c:43` `static double ogg(const uint8_t *d, size_t n)`
+- `mpeg_frame` (function) `src/media_probe_audio.c:71` `static int mpeg_frame(const uint8_t *p, frame *f)` -- for (size_t at = n - OGG_PAGE + 1; at-- > floor;) { if (d[at] != 'O' || memcmp(d + at, "OggS", 4) != 0 || memcmp(d +...
+- `mpeg` (function) `src/media_probe_audio.c:95` `static double mpeg(const uint8_t *d, size_t n)` -- int ver = (p[1] >> 3) & 3, layer = 4 - ((p[1] >> 1) & 3), br = p[2] >> 4, sr = (p[2] >> 2) & 3; if (ver == 1 ||...
+- `adts` (function) `src/media_probe_audio.c:113` `static double adts(const uint8_t *d, size_t n)`
+- `mpra_probe` (function) `src/media_probe_audio.c:130` `int mpra_probe(const uint8_t *d, size_t n, double *seconds)`
+
+## src/motion.c
+Depends on: `include/motion.h`
+- `mo_new` (function) `src/motion.c:33` `mo_state *mo_new(void)`
+- `mo_reset` (function) `src/motion.c:35` `void mo_reset(mo_state *s)`
+- `mo_free` (function) `src/motion.c:42` `void mo_free(mo_state *s)`
+- `by_node` (function) `src/motion.c:44` `static int by_node(const void *a, const void *b)`
+- `find` (function) `src/motion.c:49` `static mo_el *find(const mo_state *s, int32_t node)`
+- `progress` (function) `src/motion.c:58` `static double progress(const mo_run *r, double now)`
+- `sample` (function) `src/motion.c:64` `static uint32_t sample(const mo_state *s, const mo_el *e, double now, cmo_vals *out, int *moving)` -- size_t lo = 0, hi = s->n; while (lo < hi) { size_t m = lo + (hi - lo) / 2; if (s->el[m].node < node) lo = m + 1...
+- `trans_of` (function) `src/motion.c:111` `static int trans_of(const cmo_css *c, uint32_t bit, double *dur, double *delay, cmo_ease *ease)` -- else { b = &k->stop[j]; break; } } if (a == NULL && b == NULL) continue; double x0 = a ? a->at : 0, x1 = b ? b->at...
+- `trans_events` (function) `src/motion.c:124` `static void trans_events(int32_t node, uint32_t bit, double dur, double delay, mo_event_fn fn, vo...`
+- `transitions` (function) `src/motion.c:131` `static void transitions(const mo_state *s, const mo_el *o, mo_el *e, double now, mo_event_fn fn, ...`
+- `anim_events` (function) `src/motion.c:177` `static void anim_events(const cmo_css *c, int i, const mo_el *e, double now, mo_event_fn fn, void...`
+- `animations` (function) `src/motion.c:188` `static void animations(const mo_state *s, const mo_state *old, const mo_el *o, mo_el *e, double n...`
+- `mo_update` (function) `src/motion.c:217` `int mo_update(mo_state *s, const cmo_table *t, double now, mo_event_fn fn, void *user)`
+- `mo_frame` (function) `src/motion.c:252` `int mo_frame(mo_state *s, double now)`
+- `mo_get` (function) `src/motion.c:258` `const cmo_vals *mo_get(const mo_state *s, int32_t node)`
+
+## src/mp4_remux.c
+Depends on: `include/mp4_remux.h`
+- `be32` (function) `src/mp4_remux.c:15` `static uint32_t be32(const uint8_t *p)`
+- `be64` (function) `src/mp4_remux.c:18` `static uint64_t be64(const uint8_t *p)`
+- `is` (function) `src/mp4_remux.c:23` `static int is(const box *b, const char *t)`
+- `box_at` (function) `src/mp4_remux.c:26` `static int box_at(span s, box *b)` -- #define TRUN_REC    16u #define TFHD_BASE_IS_MOOF 0x020000u static uint32_t be32(const uint8_t *p) { return...
+- `find` (function) `src/mp4_remux.c:44` `static int find(span s, const char *t, box *b)`
+- `table` (function) `src/mp4_remux.c:54` `static int table(span stbl, const char *t, size_t head, size_t rec, const uint8_t **at, uint32_t ...` -- b->len = (size_t)size; return 1; } static int find(span s, const char *t, box *b) { for (int i = 0; i <...
+- `edit_shift` (function) `src/mp4_remux.c:75` `static int64_t edit_shift(span trak)`
+- `track_open` (function) `src/mp4_remux.c:87` `static int track_open(const box *trak, mrx_kind kind, track *t)`
+- `times` (function) `src/mp4_remux.c:108` `static int times(track *t)` -- if (b.body.n < at + 4) return 0; t->timescale = be32(b.body.p + at); if (!find(trak->body, "tkhd", &b) || b.body.n <...
+- `keys` (function) `src/mp4_remux.c:130` `static int keys(track *t)`
+- `places` (function) `src/mp4_remux.c:148` `static int places(track *t, size_t file)` -- Sizes, then where each chunk lays its samples.
+- `room` (function) `src/mp4_remux.c:177` `static uint8_t *room(sink *o, size_t n)`
+- `put` (function) `src/mp4_remux.c:191` `static void put(sink *o, const void *src, size_t n)`
+- `set32` (function) `src/mp4_remux.c:195` `static void set32(uint8_t *p, uint32_t v)`
+- `put32` (function) `src/mp4_remux.c:198` `static void put32(sink *o, uint32_t v)`
+- `open_box` (function) `src/mp4_remux.c:200` `static size_t open_box(sink *o, const char *t)`
+- `close_box` (function) `src/mp4_remux.c:206` `static void close_box(sink *o, size_t at)`
+- `words` (function) `src/mp4_remux.c:212` `static void words(sink *o, const char *t, const uint32_t *w, size_t n)` -- static void put32(sink *o, uint32_t v) { uint8_t b[4]; set32(b, v); put(o, b, 4); } static size_t open_box(sink *o...
+- `copy_trak` (function) `src/mp4_remux.c:220` `static void copy_trak(sink *o, span s, int depth)` -- The track header without what moves elsewhere: its sample tables come out empty (the fragments * carry them) and its...
+- `header` (function) `src/mp4_remux.c:245` `static void header(sink *o, span moov, const track *t)`
+- `fragment` (function) `src/mp4_remux.c:263` `static void fragment(sink *o, const uint8_t *d, const track *t, uint32_t from, uint32_t to, uint3...`
+- `sample_table` (function) `src/mp4_remux.c:294` `static mrx_status sample_table(track *t, size_t file)`
+- `mrx_track` (function) `src/mp4_remux.c:305` `mrx_status mrx_track(const uint8_t *d, size_t n, mrx_kind kind, uint8_t **out, size_t *out_len)`
+
+## src/mse_player.c
+Depends on: `include/audio_sink.h`, `include/media_decoder.h`, `include/mse_player.h`, `include/util.h`
+- `now_ns` (function) `src/mse_player.c:76` `static uint64_t now_ns(void)`
+- `raw_pos` (function) `src/mse_player.c:84` `static int64_t raw_pos(const player *p, uint64_t t)`
+- `set_pos` (function) `src/mse_player.c:91` `static void set_pos(player *p, int64_t us, uint64_t t)`
+- `run` (function) `src/mse_player.c:93` `static void run(player *p, int on, uint64_t t)`
+- `data_end` (function) `src/mse_player.c:102` `static int64_t data_end(const player *p, int64_t pos)` -- Where playback from pos must stop for lack of data: the nearest end of a buffered range.
+- `tracks_ready` (function) `src/mse_player.c:123` `static int tracks_ready(const player *p)`
+- `pic_free` (function) `src/mse_player.c:129` `static void pic_free(pic *c)`
+- `show` (function) `src/mse_player.c:131` `static void show(player *p, track *k)`
+- `step` (function) `src/mse_player.c:141` `static void step(player *p, uint64_t t)` -- } static void pic_free(pic *c) { free(c->argb); memset(c, 0, sizeof *c); } static void show(player *p, track *k) {...
+- `wait_ms` (function) `src/mse_player.c:172` `static void wait_ms(msp_hub *h, int ms)`
+- `put` (function) `src/mse_player.c:180` `static int put(int fd, uint8_t cmd, const void *p, size_t n)`
+- `feeder_main` (function) `src/mse_player.c:184` `static void *feeder_main(void *arg)`
+- `scale_pcm` (function) `src/mse_player.c:241` `static void scale_pcm(uint8_t *b, size_t len, int volume)`
+- `play_pcm` (function) `src/mse_player.c:252` `static void play_pcm(track *k, int64_t pts, uint8_t *b, size_t len, int rate, int ch)` -- return NULL; } static void scale_pcm(uint8_t *b, size_t len, int volume) { if (volume == MW_RATE_ONE) return; for...
+- `queue_pic` (function) `src/mse_player.c:284` `static void queue_pic(track *k, pic c)` -- continue; } if (p->running) wait_ms(h, (int)((ahead - AUDIO_LEAD_US) / 1000) + 1); else pthread_cond_wait(&h->cv...
+- `read_msg` (function) `src/mse_player.c:303` `static int read_msg(track *k)` -- pthread_mutex_unlock(&h->mu); free(c.argb); return; } k->q[k->nq++] = c; k->last_us = c.pts; k->ready = 1...
+- `queue_pic` (function) `src/mse_player.c:316` `queue_pic(k, (pic)`
+- `reader_main` (function) `src/mse_player.c:342` `static void *reader_main(void *arg)`
+- `track_down` (function) `src/mse_player.c:354` `static void track_down(track *k)`
+- `track_up` (function) `src/mse_player.c:376` `static void track_up(track *k, int64_t from_us)`
+- `seek` (function) `src/mse_player.c:400` `static void seek(player *p, int64_t us)`
+- `player_close` (function) `src/mse_player.c:410` `static void player_close(player *p)`
+- `player_open` (function) `src/mse_player.c:425` `static void player_open(player *p, int node)`
+- `store` (function) `src/mse_player.c:432` `static int store(player *p, track *k, const mw_req *q)`
+- `serve` (function) `src/mse_player.c:445` `static void serve(msp_hub *h, const mw_req *q, mw_rep *rep)` -- static int store(player *p, track *k, const mw_req *q) { if (q->op == MW_INIT) return (int)mst_set_init(&k->st...
+- `msp_request` (function) `src/mse_player.c:504` `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep)`
+- `msp_advance` (function) `src/mse_player.c:516` `int msp_advance(msp_hub *h)`
+- `msp_next_ms` (function) `src/mse_player.c:532` `int msp_next_ms(msp_hub *h)`
+- `msp_lock_frame` (function) `src/mse_player.c:556` `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px)`
+- `msp_video_size` (function) `src/mse_player.c:570` `int msp_video_size(msp_hub *h, int node, int *w, int *h_px)`
+- `msp_get_state` (function) `src/mse_player.c:576` `msp_state msp_get_state(msp_hub *h, int node)`
+- `msp_size_serial` (function) `src/mse_player.c:597` `unsigned msp_size_serial(msp_hub *h)`
+- `msp_unlock_frame` (function) `src/mse_player.c:605` `void msp_unlock_frame(msp_hub *h)`
+- `msp_new` (function) `src/mse_player.c:607` `msp_hub *msp_new(int audio)`
+- `msp_ref` (function) `src/mse_player.c:622` `msp_hub *msp_ref(msp_hub *h)`
+- `stop_locked` (function) `src/mse_player.c:631` `static void stop_locked(msp_hub *h)` -- h->refs = 1; for (int i = 0; i < MW_MAX_PLAYERS; ++i) { h->p[i].hub = h; aus_init(&h->pcm[i], AUS_PIPE_LIVE); }...
+- `msp_stop` (function) `src/mse_player.c:640` `void msp_stop(msp_hub *h)`
+- `msp_unref` (function) `src/mse_player.c:647` `void msp_unref(msp_hub *h)`
+
+## src/mse_store.c
+Depends on: `include/mse_store.h`
+- `mst_open` (function) `src/mse_store.c:9` `void mst_open(mst_store *s, size_t max_bytes)`
+- `mst_close` (function) `src/mse_store.c:15` `void mst_close(mst_store *s)`
+- `copy` (function) `src/mse_store.c:23` `static uint8_t *copy(const uint8_t *d, size_t len)`
+- `free_init_slot` (function) `src/mse_store.c:30` `static long free_init_slot(const mst_store *s)` -- if (s == NULL) return; for (uint32_t i = 0; i < s->ninit; ++i) free(s->init[i].d); for (size_t i = 0; i < s->n; ++i)...
+- `mst_set_init` (function) `src/mse_store.c:40` `mst_status mst_set_init(mst_store *s, const uint8_t *d, size_t len)`
+- `drop` (function) `src/mse_store.c:55` `static void drop(mst_store *s, size_t from, size_t to)`
+- `lower` (function) `src/mse_store.c:63` `static size_t lower(const mst_store *s, int64_t t)` -- else s->ninit++; s->init[at] = (mst_init){ c, len }; s->cur_init = (uint32_t)at; return MST_OK; } static void...
+- `mst_add` (function) `src/mse_store.c:72` `mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offset_us,
            ...`
-- `sf_get_follow_navigable` (function) `src/secure_fetch.c:1858` `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
-            ...`
-- `sf_post_navigable` (function) `src/secure_fetch.c:1863` `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
-                  ...`
-- `hop_becomes_get` (function) `src/secure_fetch.c:1871` `static int hop_becomes_get(sf_hop *h)` -- sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out, int *downgraded, int...
-- `request_follow` (function) `src/secure_fetch.c:1882` `static sf_status request_follow(sf_hop *h, const char *url, const char *method, const void *body,...` -- Each hop runs its own fallback ladder: starting over from the first URL would send again a * request that the first...
-- `sf_request_navigable` (function) `src/secure_fetch.c:1912` `sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *method,
-             ...`
+- `mst_set_file` (function) `src/mse_store.c:98` `mst_status mst_set_file(mst_store *s, int64_t end_us, const uint8_t *d, size_t len)`
+- `mst_remove` (function) `src/mse_store.c:114` `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us)`
+- `mst_find` (function) `src/mse_store.c:121` `long mst_find(const mst_store *s, int64_t t_us)`
+- `mst_ranges` (function) `src/mse_store.c:130` `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max)`
 
-## src/sel_syntax.c
-Depends on: `include/sel_syntax.h`
-- `is_ws` (function) `src/sel_syntax.c:13` `static bool is_ws(unsigned char c)`
-- `is_hex` (function) `src/sel_syntax.c:14` `static bool is_hex(unsigned char c)`
-- `name_start` (function) `src/sel_syntax.c:17` `static bool name_start(unsigned char c)`
-- `name_ch` (function) `src/sel_syntax.c:20` `static bool name_ch(unsigned char c)`
-- `skip_ws` (function) `src/sel_syntax.c:23` `static size_t skip_ws(const sx_in *in, size_t p)` -- #define FAIL ((size_t)-1) typedef struct { const unsigned char *s; size_t n; int depth; } sx_in; static bool...
-- `escape` (function) `src/sel_syntax.c:37` `static size_t escape(const sx_in *in, size_t p)` -- static size_t skip_ws(const sx_in *in, size_t p) { for (;;) { while (p < in->n && is_ws(in->s[p])) p++; if (p + 1 <...
-- `starts_escape` (function) `src/sel_syntax.c:51` `static bool starts_escape(const sx_in *in, size_t p)`
-- `ident` (function) `src/sel_syntax.c:56` `static size_t ident(const sx_in *in, size_t p)`
-- `string` (function) `src/sel_syntax.c:73` `static size_t string(const sx_in *in, size_t p)` -- q++; if (!(q < in->n && (in->s[q] == '-' || name_start(in->s[q]) || starts_escape(in, q)))) return FAIL; } else if...
-- `balanced` (function) `src/sel_syntax.c:86` `static size_t balanced(sx_in *in, size_t p, bool *nonempty)` -- /* A quoted string; a raw newline is a bad string, EOF closes it. static size_t string(const sx_in *in, size_t p) {...
-- `name_is` (function) `src/sel_syntax.c:106` `static bool name_is(const sx_in *in, size_t a, size_t b, const char *w)`
-- `pseudo` (function) `src/sel_syntax.c:116` `static size_t pseudo(sx_in *in, size_t p)`
-- `attribute` (function) `src/sel_syntax.c:139` `static size_t attribute(const sx_in *in, size_t p)`
-- `ends_compound` (function) `src/sel_syntax.c:175` `static bool ends_compound(const sx_in *in, size_t p)`
-- `compound` (function) `src/sel_syntax.c:182` `static size_t compound(sx_in *in, size_t p)`
-- `complex_sel` (function) `src/sel_syntax.c:207` `static size_t complex_sel(sx_in *in, size_t p, bool relative)` -- } } while (!ends_compound(in, p)) { unsigned char c = in->s[p]; if (c == '#' || c == '.') p = ident(in, p + 1); else...
-- `list` (function) `src/sel_syntax.c:227` `static size_t list(sx_in *in, size_t p, bool nested, bool relative)`
-- `sx_valid` (function) `src/sel_syntax.c:237` `int sx_valid(const char *s, size_t n)`
+## src/mse_wire.c
+Depends on: `include/mse_wire.h`
+- `time_ok` (function) `src/mse_wire.c:9` `static int time_ok(int64_t t)`
+- `mw_req_ok` (function) `src/mse_wire.c:11` `int mw_req_ok(const mw_req *q)`
+- `head` (function) `src/mse_wire.c:34` `static int head(mw_io io, void *ctx, mw_req *q)`
+- `mw_write_req` (function) `src/mse_wire.c:39` `int mw_write_req(mw_io w, void *ctx, const mw_req *q)`
+- `mw_read_req` (function) `src/mse_wire.c:46` `int mw_read_req(mw_io r, void *ctx, mw_req *q)`
+- `rep_ok` (function) `src/mse_wire.c:58` `static int rep_ok(const mw_rep *p)`
+- `rep_head` (function) `src/mse_wire.c:64` `static int rep_head(mw_io io, void *ctx, mw_rep *p)`
+- `mw_write_rep` (function) `src/mse_wire.c:69` `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p)`
+- `mw_read_rep` (function) `src/mse_wire.c:76` `int mw_read_rep(mw_io r, void *ctx, mw_rep *p)`
 
-## src/select_menu.c
-Depends on: `include/select_menu.h`
-- `put_clean` (function) `src/select_menu.c:11` `static void put_clean(char *o, const char *s, size_t n)`
-- `sm_append` (function) `src/select_menu.c:15` `int sm_append(sm_buf *b, unsigned flags, const char *value, size_t vlen, const char *label, size_...`
-- `next_record` (function) `src/select_menu.c:40` `static int next_record(const char **p, sm_opt *o)` -- char *o = b->s + b->n; o++ = (char)('0' + (flags & SM_FLAGS)); put_clean(o, value, vlen); o += vlen; o++ =...
-- `sm_parse` (function) `src/select_menu.c:57` `size_t sm_parse(const char *opts, int visible, sm_opt *out, size_t cap)`
-- `sm_current` (function) `src/select_menu.c:70` `int sm_current(const char *opts, int choice, sm_opt *out)`
-- `sm_pickable` (function) `src/select_menu.c:85` `int sm_pickable(const sm_opt *o)`
-- `sm_step` (function) `src/select_menu.c:87` `int sm_step(const sm_opt *o, size_t n, int from, int dir, size_t steps)`
-- `low` (function) `src/select_menu.c:100` `static char low(char c)`
-- `sm_type` (function) `src/select_menu.c:102` `int sm_type(const sm_opt *o, size_t n, int from, const char *prefix, size_t len)`
-- `sm_place` (function) `src/select_menu.c:117` `int sm_place(double ax, double ay, double aw, double ah, double want_w, size_t n, double row_h,
- ...`
-- `sm_scroll` (function) `src/select_menu.c:139` `size_t sm_scroll(const sm_box *b, size_t n, size_t first, int row)`
-- `sm_row_at` (function) `src/select_menu.c:146` `int sm_row_at(const sm_box *b, size_t n, size_t first, double px, double py)`
+## src/msg_port.c
+Depends on: `include/msg_port.h`
+- `mp_init` (function) `src/msg_port.c:9` `void mp_init(mp_table *t)`
+- `find` (function) `src/msg_port.c:13` `static mp_chan *find(mp_table *t, uint64_t gid)`
+- `ok_ref` (function) `src/msg_port.c:19` `static int ok_ref(uint64_t gid, int side)`
+- `mp_transfer` (function) `src/msg_port.c:23` `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side)`
+- `mp_route` (function) `src/msg_port.c:39` `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest)`
+- `mp_close` (function) `src/msg_port.c:47` `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side)`
+- `mp_gone` (function) `src/msg_port.c:53` `void mp_gone(mp_table *t, uint32_t uid)`
+- `mp_parse` (function) `src/msg_port.c:60` `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap)`
 
-## src/settings_page.c
-Depends on: `include/settings_page.h`, `include/utf8_step.h`
-- `stp_cat_name` (function) `src/settings_page.c:45` `const char *stp_cat_name(stp_cat c)`
-- `stp_cat_title` (function) `src/settings_page.c:49` `const char *stp_cat_title(stp_cat c)`
-- `stp_list_file` (function) `src/settings_page.c:53` `const char *stp_list_file(stp_list l)`
-- `stp_cat_from_query` (function) `src/settings_page.c:57` `stp_cat stp_cat_from_query(const char *query)`
-- `stp_line_h` (function) `src/settings_page.c:69` `double stp_line_h(stp_font f)`
-- `stp_wrap` (function) `src/settings_page.c:78` `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len)`
-- `add` (function) `src/settings_page.c:114` `static stp_item *add(builder *b, stp_kind k, stp_act act, int arg, stp_rect r)`
-- `fold` (function) `src/settings_page.c:128` `static char fold(char c)`
-- `match` (function) `src/settings_page.c:130` `static void match(builder *b, const char *text)`
-- `height_of` (function) `src/settings_page.c:139` `static double height_of(const builder *b, const char *s, double w, stp_font f)`
-- `text_row` (function) `src/settings_page.c:149` `static void text_row(builder *b, stp_kind k, stp_font f, const char *text)`
-- `open_group` (function) `src/settings_page.c:159` `static void open_group(builder *b, const char *title, const char *hint)`
-- `close_group` (function) `src/settings_page.c:178` `static void close_group(builder *b)`
-- `choice` (function) `src/settings_page.c:194` `static void choice(builder *b, stp_kind k, stp_act act, int arg, int on, const char *label, const...` -- b->o->n = b->g_n; b->y = b->g_y; return; } b->titled = 1; b->y += PAD_CARD_Y; if (b->g_card < b->o->n) { stp_item *c...
-- `opt` (function) `src/settings_page.c:205` `static void opt(builder *b, stp_opt o, const char *label, const char *sub)`
-- `fact` (function) `src/settings_page.c:209` `static void fact(builder *b, const char *text)`
-- `shortcut` (function) `src/settings_page.c:218` `static void shortcut(builder *b, const char *keys, const char *what)`
-- `flow_open` (function) `src/settings_page.c:230` `static flow flow_open(builder *b)`
-- `flow_put` (function) `src/settings_page.c:235` `static stp_item *flow_put(builder *b, flow *f, stp_kind k, stp_act act, int arg, double w, const ...`
-- `flow_close` (function) `src/settings_page.c:246` `static void flow_close(builder *b)`
-- `button` (function) `src/settings_page.c:248` `static stp_item *button(builder *b, flow *f, stp_act act, int arg, const char *label)`
-- `field` (function) `src/settings_page.c:253` `static void field(builder *b, stp_field id, const char *label, const char *placeholder)`
-- `cat_general` (function) `src/settings_page.c:264` `static void cat_general(builder *b)`
-- `cat_sites` (function) `src/settings_page.c:299` `static void cat_sites(builder *b)`
-- `cat_privacy` (function) `src/settings_page.c:349` `static void cat_privacy(builder *b)`
-- `cat_network` (function) `src/settings_page.c:378` `static void cat_network(builder *b)`
-- `cat_identity` (function) `src/settings_page.c:392` `static void cat_identity(builder *b)`
-- `stp_store_url` (function) `src/settings_page.c:415` `const char *stp_store_url(int store)`
-- `cat_extensions` (function) `src/settings_page.c:423` `static void cat_extensions(builder *b)`
-- `cat_about` (function) `src/settings_page.c:461` `static void cat_about(builder *b)`
-- `build_cat` (function) `src/settings_page.c:486` `static void build_cat(builder *b, stp_cat c)`
-- `sane` (function) `src/settings_page.c:500` `static double sane(double v)`
-- `stp_build` (function) `src/settings_page.c:502` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
-- `stp_hit` (function) `src/settings_page.c:549` `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
-- `stp_step` (function) `src/settings_page.c:560` `int stp_step(const stp_layout *l, int from, int dir)`
-- `stp_find` (function) `src/settings_page.c:571` `int stp_find(const stp_layout *l, stp_act act, int arg)`
+## src/nav_token.c
+Depends on: `include/nav_token.h`
+- `nt_new` (function) `src/nav_token.c:18` `nt_token *nt_new(void)`
+- `nt_ref` (function) `src/nav_token.c:31` `nt_token *nt_ref(nt_token *t)`
+- `nt_unref` (function) `src/nav_token.c:36` `void nt_unref(nt_token **tp)`
+- `nt_cancel` (function) `src/nav_token.c:43` `void nt_cancel(nt_token *t)`
+- `nt_cancelled` (function) `src/nav_token.c:47` `int nt_cancelled(const nt_token *t)`
+- `nt_set_foreground` (function) `src/nav_token.c:52` `void nt_set_foreground(nt_token *t, int on)`
+- `nt_foreground` (function) `src/nav_token.c:56` `int nt_foreground(const nt_token *t)`
+- `nt_set_progress` (function) `src/nav_token.c:61` `void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total)`
+- `nt_progress` (function) `src/nav_token.c:68` `int nt_progress(const nt_token *ct, int64_t *now, int64_t *total)`
+- `nt_id` (function) `src/nav_token.c:76` `uint64_t nt_id(const nt_token *t)`
+- `nt_route` (function) `src/nav_token.c:78` `nt_route_kind nt_route(const nt_token *job, const nt_token *active, nt_token *const *parked,
+    ...`
 
-## src/sha2.c
-Depends on: `include/sha2.h`
-- `sha_digest_len` (function) `src/sha2.c:12` `size_t sha_digest_len(sha_alg alg)`
-- `ieq` (function) `src/sha2.c:22` `static int ieq(const char *a, const char *b)`
-- `sha_alg_from_name` (function) `src/sha2.c:31` `int sha_alg_from_name(const char *name, sha_alg *out)`
-- `be32` (function) `src/sha2.c:40` `static uint32_t be32(const uint8_t *p)`
-- `be64` (function) `src/sha2.c:43` `static uint64_t be64(const uint8_t *p)`
-- `put32` (function) `src/sha2.c:44` `static void put32(uint8_t *p, uint32_t v)`
-- `put64` (function) `src/sha2.c:45` `static void put64(uint8_t *p, uint64_t v)`
-- `pad_tail` (function) `src/sha2.c:49` `static size_t pad_tail(uint8_t *blk, size_t bs, size_t lenbytes, const uint8_t *tail, size_t tl,
-...` -- Pads the tail of a message into at most two blocks of `bs` bytes with a `lenbytes`-byte * big-endian bit length.
-- `sha1_block` (function) `src/sha2.c:61` `static void sha1_block(uint32_t h[5], const uint8_t *p)`
-- `sha256_block` (function) `src/sha2.c:88` `static void sha256_block(uint32_t h[8], const uint8_t *p)`
-- `sha512_block` (function) `src/sha2.c:131` `static void sha512_block(uint64_t h[8], const uint8_t *p)`
-- `sha_digest` (function) `src/sha2.c:152` `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out)`
+## src/net_guard.c
+Depends on: `include/net_guard.h`
+- `ng_v4_is_private` (function) `src/net_guard.c:12` `static int ng_v4_is_private(const unsigned char o[NG_V4_LEN])`
+- `ng_seg` (function) `src/net_guard.c:29` `static unsigned ng_seg(const unsigned char a[NG_V6_LEN], int i)`
+- `ng_v6_is_private` (function) `src/net_guard.c:33` `static int ng_v6_is_private(const unsigned char a[NG_V6_LEN])`
+- `decides` (function) `src/net_guard.c:40` `* IPv4 decides (:: and ::1 embed 0.0.0.0 and 0.0.0.1, both in 0/8). */ if (head_zero && (s[5] == 0 || s[5] ==...`
+- `ng_addr_is_private` (function) `src/net_guard.c:63` `int ng_addr_is_private(int family, const unsigned char *addr, size_t len)`
+- `ng_parse` (function) `src/net_guard.c:71` `static int ng_parse(const char *text, int *family, unsigned char out[NG_V6_LEN])` -- if (s[0] == 0x2001 && s[1] == 0x0db8) return 1;              /* documentation if (s[0] == 0x3fff && (s[1] & 0xf000)...
+- `ng_text_is_private` (function) `src/net_guard.c:84` `int ng_text_is_private(const char *ip_text)`
+- `ng_host_is_ip` (function) `src/net_guard.c:91` `int ng_host_is_ip(const char *host)`
+- `ng_ci_eq` (function) `src/net_guard.c:97` `static int ng_ci_eq(const char *a, const char *b, size_t n)`
+- `ng_host_is_local` (function) `src/net_guard.c:107` `int ng_host_is_local(const char *host)`
+- `ng_decide` (function) `src/net_guard.c:121` `ng_verdict ng_decide(const ng_request *r, int peer_private)`
 
-## src/sheet_cache.c
-Depends on: `include/css_select.h`, `include/freedom_config.h`, `include/sheet_cache.h`
-- `shc_probe_match` (function) `src/sheet_cache.c:48` `static int shc_probe_match(void *ctx, const struct css_sel *sel)`
-- `shc_queries_free` (function) `src/sheet_cache.c:68` `static void shc_queries_free(shc_query *q, size_t n)`
-- `shc_dup` (function) `src/sheet_cache.c:73` `static char *shc_dup(const char *src, size_t len)`
-- `shc_sheet_destroy` (function) `src/sheet_cache.c:82` `static void shc_sheet_destroy(shc_sheet *s)`
-- `shc_new` (function) `src/sheet_cache.c:91` `shc_cache *shc_new(size_t max_text_bytes)`
-- `shc_release` (function) `src/sheet_cache.c:98` `void shc_release(shc_sheet *s)`
-- `shc_free` (function) `src/sheet_cache.c:103` `void shc_free(shc_cache *c)`
-- `shc_css` (function) `src/sheet_cache.c:109` `const css_sheet *shc_css(const shc_sheet *s)`
-- `shc_current` (function) `src/sheet_cache.c:113` `const css_sheet *shc_current(const shc_cache *c)`
-- `shc_stats_get` (function) `src/sheet_cache.c:117` `void shc_stats_get(const shc_cache *c, shc_stats *out)`
-- `shc_key_matches` (function) `src/sheet_cache.c:123` `static int shc_key_matches(const shc_sheet *s, const shc_key *k)`
-- `shc_key_store` (function) `src/sheet_cache.c:145` `static int shc_key_store(shc_sheet *s, const shc_key *k)` -- Copies the static key into *s.
-- `shc_acquire` (function) `src/sheet_cache.c:169` `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)`
+## src/net_realm.c
+Depends on: `include/net_realm.h`
+- `lower` (function) `src/net_realm.c:17` `static char lower(char c)`
+- `ends_with_realm` (function) `src/net_realm.c:23` `static int ends_with_realm(const char *host, size_t n, const char *suffix)` -- True if the lowercased host (length n) ends with ".suffix" AND has at least one * non-empty label before the dot....
+- `nr_classify_host` (function) `src/net_realm.c:34` `nr_realm nr_classify_host(const char *host)`
+- `host_of` (function) `src/net_realm.c:52` `static int host_of(const char *url, char *out, size_t out_size)` -- Extracts the host of scheme://host[:port][/...] into out (lowercased not required * here; nr_classify_host lowercases).
+- `nr_classify_url` (function) `src/net_realm.c:68` `nr_realm nr_classify_url(const char *url)`
+- `nr_route_for` (function) `src/net_realm.c:74` `nr_route nr_route_for(const char *url, nr_config cfg)`
+- `nr_realm_allows_http` (function) `src/net_realm.c:88` `int nr_realm_allows_http(nr_realm r)`
+- `nr_realm_name` (function) `src/net_realm.c:94` `const char *nr_realm_name(nr_realm r)`
+- `nr_route_name` (function) `src/net_realm.c:103` `const char *nr_route_name(nr_route r)`
 
-## src/shims/clone.js
-Depends on: `src/shims/platform.js`
-Imported by: `src/shims/platform.js`, `src/shims/worker.js`
-- `fail` (function) `src/shims/clone.js:8`
-- `plain` (function) `src/shims/clone.js:12` -- Structured clone (HTML 2.7, spec/js_clone.md): one algorithm for structuredClone, workers, ports and * windows.
-- `platform` (function) `src/shims/clone.js:24` -- const known = new WeakMap(), ERR = ['Error', 'EvalError', 'RangeError', 'ReferenceError', 'SyntaxError'...
-- `kind` (function) `src/shims/clone.js:40`
-- `transfers` (function) `src/shims/clone.js:49` -- return undefined; } /* The kind of a value, with the brand of the builtin behind its tag checked. const BRAND = {...
-- `clone` (function) `src/shims/clone.js:63` -- function transfers(list, self) { const ports = [], bufs = [], seen = new Set(); if (list === undefined || list ===...
-- `put` (function) `src/shims/clone.js:69` -- if (g.MessagePort && t instanceof g.MessagePort) ports.push(t); else if (call(OTS, t) === '[object ArrayBuffer]') {...
-- `copy` (function) `src/shims/clone.js:70`
-- `json` (function) `src/shims/clone.js:114`
-- `set` (function) `src/shims/clone.js:160`
-- `build` (function) `src/shims/clone.js:163`
+## src/os_sandbox.c
+Depends on: `include/os_sandbox.h`
+- `x86_64` (function) `src/os_sandbox.c:8` `*
+ * The filter rejects any architecture other than x86_64 (ABI-confusion
+ * defence), allows the...`
+- `os_decoder_soft_denies` (function) `src/os_sandbox.c:78` `int os_decoder_soft_denies(long syscall_nr)`
+- `os_policy_allows` (function) `src/os_sandbox.c:84` `int os_policy_allows(long syscall_nr)`
+- `os_policy_size` (function) `src/os_sandbox.c:91` `size_t os_policy_size(void)`
+- `os_prot_allowed` (function) `src/os_sandbox.c:97` `int os_prot_allowed(long syscall_nr, unsigned long prot)` -- W^X mirror: mmap/mprotect keep their membership but lose any request that asks * for executable memory.
+- `os_no_dump` (function) `src/os_sandbox.c:107` `os_status os_no_dump(void)` -- Anti-dump defense in depth: undumpable + no core file, so neither a crash nor a foreign ptrace can exfiltrate worker...
+- `os_cap_memory` (function) `src/os_sandbox.c:125` `os_status os_cap_memory(size_t bytes)` -- under a pre-existing lower hard cap, so its failure is non-fatal. struct rlimit rl = { .rlim_cur = 0, .rlim_max = 0...
+- `excluded` (function) `src/os_sandbox.c:144` `* intentionally excluded (they need /proc remounting and a post-unshare fork). */
+int os_namespac...`
+- `os_isolate_namespaces` (function) `src/os_sandbox.c:149` `os_status os_isolate_namespaces(void)`
+- `os_policy_allows` (function) `src/os_sandbox.c:161` `int os_policy_allows(long syscall_nr)`
+- `os_policy_size` (function) `src/os_sandbox.c:162` `size_t os_policy_size(void)`
+- `os_prot_allowed` (function) `src/os_sandbox.c:163` `int os_prot_allowed(long syscall_nr, unsigned long prot)`
+- `os_no_dump` (function) `src/os_sandbox.c:166` `os_status os_no_dump(void)`
+- `os_cap_memory` (function) `src/os_sandbox.c:167` `os_status os_cap_memory(size_t bytes)`
+- `os_harden` (function) `src/os_sandbox.c:169` `os_status os_harden(os_violation action)`
+- `os_harden_decoder` (function) `src/os_sandbox.c:170` `os_status os_harden_decoder(void)`
+- `os_namespace_flags` (function) `src/os_sandbox.c:172` `int os_namespace_flags(void)`
+- `os_isolate_namespaces` (function) `src/os_sandbox.c:173` `os_status os_isolate_namespaces(void)`
+- `os_helper_denies` (function) `src/os_sandbox.c:174` `int os_helper_denies(long syscall_nr)`
+- `os_helper_harden` (function) `src/os_sandbox.c:175` `os_status os_helper_harden(void)`
+- `harden_filter` (function) `src/os_sandbox.c:204` `static os_status harden_filter(os_violation action, int soft_open)`
+- `number` (function) `src/os_sandbox.c:216` `* number (x32/i386 on x86_64, AArch32 on aarch64). */ prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W |...`
+- `headroom` (function) `src/os_sandbox.c:271` `* wide headroom (room for ~125 allowed syscalls). */ prog[at_mmap].jt = (unsigned char)(prot_check - (at_mmap + 1));`
+- `os_harden` (function) `src/os_sandbox.c:284` `os_status os_harden(os_violation action)`
+- `os_harden_decoder` (function) `src/os_sandbox.c:286` `os_status os_harden_decoder(void)`
+- `os_helper_denies` (function) `src/os_sandbox.c:306` `int os_helper_denies(long syscall_nr)`
+- `os_helper_harden` (function) `src/os_sandbox.c:312` `os_status os_helper_harden(void)`
+- `os_helper_denies` (function) `src/os_sandbox.c:344` `int os_helper_denies(long syscall_nr)`
+- `os_helper_harden` (function) `src/os_sandbox.c:345` `os_status os_helper_harden(void)`
+- `os_harden_decoder` (function) `src/os_sandbox.c:351` `os_status os_harden_decoder(void)`
+- `ll_create_ruleset` (function) `src/os_sandbox.c:369` `static long ll_create_ruleset(const struct landlock_ruleset_attr *attr,
+                         ...`
+- `ll_add_rule` (function) `src/os_sandbox.c:374` `static long ll_add_rule(int fd, enum landlock_rule_type type,
+                        const void ...`
+- `ll_restrict_self` (function) `src/os_sandbox.c:379` `static long ll_restrict_self(int fd, uint32_t flags)`
+- `ll_handled` (function) `src/os_sandbox.c:395` `static uint64_t ll_handled(int abi)` -- The set of FS rights the ruleset handles, masked to what this ABI supports so * landlock_create_ruleset does not...
+- `ll_read_access` (function) `src/os_sandbox.c:409` `static uint64_t ll_read_access(uint64_t handled)`
+- `ll_file_access` (function) `src/os_sandbox.c:415` `static uint64_t ll_file_access(uint64_t handled)`
+- `os_landlock_abi` (function) `src/os_sandbox.c:426` `int os_landlock_abi(void)`
+- `os_landlock_restrict` (function) `src/os_sandbox.c:432` `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)`
+- `fields` (function) `src/os_sandbox.c:444` `* long as the unknown trailing fields (net/scoped) are zero, which they are. */ int rfd =...`
+- `os_landlock_abi` (function) `src/os_sandbox.c:475` `int os_landlock_abi(void)`
+- `os_landlock_restrict` (function) `src/os_sandbox.c:476` `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)`
+- `os_is_helper_image` (function) `src/os_sandbox.c:486` `int os_is_helper_image(void)`
+- `os_is_helper_image` (function) `src/os_sandbox.c:495` `int os_is_helper_image(void)` -- else
 
-## src/shims/event_source.js
-- `EventSource.constructor` (method) `src/shims/event_source.js:8`
-- `EventSource.url` (method) `src/shims/event_source.js:9`
-- `EventSource.#fail` (method) `src/shims/event_source.js:10`
-- `EventSource.#again` (method) `src/shims/event_source.js:11` -- fail() { V.get(this).state = 2; this.dispatchEvent(new g.Event('error')); }
-- `EventSource.#open` (method) `src/shims/event_source.js:12` -- fail() { V.get(this).state = 2; this.dispatchEvent(new g.Event('error')); } again() { const s = V.get(this); if...
-- `EventSource.#feed` (method) `src/shims/event_source.js:18`
+## src/page_load.c
+Depends on: `include/link_nav.h`, `include/page_load.h`, `include/prefetch.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
+- `dup_n` (function) `src/page_load.c:23` `static char *dup_n(const char *s, size_t n)`
+- `pgl_css_free` (function) `src/page_load.c:32` `void pgl_css_free(pgl_css *c)`
+- `css_keep` (function) `src/page_load.c:42` `static int css_keep(pgl_css *c, const char *abs, const char *body, size_t len)` -- c[n] = '\0'; return c; } void pgl_css_free(pgl_css *c) { if (c == NULL) return; for (size_t i = 0; i < c->n; ++i) {...
+- `css_sink` (function) `src/page_load.c:68` `static void css_sink(void *ctx, const char *url, const char *body, size_t len, const char *ctype)` -- char *u = dup_n(abs, strlen(abs)); if (c->url == NULL || c->text == NULL || c->len == NULL || u == NULL || b ==...
+- `pgl_run` (function) `src/page_load.c:88` `void pgl_run(pgl_load *l)`
+- `pgl_fonts_new` (function) `src/page_load.c:126` `pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const char *url,
+      ...`
+- `fetch_keep` (function) `src/page_load.c:150` `static int fetch_keep(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype)` -- f->fetch_ctx = fetch_ctx; f->free_ctx = free_ctx; f->html = dup_n(html != NULL ? html : "", html != NULL ? html_len...
+- `fetch_kept` (function) `src/page_load.c:165` `static int fetch_kept(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype)` -- pgl_fonts *f = (pgl_fonts *)ctx; if (fetch_kept(ctx, url, st, body, len, ctype) == 0) return 0;     /* from the...
+- `fetch_probe` (function) `src/page_load.c:180` `static int fetch_probe(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype)`
+- `pgl_fonts_more` (function) `src/page_load.c:187` `pgl_fonts *pgl_fonts_more(const pgl_fonts *prev, const char *css, size_t len, const char *url,
+  ...`
+- `pgl_fonts_run` (function) `src/page_load.c:214` `void pgl_fonts_run(pgl_fonts *f)`
+- `pgl_fonts_apply` (function) `src/page_load.c:219` `int pgl_fonts_apply(pgl_fonts *f)`
+- `pgl_fonts_url` (function) `src/page_load.c:224` `const char *pgl_fonts_url(const pgl_fonts *f)`
+- `pgl_fonts_free` (function) `src/page_load.c:226` `void pgl_fonts_free(pgl_fonts *f)`
 
-## src/shims/kit.js
-- `mix` (function) `src/shims/kit.js:7`
-- `guard` (method) `src/shims/kit.js:19`
-- `err` (method) `src/shims/kit.js:20`
-- `expose` (method) `src/shims/kit.js:22` -- if (!target) return; for (const k of Reflect.ownKeys(members)) { const d = gopd(members, k); d.enumerable = typeof k...
-- `fill` (method) `src/shims/kit.js:37` -- name = name || C.name; for (const o of [C.prototype, C]) { for (const k of Object.getOwnPropertyNames(o)) { if (k...
-- `constants` (method) `src/shims/kit.js:42`
-- `handlers` (method) `src/shims/kit.js:46` -- def(g, name, { value: C, writable: true, configurable: true, enumerable: false }); return C; }, mix, /* Members only...
-- `mix` (method) `src/shims/kit.js:49`
-- `proto` (method) `src/shims/kit.js:63`
-- `later` (method) `src/shims/kit.js:64`
-- `lc` (method) `src/shims/kit.js:65`
-
-## src/shims/motion.js
-- `nameOf` (function) `src/shims/motion.js:12`
-
-## src/shims/perf.js
-- `perf` (function) `src/shims/perf.js:6`
-- `now` (function) `src/shims/perf.js:7`
-- `PerformanceEntry.constructor` (method) `src/shims/perf.js:9`
-- `PerformanceEntry.name` (method) `src/shims/perf.js:10`
-- `PerformanceEntry.startTime` (method) `src/shims/perf.js:11`
-- `PerformanceEntry.toJSON` (method) `src/shims/perf.js:12`
-- `PerformanceMark.constructor` (method) `src/shims/perf.js:15`
-- `PerformanceMark.detail` (method) `src/shims/perf.js:21`
-- `byTime` (function) `src/shims/perf.js:32`
-- `PerformanceObserverEntryList.getEntries` (method) `src/shims/perf.js:35` -- l; constructor(k, l) { K.guard(k); this.#l = l.slice().sort(byTime); }
-- `PerformanceObserverEntryList.getEntriesByType` (method) `src/shims/perf.js:36`
-- `PerformanceObserverEntryList.getEntriesByName` (method) `src/shims/perf.js:37`
-- `flush` (function) `src/shims/perf.js:41`
-- `wake` (function) `src/shims/perf.js:42`
-- `PerformanceObserver.constructor` (method) `src/shims/perf.js:44`
-- `PerformanceObserver.observe` (method) `src/shims/perf.js:45`
-- `PerformanceObserver.disconnect` (method) `src/shims/perf.js:55`
-- `PerformanceObserver.takeRecords` (method) `src/shims/perf.js:56`
-- `PerformanceObserver.supportedEntryTypes` (method) `src/shims/perf.js:57`
-- `push` (function) `src/shims/perf.js:60`
-- `navigation` (function) `src/shims/perf.js:64`
-- `at` (function) `src/shims/perf.js:72`
-- `clear` (function) `src/shims/perf.js:80`
-- `PerformanceObserver.getEntries` (method) `src/shims/perf.js:82`
-- `PerformanceObserver.getEntriesByType` (method) `src/shims/perf.js:83`
-- `PerformanceObserver.getEntriesByName` (method) `src/shims/perf.js:84`
-- `PerformanceObserver.mark` (method) `src/shims/perf.js:85`
-- `PerformanceObserver.measure` (method) `src/shims/perf.js:86`
-- `PerformanceObserver.clearMarks` (method) `src/shims/perf.js:92`
-- `PerformanceObserver.eventCounts` (method) `src/shims/perf.js:93`
-- `PerformanceObserver.toJSON` (method) `src/shims/perf.js:94`
-
-## src/shims/platform.js
-Depends on: `src/shims/clone.js`
-Imported by: `src/shims/clone.js`
-- `reject` (function) `src/shims/platform.js:6`
-- `DOMQuad.constructor` (method) `src/shims/platform.js:9`
-- `DOMQuad.fromRect` (method) `src/shims/platform.js:10`
-- `DOMQuad.fromQuad` (method) `src/shims/platform.js:11`
-- `DOMQuad.p1` (method) `src/shims/platform.js:12`
-- `DOMQuad.getBounds` (method) `src/shims/platform.js:13`
-- `DOMQuad.toJSON` (method) `src/shims/platform.js:14`
-- `Notification.constructor` (method) `src/shims/platform.js:21`
-- `Notification.close` (method) `src/shims/platform.js:22`
-- `Notification.permission` (method) `src/shims/platform.js:23`
-- `Notification.requestPermission` (method) `src/shims/platform.js:24`
-- `ServiceWorkerContainer.constructor` (method) `src/shims/platform.js:29`
-- `ServiceWorkerContainer.controller` (method) `src/shims/platform.js:30`
-- `ServiceWorkerContainer.register` (method) `src/shims/platform.js:31`
-- `clock` (function) `src/shims/platform.js:36`
-- `GeolocationCoordinates.latitude` (method) `src/shims/platform.js:45`
-- `GeolocationCoordinates.altitudeAccuracy` (method) `src/shims/platform.js:46`
-- `GeolocationCoordinates.toJSON` (method) `src/shims/platform.js:47`
-- `GeolocationPosition.toJSON` (method) `src/shims/platform.js:49`
-- `ask` (function) `src/shims/platform.js:51`
-- `Geolocation.watchPosition` (method) `src/shims/platform.js:60`
-- `Cache.#key` (method) `src/shims/platform.js:72` -- m = new Map(); constructor(k) { K.guard(k); }
-- `Cache.#find` (method) `src/shims/platform.js:73` -- m = new Map(); constructor(k) { K.guard(k); } key(r, o) { const u = new g.URL(typeof r === 'string' || r instanceof...
-- `Cache.match` (method) `src/shims/platform.js:74` -- m = new Map(); constructor(k) { K.guard(k); } key(r, o) { const u = new g.URL(typeof r === 'string' || r instanceof...
-- `Cache.matchAll` (method) `src/shims/platform.js:75`
-- `Cache.put` (method) `src/shims/platform.js:76`
-- `Cache.add` (method) `src/shims/platform.js:77`
-- `Cache.addAll` (method) `src/shims/platform.js:78`
-- `Cache.delete` (method) `src/shims/platform.js:79`
-- `Cache.keys` (method) `src/shims/platform.js:80`
-- `CacheStorage.open` (method) `src/shims/platform.js:85` -- m = new Map(); constructor(k) { K.guard(k); }
-- `CacheStorage.match` (method) `src/shims/platform.js:86`
-- `MediaStreamTrack.kind` (method) `src/shims/platform.js:92`
-- `MediaStream.constructor` (method) `src/shims/platform.js:95`
-- `MediaStream.id` (method) `src/shims/platform.js:96`
-- `MediaStream.getTrackById` (method) `src/shims/platform.js:97`
-- `TrustedTypePolicyFactory.createPolicy` (method) `src/shims/platform.js:122` -- d = null; constructor(k) { K.guard(k); }
-- `TrustedTypePolicyFactory.isHTML` (method) `src/shims/platform.js:123`
-- `TrustedTypePolicyFactory.emptyHTML` (method) `src/shims/platform.js:124`
-- `clean` (function) `src/shims/platform.js:131`
-- `id.setHTML` (method) `src/shims/platform.js:134`
-- `id.setHTMLUnsafe` (method) `src/shims/platform.js:135`
-- `id.scrollLeftMax` (method) `src/shims/platform.js:136`
-- `ProcessingInstruction.srcObject` (method) `src/shims/platform.js:149`
-- `ProcessingInstruction.srcObject` (method) `src/shims/platform.js:150`
-- `ProcessingInstruction.requestVideoFrameCallback` (method) `src/shims/platform.js:153`
-- `ProcessingInstruction.cancelVideoFrameCallback` (method) `src/shims/platform.js:154`
-
-## src/shims/streams.js
-- `one` (function) `src/shims/streams.js:5`
-- `constructor` (method) `src/shims/streams.js:14`
-- `readable` (method) `src/shims/streams.js:19`
-
-## src/shims/svg_dom.js
-- `link` (function) `src/shims/svg_dom.js:11`
-- `viewport` (function) `src/shims/svg_dom.js:22`
-- `length` (function) `src/shims/svg_dom.js:24`
-- `size` (function) `src/shims/svg_dom.js:29`
-- `SVGLength.constructor` (method) `src/shims/svg_dom.js:31`
-- `SVGLength.unitType` (method) `src/shims/svg_dom.js:32`
-- `SVGLength.value` (method) `src/shims/svg_dom.js:33`
-- `SVGLength.value` (method) `src/shims/svg_dom.js:34`
-- `SVGLength.valueInSpecifiedUnits` (method) `src/shims/svg_dom.js:35`
-- `SVGLength.valueInSpecifiedUnits` (method) `src/shims/svg_dom.js:36`
-- `SVGLength.valueAsString` (method) `src/shims/svg_dom.js:37`
-- `SVGLength.valueAsString` (method) `src/shims/svg_dom.js:38`
-- `SVGLength.newValueSpecifiedUnits` (method) `src/shims/svg_dom.js:39`
-- `SVGLength.convertToSpecifiedUnits` (method) `src/shims/svg_dom.js:40`
-- `once` (function) `src/shims/svg_dom.js:50`
-- `lengths` (function) `src/shims/svg_dom.js:51`
-- `text` (function) `src/shims/svg_dom.js:55`
-- `box` (function) `src/shims/svg_dom.js:62`
-- `ratio` (function) `src/shims/svg_dom.js:64`
-- `SVGPreserveAspectRatio.viewBox` (method) `src/shims/svg_dom.js:68`
-- `SVGPreserveAspectRatio.preserveAspectRatio` (method) `src/shims/svg_dom.js:69`
-- `M` (function) `src/shims/svg_dom.js:73` -- class SVGRect { constructor(k, e) { K.guard(k); owner.set(this, e); } } ['x', 'y', 'width', 'height'].forEach((k, i)...
-- `SVGTransform.constructor` (method) `src/shims/svg_dom.js:77`
-- `SVGTransform.type` (method) `src/shims/svg_dom.js:78`
-- `SVGTransform.setMatrix` (method) `src/shims/svg_dom.js:79`
-- `SVGTransform.setRotate` (method) `src/shims/svg_dom.js:80`
-- `set` (function) `src/shims/svg_dom.js:83`
-- `transforms` (function) `src/shims/svg_dom.js:84`
-- `SVGTransformList.constructor` (method) `src/shims/svg_dom.js:95` -- e; #attr; #seen = null; #l = [];
-- `SVGTransformList.#read` (method) `src/shims/svg_dom.js:96`
-- `SVGTransformList.#write` (method) `src/shims/svg_dom.js:97` -- read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen) { this.#seen = v; this.#l =...
-- `SVGTransformList.#own` (method) `src/shims/svg_dom.js:98` -- read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen) { this.#seen = v; this.#l =...
-- `SVGTransformList.numberOfItems` (method) `src/shims/svg_dom.js:99` -- read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen) { this.#seen = v; this.#l =...
-- `SVGTransformList.clear` (method) `src/shims/svg_dom.js:100`
-- `SVGTransformList.initialize` (method) `src/shims/svg_dom.js:101`
-- `SVGTransformList.getItem` (method) `src/shims/svg_dom.js:102`
-- `SVGTransformList.insertItemBefore` (method) `src/shims/svg_dom.js:103`
-- `SVGTransformList.replaceItem` (method) `src/shims/svg_dom.js:104`
-- `SVGTransformList.removeItem` (method) `src/shims/svg_dom.js:105`
-- `SVGTransformList.appendItem` (method) `src/shims/svg_dom.js:106`
-- `SVGTransformList.createSVGTransformFromMatrix` (method) `src/shims/svg_dom.js:107`
-- `SVGTransformList.consolidate` (method) `src/shims/svg_dom.js:108`
-- `tlist` (function) `src/shims/svg_dom.js:112`
-- `own` (function) `src/shims/svg_dom.js:114`
-- `fit` (function) `src/shims/svg_dom.js:115`
-- `ctm` (function) `src/shims/svg_dom.js:121`
-- `arc` (function) `src/shims/svg_dom.js:133`
-- `k` (function) `src/shims/svg_dom.js:137`
-- `flatten` (function) `src/shims/svg_dom.js:143` -- } /* ---- geometry ---- const STEPS = 24, MAX_POINTS = 200000; function arc(out, x0, y0, rx, ry, phi, large, sweep...
-- `to` (function) `src/shims/svg_dom.js:155`
-- `cubic` (function) `src/shims/svg_dom.js:156`
-- `quad` (function) `src/shims/svg_dom.js:157`
-- `n` (function) `src/shims/svg_dom.js:175`
-- `ring` (function) `src/shims/svg_dom.js:176`
-- `outline` (function) `src/shims/svg_dom.js:177`
-- `L` (function) `src/shims/svg_dom.js:178`
-- `join` (function) `src/shims/svg_dom.js:190`
-- `textBox` (function) `src/shims/svg_dom.js:193`
-- `bounds` (function) `src/shims/svg_dom.js:200`
-- `step` (function) `src/shims/svg_dom.js:213`
-- `measure` (function) `src/shims/svg_dom.js:214`
-- `SVGTransformList.pathLength` (method) `src/shims/svg_dom.js:219`
-- `SVGTransformList.getTotalLength` (method) `src/shims/svg_dom.js:220`
-- `SVGTransformList.getPointAtLength` (method) `src/shims/svg_dom.js:221`
-- `even` (function) `src/shims/svg_dom.js:222`
-- `SVGTransformList.isPointInFill` (method) `src/shims/svg_dom.js:222`
-- `w` (function) `src/shims/svg_dom.js:223`
-- `SVGTransformList.isPointInStroke` (method) `src/shims/svg_dom.js:223`
-- `SVGPointList.#put` (method) `src/shims/svg_dom.js:227` -- e; constructor(k, e) { K.guard(k); this.#e = e; }
-- `SVGPointList.numberOfItems` (method) `src/shims/svg_dom.js:228` -- e; constructor(k, e) { K.guard(k); this.#e = e; } put(l) { this.#e.setAttribute('points', l.map(p =>...
-- `SVGPointList.clear` (method) `src/shims/svg_dom.js:229`
-- `SVGPointList.getItem` (method) `src/shims/svg_dom.js:230`
-- `SVGPointList.appendItem` (method) `src/shims/svg_dom.js:231`
-- `SVGPointList.insertItemBefore` (method) `src/shims/svg_dom.js:232`
-- `SVGPointList.replaceItem` (method) `src/shims/svg_dom.js:233`
-- `SVGPointList.removeItem` (method) `src/shims/svg_dom.js:234`
-- `SVGPointList.getNumberOfChars` (method) `src/shims/svg_dom.js:240`
-- `SVGPointList.getSubStringLength` (method) `src/shims/svg_dom.js:241`
-- `SVGPointList.createSVGPoint` (method) `src/shims/svg_dom.js:245`
-- `SVGPointList.createSVGLength` (method) `src/shims/svg_dom.js:246`
-- `SVGPointList.createSVGTransform` (method) `src/shims/svg_dom.js:247`
-- `iface0` (function) `src/shims/svg_dom.js:252`
-- `SVGStringList.#get` (method) `src/shims/svg_dom.js:269` -- e; #a; constructor(k, e, a) { K.guard(k); this.#e = e; this.#a = a; }
-- `SVGStringList.length` (method) `src/shims/svg_dom.js:270` -- e; #a; constructor(k, e, a) { K.guard(k); this.#e = e; this.#a = a; } get() { return...
-- `SVGStringList.getItem` (method) `src/shims/svg_dom.js:271`
-- `SVGStringList.appendItem` (method) `src/shims/svg_dom.js:272`
-- `SVGStringList.clear` (method) `src/shims/svg_dom.js:273`
+## src/page_menu.c
+Depends on: `include/page_menu.h`
+- `height_of` (function) `src/page_menu.c:12` `static double height_of(pm_action a, double row_h)`
+- `add` (function) `src/page_menu.c:15` `static pm_row *add(build *b, pm_action a, const char *label, const char *keys, int enabled)` -- /* page_menu (pm_) -- the right-click menu. spec/page_menu.md. #include "page_menu.h" #include <math.h> #include...
+- `quote` (function) `src/page_menu.c:29` `static void quote(const char *s, char *out, size_t cap)` -- static pm_row *add(build *b, pm_action a, const char *label, const char *keys, int enabled) { int line = b->line &&...
+- `add_extension` (function) `src/page_menu.c:38` `static void add_extension(build *b, const pm_ext *x)`
+- `pm_build` (function) `src/page_menu.c:57` `size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap)`
+- `pm_place` (function) `src/page_menu.c:112` `void pm_place(double px, double py, double w, const pm_row *rows, size_t n,
+              double ...`
+- `pm_row_y` (function) `src/page_menu.c:130` `double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i)`
+- `pm_takes` (function) `src/page_menu.c:136` `int pm_takes(const pm_row *r)`
+- `pm_row_at` (function) `src/page_menu.c:138` `int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y)`
+- `pm_step` (function) `src/page_menu.c:149` `int pm_step(const pm_row *rows, size_t n, int from, int dir)`
 
 
 Next: [API_p25.md](API_p25.md)

@@ -444,6 +444,26 @@ static void test_helper_denylist(void **state) {
     assert_int_equal(WTERMSIG(st), SIGSYS);
 }
 
+/* A helper never spawns helpers: this is what stops a main() without its dispatch from forking for ever. */
+static void test_helper_image(void **state) {
+    (void)state;
+#define IS(s) os_cmdline_is_helper(s, sizeof(s) - 1)
+    assert_true(IS("freedom\0--tab-worker\0" "3\0" "4\0"));
+    assert_true(IS("freedom\0--media-decoder\0" "3\0" "4\0"));
+    assert_true(IS("freedom\0--gpu-process\0"));
+    assert_true(IS("freedom\0--gpu-process"));
+    assert_false(IS("freedom\0"));
+    assert_false(IS("freedom"));
+    assert_false(IS(""));
+    assert_false(IS("freedom\0--tab-work"));
+    assert_false(IS("freedom\0--tab-workers\0"));
+    assert_false(IS("--tab-worker\0https://a.test/\0"));
+    assert_false(IS("freedom\0https://a.test/\0--tab-worker\0"));
+#undef IS
+    assert_false(os_cmdline_is_helper(NULL, 0));
+    assert_false(os_is_helper_image());
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_policy_allows_safe),
@@ -467,6 +487,7 @@ int main(void) {
         cmocka_unit_test(test_namespace_isolate_changes_netns),
         cmocka_unit_test(test_helper_denylist),
         cmocka_unit_test(test_cap_memory_denies_past_cap),
+        cmocka_unit_test(test_helper_image),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

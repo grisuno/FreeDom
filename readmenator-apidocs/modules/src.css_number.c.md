@@ -59,7 +59,7 @@ Rewrites each math function of plain numbers in val as its value.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_fold_numbers`](#css_fold_numbers) (src/css_internal.h:437).
+> **Inherited:** Documentation from [`css_fold_numbers`](#css_fold_numbers) (src/css_internal.h:453).
 
 *Calls:* [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch)
 

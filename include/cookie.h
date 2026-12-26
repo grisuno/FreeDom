@@ -19,6 +19,9 @@
 
 typedef struct ck_str { const char *p; size_t n; } ck_str;
 
+/* Ordered: a request that may carry LAX cookies may carry the NONE ones. No attribute is NONE, as in Firefox. */
+typedef enum { CK_SS_NONE = 0, CK_SS_LAX, CK_SS_STRICT } ck_samesite;
+
 typedef struct ck_cookie {
     ck_str    name, value;
     ck_str    domain;              /* without the leading dot */
@@ -26,12 +29,16 @@ typedef struct ck_cookie {
     int       host_only;
     int       secure;
     int       http_only;
+    int       same_site;           /* ck_samesite; the jar's lines do not carry it */
     long long expires;             /* seconds since the epoch; 0 = a session cookie */
 } ck_cookie;
 
 /* One document.cookie assignment on the document at host (lowercase) and path. 0 with *out filled
  * (pointing into set, host and path), or -1 when the assignment is ignored. */
 int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out);
+
+/* The same for a Set-Cookie value, which may be HttpOnly. */
+int ck_from_response(const char *set, const char *host, const char *path, long long now, ck_cookie *out);
 
 /* A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly.
  * domain and path may be NULL: host-only, the default path. */
@@ -51,6 +58,10 @@ int ck_expired(const ck_cookie *c, long long now);
 /* 1 when a script writing c would replace old, an HttpOnly cookie: the write is ignored. */
 int ck_shadowed(const ck_cookie *c, const ck_cookie *old);
 int ck_same(const ck_cookie *a, const ck_cookie *b);       /* same name, domain and path */
+
+/* What a response's Clear-Site-Data asks to forget. headers: its lines ("name: value\n"), or NULL. */
+enum { CK_CLEAR_COOKIES = 1u, CK_CLEAR_STORAGE = 2u };
+unsigned ck_clears(const char *headers);
 
 /* RFC 6265 5.1.1 cookie-date. Seconds since the epoch (>= 0), or -1. */
 long long ck_date(const char *s, size_t n);

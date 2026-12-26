@@ -108,7 +108,7 @@ bui_textsel.c: selecting the page's text (spec/text_select.md).
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`textsel_free`](#textsel_free) (gui/bui_shared.h:33).
+> **Inherited:** Documentation from [`textsel_free`](#textsel_free) (gui/bui_shared.h:38).
 
 ---
 
@@ -134,7 +134,7 @@ scrolls while dragging outside; ms or -1
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`textsel_over_text`](#textsel_over_text) (gui/bui_shared.h:41).
+> **Inherited:** Documentation from [`textsel_over_text`](#textsel_over_text) (gui/bui_shared.h:46).
 
 ---
 
@@ -159,7 +159,7 @@ before painting a frame
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`textsel_text`](#textsel_text) (gui/bui_shared.h:43).
+> **Inherited:** Documentation from [`textsel_text`](#textsel_text) (gui/bui_shared.h:48).
 
 ---
 
@@ -272,7 +272,7 @@ the page prevented its mousedown
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`textsel_motion`](#textsel_motion) (gui/bui_shared.h:38).
+> **Inherited:** Documentation from [`textsel_motion`](#textsel_motion) (gui/bui_shared.h:43).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw), [`txs_cmp`](include.text_select.h.md#txs_cmp)
 
@@ -300,7 +300,7 @@ int textsel_release(browser_window *w)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`textsel_release`](#textsel_release) (gui/bui_shared.h:39).
+> **Inherited:** Documentation from [`textsel_release`](#textsel_release) (gui/bui_shared.h:44).
 
 ---
 

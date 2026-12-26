@@ -39,7 +39,7 @@ flowchart LR
 
 ### `LLVMFuzzerInitialize`
 
-`function` | [fuzz/fuzz_gpu_exec.c:66](../../fuzz/fuzz_gpu_exec.c#L66)
+`function` | [fuzz/fuzz_gpu_exec.c:86](../../fuzz/fuzz_gpu_exec.c#L86)
 
 ```c
 int LLVMFuzzerInitialize(int *argc, char ***argv)
@@ -62,7 +62,7 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_gpu_exec.c:75](../../fuzz/fuzz_gpu_exec.c#L75)
+`function` | [fuzz/fuzz_gpu_exec.c:95](../../fuzz/fuzz_gpu_exec.c#L95)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)

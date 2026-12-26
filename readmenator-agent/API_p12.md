@@ -1,489 +1,424 @@
-# API (page 12 of 28)
+# API (page 12 of 32)
 Previous: [API_p11.md](API_p11.md)
 
-## include/tab.h
-Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`
-Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/ext_host.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_ext_host.c`, `tests/test_frame_host.c`, `tests/test_js_adopt.c`, `tests/test_js_blob.c`, `tests/test_js_wasm.c`, `tests/test_js_web.c`, `tests/test_page_load.c`, `tests/test_tab.c`, `tests/test_webext.c`
-- `tab_worker_dispatch` (function) `include/tab.h:203` `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
-- `tab_open` (function) `include/tab.h:207` `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
-- `tab_parse_worker_args` (function) `include/tab.h:214` `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` -- Pure validator of the worker handoff arguments (the security-relevant surface of the exec): returns nonzero and...
-- `tab_prewarm` (function) `include/tab.h:223` `void tab_prewarm(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `tab_prewarmed` (function) `include/tab.h:226` `int tab_prewarmed(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `tab_prewarmed_pid` (function) `include/tab.h:229` `int tab_prewarmed_pid(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `tab_shutdown_spare` (function) `include/tab.h:232` `void tab_shutdown_spare(void);` -- Starts one idle, confined worker in advance so the next tab_open does not wait for fork + exec + sandbox setup...
-- `out_status` (function) `include/tab.h:240` `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...`
-- `tab_set_text` (function) `include/tab.h:255` `void tab_set_text(tab *t, tab_text_fn fn);`
-- `tab_set_media_decoder` (function) `include/tab.h:262` `void tab_set_media_decoder(tab *t, tab_media_fn fn);`
-- `tab_set_mse` (function) `include/tab.h:269` `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));`
-- `tab_set_webgl` (function) `include/tab.h:275` `int tab_set_webgl(tab *t, int on, const char *exe);` -- WebGL for trusted loads (spec/webgl.md): on = 1 serves the worker's command streams through this tab's own isolated...
-- `video` (function) `include/tab.h:278` `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...`
-- `tab_set_fetcher` (function) `include/tab.h:283` `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);` -- Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests are then * refused). fn/ctx must...
-- `tab_inflight_request_headers` (function) `include/tab.h:288` `const char *tab_inflight_request_headers(void);` -- Inside a tab_fetch_fn call: the request headers the page attached to this XHR/fetch, already filtered by...
-- `tab_report_final_url` (function) `include/tab.h:293` `void tab_report_final_url(const char *url);` -- Where the body a tab_fetch_fn just delivered finally came from (redirects followed).
-- `tab_take_final_url` (function) `include/tab.h:294` `char *tab_take_final_url(void);`
-- `tab_report_response_headers` (function) `include/tab.h:299` `void tab_report_response_headers(const char *lines);` -- Inside a tab_fetch_fn call: reports the response header lines ("name: value\n", no Set-Cookie) the page's XHR/fetch...
-- `bytes` (function) `include/tab.h:303` `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....`
-- `tab_set_css_sink` (function) `include/tab.h:312` `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);`
-- `free_ctx` (function) `include/tab.h:319` `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...`
-- `tab_set_net_allowed` (function) `include/tab.h:327` `void tab_set_net_allowed(tab *t, int allowed);` -- Grants/revokes page-JS network access (XMLHttpRequest/fetch) for the NEXT load.
-- `none` (function) `include/tab.h:331` `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...`
-- `tab_page_keep_view` (function) `include/tab.h:338` `void tab_page_keep_view(tab_page *prev, tab_page *next);` -- For a caller that replaces its page with each tick's: when `next` is unchanged, moves the * title, text and view of...
-- `tab_set_op_net_budget_ms` (function) `include/tab.h:342` `void tab_set_op_net_budget_ms(tab *t, int ms);` -- Per-operation network time budget in ms for requests the worker issues AFTER the load * (default...
-- `tab_async_fd` (function) `include/tab.h:347` `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...`
-- `tab_async_busy` (function) `include/tab.h:353` `int tab_async_busy(const tab *t);`
-- `tab_async_done` (function) `include/tab.h:354` `int tab_async_done(const tab *t);` -- -- Asynchronous jobs (spec/tab.md "ticks asíncronos")
-- `network` (function) `include/tab.h:368` `* only for a load granted network (allow.conf AND js.conf). Called from the thread running the * operation. NULL...`
-- `tab_set_cookie_jar` (function) `include/tab.h:372` `void tab_set_cookie_jar(tab *t, tab_cookie_fn fn);`
-- `origin` (function) `include/tab.h:375` `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);`
-- `tab_set_storage` (function) `include/tab.h:377` `void tab_set_storage(tab *t, const char *blob, size_t len);` -- Seeds localStorage for the next load from the parent's in-memory store for the page origin (web_storage snapshot...
-- `exclusively` (function) `include/tab.h:383` `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...`
-- `tab_set_viewport_w` (function) `include/tab.h:390` `void tab_set_viewport_w(tab *t, int px);` -- Sets the render viewport width (px) used to evaluate @media width queries on the NEXT load, so a responsive page...
-- `tab_set_viewport` (function) `include/tab.h:394` `void tab_set_viewport(tab *t, int w, int h);` -- As tab_set_viewport_w, with the window's real height too (vh, root percentages, height queries, * innerHeight while...
-- `load` (function) `include/tab.h:398` `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);`
-- `tab_set_frame_names` (function) `include/tab.h:405` `void tab_set_frame_names(tab *t, const char *names);` -- The named windows an iframe document can reach (spec/frame_broker.md section 11): "<serial> <name>" of the frame...
-- `tab_set_has_opener` (function) `include/tab.h:409` `void tab_set_has_opener(tab *t, int on);` -- on != 0: the NEXT loads of this worker are a script-opened window with a live opener, so a * trusted page gets...
-- `tab_set_identity` (function) `include/tab.h:414` `void tab_set_identity(tab *t, const char *serialized);` -- The user's identity override (idn_serialize text, spec/identity.md) for the NEXT loads: the worker applies it to...
-- `tab_grant_file` (function) `include/tab.h:421` `size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap);` -- Lets the CURRENT document of the tab read one file the user picked (spec/js_blob.md): writes its line * for...
-- `tab_set_extensions` (function) `include/tab.h:422` `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);`
-- `tab_last_subreq_stats` (function) `include/tab.h:428` `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` -- Subresources the parent served for the LAST load (the worker's TAG_SUBREQ: XHR, fetch, external scripts, ES...
-- `tab_subreq_permitted` (function) `include/tab.h:433` `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` -- Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants for this load, never the worker's...
-- `view` (function) `include/tab.h:441` `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
-- `string` (function) `include/tab.h:480` `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
-- `granted` (function) `include/tab.h:522` `* granted (allow.conf AND js.conf);`
-- `returned` (function) `include/tab.h:523` `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
-- `popstate` (function) `include/tab.h:529` `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
-- `preorder` (function) `include/tab.h:534` `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
-- `one` (function) `include/tab.h:551` `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
-- `tab_anchor_free` (function) `include/tab.h:556` `void tab_anchor_free(tab_anchor *a);`
-- `decode` (function) `include/tab.h:574` `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
-- `tab_alive` (function) `include/tab.h:587` `int tab_alive(const tab *t);` -- Same contract as tab_decode_image, for an inline data: URI image (RFC 2397 base64 variant): data_url slices the...
-- `tab_child_pid` (function) `include/tab.h:590` `pid_t tab_child_pid(const tab *t);` -- Same contract as tab_decode_image, for an inline data: URI image (RFC 2397 base64 variant): data_url slices the...
-- `tab_set_cancel` (function) `include/tab.h:594` `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);` -- While a load waits for the worker, cancelled(ctx) is polled (~10 Hz, on the loading thread): * nonzero kills the...
-- `tab_set_preview` (function) `include/tab.h:599` `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
-- `tab_dispose` (function) `include/tab.h:603` `void tab_dispose(tab *t);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
-- `tab_close` (function) `include/tab.h:607` `void tab_close(tab *t);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
-- `tab_page_free` (function) `include/tab.h:610` `void tab_page_free(tab_page *p);` -- tab_close without waiting: the worker is killed now, and whatever a background job still holds * is joined and freed...
-- `tab_eval_result_free` (function) `include/tab.h:611` `void tab_eval_result_free(tab_eval_result *r);`
-- `tab_image_free` (function) `include/tab.h:612` `void tab_image_free(tab_image *img);`
+## include/js_event_model.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_event_model.c`
+- `jev_install` (function) `include/js_event_model.h:10` `int jev_install(js_context *ctx);` -- Defines Event and its subclasses, document-independent, and the host's side of them: __mkEvent, __hostEvent...
 
-## include/table_layout.h
-Imported by: `fuzz/fuzz_table_layout.c`, `gui/bui_window.h`, `src/table_layout.c`, `tests/test_table_layout.c`
-- `px` (function) `include/table_layout.h:41` `* px (< 0 = auto: the table is as wide as its content, capped at avail). gap is the space * between adjacent...`
-- `percentage` (function) `include/table_layout.h:52` `* percentage (a spanning cell shares it evenly);`
-- `tl_columns_fixed` (function) `include/table_layout.h:56` `double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap, double table_w, double *out);` -- `table-layout: fixed` (CSS 2.1 17.5.2.1) for a table of declared width table_w: only the cells passed -- the ones of...
-- `tl_intrinsic` (function) `include/table_layout.h:62` `void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap, double *min_total, double *max_total);` -- The table's min-content and max-content widths (columns plus gaps): what it contributes when it is itself a cell of...
-- `height` (function) `include/table_layout.h:68` `* in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says * that cell k...`
-- `tl_fill_rows` (function) `include/table_layout.h:72` `double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap, double...` -- Stretches a laid-out table of height used_h to fill_h (CSS 2.1 17.5.3): cell k covers [y[k], y[k] + h[k]] from the...
+## include/js_event_target.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_event_target.c`
+- `AbortController` (function) `include/js_event_target.h:10` `* AbortController (spec/js_event_target.md). */ #include "js_sandbox.h" /* After jev_install, before the DOM shims...`
 
-## include/text_case.h
-Imported by: `fuzz/fuzz_text_case.c`, `gui/bui_window.h`, `src/text_case.c`, `tests/test_text_case.c`
-- `cp` (function) `include/text_case.h:19` `* cp (identity otherwise), so a transformed text keeps its length. */ uint32_t tc_upper(uint32_t cp);`
-- `tc_lower` (function) `include/text_case.h:21` `uint32_t tc_lower(uint32_t cp);`
-- `tc_is_lower` (function) `include/text_case.h:24` `int tc_is_lower(uint32_t cp);` -- Simple 1:1 case mapping for ASCII, Latin-1, Latin Extended-A, basic Greek and basic Cyrillic.
-- `tc_transform` (function) `include/text_case.h:29` `size_t tc_transform(const char *s, size_t n, int transform, int word_start, char *out, size_t cap);` -- Copies s[0,n) to out applying transform (CSS_TT_UPPERCASE / _LOWERCASE / _CAPITALIZE; any other value copies...
-- `tc_smallcaps_runs` (function) `include/text_case.h:41` `size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);` -- Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest, covering the whole text in order.
+## include/js_ext.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/ext_host.c`, `src/js_ext.c`, `src/tab_internal.h`, `tests/test_webext.c`
+- `jx_port_new` (function) `include/js_ext.h:36` `jx_port *jx_port_new(js_context *ctx);` -- #define JX_MAX_DELIVER ((size_t)72u << 20)   /* one message INTO a worker: storage.get(null) of a full area #define...
+- `jx_port_seq` (function) `include/js_ext.h:40` `int32_t jx_port_seq(const jx_port *p);` -- The last id ch() handed out, and seeding it: a worker carries it from one document's port to * the next so a late...
+- `jx_port_set_seq` (function) `include/js_ext.h:41` `void jx_port_set_seq(jx_port *p, int32_t seq);`
+- `jx_port_free` (function) `include/js_ext.h:42` `void jx_port_free(jx_port *p);`
+- `ch` (function) `include/js_ext.h:47` `* ch(string) queues one message (false past the bounds);`
+- `jx_port_push` (function) `include/js_ext.h:54` `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` -- Defines a global with a fresh random name (written to name, JX_NAME_LEN + 1 bytes) holding the channel of extension ext.
+- `jx_port_take` (function) `include/js_ext.h:58` `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` -- Moves out up to cap queued messages and at most JX_MAX_QUEUE_BYTES of them (release with * jx_msgs_free); the rest...
+- `jx_msgs_free` (function) `include/js_ext.h:59` `void jx_msgs_free(jx_msg *m, size_t n);`
+- `jx_port_deliver` (function) `include/js_ext.h:63` `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` -- Calls every receiver of ext with data (a JS string VALUE, never source) and runs the * microtasks.
 
-## include/text_codec.h
-Imported by: `fuzz/fuzz_text_codec.c`, `src/js_text.c`, `src/text_codec.c`, `tests/test_text_codec.c`
-- `tcd_name` (function) `include/text_codec.h:29` `const char *tcd_name(tcd_encoding e);` -- typedef enum tcd_encoding { TCD_NONE = 0, TCD_UTF8, TCD_UTF16LE, TCD_UTF16BE, TCD_WINDOWS_1252 } tcd_encoding...
-- `tcd_scrub` (function) `include/text_codec.h:36` `void tcd_scrub(char *utf8, size_t n);` -- Decodes n more bytes to well-formed UTF-8 (NUL-terminated, the caller frees). stream = 0 ends the * text: a cut...
+## include/js_geom.h
+Depends on: `include/dom.h`
+Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_geom.c`, `include/anchor.h`, `include/frame_host.h`, `include/js_dom.h`, `include/tab.h`, `src/js_geom.c`, `src/tab_child_point.c`, `tests/test_anchor.c`, `tests/test_js_dom.c`, `tests/test_js_geom.c`, `tests/test_tab.c`
+- `jg_init` (function) `include/js_geom.h:58` `void jg_init(jg_table *t);` -- int32_t     lw, lh;           /* w, h before any transform: offsetWidth (CSSOM View 7) int32_t     fx, fy, fw, fh...
+- `jg_free` (function) `include/js_geom.h:61` `void jg_free(jg_table *t);` -- } jg_rect; typedef struct jg_table { jg_rect *r; size_t   n, cap; int32_t  scroll_x, scroll_y;  /* document scroll...
+- `jg_add` (function) `include/js_geom.h:66` `int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);` -- Appends one rect.
+- `jg_add_box` (function) `include/js_geom.h:69` `int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);` -- Appends one rect.
+- `jg_scroller` (function) `include/js_geom.h:73` `void jg_scroller(jg_table *t, size_t i, double top, double max);` -- Makes rect i a scroll container at offset top of max (> 0).
+- `transform` (function) `include/js_geom.h:76` `* transform (== m for what lies inside the transformed box): transforms do not move the flow, so a boxless *...`
+- `jg_local` (function) `include/js_geom.h:82` `int jg_local(const jg_rect *r, double px, double py, double *lx, double *ly);` -- The point (px, py) in r's own box, (0, 0) its top-left corner and (lw, lh) its bottom-right, whatever * transform it...
+- `jg_finish` (function) `include/js_geom.h:86` `int jg_finish(jg_table *t);` -- Sorts by node and merges rects of the same node into their bounding box; a JG_BOX rect * stands for the node...
+- `jg_find` (function) `include/js_geom.h:89` `const jg_rect *jg_find(const jg_table *t, dom_node_id node);` -- Sorts by node and merges rects of the same node into their bounding box; a JG_BOX rect * stands for the node...
+- `jg_aggregate` (function) `include/js_geom.h:97` `int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);` -- Carries every rect to its ancestors (parent(ctx, n) until DOM_NODE_NONE, at most JG_MAX_DEPTH steps, so a cyclic...
+- `jg_wire_len` (function) `include/js_geom.h:100` `size_t jg_wire_len(const jg_table *t);` -- Carries every rect to its ancestors (parent(ctx, n) until DOM_NODE_NONE, at most JG_MAX_DEPTH steps, so a cyclic...
+- `jg_encode` (function) `include/js_geom.h:103` `int jg_encode(const jg_table *t, int32_t *out, size_t cap);` -- Carries every rect to its ancestors (parent(ctx, n) until DOM_NODE_NONE, at most JG_MAX_DEPTH steps, so a cyclic...
+- `jg_decode` (function) `include/js_geom.h:109` `int jg_decode(const int32_t *in, size_t n, jg_table *out);` -- Parses a wire array into out (which must be jg_init'ed or empty; previous contents are freed).
+- `jg_hash` (function) `include/js_geom.h:112` `uint64_t jg_hash(const jg_table *t);` -- Parses a wire array into out (which must be jg_init'ed or empty; previous contents are freed).
 
-## include/text_select.h
-Imported by: `fuzz/fuzz_text_select.c`, `gui/bui_textsel.c`, `src/text_select.c`, `tests/test_text_select.c`
-- `txs_cmp` (function) `include/text_select.h:39` `int txs_cmp(txs_pos a, txs_pos b);`
-- `txs_order` (function) `include/text_select.h:42` `int txs_order(const txs_sel *sel, txs_pos *s, txs_pos *e);` -- One painted fragment: its rectangle, the horizontal extent of the line that holds it and the * bytes of the document...
-- `txs_nearest` (function) `include/text_select.h:45` `size_t txs_nearest(const txs_piece *p, size_t n, double x, double y);` -- bytes of the document it draws. typedef struct txs_piece { double x, y, w, h; double cx0, cx1; int    layer...
-- `txs_word` (function) `include/text_select.h:48` `int txs_word(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);` -- double cx0, cx1; int    layer;           /* what paints later has the higher one size_t block, off, len; }...
-- `txs_para` (function) `include/text_select.h:49` `int txs_para(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);`
-- `txs_all` (function) `include/text_select.h:50` `int txs_all(const txs_block *b, size_t n, txs_pos *s, txs_pos *e);`
-- `txs_text` (function) `include/text_select.h:53` `size_t txs_text(const txs_block *b, size_t n, txs_pos s, txs_pos e, char *out, size_t cap);` -- int txs_cmp(txs_pos a, txs_pos b); /* The ends in document order.
-- `txs_rebase` (function) `include/text_select.h:57` `int txs_rebase(const txs_block *b, size_t n, const char *want, size_t wlen, long node, txs_pos *s, txs_pos *e);` -- Moves [*s, *e) to where the same text (want, wlen) is in these blocks; node is the element the * selection started in.
+## include/js_idl.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_idl.c`, `src/js_native.c`
+- `jid_install` (function) `include/js_idl.h:9` `int jid_install(js_context *ctx);` -- Host helper for the shims, defined before them: __idlNew(interface, fields) builds an object whose * fields the...
+- `jid_finish` (function) `include/js_idl.h:13` `int jid_finish(js_context *ctx);` -- After every other shim: prototype accessors for the members the instances already carry, and the * window members...
 
-## include/text_shape.h
-Imported by: `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont_load.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
-- `content` (function) `include/text_shape.h:11` `* TEXT is hostile remote content (sanitised UTF-8) and is fuzzed (make fuzz-tsh);`
-- `tsh_family_is_generic` (function) `include/text_shape.h:52` `int tsh_family_is_generic(const char *name);` -- 1 for a CSS generic family keyword (serif, sans-serif, monospace, cursive, * fantasy, system-ui, ui-*, emoji, math...
-- `wins` (function) `include/text_shape.h:58` `* the first name the resolver accepts wins (returns 1, family in out). Pure: the * resolver is injected (fontconfig...`
-- `tsh_pick_family` (function) `include/text_shape.h:68` `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...` -- The acceptance rule for one requested name given fontconfig's substituted family list subs[0..n) and their bindings...
-- `tsh_local_handle` (function) `include/text_shape.h:75` `int tsh_local_handle(const char *list);` -- Handle (>0) for an author family list that resolves to a local family, cached per list; 0 when nothing resolves, the...
-- `tsh_ready` (function) `include/text_shape.h:89` `int tsh_ready(void);` -- 1 once a fallback (sans) font resolves; lazily initialises on first call. * 0 means no font backend: the caller must...
-- `origin` (function) `include/text_shape.h:92` `* glyphs are written with positions relative to origin (0,0) on the baseline, * and *out_adv holds the total pen...`
-- `tsh_measure` (function) `include/text_shape.h:101` `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len);` -- Total advance (px) of [text,len).
-- `tsh_webfont_register` (function) `include/text_shape.h:114` `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic);` -- Registers one fetched @font-face for this document (spec/webfont.md): name is the author family (hashed with...
-- `tsh_face_generation` (function) `include/text_shape.h:122` `unsigned tsh_face_generation(void);` -- Advances whenever a face text is measured with may have been added, freed or replaced (a webfont registered or...
-- `tsh_webfont_clear` (function) `include/text_shape.h:126` `void tsh_webfont_clear(void);` -- Drops every registered webfont (document teardown / navigation).
-- `tsh_webset_new` (function) `include/text_shape.h:131` `tsh_webset *tsh_webset_new(void);`
-- `tsh_webset_use` (function) `include/text_shape.h:132` `tsh_webset *tsh_webset_use(tsh_webset *s);` -- A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7). * register/clear/draw...
-- `tsh_webset_free` (function) `include/text_shape.h:133` `void tsh_webset_free(tsh_webset *s);` -- A table of webfonts of its own, for a document painted beside the page (spec/ext_pages.md 7). * register/clear/draw...
-- `tsh_face` (function) `include/text_shape.h:140` `cairo_font_face_t *tsh_face(const tsh_font *f);` -- The cairo face tsh_draw paints f with (webfont, local family or bucket), or NULL when no face resolves.
-- `form` (function) `include/text_shape.h:149` `* form (spec/text_shape.md 8b). */ #define TSH_COVER_EMOJI 0x80000000u /* Splits [text,len) into maximal runs of one...`
-- `tsh_shutdown` (function) `include/text_shape.h:160` `void tsh_shutdown(void);` -- Splits [text,len) into maximal runs of one face.
+## include/js_inner_text.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_inner_text.c`
+- `jit_install` (function) `include/js_inner_text.h:8` `int jit_install(js_context *ctx);` -- /* js_inner_text -- HTMLElement.innerText as rendered (HTML 3.2.7, spec/js_inner_text.md). #ifndef...
 
-## include/textfield.h
-Imported by: `fuzz/fuzz_textfield.c`, `gui/bui_window.h`, `src/textfield.c`, `tests/test_textfield.c`
-- `tf_init` (function) `include/textfield.h:40` `void tf_init(tf_field *f);` -- size_t             cursor;     /* byte insertion position, 0..len size_t             anchor;     /* the other end of...
-- `tf_free` (function) `include/textfield.h:41` `void tf_free(tf_field *f);`
-- `tf_take` (function) `include/textfield.h:42` `void tf_take(tf_field *dst, tf_field *src);`
-- `tf_clear` (function) `include/textfield.h:46` `void tf_clear(tf_field *f);`
-- `tf_backspace` (function) `include/textfield.h:53` `void tf_backspace(tf_field *f);` -- /* Every function is NULL-safe. tf_init is for a field that owns nothing yet. void tf_init(tf_field *f); void...
-- `tf_delete` (function) `include/textfield.h:54` `void tf_delete(tf_field *f);`
-- `tf_move` (function) `include/textfield.h:57` `void tf_move(tf_field *f, long delta);` -- /* Replaces the whole content: caret at the end, no history. tf_status tf_set(tf_field *f, const char *s); void...
-- `tf_step` (function) `include/textfield.h:58` `void tf_step(tf_field *f, long delta, int extend);`
-- `tf_word` (function) `include/textfield.h:59` `void tf_word(tf_field *f, int dir, int extend);`
-- `tf_edge` (function) `include/textfield.h:60` `void tf_edge(tf_field *f, int dir, int extend);`
-- `tf_to` (function) `include/textfield.h:61` `void tf_to(tf_field *f, size_t pos, int extend);` -- /* Over the selection, or at the caret: one byte as it is, or pasted text (spec 2). tf_status tf_insert(tf_field *f...
-- `tf_home` (function) `include/textfield.h:62` `void tf_home(tf_field *f);` -- /* Over the selection, or at the caret: one byte as it is, or pasted text (spec 2). tf_status tf_insert(tf_field *f...
-- `tf_end` (function) `include/textfield.h:63` `void tf_end(tf_field *f);` -- tf_status tf_insert(tf_field *f, char c); tf_status tf_insert_text(tf_field *f, const char *s, size_t n); /* Deletes...
-- `tf_select_all` (function) `include/textfield.h:64` `void tf_select_all(tf_field *f);`
-- `tf_pick_word` (function) `include/textfield.h:65` `void tf_pick_word(tf_field *f, size_t pos);`
-- `tf_selection` (function) `include/textfield.h:68` `int tf_selection(const tf_field *f, size_t *a, size_t *b);` -- void tf_delete(tf_field *f); /* The caret.
-- `tf_undo` (function) `include/textfield.h:71` `int tf_undo(tf_field *f);` -- void tf_move(tf_field *f, long delta); void tf_step(tf_field *f, long delta, int extend); void tf_word(tf_field *f...
-- `tf_redo` (function) `include/textfield.h:72` `int tf_redo(tf_field *f);`
-- `tf_text` (function) `include/textfield.h:74` `const char *tf_text(const tf_field *f);`
-- `tf_len` (function) `include/textfield.h:75` `size_t tf_len(const tf_field *f);` -- void tf_to(tf_field *f, size_t pos, int extend);         /* moved back to a character's start void tf_home(tf_field...
-- `tf_cursor` (function) `include/textfield.h:76` `size_t tf_cursor(const tf_field *f);`
+## include/js_intl.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_intl.c`, `tests/test_js_intl.c`
+- `ji_install` (function) `include/js_intl.h:16` `int ji_install(js_context *ctx);` -- Installs `Intl` and the Number/BigInt/Date toLocale* methods that delegate to it. * Returns 0, or -1 on a NULL...
 
-## include/tls_impersonate.h
-Imported by: `fuzz/fuzz_tls_impersonate.c`, `gui/bui_window.h`, `src/freedom.c`, `src/tls_impersonate.c`, `tests/test_tls_impersonate.c`
-- `path` (function) `include/tls_impersonate.h:26` `* Zero Knowledge path (PQ-hybrid, VERIFYPEER). * * 2. ti_encode_x / ti_decode_x — the length-prefixed, fail-closed...`
-- `chain` (function) `include/tls_impersonate.h:32` `* * The response carries the peer certificate chain (DER) and the negotiated group so * the TRUSTED PARENT...`
-- `ti_should_impersonate` (function) `include/tls_impersonate.h:56` `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled, int user_opt_in);` -- The double opt-in + user-flag gate (pure).
-- `success` (function) `include/tls_impersonate.h:97` `* ti_decode_* returns 0 on success (out fully populated), <0 on any malformed, * truncated or over-cap input (out...`
-- `ti_decode_req` (function) `include/tls_impersonate.h:101` `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out);`
-- `ti_req_free` (function) `include/tls_impersonate.h:102` `void ti_req_free(ti_req *r);`
-- `ti_encode_resp` (function) `include/tls_impersonate.h:104` `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap);`
-- `ti_decode_resp` (function) `include/tls_impersonate.h:105` `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out);`
-- `ti_resp_free` (function) `include/tls_impersonate.h:106` `void ti_resp_free(ti_resp *r);`
+## include/js_link.h
+Depends on: `include/js_dom.h`
+Imported by: `src/js_link.c`, `src/tab_child_css.c`
+- `accepted` (function) `include/js_link.h:20` `* resource was accepted (load), 0 when refused (error), -1 when the link is gone (no event). */ typedef int...`
+- `jl_start` (function) `include/js_link.h:29` `int jl_start(js_context *ctx, uint32_t id, dom_node_id h, const char *url, const char *dest);` -- Starts the request of link id on element h. dest is "style" or "script"; a data: url is the * caller's to answer...
+- `jl_fire` (function) `include/js_link.h:32` `int jl_fire(js_context *ctx, dom_node_id h, int ok);` -- Starts the request of link id on element h. dest is "style" or "script"; a data: url is the * caller's to answer...
 
-## include/ui.h
-Depends on: `include/prefs.h`
-Imported by: `gui/bui_window.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/freedom.c`, `src/ui_layout.c`, `tests/test_ui.c`
-- `space` (function) `include/ui.h:44` `* Breaks at the last fitting space (the break space is consumed), hard-breaks * words longer than max_cols, and...`
-- `ui_layout_free` (function) `include/ui.h:52` `void ui_layout_free(ui_layout *lay);` -- Word-wraps text into lines of at most max_cols columns (monospace model).
-- `ui_clamp_scroll` (function) `include/ui.h:55` `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines);` -- Word-wraps text into lines of at most max_cols columns (monospace model).
-- `shortcut` (function) `include/ui.h:71` `* from a keyboard shortcut (Ctrl+Shift+E only relaxes a weak-but-valid certificate). */ void...`
-- `available` (function) `include/ui.h:91` `* cheapest artifact to inspect a render where no display is available (CI, an AI * agent): export, then read the PNG...`
-- `out` (function) `include/ui.h:103` `* ui_render_png does and fills *out (jg_init'ed by the caller) with one rect per * element in document coordinates...`
-- `placeholders` (function) `include/ui.h:113` `* above always draw image placeholders (no worker to decode hostile bytes);`
-- `disk` (function) `include/ui.h:118` `* images are read from disk (confined to the document directory by render_doc). * top_url is the page origin (https...`
-- `images` (function) `include/ui.h:120` `* fetcher loads no images (placeholders, as before). Any image that fails falls back * to its placeholder...`
-- `ui_render_viewport_w` (function) `include/ui.h:156` `int ui_render_viewport_w(void);` -- The fixed canvas width (px) every headless render (ui_render_png/pdf, ui_dump_layout) lays out at.
-- `ui_persisted_prefs` (function) `include/ui.h:161` `int ui_persisted_prefs(prefs_state *out);` -- The GUI's persisted choices (JS mode, images/CSS toggles, reader) from the encrypted profile, so `--as-gui` shows...
+## include/js_location.h
+Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `include/url.h`
+Imported by: `include/js_dom.h`, `tests/test_js_dom.c`
+- `reads` (function) `include/js_location.h:25` `* reads (NULL => only href is known, the rest fall back to stub defaults). Call after * jd_install, on the page's...`
+- `jd_take_history` (function) `include/js_location.h:38` `char *jd_take_history(js_context *ctx, int *go);` -- Drains the history operations page JS performed since the last call: an owned string of lines "P <url>\n"...
+- `jd_pop_state` (function) `include/js_location.h:44` `int jd_pop_state(js_context *ctx, int index);` -- Moves the page's history to entry index (the parent went Back/Forward within the same document): updates location...
+- `kind` (function) `include/js_location.h:48` `* kind (srq_kind), y, behavior (srq_behavior), block (srq_block), element handle. Returns * 1 when one was pending...`
+- `jd_take_inner_scroll` (function) `include/js_location.h:59` `size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap);` -- Takes and clears the offsets the page asked for its inner scroll containers (spec/inner_scroll.md): (handle...
+- `url` (function) `include/js_location.h:62` `* pushes url (resolved by the page's own same-origin check, dom.histTarget) as a new * entry of the page's history...`
+- `acting` (function) `include/js_location.h:73` `* The caller MUST gate the raw target with ln_resolve before acting (Zero Trust). */ int...`
 
-## include/url.h
-Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/frame_host.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/prefs.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
-- `url_is_https` (function) `include/url.h:42` `int url_is_https(const char *s);` -- Nonzero iff s begins (case-insensitively) with "https://" and the host is * neither empty nor a leading '/'.
-- `url_has_scheme` (function) `include/url.h:46` `int url_has_scheme(const char *s);` -- Nonzero iff s begins with "<scheme>:" per RFC 3986 * (ALPHA *( ALPHA / DIGIT / "+" / "-" / "." ) ":").
-- `url_authority_len` (function) `include/url.h:51` `size_t url_authority_len(const char *url);` -- Length of "https://host[:port]" within a validated absolute https URL: the index of the first '/', '?' or '#' after...
-- `url_search_endpoint` (function) `include/url.h:117` `const char *url_search_endpoint(url_search_engine e);` -- URL_SE_BRAVE, URL_SE_STARTPAGE, URL_SE_GOOGLE, URL_SE_COUNT } url_search_engine; /* The search of text with engine...
-- `url_search_engine_name` (function) `include/url.h:118` `const char *url_search_engine_name(url_search_engine e);`
-- `url_search_engine_host` (function) `include/url.h:119` `const char *url_search_engine_host(url_search_engine e);`
-- `URL_ERR_NOT_HTTPS` (function) `include/url.h:131` `* URL_ERR_NOT_HTTPS (out untouched);`
-- `path` (function) `include/url.h:137` `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
-- `url_file_path` (function) `include/url.h:143` `const char *url_file_path(const char *s);` -- Returns the absolute filesystem path inside a "file:///path" URL (i.e. the "/path" part), or NULL when s is not a...
-- `url` (function) `include/url.h:148` `* Every field ALIASES the input url (not owned, valid while url is alive);`
-- `url_split` (function) `include/url.h:176` `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
-- `password` (function) `include/url.h:182` `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
-- `url_is_extension` (function) `include/url.h:206` `int url_is_extension(const char *s);` -- moz-extension://<id>/path (spec/ext_background.md): an extension page's own package.
-- `none` (function) `include/url.h:227` `* that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not * fit (*out is...`
+## include/js_media.h
+Depends on: `include/js_dom.h`, `include/media_frames.h`
+Imported by: `src/js_media.c`, `src/tab_internal.h`
+- `NULL` (function) `include/js_media.h:25` `* be NULL (drawImage(video) then draws nothing). Call before jn_seal. */ jd_status jm_install(js_context *ctx...`
+- `jm_touch` (function) `include/js_media.h:30` `void jm_touch(js_context *ctx, dom_node_id node);` -- The page shows this <video>: it loads as its attributes say, even when no script ever touched it. * DOM_NODE_NONE...
 
-## include/url_whatwg.h
-Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `tests/test_url_whatwg.c`
-- `setter` (function) `include/url_whatwg.h:32` `* UW_ORIGIN has no setter (UW_ERR_INVALID). */ uw_status uw_set(uw_url *u, uw_part part, const char *value, size_t...`
-- `uw_free` (function) `include/url_whatwg.h:36` `void uw_free(uw_url *u);` -- Applies one setter to the URL in `u`, replacing its components.
+## include/js_mse.h
+Depends on: `include/js_dom.h`, `include/mse_wire.h`
+Imported by: `include/js_webaudio.h`, `src/js_mse.c`, `src/tab_internal.h`
+- `here` (function) `include/js_mse.h:10` `* into segments here (fmp4) and stored, timed and played by the parent. js_media drives a <video> * whose source is...`
+- `jme_state_new` (function) `include/js_mse.h:22` `jme_state *jme_state_new(jme_request_fn fn, void *ctx);`
+- `jme_state_free` (function) `include/js_mse.h:23` `void jme_state_free(jme_state *s);`
 
-## include/utf8_step.h
-Imported by: `gui/bui_field.c`, `gui/bui_settings.c`, `src/browser.c`, `src/ext_prompt.c`, `src/file_picker.c`, `src/settings_page.c`, `src/textfield.c`
-- `u8_prev` (function) `include/utf8_step.h:21` `static inline size_t u8_prev(const char *s, size_t pos)` -- utf8_step (u8_) -- one caret step over UTF-8 text: every editable line of the browser (page fields, omnibox...
-- `u8_next` (function) `include/utf8_step.h:29` `static inline size_t u8_next(const char *s, size_t len, size_t pos)` -- #define U8_MAX 4u   /* longest UTF-8 sequence static inline int u8_cont(char c) { return ((unsigned char)c & 0xC0u)...
+## include/js_named.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_named.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
+- `jnm_install` (function) `include/js_named.h:14` `int jnm_install(js_context *ctx);` -- js_named -- named access on the Window object (HTML 7.2.2.3, spec/js_named.md).
+- `field` (function) `include/js_named.h:17` `* field (HTML 3.1.7, 4.10.3). Names resolve once jnm_install ran. 0, or -1. */ int jnm_prepare(js_context *ctx);`
 
-## include/util.h
-Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/mse_player.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/renderer.c`, `src/tab_internal.h`
-- `write_full` (function) `include/util.h:15` `static inline int write_full(int fd, const void *buf, size_t n)`
-- `read_full` (function) `include/util.h:26` `static inline int read_full(int fd, void *buf, size_t n)`
-- `mem_contains_ci` (function) `include/util.h:43` `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)` -- Returns 1 when the trusted lowercase-ASCII needle (letters/digits) occurs in the hostile, length-delimited haystack...
-- `utf8_seq_len` (function) `include/util.h:57` `static inline size_t utf8_seq_len(unsigned char c)`
-- `fnv1a` (function) `include/util.h:67` `static inline uint64_t fnv1a(const char *s, size_t n)`
+## include/js_native.h
+Depends on: `include/js_sandbox.h`
+Imported by: `fuzz/fuzz_js_dom.c`, `src/js_native.c`, `src/js_web.c`, `src/tab_internal.h`, `tests/test_js_debug.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
+- `failure` (function) `include/js_native.h:22` `* engine failure (the page then simply runs with the unsealed surface). */ int jn_seal(js_context *ctx);`
 
-## include/video_controls.h
-Depends on: `include/hls.h`
-Imported by: `fuzz/fuzz_video_controls.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/video_controls.c`, `tests/test_video_controls.c`
-- `vcl_layout` (function) `include/video_controls.h:47` `int vcl_layout(double x, double y, double w, double h, vcl_geom *g);` -- Lays out the bar inside the video rect (x,y,w,h).
-- `frac` (function) `include/video_controls.h:50` `* *frac (may be NULL) receives the track position for VCL_HIT_SEEK, else 0. */ vcl_hit_kind vcl_hit(const vcl_geom...`
-- `vcl_seg_duration` (function) `include/video_controls.h:55` `double vcl_seg_duration(double d);` -- Classifies a pointer at (px,py). g may be NULL (no bar: the surface toggles). * *frac (may be NULL) receives the...
-- `vcl_total` (function) `include/video_controls.h:58` `double vcl_total(const hls_playlist *pl);` -- Classifies a pointer at (px,py). g may be NULL (no bar: the surface toggles). * *frac (may be NULL) receives the...
-- `start` (function) `include/video_controls.h:61` `* in *start (may be NULL). NULL/empty playlist => 0 and *start = 0. */ size_t vcl_segment_at(const hls_playlist *pl...`
-- `vcl_segment_start` (function) `include/video_controls.h:65` `double vcl_segment_start(const hls_playlist *pl, size_t idx);` -- Index of the segment containing t (clamped to the playlist) and its start time * in *start (may be NULL).
-- `vcl_position` (function) `include/video_controls.h:68` `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total);` -- Index of the segment containing t (clamped to the playlist) and its start time * in *start (may be NULL).
-- `vcl_clamp_frac` (function) `include/video_controls.h:71` `double vcl_clamp_frac(double f);` -- Index of the segment containing t (clamped to the playlist) and its start time * in *start (may be NULL).
-- `vcl_format_time` (function) `include/video_controls.h:75` `size_t vcl_format_time(double seconds, char *buf, size_t cap);` -- Writes "m:ss" (or "h:mm:ss" from one hour) into buf; returns the length, or 0 * when buf is NULL/too small (buf then...
+## include/js_navigation.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_navigation.c`, `src/tab_internal.h`
+- `jnv_install` (function) `include/js_navigation.h:16` `int jnv_install(js_context *js);` -- js_navigation -- window.navigation (HTML 7.2.6, spec/js_navigation.md) over the page's own history (js_location).
 
-## include/video_pick.h
-Depends on: `include/page_view.h`
-Imported by: `gui/bui_window.h`, `src/video_pick.c`, `tests/test_video_pick.c`
-- `vpk_playable` (function) `include/video_pick.h:15` `int vpk_playable(const char *src);` -- 1 when src is an absolute http(s) URL with something after the scheme (the only * kind the decoder can fetch); 0 for...
-- `vpk_first_video` (function) `include/video_pick.h:18` `const char *vpk_first_video(const pv_view *v);` -- 1 when src is an absolute http(s) URL with something after the scheme (the only * kind the decoder can fetch); 0 for...
-- `page` (function) `include/video_pick.h:21` `* click belongs to the page (spec/mse.md). */ int vpk_own_player(const pv_view *v);`
-- `vpk_for_frame` (function) `include/video_pick.h:27` `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);` -- Video for a click on a live frame's box: NULL when vpk_own_player(frame_view); else the frame's own first video...
+## include/js_policy.h
+Imported by: `gui/bui_window.h`, `include/webcaps.h`, `src/freedom.c`, `src/js_policy.c`, `tests/test_js_policy.c`
+- `membership` (function) `include/js_policy.h:16` `* membership (the allowlist itself is matched by the hostblock module, which * already covers subdomains). No I/O...`
+- `allowlist` (function) `include/js_policy.h:34` `* allowlist (e.g. hb_is_allowlisted over js.conf). Fails closed: an unknown mode * yields false. */ bool...`
+- `jsp_trusted` (function) `include/js_policy.h:45` `bool jsp_trusted(bool js_enabled, int host_allowlisted);` -- Trusted-host doctrine (Hito 28): a host the user declared trustworthy TWICE -- its JS is enabled (js_enabled, e.g....
+- `jsp_present_trusted` (function) `include/js_policy.h:54` `bool jsp_present_trusted(int host_allowlisted);` -- Presentation-trust (2026-07-11): a host EXPLICITLY on allow.conf (host_allowlisted, e.g. hb_is_allowlisted over...
+- `jsp_mode_str` (function) `include/js_policy.h:64` `const char *jsp_mode_str(jsp_mode mode);` -- Stable lowercase name of a mode ("off"/"allowlist"/"on"); an unknown value * yields "off" (fail closed).
 
-## include/video_scan.h
-Imported by: `src/frame_host.c`, `src/js_embed.c`, `src/video_scan.c`, `tests/test_video_pick.c`
-- `vsc_document` (function) `include/video_scan.h:15` `int vsc_document(const char *body, size_t blen, char *out, size_t outsz);` -- First `.m3u8` (else `.mp4`) URL written in a document's bytes, scripts included: a player page names its stream long...
+## include/js_range.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_range.c`
+- `jrg_install` (function) `include/js_range.h:13` `int jrg_install(js_context *ctx);` -- Installs the interfaces, document.createRange/getSelection, and the host-private __ceKey (a key * typed in an...
 
-## include/wamr_glue.h
-Imported by: `fuzz/fuzz_wasm.c`, `src/js_wasm.c`, `src/tab_internal.h`, `src/wamr_glue.c`
-- `wg_engine_new` (function) `include/wamr_glue.h:24` `struct wasm_engine_t *wg_engine_new(size_t budget);` -- WAMR's engine over a BUDGETED allocator: at most budget bytes live (anti-DoS: a 40-byte module can declare counts...
-- `wg_heap_used` (function) `include/wamr_glue.h:27` `size_t wg_heap_used(void);` -- WAMR's engine over a BUDGETED allocator: at most budget bytes live (anti-DoS: a 40-byte module can declare counts...
-- `wg_set_budget` (function) `include/wamr_glue.h:30` `int wg_set_budget(struct wasm_instance_t *inst, int instructions);` -- WAMR's engine over a BUDGETED allocator: at most budget bytes live (anti-DoS: a 40-byte module can declare counts...
-- `wg_memory` (function) `include/wamr_glue.h:34` `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size);` -- Base address and byte size of the instance's default memory; 0 when it has one, -1 otherwise. * The base may move...
-- `wg_memory_grow` (function) `include/wamr_glue.h:38` `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta);` -- Grows the default memory by delta pages.
-- `wg_prime_stack` (function) `include/wamr_glue.h:42` `void wg_prime_stack(void);` -- Computes and caches this thread's stack boundary for WAMR's stack-overflow check.
-- `wg_quiet` (function) `include/wamr_glue.h:45` `void wg_quiet(void);` -- Computes and caches this thread's stack boundary for WAMR's stack-overflow check.
+## include/js_reflect.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_reflect.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`
+- `jrf_install` (function) `include/js_reflect.h:13` `int jrf_install(js_context *ctx);` -- js_reflect -- the DOM surface every browser has and pages call unguarded: namespaced attributes, reflected...
+- `jrf_install_navigator` (function) `include/js_reflect.h:17` `int jrf_install_navigator(js_context *ctx);` -- navigator's permission-gated APIs, which exist and answer "denied".
 
-## include/web_request.h
-Depends on: `include/header_ops.h`
-Imported by: `fuzz/fuzz_web_request.c`, `include/ext_host.h`, `src/web_request.c`, `tests/test_web_request.c`
-- `wr_new` (function) `include/web_request.h:48` `wr_state *wr_new(void);`
-- `wr_free` (function) `include/web_request.h:49` `void wr_free(wr_state *s);`
-- `wr_set_ext` (function) `include/web_request.h:53` `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);` -- Declares extension ext from its manifest: webRequest, webRequestBlocking and the host * permissions.
-- `wr_may_block` (function) `include/web_request.h:56` `int wr_may_block(const wr_state *s, uint16_t ext);` -- Declares extension ext from its manifest: webRequest, webRequestBlocking and the host * permissions.
-- `wr_message` (function) `include/web_request.h:60` `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);` -- A message of ext's background.
-- `wr_ext_gone` (function) `include/web_request.h:63` `void wr_ext_gone(wr_state *s, uint16_t ext);` -- A message of ext's background.
-- `wr_question` (function) `include/web_request.h:67` `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking...` -- The message that asks ext about r, "w\t<ask>\t{...}", malloc'd; NULL when none of its * listeners wants it (or OOM)....
-- `wr_answer_id` (function) `include/web_request.h:71` `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen);` -- The message that asks ext about r, "w\t<ask>\t{...}", malloc'd; NULL when none of its * listeners wants it (or OOM)....
-- `url` (function) `include/web_request.h:74` `* goes to url (cap bytes);`
-- `wr_answer_headers` (function) `include/web_request.h:81` `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);` -- What an answer's header list ({"headers":[{"name","value"}]}) changes of lines, as a header_ops block: a header it...
-- `from` (function) `include/web_request.h:84` `* permissions cover where it came from (r->url) and who asked. Forgets the request either way. */ int...`
-- `wr_filter_piece` (function) `include/web_request.h:88` `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);` -- 1 when ext asked for the body of request r->id (filterResponseData, "F\t<id>\t0") and its host * permissions cover...
-- `wr_type_name` (function) `include/web_request.h:91` `const char *wr_type_name(int dest);` -- 1 when ext asked for the body of request r->id (filterResponseData, "F\t<id>\t0") and its host * permissions cover...
+## include/js_sandbox.h
+Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_addons.h`, `include/js_adopt.h`, `include/js_blob.h`, `include/js_clipboard.h`, `include/js_collection.h`, `include/js_csp.h`, `include/js_cssom.h`, `include/js_cssrule.h`, `include/js_debug.h`, `include/js_doc_all.h`, `include/js_doc_write.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_ext.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_named.h`, `include/js_native.h`, `include/js_navigation.h`, `include/js_range.h`, `include/js_reflect.h`, `include/js_text.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_web.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_console.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_repl.c`, `src/js_sandbox.c`, `src/js_webaudio.c`, `src/tab_internal.h`, `tests/test_js_debug.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
+- `js_stack_limit_for` (function) `include/js_sandbox.h:75` `size_t js_stack_limit_for(size_t soft_stack);` -- Engine stack cap for a process whose soft stack limit is `soft_stack` bytes (0 = unknown): * 75 % of it (the rest is...
+- `js_prime_stack_limit` (function) `include/js_sandbox.h:79` `void js_prime_stack_limit(void);` -- Reads the process stack limit now.
+- `js_context_free` (function) `include/js_sandbox.h:96` `void js_context_free(js_context *ctx);` -- Creates an isolated, hardened sandbox (memory/stack/time limits armed; no I/O modules). lim == NULL =>...
+- `loaded` (function) `include/js_sandbox.h:134` `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
+- `js_set_module_host` (function) `include/js_sandbox.h:139` `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);` -- Installs the host every static import and dynamic import() goes through. host must * outlive ctx.
+- `js_loc_from_stack` (function) `include/js_sandbox.h:161` `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);` -- Pure parser: extracts the throw site (file, line, column) from the FIRST frame of a QuickJS .stack string.
+- `js_task_begin` (function) `include/js_sandbox.h:167` `void js_task_begin(js_context *ctx);` -- Starts one host task (an event, a message, a tick): JS the host enters without a deadline of its own -- a listener...
+- `js_task_count` (function) `include/js_sandbox.h:170` `unsigned js_task_count(const js_context *ctx);` -- Starts one host task (an event, a message, a tick): JS the host enters without a deadline of its own -- a listener...
+- `js_extend_deadline` (function) `include/js_sandbox.h:173` `void js_extend_deadline(js_context *ctx, unsigned long ms);` -- Starts one host task (an event, a message, a tick): JS the host enters without a deadline of its own -- a listener...
+- `js_set_source_hook` (function) `include/js_sandbox.h:177` `void js_set_source_hook(js_context *ctx, js_source_fn fn, void *opaque);`
+- `js_set_time_budget` (function) `include/js_sandbox.h:184` `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);` -- Adjusts the wall-clock budget armed on each subsequent js_eval.
+- `out` (function) `include/js_sandbox.h:189` `* into out (NUL-terminated, truncated at cap);`
+- `js_profile_enable` (function) `include/js_sandbox.h:192` `void js_profile_enable(js_context *ctx);` -- Sampling profiler (FREEDOM_JS_PROFILE=2).
+- `js_profile_report` (function) `include/js_sandbox.h:193` `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+- `silently` (function) `include/js_sandbox.h:197` `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
+- `js_throws_report` (function) `include/js_sandbox.h:202` `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+- `global` (function) `include/js_sandbox.h:207` `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
+- `js_result_free` (function) `include/js_sandbox.h:213` `void js_result_free(js_result *res);` -- Devtools for a TRUSTED page. js_devtools_enable turns the profiler and the throw tracer on when the page loads...
+- `js_pump_jobs` (function) `include/js_sandbox.h:221` `int js_pump_jobs(js_context *ctx, int max_jobs);` -- Runs up to max_jobs pending microtasks/jobs (promise reactions queued by the last eval), under the context's current...
+- `handle` (function) `include/js_sandbox.h:224` `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
+- `js_set_current_script` (function) `include/js_sandbox.h:233` `void js_set_current_script(js_context *ctx, const char *src, const char *type);` -- Sets document.currentScript on the global object so external scripts can read their own src / type / data-*...
+- `js_world_prepare` (function) `include/js_sandbox.h:254` `int js_world_prepare(js_context *ctx);` -- -- isolated worlds (spec/webext.md 6) --- A world is a realm of this runtime for host code that must not share a...
+- `js_world_open` (function) `include/js_sandbox.h:255` `int js_world_open(js_context *ctx, uint32_t key);`
+- `js_world_share` (function) `include/js_sandbox.h:258` `int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name);` -- js_world_share: defines, on the global of world `to`, a configurable property `name` holding the * global of world...
 
-## include/web_storage.h
-Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/bui_window.h`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
-- `wst_new` (function) `include/web_storage.h:25` `wst_db *wst_new(void);` -- web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing persists to disk).
-- `wst_free` (function) `include/web_storage.h:28` `void wst_free(wst_db *db);` -- before it may touch the database.
-- `wst_encode` (function) `include/web_storage.h:33` `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);` -- Snapshot of origin's pairs ([n:u32]([klen:u32][key][vlen:u32][val])*, little-endian) into an owned *out of *len bytes.
-- `wst_decode_check` (function) `include/web_storage.h:37` `int wst_decode_check(const char *blob, size_t len);` -- Pure validation of a snapshot: 0 when it is complete and well-formed (counts and * lengths fit, total <= WST_QUOTA...
-- `wst_replace` (function) `include/web_storage.h:42` `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);` -- Replaces origin's contents with the snapshot after wst_decode_check.
-- `full` (function) `include/web_storage.h:45` `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...`
-- `wst_origin_bytes` (function) `include/web_storage.h:59` `size_t wst_origin_bytes(const wst_db *db, const char *origin);` -- Builds a snapshot from n pairs into an owned *out.
+## include/js_text.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_text.c`
+- `jtx_install` (function) `include/js_text.h:8` `int jtx_install(js_context *ctx);` -- /* js_text -- the page-visible TextDecoder and TextEncoder classes (spec/text_codec.md). #ifndef FREEDOM_JS_TEXT_H...
 
-## include/web_store.h
-Imported by: `fuzz/fuzz_web_store.c`, `gui/bui_addons.c`, `src/web_store.c`, `tests/test_web_store.c`
-- `cws_item_id` (function) `include/web_store.h:28` `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1]);` -- #include <stddef.h> #include <stdint.h> #define CWS_ID_LEN      32u #define CWS_URL_MAX     320u #define...
-- `cws_crx_url` (function) `include/web_store.h:31` `int cws_crx_url(const char *id, char *out, size_t cap);` -- #define CWS_ID_LEN      32u #define CWS_URL_MAX     320u #define CWS_MAX_PROOFS  16u     /* signatures looked at in...
-- `cws_crx_id` (function) `include/web_store.h:34` `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1]);` -- typedef enum cws_status { CWS_OK = 0, CWS_ERR_FORMAT,     /* not a CRX3 package CWS_ERR_SIGNATURE   /* no valid...
+## include/js_trusted.h
+Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `include/web_storage.h`
+Imported by: `fuzz/fuzz_js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
+- `null` (function) `include/js_trusted.h:25` `* noopener semantics: it returns null (no cross-window reference, so no same-origin * channel) and only records up...`
+- `jt_scan_frames` (function) `include/js_trusted.h:44` `void jt_scan_frames(js_context *ctx);` -- Marks the <iframe> elements added since the last scan and queues their opens and closes.
+- `scripts` (function) `include/js_trusted.h:47` `* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status...`
+- `jt_take_opens` (function) `include/js_trusted.h:52` `char *jt_take_opens(js_context *ctx);` -- Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noopener, url * "" = about:blank), or...
+- `parent` (function) `include/js_trusted.h:119` `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
+- `jt_take_ws` (function) `include/js_trusted.h:125` `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);` -- Drains up to cap recorded operations into ops (each data owned; release with jt_ws_ops_free).
+- `jt_ws_ops_free` (function) `include/js_trusted.h:126` `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
+- `jt_ws_event` (function) `include/js_trusted.h:131` `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);` -- Delivers a socket event from the parent: data enters JS as a VALUE (a string for text, an ArrayBuffer for binary...
+- `jt_take_storage` (function) `include/js_trusted.h:145` `int jt_take_storage(js_context *ctx, wst_area area, char **out, size_t *len);` -- When the store changed since the last call, returns 1 with an owned snapshot of * the whole store in *out (length...
+- `realm` (function) `include/js_trusted.h:148` `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
 
-## include/webcaps.h
-Depends on: `include/js_policy.h`, `include/render_policy.h`
-Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
-- `wc_tick_quota` (function) `include/webcaps.h:93` `int wc_tick_quota(const wc_caps *c);` -- JS timer ticks a page load may run (the window's OP_TICK budget).
+## include/js_url.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_url.c`
+- `ju_install` (function) `include/js_url.h:8` `int ju_install(js_context *ctx);` -- /* js_url -- the page-visible URL and URLSearchParams classes (spec/url_whatwg.md). #ifndef FREEDOM_JS_URL_H #define...
 
-## include/webcrypto.h
-Imported by: `fuzz/fuzz_webcrypto.c`, `include/webcrypto_rsa.h`, `src/js_crypto.c`, `src/tab_child_ev.c`, `src/webcrypto.c`, `tests/test_webcrypto.c`
-- `wcr_scalar_len` (function) `include/webcrypto.h:19` `size_t wcr_scalar_len(wcr_curve c);`
-- `wcr_point_len` (function) `include/webcrypto.h:20` `size_t wcr_point_len(wcr_curve c);` -- #error "Freedom is C-only" #endif #include <stddef.h> #include <stdint.h> typedef enum { WCR_P256 = 0, WCR_P384...
-- `wcr_hash_len` (function) `include/webcrypto.h:21` `size_t wcr_hash_len(wcr_hash h);` -- #endif #include <stddef.h> #include <stdint.h> typedef enum { WCR_P256 = 0, WCR_P384, WCR_P521, WCR_CURVE_COUNT }...
-- `wcr_random` (function) `include/webcrypto.h:23` `int wcr_random(uint8_t *out, size_t n);`
-- `wcr_ec_generate` (function) `include/webcrypto.h:25` `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q);` -- typedef enum { WCR_P256 = 0, WCR_P384, WCR_P521, WCR_CURVE_COUNT } wcr_curve; typedef enum { WCR_SHA1 = 0...
-- `wcr_ec_check` (function) `include/webcrypto.h:27` `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen);` -- #define WCR_MAX_SCALAR 66u #define WCR_MAX_POINT  133u #define WCR_MAX_DER    512u     /* SPKI / PKCS#8 of the...
-- `wcr_ec_pair_check` (function) `include/webcrypto.h:29` `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q);` -- #define WCR_MAX_POINT  133u #define WCR_MAX_DER    512u     /* SPKI / PKCS#8 of the largest curve fits #define...
-- `wcr_ecdh` (function) `include/webcrypto.h:31` `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z);` -- #define WCR_MAX_DIGEST 64u size_t wcr_scalar_len(wcr_curve c);   /* 32 / 48 / 66; 0 for an unknown curve size_t...
-- `wcr_ecdsa_sign` (function) `include/webcrypto.h:33` `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q, const uint8_t *msg, size_t n...` -- size_t wcr_scalar_len(wcr_curve c);   /* 32 / 48 / 66; 0 for an unknown curve size_t wcr_point_len(wcr_curve c)...
-- `wcr_ecdsa_verify` (function) `include/webcrypto.h:36` `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n, const uint8_t *sig...` -- int wcr_random(uint8_t *out, size_t n); /* A fresh key pair: d (scalar_len bytes) and its uncompressed point q...
-- `wcr_hmac` (function) `include/webcrypto.h:39` `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *out);` -- int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q); /* q is a valid point of c (0) or not (-1). int...
-- `wcr_aes_gcm` (function) `include/webcrypto.h:42` `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad...` -- AES-GCM. enc: out = ciphertext || tag (n + tag_len bytes); dec: in = ciphertext || tag, out = n - tag_len * bytes...
-- `wcr_aes_cbc` (function) `include/webcrypto.h:46` `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, size_t n, uint8_t...` -- AES-GCM. enc: out = ciphertext || tag (n + tag_len bytes); dec: in = ciphertext || tag, out = n - tag_len * bytes...
-- `wcr_aes_ctr` (function) `include/webcrypto.h:49` `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits, const uint8_t *in...` -- AES-GCM. enc: out = ciphertext || tag (n + tag_len bytes); dec: in = ciphertext || tag, out = n - tag_len * bytes...
-- `wcr_hkdf` (function) `include/webcrypto.h:51` `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn, const uint8_t *info, size_t...`
-- `wcr_pbkdf2` (function) `include/webcrypto.h:53` `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn, unsigned iterations...`
-- `wcr_spki_encode` (function) `include/webcrypto.h:56` `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);` -- int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad...
-- `wcr_spki_decode` (function) `include/webcrypto.h:57` `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q);`
-- `wcr_pkcs8_encode` (function) `include/webcrypto.h:58` `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);`
-- `wcr_pkcs8_decode` (function) `include/webcrypto.h:59` `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q);`
-- `wcr_prime` (function) `include/webcrypto.h:61` `void wcr_prime(void);` -- uint8_t *out, size_t cap, size_t *outlen); /* AES-CTR; the low ctr_bits (1..128) of the 16-byte counter count...
+## include/js_wasm.h
+Depends on: `include/js_dom.h`
+Imported by: `src/js_wasm.c`, `src/tab_internal.h`
+- `page` (function) `include/js_wasm.h:12` `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...`
 
-## include/webcrypto_rsa.h
-Depends on: `include/webcrypto.h`
-Imported by: `fuzz/fuzz_webcrypto.c`, `src/js_crypto.c`, `src/webcrypto.c`, `src/webcrypto_rsa.c`, `tests/test_webcrypto.c`
-- `wrs_generate` (function) `include/webcrypto_rsa.h:31` `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub);` -- #define WRS_MAX_DER   (6u * WRS_MAX_MOD)    /* PKCS#8 of the largest key fits #define WRS_PARTS     8u        /* n e...
-- `wrs_import` (function) `include/webcrypto_rsa.h:33` `int wrs_import(const uint8_t *der, size_t n, int priv, wrs_key *out);` -- typedef enum { WRS_OAEP = 0, WRS_PKCS1, WRS_PSS, WRS_SCHEME_COUNT } wrs_scheme; typedef struct wrs_key { int...
-- `wrs_parts` (function) `include/webcrypto_rsa.h:35` `int wrs_parts(const wrs_key *k, wrs_part out[WRS_PARTS], size_t *count);` -- typedef struct wrs_key { int     priv; size_t  len; uint8_t der[WRS_MAX_DER]; } wrs_key; typedef struct wrs_part {...
-- `wrs_from_parts` (function) `include/webcrypto_rsa.h:36` `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out);`
-- `wrs_encrypt` (function) `include/webcrypto_rsa.h:38` `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...` -- size_t  len; uint8_t der[WRS_MAX_DER]; } wrs_key; typedef struct wrs_part { size_t n; uint8_t b[WRS_MAX_MOD]; }...
-- `wrs_decrypt` (function) `include/webcrypto_rsa.h:40` `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...`
-- `wrs_sign` (function) `include/webcrypto_rsa.h:43` `int wrs_sign(const wrs_key *priv, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t n, uint8_t *sig...` -- /* A pair with public exponent e (3 or 65537). int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key...
-- `wrs_verify` (function) `include/webcrypto_rsa.h:46` `int wrs_verify(const wrs_key *pub, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t n, const uint8_t...` -- /* A key from DER (SPKI, or PKCS#8 when priv), checked and re-encoded. int wrs_import(const uint8_t *der, size_t n...
-- `wrs_prime` (function) `include/webcrypto_rsa.h:49` `void wrs_prime(void);` -- int wrs_parts(const wrs_key *k, wrs_part out[WRS_PARTS], size_t *count); int wrs_from_parts(const wrs_part *in...
+## include/js_web.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_trusted.c`, `src/js_web.c`, `src/js_webaudio.c`, `src/tab_internal.h`
+- `jwb_install` (function) `include/js_web.h:22` `int jwb_install(js_context *ctx);` -- #ifndef FREEDOM_JS_WEB_H #define FREEDOM_JS_WEB_H #ifdef __cplusplus #error "C only" #endif #include "js_sandbox.h"...
+- `jwb_install_page` (function) `include/js_web.h:24` `int jwb_install_page(js_context *ctx);` -- #define FREEDOM_JS_WEB_H #ifdef __cplusplus #error "C only" #endif #include "js_sandbox.h" /* Most bytes one chunk...
+- `jwb_install_workers` (function) `include/js_web.h:26` `int jwb_install_workers(js_context *ctx);` -- #ifdef __cplusplus #error "C only" #endif #include "js_sandbox.h" /* Most bytes one chunk may inflate to before the...
+- `jwb_no_network` (function) `include/js_web.h:28` `int jwb_no_network(js_context *ctx);` -- #endif #include "js_sandbox.h" /* Most bytes one chunk may inflate to before the stream errors. #define...
+- `jwb_install_inline` (function) `include/js_web.h:32` `int jwb_install_inline(js_context *jc);` -- Compiles the page's on<type>="..." attributes (spec/js_dom.md).
+- `jwb_install_audio` (function) `include/js_web.h:35` `int jwb_install_audio(js_context *jc);` -- Compiles the page's on<type>="..." attributes (spec/js_dom.md).
 
-## include/webext.h
-Imported by: `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `gui/bui_window.h`, `src/ext_action.c`, `src/ext_api.c`, `src/ext_host.c`, `src/ext_install.c`, `src/ext_menu.c`, `src/tab_internal.h`, `src/web_request.c`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_ext_api.c`, `tests/test_webext.c`
-- `wx_manifest_free` (function) `include/webext.h:98` `void wx_manifest_free(wx_manifest *m);` -- Scripts registered at run time: a JSON array in the content_scripts shape where a js/css entry may also be...
-- `wx_ext_url` (function) `include/webext.h:103` `int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap);` -- Splits moz-extension://<id>/<path>[?q][#f] (or chrome-extension://) into id and path; the id uses only the...
-- `wx_ext_canonical` (function) `include/webext.h:108` `int wx_ext_canonical(const char *url, char *out, size_t cap);` -- The one spelling of an extension address: moz-extension://<id>/<path> with its query and fragment kept, where an...
-- `wx_path_ok` (function) `include/webext.h:112` `int wx_path_ok(const char *rel);` -- 1 when rel is a safe relative path inside the extension: non-empty, <= 255 bytes, no NUL, * no leading '/', no '\\'...
-- `wx_match_pattern` (function) `include/webext.h:116` `int wx_match_pattern(const char *pattern, const char *url);` -- 1 when url matches the match pattern (spec/webext.md section 4); a malformed pattern * matches nothing.
-- `wx_glob` (function) `include/webext.h:119` `int wx_glob(const char *glob, const char *url);` -- 1 when url matches the match pattern (spec/webext.md section 4); a malformed pattern * matches nothing.
-- `wx_cscript_applies` (function) `include/webext.h:123` `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);` -- 1 when entry cs injects into url (matches AND include_globs AND NOT excludes), and * is_frame is 0 or the entry has...
-- `wx_i18n_expand` (function) `include/webext.h:128` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);` -- Replaces every __MSG_name__ in text with the message of that name from a messages.json document (name compared ASCII...
-- `wx_buf_init` (function) `include/webext.h:139` `void wx_buf_init(wx_buf *b);` -- Replaces every __MSG_name__ in text with the message of that name from a messages.json document (name compared ASCII...
-- `wx_buf_add` (function) `include/webext.h:143` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);` -- Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MAX_ITEMS, * kind/run_at are invalid...
-- `wx_buf_mark` (function) `include/webext.h:147` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);` -- Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MAX_ITEMS, * kind/run_at are invalid...
-- `wx_buf_rollback` (function) `include/webext.h:148` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
-- `wx_buf_take` (function) `include/webext.h:152` `uint8_t *wx_buf_take(wx_buf *b, size_t *len);` -- Finalizes the header and hands out the bytes (malloc'd; *len their size).
-- `wx_buf_free` (function) `include/webext.h:154` `void wx_buf_free(wx_buf *b);`
-- `wx_empty_bundle` (function) `include/webext.h:166` `uint8_t *wx_empty_bundle(size_t *len);` -- A bundle with no item: nothing runs, but the page prepares for an injection later * (js_world_prepare...
-- `wx_bundle_ext_mask` (function) `include/webext.h:169` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);` -- A bundle with no item: nothing runs, but the page prepares for an injection later * (js_world_prepare...
-- `inconsistency` (function) `include/webext.h:172` `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
-- `page` (function) `include/webext.h:179` `* under that global of the page (js_ext.h: an identifier, taken and deleted);`
-- `wx_js_world` (function) `include/webext.h:181` `char *wx_js_world(const wx_item *meta, const char *chan, size_t *len);` -- The program that turns a fresh realm (js_world_open: the page's global is its __page) into the isolated world of the...
-- `wx_js_user_world` (function) `include/webext.h:185` `char *wx_js_user_world(size_t *len);` -- The program that turns a fresh realm into the world of one user script: the page's platform names * and unsafe...
-- `WX_USER_GLOBAL` (function) `include/webext.h:188` `* the user world whose global is offered there as WX_USER_GLOBAL (taken and deleted). metadata: * JSON. NULL on OOM....`
-- `chan` (function) `include/webext.h:194` `* channel offered as chan (taken and deleted first). json: the object of the wire message "i" *...`
-- `wx_js_program_ch` (function) `include/webext.h:202` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);` -- The program that opens a background (WX_RUN_BG) or the extension's own page (WX_RUN_PAGE): browser/chrome as globals.
+## include/js_webaudio.h
+Depends on: `include/js_dom.h`, `include/js_mse.h`, `include/media_pcm.h`
+Imported by: `src/js_webaudio.c`, `src/tab_internal.h`
+- `jau_state_new` (function) `include/js_webaudio.h:25` `jau_state *jau_state_new(jme_request_fn play, jau_decode_fn decode, void *ctx);`
+- `jau_state_free` (function) `include/js_webaudio.h:26` `void jau_state_free(jau_state *s);`
 
-## include/webext_store.h
-Depends on: `include/dnr.h`, `include/host_conf.h`
-Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/ext_host.c`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
-- `wxs_load_root` (function) `include/webext_store.h:26` `wxs_store *wxs_load_root(const char *root);` -- Loads every extension under root (a directory whose subdirectories are extensions), in name order.
-- `wxs_is_disabled` (function) `include/webext_store.h:31` `int wxs_is_disabled(const char *name);` -- An entry of the extensions directory with this suffix is installed but switched off * (about:preferences renames...
-- `wxs_load_dirs` (function) `include/webext_store.h:34` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);` -- An entry of the extensions directory with this suffix is installed but switched off * (about:preferences renames...
-- `wxs_count` (function) `include/webext_store.h:36` `size_t wxs_count(const wxs_store *s);`
-- `wxs_id` (function) `include/webext_store.h:37` `const char *wxs_id(const wxs_store *s, size_t i);`
-- `wxs_name` (function) `include/webext_store.h:38` `const char *wxs_name(const wxs_store *s, size_t i);`
-- `wxs_bundle_for` (function) `include/webext_store.h:42` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);` -- The bundle for a load of url (is_frame: an iframe document).
-- `wxs_styles` (function) `include/webext_store.h:46` `int wxs_styles(const wxs_store *s, const char *url, int is_frame);` -- 1 when some extension has CSS for a load of url (wc_input.ext_styles): the user's own styles open * the page's...
-- `make` (function) `include/webext_store.h:49` `* parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user)...`
-- `wxs_request_headers` (function) `include/webext_store.h:62` `size_t wxs_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap);` -- Who asks for a request whose headers the extensions may change (spec/dnr.md 2b).
-- `wxs_response_headers` (function) `include/webext_store.h:65` `char *wxs_response_headers(const wxs_hdr_ask *a, const char *url, const char *method, const char *lines);` -- Who asks for a request whose headers the extensions may change (spec/dnr.md 2b).
-- `wxs_redirect_body` (function) `include/webext_store.h:69` `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);` -- The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borrowed, NULL * when the extension does...
-- `wxs_mime_of` (function) `include/webext_store.h:72` `const char *wxs_mime_of(const char *path);` -- The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borrowed, NULL * when the extension does...
-- `wxs_set_net` (function) `include/webext_store.h:79` `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len);` -- Replaces extension ext's network rules at run time (spec/dnr.md 1b): the declared rulesets whose ids are in...
-- `wxs_apply_api` (function) `include/webext_store.h:86` `int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);` -- Applies what an ext_api call changed to the store: registered content scripts (later loads * carry them) and network...
-- `wxs_net_rule_count` (function) `include/webext_store.h:89` `size_t wxs_net_rule_count(const wxs_store *s);` -- Applies what an ext_api call changed to the store: registered content scripts (later loads * carry them) and network...
-- `wxs_free` (function) `include/webext_store.h:92` `void wxs_free(wxs_store *s);` -- Applies what an ext_api call changed to the store: registered content scripts (later loads * carry them) and network...
-- `wxs_set_dynamic` (function) `include/webext_store.h:102` `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);` -- Replaces extension ext's run-time content scripts (scripting.registerContentScripts) with scripts, a JSON array in...
-- `wxs_ext_applies` (function) `include/webext_store.h:106` `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);` -- 1 when extension ext injects at least one content script (manifest or registered) into a * document at url: the...
-- `wxs_manifest_json` (function) `include/webext_store.h:109` `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);` -- 1 when extension ext injects at least one content script (manifest or registered) into a * document at url: the...
-- `wxs_meta` (function) `include/webext_store.h:112` `const char *wxs_meta(const wxs_store *s, size_t ext, size_t *len);` -- 1 when extension ext injects at least one content script (manifest or registered) into a * document at url: the...
-- `wxs_read` (function) `include/webext_store.h:114` `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);`
-- `wxs_bg_path` (function) `include/webext_store.h:118` `const char *wxs_bg_path(const wxs_store *s, size_t ext);` -- The package path of extension ext's background document (background.page, or the name of the * generated one), or...
-- `wxs_bg_doc` (function) `include/webext_store.h:124` `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);` -- The background page of extension ext: its background.page file, or a generated blank document, plus one module...
-- `reach` (function) `include/webext_store.h:128` `* its own pages reach (spec/ext_background.md "Red"). */ int wxs_host_allowed(const wxs_store *s, size_t ext, const...`
-- `wxs_ext_id` (function) `include/webext_store.h:132` `const char *wxs_ext_id(const wxs_store *s, size_t ext);` -- 1 when the manifest of ext names url's host among its host permissions (MV2 `permissions`, MV3 `host_permissions`)...
-- `none` (function) `include/webext_store.h:135` `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
-- `wxs_ext_index` (function) `include/webext_store.h:139` `size_t wxs_ext_index(const wxs_store *s, const char *id);` -- The bundle that runs extension ext's background (META + its scripts at WX_RUN_BG), or NULL * when it has none...
-- `wxs_has_action` (function) `include/webext_store.h:142` `int wxs_has_action(const wxs_store *s, size_t ext);` -- The bundle that runs extension ext's background (META + its scripts at WX_RUN_BG), or NULL * when it has none...
-- `wxs_popup` (function) `include/webext_store.h:143` `const char *wxs_popup(const wxs_store *s, size_t ext);` -- The bundle that runs extension ext's background (META + its scripts at WX_RUN_BG), or NULL * when it has none...
-- `wxs_options` (function) `include/webext_store.h:144` `const char *wxs_options(const wxs_store *s, size_t ext);`
-- `wxs_page_bundle` (function) `include/webext_store.h:148` `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, int popup, size_t *len);` -- The worker bundle of one of ext's own pages: META + the API as globals at WX_RUN_PAGE. * popup: it is shown in the...
-- `wxs_page_read` (function) `include/webext_store.h:153` `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);` -- What the parent serves to the page at page_url when it asks for url: a file of the page's OWN extension package, and...
+## include/js_webauthn.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
+- `jwa_install` (function) `include/js_webauthn.h:13` `int jwa_install(js_context *ctx);` -- Defines Credential, PublicKeyCredential and the authenticator responses, and replaces the * CredentialsContainer...
 
-## include/webfont.h
-Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/css_internal.h`, `src/freedom.c`, `src/page_load.c`, `src/page_view.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
-- `here` (function) `include/webfont.h:40` `* set with the decoded bytes owned here (freed by wf_list_free);`
-- `wf_scan` (function) `include/webfont.h:54` `int wf_scan(const char *css, size_t len, wf_list *out);`
-- `wf_declares_face` (function) `include/webfont.h:58` `int wf_declares_face(const char *css, size_t len);` -- 1 when css names an @font-face at all: only such a sheet is worth retaining for the font pass (a * page may link...
-- `wf_list_free` (function) `include/webfont.h:59` `void wf_list_free(wf_list *l);`
-- `boundaries` (function) `include/webfont.h:63` `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);`
-- `wf_supported_format` (function) `include/webfont.h:66` `int wf_supported_format(const char *fmt);`
-- `wf_name_hash` (function) `include/webfont.h:75` `static inline unsigned wf_name_hash(const char *s, size_t n)` -- FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
-- `wf_weight_face` (function) `include/webfont.h:89` `static inline unsigned wf_weight_face(unsigned h, int weight)` -- The face of family `h` (a wf_name_hash) at a weight that is neither of the registry's two, 400 and * 700: another...
+## include/json_lite.h
+Imported by: `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_ext_inject.c`, `fuzz/fuzz_json_lite.c`, `fuzz/fuzz_web_request.c`, `include/dnr_redirect.h`, `include/ext_action.h`, `include/ext_menu.h`, `src/bookmark_io.c`, `src/dnr.c`, `src/ext_api.c`, `src/ext_inject.c`, `src/ext_install.c`, `src/json_lite.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/web_request.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`, `tests/test_web_request.c`
+- `jsl_parse` (function) `include/json_lite.h:35` `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_root` (function) `include/json_lite.h:38` `int jsl_root(const jsl_doc *d);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_str` (function) `include/json_lite.h:44` `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_num` (function) `include/json_lite.h:47` `double jsl_num(const jsl_doc *d, int node);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_len` (function) `include/json_lite.h:50` `size_t jsl_len(const jsl_doc *d, int node);` -- /* The root node (always 0 for a parsed document); -1 for NULL. int jsl_root(const jsl_doc *d); /* Type of node...
+- `jsl_at` (function) `include/json_lite.h:53` `int jsl_at(const jsl_doc *d, int node, size_t i);` -- /* Type of node; JSL_NULL for an invalid node. jsl_type jsl_type_of(const jsl_doc *d, int node); /* String value...
+- `jsl_first` (function) `include/json_lite.h:57` `int jsl_first(const jsl_doc *d, int node);` -- O(1) iteration over an array's elements / an object's member values: the first child of * node and the sibling after...
+- `jsl_next` (function) `include/json_lite.h:58` `int jsl_next(const jsl_doc *d, int child);`
+- `jsl_key_at` (function) `include/json_lite.h:61` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` -- O(1) iteration over an array's elements / an object's member values: the first child of * node and the sibling after...
+- `jsl_key_of` (function) `include/json_lite.h:65` `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);` -- The member KEY of child (an object member value from jsl_first/jsl_next), O(1); NULL if child * is not an object member.
+- `jsl_get` (function) `include/json_lite.h:68` `int jsl_get(const jsl_doc *d, int node, const char *key);` -- The member KEY of child (an object member value from jsl_first/jsl_next), O(1); NULL if child * is not an object...
+- `jsl_get_str` (function) `include/json_lite.h:71` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` -- The member KEY of child (an object member value from jsl_first/jsl_next), O(1); NULL if child * is not an object...
+- `expression` (function) `include/json_lite.h:74` `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+- `jsl_quote` (function) `include/json_lite.h:80` `char *jsl_quote(const char *s, size_t n, size_t *len);` -- s[0..n) as one JSON string literal, quotes included, with jsl_write's escaping (malloc'd, * NUL-terminated).
+- `jsl_free` (function) `include/json_lite.h:83` `void jsl_free(jsl_doc *d);` -- s[0..n) as one JSON string literal, quotes included, with jsl_write's escaping (malloc'd, * NUL-terminated).
 
-## include/webfont_load.h
-Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/webfont_load.c`, `tests/test_webfont_load.c`
-- `free` (function) `include/webfont_load.h:31` `* free()), *out_status the HTTP status. Nonzero on refusal/error (fail-closed: * the face is skipped, never the...`
-- `skipped` (function) `include/webfont_load.h:47` `* URLs are skipped (no base). Returns faces registered (>= 0) otherwise. */ int wf_load_document(wf_fetch_fn fetch...`
-- `wf_prefetch_document` (function) `include/webfont_load.h:58` `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t...` -- The same pass, only calling fetch for each face wf_load_document would register (nothing is * registered): the...
+## include/line_break.h
+Imported by: `fuzz/fuzz_line_break.c`, `gui/bui_window.h`, `src/line_break.c`, `tests/test_line_break.c`
+- `lbk_init` (function) `include/line_break.h:25` `void lbk_init(lbk_iter *it, const char *s, size_t n, int keep_all);` -- #include <stddef.h> #include <stdint.h> typedef struct lbk_iter { const char *s; size_t      n, pos;      /* text...
+- `lbk_next` (function) `include/line_break.h:29` `size_t lbk_next(lbk_iter *it);` -- Byte offset of the next opportunity: strictly growing, on a code point boundary, n at the * end of the text and ever...
+- `lbk_between` (function) `include/line_break.h:33` `int lbk_between(const char *a, size_t na, const char *b, size_t nb, int keep_all);` -- 1 when a line may break between the end of a and the start of b, two pieces of one word that * different inline...
+- `lbk_last` (function) `include/line_break.h:36` `size_t lbk_last(const char *s, size_t n, int keep_all);` -- 1 when a line may break between the end of a and the start of b, two pieces of one word that * different inline...
+- `lbk_soft_hyphen` (function) `include/line_break.h:39` `int lbk_soft_hyphen(const char *s, size_t cut);` -- 1 when a line may break between the end of a and the start of b, two pieces of one word that * different inline...
 
-## include/wire_identity.h
-Imported by: `fuzz/fuzz_wire_identity.c`, `src/wire_h2.c`, `src/wire_identity.c`, `src/wire_tls.c`, `tests/test_wire_identity.c`
-- `wid_h2_settings` (function) `include/wire_identity.h:69` `size_t wid_h2_settings(wid_h2_setting *out, size_t cap);` -- size_t         valuelen; uint8_t        flags; } wid_h2_hdr; /* Ranks in Firefox's order; anything unknown sits at...
-- `wid_h2_rank` (function) `include/wire_identity.h:72` `int wid_h2_rank(const uint8_t *name, size_t len);` -- /* Ranks in Firefox's order; anything unknown sits at WID_RANK_OTHER, in its original order. enum { WID_RANK_METHOD...
-- `wid_h2_order` (function) `include/wire_identity.h:77` `size_t wid_h2_order(const wid_h2_hdr *in, size_t n, wid_h2_hdr *out, size_t cap);` -- Stable reorder of in[0..n) into out by rank; every "te" is dropped and "te: trailers" appended.
-- `wid_rsl_parse` (function) `include/wire_identity.h:81` `int wid_rsl_parse(const uint8_t *in, size_t len, unsigned *fragment);` -- Server record_size_limit body: 1 and *fragment = largest plaintext to send when well formed * (len 2, WID_RSL_MIN <=...
-- `wid_ech_grease` (function) `include/wire_identity.h:85` `size_t wid_ech_grease(const uint8_t *rnd, size_t rnd_len, uint8_t *out, size_t cap);` -- ECH GREASE extension body from rnd (>= WID_ECH_RANDOM bytes).
+## include/link_nav.h
+Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab_internal.h`, `tests/test_link_nav.c`
+- `dropped` (function) `include/link_nav.h:36` `* A longer fragment is dropped (stored as "");`
+- `ln_block_reason_text` (function) `include/link_nav.h:85` `const char *ln_block_reason_text(ln_block_reason reason);` -- Stable, short English notice for a block reason (e.g. for a UI toast or agent * output).
 
-## include/wire_tls.h
-Imported by: `src/secure_fetch.c`, `src/wire_tls.c`
-- `closed` (function) `include/wire_tls.h:19` `* 0 when OpenSSL refused a part: the caller fails closed (no connection with a half profile). */ int wtl_apply(void...`
+## include/link_sheets.h
+Imported by: `src/link_sheets.c`, `src/tab_child_css.c`, `src/tab_internal.h`, `tests/test_link_sheets.c`
+- `lks_new` (function) `include/link_sheets.h:49` `lks_set *lks_new(void);`
+- `lks_free` (function) `include/link_sheets.h:50` `void lks_free(lks_set *s);`
+- `lks_sync` (function) `include/link_sheets.h:55` `int lks_sync(lks_set *s, const lks_item *items, size_t n);` -- Makes the set describe exactly items[0,n), in that order: an entry with the same node, url and kind keeps its id...
+- `lks_count` (function) `include/link_sheets.h:58` `size_t lks_count(const lks_set *s);` -- Makes the set describe exactly items[0,n), in that order: an entry with the same node, url and kind keeps its id...
+- `lks_at` (function) `include/link_sheets.h:59` `const lks_entry *lks_at(const lks_set *s, size_t i);`
+- `lks_take_new` (function) `include/link_sheets.h:62` `const lks_entry *lks_take_new(lks_set *s);` -- Makes the set describe exactly items[0,n), in that order: an entry with the same node, url and kind keeps its id...
+- `lks_deliver` (function) `include/link_sheets.h:66` `int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len);` -- The reply of entry id: text[0,len) copied and READY, or FAILED when text is NULL.
+- `lks_keep_source` (function) `include/link_sheets.h:69` `int lks_keep_source(lks_set *s, uint32_t id, const char *src, size_t len);` -- The reply of entry id: text[0,len) copied and READY, or FAILED when text is NULL.
+- `lks_replace` (function) `include/link_sheets.h:72` `int lks_replace(lks_set *s, uint32_t id, const char *text, size_t len);` -- The reply of entry id: text[0,len) copied and READY, or FAILED when text is NULL.
+- `lks_applies` (function) `include/link_sheets.h:75` `int lks_applies(const lks_entry *e);` -- The reply of entry id: text[0,len) copied and READY, or FAILED when text is NULL.
 
-## include/wl_display.h
-Imported by: `src/freedom.c`, `src/wl_display.c`, `tests/test_wl_display.c`
-- `pure` (function) `include/wl_display.h:3` `* wd_pick is pure (no I/O);`
-- `wd_pick` (function) `include/wl_display.h:16` `int wd_pick(const char *const *names, size_t n, char *out, size_t cap);` -- Choose the lowest-numbered "wayland-N" (N = digits only) from names[0..n).
-- `wd_resolve_env` (function) `include/wl_display.h:20` `int wd_resolve_env(void);` -- If WAYLAND_DISPLAY is unset/empty, set it from the sockets found in XDG_RUNTIME_DIR. * Returns WD_OK if the variable...
+## include/load_status.h
+Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_window.h`, `src/load_status.c`, `tests/test_load_status.c`
+- `lds_step` (function) `include/load_status.h:34` `double lds_step(lds_state *st, uint64_t nav, lds_phase phase, int64_t now, int64_t total, uint64_t t_ms);` -- Advances st to what navigation nav (0: none is loading) shows at t_ms; returns the fraction in * [0, 1]. now/total...
+- `lds_alpha` (function) `include/load_status.h:37` `double lds_alpha(const lds_state *st, uint64_t t_ms);` -- Advances st to what navigation nav (0: none is loading) shows at t_ms; returns the fraction in * [0, 1]. now/total...
+- `lds_text` (function) `include/load_status.h:40` `size_t lds_text(lds_phase phase, const char *url, int64_t now, char *out, size_t cap);` -- Advances st to what navigation nav (0: none is loading) shows at t_ms; returns the fraction in * [0, 1]. now/total...
 
-## include/wl_guard.h
-Imported by: `gui/bui_window.h`, `src/wl_guard.c`, `tests/test_wl_guard.c`
-- `wlg_start` (function) `include/wl_guard.h:25` `wl_guard *wlg_start(struct wl_display *display);` -- wl_guard -- keeps the Wayland connection drained while the GUI thread is busy.
-- `wlg_stop` (function) `include/wl_guard.h:28` `void wlg_stop(wl_guard *g);` -- client that does not read for a few seconds while the pointer moves gets DISCONNECTED ("libwayland: Data too big for...
+## include/local_store.h
+Imported by: `include/disk_store.h`, `include/ext_persist.h`, `include/http_cache.h`, `include/pq_seal.h`, `include/profile.h`, `src/disk_store.c`, `src/local_store.c`, `tests/test_disk_store.c`, `tests/test_local_store.c`
+- `ls_free` (function) `include/local_store.h:80` `void ls_free(uint8_t *buf, size_t len);` -- Passphrase variant: generates a random salt, derives the key with Argon2id, * and stores the salt in the container...
 
-## include/ws_hub.h
-Depends on: `include/secure_fetch.h`
-Imported by: `gui/bui_window.h`, `src/ws_hub.c`, `tests/test_ws_hub.c`
-- `wh_new` (function) `include/ws_hub.h:34` `wh_hub *wh_new(void);` -- #define WH_MAX 8   /* == JD_WS_MAX: sockets per page /* Event kinds delivered to the page; values match...
-- `wh_free` (function) `include/ws_hub.h:38` `void wh_free(wh_hub *h);` -- Closes every connection and frees the hub.
-- `wh_notify_fd` (function) `include/ws_hub.h:41` `int wh_notify_fd(const wh_hub *h);` -- Closes every connection and frees the hub.
-- `wh_open_async` (function) `include/ws_hub.h:46` `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg);` -- Starts opening url for page socket id on a thread (cfg and all its strings are copied).
-- `generation` (function) `include/ws_hub.h:50` `* previous generation (before wh_close_all) are closed and dropped silently. */ void wh_on_notify(wh_hub *h...`
-- `wh_send` (function) `include/ws_hub.h:54` `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary);` -- Drains finished opens: success => the connection joins the hub and WH_EV_OPEN is emitted; failure => WH_EV_ERROR...
-- `wh_close` (function) `include/ws_hub.h:58` `void wh_close(wh_hub *h, int id);` -- The page closed socket id: sends a close frame and frees it (also cancels a * pending open for that id: its result...
-- `wh_close_all` (function) `include/ws_hub.h:61` `void wh_close_all(wh_hub *h);` -- The page closed socket id: sends a close frame and frees it (also cancels a * pending open for that id: its result...
-- `wh_poll_fds` (function) `include/ws_hub.h:65` `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap);` -- Fills up to cap pollfds (POLLIN) and the matching page ids for the open * connections.
-- `wh_on_readable` (function) `include/ws_hub.h:70` `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx);` -- Reads everything pending on socket id without blocking, emitting each complete message; a close frame emits...
-- `wh_count` (function) `include/ws_hub.h:73` `size_t wh_count(const wh_hub *h);` -- Reads everything pending on socket id without blocking, emitting each complete message; a close frame emits...
+## include/mask_cache.h
+Imported by: `fuzz/fuzz_mask_cache.c`, `gui/bui_window.h`, `src/mask_cache.c`, `tests/test_mask_cache.c`
+- `mkc_new` (function) `include/mask_cache.h:29` `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries);` -- A cache holding at most byte_budget bytes of mask buffers in at most max_entries masks. * NULL when either bound is...
+- `mkc_free` (function) `include/mask_cache.h:32` `void mkc_free(mkc_cache *c);` -- A cache holding at most byte_budget bytes of mask buffers in at most max_entries masks. * NULL when either bound is...
+- `mkc_clear` (function) `include/mask_cache.h:35` `void mkc_clear(mkc_cache *c);` -- A cache holding at most byte_budget bytes of mask buffers in at most max_entries masks. * NULL when either bound is...
+- `mkc_get` (function) `include/mask_cache.h:39` `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride);` -- The buffer retained for k (stride bytes per row) and makes it the most recent, or NULL. * Valid until the next...
+- `mkc_put` (function) `include/mask_cache.h:45` `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride);` -- Reserves a zeroed buffer of stride * k->h bytes owned by the cache for k (replacing any entry for k), evicting...
+- `mkc_bytes` (function) `include/mask_cache.h:48` `size_t mkc_bytes(const mkc_cache *c);` -- Reserves a zeroed buffer of stride * k->h bytes owned by the cache for k (replacing any entry for k), evicting...
+- `mkc_count` (function) `include/mask_cache.h:49` `size_t mkc_count(const mkc_cache *c);`
 
-## include/zip_read.h
-Imported by: `fuzz/fuzz_zip_read.c`, `gui/bui_addons.c`, `src/ext_install.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_zip_read.c`
-- `zr_open` (function) `include/zip_read.h:27` `zr_archive *zr_open(const uint8_t *data, size_t len);` -- Parses the central directory of the ZIP in data (borrowed: it must outlive the archive). * NULL when it is not a...
-- `zr_crx_payload` (function) `include/zip_read.h:32` `const uint8_t *zr_crx_payload(const uint8_t *data, size_t len, size_t *zip_len);` -- The ZIP inside a Chrome package: skips a "Cr24" v2 or v3 header and returns the payload (pointing into data) with...
-- `zr_count` (function) `include/zip_read.h:34` `size_t zr_count(const zr_archive *a);`
-- `zr_name` (function) `include/zip_read.h:37` `const char *zr_name(const zr_archive *a, size_t i);` -- The ZIP inside a Chrome package: skips a "Cr24" v2 or v3 header and returns the payload (pointing into data) with...
-- `zr_find` (function) `include/zip_read.h:40` `long zr_find(const zr_archive *a, const char *name);` -- The ZIP inside a Chrome package: skips a "Cr24" v2 or v3 header and returns the payload (pointing into data) with...
-- `out` (function) `include/zip_read.h:43` `* most cap and everything checks out (method, sizes, CRC-32, local header). NULL otherwise. */ uint8_t...`
-- `zr_free` (function) `include/zip_read.h:47` `void zr_free(zr_archive *a);` -- Extracts entry i (malloc'd, NUL-terminated; *len its size) when its uncompressed size is at * most cap and...
+## include/media_convert.h
+Imported by: `fuzz/fuzz_media_convert.c`, `src/media_convert.c`, `src/media_decoder.c`, `tests/test_media_convert.c`
+- `mcv_video_bytes` (function) `include/media_convert.h:22` `size_t mcv_video_bytes(int w, int h);` -- Bytes `dst` must hold for mcv_video: aligned rows plus a tail libswscale may scribble on. * 0 when a dimension is...
+- `mcv_video` (function) `include/media_convert.h:26` `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h);` -- Writes `f` scaled to w x h as tightly packed BGRA at the start of `dst` (mcv_video_bytes(w,h) * bytes). *sws is the...
+- `mcv_pcm_bytes` (function) `include/media_convert.h:29` `size_t mcv_pcm_bytes(int samples, int channels);` -- Writes `f` scaled to w x h as tightly packed BGRA at the start of `dst` (mcv_video_bytes(w,h) * bytes). *sws is the...
+- `mcv_audio` (function) `include/media_convert.h:33` `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels);` -- Fills mcv_pcm_bytes(f->nb_samples, channels) bytes.
 
-## include/zoom.h
-Imported by: `gui/bui_window.h`, `src/prefs.c`, `src/zoom.c`, `tests/test_prefs.c`, `tests/test_zoom.c`
-- `zm_clamp` (function) `include/zoom.h:26` `int zm_clamp(int pct);` -- stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser.
-- `zm_zoom_in` (function) `include/zoom.h:29` `int zm_zoom_in(int pct);` -- never escape the bounds.
-- `zm_zoom_out` (function) `include/zoom.h:32` `int zm_zoom_out(int pct);` -- only calls these.
-- `zm_reset` (function) `include/zoom.h:35` `int zm_reset(void);` -- #define ZM_MIN_PCT     50 #define ZM_MAX_PCT     300 #define ZM_DEFAULT_PCT 100 /* Clamp pct to [ZM_MIN_PCT...
-- `zm_scale` (function) `include/zoom.h:38` `double zm_scale(int pct);` -- /* Clamp pct to [ZM_MIN_PCT, ZM_MAX_PCT]. int zm_clamp(int pct); /* Smallest ladder stop strictly greater than...
-- `zm_apply` (function) `include/zoom.h:42` `double zm_apply(double base_px, int pct);` -- base_px * zm_scale(pct), floored to 1.0 when base_px > 0 so a font can never * scale away to nothing. base_px <= 0...
+## include/media_decoder.h
+Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/media_decoder.c`, `src/media_frames_run.c`, `src/mse_player.c`, `tests/test_media_decoder.c`, `tests/test_media_frames.c`
+- `md_pace_due_ms` (function) `include/media_decoder.h:84` `static inline uint64_t md_pace_due_ms(md_pacer *p, uint64_t now_ms,
+                             ...` -- Returns the wall-clock instant (ms) at which the frame carrying pts_us is due for display.
+- `media_decoder_run` (function) `include/media_decoder.h:104` `void media_decoder_run(int out_fd, int cmd_fd);` -- Entry point for the decoder child process.
+- `media_decoder_spawn` (function) `include/media_decoder.h:109` `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd);` -- Spawns a media decoder child via fork+exec.
 
-## src/about_page.c
-Depends on: `include/about_page.h`
-- `lower` (function) `src/about_page.c:26` `static char lower(char c)`
-- `match_ci` (function) `src/about_page.c:30` `static size_t match_ci(const char *s, const char *lit)` -- Length of the case-insensitive match of the literal lit at s, or 0 when s does not * start with it.
-- `ab_classify` (function) `src/about_page.c:37` `ab_page ab_classify(const char *url, const char **query)`
-- `ab_query_len` (function) `src/about_page.c:54` `unsigned long ab_query_len(const char *query)`
-- `ab_canonical` (function) `src/about_page.c:61` `const char *ab_canonical(ab_page p)`
+## include/media_frames.h
+Imported by: `fuzz/fuzz_media_frames.c`, `gui/bui_window.h`, `include/js_media.h`, `include/media_pcm.h`, `src/media_frames.c`, `src/media_frames_run.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_media_frames.c`, `tests/test_tab.c`
+- `mf_init` (function) `include/media_frames.h:38` `void mf_init(mf_set *s);`
+- `mf_free` (function) `include/media_frames.h:40` `void mf_free(mf_set *s);` -- typedef struct mf_frame { int64_t  pts_us; uint32_t w, h; uint8_t *argb; } mf_frame; typedef struct mf_set {...
+- `mf_admit` (function) `include/media_frames.h:45` `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h);` -- 1 = keep a w x h frame at pts_us, 0 = skip it (too soon after the last kept frame, or the set is full), -1 = invalid...
+- `mf_push` (function) `include/media_frames.h:49` `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb);` -- Appends a frame mf_admit returned 1 for, taking ownership of argb (w*h*4 bytes).
+- `mf_at` (function) `include/media_frames.h:53` `int mf_at(const mf_set *s, int64_t t_us);` -- The frame to show at t_us: the last one with pts <= t_us, the first when t_us precedes all; * -1 when empty.
+- `mf_write` (function) `include/media_frames.h:57` `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s);`
+- `mf_read` (function) `include/media_frames.h:60` `int mf_read(mf_io_fn rd, void *ctx, mf_set *out);` -- Reads and validates (every frame must pass mf_admit against the frames before it).
+- `mf_decode_media` (function) `include/media_frames.h:64` `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out);` -- Decodes the media bytes in a fresh isolated decoder process (media_decoder_spawn), keeping * frames by mf_admit...
 
-## src/addon_api.c
-Depends on: `include/addon_api.h`
-- `aap_origin_ok` (function) `src/addon_api.c:8` `int aap_origin_ok(const char *url)`
-- `copy_field` (function) `src/addon_api.c:14` `static int copy_field(char *out, size_t cap, const char *s, size_t n)`
-- `hash_field` (function) `src/addon_api.c:21` `static int hash_field(char out[AAP_HASH_HEX + 1], const char *s, size_t n)`
-- `aap_parse` (function) `src/addon_api.c:34` `int aap_parse(const char *data, size_t len, aap_req *out)`
+## include/media_pcm.h
+Depends on: `include/media_frames.h`
+Imported by: `fuzz/fuzz_media_frames.c`, `gui/bui_window.h`, `include/js_webaudio.h`, `src/media_frames_run.c`, `src/media_pcm.c`, `tests/test_media_frames.c`, `tests/test_tab.c`
+- `mpc_init` (function) `include/media_pcm.h:31` `void mpc_init(mpc_set *s);`
+- `mpc_free` (function) `include/media_pcm.h:32` `void mpc_free(mpc_set *s);`
+- `mpc_push` (function) `include/media_pcm.h:35` `int mpc_push(mpc_set *s, uint32_t rate, uint32_t ch, const uint8_t *b, size_t n);` -- Appends n bytes at rate/ch; the first call fixes the format.
+- `mpc_write` (function) `include/media_pcm.h:39` `int mpc_write(mf_io_fn wr, void *ctx, const mpc_set *s);` -- Wire: [u32 rate][u32 ch][u64 bytes][bytes]; an empty set is all zero.
+- `mpc_read` (function) `include/media_pcm.h:40` `int mpc_read(mf_io_fn rd, void *ctx, mpc_set *out);`
+- `mpc_decode_media` (function) `include/media_pcm.h:43` `int mpc_decode_media(const uint8_t *bytes, size_t len, mpc_set *out);` -- Wire: [u32 rate][u32 ch][u64 bytes][bytes]; an empty set is all zero.
 
-## src/anchor.c
-Depends on: `include/anchor.h`
-- `hex_val` (function) `src/anchor.c:8` `static int hex_val(int c)`
-- `anc_percent_decode` (function) `src/anchor.c:15` `size_t anc_percent_decode(const char *in, char *out, size_t cap)`
-- `first_named_a` (function) `src/anchor.c:35` `static dom_node_id first_named_a(const dom_index *idx, const char *name)` -- unsigned char b = (unsigned char)in[i]; if (b == '%') { int hi = hex_val((unsigned char)in[i + 1]); int lo = (hi >=...
-- `potential_indicated` (function) `src/anchor.c:54` `static dom_node_id potential_indicated(const dom_index *idx, const char *s)` -- size_t n = dom_get_by_tag(idx, "a", ids, total); if (n > total) n = total; dom_node_id best = DOM_NODE_NONE; for...
-- `is_top` (function) `src/anchor.c:59` `static int is_top(const char *s)`
-- `anc_resolve` (function) `src/anchor.c:63` `anc_kind anc_resolve(const dom_index *idx, const char *fragment, dom_node_id *out)`
-- `next_preorder` (function) `src/anchor.c:81` `static dom_node_id next_preorder(const dom_index *idx, dom_node_id cur, dom_node_id root,
-       ...` -- if (len == 0) return ANC_TOP; dom_node_id t = potential_indicated(idx, fragment); if (t != DOM_NODE_NONE) { *out =...
-- `anc_collect` (function) `src/anchor.c:93` `size_t anc_collect(const dom_index *idx, dom_node_id target, dom_node_id *out, size_t cap,
-      ...`
-- `anc_target_box` (function) `src/anchor.c:110` `int anc_target_box(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub,
-              ...`
-- `anc_target_top` (function) `src/anchor.c:134` `int anc_target_top(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub,
-              ...`
-- `anc_scroll_for` (function) `src/anchor.c:142` `double anc_scroll_for(double top, double max_scroll)`
+## include/media_probe_audio.h
+Imported by: `src/media_probe.c`, `src/media_probe_audio.c`
+- `mpra_probe` (function) `include/media_probe_audio.h:19` `int mpra_probe(const uint8_t *d, size_t n, double *seconds);` -- 1 when it is one of them, with *seconds its length (0 = unknown, may be not finite: the caller * bounds it); 0...
+
+## include/motion.h
+Depends on: `include/css_motion.h`
+Imported by: `fuzz/fuzz_motion.c`, `include/render_doc.h`, `src/motion.c`, `src/tab_internal.h`, `tests/test_motion.c`
+- `mo_new` (function) `include/motion.h:22` `mo_state *mo_new(void);`
+- `mo_free` (function) `include/motion.h:23` `void mo_free(mo_state *s);`
+- `mo_reset` (function) `include/motion.h:25` `void mo_reset(mo_state *s);` -- #endif #include "css_motion.h" typedef struct mo_state mo_state; /* Events to fire after_ms from now.
+- `mo_update` (function) `include/motion.h:29` `int mo_update(mo_state *s, const cmo_table *t, double now, mo_event_fn fn, void *user);` -- The document as derived now.
+- `mo_frame` (function) `include/motion.h:31` `int mo_frame(mo_state *s, double now);` -- The document as derived now.
+- `mo_get` (function) `include/motion.h:33` `const cmo_vals *mo_get(const mo_state *s, int32_t node);` -- The document as derived now.
+
+## include/mse_player.h
+Depends on: `include/mse_wire.h`
+Imported by: `gui/bui_window.h`, `src/mse_player.c`
+- `msp_new` (function) `include/mse_player.h:24` `msp_hub *msp_new(int audio);` -- page.
+- `msp_ref` (function) `include/mse_player.h:25` `msp_hub *msp_ref(msp_hub *h);`
+- `msp_stop` (function) `include/mse_player.h:29` `void msp_stop(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_unref` (function) `include/mse_player.h:31` `void msp_unref(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_request` (function) `include/mse_player.h:34` `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_advance` (function) `include/mse_player.h:37` `int msp_advance(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_next_ms` (function) `include/mse_player.h:39` `int msp_next_ms(msp_hub *h);` -- Ends playback for good: no decoder, sound or thread outlives the call and every later request is refused.
+- `msp_lock_frame` (function) `include/mse_player.h:43` `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px);` -- The picture of the element with this node handle, locked until msp_unlock_frame; NULL (nothing * locked) when it has...
+- `msp_unlock_frame` (function) `include/mse_player.h:44` `void msp_unlock_frame(msp_hub *h);`
+- `msp_video_size` (function) `include/mse_player.h:46` `int msp_video_size(msp_hub *h, int node, int *w, int *h_px);` -- The picture of the element with this node handle, locked until msp_unlock_frame; NULL (nothing * locked) when it has...
+- `msp_size_serial` (function) `include/mse_player.h:52` `unsigned msp_size_serial(msp_hub *h);` -- What the browser's own controls show of an element; known = the page plays it here, playing = it * does so now or...
+
+## include/mse_store.h
+Imported by: `fuzz/fuzz_fmp4.c`, `include/mse_wire.h`, `src/mse_store.c`, `tests/test_mse.c`
+- `mst_open` (function) `include/mse_store.h:51` `void mst_open(mst_store *s, size_t max_bytes);`
+- `mst_close` (function) `include/mse_store.h:52` `void mst_close(mst_store *s);`
+- `mst_remove` (function) `include/mse_store.h:63` `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us);` -- Copies a media segment in.
+- `mst_find` (function) `include/mse_store.h:67` `long mst_find(const mst_store *s, int64_t t_us);` -- Index of the segment presenting t, or of the first one starting within MST_GAP_US after it; * -1 when nothing does.
+- `mst_ranges` (function) `include/mse_store.h:69` `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max);` -- Index of the segment presenting t, or of the first one starting within MST_GAP_US after it; * -1 when nothing does....
+
+## include/mse_wire.h
+Depends on: `include/mse_store.h`
+Imported by: `fuzz/fuzz_mse_wire.c`, `include/js_mse.h`, `include/mse_player.h`, `include/tab.h`, `src/mse_wire.c`, `tests/test_mse.c`
+- `mw_req_ok` (function) `include/mse_wire.h:72` `int mw_req_ok(const mw_req *q);` -- #define MW_F_SEEKING 8u typedef struct mw_rep { int32_t   status;             /* 0, or a positive mst_status, or -1...
+- `mw_write_req` (function) `include/mse_wire.h:74` `int mw_write_req(mw_io w, void *ctx, const mw_req *q);` -- typedef struct mw_rep { int32_t   status;             /* 0, or a positive mst_status, or -1: no player here uint32_t...
+- `mw_read_req` (function) `include/mse_wire.h:75` `int mw_read_req(mw_io r, void *ctx, mw_req *q);`
+- `mw_write_rep` (function) `include/mse_wire.h:76` `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p);`
+- `mw_read_rep` (function) `include/mse_wire.h:77` `int mw_read_rep(mw_io r, void *ctx, mw_rep *p);`
+
+## include/msg_port.h
+Imported by: `fuzz/fuzz_msg_port.c`, `gui/bui_window.h`, `src/msg_port.c`, `tests/test_frame_host.c`, `tests/test_msg_port.c`
+- `mp_init` (function) `include/msg_port.h:30` `void mp_init(mp_table *t);`
+- `mp_transfer` (function) `include/msg_port.h:34` `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_route` (function) `include/msg_port.h:37` `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_close` (function) `include/msg_port.h:40` `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_gone` (function) `include/msg_port.h:43` `void mp_gone(mp_table *t, uint32_t uid);` -- End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays...
+- `mp_parse` (function) `include/msg_port.h:48` `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap);` -- Parses "gid:side,gid:side" (n bytes, may be empty) into out.
+
+## include/nav_token.h
+Imported by: `fuzz/fuzz_nav_token.c`, `gui/bui_window.h`, `src/nav_token.c`, `tests/test_nav_token.c`
+- `nt_new` (function) `include/nav_token.h:20` `nt_token *nt_new(void);`
+- `nt_ref` (function) `include/nav_token.h:21` `nt_token *nt_ref(nt_token *t);`
+- `nt_unref` (function) `include/nav_token.h:22` `void nt_unref(nt_token **t);`
+- `nt_cancel` (function) `include/nav_token.h:23` `void nt_cancel(nt_token *t);`
+- `nt_cancelled` (function) `include/nav_token.h:24` `int nt_cancelled(const nt_token *t);`
+- `nt_set_foreground` (function) `include/nav_token.h:25` `void nt_set_foreground(nt_token *t, int on);`
+- `nt_foreground` (function) `include/nav_token.h:26` `int nt_foreground(const nt_token *t);`
+- `nt_id` (function) `include/nav_token.h:27` `uint64_t nt_id(const nt_token *t);`
+- `nt_set_progress` (function) `include/nav_token.h:31` `void nt_set_progress(nt_token *t, int phase, int64_t now, int64_t total);` -- How far the navigation is (spec/load_status.md): written by its threads, read by the window. * phase is an...
+- `nt_progress` (function) `include/nav_token.h:32` `int nt_progress(const nt_token *t, int64_t *now, int64_t *total);`
+
+## include/net_guard.h
+Imported by: `fuzz/fuzz_net_guard.c`, `src/net_guard.c`, `src/secure_fetch.c`, `tests/test_net_guard.c`
+- `ng_addr_is_private` (function) `include/net_guard.h:38` `int ng_addr_is_private(int family, const unsigned char *addr, size_t len);` -- 1 when the address is not globally routable (loopback, RFC 1918, link-local, CGNAT, documentation, multicast...
+- `ng_text_is_private` (function) `include/net_guard.h:42` `int ng_text_is_private(const char *ip_text);` -- As ng_addr_is_private over a textual IPv4/IPv6 address (optionally bracketed).
+- `ng_host_is_ip` (function) `include/net_guard.h:46` `int ng_host_is_ip(const char *host);` -- 1 when host is an IPv4/IPv6 literal (optionally bracketed), 0 for a name or NULL.
+- `ng_host_is_local` (function) `include/net_guard.h:50` `int ng_host_is_local(const char *host);` -- 1 when host names this machine or a private address without resolving anything: * "localhost", any "*.localhost", or...
+
+## include/net_realm.h
+Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/net_realm.c`, `tests/test_net_realm.c`
+- `NR_ROUTE_BLOCKED` (function) `include/net_realm.h:57` `* NR_ROUTE_BLOCKED (fail closed: never route what cannot be classified). A realm * whose proxy is not enabled =>...`
+- `address` (function) `include/net_realm.h:62` `* and encrypts by its address (the I2P destination / onion key), so http over it is * not a downgrade. Currently...`
+- `nr_realm_allows_http` (function) `include/net_realm.h:66` `int nr_realm_allows_http(nr_realm r);` -- 1 iff plain http:// is acceptable for this realm.
+- `nr_realm_name` (function) `include/net_realm.h:69` `const char *nr_realm_name(nr_realm r);` -- 1 iff plain http:// is acceptable for this realm.
+- `nr_route_name` (function) `include/net_realm.h:70` `const char *nr_route_name(nr_route r);`
+
+## include/os_sandbox.h
+Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
+- `flags` (function) `include/os_sandbox.h:40` `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
+- `os_policy_size` (function) `include/os_sandbox.h:44` `size_t os_policy_size(void);` -- Nonzero iff syscall_nr is on the strict allowlist (mirrors the BPF program).
+- `os_prot_allowed` (function) `include/os_sandbox.h:53` `int os_prot_allowed(long syscall_nr, unsigned long prot);` -- Pure mirror of the BPF program's EFFECTIVE decision for memory syscalls (W^X).
+- `denied` (function) `include/os_sandbox.h:60` `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
+- `os_decoder_soft_denies` (function) `include/os_sandbox.h:69` `int os_decoder_soft_denies(long syscall_nr);`
+- `os_helper_denies` (function) `include/os_sandbox.h:92` `int os_helper_denies(long syscall_nr);` -- -- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). --- A denylist, not an...
+- `namespace` (function) `include/os_sandbox.h:98` `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
+- `os_namespace_flags` (function) `include/os_sandbox.h:104` `int os_namespace_flags(void);` -- The set of CLONE_* namespace flags the worker isolates into: a new user namespace (the unprivileged enabler)...
+- `os_landlock_abi` (function) `include/os_sandbox.h:137` `int os_landlock_abi(void);` -- /* What a Landlock rule permits at/below a path. typedef enum os_fs_access { OS_FS_NONE       = 0, /* no access (not...
+- `rights` (function) `include/os_sandbox.h:142` `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
+- `os_cmdline_is_helper` (function) `include/os_sandbox.h:152` `int os_cmdline_is_helper(const char *cmdline, size_t n);` -- -- Helper images (spec/os_sandbox.md 15).
+- `os_is_helper_image` (function) `include/os_sandbox.h:156` `int os_is_helper_image(void);` -- Whether THIS process was.
+
+## include/page_load.h
+Depends on: `include/tab.h`
+Imported by: `gui/bui_window.h`, `src/page_load.c`, `tests/test_page_load.c`
+- `pgl_css_free` (function) `include/page_load.h:25` `void pgl_css_free(pgl_css *c);`
+- `pgl_run` (function) `include/page_load.h:49` `void pgl_run(pgl_load *l);`
+- `scan` (function) `include/page_load.h:55` `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...`
+- `new` (function) `include/page_load.h:60` `* asks for nothing new (or on OOM). prev is untouched. */ pgl_fonts *pgl_fonts_more(const pgl_fonts *prev, const...`
+- `pgl_fonts_run` (function) `include/page_load.h:63` `void pgl_fonts_run(pgl_fonts *f);`
+- `pgl_fonts_apply` (function) `include/page_load.h:64` `int pgl_fonts_apply(pgl_fonts *f);` -- prev (may be NULL) plus css, @font-face text a script brought into the document at url: everything already...
+- `pgl_fonts_url` (function) `include/page_load.h:65` `const char *pgl_fonts_url(const pgl_fonts *f);` -- prev (may be NULL) plus css, @font-face text a script brought into the document at url: everything already...
+- `pgl_fonts_free` (function) `include/page_load.h:66` `void pgl_fonts_free(pgl_fonts *f);` -- prev (may be NULL) plus css, @font-face text a script brought into the document at url: everything already...
+
+## include/page_menu.h
+Depends on: `include/ext_menu.h`
+Imported by: `gui/bui_pagemenu.c`, `src/page_menu.c`, `tests/test_page_menu.c`
+- `pm_build` (function) `include/page_menu.h:53` `size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap);` -- typedef struct pm_ext { int ext; const char *name; const xu_row *rows; size_t n; } pm_ext; typedef struct pm_row {...
+- `pm_place` (function) `include/page_menu.h:56` `void pm_place(double px, double py, double w, const pm_row *rows, size_t n, double bx, double by, double bw, double...` -- pm_action action; char      label[XU_LABEL_MAX]; const char *keys;                   /* its shortcut, or "" int...
+- `pm_row_y` (function) `include/page_menu.h:60` `double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i);` -- int       ext;                      /* PM_EXTENSION: whose, char      id[XU_ID_MAX];            /* ...and which item...
+- `pm_row_at` (function) `include/page_menu.h:61` `int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y);`
+- `pm_takes` (function) `include/page_menu.h:62` `int pm_takes(const pm_row *r);`
+- `pm_step` (function) `include/page_menu.h:63` `int pm_step(const pm_row *rows, size_t n, int from, int dir);`
 
 
 Next: [API_p13.md](API_p13.md)

@@ -161,10 +161,7 @@ sp_status sp_build(const sp_facts *f, sp_panel *out) {
         row_text(&p, "JavaScript", SP_TONE_NEUTRAL, f->js_site ? "On for this site" : "Off");
         row_text(&p, "Cookies", SP_TONE_NEUTRAL,
                  f->trusted ? "Session only, in memory" : "None");
-        if (hn > 0 && f->listable) {
-            if (!f->allowlisted) p.actions[p.action_count++] = SP_ACT_ALLOW;
-            if (!f->js_site)     p.actions[p.action_count++] = SP_ACT_JS;
-        }
+        if (hn > 0 && f->listable) p.actions[p.action_count++] = f->listed ? SP_ACT_UNTRUST : SP_ACT_TRUST;
     }
     *out = p;
     return SP_OK;
@@ -172,10 +169,10 @@ sp_status sp_build(const sp_facts *f, sp_panel *out) {
 
 const char *sp_action_label(sp_action a) {
     switch (a) {
-        case SP_ACT_ALLOW: return "Trust this site (allow.conf)";
-        case SP_ACT_JS:    return "Enable JavaScript (js.conf)";
+        case SP_ACT_TRUST:   return "Trust this site (JavaScript, images, styles)";
+        case SP_ACT_UNTRUST: return "Stop trusting this site";
         case SP_ACT_NONE:
-        default:           return "";
+        default:             return "";
     }
 }
 

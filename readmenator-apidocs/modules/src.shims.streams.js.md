@@ -16,8 +16,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_shims_streams_js__constructor(["constructor"])
+    n_include_js_geom_h__transform["js_geom.transform"]
     n_include_tab_h__view["tab.view"]
     n_src_shims_perf_js__flush["perf.flush"]
+    n_src_shims_streams_js__constructor -.-> n_include_js_geom_h__transform
     n_src_shims_streams_js__constructor -.-> n_include_tab_h__view
     n_src_shims_streams_js__constructor -.-> n_src_shims_perf_js__flush
 ```
@@ -54,7 +56,7 @@ constructor(format)
 |---|---|---|---|
 | `format` |  |  |  |
 
-*Calls:* [`view`](include.tab.h.md#view), [`flush`](src.shims.perf.js.md#flush)
+*Calls:* [`transform`](include.js_geom.h.md#transform), [`view`](include.tab.h.md#view), [`flush`](src.shims.perf.js.md#flush)
 
 ---
 

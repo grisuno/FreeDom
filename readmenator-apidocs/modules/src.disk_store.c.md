@@ -58,7 +58,7 @@ ds_status ds_write(const char *path, const uint8_t key[LS_KEY_LEN], ls_aead aead
 
 *Calls:* [`ls_free`](include.local_store.h.md#ls_free), [`write_full`](include.util.h.md#write_full), [`ls_seal`](src.local_store.c.md#ls_seal), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`xp_save`](src.ext_persist.c.md#xp_save), [`hc_open`](src.http_cache.c.md#hc_open), [`profile_save`](src.profile.c.md#profile_save)
+*Called by:* [`xp_save`](src.ext_persist.c.md#xp_save), [`hc_open`](src.http_cache.c.md#hc_open), [`profile_write`](src.profile.c.md#profile_write)
 
 ---
 
@@ -85,7 +85,7 @@ ds_status ds_read(const char *path, const uint8_t key[LS_KEY_LEN], uint8_t **out
 
 *Calls:* [`ls_free`](include.local_store.h.md#ls_free), [`read_full`](include.util.h.md#read_full), [`ls_open`](src.local_store.c.md#ls_open)
 
-*Called by:* [`xp_load`](src.ext_persist.c.md#xp_load), [`hc_open`](src.http_cache.c.md#hc_open), [`profile_load`](src.profile.c.md#profile_load)
+*Called by:* [`xp_load`](src.ext_persist.c.md#xp_load), [`hc_open`](src.http_cache.c.md#hc_open), [`profile_read`](src.profile.c.md#profile_read)
 
 ---
 

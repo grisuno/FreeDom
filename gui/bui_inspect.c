@@ -26,7 +26,7 @@ void inspect_node(browser_window *w, dom_node_id node, const int box[4], const c
 }
 
 void inspect_pick_mode(browser_window *w, int on) {
-    if (w->doc == NULL || settings_shown(w)) on = 0;
+    if (w->doc == NULL || panel_shown(w)) on = 0;
     w->insp_picking = on;
     w->insp_hover = DOM_NODE_NONE;
     if (on) freebug_show(w);
@@ -63,7 +63,7 @@ int inspect_press(browser_window *w, double x, double y) {
 }
 
 /* Where node is on the window. 0 when the layout has no box for it. */
-static int box_on_window(browser_window *w, dom_node_id node, double *x, double *y, double *bw, double *bh) {
+int box_on_window(browser_window *w, dom_node_id node, double *x, double *y, double *bw, double *bh) {
     double top, h, cw = content_width(w);
     content_geometry(w, &top, &h);
     cairo_t *cr = cairo_create(w->cairo_surface);

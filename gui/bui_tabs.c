@@ -18,9 +18,24 @@ static void load_settings_page(browser_window *w, const char *query) {
         browser_set_page(&w->bs, NULL, "Out of memory.", 1);
         return;
     }
-    w->config_page = 1;
+    w->config_page = PANEL_SETTINGS;
     browser_set_page(&w->bs, "Settings", "", 0);
     browser_set_url_bar(&w->bs, "about:preferences");
+}
+
+/* Shows about:bookmarks or about:history: the native manager (spec/bookmarks.md 4). */
+static void load_bookmarks_page(browser_window *w, const char *url) {
+    clear_doc(w);
+    set_cache(w, NULL, 0, NULL);
+    w->scroll = 0.0; w->focused_input = -1;
+    w->loading = 0;
+    if (bookmarks_open(w, strncasecmp(url, "about:history", 13) == 0) != 0) {
+        browser_set_page(&w->bs, NULL, "Out of memory.", 1);
+        return;
+    }
+    w->config_page = PANEL_BOOKMARKS;
+    browser_set_page(&w->bs, "Bookmarks", "", 0);
+    browser_set_url_bar(&w->bs, "about:bookmarks");
 }
 
 /* Starts a navigation. Network loads are ASYNCHRONOUS: prepare_fetch (pure, fast)
@@ -35,7 +50,7 @@ void do_load(browser_window *w, const char *url) {
     w->net_gen++;        /* new navigation: supersede any in-flight fetch */
     nav_supersede(w);
     w->menu_open = 0;
-    w->config_page = 0;
+    w->config_page = PANEL_NONE;
     /* Only a network fetch keeps the history entry provisional (spec/browser.md 3c);
      * every other load lands before do_load returns. */
     if (!is_https_url(url) && !is_overlay_http_url(url)) browser_commit_pending(&w->bs);
@@ -57,23 +72,8 @@ void do_load(browser_window *w, const char *url) {
         return;
     }
 
-    /* Internal bookmarks + recent-history page (Hito 10). Generated pure and
-     * escaped (prefs_bookmarks_page), then rendered by the normal confined
-     * pipeline like any other page -- never interpreted on the trusted side. */
     if (internal == AB_BOOKMARKS) {
-        clear_doc(w);
-        w->scroll = 0.0; w->focused_input = -1;
-        w->loading = 0;
-        char *html = NULL;
-        size_t hlen = 0;
-        if (prefs_bookmarks_page(&w->prefs, &html, &hlen) != PREFS_OK) {
-            set_cache(w, NULL, 0, NULL);
-            browser_set_page(&w->bs, NULL, "Could not build the bookmarks page.", 1);
-            return;
-        }
-        set_cache(w, html, hlen, NULL);
-        browser_set_url_bar(&w->bs, "about:bookmarks");
-        render_current(w);
+        load_bookmarks_page(w, url);
         return;
     }
 
@@ -367,6 +367,7 @@ void tab_switch(browser_window *w, int idx) {
     if (w->freebug != NULL) freebug_redraw(w);
     w->menu_open = 0;
     w->site_panel_open = 0;
+    star_close(w);
     fip_close_bar(w);
     w->url_bar_focused = 0;
     const char *u = browser_current_url(&w->bs);
@@ -384,6 +385,7 @@ void tab_new_as(browser_window *w, const char *url, uint32_t uid) {
     picker_cancel(w);
     fip_close_bar(w);
     w->site_panel_open = 0;
+    star_close(w);
     if (w->tab_count >= UI_MAX_TABS) {
         browser_set_status(&w->bs, "Tab limit reached.", now_ms());
         redraw(w);
@@ -407,7 +409,7 @@ void tab_new_as(browser_window *w, const char *url, uint32_t uid) {
     w->bg_images = NULL; w->bg_image_count = 0;
     w->cur_html = NULL; w->cur_html_len = 0; w->cur_top = NULL; w->cur_rpolicy = RQM_RP_UNSET; w->cur_inline = 0; w->cur_csp = NULL;
     w->scroll = 0.0; w->content_total_h = 0.0; w->loading = 0;
-    w->config_page = 0;
+    w->config_page = PANEL_NONE;
     w->caps = rdp_caps_safe();
     memset(&w->bs, 0, sizeof w->bs);
     if (browser_init(&w->bs) != BROWSER_OK) { browser_set_page(&w->bs, "Freedom", "", 0); }
@@ -433,6 +435,7 @@ void uitab_close(browser_window *w, int idx) {
     uint32_t gone_uid = (idx == w->active_tab) ? w->live.uid : w->tab_slots[idx].live.uid;
     mp_gone(&w->ports, gone_uid);
     ext_window_gone(w, gone_uid);
+    wst_drop_scope(w->session_store, gone_uid);
     uint32_t back_to = 0;
     if (idx == w->active_tab) (void)pl_opener_of(&w->popups, gone_uid, &back_to, NULL);
     {

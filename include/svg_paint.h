@@ -40,8 +40,8 @@ void svp_draw_ex(cairo_t *cr, const sv_image *img,
 /* The decoded pixels of an SV_IMAGE shape (borrowed until the next call), or NULL to leave it out. */
 typedef cairo_surface_t *(*svp_image_fn)(void *ctx, const sv_shape *sh);
 
-/* svp_draw_ex that also paints embedded images, through image. Only the confined worker passes one:
- * decoding hostile pixels is not the trusted side's work. */
+/* svp_draw_ex that also paints embedded images, through image. The confined worker decodes them
+ * there; the window only hands over surfaces a worker already decoded. */
 void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, double w, double h,
                      int current_rgb, int draw_text, svp_image_fn image, void *ctx);
 

@@ -7661,8 +7661,8 @@ static void test_build_live_iframe_is_a_sized_replaced_run(void **state) {
         "<iframe data-fzf='2' width='400' height='90' src='https://e.example/b'></iframe></body>");
     pv_view *v = NULL;
     assert_int_equal(pv_build(doc, &v), PV_OK);
-    const pv_run *a = find_image(v, "freedom-frame:https://e.example/a");
-    const pv_run *b = find_image(v, "freedom-frame:https://e.example/b");
+    const pv_run *a = find_image(v, "freedom-frame:1:https://e.example/a");
+    const pv_run *b = find_image(v, "freedom-frame:2:https://e.example/b");
     assert_non_null(a);
     assert_non_null(b);
     assert_int_equal(a->img_w, 300);

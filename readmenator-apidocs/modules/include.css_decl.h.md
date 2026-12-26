@@ -26,7 +26,7 @@ classDiagram
 
 ### `css_decl`
 
-`struct` | [include/css_decl.h:261](../../include/css_decl.h#L261)
+`struct` | [include/css_decl.h:272](../../include/css_decl.h#L272)
 
 ```c
 typedef struct css_decl
@@ -40,7 +40,7 @@ typedef struct css_decl
 
 ### `prop`
 
-`type_alias` | [include/css_decl.h:260](../../include/css_decl.h#L260)
+`type_alias` | [include/css_decl.h:271](../../include/css_decl.h#L271)
 
 ```c
 typedef struct css_decl { int prop;
@@ -54,7 +54,7 @@ typedef struct css_decl { int prop;
 
 ### `order`
 
-`function` | [include/css_decl.h:48](../../include/css_decl.h#L48)
+`function` | [include/css_decl.h:49](../../include/css_decl.h#L49)
 
 ```c
 * The four margin slots are contiguous in CSS shorthand order (top,right,bottom, * left);
@@ -74,7 +74,7 @@ typedef struct css_decl { int prop;
 
 ### `contiguous`
 
-`function` | [include/css_decl.h:63](../../include/css_decl.h#L63)
+`function` | [include/css_decl.h:64](../../include/css_decl.h#L64)
 
 ```c
 * contiguous (dx,dy,color) so expand_shadow writes them as a group. */ P_FONTFAMILY, P_TEXTTRANSFORM, P_LETTERSPACING, P_WORDSPACING, P_SHADOW_DX, P_SHADOW_DY, P_SHADOW_COLOR, P_OPACITY, P_VALIGN, P_T
@@ -88,7 +88,7 @@ typedef struct css_decl { int prop;
 
 ### `part`
 
-`function` | [include/css_decl.h:222](../../include/css_decl.h#L222)
+`function` | [include/css_decl.h:223](../../include/css_decl.h#L223)
 
 ```c
 * each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM, P_CLIP_RIGHT_PM, P_CLIP_BOTTOM_PM, P_CLIP_LEFT_PM, /* A valid property with no effect on a static,
@@ -110,7 +110,7 @@ typedef struct css_decl { int prop;
 
 ### `CSS_POOL_INIT`
 
-`macro` | [include/css_decl.h:20](../../include/css_decl.h#L20)
+`macro` | [include/css_decl.h:21](../../include/css_decl.h#L21)
 
 ```c
 #define CSS_POOL_INIT
@@ -118,7 +118,7 @@ typedef struct css_decl { int prop;
 
 The sheet's two string pools -- background url()s, and the ::before/::after content strings that font-family names and grid-area rows share -- live on the heap and grow by doubling from CSS_POOL_INIT slots, so a sheet only pays for what it holds.
 
-They were fixed at 256 slots, and a page reaches that: an icon font ships hundreds of one-glyph `content` rules (slashdot ~350), and every rule past the cap lost its string in silence. The hard caps below are the anti-DoS bound (4096 x CSS_URL_MAX = 4 MiB per pool at worst). CSS_POOL_HEADROOM free slots are guaranteed before each rule's declarations are interpreted, more than one declaration block can consume.
+They were fixed at 256 slots, and a page reaches that: an icon font ships hundreds of one-glyph `content` rules (slashdot ~350), and every rule past the cap lost its string in silence. The hard caps below are the anti-DoS bound (4 and 16 MiB at worst). An icon font alone ships 6000 strings (Tabler), and the pool being full cost every later rule its font-family. CSS_POOL_HEADROOM free slots are guaranteed before each rule's declarations are interpreted, more than one declaration block can consume.
 
 ---
 
@@ -126,7 +126,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_POOL_HEADROOM`
 
-`macro` | [include/css_decl.h:21](../../include/css_decl.h#L21)
+`macro` | [include/css_decl.h:22](../../include/css_decl.h#L22)
 
 ```c
 #define CSS_POOL_HEADROOM
@@ -138,7 +138,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_MAX_BG_URLS`
 
-`macro` | [include/css_decl.h:22](../../include/css_decl.h#L22)
+`macro` | [include/css_decl.h:23](../../include/css_decl.h#L23)
 
 ```c
 #define CSS_MAX_BG_URLS
@@ -150,7 +150,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_MAX_CONTENT_URLS`
 
-`macro` | [include/css_decl.h:23](../../include/css_decl.h#L23)
+`macro` | [include/css_decl.h:24](../../include/css_decl.h#L24)
 
 ```c
 #define CSS_MAX_CONTENT_URLS
@@ -162,7 +162,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_MAX_KEYFRAME_DECLS`
 
-`macro` | [include/css_decl.h:25](../../include/css_decl.h#L25)
+`macro` | [include/css_decl.h:26](../../include/css_decl.h#L26)
 
 ```c
 #define CSS_MAX_KEYFRAME_DECLS
@@ -174,7 +174,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_INLINE_BG_URLS`
 
-`macro` | [include/css_decl.h:26](../../include/css_decl.h#L26)
+`macro` | [include/css_decl.h:27](../../include/css_decl.h#L27)
 
 ```c
 #define CSS_INLINE_BG_URLS
@@ -186,7 +186,7 @@ They were fixed at 256 slots, and a page reaches that: an icon font ships hundre
 
 ### `CSS_WIDE_PROBE_DECLS`
 
-`macro` | [include/css_decl.h:33](../../include/css_decl.h#L33)
+`macro` | [include/css_decl.h:34](../../include/css_decl.h#L34)
 
 ```c
 #define CSS_WIDE_PROBE_DECLS

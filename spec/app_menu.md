@@ -21,7 +21,7 @@ Filas en orden (separadores incluidos):
 | New tab | `AM_NEW_TAB` | Ctrl+T |
 | Reopen closed tab | `AM_REOPEN_TAB` | Ctrl+Shift+T |
 | — | | |
-| Bookmark this page / Remove bookmark | `AM_BOOKMARK_PAGE` (marcable) | Ctrl+B |
+| Bookmark this page / Edit bookmark | `AM_BOOKMARK_PAGE` (marcable) | Ctrl+B |
 | Bookmarks and history | `AM_BOOKMARKS` | Ctrl+Shift+O |
 | — | | |
 | Zoom  [−] 100% [+] | `AM_ZOOM` (fila compuesta) | |

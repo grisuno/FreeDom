@@ -43,12 +43,12 @@ flowchart LR
     n_src_shims_worker_js__failed(["failed"])
     n_src_shims_worker_js__toOwner(["toOwner"])
     n_src_shims_worker_js__workerOf(["workerOf"])
-    n_src_shims_worker_js__def_98(["def"])
-    n_src_shims_worker_js__Worker_postMessage(["Worker.postMessage"])
     n_src_shims_worker_js__def_99(["def"])
+    n_src_shims_worker_js__Worker_postMessage(["Worker.postMessage"])
     n_src_shims_worker_js__def_100(["def"])
+    n_src_shims_worker_js__def_101(["def"])
     n_src_shims_worker_js__timed(["timed"])
-    n_src_shims_worker_js__def_102(["def"])
+    n_src_shims_worker_js__def_103(["def"])
     n_src_shims_worker_js__mk --> n_src_shims_worker_js__def
     n_src_shims_worker_js__data --> n_src_shims_worker_js__text
     n_src_shims_worker_js__load --> n_src_shims_worker_js__data
@@ -65,14 +65,14 @@ flowchart LR
     n_src_shims_worker_js__emit --> n_src_shims_worker_js__failed
     n_src_shims_worker_js__failed --> n_src_shims_worker_js__emit
     n_src_shims_worker_js__failed --> n_src_shims_worker_js__toOwner
-    n_src_shims_worker_js__def_98 --> n_src_shims_worker_js__Worker_postMessage
-    n_src_shims_worker_js__def_98 --> n_src_shims_worker_js__alive
-    n_src_shims_worker_js__def_98 --> n_src_shims_worker_js__def
+    n_src_shims_worker_js__def_99 --> n_src_shims_worker_js__Worker_postMessage
+    n_src_shims_worker_js__def_99 --> n_src_shims_worker_js__alive
     n_src_shims_worker_js__def_99 --> n_src_shims_worker_js__def
     n_src_shims_worker_js__def_100 --> n_src_shims_worker_js__def
-    n_src_shims_worker_js__def_100 --> n_src_shims_worker_js__load
+    n_src_shims_worker_js__def_101 --> n_src_shims_worker_js__def
+    n_src_shims_worker_js__def_101 --> n_src_shims_worker_js__load
     n_src_shims_worker_js__timed --> n_src_shims_worker_js__alive
-    n_src_shims_worker_js__def_102 --> n_src_shims_worker_js__def
+    n_src_shims_worker_js__def_103 --> n_src_shims_worker_js__def
 ```
 
 ## Classes
@@ -81,7 +81,7 @@ flowchart LR
 
 ### `Worker`
 
-`class` | [src/shims/worker.js:48](../../src/shims/worker.js#L48)
+`class` | [src/shims/worker.js:49](../../src/shims/worker.js#L49)
 
 ```javascript
 class Worker extends g.EventTarget
@@ -101,7 +101,7 @@ Bases: [`g.EventTarget`](src.js_event_target.c.md#eventtarget), `g`
 
 #### `Worker.constructor`
 
-`method` | [src/shims/worker.js:49](../../src/shims/worker.js#L49)
+`method` | [src/shims/worker.js:50](../../src/shims/worker.js#L50)
 
 ```javascript
 constructor(scriptURL, options)
@@ -120,7 +120,7 @@ constructor(scriptURL, options)
 
 #### `Worker.postMessage`
 
-`method` | [src/shims/worker.js:53](../../src/shims/worker.js#L53)
+`method` | [src/shims/worker.js:54](../../src/shims/worker.js#L54)
 
 ```javascript
 postMessage(message, transfer) { const s = priv.get(this); if (s.dead) return; s.toWorker(clone(message, s.G || H.to, list(transfer))); }
@@ -141,7 +141,7 @@ postMessage(message, transfer) { const s = priv.get(this); if (s.dead) return; s
 
 #### `Worker.terminate`
 
-`method` | [src/shims/worker.js:54](../../src/shims/worker.js#L54)
+`method` | [src/shims/worker.js:55](../../src/shims/worker.js#L55)
 
 ```javascript
 terminate() { priv.get(this).end(); }
@@ -285,7 +285,7 @@ function load(url, base, dest)
 
 ### `workerOf`
 
-`function` | [src/shims/worker.js:47](../../src/shims/worker.js#L47)
+`function` | [src/shims/worker.js:48](../../src/shims/worker.js#L48)
 
 ```javascript
 function workerOf(H)
@@ -307,7 +307,7 @@ The Worker of one global: H = {to, base, live(), kids}.
 
 ### `start`
 
-`function` | [src/shims/worker.js:58](../../src/shims/worker.js#L58)
+`function` | [src/shims/worker.js:59](../../src/shims/worker.js#L59)
 
 ```javascript
 function start(w, url, o, H)
@@ -322,7 +322,7 @@ function start(w, url, o, H)
 | `o` |  |  |  |
 | `H` |  |  |  |
 
-*Calls:* [`task`](src.js_fetch.c.md#task), [`alive`](#alive), [`def`](#def), [`emit`](#emit), [`failed`](#failed), [`load`](#load), [`mk`](#mk), [`toOwner`](#toowner), [`workerOf`](#workerof)
+*Calls:* [`alive`](#alive), [`def`](#def), [`emit`](#emit), [`failed`](#failed), [`load`](#load), [`mk`](#mk), [`toOwner`](#toowner), [`workerOf`](#workerof)
 
 *Called by:* [`Worker.constructor`](#worker-constructor)
 
@@ -332,7 +332,7 @@ function start(w, url, o, H)
 
 ### `alive`
 
-`function` `const` | [src/shims/worker.js:63](../../src/shims/worker.js#L63)
+`function` `const` | [src/shims/worker.js:64](../../src/shims/worker.js#L64)
 
 ```javascript
 const alive = () => !s.dead && !s.closed && H.live();
@@ -346,7 +346,7 @@ const alive = () => !s.dead && !s.closed && H.live();
 
 ### `toOwner`
 
-`function` | [src/shims/worker.js:65](../../src/shims/worker.js#L65)
+`function` | [src/shims/worker.js:66](../../src/shims/worker.js#L66)
 
 ```javascript
 function toOwner(message, at, err)
@@ -368,7 +368,7 @@ function toOwner(message, at, err)
 
 ### `def`
 
-`function` `const` | [src/shims/worker.js:74](../../src/shims/worker.js#L74)
+`function` `const` | [src/shims/worker.js:75](../../src/shims/worker.js#L75)
 
 ```javascript
 const def = (k, v, e) => Object.defineProperty(G, k, { value: v, writable: true, configurable: true, enumerable: e !== false });
@@ -390,7 +390,7 @@ const def = (k, v, e) => Object.defineProperty(G, k, { value: v, writable: true,
 
 ### `emit`
 
-`function` | [src/shims/worker.js:83](../../src/shims/worker.js#L83)
+`function` | [src/shims/worker.js:84](../../src/shims/worker.js#L84)
 
 ```javascript
 function emit(t, e)
@@ -413,7 +413,7 @@ function emit(t, e)
 
 ### `failed`
 
-`function` | [src/shims/worker.js:91](../../src/shims/worker.js#L91)
+`function` | [src/shims/worker.js:92](../../src/shims/worker.js#L92)
 
 ```javascript
 function failed(x)
@@ -435,7 +435,7 @@ function failed(x)
 
 ### `timed`
 
-`function` `const` | [src/shims/worker.js:101](../../src/shims/worker.js#L101)
+`function` `const` | [src/shims/worker.js:102](../../src/shims/worker.js#L102)
 
 ```javascript
 const timed = (f, a) => () => { if (alive()) run(() => (typeof f === 'function' ? f.apply(G, a) : EVAL(G, String(f), abs))); };
@@ -458,7 +458,7 @@ const timed = (f, a) => () => { if (alive()) run(() => (typeof f === 'function' 
 
 ### `open`
 
-`function` `const` | [src/shims/worker.js:115](../../src/shims/worker.js#L115)
+`function` `const` | [src/shims/worker.js:116](../../src/shims/worker.js#L116)
 
 ```javascript
 const open = () => { s.ready = true; for (const c of s.box.splice(0)) s.toWorker(c); };
@@ -472,13 +472,11 @@ const open = () => { s.ready = true; for (const c of s.box.splice(0)) s.toWorker
 
 ### `get`
 
-`method` | [src/shims/worker.js:79](../../src/shims/worker.js#L79)
+`method` | [src/shims/worker.js:80](../../src/shims/worker.js#L80)
 
 ```javascript
 get() { const r = at(t).find(x => x.on); return r ? r.f : null; }, set(f) { const a = at(t), i = a.findIndex(x => x.on); if (typeof f !== 'function') { if (i >= 0) a.splice(i, 1); } else if (i >= 0) a[i].f = f; else a.push({ f, on: true }); } });
 ```
-
-*Called by:* [`ph_apply`](src.pres_hints.c.md#ph_apply), [`ph_table_border`](src.pres_hints.c.md#ph_table_border), [`ph_table_cellpadding`](src.pres_hints.c.md#ph_table_cellpadding), [`SVGStringList.appendItem`](src.shims.svg_dom.js.md#svgstringlist-appenditem), [`SVGStringList.getItem`](src.shims.svg_dom.js.md#svgstringlist-getitem), [`SVGStringList.length`](src.shims.svg_dom.js.md#svgstringlist-length)
 
 ---
 
@@ -486,7 +484,7 @@ get() { const r = at(t).find(x => x.on); return r ? r.f : null; }, set(f) { cons
 
 ### `def`
 
-`method` | [src/shims/worker.js:98](../../src/shims/worker.js#L98)
+`method` | [src/shims/worker.js:99](../../src/shims/worker.js#L99)
 
 ```javascript
 def('postMessage', { postMessage(message, transfer) { if (!alive()) return; const c = clone(message, H.to, list(transfer)); task(() => w.dispatchEvent(g.__msgEvent(c.value, '', null, c.ports))); } }.postMessage);
@@ -499,7 +497,7 @@ def('postMessage', { postMessage(message, transfer) { if (!alive()) return; cons
 | `postMessage` |  |  |  |
 | `postMessage` | `{ postMessage(message, transfer) { if (!alive()) return; const c = clone(message, H.to, list(transfer)); task(() => w.dispatchEvent(g.__msgEvent(c.value, '', null, c.ports))); } }.` |  |  |
 
-*Calls:* [`task`](src.js_fetch.c.md#task), [`clone`](src.shims.clone.js.md#clone), [`Worker.postMessage`](#worker-postmessage), [`alive`](#alive), [`def`](#def)
+*Calls:* [`clone`](src.shims.clone.js.md#clone), [`Worker.postMessage`](#worker-postmessage), [`alive`](#alive), [`def`](#def)
 
 ---
 
@@ -507,7 +505,7 @@ def('postMessage', { postMessage(message, transfer) { if (!alive()) return; cons
 
 ### `def`
 
-`method` | [src/shims/worker.js:99](../../src/shims/worker.js#L99)
+`method` | [src/shims/worker.js:100](../../src/shims/worker.js#L100)
 
 ```javascript
 def('close', { close() { s.closed = true; } }.close);
@@ -528,7 +526,7 @@ def('close', { close() { s.closed = true; } }.close);
 
 ### `def`
 
-`method` | [src/shims/worker.js:100](../../src/shims/worker.js#L100)
+`method` | [src/shims/worker.js:101](../../src/shims/worker.js#L101)
 
 ```javascript
 def('importScripts', { importScripts(...urls) { if (type === 'module') throw new G.TypeError('importScripts is not available in a module worker.'); for (const u of urls.map(x => (/^(data|blob):/i.test(x) ? String(x) : new g.URL(String(x), /^(data|blob):/i.test(abs) ? H.base : abs).href))) EVAL(G, load(u, H.base), u); } }.importScripts);
@@ -549,7 +547,7 @@ def('importScripts', { importScripts(...urls) { if (type === 'module') throw new
 
 ### `def`
 
-`method` | [src/shims/worker.js:102](../../src/shims/worker.js#L102)
+`method` | [src/shims/worker.js:103](../../src/shims/worker.js#L103)
 
 ```javascript
 def('setTimeout', { setTimeout(f, ms, ...a) { return g.__later(timed(f, a), ms); } }.setTimeout); def('setInterval', { setInterval(f, ms, ...a) { return g.setInterval(timed(f, a), ms); } }.setInterval);
@@ -570,7 +568,7 @@ def('setTimeout', { setTimeout(f, ms, ...a) { return g.__later(timed(f, a), ms);
 
 ### `def`
 
-`method` | [src/shims/worker.js:104](../../src/shims/worker.js#L104)
+`method` | [src/shims/worker.js:105](../../src/shims/worker.js#L105)
 
 ```javascript
 def('requestAnimationFrame', { requestAnimationFrame(f) { return g.requestAnimationFrame(t => { if (alive()) run(() => f.call(G, t)); }); } }.requestAnimationFrame); def('cancelAnimationFrame', g.cancelAnimationFrame);

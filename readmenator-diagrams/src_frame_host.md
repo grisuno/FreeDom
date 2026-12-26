@@ -1,58 +1,72 @@
 # src: frame_host
 
-src: frame_host groups 22 files (c, h) around FREEDOM_FRAME_BROKER_H, FBK_MAX_FRAMES, FBK_MAX_DEPTH, FBK_MAX_MSG, FBK_ORIGIN_MAX. Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
+src: frame_host groups 30 files (c, h) around FREEDOM_CSP_H, csp_inline_attr_ok, csp_headers_inline_attr_ok, FREEDOM_SRI_H, SRI_REFUSED. csp: no crash; a policy added to a list never turns a refusal into a grant, and one...
 
 ```mermaid
 graph LR
     fuzz["fuzz"]
+    gui["gui"]
     include["include"]
     src["src"]
     tests["tests"]
     fuzz -- "calls into" --> include
-    fuzz -- "calls into" --> src
+    gui -- "depends on" --> include
+    gui -- "calls into" --> src
     include -- "calls into" --> src
     src -- "calls into" --> include
     tests -- "calls into" --> include
     tests -- "calls into" --> src
 ```
 
-## fuzz (14.1)
+## fuzz (10.1)
 
-fuzz groups 4 files (c) around LLVMFuzzerTestOneInput, mlink, LLVMFuzzerTestOneInput, check_split, LLVMFuzzerTestOneInput. Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
+fuzz groups 3 files (c) around LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput. csp: no crash; a policy added to a list never turns a refusal into a grant, and one...
 
-## include (14.2)
+## gui (10.2)
 
-include groups 6 files (h) around FREEDOM_FRAME_BROKER_H, FBK_MAX_FRAMES, FBK_MAX_DEPTH, FBK_MAX_MSG, FBK_ORIGIN_MAX. fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for...
+gui groups 1 files (c) around records, _GNU_SOURCE, fetch_job_free, fetch_job_cancelled, fetch_job_phase. fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was...
 
-## src (14.3)
+## include (10.3)
 
-src groups 7 files (c) around lc, host_char_ok, fbk_origin_of, fbk_init, live. fh_job: One frame load: fetch + confined worker + its first load.
+include groups 8 files (h) around FREEDOM_CSP_H, csp_inline_attr_ok, csp_headers_inline_attr_ok, FREEDOM_SRI_H, SRI_REFUSED. csp_inline_attr_ok: csp -- whether a document's Content-Security-Policy lets its...
 
-## tests (14.4)
+## src (10.4)
 
-tests groups 5 files (c) around test_origin_of, build, test_parent_top_child_routes, test_any_frame_by_serial, test_siblings_not_addressable. test_frame_broker -- CMocka suite for the pure iframe tree + postMessage router.
+src groups 11 files (c, h) around FREEDOM_CSP_INTERNAL_H, span, is_ws, lower, starts. The tokens of a serialized policy, shared by csp.c and csp_match.c.
+
+## tests (10.5)
+
+tests groups 7 files (c) around ok, test_directive_choice, test_what_cancels_unsafe_inline, test_every_policy_must_admit, test_headers. Contract: spec/csp.md.
 
 **Files**:
 
-- fuzz/fuzz_frame_broker.c
-- fuzz/fuzz_link_preview.c
-- fuzz/fuzz_popup_link.c
-- fuzz/fuzz_url.c
-- include/frame_broker.h
-- include/link_nav.h
-- include/link_preview.h
-- include/popup_link.h
+- fuzz/fuzz_csp.c
+- fuzz/fuzz_frame_policy.c
+- fuzz/fuzz_sri.c
+- gui/bui_fetch.c
+- include/csp.h
+- include/csp_match.h
+- include/frame_policy.h
+- include/js_csp.h
+- include/sha2.h
+- include/sri.h
 - include/video_pick.h
 - include/video_scan.h
-- src/frame_broker.c
+- src/csp.c
+- src/csp_internal.h
+- src/csp_match.c
 - src/frame_host.c
-- src/link_nav.c
-- src/link_preview.c
-- src/popup_link.c
+- src/frame_policy.c
+- src/js_csp.c
+- src/sha2.c
+- src/sri.c
+- src/tab_child_csp.c
 - src/video_pick.c
 - src/video_scan.c
-- tests/test_frame_broker.c
-- tests/test_link_nav.c
-- tests/test_link_preview.c
-- tests/test_popup_link.c
+- tests/test_csp.c
+- tests/test_csp_match.c
+- tests/test_frame_policy.c
+- tests/test_sha2.c
+- tests/test_sri.c
+- tests/test_tab_sri.c
 - tests/test_video_pick.c

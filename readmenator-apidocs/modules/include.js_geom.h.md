@@ -1,13 +1,13 @@
 # `include/js_geom.h`
 
-> Source: [include/js_geom.h:1](../../include/js_geom.h#L1) | language `h` | coverage 79.2% | [API index](../index.md)
+> Source: [include/js_geom.h:1](../../include/js_geom.h#L1) | language `h` | coverage 80.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jg_rect`](#jg_rect), [`jg_table`](#jg_table)
 - **Type Aliases:** [`node`](#node)
-- **Functions:** [`jg_init`](#jg_init), [`jg_free`](#jg_free), [`jg_add`](#jg_add), [`jg_add_box`](#jg_add_box), [`jg_scroller`](#jg_scroller), [`jg_finish`](#jg_finish), [`jg_find`](#jg_find), [`jg_aggregate`](#jg_aggregate), [`jg_wire_len`](#jg_wire_len), [`jg_encode`](#jg_encode), [`jg_decode`](#jg_decode), [`jg_hash`](#jg_hash)
-- **Macros:** [`JG_MAX_RECTS`](#jg_max_rects), [`JG_MAX_DEPTH`](#jg_max_depth), [`JG_COORD_MAX`](#jg_coord_max), [`JG_HEADER_N`](#jg_header_n), [`JG_RECT_N`](#jg_rect_n), [`JG_BOX`](#jg_box), [`JG_OOF`](#jg_oof), [`JG_SCROLL`](#jg_scroll)
+- **Functions:** [`jg_init`](#jg_init), [`jg_free`](#jg_free), [`jg_add`](#jg_add), [`jg_add_box`](#jg_add_box), [`jg_scroller`](#jg_scroller), [`transform`](#transform), [`jg_local`](#jg_local), [`jg_finish`](#jg_finish), [`jg_find`](#jg_find), [`jg_aggregate`](#jg_aggregate), [`jg_wire_len`](#jg_wire_len), [`jg_encode`](#jg_encode), [`jg_decode`](#jg_decode), [`jg_hash`](#jg_hash)
+- **Macros:** [`JG_MAX_RECTS`](#jg_max_rects), [`JG_MAX_DEPTH`](#jg_max_depth), [`JG_COORD_MAX`](#jg_coord_max), [`JG_HEADER_N`](#jg_header_n), [`JG_RECT_N`](#jg_rect_n), [`JG_MOVED_N`](#jg_moved_n), [`JG_SUB`](#jg_sub), [`JG_BOX`](#jg_box), [`JG_OOF`](#jg_oof), [`JG_MOVED`](#jg_moved), [`JG_SETTLED`](#jg_settled), [`JG_SCROLL`](#jg_scroll)
 
 ## Type Diagram
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ### `jg_rect`
 
-`struct` | [include/js_geom.h:34](../../include/js_geom.h#L34)
+`struct` | [include/js_geom.h:38](../../include/js_geom.h#L38)
 
 ```c
 typedef struct jg_rect
@@ -51,7 +51,7 @@ typedef struct jg_rect
 
 ### `jg_table`
 
-`struct` | [include/js_geom.h:43](../../include/js_geom.h#L43)
+`struct` | [include/js_geom.h:49](../../include/js_geom.h#L49)
 
 ```c
 typedef struct jg_table
@@ -65,7 +65,7 @@ typedef struct jg_table
 
 ### `node`
 
-`type_alias` | [include/js_geom.h:33](../../include/js_geom.h#L33)
+`type_alias` | [include/js_geom.h:37](../../include/js_geom.h#L37)
 
 ```c
 typedef struct jg_rect { dom_node_id node;
@@ -81,7 +81,7 @@ a scroll container: what overflows it is not its ancestors'
 
 ### `jg_init`
 
-`function` | [include/js_geom.h:52](../../include/js_geom.h#L52)
+`function` | [include/js_geom.h:58](../../include/js_geom.h#L58)
 
 ```c
 void jg_init(jg_table *t);
@@ -95,7 +95,7 @@ Empty table.
 |---|---|---|---|
 | `t` | `jg_table *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -103,7 +103,7 @@ Empty table.
 
 ### `jg_free`
 
-`function` | [include/js_geom.h:55](../../include/js_geom.h#L55)
+`function` | [include/js_geom.h:61](../../include/js_geom.h#L61)
 
 ```c
 void jg_free(jg_table *t);
@@ -119,7 +119,7 @@ Idempotent; NULL is a no-op.
 |---|---|---|---|
 | `t` | `jg_table *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -127,7 +127,7 @@ Idempotent; NULL is a no-op.
 
 ### `jg_add`
 
-`function` | [include/js_geom.h:60](../../include/js_geom.h#L60)
+`function` | [include/js_geom.h:66](../../include/js_geom.h#L66)
 
 ```c
 int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);
@@ -150,7 +150,7 @@ DOM_NODE_NONE or a non-finite value is ignored (returns 0); coordinates are clam
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -158,7 +158,7 @@ DOM_NODE_NONE or a non-finite value is ignored (returns 0); coordinates are clam
 
 ### `jg_add_box`
 
-`function` | [include/js_geom.h:63](../../include/js_geom.h#L63)
+`function` | [include/js_geom.h:69](../../include/js_geom.h#L69)
 
 ```c
 int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);
@@ -186,7 +186,7 @@ The same for the element's own box (border box), out of the flow when oof.
 
 ### `jg_scroller`
 
-`function` | [include/js_geom.h:67](../../include/js_geom.h#L67)
+`function` | [include/js_geom.h:73](../../include/js_geom.h#L73)
 
 ```c
 void jg_scroller(jg_table *t, size_t i, double top, double max);
@@ -209,11 +209,57 @@ No-op on NULL, a rect that is not there or a value out of range.
 
 ---
 
+<a id="transform"></a>
+
+### `transform`
+
+`function` | [include/js_geom.h:76](../../include/js_geom.h#L76)
+
+```c
+* transform (== m for what lies inside the transformed box): transforms do not move the flow, so a boxless * ancestor grows by that one. Applies on top of earlier calls. No-op on NULL or a rect that i
+```
+
+**Returns:** `transforms do not move the flow, so a boxless * ancestor grows by that one. Applies on top of earlier calls. No-op on NULL or a rect that i`
+
+*Called by:* [`constructor`](src.shims.streams.js.md#constructor)
+
+---
+
+<a id="jg_local"></a>
+
+### `jg_local`
+
+`function` | [include/js_geom.h:82](../../include/js_geom.h#L82)
+
+```c
+int jg_local(const jg_rect *r, double px, double py, double *lx, double *ly);
+```
+
+The point (px, py) in r's own box, (0, 0) its top-left corner and (lw, lh) its bottom-right, whatever transform it is painted through.
+
+0 when r is NULL or painted flat.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `jg_rect *` |  |  |
+| `px` | `double` |  |  |
+| `py` | `double` |  |  |
+| `lx` | `double *` |  |  |
+| `ly` | `double *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput), [`child_elements_at`](src.tab_child_point.c.md#child_elements_at)
+
+---
+
 <a id="jg_finish"></a>
 
 ### `jg_finish`
 
-`function` | [include/js_geom.h:71](../../include/js_geom.h#L71)
+`function` | [include/js_geom.h:86](../../include/js_geom.h#L86)
 
 ```c
 int jg_finish(jg_table *t);
@@ -239,7 +285,7 @@ Returns 0, or -1 on NULL.
 
 ### `jg_find`
 
-`function` `const` | [include/js_geom.h:74](../../include/js_geom.h#L74)
+`function` `const` | [include/js_geom.h:89](../../include/js_geom.h#L89)
 
 ```c
 const jg_rect *jg_find(const jg_table *t, dom_node_id node);
@@ -264,7 +310,7 @@ The rect of node in a finished table, or NULL.
 
 ### `jg_aggregate`
 
-`function` | [include/js_geom.h:82](../../include/js_geom.h#L82)
+`function` | [include/js_geom.h:97](../../include/js_geom.h#L97)
 
 ```c
 int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);
@@ -286,7 +332,7 @@ A boxless element with nothing in flow measures zero height at its extent's corn
 
 *Calls:* [`dom_node_id`](include.dom.h.md#dom_node_id)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -294,13 +340,13 @@ A boxless element with nothing in flow measures zero height at its extent's corn
 
 ### `jg_wire_len`
 
-`function` | [include/js_geom.h:85](../../include/js_geom.h#L85)
+`function` | [include/js_geom.h:100](../../include/js_geom.h#L100)
 
 ```c
 size_t jg_wire_len(const jg_table *t);
 ```
 
-Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N.
+Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N, and JG_MOVED_N per moved rect.
 
 **Parameters**
 
@@ -318,7 +364,7 @@ Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N.
 
 ### `jg_encode`
 
-`function` | [include/js_geom.h:88](../../include/js_geom.h#L88)
+`function` | [include/js_geom.h:103](../../include/js_geom.h#L103)
 
 ```c
 int jg_encode(const jg_table *t, int32_t *out, size_t cap);
@@ -346,7 +392,7 @@ Returns 0, or -1 on NULL / too small.
 
 ### `jg_decode`
 
-`function` | [include/js_geom.h:94](../../include/js_geom.h#L94)
+`function` | [include/js_geom.h:109](../../include/js_geom.h#L109)
 
 ```c
 int jg_decode(const int32_t *in, size_t n, jg_table *out);
@@ -374,7 +420,7 @@ Validates the header, the count against n and JG_MAX_RECTS and every value's ran
 
 ### `jg_hash`
 
-`function` | [include/js_geom.h:97](../../include/js_geom.h#L97)
+`function` | [include/js_geom.h:112](../../include/js_geom.h#L112)
 
 ```c
 uint64_t jg_hash(const jg_table *t);
@@ -464,11 +510,39 @@ scroll_x, scroll_y, view_w, view_h, doc_w, doc_h
 
 ---
 
+<a id="jg_moved_n"></a>
+
+### `JG_MOVED_N`
+
+`macro` | [include/js_geom.h:29](../../include/js_geom.h#L29)
+
+```c
+#define JG_MOVED_N
+```
+
+node, x, y, w, h, flags, scroll_top, scroll_max, lw, lh
+
+---
+
+<a id="jg_sub"></a>
+
+### `JG_SUB`
+
+`macro` | [include/js_geom.h:30](../../include/js_geom.h#L30)
+
+```c
+#define JG_SUB
+```
+
+what a JG_MOVED rect adds: fx, fy, fw, fh, q[6]
+
+---
+
 <a id="jg_box"></a>
 
 ### `JG_BOX`
 
-`macro` | [include/js_geom.h:30](../../include/js_geom.h#L30)
+`macro` | [include/js_geom.h:32](../../include/js_geom.h#L32)
 
 ```c
 #define JG_BOX
@@ -480,7 +554,7 @@ scroll_x, scroll_y, view_w, view_h, doc_w, doc_h
 
 ### `JG_OOF`
 
-`macro` | [include/js_geom.h:31](../../include/js_geom.h#L31)
+`macro` | [include/js_geom.h:33](../../include/js_geom.h#L33)
 
 ```c
 #define JG_OOF
@@ -490,16 +564,44 @@ the element's own laid-out box: its descendants never grow it
 
 ---
 
+<a id="jg_moved"></a>
+
+### `JG_MOVED`
+
+`macro` | [include/js_geom.h:34](../../include/js_geom.h#L34)
+
+```c
+#define JG_MOVED
+```
+
+absolute/fixed: never grows a boxless ancestor
+
+---
+
+<a id="jg_settled"></a>
+
+### `JG_SETTLED`
+
+`macro` | [include/js_geom.h:35](../../include/js_geom.h#L35)
+
+```c
+#define JG_SETTLED
+```
+
+a transform moved it: fx..fh and q say from where
+
+---
+
 <a id="jg_scroll"></a>
 
 ### `JG_SCROLL`
 
-`macro` | [include/js_geom.h:32](../../include/js_geom.h#L32)
+`macro` | [include/js_geom.h:36](../../include/js_geom.h#L36)
 
 ```c
 #define JG_SCROLL
 ```
 
-absolute/fixed: never grows a boxless ancestor
+the reader already asked for its block (never on the wire)
 
 ---

@@ -1,10 +1,10 @@
 # `gui/bui_flow.c`
 
-> Source: [gui/bui_flow.c:1](../../gui/bui_flow.c#L1) | language `c` | coverage 43.8% | [API index](../index.md)
+> Source: [gui/bui_flow.c:1](../../gui/bui_flow.c#L1) | language `c` | coverage 44.4% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`produced`](#produced), [`line`](#line), [`nothing`](#nothing), [`svg_pct_height`](#svg_pct_height), [`replaced_is_inline_level`](#replaced_is_inline_level), [`line_mate_box`](#line_mate_box), [`inlines`](#inlines), [`place_inline_replaced`](#place_inline_replaced), [`time`](#time), [`box`](#box), [`emit_replaced_row`](#emit_replaced_row), [`block_text_style`](#block_text_style), [`flow_text_block`](#flow_text_block)
+- **Functions:** [`produced`](#produced), [`line`](#line), [`nothing`](#nothing), [`svg_pct_height`](#svg_pct_height), [`is_picture`](#is_picture), [`replaced_is_inline_level`](#replaced_is_inline_level), [`line_mate_box`](#line_mate_box), [`inlines`](#inlines), [`place_inline_replaced`](#place_inline_replaced), [`time`](#time), [`box`](#box), [`strut_extents`](#strut_extents), [`emit_replaced_row`](#emit_replaced_row), [`block_text_style`](#block_text_style), [`flow_text_block`](#flow_text_block)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`FLOW_WHOLE_MAX`](#flow_whole_max)
 
 ## Call Graph
@@ -13,12 +13,14 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_gui_bui_flow_c__replaced_is_inline_level(["replaced_is_inline_level"])
+    n_gui_bui_flow_c__is_picture(["is_picture"])
+    n_gui_bui_flow_c__inlines(["inlines"])
     n_gui_bui_flow_c__flow_text_block(["flow_text_block"])
     n_gui_bui_flow_c__block_text_style(["block_text_style"])
     n_gui_bui_flow_c__svg_pct_height(["svg_pct_height"])
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_include_page_view_h__PV_SVG_H_PCT_OF["page_view.PV_SVG_H_PCT_OF"]
-    n_gui_bui_flow_c__inlines(["inlines"])
     n_gui_bui_shared_h__replaced_opens_inline_line["bui_shared.replaced_opens_inline_line"]
     n_gui_bui_flow_c__place_inline_replaced(["place_inline_replaced"])
     n_gui_bui_replaced_c__repl_is_oof_root["bui_replaced.repl_is_oof_root"]
@@ -28,6 +30,7 @@ flowchart LR
     n_gui_bui_shared_h__control_pad["bui_shared.control_pad"]
     n_gui_bui_shared_h__def_declared_width["bui_shared.def_declared_width"]
     n_gui_bui_shared_h__flush_line["bui_shared.flush_line"]
+    n_gui_bui_shared_h__line_note_box["bui_shared.line_note_box"]
     n_gui_bui_shared_h__measure_slice["bui_shared.measure_slice"]
     n_gui_bui_shared_h__open_line["bui_shared.open_line"]
     n_gui_bui_shared_h__rc_add_frag["bui_shared.rc_add_frag"]
@@ -37,10 +40,10 @@ flowchart LR
     n_gui_bui_shared_h__repl_edges_x["bui_shared.repl_edges_x"]
     n_gui_bui_shared_h__repl_edges_y["bui_shared.repl_edges_y"]
     n_src_pv_container_c__pv_content_hidden["pv_container.pv_content_hidden"]
-    n_gui_bui_flow_c__emit_replaced_row(["emit_replaced_row"])
-    n_gui_bui_shared_h__block_style["bui_shared.block_style"]
-    n_gui_bui_theme_c__rgb_from_packed["bui_theme.rgb_from_packed"]
+    n_gui_bui_flow_c__strut_extents(["strut_extents"])
     n_gui_bui_shared_h__content_font_ex["bui_shared.content_font_ex"]
+    n_gui_bui_flow_c__replaced_is_inline_level --> n_gui_bui_flow_c__is_picture
+    n_gui_bui_flow_c__inlines --> n_gui_bui_flow_c__is_picture
     n_gui_bui_flow_c__flow_text_block --> n_gui_bui_flow_c__block_text_style
     n_gui_bui_flow_c__svg_pct_height -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_flow_c__svg_pct_height -.-> n_include_page_view_h__PV_SVG_H_PCT_OF
@@ -52,6 +55,7 @@ flowchart LR
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__control_pad
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__def_declared_width
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__flush_line
+    n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__line_note_box
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__measure_slice
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__open_line
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__rc_add_frag
@@ -61,10 +65,7 @@ flowchart LR
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__repl_edges_x
     n_gui_bui_flow_c__place_inline_replaced -.-> n_gui_bui_shared_h__repl_edges_y
     n_gui_bui_flow_c__place_inline_replaced -.-> n_src_pv_container_c__pv_content_hidden
-    n_gui_bui_flow_c__emit_replaced_row -.-> n_gui_bui_shared_h__rc_box_context
-    n_gui_bui_flow_c__block_text_style -.-> n_gui_bui_shared_h__block_style
-    n_gui_bui_flow_c__block_text_style -.-> n_gui_bui_theme_c__rgb_from_packed
-    n_gui_bui_flow_c__flow_text_block -.-> n_gui_bui_shared_h__content_font_ex
+    n_gui_bui_flow_c__strut_extents -.-> n_gui_bui_shared_h__content_font_ex
 ```
 
 ## Functions
@@ -93,7 +94,7 @@ flowchart LR
 
 ### `line`
 
-`function` | [gui/bui_flow.c:258](../../gui/bui_flow.c#L258)
+`function` | [gui/bui_flow.c:262](../../gui/bui_flow.c#L262)
 
 ```c
 * its neighbours on the line (spec/page_view.md "Colapso de espacio en el borde * entre runs"). Read from src, the same buffer the loop scans, so a tab-expanded * <pre> agrees with itself. */ int star
@@ -113,7 +114,7 @@ flowchart LR
 
 ### `nothing`
 
-`function` | [gui/bui_flow.c:510](../../gui/bui_flow.c#L510)
+`function` | [gui/bui_flow.c:514](../../gui/bui_flow.c#L514)
 
 ```c
 * that emitted nothing (all whitespace) still passes its whitespace along, which * is what makes `<b>a</b> <i>b</i>` separate through the blank text node. */ s->prev_ws_wraps = ends_ws && (!s->nowrap
@@ -133,7 +134,7 @@ flowchart LR
 
 ### `svg_pct_height`
 
-`function` | [gui/bui_flow.c:566](../../gui/bui_flow.c#L566)
+`function` | [gui/bui_flow.c:570](../../gui/bui_flow.c#L570)
 
 ```c
 int svg_pct_height(const rd_doc *doc, const rd_block *b)
@@ -156,11 +157,37 @@ An auto-height box first makes it auto (CSS 2.1 10.5; svg_auto_height). The box 
 
 ---
 
+<a id="is_picture"></a>
+
+### `is_picture`
+
+`function` | [gui/bui_flow.c:656](../../gui/bui_flow.c#L656)
+
+```c
+int is_picture(const rd_block *b)
+```
+
+An <img>, <svg>, <video> or <audio>.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `b` | `rd_block *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`is_picture`](#is_picture) (gui/bui_shared.h:423).
+
+*Called by:* [`inlines`](#inlines), [`replaced_is_inline_level`](#replaced_is_inline_level)
+
+---
+
 <a id="replaced_is_inline_level"></a>
 
 ### `replaced_is_inline_level`
 
-`function` | [gui/bui_flow.c:683](../../gui/bui_flow.c#L683)
+`function` | [gui/bui_flow.c:690](../../gui/bui_flow.c#L690)
 
 ```c
 int replaced_is_inline_level(const rc_state *s, const rd_block *b)
@@ -184,13 +211,15 @@ own row, because there the image opens the block.
 
 **Returns:** `int`
 
+*Calls:* [`is_picture`](#is_picture)
+
 ---
 
 <a id="line_mate_box"></a>
 
 ### `line_mate_box`
 
-`function` | [gui/bui_flow.c:692](../../gui/bui_flow.c#L692)
+`function` | [gui/bui_flow.c:699](../../gui/bui_flow.c#L699)
 
 ```c
 int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)
@@ -215,7 +244,7 @@ The box a line-opening replaced element shares with the run that follows it on t
 
 ### `inlines`
 
-`function` | [gui/bui_flow.c:733](../../gui/bui_flow.c#L733)
+`function` | [gui/bui_flow.c:740](../../gui/bui_flow.c#L740)
 
 ```c
 * atomic inlines (`<img><img><img>`, collapsing blanks skipped) share one line * and wrap like words (CSS 2.1 9.2.2) instead of stacking one row each. Returns * that next run's index, or 0 when the element is not followed by inline flow. */ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end)
@@ -230,7 +259,7 @@ The box a line-opening replaced element shares with the run that follows it on t
 
 **Returns:** `* atomic`
 
-*Calls:* [`replaced_opens_inline_line`](gui.bui_shared.h.md#replaced_opens_inline_line)
+*Calls:* [`is_picture`](#is_picture), [`replaced_opens_inline_line`](gui.bui_shared.h.md#replaced_opens_inline_line)
 
 ---
 
@@ -238,7 +267,7 @@ The box a line-opening replaced element shares with the run that follows it on t
 
 ### `place_inline_replaced`
 
-`function` | [gui/bui_flow.c:788](../../gui/bui_flow.c#L788)
+`function` | [gui/bui_flow.c:795](../../gui/bui_flow.c#L795)
 
 ```c
 int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const browser_window *w, const rd_block *b, double content_w)
@@ -264,7 +293,7 @@ Returns 1 when it took the block.
 
 **Returns:** `int`
 
-*Calls:* [`repl_is_oof_root`](gui.bui_replaced.c.md#repl_is_oof_root), [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`content_font`](gui.bui_shared.h.md#content_font), [`control_font`](gui.bui_shared.h.md#control_font), [`control_pad`](gui.bui_shared.h.md#control_pad), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`flush_line`](gui.bui_shared.h.md#flush_line), [`measure_slice`](gui.bui_shared.h.md#measure_slice), [`open_line`](gui.bui_shared.h.md#open_line), [`rc_add_frag`](gui.bui_shared.h.md#rc_add_frag), [`rc_box_context`](gui.bui_shared.h.md#rc_box_context), [`repl_ascent`](gui.bui_shared.h.md#repl_ascent) and 4 more
+*Calls:* [`repl_is_oof_root`](gui.bui_replaced.c.md#repl_is_oof_root), [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`content_font`](gui.bui_shared.h.md#content_font), [`control_font`](gui.bui_shared.h.md#control_font), [`control_pad`](gui.bui_shared.h.md#control_pad), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`flush_line`](gui.bui_shared.h.md#flush_line), [`line_note_box`](gui.bui_shared.h.md#line_note_box), [`measure_slice`](gui.bui_shared.h.md#measure_slice), [`open_line`](gui.bui_shared.h.md#open_line), [`rc_add_frag`](gui.bui_shared.h.md#rc_add_frag), [`rc_box_context`](gui.bui_shared.h.md#rc_box_context) and 5 more
 
 ---
 
@@ -272,7 +301,7 @@ Returns 1 when it took the block.
 
 ### `time`
 
-`function` | [gui/bui_flow.c:979](../../gui/bui_flow.c#L979)
+`function` | [gui/bui_flow.c:986](../../gui/bui_flow.c#L986)
 
 ```c
 * paint time (an icon button that is a flex item). */ r->x_off = repl_row_shift(doc, b, avail - sw);
@@ -292,7 +321,7 @@ Returns 1 when it took the block.
 
 ### `box`
 
-`function` | [gui/bui_flow.c:996](../../gui/bui_flow.c#L996)
+`function` | [gui/bui_flow.c:1003](../../gui/bui_flow.c#L1003)
 
 ```c
 * declared intrinsic size reserves that box (broken-image parity);
@@ -308,11 +337,37 @@ Returns 1 when it took the block.
 
 ---
 
+<a id="strut_extents"></a>
+
+### `strut_extents`
+
+`function` | [gui/bui_flow.c:1053](../../gui/bui_flow.c#L1053)
+
+```c
+int strut_extents(cairo_t *cr, const ui_theme *th, const rd_block *b, double *up, double *down)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `b` | `rd_block *` |  |  |
+| `up` | `double *` |  |  |
+| `down` | `double *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`content_font_ex`](gui.bui_shared.h.md#content_font_ex)
+
+---
+
 <a id="emit_replaced_row"></a>
 
 ### `emit_replaced_row`
 
-`function` | [gui/bui_flow.c:1066](../../gui/bui_flow.c#L1066)
+`function` | [gui/bui_flow.c:1093](../../gui/bui_flow.c#L1093)
 
 ```c
 int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double content_w, const rd_doc *doc)
@@ -337,7 +392,7 @@ Inside an open box it is sized against that box's content width (an img{width:10
 
 **Returns:** `int`
 
-*Calls:* [`rc_box_context`](gui.bui_shared.h.md#rc_box_context)
+*Calls:* [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`collapse_into_parent`](gui.bui_shared.h.md#collapse_into_parent), [`rc_box_context`](gui.bui_shared.h.md#rc_box_context), [`bf_collapse`](src.block_flow.c.md#bf_collapse)
 
 ---
 
@@ -345,7 +400,7 @@ Inside an open box it is sized against that box's content width (an img{width:10
 
 ### `block_text_style`
 
-`function` | [gui/bui_flow.c:1092](../../gui/bui_flow.c#L1092)
+`function` | [gui/bui_flow.c:1136](../../gui/bui_flow.c#L1136)
 
 ```c
 void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb *color)
@@ -378,7 +433,7 @@ An ABSOLUTE size (px/pt/rem/viewport/keyword) REPLACES the block's base size -- 
 
 ### `flow_text_block`
 
-`function` | [gui/bui_flow.c:1138](../../gui/bui_flow.c#L1138)
+`function` | [gui/bui_flow.c:1192](../../gui/bui_flow.c#L1192)
 
 ```c
 void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const rd_block *b, double content_w)

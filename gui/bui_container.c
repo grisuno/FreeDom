@@ -908,8 +908,8 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                     b = item_segments_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
                                             cid, sd.box, item_cbox, content_w, 0, 1)
                       + sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
+                    if (b > content_w) b = content_w;    /* measured: the line is its room; a declared size overflows */
                 }
-                if (b > content_w) b = content_w;
                 if (b < item_least_w(&sd)) b = item_least_w(&sd);
                 kid->basis = b;
             } else {

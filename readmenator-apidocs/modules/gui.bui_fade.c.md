@@ -116,7 +116,7 @@ void bui_group_end(cairo_t *cr, browser_window *w, int open, const rc_box *bx, d
 int flow_group_open(cairo_t *cr, browser_window *w, int box, int stop, flow_fade *f)
 ```
 
-Opens one group for the opacities around [`box`](src.fmp4.c.md#box) that no open group applies; 0 = nothing shows.
+Opens one group for the opacities around `box` that no open group applies; 0 = nothing shows.
 
 **Parameters**
 
@@ -142,7 +142,7 @@ Opens one group for the opacities around [`box`](src.fmp4.c.md#box) that no open
 int flow_group_open_self(cairo_t *cr, browser_window *w, int box, flow_fade *f)
 ```
 
-The same with the opacity of [`box`](src.fmp4.c.md#box) itself, for what paints apart from it (its negative-z children).
+The same with the opacity of `box` itself, for what paints apart from it (its negative-z children).
 
 **Parameters**
 
@@ -198,7 +198,7 @@ A root whose own filter, mask or blend makes its group is left to bui_group_begi
 int flow_row_open(cairo_t *cr, browser_window *w, const rc_row *r, int box, int stop, double ry, flow_fade *f)
 ```
 
-For a row at ry of [`box`](src.fmp4.c.md#box): its own box counts, unless it is the picture's, whose effects are repl_fx_begin's.
+For a row at ry of `box`: its own box counts, unless it is the picture's, whose effects are repl_fx_begin's.
 
 The group is only as tall as the row and what its glyphs may overhang.
 

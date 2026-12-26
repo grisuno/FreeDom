@@ -53,7 +53,7 @@ NULL-safe (no-op).
 |---|---|---|---|
 | `t` | `pt_trace *` |  |  |
 
-> **Inherited:** Documentation from [`pt_init`](#pt_init) (include/perf_trace.h:46).
+> **Inherited:** Documentation from [`pt_init`](#pt_init) (include/perf_trace.h:49).
 
 ---
 
@@ -80,7 +80,7 @@ Pure.
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`pt_elapsed_us`](#pt_elapsed_us) (include/perf_trace.h:50).
+> **Inherited:** Documentation from [`pt_elapsed_us`](#pt_elapsed_us) (include/perf_trace.h:53).
 
 ---
 
@@ -106,7 +106,7 @@ NULL-safe and stage-bounds-safe: t==NULL or an out-of-range stage is a no-op.
 | `stage` | `pt_stage` |  |  |
 | `elapsed_us` | `uint64_t` |  |  |
 
-> **Inherited:** Documentation from [`pt_record`](#pt_record) (include/perf_trace.h:54).
+> **Inherited:** Documentation from [`pt_record`](#pt_record) (include/perf_trace.h:57).
 
 ---
 
@@ -131,7 +131,7 @@ Samples currently held in the stage's ring (<= PT_MAX_SAMPLES).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`pt_count`](#pt_count) (include/perf_trace.h:57).
+> **Inherited:** Documentation from [`pt_count`](#pt_count) (include/perf_trace.h:60).
 
 *Called by:* [`pt_format`](#pt_format)
 
@@ -158,7 +158,7 @@ Most recently recorded sample; 0 if none or t==NULL.
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`pt_last_us`](#pt_last_us) (include/perf_trace.h:60).
+> **Inherited:** Documentation from [`pt_last_us`](#pt_last_us) (include/perf_trace.h:63).
 
 *Called by:* [`pt_format`](#pt_format)
 
@@ -187,7 +187,7 @@ Min / max / median over the samples currently in the ring.
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`pt_min_us`](#pt_min_us) (include/perf_trace.h:63).
+> **Inherited:** Documentation from [`pt_min_us`](#pt_min_us) (include/perf_trace.h:66).
 
 *Called by:* [`pt_format`](#pt_format)
 
@@ -263,7 +263,7 @@ Static string, never NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pt_stage_name`](#pt_stage_name) (include/perf_trace.h:69).
+> **Inherited:** Documentation from [`pt_stage_name`](#pt_stage_name) (include/perf_trace.h:72).
 
 *Called by:* [`pt_format`](#pt_format)
 
@@ -273,7 +273,7 @@ Static string, never NULL.
 
 ### `pt_format`
 
-`function` | [src/perf_trace.c:109](../../src/perf_trace.c#L109)
+`function` | [src/perf_trace.c:112](../../src/perf_trace.c#L112)
 
 ```c
 size_t pt_format(const pt_trace *t, char *buf, size_t cap)
@@ -293,7 +293,7 @@ Returns bytes written (excluding the NUL). buf==NULL or cap==0 returns 0 without
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`pt_format`](#pt_format) (include/perf_trace.h:76).
+> **Inherited:** Documentation from [`pt_format`](#pt_format) (include/perf_trace.h:79).
 
 *Calls:* [`pt_count`](#pt_count), [`pt_last_us`](#pt_last_us), [`pt_max_us`](#pt_max_us), [`pt_median_us`](#pt_median_us), [`pt_min_us`](#pt_min_us), [`pt_stage_name`](#pt_stage_name), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -305,7 +305,7 @@ Returns bytes written (excluding the NUL). buf==NULL or cap==0 returns 0 without
 
 ### `PT_LINE_CAP`
 
-`macro` | [src/perf_trace.c:107](../../src/perf_trace.c#L107)
+`macro` | [src/perf_trace.c:110](../../src/perf_trace.c#L110)
 
 ```c
 #define PT_LINE_CAP

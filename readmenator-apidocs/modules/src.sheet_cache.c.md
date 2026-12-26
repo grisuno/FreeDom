@@ -1,13 +1,13 @@
 # `src/sheet_cache.c`
 
-> Source: [src/sheet_cache.c:1](../../src/sheet_cache.c#L1) | language `c` | coverage 83.3% | [API index](../index.md)
+> Source: [src/sheet_cache.c:1](../../src/sheet_cache.c#L1) | language `c` | coverage 85.7% | [API index](../index.md)
 
 sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md.
 
 ## Contents
 
 - **Structs:** [`shc_query`](#shc_query), [`shc_sheet`](#shc_sheet), [`shc_cache`](#shc_cache), [`shc_probe`](#shc_probe)
-- **Functions:** [`shc_new`](#shc_new), [`shc_release`](#shc_release), [`shc_free`](#shc_free), [`shc_css`](#shc_css), [`shc_current`](#shc_current), [`shc_stats_get`](#shc_stats_get), [`shc_acquire`](#shc_acquire)
+- **Functions:** [`shc_new`](#shc_new), [`shc_release`](#shc_release), [`shc_free`](#shc_free), [`shc_css`](#shc_css), [`shc_current`](#shc_current), [`shc_current_text`](#shc_current_text), [`shc_stats_get`](#shc_stats_get), [`shc_set_clock`](#shc_set_clock), [`shc_acquire`](#shc_acquire)
 
 ## Type Diagram
 
@@ -86,7 +86,7 @@ struct shc_cache
 
 ### `shc_probe`
 
-`struct` | [src/sheet_cache.c:40](../../src/sheet_cache.c#L40)
+`struct` | [src/sheet_cache.c:41](../../src/sheet_cache.c#L41)
 
 ```c
 typedef struct shc_probe
@@ -104,7 +104,7 @@ The parse depends on the live DOM through these answers and nothing else, so a l
 
 ### `shc_new`
 
-`function` | [src/sheet_cache.c:91](../../src/sheet_cache.c#L91)
+`function` | [src/sheet_cache.c:92](../../src/sheet_cache.c#L92)
 
 ```c
 shc_cache *shc_new(size_t max_text_bytes)
@@ -122,7 +122,7 @@ NULL on OOM.
 
 **Returns:** `shc_cache *`
 
-> **Inherited:** Documentation from [`shc_new`](#shc_new) (include/sheet_cache.h:52).
+> **Inherited:** Documentation from [`shc_new`](#shc_new) (include/sheet_cache.h:54).
 
 ---
 
@@ -130,7 +130,7 @@ NULL on OOM.
 
 ### `shc_release`
 
-`function` | [src/sheet_cache.c:98](../../src/sheet_cache.c#L98)
+`function` | [src/sheet_cache.c:99](../../src/sheet_cache.c#L99)
 
 ```c
 void shc_release(shc_sheet *s)
@@ -146,7 +146,7 @@ NULL-safe.
 |---|---|---|---|
 | `s` | `shc_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`shc_release`](#shc_release) (include/sheet_cache.h:67).
+> **Inherited:** Documentation from [`shc_release`](#shc_release) (include/sheet_cache.h:72).
 
 *Called by:* [`shc_acquire`](#shc_acquire), [`shc_free`](#shc_free)
 
@@ -156,7 +156,7 @@ NULL-safe.
 
 ### `shc_free`
 
-`function` | [src/sheet_cache.c:103](../../src/sheet_cache.c#L103)
+`function` | [src/sheet_cache.c:104](../../src/sheet_cache.c#L104)
 
 ```c
 void shc_free(shc_cache *c)
@@ -172,7 +172,7 @@ NULL-safe.
 |---|---|---|---|
 | `c` | `shc_cache *` |  |  |
 
-> **Inherited:** Documentation from [`shc_free`](#shc_free) (include/sheet_cache.h:55).
+> **Inherited:** Documentation from [`shc_free`](#shc_free) (include/sheet_cache.h:60).
 
 *Calls:* [`shc_release`](#shc_release)
 
@@ -182,7 +182,7 @@ NULL-safe.
 
 ### `shc_css`
 
-`function` `const` | [src/sheet_cache.c:109](../../src/sheet_cache.c#L109)
+`function` `const` | [src/sheet_cache.c:110](../../src/sheet_cache.c#L110)
 
 ```c
 const css_sheet *shc_css(const shc_sheet *s)
@@ -198,7 +198,7 @@ The read-only sheet behind a handle; NULL when the parse itself failed (the css 
 
 **Returns:** `css_sheet *`
 
-> **Inherited:** Documentation from [`shc_css`](#shc_css) (include/sheet_cache.h:64).
+> **Inherited:** Documentation from [`shc_css`](#shc_css) (include/sheet_cache.h:69).
 
 *Called by:* [`shc_current`](#shc_current)
 
@@ -208,7 +208,7 @@ The read-only sheet behind a handle; NULL when the parse itself failed (the css 
 
 ### `shc_current`
 
-`function` `const` | [src/sheet_cache.c:113](../../src/sheet_cache.c#L113)
+`function` `const` | [src/sheet_cache.c:114](../../src/sheet_cache.c#L114)
 
 ```c
 const css_sheet *shc_current(const shc_cache *c)
@@ -224,9 +224,34 @@ The retained sheet, or NULL when none is (borrowed until the next acquire).
 
 **Returns:** `css_sheet *`
 
-> **Inherited:** Documentation from [`shc_current`](#shc_current) (include/sheet_cache.h:70).
+> **Inherited:** Documentation from [`shc_current`](#shc_current) (include/sheet_cache.h:75).
 
 *Calls:* [`shc_css`](#shc_css)
+
+---
+
+<a id="shc_current_text"></a>
+
+### `shc_current_text`
+
+`function` `const` | [src/sheet_cache.c:118](../../src/sheet_cache.c#L118)
+
+```c
+const char *shc_current_text(const shc_cache *c, size_t *len)
+```
+
+The text that sheet was parsed from (borrowed likewise), its length in *len; NULL when none.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `shc_cache *` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`shc_current_text`](#shc_current_text) (include/sheet_cache.h:78).
 
 ---
 
@@ -234,7 +259,7 @@ The retained sheet, or NULL when none is (borrowed until the next acquire).
 
 ### `shc_stats_get`
 
-`function` | [src/sheet_cache.c:117](../../src/sheet_cache.c#L117)
+`function` | [src/sheet_cache.c:124](../../src/sheet_cache.c#L124)
 
 ```c
 void shc_stats_get(const shc_cache *c, shc_stats *out)
@@ -249,7 +274,30 @@ Counters since shc_new; zeroes *out on a NULL cache.
 | `c` | `shc_cache *` |  |  |
 | `out` | `shc_stats *` |  |  |
 
-> **Inherited:** Documentation from [`shc_stats_get`](#shc_stats_get) (include/sheet_cache.h:73).
+> **Inherited:** Documentation from [`shc_stats_get`](#shc_stats_get) (include/sheet_cache.h:81).
+
+---
+
+<a id="shc_set_clock"></a>
+
+### `shc_set_clock`
+
+`function` | [src/sheet_cache.c:176](../../src/sheet_cache.c#L176)
+
+```c
+void shc_set_clock(shc_cache *c, uint64_t (*now_us)(void))
+```
+
+A monotonic microsecond clock to time the parses with; the module reads none of its own.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `shc_cache *` |  |  |
+| `void` | `uint64_t (*now_us)( )` |  |  |
+
+> **Inherited:** Documentation from [`shc_set_clock`](#shc_set_clock) (include/sheet_cache.h:57).
 
 ---
 
@@ -257,7 +305,7 @@ Counters since shc_new; zeroes *out on a NULL cache.
 
 ### `shc_acquire`
 
-`function` | [src/sheet_cache.c:169](../../src/sheet_cache.c#L169)
+`function` | [src/sheet_cache.c:180](../../src/sheet_cache.c#L180)
 
 ```c
 shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)
@@ -276,7 +324,7 @@ Returns NULL on a NULL key, a NULL text with len > 0, len == SIZE_MAX, or OOM of
 
 **Returns:** `shc_sheet *`
 
-> **Inherited:** Documentation from [`shc_acquire`](#shc_acquire) (include/sheet_cache.h:60).
+> **Inherited:** Documentation from [`shc_acquire`](#shc_acquire) (include/sheet_cache.h:65).
 
 *Calls:* [`css_parse_scoped`](src.css_rebase.c.md#css_parse_scoped), [`shc_release`](#shc_release)
 

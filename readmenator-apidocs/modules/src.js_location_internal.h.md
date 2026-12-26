@@ -28,4 +28,6 @@ Private to js_dom.c / js_location.c: the dom.histTarget native lives with the
 
 **Returns:** `* stay out of every`
 
+*Called by:* [`mrx_track`](src.mp4_remux.c.md#mrx_track), [`rsg_coop`](src.resource_gate.c.md#rsg_coop)
+
 ---

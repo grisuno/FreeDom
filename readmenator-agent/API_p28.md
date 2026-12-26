@@ -1,174 +1,494 @@
-# API (page 28 of 28)
+# API (page 28 of 32)
 Previous: [API_p27.md](API_p27.md)
 
-## src/zip_read.c
-Depends on: `include/webext.h`, `include/zip_read.h`
-- `rd16` (function) `src/zip_read.c:31` `static uint16_t rd16(const uint8_t *p)`
-- `rd32` (function) `src/zip_read.c:32` `static uint32_t rd32(const uint8_t *p)`
-- `zr_crx_payload` (function) `src/zip_read.c:34` `const uint8_t *zr_crx_payload(const uint8_t *data, size_t len, size_t *zip_len)`
-- `find_eocd` (function) `src/zip_read.c:61` `static long find_eocd(const uint8_t *d, size_t n)` -- skip = 12u + hs; } else if (ver == 2) { if (len < 16) return NULL; uint64_t ks = rd32(data + 8), ss = rd32(data +...
-- `zr_open` (function) `src/zip_read.c:70` `zr_archive *zr_open(const uint8_t *data, size_t len)`
-- `zr_count` (function) `src/zip_read.c:111` `size_t zr_count(const zr_archive *a)`
-- `zr_name` (function) `src/zip_read.c:113` `const char *zr_name(const zr_archive *a, size_t i)`
-- `zr_find` (function) `src/zip_read.c:115` `long zr_find(const zr_archive *a, const char *name)`
-- `zr_extract` (function) `src/zip_read.c:121` `uint8_t *zr_extract(const zr_archive *a, size_t i, size_t cap, size_t *len)`
-- `zr_free` (function) `src/zip_read.c:156` `void zr_free(zr_archive *a)`
+## src/shims/platform.js
+Depends on: `src/shims/clone.js`
+Imported by: `src/shims/clone.js`
+- `reject` (function) `src/shims/platform.js:6`
+- `DOMQuad.constructor` (method) `src/shims/platform.js:9`
+- `DOMQuad.fromRect` (method) `src/shims/platform.js:10`
+- `DOMQuad.fromQuad` (method) `src/shims/platform.js:11`
+- `DOMQuad.p1` (method) `src/shims/platform.js:12`
+- `DOMQuad.getBounds` (method) `src/shims/platform.js:13`
+- `DOMQuad.toJSON` (method) `src/shims/platform.js:14`
+- `Notification.constructor` (method) `src/shims/platform.js:21`
+- `Notification.close` (method) `src/shims/platform.js:22`
+- `Notification.permission` (method) `src/shims/platform.js:23`
+- `Notification.requestPermission` (method) `src/shims/platform.js:24`
+- `ServiceWorkerContainer.constructor` (method) `src/shims/platform.js:34`
+- `ServiceWorkerContainer.controller` (method) `src/shims/platform.js:35`
+- `ServiceWorkerContainer.register` (method) `src/shims/platform.js:36`
+- `clock` (function) `src/shims/platform.js:41`
+- `GeolocationCoordinates.latitude` (method) `src/shims/platform.js:50`
+- `GeolocationCoordinates.altitudeAccuracy` (method) `src/shims/platform.js:51`
+- `GeolocationCoordinates.toJSON` (method) `src/shims/platform.js:52`
+- `GeolocationPosition.toJSON` (method) `src/shims/platform.js:54`
+- `ask` (function) `src/shims/platform.js:56`
+- `Geolocation.watchPosition` (method) `src/shims/platform.js:65`
+- `Cache.#key` (method) `src/shims/platform.js:77` -- m = new Map(); constructor(k) { K.guard(k); }
+- `Cache.#find` (method) `src/shims/platform.js:78` -- m = new Map(); constructor(k) { K.guard(k); } key(r, o) { const u = new g.URL(typeof r === 'string' || r instanceof...
+- `Cache.match` (method) `src/shims/platform.js:79` -- m = new Map(); constructor(k) { K.guard(k); } key(r, o) { const u = new g.URL(typeof r === 'string' || r instanceof...
+- `Cache.matchAll` (method) `src/shims/platform.js:80`
+- `Cache.put` (method) `src/shims/platform.js:81`
+- `Cache.add` (method) `src/shims/platform.js:82`
+- `Cache.addAll` (method) `src/shims/platform.js:83`
+- `Cache.delete` (method) `src/shims/platform.js:84`
+- `Cache.keys` (method) `src/shims/platform.js:85`
+- `CacheStorage.open` (method) `src/shims/platform.js:90` -- m = new Map(); constructor(k) { K.guard(k); }
+- `CacheStorage.match` (method) `src/shims/platform.js:91`
+- `MediaStreamTrack.kind` (method) `src/shims/platform.js:97`
+- `MediaStream.constructor` (method) `src/shims/platform.js:100`
+- `MediaStream.id` (method) `src/shims/platform.js:101`
+- `MediaStream.getTrackById` (method) `src/shims/platform.js:102`
+- `TrustedTypePolicyFactory.createPolicy` (method) `src/shims/platform.js:127` -- d = null; constructor(k) { K.guard(k); }
+- `TrustedTypePolicyFactory.isHTML` (method) `src/shims/platform.js:128`
+- `TrustedTypePolicyFactory.emptyHTML` (method) `src/shims/platform.js:129`
+- `clean` (function) `src/shims/platform.js:136`
+- `id.setHTML` (method) `src/shims/platform.js:139`
+- `id.setHTMLUnsafe` (method) `src/shims/platform.js:140`
+- `id.scrollLeftMax` (method) `src/shims/platform.js:141`
+- `ProcessingInstruction.srcObject` (method) `src/shims/platform.js:154`
+- `ProcessingInstruction.srcObject` (method) `src/shims/platform.js:155`
+- `ProcessingInstruction.requestVideoFrameCallback` (method) `src/shims/platform.js:158`
+- `ProcessingInstruction.cancelVideoFrameCallback` (method) `src/shims/platform.js:159`
 
-## src/zoom.c
-Depends on: `include/zoom.h`
-- `zm_clamp` (function) `src/zoom.c:14` `int zm_clamp(int pct)`
-- `zm_zoom_in` (function) `src/zoom.c:20` `int zm_zoom_in(int pct)`
-- `zm_zoom_out` (function) `src/zoom.c:28` `int zm_zoom_out(int pct)`
-- `zm_reset` (function) `src/zoom.c:36` `int zm_reset(void)`
-- `zm_scale` (function) `src/zoom.c:40` `double zm_scale(int pct)`
-- `zm_apply` (function) `src/zoom.c:44` `double zm_apply(double base_px, int pct)`
+## src/shims/scheduler.js
+- `pump` (function) `src/shims/scheduler.js:9`
+- `arm` (function) `src/shims/scheduler.js:17`
+- `post` (function) `src/shims/scheduler.js:18`
+- `stop` (function) `src/shims/scheduler.js:23`
+- `enter` (function) `src/shims/scheduler.js:25`
+- `Scheduler.constructor` (method) `src/shims/scheduler.js:30`
+- `Scheduler.postTask` (method) `src/shims/scheduler.js:31`
+- `Scheduler.yield` (method) `src/shims/scheduler.js:36`
+- `fixed` (function) `src/shims/scheduler.js:39` -- const enter = () => { t.n = ++seq; queue.push(t); arm(); }; if (delay > 0) timer = soon(enter, delay); else enter()...
+- `TaskPriorityChangeEvent.constructor` (method) `src/shims/scheduler.js:43`
+- `TaskPriorityChangeEvent.previousPriority` (method) `src/shims/scheduler.js:44`
+- `TaskController.constructor` (method) `src/shims/scheduler.js:52`
+- `TaskController.setPriority` (method) `src/shims/scheduler.js:53`
 
-## tools/csplit.py
-- `skip_ws_comments` (function) `tools/csplit.py:43` `def skip_ws_comments(j)`
-- `strip_comments` (function) `tools/csplit.py:124` `def strip_comments(s)`
-- `strip_strings` (function) `tools/csplit.py:129` `def strip_strings(s)`
-- `unit_of` (function) `tools/csplit.py:167` `def unit_of(line)`
-- `unstatic` (function) `tools/csplit.py:198` `def unstatic(s)`
+## src/shims/storage.js
+- `P` (function) `src/shims/storage.js:7`
+- `need` (function) `src/shims/storage.js:8`
+- `put` (function) `src/shims/storage.js:9`
+- `drop` (function) `src/shims/storage.js:14`
+- `Storage.constructor` (method) `src/shims/storage.js:16`
+- `Storage.length` (method) `src/shims/storage.js:17`
+- `Storage.key` (method) `src/shims/storage.js:18`
+- `Storage.getItem` (method) `src/shims/storage.js:19`
+- `Storage.setItem` (method) `src/shims/storage.js:20`
+- `Storage.removeItem` (method) `src/shims/storage.js:21`
+- `Storage.clear` (method) `src/shims/storage.js:22`
+- `make` (function) `src/shims/storage.js:26`
+- `item` (function) `src/shims/storage.js:28`
+- `Storage.set` (method) `src/shims/storage.js:31`
+- `Storage.deleteProperty` (method) `src/shims/storage.js:33`
+- `Storage.defineProperty` (method) `src/shims/storage.js:36`
+- `Storage.seed` (method) `src/shims/storage.js:42`
+- `Storage.take` (method) `src/shims/storage.js:43`
 
-## tools/css_props.py
-- `cstr` (function) `tools/css_props.py:25` `def cstr(s)`
-- `main` (function) `tools/css_props.py:29` `def main()`
+## src/shims/streams.js
+- `one` (function) `src/shims/streams.js:5`
+- `constructor` (method) `src/shims/streams.js:14`
+- `readable` (method) `src/shims/streams.js:19`
 
-## tools/fbench.py
-- `load_baseline` (function) `tools/fbench.py:53` `def load_baseline()`
-- `load_current` (function) `tools/fbench.py:66` `def load_current()`
-- `luma` (function) `tools/fbench.py:79` `def luma(img)`
-- `bands` (function) `tools/fbench.py:83` `def bands(fd, ff, band)`
-- `sbs` (function) `tools/fbench.py:95` `def sbs(name, start, nrows)`
-- `publish_readme` (function) `tools/fbench.py:114` `def publish_readme(name, score)` -- Rewrite the README picture of `name` and the score printed beside its label.
-- `run_timer` (function) `tools/fbench.py:140` `def run_timer(tool, pages, runs)` -- Runs a timing tool over the pages; returns ({name: median ms}, exit code).
-- `load_timing_baseline` (function) `tools/fbench.py:158` `def load_timing_baseline()`
-- `publish_timing` (function) `tools/fbench.py:171` `def publish_timing(rows)` -- Rewrites the README timing table (between the markers) for the README pages timed.
-- `timing` (function) `tools/fbench.py:193` `def timing(names, runs, readme)`
-- `main` (function) `tools/fbench.py:227` `def main()`
+## src/shims/svg_attrs.js
+- `SVGNumberList.constructor` (method) `src/shims/svg_attrs.js:11`
+- `SVGNumberList.#read` (method) `src/shims/svg_attrs.js:12`
+- `SVGNumberList.#write` (method) `src/shims/svg_attrs.js:13` -- read() { return String(this.#e.getAttribute(this.#a) || '').trim().split(/[\s,]+/).map(parseFloat).filter(isFinite); }
+- `SVGNumberList.#at` (method) `src/shims/svg_attrs.js:14` -- read() { return String(this.#e.getAttribute(this.#a) || '').trim().split(/[\s,]+/).map(parseFloat).filter(isFinite)...
+- `SVGNumberList.length` (method) `src/shims/svg_attrs.js:15` -- read() { return String(this.#e.getAttribute(this.#a) || '').trim().split(/[\s,]+/).map(parseFloat).filter(isFinite)...
+- `SVGNumberList.numberOfItems` (method) `src/shims/svg_attrs.js:16`
+- `SVGNumberList.clear` (method) `src/shims/svg_attrs.js:17`
+- `SVGNumberList.getItem` (method) `src/shims/svg_attrs.js:18`
+- `SVGNumberList.initialize` (method) `src/shims/svg_attrs.js:19`
+- `SVGNumberList.appendItem` (method) `src/shims/svg_attrs.js:20`
+- `SVGNumberList.insertItemBefore` (method) `src/shims/svg_attrs.js:21`
+- `SVGNumberList.replaceItem` (method) `src/shims/svg_attrs.js:22`
+- `SVGNumberList.removeItem` (method) `src/shims/svg_attrs.js:23`
+- `SVGAngle.constructor` (method) `src/shims/svg_attrs.js:27`
+- `SVGAngle.#read` (method) `src/shims/svg_attrs.js:28`
+- `SVGAngle.unitType` (method) `src/shims/svg_attrs.js:29` -- read() { const m = /^\s*([-+]?[\d.]+(?:e[-+]?\d+)?)(deg|grad|rad)?\s*$/i.exec(this.#e.getAttribute(this.#a) || '')...
+- `SVGAngle.value` (method) `src/shims/svg_attrs.js:30`
+- `SVGAngle.value` (method) `src/shims/svg_attrs.js:31`
+- `SVGAngle.valueInSpecifiedUnits` (method) `src/shims/svg_attrs.js:32`
+- `SVGAngle.valueInSpecifiedUnits` (method) `src/shims/svg_attrs.js:33`
+- `SVGAngle.valueAsString` (method) `src/shims/svg_attrs.js:34`
+- `SVGAngle.valueAsString` (method) `src/shims/svg_attrs.js:35`
+- `SVGAngle.newValueSpecifiedUnits` (method) `src/shims/svg_attrs.js:36`
+- `SVGAngle.convertToSpecifiedUnits` (method) `src/shims/svg_attrs.js:37`
+- `animated` (function) `src/shims/svg_attrs.js:42`
+- `scalar` (function) `src/shims/svg_attrs.js:44` -- get value() { const [v, u] = this.#read(); return u === 'rad' ? v * 180 / Math.PI : u === 'grad' ? v * 0.9 : v; }...
+- `set` (function) `src/shims/svg_attrs.js:47`
+- `get2` (function) `src/shims/svg_attrs.js:48`
+- `choice` (function) `src/shims/svg_attrs.js:54` -- K.constants(SVGAngle, { SVG_ANGLETYPE_UNKNOWN: 0, SVG_ANGLETYPE_UNSPECIFIED: 1, SVG_ANGLETYPE_DEG: 2...
+- `names` (function) `src/shims/svg_attrs.js:59`
+- `at` (function) `src/shims/svg_attrs.js:60`
+- `consts` (function) `src/shims/svg_attrs.js:61`
+- `SVGAngle.at` (method) `src/shims/svg_attrs.js:81`
+- `shared` (function) `src/shims/svg_attrs.js:85`
+- `plain` (function) `src/shims/svg_attrs.js:119`
+- `SVGUnitTypes.crossOrigin` (method) `src/shims/svg_attrs.js:123`
+- `SVGUnitTypes.fetchPriority` (method) `src/shims/svg_attrs.js:124`
+- `SVGUnitTypes.at` (method) `src/shims/svg_attrs.js:127`
 
-## tools/ffbreaks.py
-- `samples` (function) `tools/ffbreaks.py:55` `def samples()`
-- `main` (function) `tools/ffbreaks.py:68` `def main()`
+## src/shims/svg_dom.js
+- `link` (function) `src/shims/svg_dom.js:11`
+- `viewport` (function) `src/shims/svg_dom.js:22`
+- `length` (function) `src/shims/svg_dom.js:24`
+- `size` (function) `src/shims/svg_dom.js:29`
+- `SVGLength.constructor` (method) `src/shims/svg_dom.js:31`
+- `SVGLength.unitType` (method) `src/shims/svg_dom.js:32`
+- `SVGLength.value` (method) `src/shims/svg_dom.js:33`
+- `SVGLength.value` (method) `src/shims/svg_dom.js:34`
+- `SVGLength.valueInSpecifiedUnits` (method) `src/shims/svg_dom.js:35`
+- `SVGLength.valueInSpecifiedUnits` (method) `src/shims/svg_dom.js:36`
+- `SVGLength.valueAsString` (method) `src/shims/svg_dom.js:37`
+- `SVGLength.valueAsString` (method) `src/shims/svg_dom.js:38`
+- `SVGLength.newValueSpecifiedUnits` (method) `src/shims/svg_dom.js:39`
+- `SVGLength.convertToSpecifiedUnits` (method) `src/shims/svg_dom.js:40`
+- `once` (function) `src/shims/svg_dom.js:50`
+- `lengths` (function) `src/shims/svg_dom.js:51`
+- `text` (function) `src/shims/svg_dom.js:56` -- K.constants(SVGLength, { SVG_LENGTHTYPE_UNKNOWN: 0, SVG_LENGTHTYPE_NUMBER: 1, SVG_LENGTHTYPE_PERCENTAGE: 2...
+- `box` (function) `src/shims/svg_dom.js:63`
+- `ratio` (function) `src/shims/svg_dom.js:65`
+- `SVGPreserveAspectRatio.viewBox` (method) `src/shims/svg_dom.js:69`
+- `SVGPreserveAspectRatio.preserveAspectRatio` (method) `src/shims/svg_dom.js:70`
+- `M` (function) `src/shims/svg_dom.js:74` -- class SVGRect { constructor(k, e) { K.guard(k); owner.set(this, e); } } ['x', 'y', 'width', 'height'].forEach((k, i)...
+- `SVGTransform.constructor` (method) `src/shims/svg_dom.js:78`
+- `SVGTransform.type` (method) `src/shims/svg_dom.js:79`
+- `SVGTransform.setMatrix` (method) `src/shims/svg_dom.js:80`
+- `SVGTransform.setRotate` (method) `src/shims/svg_dom.js:81`
+- `set` (function) `src/shims/svg_dom.js:84`
+- `transforms` (function) `src/shims/svg_dom.js:85`
+- `SVGTransformList.constructor` (method) `src/shims/svg_dom.js:96` -- e; #attr; #seen = null; #l = [];
+- `SVGTransformList.#read` (method) `src/shims/svg_dom.js:97`
+- `SVGTransformList.#write` (method) `src/shims/svg_dom.js:98` -- read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen) { this.#seen = v; this.#l =...
+- `SVGTransformList.#own` (method) `src/shims/svg_dom.js:99` -- read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen) { this.#seen = v; this.#l =...
+- `SVGTransformList.numberOfItems` (method) `src/shims/svg_dom.js:100` -- read() { const v = this.#e.getAttribute(this.#attr) || ''; if (v !== this.#seen) { this.#seen = v; this.#l =...
+- `SVGTransformList.clear` (method) `src/shims/svg_dom.js:101`
+- `SVGTransformList.initialize` (method) `src/shims/svg_dom.js:102`
+- `SVGTransformList.getItem` (method) `src/shims/svg_dom.js:103`
+- `SVGTransformList.insertItemBefore` (method) `src/shims/svg_dom.js:104`
+- `SVGTransformList.replaceItem` (method) `src/shims/svg_dom.js:105`
+- `SVGTransformList.removeItem` (method) `src/shims/svg_dom.js:106`
+- `SVGTransformList.appendItem` (method) `src/shims/svg_dom.js:107`
+- `SVGTransformList.createSVGTransformFromMatrix` (method) `src/shims/svg_dom.js:108`
+- `SVGTransformList.consolidate` (method) `src/shims/svg_dom.js:109`
+- `tlist` (function) `src/shims/svg_dom.js:113`
+- `own` (function) `src/shims/svg_dom.js:116`
+- `fit` (function) `src/shims/svg_dom.js:117`
+- `ctm` (function) `src/shims/svg_dom.js:123`
+- `arc` (function) `src/shims/svg_dom.js:135`
+- `k` (function) `src/shims/svg_dom.js:139`
+- `flatten` (function) `src/shims/svg_dom.js:145` -- } /* ---- geometry ---- const STEPS = 24, MAX_POINTS = 200000; function arc(out, x0, y0, rx, ry, phi, large, sweep...
+- `to` (function) `src/shims/svg_dom.js:157`
+- `cubic` (function) `src/shims/svg_dom.js:158`
+- `quad` (function) `src/shims/svg_dom.js:159`
+- `n` (function) `src/shims/svg_dom.js:177`
+- `ring` (function) `src/shims/svg_dom.js:178`
+- `outline` (function) `src/shims/svg_dom.js:179`
+- `L` (function) `src/shims/svg_dom.js:180`
+- `join` (function) `src/shims/svg_dom.js:192`
+- `textBox` (function) `src/shims/svg_dom.js:195`
+- `bounds` (function) `src/shims/svg_dom.js:202`
+- `step` (function) `src/shims/svg_dom.js:215`
+- `measure` (function) `src/shims/svg_dom.js:216`
+- `SVGTransformList.pathLength` (method) `src/shims/svg_dom.js:221`
+- `SVGTransformList.getTotalLength` (method) `src/shims/svg_dom.js:222`
+- `SVGTransformList.getPointAtLength` (method) `src/shims/svg_dom.js:223`
+- `even` (function) `src/shims/svg_dom.js:224`
+- `SVGTransformList.isPointInFill` (method) `src/shims/svg_dom.js:224`
+- `w` (function) `src/shims/svg_dom.js:225`
+- `SVGTransformList.isPointInStroke` (method) `src/shims/svg_dom.js:225`
+- `SVGPointList.#put` (method) `src/shims/svg_dom.js:229` -- e; constructor(k, e) { K.guard(k); this.#e = e; }
+- `SVGPointList.numberOfItems` (method) `src/shims/svg_dom.js:230` -- e; constructor(k, e) { K.guard(k); this.#e = e; } put(l) { this.#e.setAttribute('points', l.map(p =>...
+- `SVGPointList.clear` (method) `src/shims/svg_dom.js:231`
+- `SVGPointList.getItem` (method) `src/shims/svg_dom.js:232`
+- `SVGPointList.appendItem` (method) `src/shims/svg_dom.js:233`
+- `SVGPointList.insertItemBefore` (method) `src/shims/svg_dom.js:234`
+- `SVGPointList.replaceItem` (method) `src/shims/svg_dom.js:235`
+- `SVGPointList.removeItem` (method) `src/shims/svg_dom.js:236`
+- `SVGPointList.getNumberOfChars` (method) `src/shims/svg_dom.js:242`
+- `SVGPointList.getSubStringLength` (method) `src/shims/svg_dom.js:243`
+- `SVGPointList.createSVGPoint` (method) `src/shims/svg_dom.js:247`
+- `SVGPointList.createSVGLength` (method) `src/shims/svg_dom.js:248`
+- `SVGPointList.createSVGTransform` (method) `src/shims/svg_dom.js:249`
+- `iface0` (function) `src/shims/svg_dom.js:254`
+- `SVGStringList.#get` (method) `src/shims/svg_dom.js:271` -- e; #a; constructor(k, e, a) { K.guard(k); this.#e = e; this.#a = a; }
+- `SVGStringList.length` (method) `src/shims/svg_dom.js:272` -- e; #a; constructor(k, e, a) { K.guard(k); this.#e = e; this.#a = a; } get() { return...
+- `SVGStringList.getItem` (method) `src/shims/svg_dom.js:273`
+- `SVGStringList.appendItem` (method) `src/shims/svg_dom.js:274`
+- `SVGStringList.clear` (method) `src/shims/svg_dom.js:275`
 
-## tools/ffgeom.py
-- `load_rows` (function) `tools/ffgeom.py:116` `def load_rows(path)`
-- `lum` (function) `tools/ffgeom.py:169` `def lum(p)`
-- `lum_at` (function) `tools/ffgeom.py:181` `def lum_at(x, y)`
-- `bit` (function) `tools/ffgeom.py:206` `def bit(grid_row, cell, origin)`
-- `word` (function) `tools/ffgeom.py:209` `def word(grid_row, origin)`
-- `decode` (function) `tools/ffgeom.py:239` `def decode(path)`
-- `probe` (function) `tools/ffgeom.py:265` `def probe(page, selector, out_html)`
-- `height_probe` (function) `tools/ffgeom.py:279` `def height_probe(page, out_html)`
-- `height` (function) `tools/ffgeom.py:292` `def height(path)` -- Decodes the scrollHeight carried by the #__ffh sentinel: the probe encodes one rect (its height), which decode()...
-- `main` (function) `tools/ffgeom.py:301` `def main(argv)`
+## src/shims/top_layer.js
+- `mark` (function) `src/shims/top_layer.js:9`
+- `toggled` (function) `src/shims/top_layer.js:12`
+- `queueToggle` (function) `src/shims/top_layer.js:13`
+- `check` (function) `src/shims/top_layer.js:14`
+- `owner` (function) `src/shims/top_layer.js:22` -- const MARK = 'data-fzt', state = new WeakMap(), autos = [], modals = [], watchers = []; const mark = (e, v) => { if...
+- `show` (function) `src/shims/top_layer.js:27`
+- `hide` (function) `src/shims/top_layer.js:37`
+- `popover` (method) `src/shims/top_layer.js:48`
+- `popover` (method) `src/shims/top_layer.js:49`
+- `showPopover` (method) `src/shims/top_layer.js:50`
+- `hidePopover` (method) `src/shims/top_layer.js:51`
+- `togglePopover` (method) `src/shims/top_layer.js:52`
+- `closeDialog` (function) `src/shims/top_layer.js:57`
+- `openDialog` (function) `src/shims/top_layer.js:66`
+- `requestClose` (function) `src/shims/top_layer.js:75`
+- `returnValue` (method) `src/shims/top_layer.js:77`
+- `closedBy` (method) `src/shims/top_layer.js:78`
+- `closedBy` (method) `src/shims/top_layer.js:79`
+- `show` (method) `src/shims/top_layer.js:80`
+- `close` (method) `src/shims/top_layer.js:81`
+- `byId` (function) `src/shims/top_layer.js:85` -- before.set(e, d.activeElement); if (modal) { mark(e, 'm'); modals.push(e); } e.setAttribute('open', '')...
+- `target` (function) `src/shims/top_layer.js:87`
+- `setTarget` (function) `src/shims/top_layer.js:88`
+- `popoverTargetElement` (method) `src/shims/top_layer.js:90`
+- `popoverTargetAction` (method) `src/shims/top_layer.js:91`
+- `popoverTargetAction` (method) `src/shims/top_layer.js:92`
+- `commandForElement` (method) `src/shims/top_layer.js:96`
+- `command` (method) `src/shims/top_layer.js:97`
+- `command` (function) `src/shims/top_layer.js:99`
+- `CloseWatcher.constructor` (method) `src/shims/top_layer.js:133` -- on = true;
+- `CloseWatcher.requestClose` (method) `src/shims/top_layer.js:134`
+- `CloseWatcher.close` (method) `src/shims/top_layer.js:135`
+- `CloseWatcher.destroy` (method) `src/shims/top_layer.js:136`
 
-## tools/fflive.py
-- `main` (function) `tools/fflive.py:23` `def main()`
+## src/shims/tracks.js
+- `time` (function) `src/shims/tracks.js:9` -- Timed text (HTML 4.8.11.11, WebVTT), media metadata, and the collections and event interfaces that hold * the pieces...
+- `TextTrackCue.constructor` (method) `src/shims/tracks.js:11`
+- `TextTrackCue.track` (method) `src/shims/tracks.js:12`
+- `TextTrackCue.startTime` (method) `src/shims/tracks.js:13`
+- `TextTrackCue.endTime` (method) `src/shims/tracks.js:14`
+- `TextTrackCue.pauseOnExit` (method) `src/shims/tracks.js:15`
+- `VTTCue.constructor` (method) `src/shims/tracks.js:19`
+- `VTTCue.getCueAsHTML` (method) `src/shims/tracks.js:23`
+- `listClass` (function) `src/shims/tracks.js:33` -- constructor(start, end, text) { if (arguments.length < 3) throw new TypeError(`VTTCue constructor: At least 3...
+- `list` (function) `src/shims/tracks.js:37`
+- `TextTrack.constructor` (method) `src/shims/tracks.js:56`
+- `TextTrack.kind` (method) `src/shims/tracks.js:57`
+- `TextTrack.language` (method) `src/shims/tracks.js:58`
+- `TextTrack.mode` (method) `src/shims/tracks.js:59`
+- `TextTrack.mode` (method) `src/shims/tracks.js:60`
+- `TextTrack.cues` (method) `src/shims/tracks.js:61`
+- `TextTrack.activeCues` (method) `src/shims/tracks.js:62`
+- `TextTrack.addCue` (method) `src/shims/tracks.js:63`
+- `TextTrack.removeCue` (method) `src/shims/tracks.js:64`
+- `watch` (function) `src/shims/tracks.js:69` -- class TextTrack extends g.EventTarget { constructor(k, s) { K.guard(k); super(); V.set(this, Object.assign({ mode...
+- `TextTrack.textTracks` (method) `src/shims/tracks.js:82`
+- `TextTrack.addTextTrack` (method) `src/shims/tracks.js:83`
+- `parse` (function) `src/shims/tracks.js:93`
+- `load` (function) `src/shims/tracks.js:104`
+- `TextTrack.track` (method) `src/shims/tracks.js:111`
+- `TextTrack.kind` (method) `src/shims/tracks.js:112`
+- `TextTrack.src` (method) `src/shims/tracks.js:113`
+- `TextTrack.default` (method) `src/shims/tracks.js:114`
+- `MediaMetadata.constructor` (method) `src/shims/tracks.js:121`
+- `MediaMetadata.artwork` (method) `src/shims/tracks.js:122`
+- `MediaMetadata.artwork` (method) `src/shims/tracks.js:123`
+- `AnimationPlaybackEvent.constructor` (method) `src/shims/tracks.js:130`
+- `AnimationPlaybackEvent.currentTime` (method) `src/shims/tracks.js:131`
+- `AnimationPlaybackEvent.value` (method) `src/shims/tracks.js:148`
+- `AnimationPlaybackEvent.value` (method) `src/shims/tracks.js:149`
+- `named` (function) `src/shims/tracks.js:153`
 
-## tools/ffq.py
-- `main` (function) `tools/ffq.py:22` `def main()`
+## src/shims/url_pattern.js
+- `compile` (function) `src/shims/url_pattern.js:6`
+- `mod` (function) `src/shims/url_pattern.js:31`
+- `split` (function) `src/shims/url_pattern.js:36` -- else if (c === '*') { body = '.*'; i++; } if (name === null) name = String(n++); if (names.includes(name)) throw...
+- `URLPattern.constructor` (method) `src/shims/url_pattern.js:46`
+- `URLPattern.#match` (method) `src/shims/url_pattern.js:53`
+- `URLPattern.test` (method) `src/shims/url_pattern.js:58`
+- `URLPattern.hasRegExpGroups` (method) `src/shims/url_pattern.js:59`
 
-## tools/ffshot.py
-- `main` (function) `tools/ffshot.py:24` `def main()`
+## src/shims/waapi.js
+- `now` (function) `src/shims/waapi.js:8`
+- `bezier` (function) `src/shims/waapi.js:11` -- Web Animations 1 (spec/js_web.md 2): a running animation writes the interpolated value over the * inline style once...
+- `f` (function) `src/shims/waapi.js:12`
+- `steps` (function) `src/shims/waapi.js:21`
+- `linearFn` (function) `src/shims/waapi.js:26`
+- `easing` (function) `src/shims/waapi.js:36`
+- `rgba` (function) `src/shims/waapi.js:54`
+- `split` (function) `src/shims/waapi.js:73`
+- `blend` (function) `src/shims/waapi.js:86`
+- `add` (function) `src/shims/waapi.js:112`
+- `frames` (function) `src/shims/waapi.js:122`
+- `timing` (function) `src/shims/waapi.js:152`
+- `computed` (function) `src/shims/waapi.js:169`
+- `overall` (function) `src/shims/waapi.js:178`
+- `AnimationEffect.constructor` (method) `src/shims/waapi.js:188`
+- `AnimationEffect.getTiming` (method) `src/shims/waapi.js:189`
+- `AnimationEffect.getComputedTiming` (method) `src/shims/waapi.js:190`
+- `AnimationEffect.updateTiming` (method) `src/shims/waapi.js:195`
+- `KeyframeEffect.constructor` (method) `src/shims/waapi.js:198`
+- `KeyframeEffect.target` (method) `src/shims/waapi.js:204`
+- `KeyframeEffect.target` (method) `src/shims/waapi.js:205`
+- `KeyframeEffect.pseudoElement` (method) `src/shims/waapi.js:206`
+- `KeyframeEffect.pseudoElement` (method) `src/shims/waapi.js:207`
+- `KeyframeEffect.composite` (method) `src/shims/waapi.js:208`
+- `KeyframeEffect.composite` (method) `src/shims/waapi.js:209`
+- `KeyframeEffect.iterationComposite` (method) `src/shims/waapi.js:210`
+- `KeyframeEffect.iterationComposite` (method) `src/shims/waapi.js:211`
+- `KeyframeEffect.getKeyframes` (method) `src/shims/waapi.js:212`
+- `KeyframeEffect.setKeyframes` (method) `src/shims/waapi.js:213`
+- `own` (function) `src/shims/waapi.js:218` -- get target() { return P(this).target; } set target(v) { const s = P(this); if (s.animation) release(s.animation)...
+- `sample` (function) `src/shims/waapi.js:219`
+- `base` (function) `src/shims/waapi.js:225`
+- `paint` (function) `src/shims/waapi.js:236`
+- `release` (function) `src/shims/waapi.js:249`
+- `attach` (function) `src/shims/waapi.js:253`
+- `frame` (function) `src/shims/waapi.js:262`
+- `tick` (function) `src/shims/waapi.js:269`
+- `wake` (function) `src/shims/waapi.js:270`
+- `promise` (function) `src/shims/waapi.js:275`
+- `fire` (function) `src/shims/waapi.js:276`
+- `replaced` (function) `src/shims/waapi.js:277`
+- `settle` (function) `src/shims/waapi.js:285`
+- `Animation.constructor` (method) `src/shims/waapi.js:294`
+- `Animation.id` (method) `src/shims/waapi.js:301`
+- `Animation.effect` (method) `src/shims/waapi.js:302`
+- `Animation.effect` (method) `src/shims/waapi.js:303`
+- `Animation.timeline` (method) `src/shims/waapi.js:304`
+- `Animation.startTime` (method) `src/shims/waapi.js:305`
+- `Animation.startTime` (method) `src/shims/waapi.js:306`
+- `t` (function) `src/shims/waapi.js:307`
+- `Animation.currentTime` (method) `src/shims/waapi.js:307`
+- `Animation.currentTime` (method) `src/shims/waapi.js:308`
+- `Animation.playbackRate` (method) `src/shims/waapi.js:315`
+- `Animation.playbackRate` (method) `src/shims/waapi.js:316`
+- `Animation.playState` (method) `src/shims/waapi.js:317`
+- `Animation.replaceState` (method) `src/shims/waapi.js:318`
+- `Animation.pending` (method) `src/shims/waapi.js:319`
+- `Animation.ready` (method) `src/shims/waapi.js:320`
+- `Animation.finished` (method) `src/shims/waapi.js:321`
+- `Animation.#over` (method) `src/shims/waapi.js:322`
+- `Animation.play` (method) `src/shims/waapi.js:323` -- over() { const s = P(this), t = this.currentTime, end = s.effect ? endOf(P(s.effect).timing) : 0; return t !== null...
+- `Animation.pause` (method) `src/shims/waapi.js:330`
+- `Animation.finish` (method) `src/shims/waapi.js:331`
+- `Animation.cancel` (method) `src/shims/waapi.js:336`
+- `Animation.reverse` (method) `src/shims/waapi.js:340`
+- `Animation.updatePlaybackRate` (method) `src/shims/waapi.js:341`
+- `Animation.persist` (method) `src/shims/waapi.js:342`
+- `Animation.commitStyles` (method) `src/shims/waapi.js:343`
+- `relevant` (function) `src/shims/waapi.js:353`
+- `Home` (function) `src/shims/waapi.js:359`
+- `DocumentTimeline.animate` (method) `src/shims/waapi.js:361`
+- `DocumentTimeline.getAnimations` (method) `src/shims/waapi.js:362`
 
-## tools/fftime.py
-- `main` (function) `tools/fftime.py:38` `def main()`
+## src/shims/web_audio.js
+- `num` (function) `src/shims/web_audio.js:15`
+- `time` (function) `src/shims/web_audio.js:16`
+- `bad` (function) `src/shims/web_audio.js:17`
+- `C` (function) `src/shims/web_audio.js:18`
+- `plane` (function) `src/shims/web_audio.js:22` -- const O = { NODE: 0, CONNECT: 1, CONNECT_P: 2, CUT: 3, SET: 4, PSET: 5, PGET: 6, KRATE: 7, CANCEL: 8, START: 9...
+- `AudioBuffer.constructor` (method) `src/shims/web_audio.js:24`
+- `AudioBuffer.sampleRate` (method) `src/shims/web_audio.js:30`
+- `AudioBuffer.getChannelData` (method) `src/shims/web_audio.js:31`
+- `AudioBuffer.copyFromChannel` (method) `src/shims/web_audio.js:32`
+- `AudioBuffer.copyToChannel` (method) `src/shims/web_audio.js:33`
+- `makeBuffer` (function) `src/shims/web_audio.js:36`
+- `load` (function) `src/shims/web_audio.js:38` -- constructor(o) { if (!o || typeof o !== 'object') throw new TypeError('AudioBuffer constructor: Argument 1 is...
+- `AudioParam.constructor` (method) `src/shims/web_audio.js:48`
+- `AudioParam.value` (method) `src/shims/web_audio.js:49`
+- `AudioParam.value` (method) `src/shims/web_audio.js:50`
+- `AudioParam.defaultValue` (method) `src/shims/web_audio.js:51`
+- `AudioParam.automationRate` (method) `src/shims/web_audio.js:52`
+- `AudioParam.automationRate` (method) `src/shims/web_audio.js:53`
+- `AudioParam.#ev` (method) `src/shims/web_audio.js:54`
+- `AudioParam.setValueAtTime` (method) `src/shims/web_audio.js:55` -- ev(type, v, t, x) { const s = S(this); if (C(s.c, O.EVENT, s.id, s.p, type, v, t, x || 0) !== 0 && s.c.slot >= 0)...
+- `AudioParam.linearRampToValueAtTime` (method) `src/shims/web_audio.js:56`
+- `AudioParam.exponentialRampToValueAtTime` (method) `src/shims/web_audio.js:57`
+- `AudioParam.setTargetAtTime` (method) `src/shims/web_audio.js:58`
+- `AudioParam.setValueCurveAtTime` (method) `src/shims/web_audio.js:59`
+- `AudioParam.cancelScheduledValues` (method) `src/shims/web_audio.js:64`
+- `AudioParam.cancelAndHoldAtTime` (method) `src/shims/web_audio.js:65`
+- `param` (function) `src/shims/web_audio.js:68`
+- `AudioNode.constructor` (method) `src/shims/web_audio.js:72`
+- `AudioNode.context` (method) `src/shims/web_audio.js:84`
+- `AudioNode.channelCount` (method) `src/shims/web_audio.js:85`
+- `AudioNode.channelCount` (method) `src/shims/web_audio.js:86`
+- `AudioNode.channelCountMode` (method) `src/shims/web_audio.js:92`
+- `AudioNode.channelCountMode` (method) `src/shims/web_audio.js:93`
+- `AudioNode.channelInterpretation` (method) `src/shims/web_audio.js:99`
+- `AudioNode.channelInterpretation` (method) `src/shims/web_audio.js:100`
+- `AudioNode.connect` (method) `src/shims/web_audio.js:101`
+- `AudioNode.disconnect` (method) `src/shims/web_audio.js:110`
+- `AudioScheduledSourceNode.start` (method) `src/shims/web_audio.js:125`
+- `AudioScheduledSourceNode.stop` (method) `src/shims/web_audio.js:126`
+- `begin` (function) `src/shims/web_audio.js:129`
+- `params` (function) `src/shims/web_audio.js:135` -- class AudioDestinationNode extends AudioNode { constructor(k, ctx, n) { super(k, ctx, 0, n); } get maxChannelCount()...
+- `setup` (function) `src/shims/web_audio.js:136`
+- `get` (function) `src/shims/web_audio.js:143`
+- `DelayNode.constructor` (method) `src/shims/web_audio.js:152`
+- `PeriodicWave.constructor` (method) `src/shims/web_audio.js:157`
+- `OscillatorNode.constructor` (method) `src/shims/web_audio.js:167`
+- `OscillatorNode.type` (method) `src/shims/web_audio.js:168`
+- `OscillatorNode.type` (method) `src/shims/web_audio.js:169`
+- `OscillatorNode.setPeriodicWave` (method) `src/shims/web_audio.js:170`
+- `AudioBufferSourceNode.constructor` (method) `src/shims/web_audio.js:174`
+- `AudioBufferSourceNode.buffer` (method) `src/shims/web_audio.js:175`
+- `AudioBufferSourceNode.buffer` (method) `src/shims/web_audio.js:176`
+- `AudioBufferSourceNode.start` (method) `src/shims/web_audio.js:177`
+- `response` (function) `src/shims/web_audio.js:184`
+- `BiquadFilterNode.constructor` (method) `src/shims/web_audio.js:186`
+- `BiquadFilterNode.type` (method) `src/shims/web_audio.js:187`
+- `BiquadFilterNode.getFrequencyResponse` (method) `src/shims/web_audio.js:188`
+- `IIRFilterNode.constructor` (method) `src/shims/web_audio.js:192`
+- `IIRFilterNode.getFrequencyResponse` (method) `src/shims/web_audio.js:198`
+- `WaveShaperNode.constructor` (method) `src/shims/web_audio.js:204`
+- `WaveShaperNode.curve` (method) `src/shims/web_audio.js:205`
+- `WaveShaperNode.curve` (method) `src/shims/web_audio.js:206`
+- `WaveShaperNode.oversample` (method) `src/shims/web_audio.js:207`
+- `ConvolverNode.constructor` (method) `src/shims/web_audio.js:211`
+- `ConvolverNode.normalize` (method) `src/shims/web_audio.js:212`
+- `ConvolverNode.buffer` (method) `src/shims/web_audio.js:213`
+- `AnalyserNode.constructor` (method) `src/shims/web_audio.js:225`
+- `AnalyserNode.frequencyBinCount` (method) `src/shims/web_audio.js:226`
+- `AnalyserNode.#read` (method) `src/shims/web_audio.js:227`
+- `AnalyserNode.getFloatFrequencyData` (method) `src/shims/web_audio.js:228` -- read(what, a, T) { const s = S(this); if (!(a instanceof T)) throw new TypeError(`Argument 1 does not implement...
+- `AnalyserNode.getFloatTimeDomainData` (method) `src/shims/web_audio.js:229`
+- `PannerNode.constructor` (method) `src/shims/web_audio.js:240`
+- `PannerNode.panningModel` (method) `src/shims/web_audio.js:244`
+- `PannerNode.distanceModel` (method) `src/shims/web_audio.js:245`
+- `PannerNode.setPosition` (method) `src/shims/web_audio.js:246`
+- `PannerNode.setOrientation` (method) `src/shims/web_audio.js:247`
+- `AudioListener.constructor` (method) `src/shims/web_audio.js:252`
+- `AudioListener.setPosition` (method) `src/shims/web_audio.js:253`
+- `AudioListener.setOrientation` (method) `src/shims/web_audio.js:254`
+- `scripts` (function) `src/shims/web_audio.js:263`
+- `ended` (function) `src/shims/web_audio.js:273`
+- `release` (function) `src/shims/web_audio.js:274`
+- `BaseAudioContext.constructor` (method) `src/shims/web_audio.js:278`
+- `BaseAudioContext.destination` (method) `src/shims/web_audio.js:284`
+- `BaseAudioContext.currentTime` (method) `src/shims/web_audio.js:285`
+- `BaseAudioContext.createBuffer` (method) `src/shims/web_audio.js:286`
+- `BaseAudioContext.createBufferSource` (method) `src/shims/web_audio.js:287`
+- `BaseAudioContext.createGain` (method) `src/shims/web_audio.js:288`
+- `BaseAudioContext.createBiquadFilter` (method) `src/shims/web_audio.js:289`
+- `BaseAudioContext.createWaveShaper` (method) `src/shims/web_audio.js:290`
+- `BaseAudioContext.createChannelSplitter` (method) `src/shims/web_audio.js:291`
+- `BaseAudioContext.createPeriodicWave` (method) `src/shims/web_audio.js:292`
+- `BaseAudioContext.createScriptProcessor` (method) `src/shims/web_audio.js:293`
+- `BaseAudioContext.decodeAudioData` (method) `src/shims/web_audio.js:294`
+- `turn` (function) `src/shims/web_audio.js:306`
+- `go` (function) `src/shims/web_audio.js:311`
+- `wake` (function) `src/shims/web_audio.js:316`
+- `pump` (function) `src/shims/web_audio.js:317`
+- `ahead` (function) `src/shims/web_audio.js:319`
+- `AudioContext.constructor` (method) `src/shims/web_audio.js:327`
+- `AudioContext.baseLatency` (method) `src/shims/web_audio.js:328`
+- `AudioContext.getOutputTimestamp` (method) `src/shims/web_audio.js:329`
+- `AudioContext.resume` (method) `src/shims/web_audio.js:330`
+- `AudioContext.suspend` (method) `src/shims/web_audio.js:331`
+- `AudioContext.close` (method) `src/shims/web_audio.js:332`
+- `AudioContext.createMediaElementSource` (method) `src/shims/web_audio.js:333`
+- `OfflineAudioContext.constructor` (method) `src/shims/web_audio.js:339`
+- `OfflineAudioContext.length` (method) `src/shims/web_audio.js:344`
+- `OfflineAudioContext.suspend` (method) `src/shims/web_audio.js:345`
+- `OfflineAudioContext.resume` (method) `src/shims/web_audio.js:346`
+- `OfflineAudioContext.startRendering` (method) `src/shims/web_audio.js:347`
 
-## tools/gconsole.py
-- `key` (function) `tools/gconsole.py:22` `def key(line)` -- The words of a message without what changes between two loads (numbers, addresses, quotes).
-- `freedom` (function) `tools/gconsole.py:28` `def freedom(url, wait, shot, tmp, binary)`
-- `firefox` (function) `tools/gconsole.py:43` `def firefox(url, wait)`
-- `main` (function) `tools/gconsole.py:49` `def main()`
 
-## tools/gen_psl.c
-- `vec_push` (function) `tools/gen_psl.c:27` `static void vec_push(vec *v, const char *s)`
-- `cmp_str` (function) `tools/gen_psl.c:38` `static int cmp_str(const void *a, const void *b)`
-- `sort_unique` (function) `tools/gen_psl.c:43` `static void sort_unique(vec *v)` -- v->cap = v->cap ? v->cap * 2 : 1024; v->items = (char **)realloc(v->items, v->cap * sizeof *v->items); if (v->items...
-- `ascii_lower` (function) `tools/gen_psl.c:55` `static void ascii_lower(char *s)` -- /* Sorts then drops adjacent duplicates in place. static void sort_unique(vec *v) { qsort(v->items, v->len, sizeof...
-- `emit` (function) `tools/gen_psl.c:61` `static void emit(const char *name, vec *v)`
-- `main` (function) `tools/gen_psl.c:67` `int main(int argc, char **argv)`
-
-## tools/gen_shims.c
-- `main` (function) `tools/gen_shims.c:10` `int main(int argc, char **argv)`
-
-## tools/guiscroll.py
-Depends on: `tools/guitime.py`
-- `phase_ms` (function) `tools/guiscroll.py:38` `def phase_ms(line, phase)`
-- `one_page` (function) `tools/guiscroll.py:48` `def one_page(binary, page, env, prof, tmp, notches, hover)`
-- `main` (function) `tools/guiscroll.py:95` `def main()`
-- `procs_display` (function) `tools/guiscroll.py:149` `def procs_display(procs)` -- The X display guitime.start_display put Xvfb on (it is the second process's argv).
-
-## tools/guishot.py
-Depends on: `tools/guitime.py`
-- `xdo` (function) `tools/guishot.py:47` `def xdo(env)`
-- `drag` (function) `tools/guishot.py:52` `def drag(xenv, spec)`
-- `act` (function) `tools/guishot.py:64` `def act(xenv, spec)` -- One step of --act.
-- `main` (function) `tools/guishot.py:89` `def main()`
-
-## tools/guistall.py
-Depends on: `tools/guitime.py`
-- `phases_of` (function) `tools/guistall.py:37` `def phases_of(lines)`
-- `drive` (function) `tools/guistall.py:49` `def drive(xenv)`
-- `xdo` (function) `tools/guistall.py:50` `def xdo()`
-- `one_page` (function) `tools/guistall.py:66` `def one_page(a, url, env, tmp)`
-- `main` (function) `tools/guistall.py:95` `def main()`
-
-## tools/guitime.py
-Imported by: `tools/guiscroll.py`, `tools/guishot.py`, `tools/guistall.py`
-- `start_display` (function) `tools/guitime.py:34` `def start_display(workdir)` -- Starts Xvfb and a nested weston; returns (env, processes) or None when unavailable.
-- `one_run` (function) `tools/guitime.py:67` `def one_run(binary, page, env, hosts_dir, tmp)`
-- `main` (function) `tools/guitime.py:96` `def main()`
-
-## tools/idl_dump.js
-- `walk` (function) `tools/idl_dump.js:2`
-
-## tools/idl_lengths.py
-- `load` (function) `tools/idl_lengths.py:18` `def load(path)`
-- `keep` (function) `tools/idl_lengths.py:28` `def keep(key)`
-- `main` (function) `tools/idl_lengths.py:37` `def main()`
-
-## tools/idl_parents.py
-- `main` (function) `tools/idl_parents.py:32` `def main()`
-
-## tools/mutate.py
-- `line_sites` (function) `tools/mutate.py:41` `def line_sites(text)`
-- `mutate_line` (function) `tools/mutate.py:75` `def mutate_line(line, op)`
-- `find_modules` (function) `tools/mutate.py:107` `def find_modules(root)`
-- `run_make` (function) `tools/mutate.py:116` `def run_make(root, target)`
-- `run_bin` (function) `tools/mutate.py:125` `def run_bin(path)`
-- `main` (function) `tools/mutate.py:137` `def main(argv)`
-
-## tools/pngdiff.c
-- `pd_reader_close` (function) `tools/pngdiff.c:79` `static void pd_reader_close(pd_reader *r)`
-- `pd_reader_open` (function) `tools/pngdiff.c:88` `static int pd_reader_open(pd_reader *r, const char *path)` -- Opens `path` and normalises whatever colour type it carries into 8-bit RGB, so * the two passes below can assume...
-- `png_set_background` (function) `tools/pngdiff.c:116` `png_set_background(r->png, &(png_color_16)` -- Compose against white rather than dropping alpha: a transparent region of a screenshot is what the viewer would see...
-- `pd_lum` (function) `tools/pngdiff.c:141` `static double pd_lum(const png_byte *p)`
-- `pd_background` (function) `tools/pngdiff.c:147` `static int pd_background(const char *path, double *out_bg)` -- Pass 1: the modal luminance IS the page background.
-- `pd_profile_of` (function) `tools/pngdiff.c:175` `static int pd_profile_of(const char *path, pd_profile *out)` -- int b = (int)(pd_lum(&r.row[(size_t)x * 3u]) + 0.5); if (b < 0) b = 0; if (b > 255) b = 255; hist[b]++; } } int best...
-- `pd_mae` (function) `tools/pngdiff.c:227` `static double pd_mae(const double *a, const double *b, size_t n)`
-- `main` (function) `tools/pngdiff.c:233` `int main(int argc, char **argv)`
-
-## tools/pngprof.py
-- `load_rows` (function) `tools/pngprof.py:41` `def load_rows(path)`
-- `lum` (function) `tools/pngprof.py:95` `def lum(p)`
-- `render_glyph` (function) `tools/pngprof.py:99` `def render_glyph(v)`
-- `main` (function) `tools/pngprof.py:109` `def main(argv)`
-
-## tools/prune.py
-- `main` (function) `tools/prune.py:21` `def main()`
-
-## tools/snapshot.py
-- `fetch` (function) `tools/snapshot.py:18` `def fetch(url)`
-- `expand_imports` (function) `tools/snapshot.py:32` `def expand_imports(css, base, depth)` -- Replace each @import with the imported text (wrapped in @media when the import carries a media condition), resolved...
-- `repl` (function) `tools/snapshot.py:35` `def repl(m)`
-- `inline_css` (function) `tools/snapshot.py:49` `def inline_css(html, base)`
-- `repl` (function) `tools/snapshot.py:50` `def repl(m)`
-- `main` (function) `tools/snapshot.py:74` `def main()`
-
-## tools/snapshot_age.py
-- `main` (function) `tools/snapshot_age.py:16` `def main()`
-
-## tools/wirecheck.py
-- `main` (function) `tools/wirecheck.py:14` `def main()`
-
+Next: [API_p29.md](API_p29.md)

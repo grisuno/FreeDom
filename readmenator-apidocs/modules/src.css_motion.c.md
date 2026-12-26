@@ -24,6 +24,7 @@ flowchart LR
     n_src_css_motion_c__cmo_table_copy(["cmo_table_copy"])
     n_src_css_motion_c__cmo_table_free(["cmo_table_free"])
     n_src_css_motion_c__cmo_parse_ease(["cmo_parse_ease"])
+    n_src_shims_members_js__word["members.word"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_motion_c__cmo_longhand(["cmo_longhand"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
@@ -32,8 +33,10 @@ flowchart LR
     n_src_css_motion_c__cmo_kf_add --> n_src_css_motion_c__cmo_take
     n_src_css_motion_c__cmo_table_add --> n_src_css_motion_c__cmo_table_kf
     n_src_css_motion_c__cmo_table_copy --> n_src_css_motion_c__cmo_table_free
+    n_src_css_motion_c__cmo_parse_ease -.-> n_src_shims_members_js__word
     n_src_css_motion_c__cmo_parse_ease -.-> n_src_wamr_glue_c__memcpy
     n_src_css_motion_c__cmo_longhand -.-> n_src_css_color_c__strncmp
+    n_src_css_motion_c__cmo_longhand -.-> n_src_shims_members_js__word
     n_src_css_motion_c__cmo_shorthand -.-> n_src_wamr_glue_c__memcpy
     n_src_css_motion_c__cmo_text -.-> n_src_wamr_glue_c__memcpy
     n_src_css_motion_c__cmo_table_add -.-> n_src_wamr_glue_c__memcpy
@@ -86,7 +89,7 @@ int cmo_parse_ease(const char *a, size_t n, cmo_ease *out)
 
 > **Inherited:** Documentation from [`cmo_parse_ease`](#cmo_parse_ease) (include/css_motion.h:116).
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`word`](src.shims.members.js.md#word), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -137,7 +140,7 @@ The list a longhand names, or -1.
 
 > **Inherited:** Documentation from [`cmo_longhand`](#cmo_longhand) (include/css_motion.h:106).
 
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`word`](src.shims.members.js.md#word)
 
 ---
 

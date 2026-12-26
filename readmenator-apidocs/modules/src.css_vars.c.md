@@ -18,10 +18,12 @@ flowchart LR
     n_src_css_vars_c__cvr_set(["cvr_set"])
     n_include_css_select_h__csel_decl_end["css_select.csel_decl_end"]
     n_include_css_select_h__csel_ident_ch["css_select.csel_ident_ch"]
+    n_src_csp_internal_h__is_ws["csp_internal.is_ws"]
     n_src_css_vars_c__cvr_free --> n_src_css_vars_c__cvr_reset
     n_src_css_vars_c__cvr_collect_decls --> n_src_css_vars_c__cvr_set
     n_src_css_vars_c__cvr_collect_decls -.-> n_include_css_select_h__csel_decl_end
     n_src_css_vars_c__cvr_collect_decls -.-> n_include_css_select_h__csel_ident_ch
+    n_src_css_vars_c__cvr_collect_decls -.-> n_src_csp_internal_h__is_ws
 ```
 
 ## Functions
@@ -177,7 +179,7 @@ A name is recognised only where it cannot be the tail of a longer identifier.
 
 > **Inherited:** Documentation from [`cvr_collect_decls`](#cvr_collect_decls) (include/css_vars.h:83).
 
-*Calls:* [`csel_decl_end`](include.css_select.h.md#csel_decl_end), [`csel_ident_ch`](include.css_select.h.md#csel_ident_ch), [`cvr_set`](#cvr_set)
+*Calls:* [`csel_decl_end`](include.css_select.h.md#csel_decl_end), [`csel_ident_ch`](include.css_select.h.md#csel_ident_ch), [`is_ws`](src.csp_internal.h.md#is_ws), [`cvr_set`](#cvr_set)
 
 ---
 

@@ -1,11 +1,63 @@
 # `include/mse_player.h`
 
-> Source: [include/mse_player.h:1](../../include/mse_player.h#L1) | language `h` | coverage 76.9% | [API index](../index.md)
+> Source: [include/mse_player.h:1](../../include/mse_player.h#L1) | language `h` | coverage 80.0% | [API index](../index.md)
 
 ## Contents
 
+- **Structs:** [`msp_state`](#msp_state)
 - **Type Aliases:** [`msp_hub`](#msp_hub)
 - **Functions:** [`msp_new`](#msp_new), [`msp_ref`](#msp_ref), [`msp_stop`](#msp_stop), [`msp_unref`](#msp_unref), [`msp_request`](#msp_request), [`msp_advance`](#msp_advance), [`msp_next_ms`](#msp_next_ms), [`msp_lock_frame`](#msp_lock_frame), [`msp_unlock_frame`](#msp_unlock_frame), [`msp_video_size`](#msp_video_size), [`msp_size_serial`](#msp_size_serial)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class msp_hub
+    <<type_alias>> msp_hub
+    class msp_state
+    <<struct>> msp_state
+    class msp_state_volume
+    <<type_alias>> msp_state_volume
+```
+
+## Structs
+
+<a id="msp_state"></a>
+
+### `msp_state`
+
+`struct` | [include/mse_player.h:49](../../include/mse_player.h#L49)
+
+```c
+typedef struct msp_state { int known, playing, volume; /* per mille, 0 when muted */ double pos_s, total_s; } msp_state;
+```
+
+What the browser's own controls show of an element; known = the page plays it here, playing = it does so now or waits for data to go on.
+
+Seconds; total 0 = unknown.
+
+**Members**
+
+| Member | Kind | Summary |
+|---|---|---|
+| [`volume`](#msp_state-volume) | type_alias | What the browser's own controls show of an element; known = the page plays it here, playing = it does so now or waits for data to go on. |
+
+<a id="msp_state-volume"></a>
+
+#### `msp_state.volume`
+
+`type_alias` | [include/mse_player.h:49](../../include/mse_player.h#L49)
+
+```c
+typedef struct msp_state { int known, playing, volume;
+```
+
+What the browser's own controls show of an element; known = the page plays it here, playing = it does so now or waits for data to go on.
+
+Seconds; total 0 = unknown.
+
+---
 
 ## Type Aliases
 
@@ -255,7 +307,7 @@ The size of that picture: 1 and *w, *h_px, or 0.
 
 ### `msp_size_serial`
 
-`function` | [include/mse_player.h:48](../../include/mse_player.h#L48)
+`function` | [include/mse_player.h:52](../../include/mse_player.h#L52)
 
 ```c
 unsigned msp_size_serial(msp_hub *h);

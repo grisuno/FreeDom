@@ -736,7 +736,7 @@ Pure.
 
 ### `bx_background_layer`
 
-`function` | [include/box_style.h:338](../../include/box_style.h#L338)
+`function` | [include/box_style.h:339](../../include/box_style.h#L339)
 
 ```c
 int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);

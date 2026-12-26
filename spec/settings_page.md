@@ -75,6 +75,8 @@ Selección de texto con el ratón en los campos, reordenar listas, atajos config
 
 ## Veto a Google y versión (tanda 160)
 
+- «Look up site names over an encrypted connection» (`STP_OPT_DOH`, `prefs.doh`, apagado por defecto: nombra a un
+  tercero, Quad9): `sf_config.doh` en toda petición sin proxy; si falla, la petición falla.
 - «Refuse every Google server» (`STP_OPT_NO_GOOGLE`, `prefs.refuse_google`, apagado por defecto): el
   veto es código (`hb_refuse_google`), se juzga antes que la lista blanca y vale también para páginas de
   confianza. Solo lo aplica la ventana; la línea de comandos no lee preferencias.

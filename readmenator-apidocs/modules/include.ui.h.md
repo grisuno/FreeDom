@@ -100,13 +100,13 @@ struct tab;
 
 ### `fh_host`
 
-`struct` | [include/ui.h:130](../../include/ui.h#L130)
+`struct` | [include/ui.h:131](../../include/ui.h#L131)
 
 ```c
 struct fh_host;
 ```
 
-ui_render_png_images, plus the live <iframe>s of a trusted page: [`frames`](src.shims.waapi.js.md#frames) (may be NULL) is the frame host whose documents are painted into the frame boxes, exactly as the window does.
+ui_render_png_images, plus the live <iframe>s of a trusted page: [`frames`](src.shims.waapi.js.md#frames) (may be NULL) is the frame host whose documents are painted into the frame boxes, exactly as the window does. layout_ms (may be NULL): what the layout alone took.
 
 ---
 
@@ -330,7 +330,7 @@ Clamps desired to [0, max(0, total_lines - viewport_lines)].
 
 ### `ui_render_viewport_w`
 
-`function` | [include/ui.h:156](../../include/ui.h#L156)
+`function` | [include/ui.h:157](../../include/ui.h#L157)
 
 ```c
 int ui_render_viewport_w(void);
@@ -348,7 +348,7 @@ The headless driver feeds it to tab_set_viewport_w so @media width queries match
 
 ### `ui_persisted_prefs`
 
-`function` | [include/ui.h:161](../../include/ui.h#L161)
+`function` | [include/ui.h:162](../../include/ui.h#L162)
 
 ```c
 int ui_persisted_prefs(prefs_state *out);

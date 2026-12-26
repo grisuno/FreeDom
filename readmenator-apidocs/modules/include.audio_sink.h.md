@@ -69,6 +69,8 @@ void aus_init(aus_sink *s, int pipe_bytes);
 | `s` | `aus_sink *` |  |  |
 | `pipe_bytes` | `int` |  |  |
 
+*Called by:* [`msp_new`](src.mse_player.c.md#msp_new)
+
 ---
 
 <a id="aus_play"></a>

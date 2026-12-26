@@ -176,6 +176,28 @@ static void test_infinite_loop_times_out(void **state) {
     js_result_free(&r);
 }
 
+/* The array functions walk whatever length an object claims, in C: they keep the deadline too. */
+static void test_array_functions_time_out(void **state) {
+    (void)state;
+    static const char *const SRC[] = {
+        "Array.prototype.push.call({length:2**53-3},1); Array.prototype.unshift.call({length:2**53-3},1)",
+        "Array.prototype.copyWithin.call({length:2**53-1},0,1)", "Array.prototype.indexOf.call({length:2**53-1},1)",
+        "Array.prototype.includes.call({length:2**53-1},1)", "Array.prototype.reverse.call({length:2**53-1})",
+        "Array.prototype.fill.call(Object.defineProperty(new Uint8Array(1),'length',{value:2**53-1}),1)",
+        "Array.prototype.lastIndexOf.call({length:2**53-1},1)", "Array.prototype.join.call({length:2**31},'')",
+        "Array.prototype.forEach.call({length:2**53-1},function(){})", "Array.prototype.splice.call({length:2**53-1},0,1)",
+        "Array.prototype.sort.call({length:2**53-1})", "Array.prototype.flat.call({length:2**53-1})",
+    };
+    js_limits l = js_limits_default();
+    l.time_budget_ms = 100;
+    for (size_t i = 0; i < sizeof SRC / sizeof SRC[0]; ++i) {
+        js_result r;
+        memset(&r, 0, sizeof r);
+        assert_int_equal(js_eval_once(SRC[i], strlen(SRC[i]), &l, &r), JS_ERR_TIMEOUT);
+        js_result_free(&r);
+    }
+}
+
 /* js_set_time_budget lowers the wall-clock cap armed on subsequent evals, so a
  * caller can enforce a single page-wide budget across many evaluations. A tiny
  * budget interrupts an infinite loop; a NULL context is a safe no-op. */
@@ -750,6 +772,7 @@ static void test_realm_shares_time_budget(void **state) {
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_limits_default_is_secure),
+        cmocka_unit_test(test_array_functions_time_out),
         cmocka_unit_test(test_memory_limit_can_be_raised),
         cmocka_unit_test(test_limits_default_heap_holds_real_bundles),
         cmocka_unit_test(test_limits_default_source_admits_real_bundles),

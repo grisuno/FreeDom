@@ -1,421 +1,486 @@
-# Subsystem: include (page 11 of 11)
+# Subsystem: include (page 11 of 12)
 Previous: [KB_include_p10.md](KB_include_p10.md)
 
-## include/web_request.h
-- Doc: wr_set_ext: Declares extension ext from its manifest: webRequest, webRequestBlocking and the...
+## include/tab.h
+- Doc: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wr_request` (struct, line 32)
-  - `wr_state` (type_alias, line 29) `typedef struct wr_state wr_state;`
-  - `wr_new` (function, line 48) `wr_state *wr_new(void);`
-  - `wr_free` (function, line 49) `void wr_free(wr_state *s);`
-  - `wr_set_ext` (function, line 53) `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);`
-  - `wr_may_block` (function, line 56) `int wr_may_block(const wr_state *s, uint16_t ext);`
-  - `wr_message` (function, line 60) `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);`
-  - `wr_ext_gone` (function, line 63) `void wr_ext_gone(wr_state *s, uint16_t ext);`
-  - `wr_question` (function, line 67) `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking...`
-  - `wr_answer_id` (function, line 71) `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen);`
-  - `url` (function, line 74) `* goes to url (cap bytes);`
-  - `wr_answer_headers` (function, line 81) `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);`
-  - `from` (function, line 84) `* permissions cover where it came from (r->url) and who asked. Forgets the request either way. */ int...`
-  - `wr_filter_piece` (function, line 88) `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);`
-  - `wr_type_name` (function, line 91) `const char *wr_type_name(int dest);`
-  - `FREEDOM_WEB_REQUEST_H` (macro, line 2) `#define FREEDOM_WEB_REQUEST_H`
-  - `WR_MAX_EXTS` (macro, line 17) `#define WR_MAX_EXTS`
-  - `WR_MAX_LISTENERS` (macro, line 18) `#define WR_MAX_LISTENERS`
-  - `WR_MAX_URLS` (macro, line 19) `#define WR_MAX_URLS`
-  - `WR_MAX_HEADERS` (macro, line 20) `#define WR_MAX_HEADERS`
-  - `WR_MAX_URL` (macro, line 21) `#define WR_MAX_URL`
-  - `WR_MAX_FILTERS` (macro, line 22) `#define WR_MAX_FILTERS`
-  - `WR_MAX_REDIRECTS` (macro, line 23) `#define WR_MAX_REDIRECTS`
-- Depends on: `include/header_ops.h`
-- Imported by: `fuzz/fuzz_web_request.c`, `include/ext_host.h`, `src/web_request.c`, `tests/test_web_request.c`
+  - `tab_hist_op` (struct, line 58)
+  - `tab_ws_op` (struct, line 97)
+  - `tab_stored` (struct, line 108)
+  - `tab_page` (struct, line 110)
+  - `tab_eval_result` (struct, line 183)
+  - `tab_image` (struct, line 196)
+  - `cvt_req` (struct, line 258)
+  - `cvt_metrics` (struct, line 259)
+  - `mf_set` (struct, line 273)
+  - `mpc_set` (struct, line 276)
+  - `tab_anchor` (struct, line 578)
+  - `tab_status` (enum, line 35)
+  - `tab_ws_kind` (enum, line 65)
+  - `tab_ws_event_kind` (enum, line 84)
+  - `tab` (type_alias, line 50) `typedef struct tab tab;`
+  - `replace` (type_alias, line 58) `typedef struct tab_hist_op { int replace;`
+  - `kind` (type_alias, line 96) `typedef struct tab_ws_op { int kind;`
+  - `width` (type_alias, line 196) `typedef struct tab_image { uint32_t width;`
+  - `kind` (type_alias, line 578) `typedef struct tab_anchor { int kind;`
+  - `tab_worker_dispatch` (function, line 210) `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
+  - `tab_open` (function, line 214) `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
+  - `tab_parse_worker_args` (function, line 221) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);`
+  - `tab_prewarm` (function, line 230) `void tab_prewarm(void);`
+  - `tab_prewarmed` (function, line 233) `int tab_prewarmed(void);`
+  - `tab_prewarmed_pid` (function, line 236) `int tab_prewarmed_pid(void);`
+  - `tab_shutdown_spare` (function, line 239) `void tab_shutdown_spare(void);`
+  - `out_status` (function, line 247) `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...`
+  - `tab_set_text` (function, line 262) `void tab_set_text(tab *t, tab_text_fn fn);`
+  - `tab_set_layout` (function, line 268) `void tab_set_layout(tab *t, tab_layout_fn fn, void *ctx);`
+  - `tab_set_media_decoder` (function, line 278) `void tab_set_media_decoder(tab *t, tab_media_fn fn, tab_pcm_fn pcm);`
+  - `tab_set_mse` (function, line 285) `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));`
+  - `tab_set_webgl` (function, line 291) `int tab_set_webgl(tab *t, int on, const char *exe);`
+  - `them` (function, line 294) `* the document admits them (csp_headers_inline_attr_ok). Off by default: they are removed. */ void...`
+  - `tab_set_csp` (function, line 299) `int tab_set_csp(tab *t, const char *list);`
+  - `video` (function, line 302) `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...`
+  - `tab_set_fetcher` (function, line 307) `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);`
+  - `tab_inflight_request_headers` (function, line 312) `const char *tab_inflight_request_headers(void);`
+  - `tab_report_final_url` (function, line 317) `void tab_report_final_url(const char *url);`
+  - `tab_take_final_url` (function, line 318) `char *tab_take_final_url(void);`
+  - `tab_report_response_headers` (function, line 323) `void tab_report_response_headers(const char *lines);`
+  - `tab_watch_response_headers` (function, line 326) `void tab_watch_response_headers(void);`
+  - `tab_take_response_headers` (function, line 327) `char *tab_take_response_headers(void);`
+  - `bytes` (function, line 331) `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....`
+  - `tab_set_css_sink` (function, line 340) `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);`
+  - `free_ctx` (function, line 347) `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...`
+  - `tab_set_net_allowed` (function, line 355) `void tab_set_net_allowed(tab *t, int allowed);`
+  - `none` (function, line 359) `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...`
+  - `tab_page_keep_view` (function, line 366) `void tab_page_keep_view(tab_page *prev, tab_page *next);`
+  - `tab_set_op_net_budget_ms` (function, line 370) `void tab_set_op_net_budget_ms(tab *t, int ms);`
+  - `tab_async_fd` (function, line 375) `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...`
+  - `tab_async_busy` (function, line 381) `int tab_async_busy(const tab *t);`
+  - `tab_async_done` (function, line 382) `int tab_async_done(const tab *t);`
+  - `network` (function, line 396) `* only for a load granted network (allow.conf AND js.conf). Called from the thread running the * operation. NULL...`
+  - `tab_set_cookie_jar` (function, line 400) `void tab_set_cookie_jar(tab *t, tab_cookie_fn fn, const char *top);`
+  - `origin` (function, line 403) `* the page origin (and the tab) (web_storage snapshot, copied). Used only when the load is trusted * (net granted);`
+  - `tab_set_storage` (function, line 405) `void tab_set_storage(tab *t, wst_area area, const char *blob, size_t len);`
+  - `exclusively` (function, line 411) `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...`
+  - `tab_set_viewport_w` (function, line 418) `void tab_set_viewport_w(tab *t, int px);`
+  - `tab_set_viewport` (function, line 422) `void tab_set_viewport(tab *t, int w, int h);`
+  - `load` (function, line 430) `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);`
+  - `tab_set_frame_names` (function, line 437) `void tab_set_frame_names(tab *t, const char *names);`
+  - `tab_set_has_opener` (function, line 441) `void tab_set_has_opener(tab *t, int on);`
+  - `tab_set_identity` (function, line 446) `void tab_set_identity(tab *t, const char *serialized);`
+  - `tab_grant_file` (function, line 453) `size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap);`
+  - `tab_set_extensions` (function, line 454) `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);`
+  - `tab_last_subreq_stats` (function, line 460) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);`
+  - `tab_last_phases` (function, line 465) `void tab_last_phases(const tab *t, uint64_t us[TAB_PH_N]);`
+  - `tab_subreq_permitted` (function, line 470) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
+  - `view` (function, line 478) `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
+  - `string` (function, line 517) `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
+  - `granted` (function, line 559) `* granted (allow.conf AND js.conf);`
+  - `returned` (function, line 560) `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
+  - `popstate` (function, line 566) `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
+  - `preorder` (function, line 571) `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
+  - `one` (function, line 588) `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
+  - `tab_anchor_free` (function, line 593) `void tab_anchor_free(tab_anchor *a);`
+  - `decode` (function, line 611) `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
+  - `tab_alive` (function, line 624) `int tab_alive(const tab *t);`
+  - `tab_child_pid` (function, line 627) `pid_t tab_child_pid(const tab *t);`
+  - `tab_set_cancel` (function, line 631) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);`
+  - `tab_set_preview` (function, line 636) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
+  - `tab_dispose` (function, line 640) `void tab_dispose(tab *t);`
+  - `tab_close` (function, line 644) `void tab_close(tab *t);`
+  - `tab_page_free` (function, line 647) `void tab_page_free(tab_page *p);`
+  - `tab_page_drop_opens` (function, line 649) `void tab_page_drop_opens(tab_page *p);`
+  - `tab_eval_result_free` (function, line 650) `void tab_eval_result_free(tab_eval_result *r);`
+  - `tab_set_debugger` (function, line 658) `void tab_set_debugger(tab *t, tab_pause_fn pause, tab_poke_fn poke, void *ctx);`
+  - `tab_debug_must_go` (function, line 659) `int tab_debug_must_go(tab *t);`
+  - `tab_image_free` (function, line 662) `void tab_image_free(tab_image *img);`
+  - `FREEDOM_TAB_H` (macro, line 2) `#define FREEDOM_TAB_H`
+  - `TAB_MAX_OPENS` (macro, line 105) `#define TAB_MAX_OPENS`
+  - `TAB_MAX_INPUT` (macro, line 206) `#define TAB_MAX_INPUT`
+  - `TAB_JOB_INPUT` (macro, line 386) `#define TAB_JOB_INPUT`
+  - `TAB_MAX_COOKIES` (macro, line 398) `#define TAB_MAX_COOKIES`
+  - `TAB_MAX_FRAME_NAMES` (macro, line 436) `#define TAB_MAX_FRAME_NAMES`
+  - `TAB_POINTER_LEFT_PAGE` (macro, line 513) `#define TAB_POINTER_LEFT_PAGE`
+  - `TAB_ANCHOR_REPLACE` (macro, line 590) `#define TAB_ANCHOR_REPLACE`
+- Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`, `include/web_storage.h`
+- Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/ext_host.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_ext_host.c`, `tests/test_frame_host.c`, `tests/test_fullscreen.c`, `tests/test_js_adopt.c`, `tests/test_js_blob.c`, `tests/test_js_members.c`, `tests/test_js_navigation.c`, `tests/test_js_wasm.c`, `tests/test_js_web.c`, `tests/test_page_load.c`, `tests/test_tab.c`, `tests/test_tab_csp.c`, `tests/test_tab_sri.c`, `tests/test_webext.c`
 
-## include/web_storage.h
-- Doc: wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing...
-- Layer: data_access
+## include/table_layout.h
+- Doc: table_layout (tl_) -- used column widths of a table (automatic table layout).
+- Layer: presentation
 - Language: h
 - Symbols:
-  - `wst_db` (type_alias, line 21) `typedef struct wst_db wst_db;`
-  - `wst_new` (function, line 25) `wst_db *wst_new(void);`
-  - `wst_free` (function, line 28) `void wst_free(wst_db *db);`
-  - `wst_encode` (function, line 33) `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);`
-  - `wst_decode_check` (function, line 37) `int wst_decode_check(const char *blob, size_t len);`
-  - `wst_replace` (function, line 42) `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);`
-  - `full` (function, line 45) `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...`
-  - `wst_origin_bytes` (function, line 59) `size_t wst_origin_bytes(const wst_db *db, const char *origin);`
-  - `FREEDOM_WEB_STORAGE_H` (macro, line 2) `#define FREEDOM_WEB_STORAGE_H`
-  - `WST_MAX_ORIGINS` (macro, line 17) `#define WST_MAX_ORIGINS`
-  - `WST_MAX_KEYS` (macro, line 18) `#define WST_MAX_KEYS`
-  - `WST_QUOTA` (macro, line 19) `#define WST_QUOTA`
-  - `WST_ORIGIN_MAX` (macro, line 20) `#define WST_ORIGIN_MAX`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/bui_window.h`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
+  - `tl_cell` (struct, line 28)
+  - `col` (type_alias, line 27) `typedef struct tl_cell { int col;`
+  - `px` (function, line 41) `* px (< 0 = auto: the table is as wide as its content, capped at avail). gap is the space * between adjacent...`
+  - `percentage` (function, line 52) `* percentage (a spanning cell shares it evenly);`
+  - `tl_columns_fixed` (function, line 56) `double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap, double table_w, double *out);`
+  - `tl_intrinsic` (function, line 62) `void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap, double *min_total, double *max_total);`
+  - `height` (function, line 68) `* in proportion to their height (evenly when they are all empty) and the gaps stay. fixed[k] says * that cell k...`
+  - `tl_fill_rows` (function, line 72) `double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, double gap, double...`
+  - `FREEDOM_TABLE_LAYOUT_H` (macro, line 11) `#define FREEDOM_TABLE_LAYOUT_H`
+  - `TL_MAX_COLS` (macro, line 20) `#define TL_MAX_COLS`
+  - `TL_WIDTH_MAX` (macro, line 23) `#define TL_WIDTH_MAX`
+  - `TL_PER_MILLE` (macro, line 26) `#define TL_PER_MILLE`
+- Imported by: `fuzz/fuzz_table_layout.c`, `gui/bui_window.h`, `src/table_layout.c`, `tests/test_table_layout.c`
 
-## include/web_store.h
-- Doc: cws_item_id: #include <stddef.h> #include <stdint.h> #define CWS_ID_LEN      32u #define...
-- Layer: data_access
-- Language: h
-- Symbols:
-  - `cws_status` (enum, line 21)
-  - `cws_item_id` (function, line 28) `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1]);`
-  - `cws_crx_url` (function, line 31) `int cws_crx_url(const char *id, char *out, size_t cap);`
-  - `cws_crx_id` (function, line 34) `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1]);`
-  - `FREEDOM_WEB_STORE_H` (macro, line 2) `#define FREEDOM_WEB_STORE_H`
-  - `CWS_ID_LEN` (macro, line 17) `#define CWS_ID_LEN`
-  - `CWS_URL_MAX` (macro, line 18) `#define CWS_URL_MAX`
-  - `CWS_MAX_PROOFS` (macro, line 19) `#define CWS_MAX_PROOFS`
-- Imported by: `fuzz/fuzz_web_store.c`, `gui/bui_addons.c`, `src/web_store.c`, `tests/test_web_store.c`
-
-## include/webcaps.h
-- Doc: wc_caps: Full capability table for one page.
+## include/text_case.h
+- Doc: Case mapping for text-transform and synthesized small caps (spec/text_case.md).
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wc_caps` (struct, line 38)
-  - `wc_input` (struct, line 58)
-  - `js` (type_alias, line 38) `typedef struct wc_caps { /* leak-free (global): granted by user toggle or allow.conf presentation-trust. */ bool js;`
-  - `js_mode` (type_alias, line 58) `typedef struct wc_input { jsp_mode js_mode;`
-  - `wc_tick_quota` (function, line 93) `int wc_tick_quota(const wc_caps *c);`
-  - `FREEDOM_WEBCAPS_H` (macro, line 2) `#define FREEDOM_WEBCAPS_H`
-  - `WC_TICKS_UNTRUSTED` (macro, line 91) `#define WC_TICKS_UNTRUSTED`
-  - `WC_TICKS_UNLIMITED` (macro, line 92) `#define WC_TICKS_UNLIMITED`
-- Depends on: `include/js_policy.h`, `include/render_policy.h`
-- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
+  - `tc_run` (struct, line 33)
+  - `cp` (function, line 19) `* cp (identity otherwise), so a transformed text keeps its length. */ uint32_t tc_upper(uint32_t cp);`
+  - `tc_lower` (function, line 21) `uint32_t tc_lower(uint32_t cp);`
+  - `tc_is_lower` (function, line 24) `int tc_is_lower(uint32_t cp);`
+  - `tc_transform` (function, line 29) `size_t tc_transform(const char *s, size_t n, int transform, int word_start, char *out, size_t cap);`
+  - `tc_smallcaps_runs` (function, line 41) `size_t tc_smallcaps_runs(const char *s, size_t n, int all, tc_run *out, size_t cap);`
+  - `FREEDOM_TEXT_CASE_H` (macro, line 2) `#define FREEDOM_TEXT_CASE_H`
+  - `TC_SMALLCAPS_SCALE` (macro, line 15) `#define TC_SMALLCAPS_SCALE`
+- Imported by: `fuzz/fuzz_text_case.c`, `gui/bui_window.h`, `src/text_case.c`, `tests/test_text_case.c`
 
-## include/webcrypto.h
-- Doc: webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes.
+## include/text_codec.h
+- Doc: tcd_state: #ifndef FREEDOM_TEXT_CODEC_H #define FREEDOM_TEXT_CODEC_H #ifdef __cplusplus #error...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wcr_scalar_len` (function, line 19) `size_t wcr_scalar_len(wcr_curve c);`
-  - `wcr_point_len` (function, line 20) `size_t wcr_point_len(wcr_curve c);`
-  - `wcr_hash_len` (function, line 21) `size_t wcr_hash_len(wcr_hash h);`
-  - `wcr_random` (function, line 23) `int wcr_random(uint8_t *out, size_t n);`
-  - `wcr_ec_generate` (function, line 25) `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q);`
-  - `wcr_ec_check` (function, line 27) `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen);`
-  - `wcr_ec_pair_check` (function, line 29) `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q);`
-  - `wcr_ecdh` (function, line 31) `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z);`
-  - `wcr_ecdsa_sign` (function, line 33) `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q, const uint8_t *msg, size_t n...`
-  - `wcr_ecdsa_verify` (function, line 36) `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n, const uint8_t *sig...`
-  - `wcr_hmac` (function, line 39) `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *out);`
-  - `wcr_aes_gcm` (function, line 42) `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad...`
-  - `wcr_aes_cbc` (function, line 46) `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, size_t n, uint8_t...`
-  - `wcr_aes_ctr` (function, line 49) `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits, const uint8_t *in...`
-  - `wcr_hkdf` (function, line 51) `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn, const uint8_t *info, size_t...`
-  - `wcr_pbkdf2` (function, line 53) `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn, unsigned iterations...`
-  - `wcr_spki_encode` (function, line 56) `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);`
-  - `wcr_spki_decode` (function, line 57) `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q);`
-  - `wcr_pkcs8_encode` (function, line 58) `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);`
-  - `wcr_pkcs8_decode` (function, line 59) `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q);`
-  - `wcr_prime` (function, line 61) `void wcr_prime(void);`
-  - `FREEDOM_WEBCRYPTO_H` (macro, line 4) `#define FREEDOM_WEBCRYPTO_H`
-  - `WCR_MAX_SCALAR` (macro, line 14) `#define WCR_MAX_SCALAR`
-  - `WCR_MAX_POINT` (macro, line 15) `#define WCR_MAX_POINT`
-  - `WCR_MAX_DER` (macro, line 16) `#define WCR_MAX_DER`
-  - `WCR_MAX_DIGEST` (macro, line 17) `#define WCR_MAX_DIGEST`
-- Imported by: `fuzz/fuzz_webcrypto.c`, `include/webcrypto_rsa.h`, `src/js_crypto.c`, `src/tab_child_ev.c`, `src/webcrypto.c`, `tests/test_webcrypto.c`
+  - `tcd_state` (struct, line 19)
+  - `tcd_encoding` (enum, line 15)
+  - `tcd_status` (enum, line 16)
+  - `ignore_bom` (type_alias, line 19) `typedef struct tcd_state { uint8_t enc, fatal, ignore_bom;`
+  - `tcd_name` (function, line 29) `const char *tcd_name(tcd_encoding e);`
+  - `tcd_scrub` (function, line 36) `void tcd_scrub(char *utf8, size_t n);`
+  - `FREEDOM_TEXT_CODEC_H` (macro, line 6) `#define FREEDOM_TEXT_CODEC_H`
+- Imported by: `fuzz/fuzz_text_codec.c`, `src/js_text.c`, `src/text_codec.c`, `tests/test_text_codec.c`
 
-## include/webcrypto_rsa.h
-- Doc: webcrypto_rsa (wrs_) -- the RSA half of crypto.subtle (spec/webcrypto.md, "RSA"), over bytes.
+## include/text_select.h
+- Doc: txs_block: #ifndef FREEDOM_TEXT_SELECT_H #define FREEDOM_TEXT_SELECT_H #ifdef __cplusplus #error...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wrs_key` (struct, line 22)
-  - `wrs_part` (struct, line 28)
-  - `priv` (type_alias, line 21) `typedef struct wrs_key { int priv;`
-  - `n` (type_alias, line 27) `typedef struct wrs_part { size_t n;`
-  - `wrs_generate` (function, line 31) `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub);`
-  - `wrs_import` (function, line 33) `int wrs_import(const uint8_t *der, size_t n, int priv, wrs_key *out);`
-  - `wrs_parts` (function, line 35) `int wrs_parts(const wrs_key *k, wrs_part out[WRS_PARTS], size_t *count);`
-  - `wrs_from_parts` (function, line 36) `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out);`
-  - `wrs_encrypt` (function, line 38) `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...`
-  - `wrs_decrypt` (function, line 40) `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *in, size_t n...`
-  - `wrs_sign` (function, line 43) `int wrs_sign(const wrs_key *priv, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t n, uint8_t *sig...`
-  - `wrs_verify` (function, line 46) `int wrs_verify(const wrs_key *pub, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t n, const uint8_t...`
-  - `wrs_prime` (function, line 49) `void wrs_prime(void);`
-  - `FREEDOM_WEBCRYPTO_RSA_H` (macro, line 5) `#define FREEDOM_WEBCRYPTO_RSA_H`
-  - `WRS_MIN_BITS` (macro, line 14) `#define WRS_MIN_BITS`
-  - `WRS_MAX_BITS` (macro, line 15) `#define WRS_MAX_BITS`
-  - `WRS_MAX_MOD` (macro, line 16) `#define WRS_MAX_MOD`
-  - `WRS_MAX_DER` (macro, line 17) `#define WRS_MAX_DER`
-  - `WRS_PARTS` (macro, line 18) `#define WRS_PARTS`
-- Depends on: `include/webcrypto.h`
-- Imported by: `fuzz/fuzz_webcrypto.c`, `src/js_crypto.c`, `src/webcrypto.c`, `src/webcrypto_rsa.c`, `tests/test_webcrypto.c`
+  - `txs_block` (struct, line 18)
+  - `txs_pos` (struct, line 27)
+  - `txs_sel` (struct, line 28)
+  - `txs_piece` (struct, line 32)
+  - `off` (type_alias, line 26) `typedef struct txs_pos { size_t block, off;`
+  - `focus` (type_alias, line 28) `typedef struct txs_sel { txs_pos anchor, focus;`
+  - `h` (type_alias, line 32) `typedef struct txs_piece { double x, y, w, h;`
+  - `txs_cmp` (function, line 39) `int txs_cmp(txs_pos a, txs_pos b);`
+  - `txs_order` (function, line 42) `int txs_order(const txs_sel *sel, txs_pos *s, txs_pos *e);`
+  - `txs_nearest` (function, line 45) `size_t txs_nearest(const txs_piece *p, size_t n, double x, double y);`
+  - `txs_word` (function, line 48) `int txs_word(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);`
+  - `txs_para` (function, line 49) `int txs_para(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e);`
+  - `txs_all` (function, line 50) `int txs_all(const txs_block *b, size_t n, txs_pos *s, txs_pos *e);`
+  - `txs_text` (function, line 53) `size_t txs_text(const txs_block *b, size_t n, txs_pos s, txs_pos e, char *out, size_t cap);`
+  - `txs_rebase` (function, line 57) `int txs_rebase(const txs_block *b, size_t n, const char *want, size_t wlen, long node, txs_pos *s, txs_pos *e);`
+  - `FREEDOM_TEXT_SELECT_H` (macro, line 6) `#define FREEDOM_TEXT_SELECT_H`
+  - `TXS_NONE` (macro, line 14) `#define TXS_NONE`
+  - `TXS_REBASE_MAX` (macro, line 15) `#define TXS_REBASE_MAX`
+- Imported by: `fuzz/fuzz_text_select.c`, `gui/bui_textsel.c`, `src/text_select.c`, `tests/test_text_select.c`
 
-## include/webext.h
-- Doc: wx_cscript: WX_ITEM_JS runs in the extension's isolated world.
+## include/text_shape.h
+- Doc: tsh_font: Font selector: a css_font_family bucket (CSS_FF_*) plus weight/slant flags.
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wx_list` (struct, line 48)
-  - `wx_cscript` (struct, line 54)
-  - `wx_manifest` (struct, line 64)
-  - `wx_buf` (struct, line 132)
-  - `wx_item` (struct, line 156)
-  - `exclude_globs` (type_alias, line 54) `typedef struct wx_cscript { wx_list matches, exclude_matches, include_globs, exclude_globs;`
-  - `manifest_version` (type_alias, line 63) `typedef struct wx_manifest { int manifest_version;`
-  - `kind` (type_alias, line 155) `typedef struct wx_item { wx_item_kind kind;`
-  - `wx_manifest_free` (function, line 98) `void wx_manifest_free(wx_manifest *m);`
-  - `wx_ext_url` (function, line 103) `int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap);`
-  - `wx_ext_canonical` (function, line 108) `int wx_ext_canonical(const char *url, char *out, size_t cap);`
-  - `wx_path_ok` (function, line 112) `int wx_path_ok(const char *rel);`
-  - `wx_match_pattern` (function, line 116) `int wx_match_pattern(const char *pattern, const char *url);`
-  - `wx_glob` (function, line 119) `int wx_glob(const char *glob, const char *url);`
-  - `wx_cscript_applies` (function, line 123) `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);`
-  - `wx_i18n_expand` (function, line 128) `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);`
-  - `wx_buf_init` (function, line 139) `void wx_buf_init(wx_buf *b);`
-  - `wx_buf_add` (function, line 143) `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);`
-  - `wx_buf_mark` (function, line 147) `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);`
-  - `wx_buf_rollback` (function, line 148) `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
-  - `wx_buf_take` (function, line 152) `uint8_t *wx_buf_take(wx_buf *b, size_t *len);`
-  - `wx_buf_free` (function, line 154) `void wx_buf_free(wx_buf *b);`
-  - `wx_empty_bundle` (function, line 166) `uint8_t *wx_empty_bundle(size_t *len);`
-  - `wx_bundle_ext_mask` (function, line 169) `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);`
-  - `inconsistency` (function, line 172) `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
-  - `page` (function, line 179) `* under that global of the page (js_ext.h: an identifier, taken and deleted);`
-  - `wx_js_world` (function, line 181) `char *wx_js_world(const wx_item *meta, const char *chan, size_t *len);`
-  - `wx_js_user_world` (function, line 185) `char *wx_js_user_world(size_t *len);`
-  - `WX_USER_GLOBAL` (function, line 188) `* the user world whose global is offered there as WX_USER_GLOBAL (taken and deleted). metadata: * JSON. NULL on OOM....`
-  - `chan` (function, line 194) `* channel offered as chan (taken and deleted first). json: the object of the wire message "i" *...`
-  - `wx_js_program_ch` (function, line 202) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);`
-  - `FREEDOM_WEBEXT_H` (macro, line 2) `#define FREEDOM_WEBEXT_H`
-  - `WX_MAX_MANIFEST` (macro, line 18) `#define WX_MAX_MANIFEST`
-  - `WX_MAX_SCRIPTS` (macro, line 19) `#define WX_MAX_SCRIPTS`
-  - `WX_MAX_PATTERNS` (macro, line 20) `#define WX_MAX_PATTERNS`
-  - `WX_MAX_FILES` (macro, line 21) `#define WX_MAX_FILES`
-  - `WX_MAX_REGISTERED` (macro, line 22) `#define WX_MAX_REGISTERED`
-  - `WX_MAX_RULESETS` (macro, line 23) `#define WX_MAX_RULESETS`
-  - `WX_MAX_DECLARED_RULESETS` (macro, line 24) `#define WX_MAX_DECLARED_RULESETS`
-  - `WX_MAX_FILE_BYTES` (macro, line 25) `#define WX_MAX_FILE_BYTES`
-  - `WX_MAX_BUNDLE` (macro, line 26) `#define WX_MAX_BUNDLE`
-  - `WX_MAX_ITEMS` (macro, line 27) `#define WX_MAX_ITEMS`
-  - `WX_MAX_EXTS` (macro, line 28) `#define WX_MAX_EXTS`
-  - `WX_MAX_TEXT_FIELD` (macro, line 29) `#define WX_MAX_TEXT_FIELD`
-  - `WX_URL_MAX` (macro, line 30) `#define WX_URL_MAX`
-  - `WX_USER_GLOBAL` (macro, line 190) `#define WX_USER_GLOBAL`
-- Imported by: `fuzz/fuzz_ext_action.c`, `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `gui/bui_window.h`, `src/ext_action.c`, `src/ext_api.c`, `src/ext_host.c`, `src/ext_install.c`, `src/ext_menu.c`, `src/tab_internal.h`, `src/web_request.c`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_ext_api.c`, `tests/test_webext.c`
+  - `tsh_font` (struct, line 33)
+  - `tsh_run` (struct, line 149)
+  - `tsh_status` (enum, line 80)
+  - `family` (type_alias, line 33) `typedef struct tsh_font { int family;`
+  - `tsh_webset` (type_alias, line 134) `typedef struct tsh_webset tsh_webset;`
+  - `end` (type_alias, line 149) `typedef struct tsh_run { size_t start, end;`
+  - `content` (function, line 11) `* TEXT is hostile remote content (sanitised UTF-8) and is fuzzed (make fuzz-tsh);`
+  - `tsh_family_is_generic` (function, line 52) `int tsh_family_is_generic(const char *name);`
+  - `wins` (function, line 58) `* the first name the resolver accepts wins (returns 1, family in out). Pure: the * resolver is injected (fontconfig...`
+  - `tsh_pick_family` (function, line 68) `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...`
+  - `tsh_local_handle` (function, line 75) `int tsh_local_handle(const char *list);`
+  - `tsh_ready` (function, line 89) `int tsh_ready(void);`
+  - `origin` (function, line 92) `* glyphs are written with positions relative to origin (0,0) on the baseline, * and *out_adv holds the total pen...`
+  - `tsh_measure` (function, line 101) `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len);`
+  - `tsh_webfont_register` (function, line 114) `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic);`
+  - `tsh_webfont_register_weight` (function, line 119) `int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic...`
+  - `tsh_face_generation` (function, line 126) `unsigned tsh_face_generation(void);`
+  - `tsh_webfont_clear` (function, line 130) `void tsh_webfont_clear(void);`
+  - `tsh_webset_new` (function, line 135) `tsh_webset *tsh_webset_new(void);`
+  - `tsh_webset_use` (function, line 136) `tsh_webset *tsh_webset_use(tsh_webset *s);`
+  - `tsh_webset_free` (function, line 137) `void tsh_webset_free(tsh_webset *s);`
+  - `tsh_face` (function, line 144) `cairo_font_face_t *tsh_face(const tsh_font *f);`
+  - `form` (function, line 153) `* form (spec/text_shape.md 8b). */ #define TSH_COVER_EMOJI 0x80000000u /* Splits [text,len) into maximal runs of one...`
+  - `tsh_shutdown` (function, line 164) `void tsh_shutdown(void);`
+  - `FREEDOM_TEXT_SHAPE_H` (macro, line 19) `#define FREEDOM_TEXT_SHAPE_H`
+  - `TSH_LOCAL_LISTS` (macro, line 46) `#define TSH_LOCAL_LISTS`
+  - `TSH_LOCAL_FAMILIES` (macro, line 47) `#define TSH_LOCAL_FAMILIES`
+  - `TSH_FAMILY_MAX` (macro, line 48) `#define TSH_FAMILY_MAX`
+  - `TSH_MAX_GLYPHS` (macro, line 77) `#define TSH_MAX_GLYPHS`
+  - `TSH_MAX_TEXT` (macro, line 78) `#define TSH_MAX_TEXT`
+  - `TSH_COVER_EMOJI` (macro, line 154) `#define TSH_COVER_EMOJI`
+- Imported by: `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont_load.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
 
-## include/webext_store.h
-- Doc: wxs_hdr_ask: Who asks for a request whose headers the extensions may change (spec/dnr.md 2b).
-- Layer: data_access
-- Language: h
-- Symbols:
-  - `wxs_hdr_ask` (struct, line 59)
-  - `xa_state` (struct, line 82)
-  - `xa_result` (struct, line 83)
-  - `wxs_store` (type_alias, line 20) `typedef struct wxs_store wxs_store;`
-  - `wxs_load_root` (function, line 26) `wxs_store *wxs_load_root(const char *root);`
-  - `wxs_is_disabled` (function, line 31) `int wxs_is_disabled(const char *name);`
-  - `wxs_load_dirs` (function, line 34) `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);`
-  - `wxs_count` (function, line 36) `size_t wxs_count(const wxs_store *s);`
-  - `wxs_id` (function, line 37) `const char *wxs_id(const wxs_store *s, size_t i);`
-  - `wxs_name` (function, line 38) `const char *wxs_name(const wxs_store *s, size_t i);`
-  - `wxs_bundle_for` (function, line 42) `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);`
-  - `wxs_styles` (function, line 46) `int wxs_styles(const wxs_store *s, const char *url, int is_frame);`
-  - `make` (function, line 49) `* parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user)...`
-  - `wxs_request_headers` (function, line 62) `size_t wxs_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap);`
-  - `wxs_response_headers` (function, line 65) `char *wxs_response_headers(const wxs_hdr_ask *a, const char *url, const char *method, const char *lines);`
-  - `wxs_redirect_body` (function, line 69) `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);`
-  - `wxs_mime_of` (function, line 72) `const char *wxs_mime_of(const char *path);`
-  - `wxs_set_net` (function, line 79) `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len, const char *rules, size_t rules_len);`
-  - `wxs_apply_api` (function, line 86) `int wxs_apply_api(wxs_store *s, const struct xa_state *api, size_t ext, const struct xa_result *res);`
-  - `wxs_net_rule_count` (function, line 89) `size_t wxs_net_rule_count(const wxs_store *s);`
-  - `wxs_free` (function, line 92) `void wxs_free(wxs_store *s);`
-  - `wxs_set_dynamic` (function, line 102) `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);`
-  - `wxs_ext_applies` (function, line 106) `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);`
-  - `wxs_manifest_json` (function, line 109) `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);`
-  - `wxs_meta` (function, line 112) `const char *wxs_meta(const wxs_store *s, size_t ext, size_t *len);`
-  - `wxs_read` (function, line 114) `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);`
-  - `wxs_bg_path` (function, line 118) `const char *wxs_bg_path(const wxs_store *s, size_t ext);`
-  - `wxs_bg_doc` (function, line 124) `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);`
-  - `reach` (function, line 128) `* its own pages reach (spec/ext_background.md "Red"). */ int wxs_host_allowed(const wxs_store *s, size_t ext, const...`
-  - `wxs_ext_id` (function, line 132) `const char *wxs_ext_id(const wxs_store *s, size_t ext);`
-  - `none` (function, line 135) `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
-  - `wxs_ext_index` (function, line 139) `size_t wxs_ext_index(const wxs_store *s, const char *id);`
-  - `wxs_has_action` (function, line 142) `int wxs_has_action(const wxs_store *s, size_t ext);`
-  - `wxs_popup` (function, line 143) `const char *wxs_popup(const wxs_store *s, size_t ext);`
-  - `wxs_options` (function, line 144) `const char *wxs_options(const wxs_store *s, size_t ext);`
-  - `wxs_page_bundle` (function, line 148) `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, int popup, size_t *len);`
-  - `wxs_page_read` (function, line 153) `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const char **mime);`
-  - `FREEDOM_WEBEXT_STORE_H` (macro, line 2) `#define FREEDOM_WEBEXT_STORE_H`
-  - `WXS_DISABLED_EXT` (macro, line 30) `#define WXS_DISABLED_EXT`
-- Depends on: `include/dnr.h`, `include/host_conf.h`
-- Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/ext_host.c`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
-
-## include/webfont.h
-- Doc: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
+## include/textfield.h
+- Doc: tf_field: #define FREEDOM_TEXTFIELD_H #include <stddef.h> #ifdef __cplusplus #error "Freedom is...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wf_ref` (struct, line 31)
-  - `wf_list` (struct, line 48)
-  - `family` (type_alias, line 30) `typedef struct wf_ref { char family[WF_FAMILY_MAX];`
-  - `wf_name_hash` (function, line 75) `static inline unsigned wf_name_hash(const char *s, size_t n)`
-  - `wf_weight_face` (function, line 89) `static inline unsigned wf_weight_face(unsigned h, int weight)`
-  - `here` (function, line 40) `* set with the decoded bytes owned here (freed by wf_list_free);`
-  - `wf_scan` (function, line 54) `int wf_scan(const char *css, size_t len, wf_list *out);`
-  - `wf_declares_face` (function, line 58) `int wf_declares_face(const char *css, size_t len);`
-  - `wf_list_free` (function, line 59) `void wf_list_free(wf_list *l);`
-  - `boundaries` (function, line 63) `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);`
-  - `wf_supported_format` (function, line 66) `int wf_supported_format(const char *fmt);`
-  - `FREEDOM_WEBFONT_H` (macro, line 2) `#define FREEDOM_WEBFONT_H`
-  - `WF_FAMILY_MAX` (macro, line 20) `#define WF_FAMILY_MAX`
-  - `WF_URL_MAX` (macro, line 21) `#define WF_URL_MAX`
-  - `WF_FORMAT_MAX` (macro, line 22) `#define WF_FORMAT_MAX`
-  - `WF_MAX_REFS` (macro, line 23) `#define WF_MAX_REFS`
-  - `WF_MAX_FACE_BYTES` (macro, line 24) `#define WF_MAX_FACE_BYTES`
-  - `WF_MAX_TOTAL_BYTES` (macro, line 25) `#define WF_MAX_TOTAL_BYTES`
-  - `WF_DATA_URL_MAX` (macro, line 29) `#define WF_DATA_URL_MAX`
-- Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/css_internal.h`, `src/freedom.c`, `src/page_load.c`, `src/page_view.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
+  - `tf_history` (struct, line 19)
+  - `tf_field` (struct, line 22)
+  - `tf_status` (enum, line 33)
+  - `tf_init` (function, line 40) `void tf_init(tf_field *f);`
+  - `tf_free` (function, line 41) `void tf_free(tf_field *f);`
+  - `tf_take` (function, line 42) `void tf_take(tf_field *dst, tf_field *src);`
+  - `tf_clear` (function, line 46) `void tf_clear(tf_field *f);`
+  - `tf_backspace` (function, line 53) `void tf_backspace(tf_field *f);`
+  - `tf_delete` (function, line 54) `void tf_delete(tf_field *f);`
+  - `tf_move` (function, line 57) `void tf_move(tf_field *f, long delta);`
+  - `tf_step` (function, line 58) `void tf_step(tf_field *f, long delta, int extend);`
+  - `tf_word` (function, line 59) `void tf_word(tf_field *f, int dir, int extend);`
+  - `tf_edge` (function, line 60) `void tf_edge(tf_field *f, int dir, int extend);`
+  - `tf_to` (function, line 61) `void tf_to(tf_field *f, size_t pos, int extend);`
+  - `tf_home` (function, line 62) `void tf_home(tf_field *f);`
+  - `tf_end` (function, line 63) `void tf_end(tf_field *f);`
+  - `tf_select_all` (function, line 64) `void tf_select_all(tf_field *f);`
+  - `tf_pick_word` (function, line 65) `void tf_pick_word(tf_field *f, size_t pos);`
+  - `tf_selection` (function, line 68) `int tf_selection(const tf_field *f, size_t *a, size_t *b);`
+  - `tf_undo` (function, line 71) `int tf_undo(tf_field *f);`
+  - `tf_redo` (function, line 72) `int tf_redo(tf_field *f);`
+  - `tf_text` (function, line 74) `const char *tf_text(const tf_field *f);`
+  - `tf_len` (function, line 75) `size_t tf_len(const tf_field *f);`
+  - `tf_cursor` (function, line 76) `size_t tf_cursor(const tf_field *f);`
+  - `FREEDOM_TEXTFIELD_H` (macro, line 8) `#define FREEDOM_TEXTFIELD_H`
+  - `TF_MAX` (macro, line 16) `#define TF_MAX`
+  - `TF_UNDO_MAX` (macro, line 17) `#define TF_UNDO_MAX`
+- Imported by: `fuzz/fuzz_textfield.c`, `gui/bui_window.h`, `src/textfield.c`, `tests/test_textfield.c`
 
-## include/webfont_load.h
-- Doc: wf_sheet: One collected stylesheet: text plus the URL it was fetched from (the * resolution base...
+## include/tls_impersonate.h
+- Doc: ti_req: Request: parent -> helper.
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wf_sheet` (struct, line 24)
-  - `free` (function, line 31) `* free()), *out_status the HTTP status. Nonzero on refusal/error (fail-closed: * the face is skipped, never the...`
-  - `skipped` (function, line 47) `* URLs are skipped (no base). Returns faces registered (>= 0) otherwise. */ int wf_load_document(wf_fetch_fn fetch...`
-  - `wf_prefetch_document` (function, line 58) `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t...`
-  - `FREEDOM_WEBFONT_LOAD_H` (macro, line 2) `#define FREEDOM_WEBFONT_LOAD_H`
-  - `WF_LOAD_TRIES_PER_KEY` (macro, line 52) `#define WF_LOAD_TRIES_PER_KEY`
-  - `WF_LOAD_MAX_KEYS` (macro, line 53) `#define WF_LOAD_MAX_KEYS`
-  - `WF_LOAD_MAX_FETCHES` (macro, line 54) `#define WF_LOAD_MAX_FETCHES`
-- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/webfont_load.c`, `tests/test_webfont_load.c`
+  - `ti_req` (struct, line 72)
+  - `ti_resp` (struct, line 82)
+  - `ti_profile` (enum, line 41)
+  - `status` (type_alias, line 82) `typedef struct ti_resp { long status;`
+  - `path` (function, line 26) `* Zero Knowledge path (PQ-hybrid, VERIFYPEER). * * 2. ti_encode_x / ti_decode_x — the length-prefixed, fail-closed...`
+  - `chain` (function, line 32) `* * The response carries the peer certificate chain (DER) and the negotiated group so * the TRUSTED PARENT...`
+  - `ti_should_impersonate` (function, line 56) `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled, int user_opt_in);`
+  - `success` (function, line 97) `* ti_decode_* returns 0 on success (out fully populated), <0 on any malformed, * truncated or over-cap input (out...`
+  - `ti_decode_req` (function, line 101) `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out);`
+  - `ti_req_free` (function, line 102) `void ti_req_free(ti_req *r);`
+  - `ti_encode_resp` (function, line 104) `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap);`
+  - `ti_decode_resp` (function, line 105) `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out);`
+  - `ti_resp_free` (function, line 106) `void ti_resp_free(ti_resp *r);`
+  - `FREEDOM_TLS_IMPERSONATE_H` (macro, line 2) `#define FREEDOM_TLS_IMPERSONATE_H`
+  - `TI_MAGIC` (macro, line 60) `#define TI_MAGIC`
+  - `TI_MAX_URL` (macro, line 61) `#define TI_MAX_URL`
+  - `TI_MAX_METHOD` (macro, line 62) `#define TI_MAX_METHOD`
+  - `TI_MAX_HEADERS` (macro, line 63) `#define TI_MAX_HEADERS`
+  - `TI_MAX_BODY` (macro, line 64) `#define TI_MAX_BODY`
+  - `TI_MAX_RESP_HDR` (macro, line 65) `#define TI_MAX_RESP_HDR`
+  - `TI_MAX_RESP_BODY` (macro, line 66) `#define TI_MAX_RESP_BODY`
+  - `TI_MAX_CHAIN` (macro, line 67) `#define TI_MAX_CHAIN`
+  - `TI_MAX_GROUP` (macro, line 68) `#define TI_MAX_GROUP`
+- Imported by: `fuzz/fuzz_tls_impersonate.c`, `gui/bui_window.h`, `src/freedom.c`, `src/tls_impersonate.c`, `tests/test_tls_impersonate.c`
 
-## include/wire_identity.h
-- Doc: The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS
+## include/ui.h
+- Doc: ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `ui_line` (struct, line 30)
+  - `ui_layout` (struct, line 35)
+  - `rd_doc` (struct, line 74)
+  - `jg_table` (struct, line 100)
+  - `tab` (struct, line 110)
+  - `fh_host` (struct, line 131)
+  - `ui_status` (enum, line 20)
+  - `offset` (type_alias, line 30) `typedef struct ui_line { size_t offset;`
+  - `space` (function, line 44) `* Breaks at the last fitting space (the break space is consumed), hard-breaks * words longer than max_cols, and...`
+  - `ui_layout_free` (function, line 52) `void ui_layout_free(ui_layout *lay);`
+  - `ui_clamp_scroll` (function, line 55) `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines);`
+  - `shortcut` (function, line 71) `* from a keyboard shortcut (Ctrl+Shift+E only relaxes a weak-but-valid certificate). */ void...`
+  - `available` (function, line 91) `* cheapest artifact to inspect a render where no display is available (CI, an AI * agent): export, then read the PNG...`
+  - `out` (function, line 103) `* ui_render_png does and fills *out (jg_init'ed by the caller) with one rect per * element in document coordinates...`
+  - `placeholders` (function, line 113) `* above always draw image placeholders (no worker to decode hostile bytes);`
+  - `disk` (function, line 118) `* images are read from disk (confined to the document directory by render_doc). * top_url is the page origin (https...`
+  - `images` (function, line 120) `* fetcher loads no images (placeholders, as before). Any image that fails falls back * to its placeholder...`
+  - `ui_render_viewport_w` (function, line 157) `int ui_render_viewport_w(void);`
+  - `ui_persisted_prefs` (function, line 162) `int ui_persisted_prefs(prefs_state *out);`
+  - `FREEDOM_UI_H` (macro, line 2) `#define FREEDOM_UI_H`
+- Depends on: `include/prefs.h`
+- Imported by: `gui/bui_window.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/freedom.c`, `src/ui_layout.c`, `tests/test_ui.c`
+
+## include/url.h
+- Doc: url_parts: Components of a validated absolute https URL, sliced for a JS location object.
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wid_h2_setting` (struct, line 46)
-  - `wid_h2_hdr` (struct, line 51)
-  - `wid_h2_settings` (function, line 69) `size_t wid_h2_settings(wid_h2_setting *out, size_t cap);`
-  - `wid_h2_rank` (function, line 72) `int wid_h2_rank(const uint8_t *name, size_t len);`
-  - `wid_h2_order` (function, line 77) `size_t wid_h2_order(const wid_h2_hdr *in, size_t n, wid_h2_hdr *out, size_t cap);`
-  - `wid_rsl_parse` (function, line 81) `int wid_rsl_parse(const uint8_t *in, size_t len, unsigned *fragment);`
-  - `wid_ech_grease` (function, line 85) `size_t wid_ech_grease(const uint8_t *rnd, size_t rnd_len, uint8_t *out, size_t cap);`
-  - `wid_dc_body` (variable, line 43) `extern const uint8_t wid_dc_body[WID_DC_LEN];`
-  - `FREEDOM_WIRE_IDENTITY_H` (macro, line 2) `#define FREEDOM_WIRE_IDENTITY_H`
-  - `WID_TLS13_CIPHERS` (macro, line 15) `#define WID_TLS13_CIPHERS`
-  - `WID_TLS12_CIPHERS` (macro, line 16) `#define WID_TLS12_CIPHERS`
-  - `WID_GROUPS` (macro, line 22) `#define WID_GROUPS`
-  - `WID_SIGALGS` (macro, line 23) `#define WID_SIGALGS`
-  - `WID_SIGALGS_PQ` (macro, line 27) `#define WID_SIGALGS_PQ`
-  - `WID_EXT_RECORD_SIZE_LIMIT` (macro, line 29) `#define WID_EXT_RECORD_SIZE_LIMIT`
-  - `WID_EXT_DELEGATED_CRED` (macro, line 30) `#define WID_EXT_DELEGATED_CRED`
-  - `WID_EXT_ECH` (macro, line 31) `#define WID_EXT_ECH`
-  - `WID_RSL_VALUE` (macro, line 32) `#define WID_RSL_VALUE`
-  - `WID_RSL_MIN` (macro, line 33) `#define WID_RSL_MIN`
-  - `WID_ECH_ENC` (macro, line 36) `#define WID_ECH_ENC`
-  - `WID_ECH_PAYLOAD` (macro, line 37) `#define WID_ECH_PAYLOAD`
-  - `WID_ECH_RANDOM` (macro, line 38) `#define WID_ECH_RANDOM`
-  - `WID_ECH_LEN` (macro, line 39) `#define WID_ECH_LEN`
-  - `WID_DC_LEN` (macro, line 42) `#define WID_DC_LEN`
-  - `WID_H2_SETTINGS` (macro, line 47) `#define WID_H2_SETTINGS`
-  - `WID_H2_CONN_WINDOW` (macro, line 48) `#define WID_H2_CONN_WINDOW`
-  - `WID_H2_MAX_HDRS` (macro, line 49) `#define WID_H2_MAX_HDRS`
-- Imported by: `fuzz/fuzz_wire_identity.c`, `src/wire_h2.c`, `src/wire_identity.c`, `src/wire_tls.c`, `tests/test_wire_identity.c`
+  - `url_parts` (struct, line 151)
+  - `url_status` (enum, line 32)
+  - `url_omni_kind` (enum, line 78)
+  - `url_search_engine` (enum, line 101)
+  - `url_is_https` (function, line 42) `int url_is_https(const char *s);`
+  - `url_has_scheme` (function, line 46) `int url_has_scheme(const char *s);`
+  - `url_authority_len` (function, line 51) `size_t url_authority_len(const char *url);`
+  - `url_search_endpoint` (function, line 117) `const char *url_search_endpoint(url_search_engine e);`
+  - `url_search_engine_name` (function, line 118) `const char *url_search_engine_name(url_search_engine e);`
+  - `url_search_engine_host` (function, line 119) `const char *url_search_engine_host(url_search_engine e);`
+  - `URL_ERR_NOT_HTTPS` (function, line 131) `* URL_ERR_NOT_HTTPS (out untouched);`
+  - `path` (function, line 137) `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
+  - `url_file_path` (function, line 143) `const char *url_file_path(const char *s);`
+  - `url` (function, line 148) `* Every field ALIASES the input url (not owned, valid while url is alive);`
+  - `url_split` (function, line 176) `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
+  - `password` (function, line 182) `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
+  - `url_is_extension` (function, line 206) `int url_is_extension(const char *s);`
+  - `none` (function, line 232) `* that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not * fit (*out is...`
+  - `FREEDOM_URL_H` (macro, line 2) `#define FREEDOM_URL_H`
+  - `URL_MAX_LEN` (macro, line 30) `#define URL_MAX_LEN`
+  - `URL_SEARCH_ENDPOINT` (macro, line 76) `#define URL_SEARCH_ENDPOINT`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/browser.c`, `src/cookie_jar.c`, `src/frame_host.c`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/prefs.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_event_target.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
 
-## include/wire_tls.h
-- Doc: OpenSSL glue of spec/wire_identity.md section 2.1: shapes an SSL_CTX into Firefox 153's ClientHello.
+## include/url_clean.h
+- Doc: url_clean (ucl_) -- an address without the per-person click identifiers of ad networks...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wtl_opts` (struct, line 10)
-  - `closed` (function, line 19) `* 0 when OpenSSL refused a part: the caller fails closed (no connection with a half profile). */ int wtl_apply(void...`
-  - `FREEDOM_WIRE_TLS_H` (macro, line 2) `#define FREEDOM_WIRE_TLS_H`
-- Imported by: `src/secure_fetch.c`, `src/wire_tls.c`
+  - `ucl_strip` (function, line 13) `int ucl_strip(const char *url, char *out, size_t cap);`
+  - `FREEDOM_URL_CLEAN_H` (macro, line 2) `#define FREEDOM_URL_CLEAN_H`
+- Imported by: `fuzz/fuzz_url_clean.c`, `src/secure_fetch.c`, `src/url_clean.c`, `tests/test_url_clean.c`
 
-## include/wl_display.h
-- Doc: wd_pick: Choose the lowest-numbered "wayland-N" (N = digits only) from names[0..n).
+## include/url_whatwg.h
+- Doc: uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `pure` (function, line 3) `* wd_pick is pure (no I/O);`
-  - `wd_pick` (function, line 16) `int wd_pick(const char *const *names, size_t n, char *out, size_t cap);`
-  - `wd_resolve_env` (function, line 20) `int wd_resolve_env(void);`
-  - `FREEDOM_WL_DISPLAY_H` (macro, line 6) `#define FREEDOM_WL_DISPLAY_H`
-  - `WD_OK` (macro, line 10) `#define WD_OK`
-  - `WD_NONE` (macro, line 11) `#define WD_NONE`
-- Imported by: `src/freedom.c`, `src/wl_display.c`, `tests/test_wl_display.c`
+  - `uw_span` (struct, line 23)
+  - `uw_url` (struct, line 26)
+  - `uw_status` (enum, line 16)
+  - `uw_part` (enum, line 18)
+  - `part` (type_alias, line 26) `typedef struct uw_url { uw_span part[UW_N];`
+  - `setter` (function, line 32) `* UW_ORIGIN has no setter (UW_ERR_INVALID). */ uw_status uw_set(uw_url *u, uw_part part, const char *value, size_t...`
+  - `uw_free` (function, line 36) `void uw_free(uw_url *u);`
+  - `FREEDOM_URL_WHATWG_H` (macro, line 6) `#define FREEDOM_URL_WHATWG_H`
+  - `UW_MAX_LEN` (macro, line 14) `#define UW_MAX_LEN`
+- Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `tests/test_url_whatwg.c`
 
-## include/wl_guard.h
-- Doc: wlg_start: wl_guard -- keeps the Wayland connection drained while the GUI thread is busy.
+## include/utf8_step.h
+- Doc: u8_prev: fields, omnibox, settings) moves and deletes by whole characters, never through the...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wl_display` (struct, line 8)
-  - `wl_guard` (type_alias, line 21) `typedef struct wl_guard wl_guard;`
-  - `wlg_start` (function, line 25) `wl_guard *wlg_start(struct wl_display *display);`
-  - `wlg_stop` (function, line 28) `void wlg_stop(wl_guard *g);`
-  - `FREEDOM_WL_GUARD_H` (macro, line 2) `#define FREEDOM_WL_GUARD_H`
-- Imported by: `gui/bui_window.h`, `src/wl_guard.c`, `tests/test_wl_guard.c`
+  - `u8_prev` (function, line 24) `static inline size_t u8_prev(const char *s, size_t pos)`
+  - `u8_next` (function, line 32) `static inline size_t u8_next(const char *s, size_t len, size_t pos)`
+  - `u8_decode` (function, line 42) `static inline size_t u8_decode(const char *s, size_t n, uint32_t *cp)`
+  - `u8_is_bidi` (function, line 60) `static inline int u8_is_bidi(uint32_t c)`
+  - `u8_is_hidden` (function, line 67) `static inline int u8_is_hidden(uint32_t c)`
+  - `u8_label` (function, line 77) `static inline size_t u8_label(const char *src, char *dst, size_t cap, int *cut)`
+  - `FREEDOM_UTF8_STEP_H` (macro, line 2) `#define FREEDOM_UTF8_STEP_H`
+  - `U8_MAX` (macro, line 19) `#define U8_MAX`
+- Imported by: `fuzz/fuzz_ext_install.c`, `gui/bui_field.c`, `gui/bui_panel.c`, `src/bookmarks.c`, `src/browser.c`, `src/doc_title.c`, `src/ext_install.c`, `src/ext_prompt.c`, `src/file_picker.c`, `src/settings_page.c`, `src/textfield.c`
 
-## include/ws_hub.h
-- Doc: wh_new: #define WH_MAX 8   /* == JD_WS_MAX: sockets per page /* Event kinds delivered to the...
+## include/util.h
+- Doc: — shared pure helpers (no I/O except where noted).
 - Layer: utility
 - Language: h
 - Symbols:
-  - `wh_hub` (type_alias, line 30) `typedef struct wh_hub wh_hub;`
-  - `wh_new` (function, line 34) `wh_hub *wh_new(void);`
-  - `wh_free` (function, line 38) `void wh_free(wh_hub *h);`
-  - `wh_notify_fd` (function, line 41) `int wh_notify_fd(const wh_hub *h);`
-  - `wh_open_async` (function, line 46) `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg);`
-  - `generation` (function, line 50) `* previous generation (before wh_close_all) are closed and dropped silently. */ void wh_on_notify(wh_hub *h...`
-  - `wh_send` (function, line 54) `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary);`
-  - `wh_close` (function, line 58) `void wh_close(wh_hub *h, int id);`
-  - `wh_close_all` (function, line 61) `void wh_close_all(wh_hub *h);`
-  - `wh_poll_fds` (function, line 65) `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap);`
-  - `wh_on_readable` (function, line 70) `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx);`
-  - `wh_count` (function, line 73) `size_t wh_count(const wh_hub *h);`
-  - `FREEDOM_WS_HUB_H` (macro, line 2) `#define FREEDOM_WS_HUB_H`
-  - `WH_MAX` (macro, line 21) `#define WH_MAX`
-  - `WH_CLOSE_ABNORMAL` (macro, line 27) `#define WH_CLOSE_ABNORMAL`
-- Depends on: `include/secure_fetch.h`
-- Imported by: `gui/bui_window.h`, `src/ws_hub.c`, `tests/test_ws_hub.c`
+  - `write_full` (function, line 15) `static inline int write_full(int fd, const void *buf, size_t n)`
+  - `read_full` (function, line 26) `static inline int read_full(int fd, void *buf, size_t n)`
+  - `mem_contains_ci` (function, line 43) `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)`
+  - `utf8_seq_len` (function, line 57) `static inline size_t utf8_seq_len(unsigned char c)`
+  - `fnv1a` (function, line 67) `static inline uint64_t fnv1a(const char *s, size_t n)`
+  - `UTIL_H` (macro, line 5) `#define UTIL_H`
+- Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/mse_player.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/renderer.c`, `src/tab_internal.h`
 
-## include/xfer_loop.h
+## include/video_controls.h
+- Doc: vcl_layout: Lays out the bar inside the video rect (x,y,w,h).
 - Layer: utility
 - Language: h
 - Symbols:
-  - `FREEDOM_XFER_LOOP_H` (macro, line 2) `#define FREEDOM_XFER_LOOP_H`
-- Imported by: `src/secure_fetch.c`, `src/xfer_loop.c`, `tests/test_xfer_loop.c`
+  - `vcl_rect` (struct, line 32)
+  - `vcl_geom` (struct, line 34)
+  - `vcl_hit_kind` (enum, line 46)
+  - `h` (type_alias, line 31) `typedef struct vcl_rect { double x, y, w, h;`
+  - `bar` (type_alias, line 33) `typedef struct vcl_geom { vcl_rect bar;`
+  - `vcl_layout` (function, line 58) `int vcl_layout(double x, double y, double w, double h, vcl_geom *g);`
+  - `vcl_layout_audio` (function, line 62) `int vcl_layout_audio(double x, double y, double w, double h, vcl_geom *g);`
+  - `vcl_add_buttons` (function, line 66) `void vcl_add_buttons(vcl_geom *g, int sound, int full);`
+  - `frac` (function, line 69) `* *frac (may be NULL) receives the place for VCL_HIT_SEEK and VCL_HIT_VOLUME, else 0. */ vcl_hit_kind vcl_hit(const...`
+  - `vcl_seg_duration` (function, line 74) `double vcl_seg_duration(double d);`
+  - `vcl_total` (function, line 77) `double vcl_total(const hls_playlist *pl);`
+  - `start` (function, line 80) `* in *start (may be NULL). NULL/empty playlist => 0 and *start = 0. */ size_t vcl_segment_at(const hls_playlist *pl...`
+  - `vcl_segment_start` (function, line 84) `double vcl_segment_start(const hls_playlist *pl, size_t idx);`
+  - `vcl_position` (function, line 87) `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total);`
+  - `vcl_clamp_frac` (function, line 90) `double vcl_clamp_frac(double f);`
+  - `vcl_format_time` (function, line 94) `size_t vcl_format_time(double seconds, char *buf, size_t cap);`
+  - `FREEDOM_VIDEO_CONTROLS_H` (macro, line 2) `#define FREEDOM_VIDEO_CONTROLS_H`
+  - `VCL_BAR_H` (macro, line 18) `#define VCL_BAR_H`
+  - `VCL_MIN_W` (macro, line 19) `#define VCL_MIN_W`
+  - `VCL_MIN_H` (macro, line 20) `#define VCL_MIN_H`
+  - `VCL_AUDIO_W` (macro, line 21) `#define VCL_AUDIO_W`
+  - `VCL_AUDIO_H` (macro, line 22) `#define VCL_AUDIO_H`
+  - `VCL_AUDIO_MIN_H` (macro, line 23) `#define VCL_AUDIO_MIN_H`
+  - `VCL_PAD` (macro, line 24) `#define VCL_PAD`
+  - `VCL_TEXT_W` (macro, line 25) `#define VCL_TEXT_W`
+  - `VCL_TRACK_H` (macro, line 26) `#define VCL_TRACK_H`
+  - `VCL_TRACK_MIN` (macro, line 27) `#define VCL_TRACK_MIN`
+  - `VCL_VOLUME_W` (macro, line 28) `#define VCL_VOLUME_W`
+  - `VCL_MAX_SEGMENT_S` (macro, line 29) `#define VCL_MAX_SEGMENT_S`
+  - `VCL_SEEK_STEP_S` (macro, line 30) `#define VCL_SEEK_STEP_S`
+- Depends on: `include/hls.h`
+- Imported by: `fuzz/fuzz_video_controls.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/video_controls.c`, `tests/test_video_controls.c`
 
-## include/zip_read.h
-- Doc: zr_open: Parses the central directory of the ZIP in data (borrowed: it must outlive the...
+## include/video_pick.h
+- Doc: Which video a click plays (spec/video_pick.md).
 - Layer: utility
 - Language: h
 - Symbols:
-  - `zr_archive` (type_alias, line 22) `typedef struct zr_archive zr_archive;`
-  - `zr_open` (function, line 27) `zr_archive *zr_open(const uint8_t *data, size_t len);`
-  - `zr_crx_payload` (function, line 32) `const uint8_t *zr_crx_payload(const uint8_t *data, size_t len, size_t *zip_len);`
-  - `zr_count` (function, line 34) `size_t zr_count(const zr_archive *a);`
-  - `zr_name` (function, line 37) `const char *zr_name(const zr_archive *a, size_t i);`
-  - `zr_find` (function, line 40) `long zr_find(const zr_archive *a, const char *name);`
-  - `out` (function, line 43) `* most cap and everything checks out (method, sizes, CRC-32, local header). NULL otherwise. */ uint8_t...`
-  - `zr_free` (function, line 47) `void zr_free(zr_archive *a);`
-  - `FREEDOM_ZIP_READ_H` (macro, line 2) `#define FREEDOM_ZIP_READ_H`
-  - `ZR_MAX_ARCHIVE` (macro, line 19) `#define ZR_MAX_ARCHIVE`
-  - `ZR_MAX_ENTRIES` (macro, line 20) `#define ZR_MAX_ENTRIES`
-  - `ZR_MAX_NAME` (macro, line 21) `#define ZR_MAX_NAME`
-- Imported by: `fuzz/fuzz_zip_read.c`, `gui/bui_addons.c`, `src/ext_install.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_zip_read.c`
+  - `vpk_playable` (function, line 15) `int vpk_playable(const char *src);`
+  - `vpk_first_video` (function, line 18) `const char *vpk_first_video(const pv_view *v);`
+  - `page` (function, line 21) `* click belongs to the page (spec/mse.md). */ int vpk_own_player(const pv_view *v);`
+  - `vpk_for_frame` (function, line 27) `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);`
+  - `FREEDOM_VIDEO_PICK_H` (macro, line 2) `#define FREEDOM_VIDEO_PICK_H`
+- Depends on: `include/page_view.h`
+- Imported by: `gui/bui_window.h`, `src/video_pick.c`, `tests/test_video_pick.c`
 
-## include/zoom.h
-- Doc: zm_clamp: stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser.
+## include/video_scan.h
+- Doc: First `.m3u8` (else `.mp4`) URL written in a document's bytes, scripts included: a player page
 - Layer: utility
 - Language: h
 - Symbols:
-  - `zm_clamp` (function, line 26) `int zm_clamp(int pct);`
-  - `zm_zoom_in` (function, line 29) `int zm_zoom_in(int pct);`
-  - `zm_zoom_out` (function, line 32) `int zm_zoom_out(int pct);`
-  - `zm_reset` (function, line 35) `int zm_reset(void);`
-  - `zm_scale` (function, line 38) `double zm_scale(int pct);`
-  - `zm_apply` (function, line 42) `double zm_apply(double base_px, int pct);`
-  - `FREEDOM_ZOOM_H` (macro, line 2) `#define FREEDOM_ZOOM_H`
-  - `ZM_MIN_PCT` (macro, line 21) `#define ZM_MIN_PCT`
-  - `ZM_MAX_PCT` (macro, line 22) `#define ZM_MAX_PCT`
-  - `ZM_DEFAULT_PCT` (macro, line 23) `#define ZM_DEFAULT_PCT`
-- Imported by: `gui/bui_window.h`, `src/prefs.c`, `src/zoom.c`, `tests/test_prefs.c`, `tests/test_zoom.c`
+  - `vsc_document` (function, line 15) `int vsc_document(const char *body, size_t blen, char *out, size_t outsz);`
+  - `FREEDOM_VIDEO_SCAN_H` (macro, line 2) `#define FREEDOM_VIDEO_SCAN_H`
+  - `VSC_URL_MAX` (macro, line 10) `#define VSC_URL_MAX`
+- Imported by: `src/frame_host.c`, `src/js_embed.c`, `src/video_scan.c`, `tests/test_video_pick.c`
 
+## include/view_check.h
+- Doc: vck_links: Turns every link to a record that does not exist into "none" and checks that no box...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `vck_links` (function, line 18) `int vck_links(pv_view *v);`
+  - `FREEDOM_VIEW_CHECK_H` (macro, line 2) `#define FREEDOM_VIEW_CHECK_H`
+- Depends on: `include/page_view.h`
+- Imported by: `fuzz/fuzz_view_wire.c`, `src/tab_view_in.c`, `src/view_check.c`, `tests/test_view_wire.c`
+
+## include/wa_dsp.h
+- Doc: wad_log2: wa_dsp -- the arithmetic of web_audio (spec/web_audio.md): elementary functions, FFT...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wad_sin` (function, line 17) `double wad_sin(double x);`
+  - `wad_cos` (function, line 18) `double wad_cos(double x);`
+  - `wad_atan2` (function, line 19) `double wad_atan2(double y, double x);`
+  - `wad_exp2` (function, line 20) `double wad_exp2(double x);`
+  - `wad_log2` (function, line 21) `double wad_log2(double x);`
+  - `wad_pow` (function, line 22) `double wad_pow(double a, double b);`
+  - `wad_exp` (function, line 23) `double wad_exp(double x);`
+  - `wad_twiddle` (function, line 26) `void wad_twiddle(float *tw, size_t n);`
+  - `wad_fft` (function, line 27) `void wad_fft(float *re, float *im, size_t n, const float *tw, int inverse);`
+  - `wad_biquad` (function, line 30) `void wad_biquad(int type, double f, double q, double gain_db, double c[5]);`
+  - `wad_resampled` (function, line 33) `size_t wad_resampled(size_t n, double from, double to);`
+  - `wad_resample` (function, line 34) `int wad_resample(const float *in, size_t n, double from, float *out, size_t m, double to);`
+  - `FREEDOM_WA_DSP_H` (macro, line 2) `#define FREEDOM_WA_DSP_H`
+  - `WAD_PI` (macro, line 15) `#define WAD_PI`
+- Imported by: `src/js_webaudio.c`, `src/wa_dsp.c`, `src/web_audio_internal.h`, `tests/test_web_audio.c`
+
+
+Next: [KB_include_p12.md](KB_include_p12.md)

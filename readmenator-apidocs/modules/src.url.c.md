@@ -1,11 +1,11 @@
 # `src/url.c`
 
-> Source: [src/url.c:1](../../src/url.c#L1) | language `c` | coverage 21.4% | [API index](../index.md)
+> Source: [src/url.c:1](../../src/url.c#L1) | language `c` | coverage 20.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`se_row`](#se_row)
-- **Functions:** [`url_has_scheme`](#url_has_scheme), [`url_is_https`](#url_is_https), [`url_validate_https`](#url_validate_https), [`url_authority_len`](#url_authority_len), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_resolve_https`](#url_resolve_https), [`assumed`](#assumed), [`url_search_endpoint`](#url_search_endpoint), [`url_search_engine_name`](#url_search_engine_name), [`url_search_engine_host`](#url_search_engine_host), [`url_omnibox`](#url_omnibox), [`url_search_url`](#url_search_url), [`url_omnibox_engine`](#url_omnibox_engine), [`url_search_rewrite`](#url_search_rewrite), [`url_extract_userinfo`](#url_extract_userinfo), [`url_is_file`](#url_is_file), [`url_file_path`](#url_file_path), [`url_resolve_file`](#url_resolve_file), [`url_split`](#url_split), [`url_history_target`](#url_history_target), [`url_is_extension`](#url_is_extension), [`url_split_location`](#url_split_location), [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_page`](#url_resolve_page), [`url_document`](#url_document)
+- **Functions:** [`url_has_scheme`](#url_has_scheme), [`url_is_https`](#url_is_https), [`url_validate_https`](#url_validate_https), [`url_authority_len`](#url_authority_len), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_resolve_https`](#url_resolve_https), [`assumed`](#assumed), [`url_search_endpoint`](#url_search_endpoint), [`url_search_engine_name`](#url_search_engine_name), [`url_search_engine_host`](#url_search_engine_host), [`url_omnibox`](#url_omnibox), [`url_search_url`](#url_search_url), [`url_omnibox_engine`](#url_omnibox_engine), [`url_search_rewrite`](#url_search_rewrite), [`url_extract_userinfo`](#url_extract_userinfo), [`url_is_file`](#url_is_file), [`url_file_path`](#url_file_path), [`url_resolve_file`](#url_resolve_file), [`url_split`](#url_split), [`url_history_target`](#url_history_target), [`url_is_extension`](#url_is_extension), [`url_split_location`](#url_split_location), [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_page`](#url_resolve_page), [`url_serialize`](#url_serialize), [`url_document`](#url_document)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -231,7 +231,7 @@ url_status url_resolve_https(const char *base, const char *ref, char *out, size_
 
 *Calls:* [`url_authority_len`](#url_authority_len), [`url_has_scheme`](#url_has_scheme), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_validate_https`](#url_validate_https)
 
-*Called by:* [`live_frame_view`](gui.bui_export.c.md#live_frame_view), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect), [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve), [`url_history_target`](#url_history_target), [`url_resolve_page`](#url_resolve_page)
+*Called by:* [`frame_href_abs`](gui.bui_export.c.md#frame_href_abs), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect), [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve), [`url_history_target`](#url_history_target), [`url_resolve_page`](#url_resolve_page)
 
 ---
 
@@ -689,11 +689,37 @@ url_status url_resolve_page(const char *base, const char *ref, char *out, size_t
 
 ---
 
+<a id="url_serialize"></a>
+
+### `url_serialize`
+
+`function` | [src/url.c:815](../../src/url.c#L815)
+
+```c
+url_status url_serialize(const char *url, char *out, size_t cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `url_status`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`browser_redirect_entry`](src.browser.c.md#browser_redirect_entry), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
 <a id="url_document"></a>
 
 ### `url_document`
 
-`function` | [src/url.c:815](../../src/url.c#L815)
+`function` | [src/url.c:832](../../src/url.c#L832)
 
 ```c
 int url_document(const char *requested, const char *final_url, char *out, size_t cap)

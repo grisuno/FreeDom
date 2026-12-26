@@ -55,7 +55,7 @@ cl_ctx cl_ctx_initial(void)
 
 **Returns:** `cl_ctx`
 
-*Called by:* [`cb_interp_lp`](src.css_box.c.md#cb_interp_lp), [`cb_length_px`](src.css_box.c.md#cb_length_px), [`cb_value_em_milli`](src.css_box.c.md#cb_value_em_milli), [`cl_is_length_unit`](#cl_is_length_unit)
+*Called by:* [`cb_interp_lp`](src.css_box.c.md#cb_interp_lp), [`cb_length_px`](src.css_box.c.md#cb_length_px), [`cb_value_em_milli`](src.css_box.c.md#cb_value_em_milli), [`cb_value_lh_milli`](src.css_box.c.md#cb_value_lh_milli), [`cl_is_length_unit`](#cl_is_length_unit), [`parse_svg_dim`](src.pv_inline.c.md#parse_svg_dim)
 
 ---
 
@@ -218,7 +218,7 @@ cl_status cl_resolve(const char *value, const cl_ctx *ctx, double *out_px)
 
 **Returns:** `cl_status`
 
-*Called by:* [`cb_length_px`](src.css_box.c.md#cb_length_px)
+*Called by:* [`cb_length_px`](src.css_box.c.md#cb_length_px), [`parse_svg_dim`](src.pv_inline.c.md#parse_svg_dim)
 
 ---
 
@@ -242,7 +242,7 @@ cl_status cl_resolve_lp(const char *value, const cl_ctx *ctx, cl_lp *out)
 
 **Returns:** `cl_status`
 
-*Called by:* [`cb_interp_lp`](src.css_box.c.md#cb_interp_lp), [`cb_value_em_milli`](src.css_box.c.md#cb_value_em_milli)
+*Called by:* [`cb_interp_lp`](src.css_box.c.md#cb_interp_lp), [`cb_value_em_milli`](src.css_box.c.md#cb_value_em_milli), [`cb_value_lh_milli`](src.css_box.c.md#cb_value_lh_milli)
 
 ---
 

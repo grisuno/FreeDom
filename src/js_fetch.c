@@ -20,6 +20,34 @@
 #include "quickjs.h"
 #include "js_dom_internal.h"
 #include "js_native_internal.h"
+#include "sri.h"
+
+static JSValue m_sri_ok(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv) {
+    (void)self;
+    size_t len = 0;
+    const char *meta = argc > 1 ? JS_ToCString(ctx, argv[0]) : NULL, *text = NULL, *data = NULL;
+    if (meta == NULL) return JS_EXCEPTION;
+    if (JS_IsArrayBuffer(argv[1])) data = (const char *)JS_GetArrayBuffer(ctx, &len, argv[1]);
+    else data = text = JS_ToCStringLen(ctx, &len, argv[1]);
+    const int ok = sri_ok(meta, data, data != NULL ? len : 0);
+    if (text != NULL) JS_FreeCString(ctx, text);
+    JS_FreeCString(ctx, meta);
+    return JS_NewBool(ctx, ok);
+}
+
+int jd_install_intact(JSContext *ctx) {
+    static const char SHIM[] = "(function(ok){ return function(meta,data,url){ if(!meta||ok(String(meta),data)) return true;"
+                               " if(__G.console) __G.console.error('" SRI_REFUSED "'+url); return false; }; })";
+    JSValue make = jn_host_eval(ctx, SHIM, sizeof SHIM - 1, "<sri>");
+    JSValue ok = JS_NewCFunction(ctx, m_sri_ok, "", 2), g = JS_GetGlobalObject(ctx);
+    JSValue f = JS_IsException(make) ? JS_EXCEPTION : JS_Call(ctx, make, JS_UNDEFINED, 1, &ok);
+    int rc = JS_IsException(f) || JS_DefinePropertyValueStr(ctx, g, "__intact", f, JS_PROP_CONFIGURABLE) < 0 ? -1 : 0;
+    if (rc != 0) JS_FreeValue(ctx, JS_GetException(ctx));
+    JS_FreeValue(ctx, g);
+    JS_FreeValue(ctx, ok);
+    JS_FreeValue(ctx, make);
+    return rc;
+}
 
 /* --- XMLHttpRequest / fetch (parent-gated network; sovereignty boundary) --- */
 
@@ -310,7 +338,7 @@ static const char JD_XHR_SHIM[] =
     "  this._body=init.body!==undefined?init.body:(src?src._body:null);"
     "  this.signal=init.signal||(src?src.signal:null)||null; this.credentials=init.credentials||'same-origin';"
     "  this.mode=init.mode||'cors'; this.cache=init.cache||'default'; this.redirect=init.redirect||'follow';"
-    "  this.referrer=''; this.referrerPolicy='no-referrer'; this.integrity=init.integrity||''; this.keepalive=!!init.keepalive;"
+    "  this.referrer=''; this.referrerPolicy='no-referrer'; this.integrity=init.integrity!==undefined?String(init.integrity):(src?src.integrity:''); this.keepalive=!!init.keepalive;"
     "  if(init.body!==undefined&&init.body!==null){ if(this.method==='GET'||this.method==='HEAD') throw new TypeError('Request constructor: Request with GET/HEAD method cannot have body.'); defType(this); } }"
     "function Response(body,init){ init=init||{}; this.status=init.status===undefined?200:(init.status|0);"
     "  this.statusText=String(init.statusText||''); this.ok=this.status>=200&&this.status<300;"
@@ -377,9 +405,10 @@ static const char JD_XHR_SHIM[] =
     "  if(HAS_ASYNC) return new Promise(function(res,rej){"
     "    if(rq.signal) __G.__evOnAbort({signal:rq.signal},function(){ rej(rq.signal.reason); });"
     "    HFA(rq.method,rq.url,bi[0],hs,function(r){ if(!r||(r.status|0)===0) return rej(new TypeError('Failed to fetch'));"
+    "      if(!__G.__intact(rq.integrity,r.bodyRaw||'',rq.url)) return rej(new TypeError('Failed to fetch'));"
     "      res(mkResponse(r,rq)); },rq.mode==='no-cors'?'beacon':'fetch'); });"
     "  var r; try{ r=HF(rq.method,rq.url,bi[0],hs); }catch(e){ r=null; }"
-    "  if(!r||(r.status|0)===0) return Promise.reject(new TypeError('Failed to fetch'));"
+    "  if(!r||(r.status|0)===0||!__G.__intact(rq.integrity,r.bodyRaw||'',rq.url)) return Promise.reject(new TypeError('Failed to fetch'));"
     "  if(rq.signal&&rq.signal.aborted) return Promise.reject(rq.signal.reason);"
     "  return Promise.resolve(mkResponse(r,rq)); };"
     /* The host's own loads (<img>, <video>, <script>, Worker): not the page's fetch(), which the page
@@ -447,6 +476,7 @@ jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
 
+    if (jd_install_intact(jsctx) != 0) return JD_ERR_INTERNAL;
     JSValue data[4];
     jd_pack_ptr(jsctx, &data[0], (const void *)fn);
     jd_pack_ptr(jsctx, &data[2], (const void *)fetch_ctx);

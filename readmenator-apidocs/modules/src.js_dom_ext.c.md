@@ -1,10 +1,10 @@
 # `src/js_dom_ext.c`
 
-> Source: [src/js_dom_ext.c:1](../../src/js_dom_ext.c#L1) | language `c` | coverage 0.0% | [API index](../index.md)
+> Source: [src/js_dom_ext.c:1](../../src/js_dom_ext.c#L1) | language `c` | coverage 9.1% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`identity`](#identity), [`one`](#one), [`id`](#id), [`registration`](#registration), [`cancels`](#cancels), [`focus`](#focus), [`jdx_install`](#jdx_install), [`jd_install_repl_api`](#jd_install_repl_api), [`jd_set_repl_css`](#jd_set_repl_css), [`jd_install_geolocation`](#jd_install_geolocation), [`jd_install_indexeddb`](#jd_install_indexeddb)
+- **Functions:** [`identity`](#identity), [`one`](#one), [`id`](#id), [`registration`](#registration), [`cancels`](#cancels), [`focus`](#focus), [`jdx_install`](#jdx_install), [`jd_install_geolocation`](#jd_install_geolocation), [`jd_install_indexeddb`](#jd_install_indexeddb), [`jd_parser_script`](#jd_parser_script)
 
 ## Functions
 
@@ -12,7 +12,7 @@
 
 ### `identity`
 
-`function` | [src/js_dom_ext.c:112](../../src/js_dom_ext.c#L112)
+`function` | [src/js_dom_ext.c:110](../../src/js_dom_ext.c#L110)
 
 ```c
 * identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*, so the next pv_build_styled paints it. * innerHTML/textContent append (never replace
@@ -26,7 +26,7 @@
 
 **Returns:** `*`
 
-*Called by:* [`UI_MAX_TABS`](gui.bui_window.h.md#ui_max_tabs)
+*Called by:* [`UI_FACES_MAX`](gui.bui_window.h.md#ui_faces_max)
 
 ---
 
@@ -34,7 +34,7 @@
 
 ### `one`
 
-`function` | [src/js_dom_ext.c:278](../../src/js_dom_ext.c#L278)
+`function` | [src/js_dom_ext.c:276](../../src/js_dom_ext.c#L276)
 
 ```c
 * cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var CANON=Object.create(null);
@@ -54,7 +54,7 @@
 
 ### `id`
 
-`function` | [src/js_dom_ext.c:299](../../src/js_dom_ext.c#L299)
+`function` | [src/js_dom_ext.c:297](../../src/js_dom_ext.c#L297)
 
 ```c
 * reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */ " g.__shRoots=function()
@@ -74,7 +74,7 @@
 
 ### `registration`
 
-`function` | [src/js_dom_ext.c:548](../../src/js_dom_ext.c#L548)
+`function` | [src/js_dom_ext.c:546](../../src/js_dom_ext.c#L546)
 
 ```c
 * registration (options, attributeFilter, subtree) and delivered in one microtask. An * observer...
@@ -88,7 +88,7 @@
 
 ### `cancels`
 
-`function` | [src/js_dom_ext.c:1147](../../src/js_dom_ext.c#L1147)
+`function` | [src/js_dom_ext.c:1002](../../src/js_dom_ext.c#L1002)
 
 ```c
 * toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);
@@ -108,7 +108,7 @@
 
 ### `focus`
 
-`function` | [src/js_dom_ext.c:1513](../../src/js_dom_ext.c#L1513)
+`function` | [src/js_dom_ext.c:1368](../../src/js_dom_ext.c#L1368)
 
 ```c
 * focus() did nothing and activeElement was always <body>. */ static const char JDX_FOCUS_SHIM[] ...
@@ -122,7 +122,7 @@
 
 ### `jdx_install`
 
-`function` | [src/js_dom_ext.c:1633](../../src/js_dom_ext.c#L1633)
+`function` | [src/js_dom_ext.c:1493](../../src/js_dom_ext.c#L1493)
 
 ```c
 int jdx_install(JSContext *ctx)
@@ -138,53 +138,11 @@ int jdx_install(JSContext *ctx)
 
 ---
 
-<a id="jd_install_repl_api"></a>
-
-### `jd_install_repl_api`
-
-`function` | [src/js_dom_ext.c:1643](../../src/js_dom_ext.c#L1643)
-
-```c
-jd_status jd_install_repl_api(js_context *ctx)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `ctx` | `js_context *` |  |  |
-
-**Returns:** `jd_status`
-
----
-
-<a id="jd_set_repl_css"></a>
-
-### `jd_set_repl_css`
-
-`function` | [src/js_dom_ext.c:1651](../../src/js_dom_ext.c#L1651)
-
-```c
-jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `ctx` | `js_context *` |  |  |
-| `css` | `char *` |  |  |
-| `len` | `size_t` |  |  |
-
-**Returns:** `jd_status`
-
----
-
 <a id="jd_install_geolocation"></a>
 
 ### `jd_install_geolocation`
 
-`function` | [src/js_dom_ext.c:1664](../../src/js_dom_ext.c#L1664)
+`function` | [src/js_dom_ext.c:1503](../../src/js_dom_ext.c#L1503)
 
 ```c
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)
@@ -209,7 +167,7 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 ### `jd_install_indexeddb`
 
-`function` | [src/js_dom_ext.c:1681](../../src/js_dom_ext.c#L1681)
+`function` | [src/js_dom_ext.c:1520](../../src/js_dom_ext.c#L1520)
 
 ```c
 jd_status jd_install_indexeddb(js_context *ctx)
@@ -224,5 +182,29 @@ jd_status jd_install_indexeddb(js_context *ctx)
 **Returns:** `jd_status`
 
 *Called by:* [`child_load`](src.tab_child.c.md#child_load)
+
+---
+
+<a id="jd_parser_script"></a>
+
+### `jd_parser_script`
+
+`function` | [src/js_dom_ext.c:1527](../../src/js_dom_ext.c#L1527)
+
+```c
+void jd_parser_script(js_context *ctx, const char *src, int ok)
+```
+
+The parser's own <script src> (not async) ran, or could not be had: its element gets load or error.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `src` | `char *` |  |  |
+| `ok` | `int` |  |  |
+
+> **Inherited:** Documentation from [`jd_parser_script`](#jd_parser_script) (include/js_dom.h:305).
 
 ---

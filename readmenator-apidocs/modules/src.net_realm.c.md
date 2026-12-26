@@ -16,8 +16,12 @@ flowchart LR
     n_src_net_realm_c__nr_classify_url(["nr_classify_url"])
     n_src_net_realm_c__nr_classify_host(["nr_classify_host"])
     n_src_net_realm_c__nr_route_for(["nr_route_for"])
+    n_src_net_realm_c__NR_MAX_HOST(["NR_MAX_HOST"])
+    n_src_csp_internal_h__lower["csp_internal.lower"]
     n_src_net_realm_c__nr_classify_url --> n_src_net_realm_c__nr_classify_host
     n_src_net_realm_c__nr_route_for --> n_src_net_realm_c__nr_classify_url
+    n_src_net_realm_c__NR_MAX_HOST -.-> n_src_csp_internal_h__lower
+    n_src_net_realm_c__nr_classify_host -.-> n_src_csp_internal_h__lower
 ```
 
 ## Functions
@@ -39,6 +43,8 @@ nr_realm nr_classify_host(const char *host)
 | `host` | `char *` |  |  |
 
 **Returns:** `nr_realm`
+
+*Calls:* [`lower`](src.csp_internal.h.md#lower)
 
 *Called by:* [`nr_classify_url`](#nr_classify_url)
 
@@ -176,5 +182,7 @@ const char *nr_route_name(nr_route r)
 ```c
 #define NR_MAX_HOST
 ```
+
+*Calls:* [`lower`](src.csp_internal.h.md#lower)
 
 ---

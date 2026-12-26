@@ -56,7 +56,7 @@ earlier siblings looked at for the top of an empty block
 
 ### `child_rect`
 
-`function` | [src/tab_child_box.c:137](../../src/tab_child_box.c#L137)
+`function` | [src/tab_child_box.c:156](../../src/tab_child_box.c#L156)
 
 ```c
 int child_rect(void *ctx, dom_node_id h, jg_rect *out, int client[2])

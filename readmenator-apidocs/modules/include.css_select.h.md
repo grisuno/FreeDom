@@ -51,10 +51,13 @@ flowchart LR
     n_include_css_select_h__csel_ci_starts(["csel_ci_starts"])
     n_include_css_select_h__csel_span_eq(["csel_span_eq"])
     n_include_css_select_h__csel_substr(["csel_substr"])
+    n_include_css_select_h__CSEL_SUB_IS_ARG(["CSEL_SUB_IS_ARG"])
+    n_src_shims_font_face_js__FontFaceSet_has["font_face.FontFaceSet.has"]
     n_include_css_select_h__csel_ci_eq --> n_include_css_select_h__csel_lower_ch
     n_include_css_select_h__csel_ci_starts --> n_include_css_select_h__csel_lower_ch
     n_include_css_select_h__csel_span_eq --> n_include_css_select_h__csel_lower_ch
     n_include_css_select_h__csel_substr --> n_include_css_select_h__csel_span_eq
+    n_include_css_select_h__CSEL_SUB_IS_ARG -.-> n_src_shims_font_face_js__FontFaceSet_has
 ```
 
 ## Structs
@@ -1085,6 +1088,8 @@ Bounded: CSS_MAX_SUB_SELS per selector, a functional pseudo-class inside an argu
 ```
 
 The slot opens an argument of the outer pseudo-class (not a left compound, not a nested one).
+
+*Calls:* [`FontFaceSet.has`](src.shims.font_face.js.md#fontfaceset-has)
 
 *Called by:* [`csel_has_matches`](src.css_has.c.md#csel_has_matches)
 

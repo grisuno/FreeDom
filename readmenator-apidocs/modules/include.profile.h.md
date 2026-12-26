@@ -112,7 +112,7 @@ typedef struct profile_ctx { char dir[1024];
 
 ### `profile_close`
 
-`function` | [include/profile.h:67](../../include/profile.h#L67)
+`function` | [include/profile.h:72](../../include/profile.h#L72)
 
 ```c
 void profile_close(profile_ctx *ctx);

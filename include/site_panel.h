@@ -17,7 +17,7 @@
 #define SP_HOST_MAX   48   /* title characters kept before "..." */
 #define SP_VALUE_MAX  64   /* bytes of a row value, NUL included */
 #define SP_MAX_ROWS   8
-#define SP_MAX_ACTIONS 2
+#define SP_MAX_ACTIONS 1
 
 #define SP_WIDTH      460.0
 #define SP_MARGIN     8.0
@@ -34,7 +34,7 @@ typedef enum sp_tone { SP_TONE_NEUTRAL = 0, SP_TONE_GOOD, SP_TONE_WARN, SP_TONE_
 
 typedef enum sp_route { SP_ROUTE_DIRECT = 0, SP_ROUTE_TOR, SP_ROUTE_I2P } sp_route;
 
-typedef enum sp_action { SP_ACT_NONE = 0, SP_ACT_ALLOW, SP_ACT_JS } sp_action;
+typedef enum sp_action { SP_ACT_NONE = 0, SP_ACT_TRUST, SP_ACT_UNTRUST } sp_action;
 
 typedef struct sp_facts {
     const char  *url;          /* hostile; may be NULL */
@@ -42,9 +42,9 @@ typedef struct sp_facts {
     const char  *tls_version;  /* may be NULL */
     const char  *group;        /* negotiated KE group; may be NULL */
     sp_route     route;
-    int          allowlisted;  /* host in allow.conf */
     int          js_site;      /* JavaScript on for this host */
     int          trusted;      /* allow AND js: full capabilities */
+    int          listed;       /* on both lists, whatever the JavaScript mode is */
     int          listable;     /* the host is one hostedit accepts into a .conf list */
 } sp_facts;
 

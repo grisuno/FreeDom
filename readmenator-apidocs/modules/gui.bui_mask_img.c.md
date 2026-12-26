@@ -15,7 +15,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_gui_bui_mask_img_c__bui_paint_mask_image(["bui_paint_mask_image"])
+    n_gui_browser_ui_internal_h__bui_picture_ratio_only["browser_ui_internal.bui_picture_ratio_only"]
     n_include_box_style_h__bx_background_layer["box_style.bx_background_layer"]
+    n_gui_bui_mask_img_c__bui_paint_mask_image -.-> n_gui_browser_ui_internal_h__bui_picture_ratio_only
     n_gui_bui_mask_img_c__bui_paint_mask_image -.-> n_include_box_style_h__bx_background_layer
 ```
 
@@ -47,6 +49,6 @@ int bui_paint_mask_image(cairo_t *c, cairo_surface_t *img, int nat_w, int nat_h,
 
 **Returns:** `int`
 
-*Calls:* [`bx_background_layer`](include.box_style.h.md#bx_background_layer)
+*Calls:* [`bui_picture_ratio_only`](gui.browser_ui_internal.h.md#bui_picture_ratio_only), [`bx_background_layer`](include.box_style.h.md#bx_background_layer)
 
 ---

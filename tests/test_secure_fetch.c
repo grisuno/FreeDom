@@ -641,7 +641,7 @@ static void test_post_rejects_non_https(void **state) {
 
 /* document.cookie over the session's jar (spec/cookie.md). */
 static void doc_is(const char *url, const char *set, const char *want) {
-    char *s = sf_document_cookie(url, set);
+    char *s = sf_document_cookie(url, NULL, set);
     assert_non_null(s);
     assert_string_equal(s, want);
     free(s);
@@ -656,12 +656,12 @@ static void test_document_cookie_over_the_jar(void **state) {
     doc_is(u, NULL, "sid=server");
     doc_is(u, "sid=page; path=/", "sid=page");             /* one cookie, not a second copy */
     char sent[256];
-    assert_true(sf_cookie_sent_for(u, sent, sizeof sent) > 0);
+    assert_true(sf_cookie_sent_for(u, NULL, sent, sizeof sent) > 0);
     assert_null(strstr(sent, "server"));
     assert_non_null(strstr(sent, "secret=s"));
     doc_is(u, "secret=mine; path=/", "sid=page");          /* an HttpOnly cookie is not a script's */
     doc_is(u, "secret=; path=/; max-age=0", "sid=page");
-    assert_true(sf_cookie_sent_for(u, sent, sizeof sent) > 0);
+    assert_true(sf_cookie_sent_for(u, NULL, sent, sizeof sent) > 0);
     assert_non_null(strstr(sent, "secret=s"));
     doc_is(u, "sid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/", "");
     doc_is("https://example.com/", NULL, "");
@@ -671,10 +671,25 @@ static void test_document_cookie_over_the_jar(void **state) {
     memset(big, 'j', sizeof big - 1);
     memcpy(big, "jwt=", 4);
     big[sizeof big - 1] = '\0';
-    char *s = sf_document_cookie("https://jwt.test/", big);
+    char *s = sf_document_cookie("https://jwt.test/", NULL, big);
     assert_string_equal(s, big);
     free(s);
-    assert_null(sf_document_cookie("about:blank", "a=1"));
+    assert_null(sf_document_cookie("about:blank", NULL, "a=1"));
+}
+
+/* More sites than jars: the one used longest ago is forgotten, the rest stay. */
+static void test_jars_are_bounded(void **state) {
+    (void)state;
+    char line[96], url[64], got[32];
+    for (int i = 0; i < 700; ++i) {
+        snprintf(line, sizeof line, "s%d.test\tFALSE\t/\tTRUE\t0\tk\t%d", i, i);
+        assert_int_equal(sf_cookie_store(line), 0);
+    }
+    assert_true(sf_cookie_sent_for("https://s699.test/", NULL, got, sizeof got) > 0);
+    assert_string_equal(got, "k=699");
+    assert_true(sf_cookie_sent_for("https://s300.test/", NULL, got, sizeof got) > 0);
+    snprintf(url, sizeof url, "https://s%d.test/", 0);
+    assert_int_equal(sf_cookie_sent_for(url, NULL, got, sizeof got), 0);
 }
 
 /* --- WebSocket (spec/secure_fetch.md 6quater) --- */
@@ -910,6 +925,7 @@ int main(void) {
         cmocka_unit_test(test_post_null_args),
         cmocka_unit_test(test_post_rejects_non_https),
         cmocka_unit_test(test_document_cookie_over_the_jar),
+        cmocka_unit_test(test_jars_are_bounded),
         cmocka_unit_test(test_ws_url_check),
         cmocka_unit_test(test_fallback_ladder_is_shared_and_ordered),
         cmocka_unit_test(test_rcache_remembers_permanent_redirects),

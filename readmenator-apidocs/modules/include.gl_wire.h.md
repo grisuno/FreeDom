@@ -1,14 +1,14 @@
 # `include/gl_wire.h`
 
-> Source: [include/gl_wire.h:1](../../include/gl_wire.h#L1) | language `h` | coverage 47.1% | [API index](../index.md)
+> Source: [include/gl_wire.h:1](../../include/gl_wire.h#L1) | language `h` | coverage 54.8% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`glw_cmd`](#glw_cmd), [`glw_hdr`](#glw_hdr), [`glw_reply`](#glw_reply)
 - **Enums:** [`glw_status`](#glw_status), [`glw_op`](#glw_op), [`glw_ukind`](#glw_ukind)
 - **Type Aliases:** [`op`](#op), [`flags`](#flags)
-- **Functions:** [`glw_write_hdr`](#glw_write_hdr), [`glw_next`](#glw_next), [`glw_image_bytes`](#glw_image_bytes), [`glw_uniform_comps`](#glw_uniform_comps), [`glw_is_query`](#glw_is_query), [`glw_reply_next`](#glw_reply_next)
-- **Macros:** [`GLW_MAX_STREAM`](#glw_max_stream), [`GLW_MAX_ARGS`](#glw_max_args), [`GLW_MAX_OBJECTS`](#glw_max_objects), [`GLW_MAX_DIM`](#glw_max_dim), [`GLW_MAX_SHADER`](#glw_max_shader), [`GLW_MAX_NAME`](#glw_max_name), [`GLW_MAX_BUFFER`](#glw_max_buffer), [`GLW_MAX_ATTRIBS`](#glw_max_attribs), [`GLW_MAX_UNITS`](#glw_max_units), [`GLW_MAX_UNIFORM`](#glw_max_uniform), [`GLW_MAX_DRAW`](#glw_max_draw), [`GLW_MAX_REPLY`](#glw_max_reply), [`GLW_HDR_BYTES`](#glw_hdr_bytes), [`GLW_FLAG_WEBGL2`](#glw_flag_webgl2), [`GLW_FLAG_ALPHA`](#glw_flag_alpha), [`GLW_FLAG_DEPTH`](#glw_flag_depth), [`GLW_FLAG_STENCIL`](#glw_flag_stencil), [`GLW_MAX_CONTEXTS`](#glw_max_contexts)
+- **Functions:** [`glw_write_hdr`](#glw_write_hdr), [`glw_next`](#glw_next), [`glw_image_bytes`](#glw_image_bytes), [`glw_volume_bytes`](#glw_volume_bytes), [`glw_sized_format`](#glw_sized_format), [`glw_uniform_comps`](#glw_uniform_comps), [`glw_is_query`](#glw_is_query), [`glw_reply_next`](#glw_reply_next)
+- **Macros:** [`GLW_MAX_STREAM`](#glw_max_stream), [`GLW_MAX_ARGS`](#glw_max_args), [`GLW_MAX_OBJECTS`](#glw_max_objects), [`GLW_MAX_DIM`](#glw_max_dim), [`GLW_MAX_SHADER`](#glw_max_shader), [`GLW_MAX_NAME`](#glw_max_name), [`GLW_MAX_BUFFER`](#glw_max_buffer), [`GLW_MAX_ATTRIBS`](#glw_max_attribs), [`GLW_MAX_UNITS`](#glw_max_units), [`GLW_MAX_UNIFORM`](#glw_max_uniform), [`GLW_MAX_DEPTH`](#glw_max_depth), [`GLW_MAX_TEXELS`](#glw_max_texels), [`GLW_MAX_LEVELS`](#glw_max_levels), [`GLW_MAX_SAMPLES`](#glw_max_samples), [`GLW_MAX_BINDINGS`](#glw_max_bindings), [`GLW_MAX_VARYINGS`](#glw_max_varyings), [`GLW_MAX_DRAW`](#glw_max_draw), [`GLW_MAX_REPLY`](#glw_max_reply), [`GLW_HDR_BYTES`](#glw_hdr_bytes), [`GLW_FLAG_WEBGL2`](#glw_flag_webgl2), [`GLW_FLAG_ALPHA`](#glw_flag_alpha), [`GLW_FLAG_DEPTH`](#glw_flag_depth), [`GLW_FLAG_STENCIL`](#glw_flag_stencil), [`GLW_MAX_CONTEXTS`](#glw_max_contexts)
 
 ## Type Diagram
 
@@ -41,7 +41,7 @@ classDiagram
 
 ### `glw_cmd`
 
-`struct` | [include/gl_wire.h:133](../../include/gl_wire.h#L133)
+`struct` | [include/gl_wire.h:184](../../include/gl_wire.h#L184)
 
 ```c
 typedef struct glw_cmd
@@ -53,7 +53,7 @@ typedef struct glw_cmd
 
 ### `glw_hdr`
 
-`struct` | [include/gl_wire.h:149](../../include/gl_wire.h#L149)
+`struct` | [include/gl_wire.h:200](../../include/gl_wire.h#L200)
 
 ```c
 typedef struct glw_hdr { uint32_t ctx, w, h, flags; } glw_hdr;
@@ -65,7 +65,7 @@ typedef struct glw_hdr { uint32_t ctx, w, h, flags; } glw_hdr;
 
 ### `glw_reply`
 
-`struct` `const` | [include/gl_wire.h:180](../../include/gl_wire.h#L180)
+`struct` `const` | [include/gl_wire.h:237](../../include/gl_wire.h#L237)
 
 ```c
 typedef struct glw_reply { uint32_t seq; int32_t value; const uint8_t *blob; uint32_t blob_len; } glw_reply;
@@ -83,7 +83,7 @@ typedef struct glw_reply { uint32_t seq; int32_t value; const uint8_t *blob; uin
 
 #### `glw_reply.seq`
 
-`type_alias` `const` | [include/gl_wire.h:180](../../include/gl_wire.h#L180)
+`type_alias` `const` | [include/gl_wire.h:237](../../include/gl_wire.h#L237)
 
 ```c
 typedef struct glw_reply { uint32_t seq;
@@ -99,7 +99,7 @@ typedef struct glw_reply { uint32_t seq;
 
 ### `glw_status`
 
-`enum` | [include/gl_wire.h:32](../../include/gl_wire.h#L32)
+`enum` | [include/gl_wire.h:38](../../include/gl_wire.h#L38)
 
 ```c
 typedef enum glw_status
@@ -111,7 +111,7 @@ typedef enum glw_status
 
 ### `glw_op`
 
-`enum` | [include/gl_wire.h:44](../../include/gl_wire.h#L44)
+`enum` | [include/gl_wire.h:50](../../include/gl_wire.h#L50)
 
 ```c
 typedef enum glw_op
@@ -123,7 +123,7 @@ typedef enum glw_op
 
 ### `glw_ukind`
 
-`enum` | [include/gl_wire.h:125](../../include/gl_wire.h#L125)
+`enum` | [include/gl_wire.h:175](../../include/gl_wire.h#L175)
 
 ```c
 typedef enum glw_ukind
@@ -139,7 +139,7 @@ Uniform kinds (GLW_UNIFORM arg1).
 
 ### `op`
 
-`type_alias` | [include/gl_wire.h:132](../../include/gl_wire.h#L132)
+`type_alias` | [include/gl_wire.h:183](../../include/gl_wire.h#L183)
 
 ```c
 typedef struct glw_cmd { uint16_t op;
@@ -151,7 +151,7 @@ typedef struct glw_cmd { uint16_t op;
 
 ### `flags`
 
-`type_alias` | [include/gl_wire.h:148](../../include/gl_wire.h#L148)
+`type_alias` | [include/gl_wire.h:199](../../include/gl_wire.h#L199)
 
 ```c
 typedef struct glw_hdr { uint32_t ctx, w, h, flags;
@@ -167,7 +167,7 @@ uint16_t op; uint16_t nargs; uint32_t a[GLW_MAX_ARGS]; const uint8_t *blob;   /*
 
 ### `glw_write_hdr`
 
-`function` | [include/gl_wire.h:154](../../include/gl_wire.h#L154)
+`function` | [include/gl_wire.h:205](../../include/gl_wire.h#L205)
 
 ```c
 void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h);
@@ -190,7 +190,7 @@ Writes the header into 16 bytes.
 
 ### `glw_next`
 
-`function` | [include/gl_wire.h:158](../../include/gl_wire.h#L158)
+`function` | [include/gl_wire.h:209](../../include/gl_wire.h#L209)
 
 ```c
 int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out);
@@ -219,7 +219,7 @@ Decodes the record at *pos into *out and advances *pos.
 
 ### `glw_image_bytes`
 
-`function` | [include/gl_wire.h:171](../../include/gl_wire.h#L171)
+`function` | [include/gl_wire.h:222](../../include/gl_wire.h#L222)
 
 ```c
 size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type);
@@ -238,13 +238,69 @@ Bytes of a tightly packed w x h image of (format, type); 0 for an unknown pair o
 
 **Returns:** `size_t`
 
+*Called by:* [`gpu_exec_run`](src.gpu_exec.c.md#gpu_exec_run)
+
+---
+
+<a id="glw_volume_bytes"></a>
+
+### `glw_volume_bytes`
+
+`function` | [include/gl_wire.h:225](../../include/gl_wire.h#L225)
+
+```c
+size_t glw_volume_bytes(uint32_t w, uint32_t h, uint32_t d, uint32_t format, uint32_t type);
+```
+
+Bytes of d such images one after another; 0 also past GLW_MAX_DEPTH or GLW_MAX_TEXELS.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `uint32_t` |  |  |
+| `h` | `uint32_t` |  |  |
+| `d` | `uint32_t` |  |  |
+| `format` | `uint32_t` |  |  |
+| `type` | `uint32_t` |  |  |
+
+**Returns:** `size_t`
+
+*Called by:* [`gpu_exec_run`](src.gpu_exec.c.md#gpu_exec_run)
+
+---
+
+<a id="glw_sized_format"></a>
+
+### `glw_sized_format`
+
+`function` | [include/gl_wire.h:228](../../include/gl_wire.h#L228)
+
+```c
+int glw_sized_format(uint32_t ifmt, uint32_t *format, uint32_t *type);
+```
+
+The (format, type) a sized internal format is uploaded with.
+
+0 when it is not one of ES 3.0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ifmt` | `uint32_t` |  |  |
+| `format` | `uint32_t *` |  |  |
+| `type` | `uint32_t *` |  |  |
+
+**Returns:** `int`
+
 ---
 
 <a id="glw_uniform_comps"></a>
 
 ### `glw_uniform_comps`
 
-`function` | [include/gl_wire.h:174](../../include/gl_wire.h#L174)
+`function` | [include/gl_wire.h:231](../../include/gl_wire.h#L231)
 
 ```c
 uint32_t glw_uniform_comps(uint32_t kind);
@@ -266,7 +322,7 @@ Components of a uniform kind (matrices: 4/9/16), 0 if unknown.
 
 ### `glw_is_query`
 
-`function` | [include/gl_wire.h:177](../../include/gl_wire.h#L177)
+`function` | [include/gl_wire.h:234](../../include/gl_wire.h#L234)
 
 ```c
 int glw_is_query(uint16_t op);
@@ -290,7 +346,7 @@ Nonzero for the ops that produce a reply record.
 
 ### `glw_reply_next`
 
-`function` | [include/gl_wire.h:181](../../include/gl_wire.h#L181)
+`function` | [include/gl_wire.h:238](../../include/gl_wire.h#L238)
 
 ```c
 int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out);
@@ -441,17 +497,99 @@ attribute / uniform name (WebGL 1: 256)
 
 ---
 
+<a id="glw_max_depth"></a>
+
+### `GLW_MAX_DEPTH`
+
+`macro` | [include/gl_wire.h:29](../../include/gl_wire.h#L29)
+
+```c
+#define GLW_MAX_DEPTH
+```
+
+bytes of one uniform upload
+
+---
+
+<a id="glw_max_texels"></a>
+
+### `GLW_MAX_TEXELS`
+
+`macro` | [include/gl_wire.h:30](../../include/gl_wire.h#L30)
+
+```c
+#define GLW_MAX_TEXELS
+```
+
+layers of a 3D or array texture
+
+---
+
+<a id="glw_max_levels"></a>
+
+### `GLW_MAX_LEVELS`
+
+`macro` | [include/gl_wire.h:31](../../include/gl_wire.h#L31)
+
+```c
+#define GLW_MAX_LEVELS
+```
+
+w x h x d of one 3D image (anti-DoS)
+
+---
+
+<a id="glw_max_samples"></a>
+
+### `GLW_MAX_SAMPLES`
+
+`macro` | [include/gl_wire.h:32](../../include/gl_wire.h#L32)
+
+```c
+#define GLW_MAX_SAMPLES
+```
+
+mip levels of a GLW_MAX_DIM side
+
+---
+
+<a id="glw_max_bindings"></a>
+
+### `GLW_MAX_BINDINGS`
+
+`macro` | [include/gl_wire.h:33](../../include/gl_wire.h#L33)
+
+```c
+#define GLW_MAX_BINDINGS
+```
+
+---
+
+<a id="glw_max_varyings"></a>
+
+### `GLW_MAX_VARYINGS`
+
+`macro` | [include/gl_wire.h:34](../../include/gl_wire.h#L34)
+
+```c
+#define GLW_MAX_VARYINGS
+```
+
+indexed uniform buffers
+
+---
+
 <a id="glw_max_draw"></a>
 
 ### `GLW_MAX_DRAW`
 
-`macro` | [include/gl_wire.h:29](../../include/gl_wire.h#L29)
+`macro` | [include/gl_wire.h:35](../../include/gl_wire.h#L35)
 
 ```c
 #define GLW_MAX_DRAW
 ```
 
-bytes of one uniform upload
+names of one GLW_TFB_VARYINGS
 
 ---
 
@@ -459,7 +597,7 @@ bytes of one uniform upload
 
 ### `GLW_MAX_REPLY`
 
-`macro` | [include/gl_wire.h:30](../../include/gl_wire.h#L30)
+`macro` | [include/gl_wire.h:36](../../include/gl_wire.h#L36)
 
 ```c
 #define GLW_MAX_REPLY
@@ -473,7 +611,7 @@ vertices x instances of one draw (anti-DoS)
 
 ### `GLW_HDR_BYTES`
 
-`macro` | [include/gl_wire.h:142](../../include/gl_wire.h#L142)
+`macro` | [include/gl_wire.h:193](../../include/gl_wire.h#L193)
 
 ```c
 #define GLW_HDR_BYTES
@@ -487,7 +625,7 @@ Stream header of one flush: [u32 ctx][u32 canvas_w][u32 canvas_h][u32 flags] the
 
 ### `GLW_FLAG_WEBGL2`
 
-`macro` | [include/gl_wire.h:143](../../include/gl_wire.h#L143)
+`macro` | [include/gl_wire.h:194](../../include/gl_wire.h#L194)
 
 ```c
 #define GLW_FLAG_WEBGL2
@@ -499,7 +637,7 @@ Stream header of one flush: [u32 ctx][u32 canvas_w][u32 canvas_h][u32 flags] the
 
 ### `GLW_FLAG_ALPHA`
 
-`macro` | [include/gl_wire.h:144](../../include/gl_wire.h#L144)
+`macro` | [include/gl_wire.h:195](../../include/gl_wire.h#L195)
 
 ```c
 #define GLW_FLAG_ALPHA
@@ -511,7 +649,7 @@ Stream header of one flush: [u32 ctx][u32 canvas_w][u32 canvas_h][u32 flags] the
 
 ### `GLW_FLAG_DEPTH`
 
-`macro` | [include/gl_wire.h:145](../../include/gl_wire.h#L145)
+`macro` | [include/gl_wire.h:196](../../include/gl_wire.h#L196)
 
 ```c
 #define GLW_FLAG_DEPTH
@@ -523,7 +661,7 @@ Stream header of one flush: [u32 ctx][u32 canvas_w][u32 canvas_h][u32 flags] the
 
 ### `GLW_FLAG_STENCIL`
 
-`macro` | [include/gl_wire.h:146](../../include/gl_wire.h#L146)
+`macro` | [include/gl_wire.h:197](../../include/gl_wire.h#L197)
 
 ```c
 #define GLW_FLAG_STENCIL
@@ -535,7 +673,7 @@ Stream header of one flush: [u32 ctx][u32 canvas_w][u32 canvas_h][u32 flags] the
 
 ### `GLW_MAX_CONTEXTS`
 
-`macro` | [include/gl_wire.h:147](../../include/gl_wire.h#L147)
+`macro` | [include/gl_wire.h:198](../../include/gl_wire.h#L198)
 
 ```c
 #define GLW_MAX_CONTEXTS

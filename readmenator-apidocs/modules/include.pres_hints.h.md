@@ -19,7 +19,7 @@ pres_hints (ph_) -- HTML presentational attributes as zero-specificity style.
 `enum` | [include/pres_hints.h:32](../../include/pres_hints.h#L32)
 
 ```c
-typedef enum ph_top { PH_TOP_NONE = 0, PH_TOP_DIALOG, PH_TOP_MODAL, PH_TOP_POPOVER } ph_top;
+typedef enum ph_top { PH_TOP_NONE = 0, PH_TOP_DIALOG, PH_TOP_MODAL, PH_TOP_POPOVER, PH_TOP_FULLSCREEN } ph_top;
 ```
 
 The UA sheet's box of a dialog or a popover (HTML 15.3.10, 15.3.3), on what the author left unset.
@@ -163,7 +163,7 @@ The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_U
 int ph_table_cellpadding(ph_attr_fn get, void *ctx);
 ```
 
-The cellpadding of a <table> whose attributes [`get`](src.shims.worker.js.md#get) reads: px, or -1 when absent/invalid.
+The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent/invalid.
 
 **Parameters**
 

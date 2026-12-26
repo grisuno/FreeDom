@@ -755,6 +755,9 @@ int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet,
                           pv_style_cache *cache);
 void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet,
                                     pv_style_cache *cache, int *iw, int *ih);
+/* An <iframe> declared 0 wide or high takes the least a painter can hold, 1 px, never the 300x150 of an
+ * undeclared one (spec/frame_broker.md 12). */
+void frame_zero_size(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, int *iw, int *ih);
 int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet,
                                 pv_style_cache *cache);
 int nearest_ancestor_content_width(const lxb_dom_node_t *n,

@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 23 communities, 879 files, 4430 imports, 6 languages, 17494 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 26 communities, 996 files, 4968 imports, 6 languages, 19869 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -9,60 +9,60 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/INDEX.md](md/readmenator-agent/INDEX.md)
 - [readmenator-agent/GOTCHAS.md](md/readmenator-agent/GOTCHAS.md): These files have the most connections. Changes here have high blast radius.
 - [readmenator-agent/API.md](md/readmenator-agent/API.md): readfuzzstats (function) app.py:30 def readfuzzstats() -- Reads the current status of the active AFL++ fuzzing session.
-- [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Imported by: fuzz/fuzzidentity.c, gui/buiwindow.h, src/hostedit.c, tests/testhostedit.c
-- [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Depends on: include/msewire.h
-- [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/freebug.h, include/inputqueue.h, include/jsgeom.h, include/msewire.h, include/pageview.h, include/scrollreq.h
-- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/antifp.h
-- [readmenator-agent/API_p14.md](md/readmenator-agent/API_p14.md): Depends on: src/cssinternal.h
-- [readmenator-agent/API_p15.md](md/readmenator-agent/API_p15.md): Depends on: src/cssinternal.h
-- [readmenator-agent/API_p16.md](md/readmenator-agent/API_p16.md): Depends on: src/cssinternal.h
-- [readmenator-agent/API_p17.md](md/readmenator-agent/API_p17.md): Depends on: include/boxstyle.h, include/css.h, include/domdebug.h, include/flexlayout.h, include/pageview.h
-- [readmenator-agent/API_p18.md](md/readmenator-agent/API_p18.md): Depends on: include/flexlayout.h
-- [readmenator-agent/API_p19.md](md/readmenator-agent/API_p19.md): Depends on: include/diskstore.h, include/httpcache.h, include/pqseal.h
-- [readmenator-agent/API_p2.md](md/readmenator-agent/API_p2.md): Depends on: gui/buishared.h, include/domdebug.h
-- [readmenator-agent/API_p20.md](md/readmenator-agent/API_p20.md): Depends on: include/antifp.h, include/jscrypto.h, include/jsenv.h, include/jssandbox.h, include/sha2.h, src/jsnativeinternal.h
-- [readmenator-agent/API_p21.md](md/readmenator-agent/API_p21.md): Depends on: include/linknav.h, include/linkpreview.h
-- [readmenator-agent/API_p22.md](md/readmenator-agent/API_p22.md): Depends on: include/cssimport.h, include/flattree.h, include/styleset.h, include/webfont.h, src/pageviewinternal.h
-- [readmenator-agent/API_p23.md](md/readmenator-agent/API_p23.md): Depends on: include/diskstore.h, include/profile.h
-- [readmenator-agent/API_p24.md](md/readmenator-agent/API_p24.md): Depends on: include/psldata.h, include/requestpolicy.h
-- [readmenator-agent/API_p25.md](md/readmenator-agent/API_p25.md): mark (function) src/shims/toplayer.js:9
-- [readmenator-agent/API_p26.md](md/readmenator-agent/API_p26.md): Depends on: include/dataurl.h, include/jsadopt.h, include/jslink.h, include/jsonlite.h, include/linksheets.h, include/reqmeta.h, src/tabinternal.h
-- [readmenator-agent/API_p27.md](md/readmenator-agent/API_p27.md): Depends on: include/ui.h
-- [readmenator-agent/API_p28.md](md/readmenator-agent/API_p28.md): Depends on: include/webext.h, include/zipread.h
-- [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): Depends on: gui/buishared.h
-- [readmenator-agent/API_p4.md](md/readmenator-agent/API_p4.md): Depends on: gui/buishared.h, include/gridtracks.h
-- [readmenator-agent/API_p5.md](md/readmenator-agent/API_p5.md): Depends on: gui/buishared.h
-- [readmenator-agent/API_p6.md](md/readmenator-agent/API_p6.md): Depends on: gui/builayout.h, include/filepicker.h
-- [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): framehover (function) gui/buishared.h:846 void framehover(browserwindow w, double px, double py);
-- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Imported by: include/securefetch.h, src/antifp.c, src/identity.c, src/jsenv.c, src/securefetch.c, src/tabinternal.h, tests/testantifp.c, tests/testidentity.c
-- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Imported by: gui/buiwindow.h, src/canvas2d.c, src/cssbox.c, src/cssgradient.c, src/cssinternal.h, src/csstext.c, src/cssvalues.c, tests/testcssvalues.c
+- [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Depends on: include/cssdecl.h
+- [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Imported by: fuzz/fuzzextprompt.c, gui/buiaddons.c, src/extpin.c, tests/testextpin.c
+- [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/jssandbox.h
+- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/css.h, include/cssmotion.h, include/datarefs.h, include/dom.h, include/htmlparse.h
+- [readmenator-agent/API_p14.md](md/readmenator-agent/API_p14.md): Imported by: fuzz/fuzztextshape.c, fuzz/fuzzwebfontregister.c, gui/buiwindow.h, src/freedom.c, src/textshape.c, src/webfontload.c, tests/testtextshape.c...
+- [readmenator-agent/API_p15.md](md/readmenator-agent/API_p15.md): Depends on: include/audiosink.h
+- [readmenator-agent/API_p16.md](md/readmenator-agent/API_p16.md): Depends on: include/clipshape.h, include/cssbox.h, include/csslength.h
+- [readmenator-agent/API_p17.md](md/readmenator-agent/API_p17.md): Depends on: include/csscomputed.h
+- [readmenator-agent/API_p18.md](md/readmenator-agent/API_p18.md): Depends on: include/css.h, include/cssatrule.h, include/cssbox.h, include/csscolor.h, include/cssdecl.h, include/cssgradient.h, include/cssindex.h...
+- [readmenator-agent/API_p19.md](md/readmenator-agent/API_p19.md): Depends on: include/css.h, include/csscolor.h, include/cssdecl.h, include/csslength.h, include/cssselect.h, include/cssvalues.h
+- [readmenator-agent/API_p2.md](md/readmenator-agent/API_p2.md): Depends on: include/boxtree.h, include/renderdoc.h, include/viewcheck.h, src/tabinternal.h
+- [readmenator-agent/API_p20.md](md/readmenator-agent/API_p20.md): Depends on: include/dnrregex.h, include/extapi.h, include/extbuf.h, include/extmenu.h, include/jsonlite.h, include/webext.h
+- [readmenator-agent/API_p21.md](md/readmenator-agent/API_p21.md): Depends on: include/framebroker.h
+- [readmenator-agent/API_p22.md](md/readmenator-agent/API_p22.md): Depends on: include/imagedecode.h
+- [readmenator-agent/API_p23.md](md/readmenator-agent/API_p23.md): Depends on: include/jseventtarget.h, src/jsnativeinternal.h
+- [readmenator-agent/API_p24.md](md/readmenator-agent/API_p24.md): Depends on: include/linknav.h, include/url.h
+- [readmenator-agent/API_p25.md](md/readmenator-agent/API_p25.md): Depends on: include/cssimport.h, include/flattree.h, include/styleset.h, include/webfont.h, src/pageviewinternal.h
+- [readmenator-agent/API_p26.md](md/readmenator-agent/API_p26.md): Depends on: include/diskstore.h, include/profile.h
+- [readmenator-agent/API_p27.md](md/readmenator-agent/API_p27.md): Depends on: include/reqmeta.h, include/requestpolicy.h
+- [readmenator-agent/API_p28.md](md/readmenator-agent/API_p28.md): Depends on: src/shims/clone.js
+- [readmenator-agent/API_p29.md](md/readmenator-agent/API_p29.md): Depends on: src/shims/clone.js
+- [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): Depends on: gui/buishared.h, include/dbgcore.h
+- [readmenator-agent/API_p30.md](md/readmenator-agent/API_p30.md): Depends on: include/anchor.h, include/antifp.h, include/boxtree.h, include/cookie.h, include/cspmatch.h, include/css.h, include/csschain.h...
+- [readmenator-agent/API_p31.md](md/readmenator-agent/API_p31.md): Depends on: include/urlclean.h
+- [readmenator-agent/API_p32.md](md/readmenator-agent/API_p32.md): Depends on: include/extapi.h, include/headerops.h, include/jsonlite.h, include/reqmeta.h, include/url.h, include/webext.h, include/webextstore.h...
+- [readmenator-agent/API_p4.md](md/readmenator-agent/API_p4.md): Depends on: gui/buishared.h, include/dbgcore.h
+- [readmenator-agent/API_p5.md](md/readmenator-agent/API_p5.md): Depends on: gui/browseruiinternal.h, gui/builayout.h, gui/buishared.h
+- [readmenator-agent/API_p6.md](md/readmenator-agent/API_p6.md): Depends on: gui/buishared.h, include/freedombuild.h
+- [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Depends on: gui/builayout.h, include/filepicker.h
+- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): iscrollpress (function) gui/buishared.h:824 int iscrollpress(browserwindow w); -- Brings [top, bottom] of the element the request names into view inside every...
+- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Depends on: gui/buishared.h, include/textselect.h
 - [readmenator-agent/ARCHITECTURE.md](md/readmenator-agent/ARCHITECTURE.md): fuzz/fuzzanchor.c -> include/anchor.h
-- [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/canvas2d.c -> include/cssvalues.h
-- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): src/pvcounters.c -> src/pageviewinternal.h
-- [readmenator-agent/ARCHITECTURE_p4.md](md/readmenator-agent/ARCHITECTURE_p4.md): tests/testwebext.c -> include/jsext.h
+- [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): include/motion.h -> include/cssmotion.h
+- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): src/jsnavigation.c -> src/jsnativeinternal.h
+- [readmenator-agent/ARCHITECTURE_p4.md](md/readmenator-agent/ARCHITECTURE_p4.md): tests/testhttpcache.c -> include/httpcache.h
 - [readmenator-agent/ARCHITECTURE_p5.md](md/readmenator-agent/ARCHITECTURE_p5.md): app.py -> logging, mcp.server.fastmcp, os, subprocess, sys
-- [readmenator-agent/ARCHITECTURE_p6.md](md/readmenator-agent/ARCHITECTURE_p6.md): src/sheetcache.c -> stdint.h, stdlib.h, string.h
+- [readmenator-agent/ARCHITECTURE_p6.md](md/readmenator-agent/ARCHITECTURE_p6.md): src/jsonlite.c -> math.h, stdint.h, stdio.h, stdlib.h, string.h
 - [readmenator-agent/CONCEPTS.md](md/readmenator-agent/CONCEPTS.md): Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 - [readmenator-agent/INDEX_p2.md](md/readmenator-agent/INDEX_p2.md)
+- [readmenator-agent/INDEX_p3.md](md/readmenator-agent/INDEX_p3.md)
 - [readmenator-agent/KB_fuzz.md](md/readmenator-agent/KB_fuzz.md): Doc: Fuzzer for anchor (spec/anchor.md) and urlsplitlocation: a hostile document x a
-- [readmenator-agent/KB_fuzz_p2.md](md/readmenator-agent/KB_fuzz_p2.md): Doc: fzmod: Module host for the fuzzer: every "./" specifier resolves, and "./self.js" loads the...
+- [readmenator-agent/KB_fuzz_p2.md](md/readmenator-agent/KB_fuzz_p2.md): Doc: pokeandfree: Touch every claimed pixel corner so the sanitizer flags an out-of-bounds extent...
+- [readmenator-agent/KB_fuzz_p3.md](md/readmenator-agent/KB_fuzz_p3.md): Doc: webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to
 - [readmenator-agent/KB_gui.md](md/readmenator-agent/KB_gui.md): Doc: nowms: seat/registry wiring and the public API (include/ui.h).
-- [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): Doc: blockintablecaption: True when a block sits inside a display: table-caption box.
-- [readmenator-agent/KB_gui_p3.md](md/readmenator-agent/KB_gui_p3.md): Doc: fbwsplity: buifreebug — Freebug, the developer console in its own Wayland window...
-- [readmenator-agent/KB_gui_p4.md](md/readmenator-agent/KB_gui_p4.md): Doc: buildfileorigin: Builds a "file:///<canonical absolute path>" origin from a local path (or...
-- [readmenator-agent/KB_gui_p5.md](md/readmenator-agent/KB_gui_p5.md): Doc: go: static void dropentries(struct pickerui p) { for (sizet i = 0; i < p->n; ++i) free((void...
-- [readmenator-agent/KB_gui_p6.md](md/readmenator-agent/KB_gui_p6.md): Doc: extentry: void textselall(browserwindow w); void textselpress(browserwindow w, double x...
-- [readmenator-agent/KB_gui_p7.md](md/readmenator-agent/KB_gui_p7.md): refreshcanvasslots (function, line 824) void refreshcanvasslots(browserwindow w);
-- [readmenator-agent/KB_gui_p8.md](md/readmenator-agent/KB_gui_p8.md): Doc: fieldbox: Live editable state for one form text control, aliasing a block of the current rddoc...
+- [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): Doc: blockisoof: True iff the block lives inside an out-of-flow (absolute/fixed) subtree: Stage 2...
+- [readmenator-agent/KB_gui_p3.md](md/readmenator-agent/KB_gui_p3.md): Doc: atomlineedge: The right edge of an inline-block of declared width that opens at the pen, or...
+- [readmenator-agent/KB_gui_p4.md](md/readmenator-agent/KB_gui_p4.md): Doc: mimeistext: bar control (spec/findtext.md). #define GNUSOURCE #include "buishared.h"...
+- [readmenator-agent/KB_gui_p5.md](md/readmenator-agent/KB_gui_p5.md): Doc: doloadas: Resolves a clicked link's raw href against the current page location through the...
+- [readmenator-agent/KB_gui_p6.md](md/readmenator-agent/KB_gui_p6.md): Doc: hostsrefresh: } typedef struct hostpick { const char want; const char v; sizet n, cap; }...
+- [readmenator-agent/KB_gui_p7.md](md/readmenator-agent/KB_gui_p7.md): Doc: extentry: void textselall(browserwindow w); void textselpress(browserwindow w, double x...
+- [readmenator-agent/KB_gui_p8.md](md/readmenator-agent/KB_gui_p8.md): valigniboxraise (function, line 788) double valigniboxraise(const rcstate s, const rcibox ib);
+- [readmenator-agent/KB_gui_p9.md](md/readmenator-agent/KB_gui_p9.md): Doc: rcfloatbottom: buitext — text primitives of the content layout: fonts, shaped slices...
 - [readmenator-agent/KB_include.md](md/readmenator-agent/KB_include.md): Doc: abquerylen: Classifies url (case-insensitive name).
-- [readmenator-agent/KB_include_p10.md](md/readmenator-agent/KB_include_p10.md): Doc: svshape: One paintable shape, already resolved: presentation attributes inherited from the <g>...
-- [readmenator-agent/KB_include_p11.md](md/readmenator-agent/KB_include_p11.md): Doc: wrsetext: Declares extension ext from its manifest: webRequest, webRequestBlocking and the...
-- [readmenator-agent/KB_include_p2.md](md/readmenator-agent/KB_include_p2.md): Doc: ckfromscript: One document.cookie assignment on the document at host (lowercase) and path.
-- [readmenator-agent/KB_include_p3.md](md/readmenator-agent/KB_include_p3.md): Doc: CSS Masking 1, alpha gradients only (spec/cssmask.md).
-- [readmenator-agent/KB_include_p4.md](md/readmenator-agent/KB_include_p4.md): Doc: xaframe: int tabop; / xatabop uint32t tabid...
-- [readmenator-agent/KB_include_p5.md](md/readmenator-agent/KB_include_p5.md): Doc: fbkoriginof: Serialized origin ("https://host[:port]", lowercase) or "null" for...
-- [readmenator-agent/KB_include_p6.md](md/readmenator-agent/KB_include_p6.md): Doc: ilresult: #ifdef cplusplus #error "Freedom is pure C (C11).
-- [readmenator-agent/KB_include_p7.md](md/readmenator-agent/KB_include_p7.md): Doc: jsrange -- Range, StaticRange and Selection (DOM Standard 5, spec/jsrange.md).
+- [readmenator-agent/KB_include_p10.md](md/readmenator-agent/KB_include_p10.md): Doc: rdresultfree: Renders untrusted HTML out-of-process and returns an inert title + text. html ==...
 
 ## Project Docs
 

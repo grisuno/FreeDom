@@ -4,7 +4,7 @@
 
 Every int the worker writes for a box must be read once, at an index inside the array.
 
-read_view (src/tab.c) names the wire slots of a pv_box_def by number: `f[12]` or, in a loop, `f[191 + k]`.
+read_view (src/tab_view_in.c) names the wire slots of a pv_box_def by number: `f[12]` or, in a loop, `f[191 + k]`.
 Removing fields shifts them all, and one left behind reads another field, or past the end. This walks the
 function's text and compares the slots it names with 0..TAB_WIRE_BOX_F_N-1.
 

@@ -1,6 +1,6 @@
 # `include/mse_wire.h`
 
-> Source: [include/mse_wire.h:1](../../include/mse_wire.h#L1) | language `h` | coverage 40.9% | [API index](../index.md)
+> Source: [include/mse_wire.h:1](../../include/mse_wire.h#L1) | language `h` | coverage 41.7% | [API index](../index.md)
 
 ## Contents
 
@@ -8,7 +8,7 @@
 - **Enums:** [`mw_op`](#mw_op)
 - **Type Aliases:** [`sb`](#sb), [`status`](#status)
 - **Functions:** [`mw_req_ok`](#mw_req_ok), [`mw_write_req`](#mw_write_req), [`mw_read_req`](#mw_read_req), [`mw_write_rep`](#mw_write_rep), [`mw_read_rep`](#mw_read_rep)
-- **Macros:** [`MW_MAX_PLAYERS`](#mw_max_players), [`MW_MAX_SB`](#mw_max_sb), [`MW_MAX_RANGES`](#mw_max_ranges), [`MW_MAX_PAYLOAD`](#mw_max_payload), [`MW_MAX_TIME_US`](#mw_max_time_us), [`MW_RATE_ONE`](#mw_rate_one), [`MW_MAX_RATE`](#mw_max_rate), [`MW_F_PLAYING`](#mw_f_playing), [`MW_F_WAITING`](#mw_f_waiting), [`MW_F_ENDED`](#mw_f_ended), [`MW_F_SEEKING`](#mw_f_seeking)
+- **Macros:** [`MW_MAX_PLAYERS`](#mw_max_players), [`MW_MAX_SB`](#mw_max_sb), [`MW_MAX_RANGES`](#mw_max_ranges), [`MW_MAX_PAYLOAD`](#mw_max_payload), [`MW_MAX_FILE`](#mw_max_file), [`MW_MAX_PCM`](#mw_max_pcm), [`MW_MAX_TIME_US`](#mw_max_time_us), [`MW_RATE_ONE`](#mw_rate_one), [`MW_MAX_RATE`](#mw_max_rate), [`MW_F_PLAYING`](#mw_f_playing), [`MW_F_WAITING`](#mw_f_waiting), [`MW_F_ENDED`](#mw_f_ended), [`MW_F_SEEKING`](#mw_f_seeking)
 
 ## Type Diagram
 
@@ -44,7 +44,7 @@ flowchart LR
 
 ### `mw_req`
 
-`struct` | [include/mse_wire.h:42](../../include/mse_wire.h#L42)
+`struct` | [include/mse_wire.h:47](../../include/mse_wire.h#L47)
 
 ```c
 typedef struct mw_req
@@ -56,7 +56,7 @@ typedef struct mw_req
 
 ### `mw_rep`
 
-`struct` | [include/mse_wire.h:55](../../include/mse_wire.h#L55)
+`struct` | [include/mse_wire.h:60](../../include/mse_wire.h#L60)
 
 ```c
 typedef struct mw_rep
@@ -70,7 +70,7 @@ typedef struct mw_rep
 
 ### `mw_op`
 
-`enum` | [include/mse_wire.h:26](../../include/mse_wire.h#L26)
+`enum` | [include/mse_wire.h:28](../../include/mse_wire.h#L28)
 
 ```c
 typedef enum mw_op
@@ -84,7 +84,7 @@ typedef enum mw_op
 
 ### `sb`
 
-`type_alias` | [include/mse_wire.h:41](../../include/mse_wire.h#L41)
+`type_alias` | [include/mse_wire.h:46](../../include/mse_wire.h#L46)
 
 ```c
 typedef struct mw_req { uint32_t op, player, sb;
@@ -96,7 +96,7 @@ typedef struct mw_req { uint32_t op, player, sb;
 
 ### `status`
 
-`type_alias` | [include/mse_wire.h:54](../../include/mse_wire.h#L54)
+`type_alias` | [include/mse_wire.h:59](../../include/mse_wire.h#L59)
 
 ```c
 typedef struct mw_rep { int32_t status;
@@ -112,7 +112,7 @@ typedef struct mw_rep { int32_t status;
 
 ### `mw_req_ok`
 
-`function` | [include/mse_wire.h:67](../../include/mse_wire.h#L67)
+`function` | [include/mse_wire.h:72](../../include/mse_wire.h#L72)
 
 ```c
 int mw_req_ok(const mw_req *q);
@@ -136,7 +136,7 @@ Pure: whether a request obeys every bound.
 
 ### `mw_write_req`
 
-`function` | [include/mse_wire.h:69](../../include/mse_wire.h#L69)
+`function` | [include/mse_wire.h:74](../../include/mse_wire.h#L74)
 
 ```c
 int mw_write_req(mw_io w, void *ctx, const mw_req *q);
@@ -162,7 +162,7 @@ int mw_write_req(mw_io w, void *ctx, const mw_req *q);
 
 ### `mw_read_req`
 
-`function` | [include/mse_wire.h:70](../../include/mse_wire.h#L70)
+`function` | [include/mse_wire.h:75](../../include/mse_wire.h#L75)
 
 ```c
 int mw_read_req(mw_io r, void *ctx, mw_req *q);
@@ -186,7 +186,7 @@ int mw_read_req(mw_io r, void *ctx, mw_req *q);
 
 ### `mw_write_rep`
 
-`function` | [include/mse_wire.h:71](../../include/mse_wire.h#L71)
+`function` | [include/mse_wire.h:76](../../include/mse_wire.h#L76)
 
 ```c
 int mw_write_rep(mw_io w, void *ctx, const mw_rep *p);
@@ -210,7 +210,7 @@ int mw_write_rep(mw_io w, void *ctx, const mw_rep *p);
 
 ### `mw_read_rep`
 
-`function` | [include/mse_wire.h:72](../../include/mse_wire.h#L72)
+`function` | [include/mse_wire.h:77](../../include/mse_wire.h#L77)
 
 ```c
 int mw_read_rep(mw_io r, void *ctx, mw_rep *p);
@@ -284,11 +284,37 @@ SourceBuffers of one MediaSource
 
 ---
 
+<a id="mw_max_file"></a>
+
+### `MW_MAX_FILE`
+
+`macro` | [include/mse_wire.h:22](../../include/mse_wire.h#L22)
+
+```c
+#define MW_MAX_FILE
+```
+
+---
+
+<a id="mw_max_pcm"></a>
+
+### `MW_MAX_PCM`
+
+`macro` | [include/mse_wire.h:23](../../include/mse_wire.h#L23)
+
+```c
+#define MW_MAX_PCM
+```
+
+MD_MAX_SEGMENT_BYTES
+
+---
+
 <a id="mw_max_time_us"></a>
 
 ### `MW_MAX_TIME_US`
 
-`macro` | [include/mse_wire.h:22](../../include/mse_wire.h#L22)
+`macro` | [include/mse_wire.h:24](../../include/mse_wire.h#L24)
 
 ```c
 #define MW_MAX_TIME_US
@@ -300,7 +326,7 @@ SourceBuffers of one MediaSource
 
 ### `MW_RATE_ONE`
 
-`macro` | [include/mse_wire.h:23](../../include/mse_wire.h#L23)
+`macro` | [include/mse_wire.h:25](../../include/mse_wire.h#L25)
 
 ```c
 #define MW_RATE_ONE
@@ -312,7 +338,7 @@ SourceBuffers of one MediaSource
 
 ### `MW_MAX_RATE`
 
-`macro` | [include/mse_wire.h:24](../../include/mse_wire.h#L24)
+`macro` | [include/mse_wire.h:26](../../include/mse_wire.h#L26)
 
 ```c
 #define MW_MAX_RATE
@@ -328,7 +354,7 @@ volume and rate travel per mille
 
 ### `MW_F_PLAYING`
 
-`macro` | [include/mse_wire.h:50](../../include/mse_wire.h#L50)
+`macro` | [include/mse_wire.h:55](../../include/mse_wire.h#L55)
 
 ```c
 #define MW_F_PLAYING
@@ -342,7 +368,7 @@ Reply flags.
 
 ### `MW_F_WAITING`
 
-`macro` | [include/mse_wire.h:51](../../include/mse_wire.h#L51)
+`macro` | [include/mse_wire.h:56](../../include/mse_wire.h#L56)
 
 ```c
 #define MW_F_WAITING
@@ -356,7 +382,7 @@ the clock is running
 
 ### `MW_F_ENDED`
 
-`macro` | [include/mse_wire.h:52](../../include/mse_wire.h#L52)
+`macro` | [include/mse_wire.h:57](../../include/mse_wire.h#L57)
 
 ```c
 #define MW_F_ENDED
@@ -370,7 +396,7 @@ play was asked and there is no data at the position
 
 ### `MW_F_SEEKING`
 
-`macro` | [include/mse_wire.h:53](../../include/mse_wire.h#L53)
+`macro` | [include/mse_wire.h:58](../../include/mse_wire.h#L58)
 
 ```c
 #define MW_F_SEEKING

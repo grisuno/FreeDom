@@ -32,19 +32,26 @@ flowchart LR
     n_src_css_counter_c__cnt_resolve(["cnt_resolve"])
     n_src_css_counter_c__cnt_format(["cnt_format"])
     n_src_css_counter_c__cnt_is_marker(["cnt_is_marker"])
+    n_src_csp_internal_h__is_ws["csp_internal.is_ws"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_counter_c__cnt_parse_content(["cnt_parse_content"])
+    n_src_css_counter_c__cnt_parse_quotes(["cnt_parse_quotes"])
     n_src_css_counter_c__cnt_quotes(["cnt_quotes"])
+    n_src_shims_dom_more_js__attr["dom_more.attr"]
     n_src_css_counter_c__cnt_parse_decls --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_format
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_is_marker
+    n_src_css_counter_c__cnt_parse_decls -.-> n_src_csp_internal_h__is_ws
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_css_color_c__strncmp
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_wamr_glue_c__memcpy
     n_src_css_counter_c__cnt_is_marker -.-> n_src_css_color_c__strncmp
+    n_src_css_counter_c__cnt_parse_content -.-> n_src_csp_internal_h__is_ws
     n_src_css_counter_c__cnt_parse_content -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_counter_c__cnt_parse_quotes -.-> n_src_csp_internal_h__is_ws
     n_src_css_counter_c__cnt_quotes -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_counter_c__cnt_resolve -.-> n_src_shims_dom_more_js__attr
     n_src_css_counter_c__cnt_resolve -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -137,7 +144,7 @@ int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL])
 
 **Returns:** `int`
 
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`cnt_hash`](#cnt_hash), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws), [`strncmp`](src.css_color.c.md#strncmp), [`cnt_hash`](#cnt_hash), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css_counter.c.md#llvmfuzzertestoneinput), [`expand_counter_decls`](src.css_expand.c.md#expand_counter_decls), [`apply_decl`](src.css_rebase.c.md#apply_decl)
 
@@ -153,7 +160,7 @@ int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL])
 size_t cnt_format(int style, long value, char *out, size_t cap)
 ```
 
-Formats [`value`](include.cookie.h.md#value) in `style` (unknown or unrepresentable falls back to decimal).
+Formats `value` in `style` (unknown or unrepresentable falls back to decimal).
 
 Returns the length written; always NUL-terminated when cap > 0.
 
@@ -224,7 +231,7 @@ Writes a marker into [`out`](src.web_request.c.md#out) and returns 1; returns 0 
 
 > **Inherited:** Documentation from [`cnt_parse_content`](#cnt_parse_content) (include/css_counter.h:49).
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -376,6 +383,8 @@ Returns 0, or -1 when invalid or longer than `cap`.
 
 > **Inherited:** Documentation from [`cnt_parse_quotes`](#cnt_parse_quotes) (include/css_counter.h:44).
 
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws)
+
 ---
 
 <a id="cnt_quotes"></a>
@@ -436,7 +445,7 @@ A string that is not a marker is copied verbatim. Returns the length written, NU
 
 > **Inherited:** Documentation from [`cnt_resolve`](#cnt_resolve) (include/css_counter.h:79).
 
-*Calls:* [`cnt_format`](#cnt_format), [`cnt_hash`](#cnt_hash), [`cnt_is_marker`](#cnt_is_marker), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`cnt_format`](#cnt_format), [`cnt_hash`](#cnt_hash), [`cnt_is_marker`](#cnt_is_marker), [`attr`](src.shims.dom_more.js.md#attr), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

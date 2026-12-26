@@ -1,5 +1,24 @@
 # Subsystem: tools
 
+## tools/apigaps.py
+- Doc: What the page platform of Firefox has and Freedom lacks (`make api-gaps`, spec/js_web.md 12).
+- Layer: utility
+- Language: py
+- Symbols:
+  - `firefox` (function, line 20) `def firefox(url)`
+  - `freedom` (function, line 26) `def freedom(url)`
+  - `main` (function, line 36) `def main()`
+
+## tools/changelog.py
+- Doc: Release notes from git: what was committed between each tag and the one before it (make changelog).
+- Layer: utility
+- Language: py
+- Symbols:
+  - `git` (function, line 14) `def git()`
+  - `section` (function, line 18) `def section(name, date, old, new)`
+  - `version` (function, line 33) `def version(row)`
+  - `main` (function, line 37) `def main()`
+
 ## tools/csplit.py
 - Doc: Split one C translation unit into several by contract (CLAUDE.md section 3, anti-monolith)....
 - Layer: utility
@@ -144,7 +163,7 @@
   - `xdo` (function, line 47) `def xdo(env)`
   - `drag` (function, line 52) `def drag(xenv, spec)`
   - `act` (function, line 64) `def act(xenv, spec)`
-  - `main` (function, line 89) `def main()`
+  - `main` (function, line 94) `def main()`
 - Depends on: `tools/guitime.py`
 
 ## tools/guistall.py
@@ -167,7 +186,20 @@
   - `start_display` (function, line 34) `def start_display(workdir)`
   - `one_run` (function, line 67) `def one_run(binary, page, env, hosts_dir, tmp)`
   - `main` (function, line 96) `def main()`
-- Imported by: `tools/guiscroll.py`, `tools/guishot.py`, `tools/guistall.py`
+- Imported by: `tools/guiscroll.py`, `tools/guishot.py`, `tools/guistall.py`, `tools/hitparity.py`
+
+## tools/hitparity.py
+- Doc: hitparity -- does an event land where Firefox would put it?
+- Layer: utility
+- Language: py
+- Symbols:
+  - `with_probe` (function, line 45) `def with_probe(page, tmp)`
+  - `in_freedom` (function, line 54) `def in_freedom(binary, page, env, hosts, tmp)`
+  - `firefox` (function, line 90) `def firefox()`
+  - `in_firefox` (function, line 105) `def in_firefox(drv, page, got)`
+  - `score` (function, line 117) `def score(kind, page, mine, theirs, verbose)`
+  - `main` (function, line 125) `def main()`
+- Depends on: `tools/guitime.py`
 
 ## tools/idl_dump.js
 - Layer: utility
@@ -203,6 +235,17 @@
   - `run_bin` (function, line 125) `def run_bin(path)`
   - `main` (function, line 137) `def main(argv)`
 
+## tools/parity_report.py
+- Doc: The parity score as a release publishes it and as CI holds it (spec/parity.md, "Published...
+- Layer: utility
+- Language: py
+- Symbols:
+  - `load` (function, line 16) `def load(path)`
+  - `accepted` (function, line 24) `def accepted()`
+  - `gate` (function, line 37) `def gate(base_path, now_path)`
+  - `publish` (function, line 51) `def publish(now_path, out_path, version)`
+  - `main` (function, line 74) `def main()`
+
 ## tools/pngdiff.c
 - Doc: pd_reader_open: Opens `path` and normalises whatever colour type it carries into 8-bit RGB, so *...
 - Layer: utility
@@ -215,10 +258,11 @@
   - `pd_reader_open` (function, line 88) `static int pd_reader_open(pd_reader *r, const char *path)`
   - `png_set_background` (function, line 116) `png_set_background(r->png, &(png_color_16)`
   - `pd_lum` (function, line 141) `static double pd_lum(const png_byte *p)`
-  - `pd_background` (function, line 147) `static int pd_background(const char *path, double *out_bg)`
-  - `pd_profile_of` (function, line 175) `static int pd_profile_of(const char *path, pd_profile *out)`
-  - `pd_mae` (function, line 227) `static double pd_mae(const double *a, const double *b, size_t n)`
-  - `main` (function, line 233) `int main(int argc, char **argv)`
+  - `pd_rows` (function, line 147) `static uint32_t pd_rows(const pd_reader *r, uint32_t limit)`
+  - `pd_background` (function, line 153) `static int pd_background(const char *path, uint32_t limit, double *out_bg)`
+  - `pd_profile_of` (function, line 181) `static int pd_profile_of(const char *path, uint32_t limit, pd_profile *out)`
+  - `pd_mae` (function, line 234) `static double pd_mae(const double *a, const double *b, size_t n)`
+  - `main` (function, line 240) `int main(int argc, char **argv)`
   - `PD_COLS` (macro, line 57) `#define PD_COLS`
   - `PD_ROWS` (macro, line 58) `#define PD_ROWS`
   - `PD_INK_DELTA` (macro, line 63) `#define PD_INK_DELTA`

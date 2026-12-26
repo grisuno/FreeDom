@@ -3,11 +3,10 @@
  */
 #include "csp_match.h"
 
-#include <stdint.h>
 #include <stdlib.h>
 
 #include "csp_internal.h"
-#include "sha2.h"
+#include "sri.h"
 
 typedef struct url_parts { span scheme, host, port, path; } url_parts;
 
@@ -145,33 +144,8 @@ static int nonce_ok(span t, const cspm_asker *who) {
 
 static int is_hash(span t) { return starts(t, "'sha256-") || starts(t, "'sha384-") || starts(t, "'sha512-"); }
 
-/* The value of a base64 or base64url letter, -1 for anything else. */
-static int b64(char c) {
-    if (c >= 'A' && c <= 'Z') return c - 'A';
-    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
-    if (c >= '0' && c <= '9') return c - '0' + 52;
-    return c == '+' || c == '-' ? 62 : c == '/' || c == '_' ? 63 : -1;
-}
-
 static int hash_ok(span t, const char *s, size_t n) {
-    static const size_t H = sizeof "'sha256-" - 1;
-    if (!is_hash(t) || t.n < H + 2) return 0;
-    const sha_alg alg = t.p[4] == '2' ? SHA_256 : t.p[4] == '3' ? SHA_384 : SHA_512;
-    uint8_t want[SHA_MAX_DIGEST], got[SHA_MAX_DIGEST];
-    const size_t len = sha_digest_len(alg);
-    size_t o = 0;
-    unsigned acc = 0, bits = 0;
-    for (size_t i = H; i + 1 < t.n && t.p[i] != '='; ++i) {
-        int v = b64(t.p[i]);
-        if (v < 0) return 0;
-        acc = (acc << 6 | (unsigned)v) & 0xffffu;
-        bits += 6;
-        if (bits < 8) continue;
-        bits -= 8;
-        if (o == len) return 0;
-        want[o++] = (uint8_t)(acc >> bits);
-    }
-    return o == len && sha_digest(alg, s != NULL ? s : "", n, got) == 0 && memcmp(want, got, len) == 0;
+    return is_hash(t) && t.p[t.n - 1] == '\'' && sri_hash_ok(t.p + 1, t.n - 2, s != NULL ? s : "", n);
 }
 
 typedef int (*judge_fn)(span sources, const void *ctx);
@@ -250,10 +224,23 @@ static int judge_eval(span sources, const void *wasm) {
 int cspm_eval_ok(const char *list) { return every_policy(list, EVAL_CHAIN, judge_eval, NULL); }
 int cspm_wasm_ok(const char *list) { return every_policy(list, EVAL_CHAIN, judge_eval, ""); }
 
+static const char *const ANCESTORS[] = { "frame-ancestors", NULL };
+
+static int judge_never(span sources, const void *ctx) { (void)sources; (void)ctx; return 0; }
+
+int cspm_has_ancestors(const char *list) { return !every_policy(list, ANCESTORS, judge_never, NULL); }
+
+int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self) {
+    url_ask a = { .k = CSPM_FRAME, .redirected = 1 };              /* an origin: the path of a source does not count */
+    (void)split_url(self, &a.self);
+    (void)split_url(ancestor, &a.u);                               /* an opaque one stays empty: no source has it */
+    return every_policy(list, ANCESTORS, judge_url, &a);
+}
+
 const char *cspm_directive(cspm_kind k) { return (unsigned)k < CSPM_KIND_COUNT ? CHAIN[k][0] : ""; }
 
 char *cspm_from_headers(const char *lines, int *bad) {
-    static const char H[] = "content-security-policy:", SHUT[] = "default-src 'none'";
+    static const char H[] = "content-security-policy:", SHUT[] = "default-src 'none'; frame-ancestors 'none'; sandbox";
     if (bad != NULL) *bad = 0;
     if (lines == NULL) return NULL;
     span rest = { lines, strlen(lines) }, line;

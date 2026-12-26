@@ -25,13 +25,15 @@ flowchart LR
 
 ### `bh_pick_rect`
 
-`function` `const` | [src/box_hit.c:40](../../src/box_hit.c#L40)
+`function` `const` | [src/box_hit.c:57](../../src/box_hit.c#L57)
 
 ```c
-const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py, const int *parent, size_t nparent)
+const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py, const int *parent, const int *level, size_t nparent)
 ```
 
 The rect itself (NULL: none).
+
+With [`level`](include.freebug.h.md#fb_entry-level) (one per box: 0 in flow, its z-index otherwise, one up from 0 when it is not negative) the answer is the box painted last, not the smallest: a descendant over its ancestor, then the level the two branches have below their common ancestor, then the later box.
 
 **Parameters**
 
@@ -42,11 +44,12 @@ The rect itself (NULL: none).
 | `px` | `double` |  |  |
 | `py` | `double` |  |  |
 | `parent` | `int *` |  |  |
+| `level` | `int *` |  |  |
 | `nparent` | `size_t` |  |  |
 
 **Returns:** `bh_rect *`
 
-> **Inherited:** Documentation from [`bh_pick_rect`](#bh_pick_rect) (include/box_hit.h:36).
+> **Inherited:** Documentation from [`bh_pick_rect`](#bh_pick_rect) (include/box_hit.h:38).
 
 *Called by:* [`bh_pick_tree`](#bh_pick_tree)
 
@@ -56,7 +59,7 @@ The rect itself (NULL: none).
 
 ### `bh_pick_tree`
 
-`function` | [src/box_hit.c:52](../../src/box_hit.c#L52)
+`function` | [src/box_hit.c:76](../../src/box_hit.c#L76)
 
 ```c
 dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py, const int *parent, size_t nparent)
@@ -85,7 +88,7 @@ dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py, const
 
 ### `bh_pick`
 
-`function` | [src/box_hit.c:58](../../src/box_hit.c#L58)
+`function` | [src/box_hit.c:82](../../src/box_hit.c#L82)
 
 ```c
 dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)

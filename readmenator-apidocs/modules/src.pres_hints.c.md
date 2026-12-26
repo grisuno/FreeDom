@@ -21,16 +21,12 @@ flowchart LR
     n_src_pres_hints_c__ph_parse_nonneg(["ph_parse_nonneg"])
     n_src_pres_hints_c__ph_table_border(["ph_table_border"])
     n_src_pres_hints_c__ph_table_cellpadding(["ph_table_cellpadding"])
-    n_src_shims_worker_js__get["worker.get"]
     n_src_pres_hints_c__ph_top_layer --> n_src_pres_hints_c__ph_frame
     n_src_pres_hints_c__ph_apply --> n_src_pres_hints_c__ph_frame
     n_src_pres_hints_c__ph_apply --> n_src_pres_hints_c__ph_parse_nonneg
     n_src_pres_hints_c__ph_apply --> n_src_pres_hints_c__ph_table_border
     n_src_pres_hints_c__ph_table_cellpadding --> n_src_pres_hints_c__ph_parse_nonneg
     n_src_pres_hints_c__ph_table_border --> n_src_pres_hints_c__ph_parse_nonneg
-    n_src_pres_hints_c__ph_apply -.-> n_src_shims_worker_js__get
-    n_src_pres_hints_c__ph_table_cellpadding -.-> n_src_shims_worker_js__get
-    n_src_pres_hints_c__ph_table_border -.-> n_src_shims_worker_js__get
 ```
 
 ## Functions
@@ -66,7 +62,7 @@ Parses an HTML dimension: 1 with *px set (percent 0), 2 with *per_mille set, 0 =
 
 ### `ph_top_layer`
 
-`function` | [src/pres_hints.c:174](../../src/pres_hints.c#L174)
+`function` | [src/pres_hints.c:198](../../src/pres_hints.c#L198)
 
 ```c
 void ph_top_layer(css_style *cs, ph_top kind, int em, const css_style *backdrop)
@@ -93,7 +89,7 @@ em: the element's font-size in px. backdrop: its resolved ::backdrop, or NULL; t
 
 ### `ph_apply`
 
-`function` | [src/pres_hints.c:212](../../src/pres_hints.c#L212)
+`function` | [src/pres_hints.c:237](../../src/pres_hints.c#L237)
 
 ```c
 void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs)
@@ -109,7 +105,7 @@ void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_st
 | `flags` | `unsigned` |  |  |
 | `cs` | `css_style *` |  |  |
 
-*Calls:* [`ph_frame`](#ph_frame), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_table_border`](#ph_table_border), [`get`](src.shims.worker.js.md#get)
+*Calls:* [`ph_frame`](#ph_frame), [`ph_parse_nonneg`](#ph_parse_nonneg), [`ph_table_border`](#ph_table_border)
 
 ---
 
@@ -117,7 +113,7 @@ void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_st
 
 ### `ph_parse_nonneg`
 
-`function` | [src/pres_hints.c:268](../../src/pres_hints.c#L268)
+`function` | [src/pres_hints.c:302](../../src/pres_hints.c#L302)
 
 ```c
 int ph_parse_nonneg(const char *s, size_t len, int *out)
@@ -145,7 +141,7 @@ HTML "rules for parsing non-negative integers": 1 with *out set (0 is valid), 0 
 
 ### `ph_parse_valign`
 
-`function` | [src/pres_hints.c:284](../../src/pres_hints.c#L284)
+`function` | [src/pres_hints.c:318](../../src/pres_hints.c#L318)
 
 ```c
 int ph_parse_valign(const char *s, size_t len)
@@ -172,13 +168,13 @@ The `valign` of a table element as a css_align_kw (start, center, end), CSS_AK_U
 
 ### `ph_table_cellpadding`
 
-`function` | [src/pres_hints.c:294](../../src/pres_hints.c#L294)
+`function` | [src/pres_hints.c:328](../../src/pres_hints.c#L328)
 
 ```c
 int ph_table_cellpadding(ph_attr_fn get, void *ctx)
 ```
 
-The cellpadding of a <table> whose attributes [`get`](src.shims.worker.js.md#get) reads: px, or -1 when absent/invalid.
+The cellpadding of a <table> whose attributes `get` reads: px, or -1 when absent/invalid.
 
 **Parameters**
 
@@ -191,7 +187,7 @@ The cellpadding of a <table> whose attributes [`get`](src.shims.worker.js.md#get
 
 > **Inherited:** Documentation from [`ph_table_cellpadding`](#ph_table_cellpadding) (include/pres_hints.h:47).
 
-*Calls:* [`ph_parse_nonneg`](#ph_parse_nonneg), [`get`](src.shims.worker.js.md#get)
+*Calls:* [`ph_parse_nonneg`](#ph_parse_nonneg)
 
 ---
 
@@ -199,7 +195,7 @@ The cellpadding of a <table> whose attributes [`get`](src.shims.worker.js.md#get
 
 ### `ph_cell_padding`
 
-`function` | [src/pres_hints.c:302](../../src/pres_hints.c#L302)
+`function` | [src/pres_hints.c:336](../../src/pres_hints.c#L336)
 
 ```c
 void ph_cell_padding(int cellpad, css_style *cs)
@@ -224,7 +220,7 @@ No-op on a NULL style.
 
 ### `ph_table_border`
 
-`function` | [src/pres_hints.c:312](../../src/pres_hints.c#L312)
+`function` | [src/pres_hints.c:346](../../src/pres_hints.c#L346)
 
 ```c
 int ph_table_border(ph_attr_fn get, void *ctx, int *color)
@@ -244,7 +240,7 @@ int ph_table_border(ph_attr_fn get, void *ctx, int *color)
 
 > **Inherited:** Documentation from [`ph_table_border`](#ph_table_border) (include/pres_hints.h:58).
 
-*Calls:* [`ph_parse_nonneg`](#ph_parse_nonneg), [`get`](src.shims.worker.js.md#get)
+*Calls:* [`ph_parse_nonneg`](#ph_parse_nonneg)
 
 *Called by:* [`ph_apply`](#ph_apply)
 
@@ -254,7 +250,7 @@ int ph_table_border(ph_attr_fn get, void *ctx, int *color)
 
 ### `ph_frame`
 
-`function` | [src/pres_hints.c:325](../../src/pres_hints.c#L325)
+`function` | [src/pres_hints.c:359](../../src/pres_hints.c#L359)
 
 ```c
 void ph_frame(int width, int style, int color, css_style *cs)
@@ -281,7 +277,7 @@ Fills the border sides the author left alone (HTML Rendering 15.3.8): width px, 
 
 ### `ph_row_box`
 
-`function` | [src/pres_hints.c:340](../../src/pres_hints.c#L340)
+`function` | [src/pres_hints.c:374](../../src/pres_hints.c#L374)
 
 ```c
 void ph_row_box(css_style *cs)

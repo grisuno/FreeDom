@@ -20,6 +20,8 @@ flowchart LR
     n_src_prefetch_c__pf_scan(["pf_scan"])
     n_src_prefetch_c__pf_pooled_fetch(["pf_pooled_fetch"])
     n_src_prefetch_c__pf_pool_take(["pf_pool_take"])
+    n_src_prefetch_c__PF_MAX_URL(["PF_MAX_URL"])
+    n_src_csp_internal_h__is_ws["csp_internal.is_ws"]
     n_include_import_map_h__im_free["import_map.im_free"]
     n_src_import_map_c__im_parse["import_map.im_parse"]
     n_src_prefetch_c__pf_pool_finish(["pf_pool_finish"])
@@ -27,6 +29,7 @@ flowchart LR
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_list_free
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_scan
     n_src_prefetch_c__pf_pooled_fetch --> n_src_prefetch_c__pf_pool_take
+    n_src_prefetch_c__PF_MAX_URL -.-> n_src_csp_internal_h__is_ws
     n_src_prefetch_c__pf_pool_start_page -.-> n_include_import_map_h__im_free
     n_src_prefetch_c__pf_pool_start_page -.-> n_src_import_map_c__im_parse
     n_src_prefetch_c__pf_pool_finish -.-> n_include_import_map_h__im_free
@@ -52,7 +55,7 @@ typedef struct attr_span
 
 ### `pf_scan`
 
-`function` | [src/prefetch.c:134](../../src/prefetch.c#L134)
+`function` | [src/prefetch.c:149](../../src/prefetch.c#L149)
 
 ```c
 int pf_scan(const char *html, size_t len, pf_list *out)
@@ -82,7 +85,7 @@ Fills out (owns the URLs; free with pf_list_free). Comment, <script> and <style>
 
 ### `pf_list_free`
 
-`function` | [src/prefetch.c:203](../../src/prefetch.c#L203)
+`function` | [src/prefetch.c:218](../../src/prefetch.c#L218)
 
 ```c
 void pf_list_free(pf_list *l)
@@ -102,7 +105,7 @@ void pf_list_free(pf_list *l)
 
 ### `pf_scan_imports`
 
-`function` | [src/prefetch.c:248](../../src/prefetch.c#L248)
+`function` | [src/prefetch.c:263](../../src/prefetch.c#L263)
 
 ```c
 size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)
@@ -127,7 +130,7 @@ size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], siz
 
 ### `pf_pool_add`
 
-`function` | [src/prefetch.c:295](../../src/prefetch.c#L295)
+`function` | [src/prefetch.c:310](../../src/prefetch.c#L310)
 
 ```c
 int pf_pool_add(pf_pool *p, const char *url)
@@ -154,7 +157,7 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 ### `pf_pool_start`
 
-`function` | [src/prefetch.c:397](../../src/prefetch.c#L397)
+`function` | [src/prefetch.c:412](../../src/prefetch.c#L412)
 
 ```c
 int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls, pf_fetch_fn fetch, void *ctx)
@@ -180,7 +183,7 @@ int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls, pf_fetch_fn
 
 ### `pf_pool_take`
 
-`function` | [src/prefetch.c:455](../../src/prefetch.c#L455)
+`function` | [src/prefetch.c:470](../../src/prefetch.c#L470)
 
 ```c
 int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype)
@@ -214,7 +217,7 @@ On a hit (url matches an unconsumed job) WAITS for that job and MOVES the result
 
 ### `pf_find_importmap`
 
-`function` | [src/prefetch.c:494](../../src/prefetch.c#L494)
+`function` | [src/prefetch.c:509](../../src/prefetch.c#L509)
 
 ```c
 int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)
@@ -243,7 +246,7 @@ Span of the first <script type=importmap> body in html (pure, bounded): 1 with [
 
 ### `pf_pool_start_page`
 
-`function` | [src/prefetch.c:515](../../src/prefetch.c#L515)
+`function` | [src/prefetch.c:530](../../src/prefetch.c#L530)
 
 ```c
 int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url, int css_grant, int js_grant, pf_fetch_fn fetch, void *ctx)
@@ -274,7 +277,7 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
 
 ### `pf_pool_finish`
 
-`function` | [src/prefetch.c:554](../../src/prefetch.c#L554)
+`function` | [src/prefetch.c:569](../../src/prefetch.c#L569)
 
 ```c
 void pf_pool_finish(pf_pool *p)
@@ -300,7 +303,7 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 
 ### `pf_pooled_fetch`
 
-`function` | [src/prefetch.c:575](../../src/prefetch.c#L575)
+`function` | [src/prefetch.c:590](../../src/prefetch.c#L590)
 
 ```c
 int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -351,5 +354,7 @@ int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char 
 ```
 
 Longest raw reference the scanner keeps; matches URL_MAX_LEN (url.h) so a ref the fetch path would reject on length is never even queued.
+
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws)
 
 ---

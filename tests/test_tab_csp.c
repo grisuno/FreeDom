@@ -156,9 +156,26 @@ static void test_connections_sheets_and_base(void **state) {
     tab_close(t);
 }
 
-int main(void) {
+/* frame-src: a frame the page's own policy forbids is never asked for. */
+static void test_frame_src(void **state) {
+    (void)state;
+    static const char ASK[] = "[].map.call(document.querySelectorAll('iframe'),function(f){return f.hasAttribute('data-fzf')?1:0}).join()";
+    static const char HTML[] = "<html><body><iframe src='https://a.test/x'></iframe><iframe src='https://b.test/x'></iframe></body></html>";
+    tab *t = load(NULL, HTML);
+    check(ASK, t, "1,1");
+    tab_close(t);
+    t = load("frame-src https://b.test", HTML);
+    check(ASK, t, "0,1");
+    tab_close(t);
+    t = load("default-src 'self'", HTML);
+    check(ASK, t, "1,0");
+    tab_close(t);
+}
+
+int main(int argc, char **argv) {
+    tab_worker_dispatch(argc, argv);
     const struct CMUnitTest t[] = {
-        cmocka_unit_test(test_no_policy_changes_nothing), cmocka_unit_test(test_scripts_of_the_source),
+        cmocka_unit_test(test_no_policy_changes_nothing), cmocka_unit_test(test_frame_src), cmocka_unit_test(test_scripts_of_the_source),
         cmocka_unit_test(test_meta_policy_adds_up), cmocka_unit_test(test_inserted_scripts), cmocka_unit_test(test_module_graph),
         cmocka_unit_test(test_compiling_strings), cmocka_unit_test(test_connections_sheets_and_base),
     };

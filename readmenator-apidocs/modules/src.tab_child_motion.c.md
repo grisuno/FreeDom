@@ -39,7 +39,7 @@ The view just derived starts or stops animations: their events (spec/motion.md 5
 | `cs` | `child_state *` |  |  |
 | `v` | `pv_view *` |  |  |
 
-> **Inherited:** Documentation from [`child_motion`](#child_motion) (src/tab_internal.h:448).
+> **Inherited:** Documentation from [`child_motion`](#child_motion) (src/tab_internal.h:507).
 
 *Calls:* [`prof_now_ms`](src.tab_internal.h.md#prof_now_ms)
 

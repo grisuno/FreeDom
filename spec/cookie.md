@@ -37,4 +37,57 @@ Toda otra página ve `''` y sus escrituras no hacen nada.
 - **Dado** un `fetch` cuya respuesta trae `Set-Cookie: x=1` **entonces** al resolver, `document.cookie` tiene `x=1`.
 - **Dado** una cookie `HttpOnly` **cuando** el script la escribe o borra **entonces** no cambia.
 
-Fuera de alcance: partición por sitio (Total Cookie Protection), `SameSite` en las peticiones, persistencia.
+### `Clear-Site-Data`
+
+Un servidor pide borrar lo que guardó (típico al cerrar sesión). `ck_clears(cabeceras)` lee la lista de cadenas entre
+comillas: `"cookies"`, `"storage"`, `"*"`; lo demás, o sin comillas, se ignora.
+
+- **Dado** una respuesta con `"cookies"`, también la de una redirección, **entonces** desaparecen las cookies de todo su
+  sitio (dominio registrable), incluidas las `HttpOnly` y las que traiga esa misma respuesta, y ninguna de otro sitio.
+- **Dado** una petición sin cookies (`no_cookies`) **entonces** su respuesta no borra nada.
+- **Dado** un documento, o una redirección hacia él, con `"storage"` **entonces** el `localStorage` de ese origen queda
+  vacío antes de que cargue la página.
+
+`"cache"` no se aplica: la caché guarda nombres irreversibles y vaciarla entera dejaría que un sitio borrase la de los
+demás. `"storage"` en un subrecurso tampoco: la página viva volvería a escribir su copia.
+
+## 4. Un tarro por sitio de la barra de direcciones
+
+Como *Total Cookie Protection* de Firefox. Un tercero incrustado en dos sitios recibía la misma cookie en los dos y
+sabía que eras la misma persona. Ahora el tarro lo elige el sitio (dominio registrable) de la página de la pestaña:
+`sf_config.top_url`, si no `referrer_url`, si no la propia URL. Lo fija el padre; el worker no puede nombrarlo. Con el
+tarro va la caché DNS. `document.cookie` de un iframe usa el de la pestaña.
+
+- **Dado** un tercero que puso `id=42` bajo el sitio A, **entonces** la recibe en A, también desde un iframe, y no bajo
+  B ni cuando se visita directamente.
+- **Dado** una navegación que redirige entre sitios (un login), **entonces** cada salto usa el tarro de su sitio.
+- **Dado** `Clear-Site-Data` de un tercero, **entonces** borra solo lo que guardó bajo ese sitio.
+- **Dado** más de 512 sitios en una sesión, **entonces** se olvida el que lleva más tiempo sin usarse.
+
+La memoria de redirecciones permanentes (`spec/http_cache.md`) lleva la misma clave: `301 → /visitante-42` es una
+cookie con otro nombre, y duraba 30 días en disco.
+
+Las conexiones también se separan por sitio (`spec/xfer_loop.md`). Fuera de alcance: persistencia.
+
+## 5. `SameSite`: otra página no actúa con tu sesión
+
+libcurl descarta el atributo, así que todas las cookies salían siempre: un formulario de `evil` hacia `bank` llevaba la
+sesión del usuario (CSRF). `cookie_jar` (`cj_`) guarda el modo junto al tarro y `cj_may_send` (pura) dice lo máximo que
+puede llevar una petición:
+
+| Petición | `Strict` | `Lax` | `None` o sin atributo |
+|---|---|---|---|
+| La escribe el usuario, o viene del mismo sitio | sí | sí | sí |
+| Enlace desde otro sitio (`GET`/`HEAD`) | no | sí | sí |
+| Formulario `POST` desde otro sitio | no | no | sí |
+| Subrecurso, marco o WebSocket en que la URL, quien pide y la barra no son del mismo sitio | no | no | sí |
+
+- **Dado** una cookie sin `SameSite`, **entonces** es `None`, como en Firefox (Chrome la trata como `Lax`).
+- **Dado** que alguna no puede salir, **entonces** la petición lleva una copia con las demás y lo que ponga la
+  respuesta vuelve al tarro.
+- **Dado** `https://evil` que abre `bank` en una ventana y luego la navega (`popup.location=…`), o cuyo `POST` se
+  redirige allí, **entonces** quien pide es `evil`: cada acción entre ventanas lleva su origen (`win_act.from`,
+  `nav_by`). Un origen desconocido es `about:blank`, nunca el usuario.
+- **Dado** más de 2048 cookies con `SameSite` en un tarro, **entonces** se olvida el modo de la más antigua.
+
+Pruebas: `test_same_site` (`test_request_flow.c`), `make fuzz-ck`.

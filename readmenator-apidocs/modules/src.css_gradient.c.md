@@ -43,7 +43,6 @@ flowchart LR
     n_src_css_gradient_c__CSS_GRAD_STOPS_MAX -.-> n_include_css_values_h__cv_parse_color_t7
     n_src_css_gradient_c__CSS_GRAD_STOPS_MAX -.-> n_src_wamr_glue_c__memcpy
     n_src_css_gradient_c__downstream -.-> n_include_css_gradient_h__cg_expand_bg_image
-    n_src_css_gradient_c__downstream -.-> n_src_wamr_glue_c__memcpy
     n_src_css_gradient_c__declaration -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_gradient_c__cg_expand_background -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_gradient_c__cg_expand_background -.-> n_include_css_values_h__cv_bg_alpha_of
@@ -85,7 +84,7 @@ flowchart LR
 
 ### `sRGB`
 
-`function` | [src/css_gradient.c:154](../../src/css_gradient.c#L154)
+`function` | [src/css_gradient.c:174](../../src/css_gradient.c#L174)
 
 ```c
 * sRGB (spec/css_gradient.md §3b). */ static int strip_interp(char *seg)
@@ -107,7 +106,7 @@ flowchart LR
 
 ### `CSS_GRAD_STOPS_MAX`
 
-`function` | [src/css_gradient.c:241](../../src/css_gradient.c#L241)
+`function` | [src/css_gradient.c:282](../../src/css_gradient.c#L282)
 
 ```c
 * CSS_GRAD_STOPS_MAX (stops past the cap are kept out unvalidated), or 0 when * the gradient fai...
@@ -129,7 +128,7 @@ flowchart LR
 
 ### `cg_first_url`
 
-`function` | [src/css_gradient.c:459](../../src/css_gradient.c#L459)
+`function` | [src/css_gradient.c:508](../../src/css_gradient.c#L508)
 
 ```c
 int cg_first_url(const char *val, char *out, size_t outcap)
@@ -157,7 +156,7 @@ The first url(...) token of val, unquoted and trimmed, into out.
 
 ### `pool`
 
-`function` | [src/css_gradient.c:479](../../src/css_gradient.c#L479)
+`function` | [src/css_gradient.c:528](../../src/css_gradient.c#L528)
 
 ```c
 * pool (gradient explicitly reset);
@@ -177,7 +176,7 @@ The first url(...) token of val, unquoted and trimmed, into out.
 
 ### `downstream`
 
-`function` | [src/css_gradient.c:483](../../src/css_gradient.c#L483)
+`function` | [src/css_gradient.c:532](../../src/css_gradient.c#L532)
 
 ```c
 * happens downstream (render_doc.c), gated by caps.images like an <img>. */ int cg_expand_bg_imag...
@@ -191,7 +190,7 @@ The first url(...) token of val, unquoted and trimmed, into out.
 
 **Returns:** `* happens`
 
-*Calls:* [`cg_expand_bg_image`](include.css_gradient.h.md#cg_expand_bg_image), [`gradient`](#gradient), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`cg_expand_bg_image`](include.css_gradient.h.md#cg_expand_bg_image), [`gradient`](#gradient)
 
 ---
 
@@ -199,7 +198,7 @@ The first url(...) token of val, unquoted and trimmed, into out.
 
 ### `declaration`
 
-`function` | [src/css_gradient.c:544](../../src/css_gradient.c#L544)
+`function` | [src/css_gradient.c:578](../../src/css_gradient.c#L578)
 
 ```c
 * declaration (fail closed);
@@ -221,7 +220,7 @@ The first url(...) token of val, unquoted and trimmed, into out.
 
 ### `cg_expand_background`
 
-`function` | [src/css_gradient.c:591](../../src/css_gradient.c#L591)
+`function` | [src/css_gradient.c:625](../../src/css_gradient.c#L625)
 
 ```c
 int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap)
@@ -248,7 +247,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)
 
 ### `cg_parse_radial_prelude`
 
-`function` | [src/css_gradient.c:760](../../src/css_gradient.c#L760)
+`function` | [src/css_gradient.c:794](../../src/css_gradient.c#L794)
 
 ```c
 int cg_parse_radial_prelude(const char *seg, cg_radial *out)
@@ -273,7 +272,7 @@ int cg_parse_radial_prelude(const char *seg, cg_radial *out)
 
 ### `cg_radial_len_px`
 
-`function` | [src/css_gradient.c:836](../../src/css_gradient.c#L836)
+`function` | [src/css_gradient.c:870](../../src/css_gradient.c#L870)
 
 ```c
 double cg_radial_len_px(int enc, double dim)
@@ -300,7 +299,7 @@ A radial length resolved against a box dimension in px.
 
 ### `cg_radial_geometry`
 
-`function` | [src/css_gradient.c:850](../../src/css_gradient.c#L850)
+`function` | [src/css_gradient.c:884](../../src/css_gradient.c#L884)
 
 ```c
 void cg_radial_geometry(const cg_radial *r, double w, double h, double *cx, double *cy, double *rx, double *ry)
@@ -326,10 +325,10 @@ void cg_radial_geometry(const cg_radial *r, double w, double h, double *cx, doub
 
 ### `cg_parse_linear`
 
-`function` | [src/css_gradient.c:887](../../src/css_gradient.c#L887)
+`function` | [src/css_gradient.c:921](../../src/css_gradient.c#L921)
 
 ```c
-int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions)
+int cg_parse_linear(const char *fn, int *angle, int colors[CSS_GRAD_STOPS_MAX], int positions[CSS_GRAD_STOPS_MAX])
 ```
 
 Parses one `linear-gradient(...)` function (the whole text, nothing around it) into its angle (CSS degrees), packed stop colours (alpha rides bits 24..30 as TRANSPARENCY, 0 opaque ..
@@ -342,8 +341,8 @@ Parses one `linear-gradient(...)` function (the whole text, nothing around it) i
 |---|---|---|---|
 | `fn` | `char *` |  |  |
 | `angle` | `int *` |  |  |
-| `colors` | `int *` |  |  |
-| `positions` | `int *` |  |  |
+| `CSS_GRAD_STOPS_MAX` | `int colors[ ]` |  |  |
+| `CSS_GRAD_STOPS_MAX` | `int positions[ ]` |  |  |
 
 **Returns:** `int`
 
@@ -359,7 +358,7 @@ Parses one `linear-gradient(...)` function (the whole text, nothing around it) i
 
 ### `CG_RAD_TOKENS`
 
-`macro` | [src/css_gradient.c:675](../../src/css_gradient.c#L675)
+`macro` | [src/css_gradient.c:709](../../src/css_gradient.c#L709)
 
 ```c
 #define CG_RAD_TOKENS
@@ -371,7 +370,7 @@ Parses one `linear-gradient(...)` function (the whole text, nothing around it) i
 
 ### `CG_RAD_PM_MAX`
 
-`macro` | [src/css_gradient.c:676](../../src/css_gradient.c#L676)
+`macro` | [src/css_gradient.c:710](../../src/css_gradient.c#L710)
 
 ```c
 #define CG_RAD_PM_MAX
@@ -383,7 +382,7 @@ Parses one `linear-gradient(...)` function (the whole text, nothing around it) i
 
 ### `CG_RAD_PX_MAX`
 
-`macro` | [src/css_gradient.c:677](../../src/css_gradient.c#L677)
+`macro` | [src/css_gradient.c:711](../../src/css_gradient.c#L711)
 
 ```c
 #define CG_RAD_PX_MAX
@@ -399,7 +398,7 @@ per-mille cap: 1000x the box (anti-DoS, never reached)
 
 ### `CG_RAD_FLOOR`
 
-`macro` | [src/css_gradient.c:844](../../src/css_gradient.c#L844)
+`macro` | [src/css_gradient.c:878](../../src/css_gradient.c#L878)
 
 ```c
 #define CG_RAD_FLOOR
@@ -411,7 +410,7 @@ per-mille cap: 1000x the box (anti-DoS, never reached)
 
 ### `CG_SQRT2`
 
-`macro` | [src/css_gradient.c:845](../../src/css_gradient.c#L845)
+`macro` | [src/css_gradient.c:879](../../src/css_gradient.c#L879)
 
 ```c
 #define CG_SQRT2

@@ -41,6 +41,7 @@ static void test_init_defaults(void **state) {
     assert_int_equal(p.disk_cache, 1);
     assert_int_equal(p.impersonate, 0);
     assert_int_equal(p.refuse_google, 0);
+    assert_int_equal(p.doh, 0);
     assert_int_equal(p.search_engine, 0);    /* DuckDuckGo */
     assert_int_equal(p.bookmarks_len, 0);
     assert_int_equal(p.history_len, 0);
@@ -101,6 +102,7 @@ static void test_roundtrip(void **state) {
     p.disk_cache = 0;
     p.impersonate = 1;
     p.refuse_google = 1;
+    p.doh = 1;
     p.search_engine = 3;
     int added = -1;
     assert_int_equal(prefs_bookmark_toggle(&p, "https://example.com/a",
@@ -135,6 +137,7 @@ static void test_roundtrip(void **state) {
     assert_int_equal(q.disk_cache, 0);
     assert_int_equal(q.impersonate, 1);
     assert_int_equal(q.refuse_google, 1);
+    assert_int_equal(q.doh, 1);
     assert_int_equal(q.search_engine, 3);
     assert_int_equal(q.bookmarks_len, 2);
     assert_string_equal(q.bookmarks[0].url, "https://example.com/a");
@@ -349,7 +352,7 @@ static void test_suggest_priorities(void **state) {
                      PREFS_OK);
 
     char rows[6][254];
-    int n = prefs_suggest(&p, "wiki", (char *)rows, sizeof rows[0], 6);
+    int n = prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, "wiki", (char *)rows, sizeof rows[0], 6);
     assert_int_equal(n, 4);
     /* bookmark prefix first (scheme+www skipped), then history prefix (newest
      * first), then substring matches. */
@@ -359,15 +362,15 @@ static void test_suggest_priorities(void **state) {
     assert_string_equal(rows[3], "https://es.wikipedia.org/wiki/C");
 
     /* Case-insensitive; empty query lists bookmarks first. */
-    n = prefs_suggest(&p, "WIKI", (char *)rows, sizeof rows[0], 6);
+    n = prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, "WIKI", (char *)rows, sizeof rows[0], 6);
     assert_int_equal(n, 4);
-    n = prefs_suggest(&p, "", (char *)rows, sizeof rows[0], 6);
+    n = prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, "", (char *)rows, sizeof rows[0], 6);
     assert_int_equal(n, 4);
     assert_string_equal(rows[0], "https://www.wikipedia.org/");
 
     /* Dedup: a URL both bookmarked and in history appears once. */
     assert_int_equal(prefs_history_add(&p, "https://www.wikipedia.org/"), PREFS_OK);
-    n = prefs_suggest(&p, "wikipedia", (char *)rows, sizeof rows[0], 6);
+    n = prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, "wikipedia", (char *)rows, sizeof rows[0], 6);
     int seen = 0;
     for (int i = 0; i < n; ++i)
         if (strcmp(rows[i], "https://www.wikipedia.org/") == 0) seen++;
@@ -375,50 +378,34 @@ static void test_suggest_priorities(void **state) {
 
     /* Rows too small for a URL: that URL is skipped, no overflow. */
     char tiny[6][16];
-    n = prefs_suggest(&p, "wiki", (char *)tiny, sizeof tiny[0], 6);
+    n = prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, "wiki", (char *)tiny, sizeof tiny[0], 6);
     assert_int_equal(n, 0);
 
-    assert_int_equal(prefs_suggest(NULL, "q", (char *)rows, sizeof rows[0], 6), 0);
-    assert_int_equal(prefs_suggest(&p, NULL, (char *)rows, sizeof rows[0], 6), 0);
-    assert_int_equal(prefs_suggest(&p, "q", NULL, sizeof rows[0], 6), 0);
-    assert_int_equal(prefs_suggest(&p, "q", (char *)rows, sizeof rows[0], 0), 0);
+    assert_int_equal(prefs_suggest(NULL, NULL, 0, "q", (char *)rows, sizeof rows[0], 6), 0);
+    assert_int_equal(prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, NULL, (char *)rows, sizeof rows[0], 6), 0);
+    assert_int_equal(prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, "q", NULL, sizeof rows[0], 6), 0);
+    assert_int_equal(prefs_suggest(&p, (&p)->bookmarks, (&p)->bookmarks_len, "q", (char *)rows, sizeof rows[0], 0), 0);
     prefs_free(&p);
 }
 
 /* --- bookmarks page: hostile text is escaped -------------------------------------- */
 
-static void test_bookmarks_page_escapes(void **state) {
+static void test_history_remove_and_bookmarks_clear(void **state) {
     (void)state;
     prefs_state p;
     prefs_init(&p);
-    int added;
-    assert_int_equal(prefs_bookmark_toggle(&p,
-        "https://x.test/?a=1&b=<2>", "<script>alert('pwn')</script>", &added),
-        PREFS_OK);
-    assert_int_equal(prefs_history_add(&p, "https://h.test/\"quoted\""), PREFS_OK);
-
-    char *html = NULL;
-    size_t len = 0;
-    assert_int_equal(prefs_bookmarks_page(&p, &html, &len), PREFS_OK);
-    assert_non_null(html);
-    assert_int_equal(strlen(html), len);
-    assert_null(strstr(html, "<script>"));           /* never verbatim */
-    assert_non_null(strstr(html, "&lt;script&gt;")); /* escaped as text */
-    assert_null(strstr(html, "\"quoted\""));         /* quotes escaped in href */
-    assert_non_null(strstr(html, "&quot;quoted&quot;"));
-    assert_non_null(strstr(html, "a=1&amp;b=&lt;2&gt;"));
-    free(html);
-
-    /* Empty state still yields a valid page. */
-    prefs_state q;
-    prefs_init(&q);
-    assert_int_equal(prefs_bookmarks_page(&q, &html, &len), PREFS_OK);
-    assert_non_null(strstr(html, "Ctrl+B"));  /* the hint for an empty profile */
-    free(html);
-    prefs_free(&q);
-
-    assert_int_equal(prefs_bookmarks_page(NULL, &html, &len), PREFS_ERR_NULL_ARG);
-    assert_int_equal(prefs_bookmarks_page(&p, NULL, &len), PREFS_ERR_NULL_ARG);
+    int added = 0;
+    assert_int_equal(prefs_bookmark_toggle(&p, "https://a.test/", "A", &added), PREFS_OK);
+    assert_int_equal(prefs_history_add(&p, "https://1.test/"), PREFS_OK);
+    assert_int_equal(prefs_history_add(&p, "https://2.test/"), PREFS_OK);
+    prefs_history_remove(&p, 2);
+    assert_int_equal(p.history_len, 2);
+    prefs_history_remove(&p, 0);
+    assert_int_equal(p.history_len, 1);
+    assert_string_equal(p.history[0], "https://1.test/");
+    prefs_bookmarks_clear(&p);
+    prefs_bookmarks_clear(&p);
+    assert_int_equal(p.bookmarks_len, 0);
     prefs_free(&p);
 }
 
@@ -470,7 +457,7 @@ int main(void) {
         cmocka_unit_test(test_bookmark_toggle_and_cap),
         cmocka_unit_test(test_history_dedup_and_evict),
         cmocka_unit_test(test_suggest_priorities),
-        cmocka_unit_test(test_bookmarks_page_escapes),
+        cmocka_unit_test(test_history_remove_and_bookmarks_clear),
         cmocka_unit_test(test_format_null_args),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

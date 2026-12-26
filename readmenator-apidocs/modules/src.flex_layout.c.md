@@ -1,11 +1,11 @@
 # `src/flex_layout.c`
 
-> Source: [src/flex_layout.c:1](../../src/flex_layout.c#L1) | language `c` | coverage 40.6% | [API index](../index.md)
+> Source: [src/flex_layout.c:1](../../src/flex_layout.c#L1) | language `c` | coverage 41.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`FX_MAX_ITEMS`](#fx_max_items), [`fx_hypothetical`](#fx_hypothetical), [`fx_flex_line`](#fx_flex_line), [`fx_grid_columns`](#fx_grid_columns), [`fx_grid_column_count`](#fx_grid_column_count), [`fx_autofill_count`](#fx_autofill_count), [`fx_grid_columns_weighted`](#fx_grid_columns_weighted), [`fx_grid_columns_minmax`](#fx_grid_columns_minmax), [`fx_grid_place_span`](#fx_grid_place_span), [`fx_grid_area_hash`](#fx_grid_area_hash), [`fx_grid_areas_parse`](#fx_grid_areas_parse), [`fx_grid_area_rect`](#fx_grid_area_rect), [`fx_float_insets`](#fx_float_insets), [`fx_float_pack`](#fx_float_pack), [`fx_float_pack_wrap`](#fx_float_pack_wrap), [`fx_float_pack_mq`](#fx_float_pack_mq), [`fx_grid_cell`](#fx_grid_cell), [`fx_auto_margins`](#fx_auto_margins), [`fx_auto_min_size`](#fx_auto_min_size), [`fx_multicol_used`](#fx_multicol_used), [`fx_multicol_balance`](#fx_multicol_balance), [`fx_justify_name`](#fx_justify_name), [`fx_column_place`](#fx_column_place), [`fx_column_place_m`](#fx_column_place_m), [`fx_cross_offset`](#fx_cross_offset), [`fx_grid_line_side`](#fx_grid_line_side), [`fx_grid_line_parse`](#fx_grid_line_parse), [`fx_grid_line_resolve`](#fx_grid_line_resolve), [`fx_col_free_split`](#fx_col_free_split), [`fx_abspos_static`](#fx_abspos_static)
-- **Macros:** [`FX_EPS`](#fx_eps)
+- **Functions:** [`FX_MAX_ITEMS`](#fx_max_items), [`fx_hypothetical`](#fx_hypothetical), [`fx_flex_line`](#fx_flex_line), [`fx_grid_columns`](#fx_grid_columns), [`fx_grid_column_count`](#fx_grid_column_count), [`fx_autofill_count`](#fx_autofill_count), [`fx_grid_columns_weighted`](#fx_grid_columns_weighted), [`fx_grid_columns_minmax`](#fx_grid_columns_minmax), [`fx_grid_place_span`](#fx_grid_place_span), [`fx_grid_area_hash`](#fx_grid_area_hash), [`fx_grid_areas_parse`](#fx_grid_areas_parse), [`fx_grid_area_rect`](#fx_grid_area_rect), [`fx_float_insets`](#fx_float_insets), [`fx_float_pack`](#fx_float_pack), [`fx_float_pack_wrap`](#fx_float_pack_wrap), [`fx_float_pack_mq`](#fx_float_pack_mq), [`fx_grid_cell`](#fx_grid_cell), [`fx_auto_margins`](#fx_auto_margins), [`fx_auto_min_size`](#fx_auto_min_size), [`fx_multicol_used`](#fx_multicol_used), [`fx_multicol_balance`](#fx_multicol_balance), [`fx_justify_name`](#fx_justify_name), [`fx_column_place`](#fx_column_place), [`fx_column_place_m`](#fx_column_place_m), [`fx_cross_offset`](#fx_cross_offset), [`fx_grid_line_side`](#fx_grid_line_side), [`fx_grid_line_parse`](#fx_grid_line_parse), [`fx_line_names_parse`](#fx_line_names_parse), [`fx_grid_area_side`](#fx_grid_area_side), [`fx_grid_names_resolve`](#fx_grid_names_resolve), [`fx_grid_line_resolve`](#fx_grid_line_resolve), [`fx_col_free_split`](#fx_col_free_split), [`fx_abspos_static`](#fx_abspos_static)
+- **Macros:** [`FX_EPS`](#fx_eps), [`GL_FNV_SEED`](#gl_fnv_seed)
 
 ## Call Graph
 
@@ -156,7 +156,7 @@ With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, i
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fx_grid_column_count`](#fx_grid_column_count) (include/flex_layout.h:168).
+> **Inherited:** Documentation from [`fx_grid_column_count`](#fx_grid_column_count) (include/flex_layout.h:172).
 
 ---
 
@@ -184,7 +184,7 @@ Pure: floor((avail+gap)/(min+gap)) clamped to [1, FX_MAX_ITEMS]. Non-positive/Na
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`fx_autofill_count`](#fx_autofill_count) (include/flex_layout.h:158).
+> **Inherited:** Documentation from [`fx_autofill_count`](#fx_autofill_count) (include/flex_layout.h:162).
 
 ---
 
@@ -296,7 +296,7 @@ NULL/empty/blank -> 0. Comparing hashes rather than strings is what lets an item
 
 **Returns:** `unsigned`
 
-> **Inherited:** Documentation from [`fx_grid_area_hash`](#fx_grid_area_hash) (include/flex_layout.h:192).
+> **Inherited:** Documentation from [`fx_grid_area_hash`](#fx_grid_area_hash) (include/flex_layout.h:196).
 
 *Called by:* [`fx_grid_areas_parse`](#fx_grid_areas_parse)
 
@@ -323,7 +323,7 @@ fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)
 
 *Calls:* [`fx_grid_area_hash`](#fx_grid_area_hash)
 
-*Called by:* [`container`](src.pv_inline.c.md#container)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_grid_names.c.md#llvmfuzzertestoneinput), [`container`](src.pv_inline.c.md#container)
 
 ---
 
@@ -349,6 +349,8 @@ fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name, int *row, int *
 | `col_span` | `int *` |  |  |
 
 **Returns:** `fx_status`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_grid_names.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -560,7 +562,7 @@ Pure, total, no allocation. The result is never negative.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`fx_auto_min_size`](#fx_auto_min_size) (include/flex_layout.h:314).
+> **Inherited:** Documentation from [`fx_auto_min_size`](#fx_auto_min_size) (include/flex_layout.h:343).
 
 ---
 
@@ -639,7 +641,7 @@ Never NULL; an unknown enum value yields "start".
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fx_justify_name`](#fx_justify_name) (include/flex_layout.h:370).
+> **Inherited:** Documentation from [`fx_justify_name`](#fx_justify_name) (include/flex_layout.h:399).
 
 ---
 
@@ -732,7 +734,7 @@ Never negative.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`fx_cross_offset`](#fx_cross_offset) (include/flex_layout.h:403).
+> **Inherited:** Documentation from [`fx_cross_offset`](#fx_cross_offset) (include/flex_layout.h:432).
 
 ---
 
@@ -740,7 +742,7 @@ Never negative.
 
 ### `fx_grid_line_side`
 
-`function` | [src/flex_layout.c:964](../../src/flex_layout.c#L964)
+`function` | [src/flex_layout.c:998](../../src/flex_layout.c#L998)
 
 ```c
 int fx_grid_line_side(const char *s, int *out)
@@ -763,13 +765,13 @@ int fx_grid_line_side(const char *s, int *out)
 
 ### `fx_grid_line_parse`
 
-`function` | [src/flex_layout.c:972](../../src/flex_layout.c#L972)
+`function` | [src/flex_layout.c:1006](../../src/flex_layout.c#L1006)
 
 ```c
 int fx_grid_line_parse(const char *v, int *start, int *end)
 ```
 
-The shorthand `<side> [ / <side> ]` (no slash => end is auto).
+The shorthand `<side> [ / <side> ]` (no slash => end is auto, or the same name).
 
 1 or 0 (both outputs untouched on 0).
 
@@ -783,7 +785,84 @@ The shorthand `<side> [ / <side> ]` (no slash => end is auto).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fx_grid_line_parse`](#fx_grid_line_parse) (include/flex_layout.h:146).
+> **Inherited:** Documentation from [`fx_grid_line_parse`](#fx_grid_line_parse) (include/flex_layout.h:150).
+
+---
+
+<a id="fx_line_names_parse"></a>
+
+### `fx_line_names_parse`
+
+`function` | [src/flex_layout.c:1077](../../src/flex_layout.c#L1077)
+
+```c
+void fx_line_names_parse(const char *tracks, fx_line_names *out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `tracks` | `char *` |  |  |
+| `out` | `fx_line_names *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_grid_names.c.md#llvmfuzzertestoneinput), [`apply_decl`](src.css_rebase.c.md#apply_decl)
+
+---
+
+<a id="fx_grid_area_side"></a>
+
+### `fx_grid_area_side`
+
+`function` | [src/flex_layout.c:1096](../../src/flex_layout.c#L1096)
+
+```c
+void fx_grid_area_side(const fx_line_names *names, unsigned area, int *start, int *end)
+```
+
+`grid-area: <name>` where only line names define the area ([name-start] ...
+
+[name-end]): both sides, written only when the table names one of them.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `names` | `fx_line_names *` |  |  |
+| `area` | `unsigned` |  |  |
+| `start` | `int *` |  |  |
+| `end` | `int *` |  |  |
+
+> **Inherited:** Documentation from [`fx_grid_area_side`](#fx_grid_area_side) (include/flex_layout.h:226).
+
+---
+
+<a id="fx_grid_names_resolve"></a>
+
+### `fx_grid_names_resolve`
+
+`function` | [src/flex_layout.c:1140](../../src/flex_layout.c#L1140)
+
+```c
+void fx_grid_names_resolve(const fx_line_names *names, const fx_area_map *areas, int col, int ntracks, int *start, int *end)
+```
+
+Turns the named sides of one axis into line numbers. col != 0: the column axis of `areas` (NULL = none), whose names also name lines. ntracks < 0 = count unknown.
+
+Sides that are not names stay as they are.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `names` | `fx_line_names *` |  |  |
+| `areas` | `fx_area_map *` |  |  |
+| `col` | `int` |  |  |
+| `ntracks` | `int` |  |  |
+| `start` | `int *` |  |  |
+| `end` | `int *` |  |  |
+
+> **Inherited:** Documentation from [`fx_grid_names_resolve`](#fx_grid_names_resolve) (include/flex_layout.h:231).
 
 ---
 
@@ -791,7 +870,7 @@ The shorthand `<side> [ / <side> ]` (no slash => end is auto).
 
 ### `fx_grid_line_resolve`
 
-`function` | [src/flex_layout.c:992](../../src/flex_layout.c#L992)
+`function` | [src/flex_layout.c:1147](../../src/flex_layout.c#L1147)
 
 ```c
 void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)
@@ -811,7 +890,7 @@ Never fails: anything unresolvable falls back to auto placement.
 | `pos0` | `int *` |  |  |
 | `span` | `int *` |  |  |
 
-> **Inherited:** Documentation from [`fx_grid_line_resolve`](#fx_grid_line_resolve) (include/flex_layout.h:151).
+> **Inherited:** Documentation from [`fx_grid_line_resolve`](#fx_grid_line_resolve) (include/flex_layout.h:155).
 
 ---
 
@@ -819,7 +898,7 @@ Never fails: anything unresolvable falls back to auto placement.
 
 ### `fx_col_free_split`
 
-`function` | [src/flex_layout.c:1034](../../src/flex_layout.c#L1034)
+`function` | [src/flex_layout.c:1189](../../src/flex_layout.c#L1189)
 
 ```c
 fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, size_t n, double *before, double *grow_px, double *after)
@@ -845,7 +924,7 @@ fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, s
 
 ### `fx_abspos_static`
 
-`function` | [src/flex_layout.c:1064](../../src/flex_layout.c#L1064)
+`function` | [src/flex_layout.c:1219](../../src/flex_layout.c#L1219)
 
 ```c
 void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx, double *dy)
@@ -879,6 +958,18 @@ Flexbox 4.1 static position (see the header). css_align_kw and css_flex_directio
 
 ```c
 #define FX_EPS
+```
+
+---
+
+<a id="gl_fnv_seed"></a>
+
+### `GL_FNV_SEED`
+
+`macro` | [src/flex_layout.c:940](../../src/flex_layout.c#L940)
+
+```c
+#define GL_FNV_SEED
 ```
 
 ---

@@ -236,7 +236,7 @@ tf_status tf_set(tf_field *f, const char *s)
 
 **Returns:** `tf_status`
 
-*Called by:* [`field_paint`](gui.bui_field.c.md#field_paint), [`rebuild_inputs`](gui.bui_load.c.md#rebuild_inputs), [`tf_clear`](#tf_clear)
+*Called by:* [`star_open`](gui.bui_bookmarks.c.md#star_open), [`field_paint`](gui.bui_field.c.md#field_paint), [`rebuild_inputs`](gui.bui_load.c.md#rebuild_inputs), [`tf_clear`](#tf_clear)
 
 ---
 
@@ -309,7 +309,7 @@ tf_status tf_insert(tf_field *f, char c)
 
 *Calls:* [`tf_selection`](#tf_selection)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput), [`field_key`](gui.bui_field.c.md#field_key), [`freebug_handle_key`](gui.bui_freebug.c.md#freebug_handle_key), [`settings_key`](gui.bui_settings.c.md#settings_key)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput), [`field_key`](gui.bui_field.c.md#field_key), [`freebug_handle_key`](gui.bui_freebug.c.md#freebug_handle_key), [`panel_edit`](gui.bui_panel.c.md#panel_edit)
 
 ---
 

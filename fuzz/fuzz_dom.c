@@ -13,6 +13,7 @@
  * Build & run: make fuzz-dom   (clang + -fsanitize=fuzzer,address,undefined)
  */
 
+#include "lexbor_quarantine.h"
 #include "dom.h"
 #include "html_parse.h"
 

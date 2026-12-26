@@ -1,13 +1,13 @@
 # `include/text_shape.h`
 
-> Source: [include/text_shape.h:1](../../include/text_shape.h#L1) | language `h` | coverage 73.3% | [API index](../index.md)
+> Source: [include/text_shape.h:1](../../include/text_shape.h#L1) | language `h` | coverage 74.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`tsh_font`](#tsh_font), [`tsh_run`](#tsh_run)
 - **Enums:** [`tsh_status`](#tsh_status)
 - **Type Aliases:** [`family`](#family), [`tsh_webset`](#tsh_webset), [`end`](#end)
-- **Functions:** [`content`](#content), [`tsh_family_is_generic`](#tsh_family_is_generic), [`wins`](#wins), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`origin`](#origin), [`tsh_measure`](#tsh_measure), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_new`](#tsh_webset_new), [`tsh_webset_use`](#tsh_webset_use), [`tsh_webset_free`](#tsh_webset_free), [`tsh_face`](#tsh_face), [`form`](#form), [`tsh_shutdown`](#tsh_shutdown)
+- **Functions:** [`content`](#content), [`tsh_family_is_generic`](#tsh_family_is_generic), [`wins`](#wins), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`origin`](#origin), [`tsh_measure`](#tsh_measure), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_webfont_register_weight`](#tsh_webfont_register_weight), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_new`](#tsh_webset_new), [`tsh_webset_use`](#tsh_webset_use), [`tsh_webset_free`](#tsh_webset_free), [`tsh_face`](#tsh_face), [`form`](#form), [`tsh_shutdown`](#tsh_shutdown)
 - **Macros:** [`TSH_LOCAL_LISTS`](#tsh_local_lists), [`TSH_LOCAL_FAMILIES`](#tsh_local_families), [`TSH_FAMILY_MAX`](#tsh_family_max), [`TSH_MAX_GLYPHS`](#tsh_max_glyphs), [`TSH_MAX_TEXT`](#tsh_max_text), [`TSH_COVER_EMOJI`](#tsh_cover_emoji)
 
 ## Type Diagram
@@ -51,7 +51,7 @@ The engine matches the generic group only, never an exact author family -- unles
 
 ### `tsh_run`
 
-`struct` | [include/text_shape.h:145](../../include/text_shape.h#L145)
+`struct` | [include/text_shape.h:149](../../include/text_shape.h#L149)
 
 ```c
 typedef struct tsh_run { size_t start, end; int face; } tsh_run;
@@ -99,7 +99,7 @@ The engine matches the generic group only, never an exact author family -- unles
 
 ### `tsh_webset`
 
-`type_alias` | [include/text_shape.h:130](../../include/text_shape.h#L130)
+`type_alias` | [include/text_shape.h:134](../../include/text_shape.h#L134)
 
 ```c
 typedef struct tsh_webset tsh_webset;
@@ -113,7 +113,7 @@ A table of webfonts of its own, for a document painted beside the page (spec/ext
 
 ### `end`
 
-`type_alias` | [include/text_shape.h:145](../../include/text_shape.h#L145)
+`type_alias` | [include/text_shape.h:149](../../include/text_shape.h#L149)
 
 ```c
 typedef struct tsh_run { size_t start, end;
@@ -339,7 +339,36 @@ Re-registering a key replaces it. Returns 0 on success, -1 fail-closed (NULL/emp
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="tsh_webfont_register_weight"></a>
+
+### `tsh_webfont_register_weight`
+
+`function` | [include/text_shape.h:119](../../include/text_shape.h#L119)
+
+```c
+int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic, int weight);
+```
+
+The same for the face the family declares at one weight of its own (500, 600...): a run asks for it by wf_weight_face. weight 0 or 400/700 is tsh_webfont_register.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `name` | `char *` |  |  |
+| `bytes` | `unsigned char *` |  |  |
+| `nbytes` | `size_t` |  |  |
+| `bold` | `int` |  |  |
+| `italic` | `int` |  |  |
+| `weight` | `int` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
 
 ---
 
@@ -347,7 +376,7 @@ Re-registering a key replaces it. Returns 0 on success, -1 fail-closed (NULL/emp
 
 ### `tsh_face_generation`
 
-`function` | [include/text_shape.h:122](../../include/text_shape.h#L122)
+`function` | [include/text_shape.h:126](../../include/text_shape.h#L126)
 
 ```c
 unsigned tsh_face_generation(void);
@@ -365,7 +394,7 @@ A cache of anything measured (the window's layout cache, spec/exact_key.md) keys
 
 ### `tsh_webfont_clear`
 
-`function` | [include/text_shape.h:126](../../include/text_shape.h#L126)
+`function` | [include/text_shape.h:130](../../include/text_shape.h#L130)
 
 ```c
 void tsh_webfont_clear(void);
@@ -383,7 +412,7 @@ Idempotent, NULL-safe by construction (no args). tsh_shutdown also clears the ta
 
 ### `tsh_webset_new`
 
-`function` | [include/text_shape.h:131](../../include/text_shape.h#L131)
+`function` | [include/text_shape.h:135](../../include/text_shape.h#L135)
 
 ```c
 tsh_webset *tsh_webset_new(void);
@@ -397,7 +426,7 @@ tsh_webset *tsh_webset_new(void);
 
 ### `tsh_webset_use`
 
-`function` | [include/text_shape.h:132](../../include/text_shape.h#L132)
+`function` | [include/text_shape.h:136](../../include/text_shape.h#L136)
 
 ```c
 tsh_webset *tsh_webset_use(tsh_webset *s);
@@ -419,7 +448,7 @@ NULL on OOM
 
 ### `tsh_webset_free`
 
-`function` | [include/text_shape.h:133](../../include/text_shape.h#L133)
+`function` | [include/text_shape.h:137](../../include/text_shape.h#L137)
 
 ```c
 void tsh_webset_free(tsh_webset *s);
@@ -439,7 +468,7 @@ NULL = the default table; returns the previous
 
 ### `tsh_face`
 
-`function` | [include/text_shape.h:140](../../include/text_shape.h#L140)
+`function` | [include/text_shape.h:144](../../include/text_shape.h#L144)
 
 ```c
 cairo_font_face_t *tsh_face(const tsh_font *f);
@@ -463,7 +492,7 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 ### `form`
 
-`function` | [include/text_shape.h:149](../../include/text_shape.h#L149)
+`function` | [include/text_shape.h:153](../../include/text_shape.h#L153)
 
 ```c
 * form (spec/text_shape.md 8b). */ #define TSH_COVER_EMOJI 0x80000000u /* Splits [text,len) into maximal runs of one face. Characters that never pick a * face of their own (controls, combining marks,
@@ -483,7 +512,7 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 ### `tsh_shutdown`
 
-`function` | [include/text_shape.h:160](../../include/text_shape.h#L160)
+`function` | [include/text_shape.h:164](../../include/text_shape.h#L164)
 
 ```c
 void tsh_shutdown(void);
@@ -571,7 +600,7 @@ anti-DoS cap on one shaped slice
 
 ### `TSH_COVER_EMOJI`
 
-`macro` | [include/text_shape.h:150](../../include/text_shape.h#L150)
+`macro` | [include/text_shape.h:154](../../include/text_shape.h#L154)
 
 ```c
 #define TSH_COVER_EMOJI

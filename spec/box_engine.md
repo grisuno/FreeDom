@@ -1343,3 +1343,9 @@ Example compared with Firefox: `examples/image-percent-height.html`.
 - `audio:not([controls])` es `display:none` (HTML, Rendering 15.4.1).
 
 Candado: `test_empty_atoms_and_static_positions` (valores medidos en Firefox).
+
+## Un ancho declarado no se recorta a su línea (tanda 167)
+
+La base de un ítem que contiene un contenedor anidado se acotaba al ancho disponible aunque el autor la declarara. El
+botón de Google (`width:368px` en un `inline-block`, dentro de un iframe de 184 px) medía 184, se lo decía a Reddit y
+salía cortado. Solo se acota la base **medida** (`test_dump_layout_declared_width_around_a_flex_overflows`).

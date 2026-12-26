@@ -8,7 +8,7 @@
 #include "csp_match.h"
 #include "quickjs.h"
 
-enum { ASK_SCRIPT = 0, ASK_INLINE, ASK_CONNECT, ASK_WORKER };
+enum { ASK_SCRIPT = 0, ASK_INLINE, ASK_CONNECT, ASK_WORKER, ASK_FRAME };
 
 /* (url or code, nonce, inserted) -> whether the policy in data[0] of the page data[1] admits it. */
 static JSValue m_ask(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int magic, JSValueConst *data) {
@@ -21,7 +21,8 @@ static JSValue m_ask(JSContext *ctx, JSValueConst self, int argc, JSValueConst *
     int ok = 0;
     if (what != NULL && list != NULL && page != NULL)
         ok = magic == ASK_INLINE ? cspm_inline_ok(list, CSPM_SCRIPT, what, n, &who)
-           : cspm_url_ok(list, magic == ASK_CONNECT ? CSPM_CONNECT : magic == ASK_WORKER ? CSPM_WORKER : CSPM_SCRIPT, what, page, &who, 0);
+           : cspm_url_ok(list, magic == ASK_CONNECT ? CSPM_CONNECT : magic == ASK_WORKER ? CSPM_WORKER
+                               : magic == ASK_FRAME ? CSPM_FRAME : CSPM_SCRIPT, what, page, &who, 0);
     JS_FreeCString(ctx, page);
     JS_FreeCString(ctx, list);
     JS_FreeCString(ctx, nonce);
@@ -30,7 +31,7 @@ static JSValue m_ask(JSContext *ctx, JSValueConst self, int argc, JSValueConst *
 }
 
 int jcsp_install(js_context *jc, const char *list, const char *self) {
-    static const char *const NAME[] = { "__cspScript", "__cspInline", "__cspConnect", "__cspWorker" };
+    static const char *const NAME[] = { "__cspScript", "__cspInline", "__cspConnect", "__cspWorker", "__cspFrame" };
     if (list == NULL) return 0;
     JSContext *ctx = jc != NULL ? (JSContext *)js_context_raw(jc) : NULL;
     if (ctx == NULL) return -1;

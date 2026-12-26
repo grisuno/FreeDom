@@ -92,3 +92,8 @@ Sin `level` se conserva la regla del área (no hay árbol que consultar).
   e imágenes: un texto recortado no se pulsa.
 - **Fondo vacío:** un clic donde no hay ninguna caja va a la página (`DOM_NODE_PAGE`); el worker responde con
   `body`/`html` o el bloque sin caja que esté ahí. Antes la página no recibía el evento.
+
+## Un botón se pulsa en toda su cara (tanda 166)
+
+`frag_at_point` devolvía la caja solo cuando había texto debajo: pulsar el relleno de un `<button>` con estilo no
+enviaba el formulario. Sin texto, la caja es la de `box_rect_at`. Fuera del botón y con `type=button` no se envía nada.

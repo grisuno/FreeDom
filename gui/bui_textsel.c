@@ -221,7 +221,7 @@ static size_t bytes_before(cairo_t *cr, const rc_frag *f, double dx) {
 /* The place in the text a press at (px, py) means. exact: only when the pointer is on the text. */
 static int pos_at(browser_window *w, double px, double py, int exact, txs_pos *out) {
     struct text_sel *t = synced(w);
-    if (t == NULL || w->cairo_surface == NULL || settings_shown(w)) return 0;
+    if (t == NULL || w->cairo_surface == NULL || panel_shown(w)) return 0;
     double top, h, cw = content_width(w), left = content_left(w);
     content_geometry(w, &top, &h);
     cairo_t *cr = cairo_create(w->cairo_surface);

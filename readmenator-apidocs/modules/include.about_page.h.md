@@ -27,7 +27,7 @@ typedef enum ab_page
 
 ### `ab_query_len`
 
-`function` | [include/about_page.h:28](../../include/about_page.h#L28)
+`function` | [include/about_page.h:29](../../include/about_page.h#L29)
 
 ```c
 unsigned long ab_query_len(const char *query);
@@ -51,7 +51,7 @@ Length of the query ab_classify returned (stops at '#' or the end); 0 for NULL.
 
 ### `ab_canonical`
 
-`function` `const` | [include/about_page.h:31](../../include/about_page.h#L31)
+`function` `const` | [include/about_page.h:32](../../include/about_page.h#L32)
 
 ```c
 const char *ab_canonical(ab_page p);

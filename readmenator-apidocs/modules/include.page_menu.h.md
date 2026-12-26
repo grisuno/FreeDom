@@ -57,7 +57,7 @@ Strings may be NULL; every flag 0 = no.
 
 ### `pm_ext`
 
-`struct` `const` | [include/page_menu.h:37](../../include/page_menu.h#L37)
+`struct` `const` | [include/page_menu.h:39](../../include/page_menu.h#L39)
 
 ```c
 typedef struct pm_ext { int ext; const char *name; const xu_row *rows; size_t n; } pm_ext;
@@ -71,7 +71,7 @@ One extension's rows (xu_rows).
 
 ### `pm_row`
 
-`struct` | [include/page_menu.h:39](../../include/page_menu.h#L39)
+`struct` | [include/page_menu.h:41](../../include/page_menu.h#L41)
 
 ```c
 typedef struct pm_row
@@ -83,7 +83,7 @@ typedef struct pm_row
 
 ### `pm_box`
 
-`struct` | [include/page_menu.h:48](../../include/page_menu.h#L48)
+`struct` | [include/page_menu.h:50](../../include/page_menu.h#L50)
 
 ```c
 typedef struct pm_box { double x, y, w, h, row_h; } pm_box;
@@ -127,7 +127,7 @@ Strings may be NULL; every flag 0 = no.
 
 ### `ext`
 
-`type_alias` `const` | [include/page_menu.h:37](../../include/page_menu.h#L37)
+`type_alias` `const` | [include/page_menu.h:39](../../include/page_menu.h#L39)
 
 ```c
 typedef struct pm_ext { int ext;
@@ -141,7 +141,7 @@ One extension's rows (xu_rows).
 
 ### `action`
 
-`type_alias` | [include/page_menu.h:38](../../include/page_menu.h#L38)
+`type_alias` | [include/page_menu.h:40](../../include/page_menu.h#L40)
 
 ```c
 typedef struct pm_row { pm_action action;
@@ -153,7 +153,7 @@ typedef struct pm_row { pm_action action;
 
 ### `row_h`
 
-`type_alias` | [include/page_menu.h:47](../../include/page_menu.h#L47)
+`type_alias` | [include/page_menu.h:49](../../include/page_menu.h#L49)
 
 ```c
 typedef struct pm_box { double x, y, w, h, row_h;
@@ -167,7 +167,7 @@ typedef struct pm_box { double x, y, w, h, row_h;
 
 ### `pm_build`
 
-`function` | [include/page_menu.h:51](../../include/page_menu.h#L51)
+`function` | [include/page_menu.h:53](../../include/page_menu.h#L53)
 
 ```c
 size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap);
@@ -194,7 +194,7 @@ The rows, at most cap and at most what fits in max_h.
 
 ### `pm_place`
 
-`function` | [include/page_menu.h:54](../../include/page_menu.h#L54)
+`function` | [include/page_menu.h:56](../../include/page_menu.h#L56)
 
 ```c
 void pm_place(double px, double py, double w, const pm_row *rows, size_t n, double bx, double by, double bw, double bh, pm_box *out);
@@ -223,7 +223,7 @@ A menu w wide opened at (px, py) inside the bounds.
 
 ### `pm_row_y`
 
-`function` | [include/page_menu.h:58](../../include/page_menu.h#L58)
+`function` | [include/page_menu.h:60](../../include/page_menu.h#L60)
 
 ```c
 double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i);
@@ -250,7 +250,7 @@ The top of row i (n: the bottom of the last) and the row under a point (-1: none
 
 ### `pm_row_at`
 
-`function` | [include/page_menu.h:59](../../include/page_menu.h#L59)
+`function` | [include/page_menu.h:61](../../include/page_menu.h#L61)
 
 ```c
 int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y);
@@ -276,7 +276,7 @@ int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y)
 
 ### `pm_takes`
 
-`function` | [include/page_menu.h:60](../../include/page_menu.h#L60)
+`function` | [include/page_menu.h:62](../../include/page_menu.h#L62)
 
 ```c
 int pm_takes(const pm_row *r);
@@ -298,7 +298,7 @@ int pm_takes(const pm_row *r);
 
 ### `pm_step`
 
-`function` | [include/page_menu.h:61](../../include/page_menu.h#L61)
+`function` | [include/page_menu.h:63](../../include/page_menu.h#L63)
 
 ```c
 int pm_step(const pm_row *rows, size_t n, int from, int dir);

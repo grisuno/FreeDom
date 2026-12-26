@@ -1,10 +1,10 @@
 # `src/webfont.c`
 
-> Source: [src/webfont.c:1](../../src/webfont.c#L1) | language `c` | coverage 12.5% | [API index](../index.md)
+> Source: [src/webfont.c:1](../../src/webfont.c#L1) | language `c` | coverage 27.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`candidates`](#candidates), [`wf_list_free`](#wf_list_free), [`wf_ref_move`](#wf_ref_move), [`wf_supported_format`](#wf_supported_format), [`lower_ch`](#lower_ch), [`wf_declares_face`](#wf_declares_face), [`wf_scan`](#wf_scan)
+- **Functions:** [`candidates`](#candidates), [`wf_list_free`](#wf_list_free), [`wf_ref_move`](#wf_ref_move), [`wf_supported_format`](#wf_supported_format), [`lower_ch`](#lower_ch), [`wf_declares_face`](#wf_declares_face), [`wf_scan`](#wf_scan), [`wf_weights_used`](#wf_weights_used), [`wf_only_faces`](#wf_only_faces), [`wf_new_faces`](#wf_new_faces)
 
 ## Call Graph
 
@@ -12,9 +12,14 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_webfont_c__wf_scan(["wf_scan"])
-    n_src_webfont_c__lower_ch_368(["lower_ch"])
-    n_src_webfont_c__wf_scan --> n_src_webfont_c__lower_ch_368
+    n_src_webfont_c__lower_ch_370(["lower_ch"])
+    n_src_csp_internal_h__is_ws["csp_internal.is_ws"]
+    n_src_webfont_c__wf_only_faces(["wf_only_faces"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_webfont_c__wf_new_faces(["wf_new_faces"])
+    n_src_webfont_c__lower_ch_370 -.-> n_src_csp_internal_h__is_ws
+    n_src_webfont_c__wf_only_faces -.-> n_src_wamr_glue_c__memcpy
+    n_src_webfont_c__wf_new_faces -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -43,7 +48,7 @@ flowchart LR
 
 ### `wf_list_free`
 
-`function` | [src/webfont.c:49](../../src/webfont.c#L49)
+`function` | [src/webfont.c:50](../../src/webfont.c#L50)
 
 ```c
 void wf_list_free(wf_list *l)
@@ -61,7 +66,7 @@ void wf_list_free(wf_list *l)
 
 ### `wf_ref_move`
 
-`function` | [src/webfont.c:64](../../src/webfont.c#L64)
+`function` | [src/webfont.c:65](../../src/webfont.c#L65)
 
 ```c
 void wf_ref_move(wf_ref *dst, wf_ref *src)
@@ -80,7 +85,7 @@ void wf_ref_move(wf_ref *dst, wf_ref *src)
 
 ### `wf_supported_format`
 
-`function` | [src/webfont.c:74](../../src/webfont.c#L74)
+`function` | [src/webfont.c:75](../../src/webfont.c#L75)
 
 ```c
 int wf_supported_format(const char *fmt)
@@ -100,7 +105,7 @@ int wf_supported_format(const char *fmt)
 
 ### `lower_ch`
 
-`function` | [src/webfont.c:368](../../src/webfont.c#L368)
+`function` | [src/webfont.c:370](../../src/webfont.c#L370)
 
 ```c
 && lower_ch(s[k]) == 's' && k + 3 < bend && lower_ch(s[k + 1]) == 'r' && lower_ch...
@@ -114,7 +119,7 @@ int wf_supported_format(const char *fmt)
 
 **Returns:** `&&`
 
-*Called by:* [`wf_scan`](#wf_scan)
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws)
 
 ---
 
@@ -122,7 +127,7 @@ int wf_supported_format(const char *fmt)
 
 ### `wf_declares_face`
 
-`function` | [src/webfont.c:484](../../src/webfont.c#L484)
+`function` | [src/webfont.c:486](../../src/webfont.c#L486)
 
 ```c
 int wf_declares_face(const char *css, size_t len)
@@ -141,7 +146,7 @@ Pure, no allocation.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wf_declares_face`](#wf_declares_face) (include/webfont.h:58).
+> **Inherited:** Documentation from [`wf_declares_face`](#wf_declares_face) (include/webfont.h:59).
 
 ---
 
@@ -149,7 +154,7 @@ Pure, no allocation.
 
 ### `wf_scan`
 
-`function` | [src/webfont.c:496](../../src/webfont.c#L496)
+`function` | [src/webfont.c:544](../../src/webfont.c#L544)
 
 ```c
 int wf_scan(const char *css, size_t len, wf_list *out)
@@ -165,6 +170,86 @@ int wf_scan(const char *css, size_t len, wf_list *out)
 
 **Returns:** `int`
 
-*Calls:* [`lower_ch`](#lower_ch)
+---
+
+<a id="wf_weights_used"></a>
+
+### `wf_weights_used`
+
+`function` | [src/webfont.c:562](../../src/webfont.c#L562)
+
+```c
+unsigned wf_weights_used(const char *css, size_t len)
+```
+
+The weights the rules of css (or of a page's html) name outside its @font-face blocks -- font-weight, a `--*weight*` variable, the font shorthand: bit k for k * 100.
+
+Pure, linear.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `unsigned`
+
+> **Inherited:** Documentation from [`wf_weights_used`](#wf_weights_used) (include/webfont.h:64).
+
+---
+
+<a id="wf_only_faces"></a>
+
+### `wf_only_faces`
+
+`function` | [src/webfont.c:596](../../src/webfont.c#L596)
+
+```c
+char *wf_only_faces(const char *css, size_t len, size_t *out_len)
+```
+
+The @font-face blocks of css[0,len) and nothing else, one per line: what wf_scan reads of a sheet, a few KiB of the megabytes a site serves.
+
+NUL-terminated, owned by the caller; "" when there is none, NULL on OOM. Pure.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `out_len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`wf_only_faces`](#wf_only_faces) (include/webfont.h:69).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="wf_new_faces"></a>
+
+### `wf_new_faces`
+
+`function` | [src/webfont.c:619](../../src/webfont.c#L619)
+
+```c
+size_t wf_new_faces(const char *css, size_t len, wf_seen *seen, char **out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `seen` | `wf_seen *` |  |  |
+| `out` | `char **` |  |  |
+
+**Returns:** `size_t`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

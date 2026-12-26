@@ -28,6 +28,8 @@ void http_cache_enable(browser_window *w, int on);
 
 void clipboard_set(browser_window *w, const char *text);
 void clipboard_set_image(browser_window *w, cairo_surface_t *s);
+/* Writes bytes to ~/Downloads/freedom (0600) under a name made from url and says so. */
+void save_download(browser_window *w, const char *url, const char *bytes, size_t len, const char *ctype, const char *disp);
 void image_save_png(browser_window *w, cairo_surface_t *s);
 int png_encode(cairo_surface_t *s, char **out, size_t *len);
 void clipboard_from_page(browser_window *w, const tab_page *page);   /* bui_keys.c */
@@ -75,21 +77,74 @@ nt_token *addon_launch(browser_window *w, const char *url);            /* bui_fe
 int settings_open(browser_window *w, const char *query);   /* query names the category; 0 ok */
 void settings_free(browser_window *w);
 void settings_exts_changed(browser_window *w);              /* something was installed, removed or switched */
-int settings_shown(const browser_window *w);                /* this tab shows it */
 void settings_paint(cairo_t *cr, browser_window *w, double top, double h);
 void settings_press(browser_window *w, double x, double y);
-int settings_hover(browser_window *w, double x, double y);  /* returns the css_cursor */
-int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl); /* 1 = used */
+int settings_hover(browser_window *w, double x, double y);
+int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);
 void settings_focus_search(browser_window *w);
-tf_field *settings_field(browser_window *w);                /* the field that has the keyboard, or NULL */
+tf_field *settings_field(browser_window *w);
 void settings_field_changed(browser_window *w);
+
+/* bui_bookmarks.c: the bookmarks of the profile, their manager and the panel under the star
+ * (spec/bookmarks.md). */
+void bookmarks_load(browser_window *w);                     /* once, after the profile */
+void bookmarks_free(browser_window *w);
+int bookmarks_open(browser_window *w, int history);         /* 0 ok */
+void bookmarks_paint(cairo_t *cr, browser_window *w, double top, double h);
+void bookmarks_press(browser_window *w, double x, double y);
+int bookmarks_open_background(browser_window *w, double x, double y);   /* 1: a link was there */
+int bookmarks_hover(browser_window *w, double x, double y);
+int bookmarks_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);
+void bookmarks_focus_search(browser_window *w);
+tf_field *bookmarks_field(browser_window *w);
+void bookmarks_field_changed(browser_window *w);
+int star_shown(const browser_window *w);
+void star_open(browser_window *w);                          /* keeps the page and offers its details */
+void star_close(browser_window *w);
+int star_press(browser_window *w, double x, double y);      /* 1: the press was the panel's */
+int star_hover(browser_window *w, double x, double y);      /* css_cursor, -1 not over the panel */
+int star_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);   /* 1 = used */
+void star_paint(cairo_t *cr, browser_window *w);
+tf_field *star_field(browser_window *w);
+void star_field_changed(browser_window *w);
+
+/* bui_panel.c: what the native panels share. */
+typedef struct panel_ui {
+    tf_field *field;                 /* one per field id of the panel */
+    int       focus, focus_arg;      /* what holds the keyboard: (act, arg) survives a relayout */
+    int       focus_ring;            /* reached with Tab: the focus is drawn */
+    int       hot, hot_arg;
+} panel_ui;
+double panel_measure(void *ctx, const char *s, size_t n, stp_font f);   /* stp_measure; ctx is the cairo_t */
+void panel_focus(panel_ui *p, int act, int arg, int ring);
+void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x);   /* a press on a field */
+int panel_point(browser_window *w, panel_ui *p, const stp_item *it);    /* it may be NULL; returns the css_cursor */
+int panel_edit(tf_field *f, xkb_keysym_t sym, const char *utf8, int n); /* 0 not a key of a field, 1 caret, 2 text */
+void panel_reveal(browser_window *w, const panel_ui *p, const stp_layout *l);     /* scrolls to the focus */
+void panel_items(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l);
+void panel_page(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l, double top, double h);
+/* The panel of the tab on screen; panel_field also answers for the star panel. */
+int panel_shown(const browser_window *w);
+void panel_paint(cairo_t *cr, browser_window *w, double top, double h);
+void panel_press(browser_window *w, double x, double y);
+int panel_hover(browser_window *w, double x, double y);     /* returns the css_cursor */
+int panel_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);   /* 1 = used */
+void panel_focus_search(browser_window *w);
+tf_field *panel_field(browser_window *w);                   /* the field that has the keyboard, or NULL */
+void panel_field_changed(browser_window *w);
 
 void load_favorites(browser_window *w);
 void omni_refresh(browser_window *w);
 void profile_sync(browser_window *w);
 void remember_visit(browser_window *w, const char *url);
 int bookmark_star_state(const browser_window *w);
-void bookmark_toggle_current(browser_window *w);
+/* The host of the page when the site lists accept it; 0 when there is none. */
+int page_listable_host(const browser_window *w, char *host, size_t cap);
+int site_trusted(const browser_window *w, const char *host);          /* on allow.conf and js.conf */
+/* Puts host on both lists, or takes it off both, and says so in the status line. Both or neither:
+ * 0 and nothing changed when a list cannot be written. */
+int site_trust(browser_window *w, const char *host, int on);
+int host_list_ensure(browser_window *w, int sel, const char *host, int *added);   /* 0: it is on the list */
 void init_net_config(browser_window *w);
 int is_https_url(const char *s);
 int is_overlay_http_url(const char *s);
@@ -220,11 +275,15 @@ typedef struct ext_hdr_ask {
     int          away;       /* and that it did; */
     int          to_get;     /* the request had become a GET by then */
     int          hops;       /* redirects judged */
+    char       **forget;     /* a document: the origins on the way that emptied their storage, one a line */
+    rsg_coop_hops *coop;     /* a document: what they say of its openers (spec/resource_gate.md) */
 } ext_hdr_ask;
 /* sf_config.hdr_cb: modifyHeaders rules, then onBeforeSendHeaders. On the transfer's thread, each hop. */
 size_t ext_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap);
 /* sf_config.hop_cb: a redirect is a new request to its target, judged by the block list, the network
  * rules and webRequest before anything is asked of it. a NULL: by the block list alone. */
+/* Adds the origin of url to *list (owned, one a line) when headers empty its storage (spec/cookie.md). */
+void storage_forget_note(char **list, const char *url, const char *headers);
 int ext_hop(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers);
 /* 1 when the user's block list refuses url (see ext_hdr_ask), or the asker is gone. Any thread. */
 int net_host_refused(browser_window *w, const int *alive, const char *url, int page_trusted);
@@ -256,8 +315,8 @@ int page_trusted(const browser_window *w);
 wc_caps page_wc(const browser_window *w);
 /* The user's WebExtension content scripts for a top document at url (spec/webext.md). */
 void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup);
-void seed_local_storage(browser_window *w, tab *t, int trusted);
-void collect_local_storage(browser_window *w, const tab_page *page);
+void seed_page_storage(browser_window *w, tab *t, int trusted);
+void collect_page_storage(browser_window *w, const tab_page *page);
 void live_release(page_live *l);
 void close_page_worker(browser_window *w);
 void drop_repl_worker(browser_window *w);
@@ -873,8 +932,24 @@ void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
 void refresh_canvas_slots(browser_window *w);
 void images_land(browser_window *w);
 void refresh_frame_images(browser_window *w);
+/* bui_inspect.c: where node is on the window; 0 when the layout has no box for it. */
+int box_on_window(browser_window *w, dom_node_id node, double *x, double *y, double *bw, double *bh);
+/* The geometry of a frame document laid out in a bw x bh box, as its painter would. 0 / -1. */
+int frame_doc_geometry(rd_doc *doc, int bw, int bh, jg_table *out);
+/* fw = the private window of the frame `name` of outer's page, able to reach the frames inside it.
+ * The caller frees fw->cur_top. */
+void frame_window_in(browser_window *fw, const browser_window *outer, rd_doc *doc, const char *name);
+/* The token in a freedom-frame: href, 0 = none. */
+int frame_href_token(const char *href);
+/* The name (fh_name_url) of the frame a freedom-frame: block shows. 0 when href is not one or this page has no frames. */
+int frame_href_abs(const browser_window *w, const char *href, char abs[URL_MAX_LEN + 1]);
+/* bui_replaced.c: the data: pictures an inline <svg> embeds, when images are allowed; the caller frees each. */
+#define SVG_EMBEDDED_MAX 16
+int svg_embedded(const rd_block *b, char *url[SVG_EMBEDDED_MAX]);
+/* bui_export.c: a waiting slot for each of those pictures the page has none for. */
+void svg_picture_slots(browser_window *w);
 void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh);
-void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh);
+void blit_frame_box(cairo_t *cr, browser_window *w, const rd_block *b, const ui_image *im, double dw, double dh);
 void repaint_frames_of(browser_window *w, const void *engine);
 void export_png(browser_window *w);
 const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w,
@@ -904,6 +979,10 @@ void navigate_fragment_ex(browser_window *w, const char *fragment, int replace);
 void navigate_fragment(browser_window *w, const char *fragment);
 const char *js_same_doc_fragment(browser_window *w, const tab_page *p);
 void open_internal(browser_window *w, const char *url);
+/* Cross-Origin-Opener-Policy (spec/resource_gate.md): whether the tab on screen stays linked to the other windows when
+ * the document at url, with this policy, replaces its own; and the document taking its place. */
+int coop_keeps(const browser_window *w, const rsg_coop_hops *via, rsg_coop_policy next, const char *url);
+void coop_adopt(browser_window *w, const rsg_coop_hops *via, rsg_coop_policy next, const char *url);
 void open_link_background(browser_window *w, const char *href);
 void set_page_url(browser_window *w, const char *url);
 void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len);
@@ -915,6 +994,9 @@ browser_status gui_navigate(browser_window *w, const char *url);
 int tab_index_of_uid(const browser_window *w, uint32_t uid);
 void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
                         const char *data, size_t len);
+/* The document the next navigation is asked by, when it is not the page of w (SameSite, Referer).
+ * from is borrowed until nav_by(w, NULL, 0). */
+void nav_by(browser_window *w, const char *from, int trusted);
 int win_background_ticks(browser_window *w, uint64_t now);
 int win_drain(browser_window *w);
 /* WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_background.md). */
@@ -990,7 +1072,6 @@ void doc_hit_at(cairo_t *cr, const browser_window *w, const rc_layout *L, double
 void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin,
                       double content_w, double page_w);
 /* The node under (lx, ly) of a view laid out at bw x bh (the frame/panel hit-test). */
-dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh, double lx, double ly);
 void ext_window_gone(browser_window *w, uint32_t uid);
 int ext_inject_drop(browser_window *w, uint32_t uid, int ext, const char *d, size_t len);
 void ext_inject_lost(browser_window *w, uint32_t uid, const char *d, size_t len);
@@ -1021,7 +1102,11 @@ void deliver_fetch_result(browser_window *w, fetch_job *j);
 typedef struct measure_local { browser_window *w; const gui_load *load; } measure_local;
 int measure_here(void *ctx, const pv_view *view, jg_table *out);
 int measure_page(void *ctx, const pv_view *view, jg_table *out);
+/* fh_layout_fn: a frame's document in the box the page gives it. ctx is the write end of the window's fetch pipe. */
+int measure_frame(void *ctx, const char *src, const pv_view *view, jg_table *out);
 void measure_answer(browser_window *w, struct layout_ask *a);
+/* 0 when the navigation j measures for is over. */
+int measure_wanted(const fetch_job *j);
 void measure_drop(struct layout_ask *a);
 void drain_fetch_results(browser_window *w);
 void click_control(browser_window *w, const rd_block *ctl);

@@ -235,6 +235,12 @@ hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count) {
         size_t nl = 0;
         const lxb_char_t *nv = lxb_dom_element_get_attribute(lxb_dom_interface_element(n), (const lxb_char_t *)"nonce", 5, &nl);
         list[count].nonce = nv != NULL ? dup_bytes(nv, nl) : NULL;
+        list[count].integrity = NULL;
+        const lxb_char_t *iv = lxb_dom_element_get_attribute(lxb_dom_interface_element(n), (const lxb_char_t *)"integrity", 9, &nl);
+        if (iv != NULL && (list[count].integrity = dup_bytes(iv, nl)) == NULL) {   /* never run it unchecked */
+            hp_free_scripts(list, count + 1);
+            return NULL;
+        }
         int has_defer = 0;
         int has_async = 0;
         /* defer/async/nomodule are BOOLEAN attributes: present with no value, for
@@ -268,6 +274,7 @@ void hp_free_scripts(hp_script *scripts, size_t count) {
         free(scripts[i].src);
         free(scripts[i].type);
         free(scripts[i].nonce);
+        free(scripts[i].integrity);
     }
     free(scripts);
 }

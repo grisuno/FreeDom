@@ -75,7 +75,7 @@ The hook rides as the native function's own data, never reachable from page scri
 
 ### `jl_install`
 
-`function` | [src/js_link.c:50](../../src/js_link.c#L50)
+`function` | [src/js_link.c:52](../../src/js_link.c#L52)
 
 ```c
 jd_status jl_install(js_context *ctx, jl_reply_fn fn, void *fn_ctx)
@@ -101,7 +101,7 @@ jd_status jl_install(js_context *ctx, jl_reply_fn fn, void *fn_ctx)
 
 ### `jl_start`
 
-`function` | [src/js_link.c:87](../../src/js_link.c#L87)
+`function` | [src/js_link.c:89](../../src/js_link.c#L89)
 
 ```c
 int jl_start(js_context *ctx, uint32_t id, dom_node_id h, const char *url, const char *dest)
@@ -133,7 +133,7 @@ Returns 0, or -1 when it could not be queued.
 
 ### `jl_fire`
 
-`function` | [src/js_link.c:94](../../src/js_link.c#L94)
+`function` | [src/js_link.c:96](../../src/js_link.c#L96)
 
 ```c
 int jl_fire(js_context *ctx, dom_node_id h, int ok)
@@ -163,7 +163,7 @@ Queues load (ok) or error on element h, as a task of its own.
 
 ### `JL_SLOT`
 
-`macro` | [src/js_link.c:48](../../src/js_link.c#L48)
+`macro` | [src/js_link.c:50](../../src/js_link.c#L50)
 
 ```c
 #define JL_SLOT

@@ -439,7 +439,7 @@ static void row_edge(ui_input_state *st, int dir, int extend) {
 
 int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift) {
     ui_input_state *st = field_focused(w);
-    if (st == NULL || w->url_bar_focused || w->fip_focused || w->menu_open || settings_field(w) != NULL
+    if (st == NULL || w->url_bar_focused || w->fip_focused || w->menu_open || panel_field(w) != NULL
         || ext_panel_action(w) >= 0) return 0;
     if (xkb_state_mod_name_is_active(w->xkb_state, XKB_MOD_NAME_ALT, XKB_STATE_MODS_EFFECTIVE) > 0) return 0;
     tf_field *f = &st->field;

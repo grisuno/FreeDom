@@ -22,16 +22,32 @@ static int answer(JSContext *ctx, JSPropertyDescriptor *desc, JSValue v) {
     return 1;
 }
 
+/* A host function of the window by its own name, or undefined. Never a lookup through the prototypes: those
+ * ask here again, without end once the page removed it. */
+static JSValue host_fn(JSContext *ctx, const char *name) {
+    JSValue g = JS_GetGlobalObject(ctx), f = JS_UNDEFINED;
+    JSAtom a = JS_NewAtom(ctx, name);
+    JSPropertyDescriptor d;
+    if (a != JS_ATOM_NULL && JS_GetOwnProperty(ctx, &d, g, a) > 0) {
+        if (JS_IsFunction(ctx, d.value)) f = JS_DupValue(ctx, d.value);
+        JS_FreeValue(ctx, d.value);
+        JS_FreeValue(ctx, d.getter);
+        JS_FreeValue(ctx, d.setter);
+    }
+    JS_FreeAtom(ctx, a);
+    JS_FreeValue(ctx, g);
+    return f;
+}
+
 /* __namedOf(what, object, name): what the live tree calls by that name; undefined before the page is ready. */
 static JSValue ask(JSContext *ctx, int what, JSValueConst obj, JSAtom prop) {
-    JSValue g = JS_GetGlobalObject(ctx), f = JS_GetPropertyStr(ctx, g, "__namedOf"), r = JS_UNDEFINED;
+    JSValue f = host_fn(ctx, "__namedOf"), r = JS_UNDEFINED;
     if (JS_IsFunction(ctx, f)) {
         JSValue a[3] = { JS_NewInt32(ctx, what), JS_DupValue(ctx, obj), JS_AtomToString(ctx, prop) };
         r = JS_Call(ctx, f, JS_UNDEFINED, 3, a);
         for (int i = 0; i < 3; ++i) JS_FreeValue(ctx, a[i]);
     }
     JS_FreeValue(ctx, f);
-    JS_FreeValue(ctx, g);
     return r;
 }
 
@@ -86,12 +102,10 @@ static int named_own(JSContext *ctx, JSPropertyDescriptor *desc, JSValueConst ob
     JS_FreeCString(ctx, id);
     if (n == DOM_NODE_NONE) return answer(ctx, desc, ask(ctx, 2, obj, prop));
     if (desc == NULL) return 1;
-    JSValue g = JS_GetGlobalObject(ctx);
-    JSValue wrap = JS_GetPropertyStr(ctx, g, "__wrap");
+    JSValue wrap = host_fn(ctx, "__wrap");
     JSValue arg = JS_NewUint32(ctx, n);
-    JSValue el = JS_Call(ctx, wrap, JS_UNDEFINED, 1, &arg);
+    JSValue el = JS_IsFunction(ctx, wrap) ? JS_Call(ctx, wrap, JS_UNDEFINED, 1, &arg) : JS_UNDEFINED;
     JS_FreeValue(ctx, wrap);
-    JS_FreeValue(ctx, g);
     return answer(ctx, desc, el);
 }
 

@@ -72,7 +72,7 @@ A decoded icon (images_land): 1 when it was one of them.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_icon_land`](#ext_icon_land) (gui/bui_shared.h:896).
+> **Inherited:** Documentation from [`ext_icon_land`](#ext_icon_land) (gui/bui_shared.h:1028).
 
 *Calls:* [`keep`](tools.idl_lengths.py.md#keep)
 
@@ -116,7 +116,7 @@ The button of toolbar slot k for the tab in front, into v (gui/bui_action.c, spe
 | `k` | `int` |  |  |
 | `v` | `bui_chrome_view *` |  |  |
 
-> **Inherited:** Documentation from [`ext_action_fill`](#ext_action_fill) (gui/bui_shared.h:892).
+> **Inherited:** Documentation from [`ext_action_fill`](#ext_action_fill) (gui/bui_shared.h:1024).
 
 *Calls:* [`action_ext`](gui.bui_shared.h.md#action_ext), [`ext_action_name`](gui.bui_shared.h.md#ext_action_name)
 
@@ -143,7 +143,7 @@ The title of the button under the pointer; 0 when there is none.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_action_tip`](#ext_action_tip) (gui/bui_shared.h:894).
+> **Inherited:** Documentation from [`ext_action_tip`](#ext_action_tip) (gui/bui_shared.h:1026).
 
 *Calls:* [`action_ext`](gui.bui_shared.h.md#action_ext), [`UI_HOT_PART`](gui.bui_window.h.md#ui_hot_part), [`UI_HOT_TAB`](gui.bui_window.h.md#ui_hot_tab), [`memcpy`](src.wamr_glue.c.md#memcpy)
 

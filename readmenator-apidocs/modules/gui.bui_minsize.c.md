@@ -1,12 +1,12 @@
 # `gui/bui_minsize.c`
 
-> Source: [gui/bui_minsize.c:1](../../gui/bui_minsize.c#L1) | language `c` | coverage 88.9% | [API index](../index.md)
+> Source: [gui/bui_minsize.c:1](../../gui/bui_minsize.c#L1) | language `c` | coverage 90.0% | [API index](../index.md)
 
 Min-content sizes of flex items and the automatic minimum they give (CSS Sizing 3 section 5, Flexbox 1 section 4.5 and 9.9.1). spec/flex_layout.md.
 
 ## Contents
 
-- **Functions:** [`item_min_contribution`](#item_min_contribution), [`box_min_content_w`](#box_min_content_w), [`flex_item_min_main`](#flex_item_min_main), [`grid_item_cell`](#grid_item_cell), [`grid_flow_columns`](#grid_flow_columns), [`grid_solve_columns`](#grid_solve_columns), [`grid_intrinsic_w`](#grid_intrinsic_w), [`measure_float_lines_w`](#measure_float_lines_w)
+- **Functions:** [`item_max_content_outer`](#item_max_content_outer), [`item_min_contribution`](#item_min_contribution), [`box_min_content_w`](#box_min_content_w), [`flex_item_min_main`](#flex_item_min_main), [`grid_item_cell`](#grid_item_cell), [`grid_flow_columns`](#grid_flow_columns), [`grid_solve_columns`](#grid_solve_columns), [`grid_intrinsic_w`](#grid_intrinsic_w), [`measure_float_lines_w`](#measure_float_lines_w)
 
 ## Call Graph
 
@@ -14,15 +14,19 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_gui_bui_minsize_c__grid_solve_columns(["grid_solve_columns"])
     n_gui_bui_minsize_c__item_min_contribution(["item_min_contribution"])
+    n_gui_bui_minsize_c__item_max_content_outer(["item_max_content_outer"])
+    n_gui_bui_minsize_c__flex_item_min_main(["flex_item_min_main"])
+    n_gui_bui_minsize_c__grid_solve_columns(["grid_solve_columns"])
     n_gui_bui_minsize_c__grid_intrinsic_w(["grid_intrinsic_w"])
     n_gui_bui_minsize_c__grid_flow_columns(["grid_flow_columns"])
     n_gui_bui_minsize_c__grid_item_cell(["grid_item_cell"])
+    n_gui_bui_shared_h__item_child_cont["bui_shared.item_child_cont"]
+    n_gui_bui_shared_h__item_segments_basis["bui_shared.item_segments_basis"]
+    n_gui_bui_shared_h__measure_inner_w["bui_shared.measure_inner_w"]
     n_gui_bui_items_c__item_sides_at_level["bui_items.item_sides_at_level"]
     n_gui_bui_shared_h__cap_outer_w["bui_shared.cap_outer_w"]
     n_gui_bui_shared_h__item_declared_basis["bui_shared.item_declared_basis"]
-    n_gui_bui_minsize_c__flex_item_min_main(["flex_item_min_main"])
     n_gui_bui_replaced_c__replaced_edges["bui_replaced.replaced_edges"]
     n_gui_bui_shared_h__box_min_width["bui_shared.box_min_width"]
     n_gui_bui_shared_h__find_image["bui_shared.find_image"]
@@ -30,15 +34,15 @@ flowchart LR
     n_gui_bui_shared_h__repl_edges_x["bui_shared.repl_edges_x"]
     n_gui_bui_shared_h__child_cont_at_level["bui_shared.child_cont_at_level"]
     n_gui_bui_shared_h__item_max_contribution["bui_shared.item_max_contribution"]
-    n_include_grid_tracks_h__gtk_columns["grid_tracks.gtk_columns"]
-    n_include_grid_tracks_h__gtk_needs["grid_tracks.gtk_needs"]
-    n_src_flex_layout_c__fx_grid_place_span["flex_layout.fx_grid_place_span"]
-    n_gui_bui_shared_h__cont_gap_px["bui_shared.cont_gap_px"]
-    n_gui_bui_shared_h__cont_next_item["bui_shared.cont_next_item"]
+    n_gui_bui_minsize_c__item_min_contribution --> n_gui_bui_minsize_c__item_max_content_outer
+    n_gui_bui_minsize_c__flex_item_min_main --> n_gui_bui_minsize_c__item_max_content_outer
     n_gui_bui_minsize_c__grid_solve_columns --> n_gui_bui_minsize_c__item_min_contribution
     n_gui_bui_minsize_c__grid_intrinsic_w --> n_gui_bui_minsize_c__grid_flow_columns
     n_gui_bui_minsize_c__grid_intrinsic_w --> n_gui_bui_minsize_c__grid_item_cell
     n_gui_bui_minsize_c__grid_intrinsic_w --> n_gui_bui_minsize_c__grid_solve_columns
+    n_gui_bui_minsize_c__item_max_content_outer -.-> n_gui_bui_shared_h__item_child_cont
+    n_gui_bui_minsize_c__item_max_content_outer -.-> n_gui_bui_shared_h__item_segments_basis
+    n_gui_bui_minsize_c__item_max_content_outer -.-> n_gui_bui_shared_h__measure_inner_w
     n_gui_bui_minsize_c__item_min_contribution -.-> n_gui_bui_items_c__item_sides_at_level
     n_gui_bui_minsize_c__item_min_contribution -.-> n_gui_bui_shared_h__cap_outer_w
     n_gui_bui_minsize_c__item_min_contribution -.-> n_gui_bui_shared_h__item_declared_basis
@@ -54,20 +58,51 @@ flowchart LR
     n_gui_bui_minsize_c__grid_solve_columns -.-> n_gui_bui_shared_h__item_declared_basis
     n_gui_bui_minsize_c__grid_solve_columns -.-> n_gui_bui_shared_h__item_max_contribution
     n_gui_bui_minsize_c__grid_solve_columns -.-> n_gui_bui_shared_h__ov_box_clips
-    n_gui_bui_minsize_c__grid_solve_columns -.-> n_include_grid_tracks_h__gtk_columns
-    n_gui_bui_minsize_c__grid_solve_columns -.-> n_include_grid_tracks_h__gtk_needs
-    n_gui_bui_minsize_c__grid_solve_columns -.-> n_src_flex_layout_c__fx_grid_place_span
-    n_gui_bui_minsize_c__grid_intrinsic_w -.-> n_gui_bui_shared_h__cont_gap_px
-    n_gui_bui_minsize_c__grid_intrinsic_w -.-> n_gui_bui_shared_h__cont_next_item
 ```
 
 ## Functions
+
+<a id="item_max_content_outer"></a>
+
+### `item_max_content_outer`
+
+`function` | [gui/bui_minsize.c:85](../../gui/bui_minsize.c#L85)
+
+```c
+double item_max_content_outer(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t k, size_t e, int cid, int bound, const item_sides *sd, double content_w, int depth)
+```
+
+Outer max-content size of the CONTENT of item [k, e) of container cid: what `min-width: max-content` floors it at, whatever width it declares.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `w` | `browser_window *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `doc` | `rd_doc *` |  |  |
+| `k` | `size_t` |  |  |
+| `e` | `size_t` |  |  |
+| `cid` | `int` |  |  |
+| `bound` | `int` |  |  |
+| `sd` | `item_sides *` |  |  |
+| `content_w` | `double` |  |  |
+| `depth` | `int` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`item_child_cont`](gui.bui_shared.h.md#item_child_cont), [`item_segments_basis`](gui.bui_shared.h.md#item_segments_basis), [`measure_inner_w`](gui.bui_shared.h.md#measure_inner_w)
+
+*Called by:* [`flex_item_min_main`](#flex_item_min_main), [`item_min_contribution`](#item_min_contribution)
+
+---
 
 <a id="item_min_contribution"></a>
 
 ### `item_min_contribution`
 
-`function` | [gui/bui_minsize.c:77](../../gui/bui_minsize.c#L77)
+`function` | [gui/bui_minsize.c:95](../../gui/bui_minsize.c#L95)
 
 ```c
 double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t k, size_t e, int cid, int bound, double content_w, int depth)
@@ -92,7 +127,7 @@ Outer min-content contribution of item [k, e) of container cid.
 
 **Returns:** `double`
 
-*Calls:* [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`cap_outer_w`](gui.bui_shared.h.md#cap_outer_w), [`item_declared_basis`](gui.bui_shared.h.md#item_declared_basis)
+*Calls:* [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`item_max_content_outer`](#item_max_content_outer), [`cap_outer_w`](gui.bui_shared.h.md#cap_outer_w), [`item_declared_basis`](gui.bui_shared.h.md#item_declared_basis)
 
 *Called by:* [`grid_solve_columns`](#grid_solve_columns)
 
@@ -102,13 +137,13 @@ Outer min-content contribution of item [k, e) of container cid.
 
 ### `box_min_content_w`
 
-`function` | [gui/bui_minsize.c:143](../../gui/bui_minsize.c#L143)
+`function` | [gui/bui_minsize.c:165](../../gui/bui_minsize.c#L165)
 
 ```c
 double box_min_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int box, double content_w)
 ```
 
-The preferred minimum width (CSS 2.1 10.3.7) of box [`box`](src.fmp4.c.md#box) holding runs [b0, b1): its content's min-content width, or its columns/items' when the box is itself a flex or grid container.
+The preferred minimum width (CSS 2.1 10.3.7) of box `box` holding runs [b0, b1): its content's min-content width, or its columns/items' when the box is itself a flex or grid container.
 
 **Parameters**
 
@@ -131,7 +166,7 @@ The preferred minimum width (CSS 2.1 10.3.7) of box [`box`](src.fmp4.c.md#box) h
 
 ### `flex_item_min_main`
 
-`function` | [gui/bui_minsize.c:161](../../gui/bui_minsize.c#L161)
+`function` | [gui/bui_minsize.c:183](../../gui/bui_minsize.c#L183)
 
 ```c
 double flex_item_min_main(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, const item_sides *sd, double content_w, int cid, int cont_box)
@@ -158,7 +193,7 @@ The RULE lives in fx_auto_min_size (pure, unit-tested); this wrapper only suppli
 
 **Returns:** `double`
 
-*Calls:* [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`box_min_width`](gui.bui_shared.h.md#box_min_width), [`cap_outer_w`](gui.bui_shared.h.md#cap_outer_w), [`find_image`](gui.bui_shared.h.md#find_image), [`item_declared_basis`](gui.bui_shared.h.md#item_declared_basis), [`ov_box_clips`](gui.bui_shared.h.md#ov_box_clips), [`repl_edges_x`](gui.bui_shared.h.md#repl_edges_x)
+*Calls:* [`item_max_content_outer`](#item_max_content_outer), [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges), [`box_min_width`](gui.bui_shared.h.md#box_min_width), [`cap_outer_w`](gui.bui_shared.h.md#cap_outer_w), [`find_image`](gui.bui_shared.h.md#find_image), [`item_declared_basis`](gui.bui_shared.h.md#item_declared_basis), [`ov_box_clips`](gui.bui_shared.h.md#ov_box_clips), [`repl_edges_x`](gui.bui_shared.h.md#repl_edges_x)
 
 ---
 
@@ -166,7 +201,7 @@ The RULE lives in fx_auto_min_size (pure, unit-tested); this wrapper only suppli
 
 ### `grid_item_cell`
 
-`function` | [gui/bui_minsize.c:202](../../gui/bui_minsize.c#L202)
+`function` | [gui/bui_minsize.c:229](../../gui/bui_minsize.c#L229)
 
 ```c
 void grid_item_cell(const rd_doc *doc, size_t b0, int cid, grid_cell *out)
@@ -191,7 +226,7 @@ void grid_item_cell(const rd_doc *doc, size_t b0, int cid, grid_cell *out)
 
 ### `grid_flow_columns`
 
-`function` | [gui/bui_minsize.c:216](../../gui/bui_minsize.c#L216)
+`function` | [gui/bui_minsize.c:243](../../gui/bui_minsize.c#L243)
 
 ```c
 void grid_flow_columns(const pv_cont_def *cd, grid_cell *cell, size_t n)
@@ -209,7 +244,7 @@ Any placed or spanning item leaves the cells as they are.
 | `cell` | `grid_cell *` |  |  |
 | `n` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`grid_flow_columns`](#grid_flow_columns) (gui/bui_shared.h:435).
+> **Inherited:** Documentation from [`grid_flow_columns`](#grid_flow_columns) (gui/bui_shared.h:520).
 
 *Called by:* [`grid_intrinsic_w`](#grid_intrinsic_w)
 
@@ -219,7 +254,7 @@ Any placed or spanning item leaves the cells as they are.
 
 ### `grid_solve_columns`
 
-`function` | [gui/bui_minsize.c:237](../../gui/bui_minsize.c#L237)
+`function` | [gui/bui_minsize.c:264](../../gui/bui_minsize.c#L264)
 
 ```c
 double grid_solve_columns(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const pv_cont_def *cd, int cid, int bound, const size_t *b0, const size_t *b1, const grid_cell *cell, size_t n, size_t ncols, double gap, double avail, int mode, int depth, double *col_x, double *col_w)
@@ -254,7 +289,7 @@ Returns their sum with gaps, < 0 = unsolved.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`grid_solve_columns`](#grid_solve_columns) (gui/bui_shared.h:438).
+> **Inherited:** Documentation from [`grid_solve_columns`](#grid_solve_columns) (gui/bui_shared.h:523).
 
 *Calls:* [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`item_min_contribution`](#item_min_contribution), [`item_declared_basis`](gui.bui_shared.h.md#item_declared_basis), [`item_max_contribution`](gui.bui_shared.h.md#item_max_contribution), [`ov_box_clips`](gui.bui_shared.h.md#ov_box_clips), [`gtk_columns`](include.grid_tracks.h.md#gtk_columns), [`gtk_needs`](include.grid_tracks.h.md#gtk_needs), [`fx_grid_place_span`](src.flex_layout.c.md#fx_grid_place_span)
 
@@ -266,7 +301,7 @@ Returns their sum with gaps, < 0 = unsolved.
 
 ### `grid_intrinsic_w`
 
-`function` | [gui/bui_minsize.c:274](../../gui/bui_minsize.c#L274)
+`function` | [gui/bui_minsize.c:301](../../gui/bui_minsize.c#L301)
 
 ```c
 double grid_intrinsic_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int cid, int bound, double content_w, int mode, int depth)
@@ -292,7 +327,7 @@ The grid's own min-content or max-content width, or < 0 when it cannot be solved
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`grid_intrinsic_w`](#grid_intrinsic_w) (gui/bui_shared.h:443).
+> **Inherited:** Documentation from [`grid_intrinsic_w`](#grid_intrinsic_w) (gui/bui_shared.h:528).
 
 *Calls:* [`grid_flow_columns`](#grid_flow_columns), [`grid_item_cell`](#grid_item_cell), [`grid_solve_columns`](#grid_solve_columns), [`cont_gap_px`](gui.bui_shared.h.md#cont_gap_px), [`cont_next_item`](gui.bui_shared.h.md#cont_next_item), [`item_at_level`](gui.bui_shared.h.md#item_at_level)
 
@@ -302,7 +337,7 @@ The grid's own min-content or max-content width, or < 0 when it cannot be solved
 
 ### `measure_float_lines_w`
 
-`function` | [gui/bui_minsize.c:309](../../gui/bui_minsize.c#L309)
+`function` | [gui/bui_minsize.c:336](../../gui/bui_minsize.c#L336)
 
 ```c
 double measure_float_lines_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t b1, int root)

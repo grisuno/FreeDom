@@ -11,6 +11,7 @@
 #include "js_geom.h"
 #include "page_view.h"
 #include "scroll_req.h"
+#include "web_storage.h"
 
 #ifdef __cplusplus
 #error "Freedom is pure C (C11). C++ is not supported."
@@ -103,6 +104,9 @@ typedef struct tab_ws_op {
 
 #define TAB_MAX_OPENS 4u   /* window.open targets kept per operation */
 
+/* A storage snapshot (web_storage wire format); blob NULL = none. */
+typedef struct tab_stored { char *blob; size_t len; } tab_stored;
+
 typedef struct tab_page {
     char    *title;     /* NUL-terminated; may be NULL */
     size_t   title_len; /* excludes the trailing NUL */
@@ -160,11 +164,10 @@ typedef struct tab_page {
      * opens/sends/closes the real connection under the full network policy. */
     tab_ws_op   *ws;
     size_t       nws;
-    /* The page's whole localStorage when it changed during this operation (trusted
+    /* The page's whole localStorage / sessionStorage (by wst_area) when it changed during this operation (trusted
      * load only), a web_storage snapshot already validated with wst_decode_check;
      * NULL when unchanged or untrusted. Owned; freed by tab_page_free. */
-    char        *storage;
-    size_t       storage_len;
+    tab_stored   storage[WST_AREAS];
     /* The scroll the page's script requested during this operation (spec/scroll_req.md),
      * range-checked by srq_decode; scroll.kind == SRQ_NONE when none. For SRQ_ELEMENT,
      * scroll_handles holds the target's subtree then the elements after it (scroll.n
@@ -389,17 +392,17 @@ tab_status tab_input_async(tab *t, iq_item *in);
 tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick);
 
 /* The session's cookie jar behind document.cookie (spec/cookie.md; sf_document_cookie): asked with
- * the parent's own URL of the page and, for a write, the assignment; malloc'd, NULL = none. Asked
+ * the parent's own URL of the page, the page of the tab it is in (NULL = itself) and, for a write, the assignment; malloc'd, NULL = none. Asked
  * only for a load granted network (allow.conf AND js.conf). Called from the thread running the
  * operation. NULL (default): document.cookie is "". */
 #define TAB_MAX_COOKIES 65536u
-typedef char *(*tab_cookie_fn)(const char *page_url, const char *set);
-void tab_set_cookie_jar(tab *t, tab_cookie_fn fn);
+typedef char *(*tab_cookie_fn)(const char *page_url, const char *top, const char *set);
+void tab_set_cookie_jar(tab *t, tab_cookie_fn fn, const char *top);   /* top is copied */
 
-/* Seeds localStorage for the next load from the parent's in-memory store for the
- * page origin (web_storage snapshot, copied). Used only when the load is trusted
+/* Seeds localStorage or sessionStorage for the next load from the parent's in-memory store for
+ * the page origin (and the tab) (web_storage snapshot, copied). Used only when the load is trusted
  * (net granted); NULL/0 clears it. See spec/web_storage.md. */
-void tab_set_storage(tab *t, const char *blob, size_t len);
+void tab_set_storage(tab *t, wst_area area, const char *blob, size_t len);
 
 /* Grants/revokes external stylesheet fetches (<link rel=stylesheet>, Hito 27) for the
  * NEXT load. Independent of JS: derive it from the author-styles opt-in (caps.css in the
@@ -642,6 +645,8 @@ void tab_close(tab *t);
 
 /* Idempotent releasers for the result structs. Safe on NULL / zeroed structs. */
 void tab_page_free(tab_page *p);
+/* Forgets the windows p asked to open (a sandboxed frame, spec/frame_policy.md). */
+void tab_page_drop_opens(tab_page *p);
 void tab_eval_result_free(tab_eval_result *r);
 
 /* The debugger (spec/debugger.md). With pause set and tab_set_breaks sent, the next load can be stopped: when

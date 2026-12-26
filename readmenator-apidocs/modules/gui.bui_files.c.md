@@ -71,7 +71,7 @@ void files_forget(ui_input_state *st)
 |---|---|---|---|
 | `st` | `ui_input_state *` |  |  |
 
-> **Inherited:** Documentation from [`files_forget`](#files_forget) (gui/bui_shared.h:1031).
+> **Inherited:** Documentation from [`files_forget`](#files_forget) (gui/bui_shared.h:1206).
 
 *Called by:* [`files_from_page`](#files_from_page), [`files_move`](#files_move)
 
@@ -139,7 +139,7 @@ the user pressed the control
 | `uid` | `uint32_t` |  |  |
 | `page` | `tab_page *` |  |  |
 
-> **Inherited:** Documentation from [`files_from_page`](#files_from_page) (gui/bui_shared.h:1034).
+> **Inherited:** Documentation from [`files_from_page`](#files_from_page) (gui/bui_shared.h:1209).
 
 *Calls:* [`files_forget`](#files_forget), [`now_ms`](gui.bui_shared.h.md#now_ms), [`picker_shown`](gui.bui_shared.h.md#picker_shown), [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -168,7 +168,7 @@ TAB_WS_FILES of a window on screen
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`files_form_multipart`](#files_form_multipart) (gui/bui_shared.h:1035).
+> **Inherited:** Documentation from [`files_form_multipart`](#files_form_multipart) (gui/bui_shared.h:1210).
 
 *Calls:* [`form_fields`](gui.bui_shared.h.md#form_fields), [`read_file_bounded`](gui.bui_shared.h.md#read_file_bounded), [`fm_multipart`](src.form.c.md#fm_multipart)
 
@@ -197,7 +197,7 @@ owned body; -1 a file did not read or fit
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`files_width`](#files_width) (gui/bui_shared.h:1036).
+> **Inherited:** Documentation from [`files_width`](#files_width) (gui/bui_shared.h:1211).
 
 *Calls:* [`control_font`](gui.bui_shared.h.md#control_font)
 

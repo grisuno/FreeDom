@@ -71,7 +71,7 @@ typedef struct gtk_track { size_kind lo, hi;
 
 ### `gtk_needs`
 
-`function` | [src/grid_tracks.c:55](../../src/grid_tracks.c#L55)
+`function` | [src/grid_tracks.c:57](../../src/grid_tracks.c#L57)
 
 ```c
 unsigned gtk_needs(gtk_mode mode, const int *track, const int *minv, size_t ntrack, size_t ncols, size_t col, size_t span)
@@ -103,7 +103,7 @@ Measuring is what costs, so the caller asks first.
 
 ### `gtk_columns`
 
-`function` | [src/grid_tracks.c:143](../../src/grid_tracks.c#L143)
+`function` | [src/grid_tracks.c:147](../../src/grid_tracks.c#L147)
 
 ```c
 double gtk_columns(gtk_mode mode, double avail, size_t ncols, double gap, const int *track, const int *minv, size_t ntrack, const gtk_item *items, size_t nitems, int stretch, fx_justify justify, double *col_x, double *col_w)

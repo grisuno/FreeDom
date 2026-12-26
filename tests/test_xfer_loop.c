@@ -23,7 +23,7 @@
 
 /* A keep-alive HTTP/1.1 server: answers each request with its own path. */
 static int g_port;
-static atomic_int g_conns;
+static atomic_int g_conns, g_open;
 
 static void *serve_conn(void *arg) {
     int fd = (int)(intptr_t)arg;
@@ -44,6 +44,7 @@ static void *serve_conn(void *arg) {
         n = 0;
     }
     close(fd);
+    atomic_fetch_sub(&g_open, 1);
     return NULL;
 }
 
@@ -53,6 +54,7 @@ static void *accept_main(void *arg) {
         int fd = accept(ls, NULL, NULL);
         if (fd < 0) return NULL;
         atomic_fetch_add(&g_conns, 1);
+        atomic_fetch_add(&g_open, 1);
         pthread_t th;
         if (pthread_create(&th, NULL, serve_conn, (void *)(intptr_t)fd) == 0) pthread_detach(th);
     }
@@ -85,6 +87,8 @@ static size_t on_body(char *p, size_t s, size_t n, void *ud) {
     return s * n;
 }
 
+static const char *g_site;
+
 static CURLcode get(int port, const char *path, sink *k, long *code) {
     char url[256];
     snprintf(url, sizeof url, "http://127.0.0.1:%d%s", port, path);
@@ -92,7 +96,7 @@ static CURLcode get(int port, const char *path, sink *k, long *code) {
     curl_easy_setopt(h, CURLOPT_URL, url);
     curl_easy_setopt(h, CURLOPT_WRITEFUNCTION, on_body);
     curl_easy_setopt(h, CURLOPT_WRITEDATA, k);
-    CURLcode rc = xl_run(h);
+    CURLcode rc = xl_run(h, g_site);
     *code = 0;
     curl_easy_getinfo(h, CURLINFO_RESPONSE_CODE, code);
     curl_easy_cleanup(h);
@@ -135,13 +139,38 @@ static void test_errors_reach_the_caller(void **state) {
     assert_int_equal(get(1, "/x", &ok, &code), CURLE_COULDNT_CONNECT);
     assert_int_equal(get(g_port, "/after", &ok, &code), CURLE_OK);
     assert_string_equal(ok.b, "/after");
-    assert_int_equal(xl_run(NULL), CURLE_BAD_FUNCTION_ARGUMENT);
+    assert_int_equal(xl_run(NULL, ""), CURLE_BAD_FUNCTION_ARGUMENT);
+}
+
+/* A connection never serves two sites, and the sites left behind keep none open. */
+static void test_each_site_has_its_connections(void **state) {
+    (void)state;
+    static const char *const order[] = { "a.test", "b.test", "a.test", "b.test", "a.test" };
+    int from = atomic_load(&g_conns);
+    long code;
+    for (size_t i = 0; i < sizeof order / sizeof order[0]; ++i) {
+        sink k = { .n = 0 };
+        g_site = order[i];
+        assert_int_equal(get(g_port, "/s", &k, &code), CURLE_OK);
+        assert_int_equal(atomic_load(&g_conns) - from, i == 0 ? 1 : 2);
+    }
+    char name[32];
+    for (int i = 0; i < 100; ++i) {
+        sink k = { .n = 0 };
+        snprintf(name, sizeof name, "s%d.test", i);
+        g_site = name;
+        assert_int_equal(get(g_port, "/s", &k, &code), CURLE_OK);
+    }
+    g_site = NULL;
+    for (int i = 0; i < 100 && atomic_load(&g_open) > 16; ++i) usleep(20000);
+    assert_true(atomic_load(&g_open) <= 16);
 }
 
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_concurrent_callers_share_connections),
         cmocka_unit_test(test_errors_reach_the_caller),
+        cmocka_unit_test(test_each_site_has_its_connections),
     };
     return cmocka_run_group_tests(tests, setup, NULL);
 }

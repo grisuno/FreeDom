@@ -20,10 +20,12 @@ flowchart LR
     n_src_line_break_c__lbk_last(["lbk_last"])
     n_src_line_break_c__lbk_init(["lbk_init"])
     n_src_line_break_c__lbk_next(["lbk_next"])
+    n_include_dbg_core_h__breaks["dbg_core.breaks"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_line_break_c__lbk_between --> n_src_line_break_c__lbk_last
     n_src_line_break_c__lbk_last --> n_src_line_break_c__lbk_init
     n_src_line_break_c__lbk_last --> n_src_line_break_c__lbk_next
+    n_src_line_break_c__lbk_next -.-> n_include_dbg_core_h__breaks
     n_src_line_break_c__lbk_between -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -91,6 +93,8 @@ Byte offset of the next opportunity: strictly growing, on a code point boundary,
 **Returns:** `size_t`
 
 > **Inherited:** Documentation from [`lbk_next`](#lbk_next) (include/line_break.h:29).
+
+*Calls:* [`breaks`](include.dbg_core.h.md#breaks)
 
 *Called by:* [`lbk_last`](#lbk_last)
 

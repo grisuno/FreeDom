@@ -76,7 +76,7 @@ Writes `f` scaled to w x h as tightly packed BGRA at the start of `dst` (mcv_vid
 size_t mcv_pcm_bytes(int samples, int channels);
 ```
 
-Bytes of interleaved S16LE for [`samples`](include.perf_trace.h.md#samples) x `channels`; 0 when out of range.
+Bytes of interleaved S16LE for `samples` x `channels`; 0 when out of range.
 
 **Parameters**
 

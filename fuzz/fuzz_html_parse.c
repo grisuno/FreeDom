@@ -7,6 +7,7 @@
  * Build & run: make fuzz   (clang + -fsanitize=fuzzer,address,undefined)
  */
 
+#include "lexbor_quarantine.h"
 #include "html_parse.h"
 #include "css_import.h"
 

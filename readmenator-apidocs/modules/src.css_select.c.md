@@ -47,6 +47,8 @@ flowchart LR
     n_include_css_select_h__csel_ident_ch["css_select.csel_ident_ch"]
     n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch"]
     n_src_css_select_c__csel_sub_class(["csel_sub_class"])
+    n_src_css_select_c__strict(["strict"])
+    n_src_shims_font_face_js__FontFaceSet_has["font_face.FontFaceSet.has"]
     n_src_css_select_c__csel_attr_value_ok(["csel_attr_value_ok"])
     n_include_css_select_h__csel_span_eq["css_select.csel_span_eq"]
     n_include_css_select_h__csel_substr["css_select.csel_substr"]
@@ -69,6 +71,7 @@ flowchart LR
     n_src_css_select_c__csel_read_ident -.-> n_include_css_select_h__csel_lower_ch
     n_src_css_select_c__csel_read_ident -.-> n_src_wamr_glue_c__memcpy
     n_src_css_select_c__csel_sub_class -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_select_c__strict -.-> n_src_shims_font_face_js__FontFaceSet_has
     n_src_css_select_c__csel_compact_dup -.-> n_src_wamr_glue_c__memcpy
     n_src_css_select_c__csel_attr_value_ok -.-> n_include_css_select_h__csel_span_eq
     n_src_css_select_c__csel_attr_value_ok -.-> n_include_css_select_h__csel_substr
@@ -96,7 +99,7 @@ Forward declaration for parse_pseudo sub-selector parsing.
 
 ### `csel_req`
 
-`struct` | [src/css_select.c:760](../../src/css_select.c#L760)
+`struct` | [src/css_select.c:761](../../src/css_select.c#L761)
 
 ```c
 typedef struct { unsigned long long feat, attr; } csel_req;
@@ -108,7 +111,7 @@ typedef struct { unsigned long long feat, attr; } csel_req;
 
 ### `sel_buf`
 
-`struct` | [src/css_select.c:1458](../../src/css_select.c#L1458)
+`struct` | [src/css_select.c:1460](../../src/css_select.c#L1460)
 
 ```c
 typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
@@ -120,7 +123,7 @@ typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
 
 ### `is_site`
 
-`struct` | [src/css_select.c:1468](../../src/css_select.c#L1468)
+`struct` | [src/css_select.c:1470](../../src/css_select.c#L1470)
 
 ```c
 typedef struct is_site
@@ -148,7 +151,7 @@ Forward declaration for parse_pseudo sub-selector parsing.
 
 ### `ce`
 
-`type_alias` | [src/css_select.c:1467](../../src/css_select.c#L1467)
+`type_alias` | [src/css_select.c:1469](../../src/css_select.c#L1469)
 
 ```c
 typedef struct is_site { size_t cs, ce;
@@ -385,7 +388,7 @@ Returns 0, *ip untouched, when none.
 
 ### `between`
 
-`function` | [src/css_select.c:414](../../src/css_select.c#L414)
+`function` | [src/css_select.c:415](../../src/css_select.c#L415)
 
 ```c
 * between ( and ) is split on commas (not inside [] or ());
@@ -399,7 +402,7 @@ Returns 0, *ip untouched, when none.
 
 ### `csel_sub_class`
 
-`function` | [src/css_select.c:503](../../src/css_select.c#L503)
+`function` | [src/css_select.c:504](../../src/css_select.c#L504)
 
 ```c
 int csel_sub_class(const css_sub_sel *sub, int k, char *out)
@@ -427,7 +430,7 @@ The caller MUST trim leading/trailing space. Returns 1 if any component was pars
 
 ### `strict`
 
-`function` | [src/css_select.c:647](../../src/css_select.c#L647)
+`function` | [src/css_select.c:648](../../src/css_select.c#L648)
 
 ```c
 * Returns 0 only when strict (the :not() list) and the argument is unreadable or * the storage i...
@@ -441,13 +444,15 @@ The caller MUST trim leading/trailing space. Returns 1 if any component was pars
 
 **Returns:** `* Returns 0 only when`
 
+*Calls:* [`FontFaceSet.has`](src.shims.font_face.js.md#fontfaceset-has)
+
 ---
 
 <a id="selector"></a>
 
 ### `selector`
 
-`function` | [src/css_select.c:733](../../src/css_select.c#L733)
+`function` | [src/css_select.c:734](../../src/css_select.c#L734)
 
 ```c
 * the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is * dropped. Whitespa...
@@ -469,7 +474,7 @@ The caller MUST trim leading/trailing space. Returns 1 if any component was pars
 
 ### `csel_element_feature_bits`
 
-`function` | [src/css_select.c:762](../../src/css_select.c#L762)
+`function` | [src/css_select.c:763](../../src/css_select.c#L763)
 
 ```c
 unsigned long long csel_element_feature_bits(const css_element *e)
@@ -495,7 +500,7 @@ Conservative by construction: no bloom (anc_bloom_valid == 0) or no requirement 
 
 ### `csel_element_attr_bits`
 
-`function` | [src/css_select.c:773](../../src/css_select.c#L773)
+`function` | [src/css_select.c:774](../../src/css_select.c#L774)
 
 ```c
 unsigned long long csel_element_attr_bits(const css_element *e)
@@ -521,7 +526,7 @@ A view * that leaves it 0 does not know them, and no selector is refused for an 
 
 ### `seven`
 
-`function` | [src/css_select.c:866](../../src/css_select.c#L866)
+`function` | [src/css_select.c:867](../../src/css_select.c#L867)
 
 ```c
 * pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));
@@ -541,7 +546,7 @@ A view * that leaves it 0 does not know them, and no selector is refused for an 
 
 ### `csel_compact_size`
 
-`function` | [src/css_select.c:952](../../src/css_select.c#L952)
+`function` | [src/css_select.c:953](../../src/css_select.c#L953)
 
 ```c
 size_t csel_compact_size(int nparts)
@@ -569,7 +574,7 @@ A full css_sel is ~12.8 KiB; a typical rule selector (1-3 compounds) needs a thi
 
 ### `csel_compact_dup`
 
-`function` | [src/css_select.c:958](../../src/css_select.c#L958)
+`function` | [src/css_select.c:959](../../src/css_select.c#L959)
 
 ```c
 css_sel *csel_compact_dup(const css_sel *sel)
@@ -597,7 +602,7 @@ The copy is read-only for matching: parts[k] for k >= nparts is not backed by me
 
 ### `csel_parse`
 
-`function` | [src/css_select.c:967](../../src/css_select.c#L967)
+`function` | [src/css_select.c:968](../../src/css_select.c#L968)
 
 ```c
 int csel_parse(const char *s, size_t a, size_t b, css_sel *sel)
@@ -626,7 +631,7 @@ Returns 1 if supported, 0 to drop the selector (fail closed).
 
 ### `csel_attr_value_ok`
 
-`function` | [src/css_select.c:1013](../../src/css_select.c#L1013)
+`function` | [src/css_select.c:1014](../../src/css_select.c#L1014)
 
 ```c
 int csel_attr_value_ok(const css_attr_match *am, const char *v)
@@ -653,7 +658,7 @@ Attribute selector am against an attribute's value (NULL = the element has none)
 
 ### `built`
 
-`function` | [src/css_select.c:1235](../../src/css_select.c#L1235)
+`function` | [src/css_select.c:1237](../../src/css_select.c#L1237)
 
 ```c
 * chains the caller built (an element without parent/prev links never matches * through that combinator — fail closed). When pseudo_kind is non-NULL and the * subject compound (rightmost, index k) matches via PSEUDO_BEFORE or * PSEUDO_AFTER, *pseudo_kind is set to that kind. */ static int complex_matches(const css_sel *sel, int k, const css_element *el, const char *target_id, int allow_pseudo_el, int *pseudo_kind)
@@ -675,7 +680,7 @@ Attribute selector am against an attribute's value (NULL = the element has none)
 
 ### `csel_needs_structure`
 
-`function` | [src/css_select.c:1294](../../src/css_select.c#L1294)
+`function` | [src/css_select.c:1296](../../src/css_select.c#L1296)
 
 ```c
 int csel_needs_structure(const css_sel *sel)
@@ -695,7 +700,7 @@ int csel_needs_structure(const css_sel *sel)
 
 ### `csel_is_shadow_scoped`
 
-`function` | [src/css_select.c:1317](../../src/css_select.c#L1317)
+`function` | [src/css_select.c:1319](../../src/css_select.c#L1319)
 
 ```c
 int csel_is_shadow_scoped(const css_sel *sel)
@@ -721,7 +726,7 @@ True when sel is a shadow root's own rule: the scope attribute spec/js_dom.md 7k
 
 ### `csel_in_shadow`
 
-`function` | [src/css_select.c:1325](../../src/css_select.c#L1325)
+`function` | [src/css_select.c:1327](../../src/css_select.c#L1327)
 
 ```c
 int csel_in_shadow(const css_element *el)
@@ -741,7 +746,7 @@ int csel_in_shadow(const css_element *el)
 
 ### `csel_state_hit`
 
-`function` | [src/css_select.c:1355](../../src/css_select.c#L1355)
+`function` | [src/css_select.c:1357](../../src/css_select.c#L1357)
 
 ```c
 int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)
@@ -767,7 +772,7 @@ css_sheet_state_hit for one selector (include/css.h).
 
 ### `csel_matches`
 
-`function` | [src/css_select.c:1375](../../src/css_select.c#L1375)
+`function` | [src/css_select.c:1377](../../src/css_select.c#L1377)
 
 ```c
 int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int *pseudo_kind)
@@ -795,7 +800,7 @@ True if *sel matches element *el against its ancestor chain. target_id (optional
 
 ### `csel_expand_is`
 
-`function` | [src/css_select.c:1741](../../src/css_select.c#L1741)
+`function` | [src/css_select.c:1743](../../src/css_select.c#L1743)
 
 ```c
 int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout)

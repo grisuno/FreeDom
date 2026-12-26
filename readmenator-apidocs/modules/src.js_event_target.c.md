@@ -41,7 +41,7 @@ flowchart LR
 " class EventTarget{}\n"
 ```
 
-Subclasses: [`EventSource`](src.shims.event_source.js.md#eventsource), [`MediaRecorder`](src.shims.platform.js.md#mediarecorder), [`MediaStream`](src.shims.platform.js.md#mediastream), [`MediaStreamTrack`](src.shims.platform.js.md#mediastreamtrack), [`Notification`](src.shims.platform.js.md#notification), [`ServiceWorkerContainer`](src.shims.platform.js.md#serviceworkercontainer), [`SpeechSynthesis`](src.shims.platform.js.md#speechsynthesis), [`SpeechSynthesisUtterance`](src.shims.platform.js.md#speechsynthesisutterance), [`CloseWatcher`](src.shims.top_layer.js.md#closewatcher), [`TextTrack`](src.shims.tracks.js.md#texttrack), [`TextTrackCue`](src.shims.tracks.js.md#texttrackcue), [`Animation`](src.shims.waapi.js.md#animation), [`Worker`](src.shims.worker.js.md#worker)
+Subclasses: [`EventSource`](src.shims.event_source.js.md#eventsource), [`FontFaceSet`](src.shims.font_face.js.md#fontfaceset), [`MediaRecorder`](src.shims.platform.js.md#mediarecorder), [`MediaStream`](src.shims.platform.js.md#mediastream), [`MediaStreamTrack`](src.shims.platform.js.md#mediastreamtrack), [`Notification`](src.shims.platform.js.md#notification), [`PermissionStatus`](src.shims.platform.js.md#permissionstatus), [`ServiceWorkerContainer`](src.shims.platform.js.md#serviceworkercontainer), [`SpeechSynthesis`](src.shims.platform.js.md#speechsynthesis), [`SpeechSynthesisUtterance`](src.shims.platform.js.md#speechsynthesisutterance), [`CloseWatcher`](src.shims.top_layer.js.md#closewatcher), [`TextTrack`](src.shims.tracks.js.md#texttrack), [`TextTrackCue`](src.shims.tracks.js.md#texttrackcue), [`Animation`](src.shims.waapi.js.md#animation), [`AudioNode`](src.shims.web_audio.js.md#audionode), [`BaseAudioContext`](src.shims.web_audio.js.md#baseaudiocontext), [`Worker`](src.shims.worker.js.md#worker)
 
 Its three methods are the DOM shims': one function for every kind of receiver.
 
@@ -56,6 +56,8 @@ Its three methods are the DOM shims': one function for every kind of receiver.
 ```c
 " class AbortController{ constructor(){ CTL.set(this,new AbortSignal(KEY)); }\n"
 ```
+
+Subclasses: [`TaskController`](src.shims.scheduler.js.md#taskcontroller)
 
 ---
 

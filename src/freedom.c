@@ -35,6 +35,7 @@
 #include "render_policy.h"
 #include "request_policy.h"
 #include "secure_fetch.h"
+#include "resource_gate.h"
 #include "tab.h"
 #include "gpu_proc.h"
 #include "frame_host.h"
@@ -552,6 +553,7 @@ static int headless_fetch_hop(void *ctx, const char *method, const char *url,
     cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
     cfg.dest = ask.dest;
     cfg.referrer_url = (ask.initiator != NULL) ? ask.initiator : base;
+    cfg.top_url = base;
     cfg.share_referrer = g_headless_js;   /* --js=on is this mode's trust signal */
     if (ask.initiator == NULL) cfg.referrer_policy = g_headless_rpolicy;
     apply_identity(&cfg);
@@ -609,7 +611,8 @@ static int headless_fetch_hop(void *ctx, const char *method, const char *url,
                 s == SF_OK ? "ok" : "FAIL", (int)s, (double)(now_us() - t_req0) / 1000.0);
     if (s != SF_OK) { sf_response_free(&resp); return -1; }
 
-    if (resp.body_len == (size_t)-1) { sf_response_free(&resp); return -1; }
+    if (!rsg_admits(cfg.dest, cfg.referrer_url, resp.final_url != NULL ? resp.final_url : url, resp.content_type, resp.headers)
+        || resp.body_len == (size_t)-1) { sf_response_free(&resp); return -1; }
     char *rb = (char *)malloc(resp.body_len + 1);
     if (rb == NULL) { sf_response_free(&resp); return -1; }
     if (resp.body_len != 0) memcpy(rb, resp.body, resp.body_len);
@@ -839,7 +842,7 @@ static int render_page(const char *html, size_t len, const char *top_url,
     fstash.top_url = top_url;
     if (g_headless_js) tab_set_css_sink(t, hl_css_sink, &fstash);
 
-    tab_set_cookie_jar(t, wc.cookies ? sf_document_cookie : NULL);
+    tab_set_cookie_jar(t, wc.cookies ? sf_document_cookie : NULL, NULL);
 
     tab_page page;
     memset(&page, 0, sizeof page);

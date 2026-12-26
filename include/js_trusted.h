@@ -5,6 +5,7 @@
 
 #include "js_dom.h"
 #include "js_sandbox.h"
+#include "web_storage.h"
 
 #ifdef __cplusplus
 #error "Freedom is pure C (C11). C++ is not supported."
@@ -37,6 +38,10 @@ jd_status jt_enable_observers(js_context *ctx);
  * every observed target and fires a window 'scroll' event when the scroll moved. A
  * no-op when jt_enable_observers was never called. Bounded by JT_IO_MAX targets. */
 jd_status jt_geometry_changed(js_context *ctx);
+
+/* Marks the <iframe> elements added since the last scan and queues their opens and closes. Before a view is derived,
+ * so the view that travels with an open already has the frame's box (spec/frame_broker.md 12). */
+void jt_scan_frames(js_context *ctx);
 
 /* The width this document is about to be laid out at, for innerWidth/matchMedia of the load's own
  * scripts (the first geometry table only exists after them). Trusted page only. */
@@ -125,17 +130,19 @@ void   jt_ws_ops_free(jt_ws_op *ops, size_t n);
  * when a live socket with that id received it. */
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);
 
-/* --- in-memory localStorage (spec/web_storage.md): trusted host only --- */
+/* --- localStorage and sessionStorage kept by the parent (spec/web_storage.md): trusted host only --- */
 
-/* Replaces localStorage with a store seeded from the parent's snapshot for this
- * origin (web_storage wire format; pairs enter JS as VALUES). Writes mark it dirty and
- * a store past WST_QUOTA throws QuotaExceededError. An invalid snapshot seeds an
- * empty store. Call only for an allow.conf AND js.conf host. */
-jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len);
+/* Replaces both areas with empty stores the parent can seed and poll. Writes mark a store
+ * dirty; one past WST_QUOTA throws QuotaExceededError. Only for an allow.conf AND js.conf host. */
+jd_status jt_enable_storage(js_context *ctx);
+
+/* Seeds an area from the parent's snapshot (web_storage wire format; pairs enter JS as VALUES).
+ * An invalid snapshot seeds nothing. */
+jd_status jt_seed_storage(js_context *ctx, wst_area area, const char *blob, size_t len);
 
 /* When the store changed since the last call, returns 1 with an owned snapshot of
  * the whole store in *out (length *len) and clears the dirty bit; 0 otherwise. */
-int jt_take_storage(js_context *ctx, char **out, size_t *len);
+int jt_take_storage(js_context *ctx, wst_area area, char **out, size_t *len);
 
 /* Dedicated Worker for a trusted (allow∩js) page (spec/js_dom.md 7i): each worker
  * runs in its own realm (js_install_realms) of this context's runtime, inside the

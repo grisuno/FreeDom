@@ -27,6 +27,17 @@ classDiagram
     <<type_alias>> hc_store
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_include_http_cache_h__HC_HEURISTIC_CAP(["HC_HEURISTIC_CAP"])
+    n_src_bookmark_io_c__entry["bookmark_io.entry"]
+    n_include_http_cache_h__HC_HEURISTIC_CAP -.-> n_src_bookmark_io_c__entry
+```
+
 ## Structs
 
 <a id="hc_meta"></a>
@@ -301,5 +312,7 @@ one validator / directive value
 ```c
 #define HC_HEURISTIC_CAP
 ```
+
+*Calls:* [`entry`](src.bookmark_io.c.md#entry)
 
 ---

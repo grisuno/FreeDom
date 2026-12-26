@@ -101,7 +101,7 @@ int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, doub
 int flow_matrix(const browser_window *w, const rc_layout *L, int id, int stop, double left, double origin, cairo_matrix_t *m)
 ```
 
-The matrix the transforms of box `id` and of the boxes around it (up to `stop`, exclusive; -1 = the page) put on what lies inside `id`, laid out in L at (left, origin): a transform moves the box and everything inside it (section 3).
+The matrix the transforms of box `id` and of the boxes around it (up to [`stop`](src.shims.scheduler.js.md#stop), exclusive; -1 = the page) put on what lies inside `id`, laid out in L at (left, origin): a transform moves the box and everything inside it (section 3).
 
 FLOW_STILL leaves the identity in *m; FLOW_NOT_RENDERED: one of them is singular.
 
@@ -295,7 +295,7 @@ FLOW_STILL when it has none.
 int flow_unproject(const browser_window *w, const rc_layout *L, int id, int stop, double left, double origin, double *px, double *py)
 ```
 
-Maps (*px, *py) into the space box `id`'s content was laid out in, back through its transforms and those around it up to `stop` (exclusive); 0 when it renders nothing.
+Maps (*px, *py) into the space box `id`'s content was laid out in, back through its transforms and those around it up to [`stop`](src.shims.scheduler.js.md#stop) (exclusive); 0 when it renders nothing.
 
 **Parameters**
 

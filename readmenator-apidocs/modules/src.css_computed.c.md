@@ -25,7 +25,7 @@ flowchart LR
 
 ### `ccm_prop`
 
-`struct` `const` | [src/css_computed.c:349](../../src/css_computed.c#L349)
+`struct` `const` | [src/css_computed.c:351](../../src/css_computed.c#L351)
 
 ```c
 typedef struct ccm_prop { const char *name; ccm_fn fn; } ccm_prop;
@@ -61,7 +61,7 @@ The HTML Rendering UA sheet's `display` for a tag when the cascade declared none
 
 ### `ccm_get`
 
-`function` | [src/css_computed.c:383](../../src/css_computed.c#L383)
+`function` | [src/css_computed.c:385](../../src/css_computed.c#L385)
 
 ```c
 size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)
@@ -92,7 +92,7 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 ### `ccm_property_count`
 
-`function` | [src/css_computed.c:398](../../src/css_computed.c#L398)
+`function` | [src/css_computed.c:400](../../src/css_computed.c#L400)
 
 ```c
 size_t ccm_property_count(void)
@@ -110,7 +110,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 ### `ccm_property_name`
 
-`function` `const` | [src/css_computed.c:400](../../src/css_computed.c#L400)
+`function` `const` | [src/css_computed.c:402](../../src/css_computed.c#L402)
 
 ```c
 const char *ccm_property_name(size_t i)
@@ -132,7 +132,7 @@ const char *ccm_property_name(size_t i)
 
 ### `LEN_FIELD`
 
-`macro` | [src/css_computed.c:276](../../src/css_computed.c#L276)
+`macro` | [src/css_computed.c:278](../../src/css_computed.c#L278)
 
 ```c
 #define LEN_FIELD(NAME, FIELD, UNSET)
@@ -144,7 +144,7 @@ const char *ccm_property_name(size_t i)
 
 ### `LP_FIELD`
 
-`macro` | [src/css_computed.c:300](../../src/css_computed.c#L300)
+`macro` | [src/css_computed.c:302](../../src/css_computed.c#L302)
 
 ```c
 #define LP_FIELD(NAME, FIELD, SLOT, UNSET)
@@ -156,7 +156,7 @@ const char *ccm_property_name(size_t i)
 
 ### `CCM_NPROPS`
 
-`macro` | [src/css_computed.c:381](../../src/css_computed.c#L381)
+`macro` | [src/css_computed.c:383](../../src/css_computed.c#L383)
 
 ```c
 #define CCM_NPROPS

@@ -116,7 +116,7 @@ typedef enum img_status
 
 ### `img_dimensions_ok`
 
-`function` | [include/image_decode.h:84](../../include/image_decode.h#L84)
+`function` | [include/image_decode.h:85](../../include/image_decode.h#L85)
 
 ```c
 int img_dimensions_ok(uint32_t w, uint32_t h);
@@ -139,7 +139,7 @@ int img_dimensions_ok(uint32_t w, uint32_t h);
 
 ### `inputs`
 
-`function` | [include/image_decode.h:87](../../include/image_decode.h#L87)
+`function` | [include/image_decode.h:88](../../include/image_decode.h#L88)
 
 ```c
 * Degenerate inputs (<= 0) yield (0,0). Pure. */ void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h, double *out_w, double *out_h);
@@ -153,13 +153,15 @@ int img_dimensions_ok(uint32_t w, uint32_t h);
 
 **Returns:** `* Degenerate`
 
+*Called by:* [`wau_start`](src.web_audio.c.md#wau_start)
+
 ---
 
 <a id="decode"></a>
 
 ### `decode`
 
-`function` | [include/image_decode.h:98](../../include/image_decode.h#L98)
+`function` | [include/image_decode.h:99](../../include/image_decode.h#L99)
 
 ```c
 * the declared dimensions BEFORE the full decode (anti-bomb), decodes to RGB and * expands to BGRA. Rejects non-JPEG (IMG_ERR_FORMAT), out-of-bounds dimensions, CMYK/ * YCCK and corrupt streams (IMG_E
@@ -179,7 +181,7 @@ int img_dimensions_ok(uint32_t w, uint32_t h);
 
 ### `img_pixels_free`
 
-`function` | [include/image_decode.h:127](../../include/image_decode.h#L127)
+`function` | [include/image_decode.h:128](../../include/image_decode.h#L128)
 
 ```c
 void img_pixels_free(img_pixels *p);
@@ -201,7 +203,7 @@ Idempotent; safe on NULL and on a zeroed struct.
 
 ### `img_format_name`
 
-`function` `const` | [include/image_decode.h:130](../../include/image_decode.h#L130)
+`function` `const` | [include/image_decode.h:131](../../include/image_decode.h#L131)
 
 ```c
 const char *img_format_name(img_format f);
@@ -227,7 +229,7 @@ Never NULL.
 
 ### `IMG_MAX_SCALE`
 
-`macro` | [include/image_decode.h:67](../../include/image_decode.h#L67)
+`macro` | [include/image_decode.h:68](../../include/image_decode.h#L68)
 
 ```c
 #define IMG_MAX_SCALE
@@ -239,7 +241,7 @@ Never NULL.
 
 ### `IMG_MAX_DIM`
 
-`macro` | [include/image_decode.h:71](../../include/image_decode.h#L71)
+`macro` | [include/image_decode.h:72](../../include/image_decode.h#L72)
 
 ```c
 #define IMG_MAX_DIM
@@ -255,7 +257,7 @@ A tiny compressed PNG can declare huge dimensions (a decompression bomb); dimens
 
 ### `IMG_MAX_PIXELS`
 
-`macro` | [include/image_decode.h:72](../../include/image_decode.h#L72)
+`macro` | [include/image_decode.h:73](../../include/image_decode.h#L73)
 
 ```c
 #define IMG_MAX_PIXELS

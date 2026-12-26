@@ -78,7 +78,7 @@ A file:// target yields {href} only, like the location it replaces.
 
 ### `jd_set_location`
 
-`function` | [src/js_location.c:167](../../src/js_location.c#L167)
+`function` | [src/js_location.c:181](../../src/js_location.c#L181)
 
 ```c
 jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *parts)
@@ -96,7 +96,7 @@ jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *pa
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load)
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -104,7 +104,7 @@ jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *pa
 
 ### `jd_take_nav_request`
 
-`function` | [src/js_location.c:201](../../src/js_location.c#L201)
+`function` | [src/js_location.c:215](../../src/js_location.c#L215)
 
 ```c
 int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
@@ -131,7 +131,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `numbers`
 
-`function` | [src/js_location.c:240](../../src/js_location.c#L240)
+`function` | [src/js_location.c:254](../../src/js_location.c#L254)
 
 ```c
 * numbers (never as source);
@@ -151,7 +151,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `jd_take_scroll`
 
-`function` | [src/js_location.c:244](../../src/js_location.c#L244)
+`function` | [src/js_location.c:258](../../src/js_location.c#L258)
 
 ```c
 int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
@@ -176,7 +176,7 @@ int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
 
 ### `jd_take_inner_scroll`
 
-`function` | [src/js_location.c:273](../../src/js_location.c#L273)
+`function` | [src/js_location.c:287](../../src/js_location.c#L287)
 
 ```c
 size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap)
@@ -206,7 +206,7 @@ Returns how many numbers were written: even, <= cap.
 
 ### `jd_take_history`
 
-`function` | [src/js_location.c:304](../../src/js_location.c#L304)
+`function` | [src/js_location.c:318](../../src/js_location.c#L318)
 
 ```c
 char *jd_take_history(js_context *ctx, int *go)
@@ -233,7 +233,7 @@ Drains the history operations page JS performed since the last call: an owned st
 
 ### `jd_frag_push`
 
-`function` | [src/js_location.c:335](../../src/js_location.c#L335)
+`function` | [src/js_location.c:349](../../src/js_location.c#L349)
 
 ```c
 int jd_frag_push(js_context *ctx, const char *url, int replace)
@@ -259,7 +259,7 @@ int jd_frag_push(js_context *ctx, const char *url, int replace)
 
 ### `jd_pop_state`
 
-`function` | [src/js_location.c:359](../../src/js_location.c#L359)
+`function` | [src/js_location.c:373](../../src/js_location.c#L373)
 
 ```c
 int jd_pop_state(js_context *ctx, int index)

@@ -1,5 +1,5 @@
-# Subsystem: gui (page 1 of 8)
-Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_gui_p3.md), [KB_gui_p4.md](KB_gui_p4.md), [KB_gui_p5.md](KB_gui_p5.md), [KB_gui_p6.md](KB_gui_p6.md), [KB_gui_p7.md](KB_gui_p7.md), [KB_gui_p8.md](KB_gui_p8.md)
+# Subsystem: gui (page 1 of 9)
+Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_gui_p3.md), [KB_gui_p4.md](KB_gui_p4.md), [KB_gui_p5.md](KB_gui_p5.md), [KB_gui_p6.md](KB_gui_p6.md), [KB_gui_p7.md](KB_gui_p7.md), [KB_gui_p8.md](KB_gui_p8.md), [KB_gui_p9.md](KB_gui_p9.md)
 
 ## gui/browser_ui.c
 - Doc: now_ms: seat/registry wiring and the public API (include/ui.h).
@@ -15,52 +15,53 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `make_slot` (function, line 74) `static int make_slot(browser_window *w, int i, size_t size, int stride)`
   - `ensure_buffer` (function, line 99) `int ensure_buffer(browser_window *w)`
   - `any_tab_loading` (function, line 121) `static int any_tab_loading(const browser_window *w)`
-  - `set_cursor` (function, line 130) `static void set_cursor(browser_window *w, int cur_kind)`
+  - `set_cursor` (function, line 130) `void set_cursor(browser_window *w, int cur_kind)`
   - `element` (function, line 163) `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand
  * even without...`
   - `cursor_step` (function, line 177) `static int cursor_step(browser_window *w)`
   - `update_hover` (function, line 187) `void update_hover(browser_window *w)`
   - `update_hover_inner` (function, line 193) `static void update_hover_inner(browser_window *w)`
-  - `ptr_enter` (function, line 250) `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
+  - `ptr_enter` (function, line 252) `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
                       struct wl_...`
-  - `ptr_leave` (function, line 269) `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
-  - `ptr_motion` (function, line 287) `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
-  - `stop_loading` (function, line 323) `int stop_loading(browser_window *w)`
-  - `load_current` (function, line 335) `void load_current(browser_window *w)`
-  - `go_omnibox` (function, line 348) `void go_omnibox(browser_window *w)`
-  - `ptr_button` (function, line 400) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
+  - `ptr_leave` (function, line 271) `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
+  - `ptr_motion` (function, line 289) `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
+  - `stop_loading` (function, line 326) `int stop_loading(browser_window *w)`
+  - `load_current` (function, line 338) `void load_current(browser_window *w)`
+  - `go_omnibox` (function, line 351) `void go_omnibox(browser_window *w)`
+  - `ptr_button` (function, line 403) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
               ...`
-  - `scroll_line_px` (function, line 726) `double scroll_line_px(const browser_window *w)`
-  - `scroll_max` (function, line 731) `double scroll_max(const browser_window *w)`
-  - `smooth_scroll_step` (function, line 747) `static int smooth_scroll_step(browser_window *w)`
-  - `scroll_goal` (function, line 758) `double scroll_goal(browser_window *w)`
-  - `scroll_animate_to_ms` (function, line 765) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)`
-  - `scroll_animate_to` (function, line 783) `void scroll_animate_to(browser_window *w, double target)`
-  - `ptr_axis` (function, line 787) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
+  - `scroll_line_px` (function, line 733) `double scroll_line_px(const browser_window *w)`
+  - `scroll_max` (function, line 738) `double scroll_max(const browser_window *w)`
+  - `smooth_scroll_step` (function, line 754) `static int smooth_scroll_step(browser_window *w)`
+  - `scroll_goal` (function, line 766) `double scroll_goal(browser_window *w)`
+  - `scroll_animate_to_ms` (function, line 773) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)`
+  - `scroll_animate_to` (function, line 792) `void scroll_animate_to(browser_window *w, double target)`
+  - `ptr_axis` (function, line 796) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
                      uint32...`
-  - `ptr_frame` (function, line 828) `static void ptr_frame(void *d, struct wl_pointer *p)`
-  - `ptr_axis_source` (function, line 834) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)`
-  - `ptr_axis_stop` (function, line 839) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
-  - `ptr_axis_discrete` (function, line 843) `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
-  - `seat_caps` (function, line 861) `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
-  - `seat_name` (function, line 872) `static void seat_name(void *d, struct wl_seat *s, const char *name)`
-  - `registry_global` (function, line 879) `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
+  - `ptr_frame` (function, line 837) `static void ptr_frame(void *d, struct wl_pointer *p)`
+  - `ptr_axis_source` (function, line 843) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)`
+  - `ptr_axis_stop` (function, line 848) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t axis)`
+  - `ptr_axis_discrete` (function, line 852) `static void ptr_axis_discrete(void *d, struct wl_pointer *p, uint32_t axis, int32_t discrete)`
+  - `seat_caps` (function, line 870) `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
+  - `seat_name` (function, line 881) `static void seat_name(void *d, struct wl_seat *s, const char *name)`
+  - `registry_global` (function, line 888) `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
                  ...`
-  - `registry_remove` (function, line 901) `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
-  - `eval_dump_console` (function, line 911) `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
-  - `gui_is_idle` (function, line 922) `static int gui_is_idle(const browser_window *w)`
-  - `gui_timing_step` (function, line 928) `static int gui_timing_step(browser_window *w, uint64_t now)`
-  - `gui_eval_step` (function, line 963) `static int gui_eval_step(browser_window *w, uint64_t now)`
-  - `http_cache_enable` (function, line 1002) `void http_cache_enable(browser_window *w, int on)`
-  - `startup_abort_release` (function, line 1022) `static void startup_abort_release(browser_window *w)`
-  - `absolute_start` (function, line 1039) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
-  - `ui_run_browser` (function, line 1045) `ui_status ui_run_browser(const char *start_url_arg)`
-  - `cost` (function, line 1579) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+  - `registry_remove` (function, line 910) `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
+  - `eval_dump_console` (function, line 920) `static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc)`
+  - `gui_is_idle` (function, line 931) `static int gui_is_idle(const browser_window *w)`
+  - `gui_timing_step` (function, line 937) `static int gui_timing_step(browser_window *w, uint64_t now)`
+  - `env_ms` (function, line 972) `static uint64_t env_ms(const char *name, uint64_t dflt)`
+  - `gui_eval_step` (function, line 981) `static int gui_eval_step(browser_window *w, uint64_t now)`
+  - `http_cache_enable` (function, line 1019) `void http_cache_enable(browser_window *w, int on)`
+  - `startup_abort_release` (function, line 1039) `static void startup_abort_release(browser_window *w)`
+  - `absolute_start` (function, line 1056) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
+  - `ui_run_browser` (function, line 1062) `ui_status ui_run_browser(const char *start_url_arg)`
+  - `cost` (function, line 1611) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
-  - `saving` (function, line 1071) `* disables saving (never clobber);`
-  - `redraws` (function, line 1166) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
-  - `moves` (function, line 1179) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-  - `flow` (function, line 1557) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+  - `saving` (function, line 1088) `* disables saving (never clobber);`
+  - `redraws` (function, line 1185) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
+  - `moves` (function, line 1198) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
+  - `flow` (function, line 1589) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
   - `CURSOR_STEP_MS` (macro, line 118) `#define CURSOR_STEP_MS`
   - `LOAD_FADE_STEP_MS` (macro, line 119) `#define LOAD_FADE_STEP_MS`
@@ -86,13 +87,14 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `bui_url_text_x` (function, line 181) `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);`
   - `bui_url_index_at` (function, line 183) `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);`
   - `bui_round_rect` (function, line 185) `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r);`
-  - `bui_paint_video_bar` (function, line 190) `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total);`
+  - `bui_paint_video_bar` (function, line 190) `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total, double volume, int full);`
   - `bui_paint_popup_box` (function, line 194) `void bui_paint_popup_box(cairo_t *cr, const ui_theme *th, chl_rect b);`
   - `bui_paint_site_panel` (function, line 196) `void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g, int hot_action);`
   - `bui_paint_link_status` (function, line 203) `double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double...`
   - `bui_link_status_flips` (function, line 208) `int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y);`
   - `bui_paint_menu` (function, line 223) `void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);`
-  - `area` (function, line 228) `* tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by...`
+  - `bui_picture_ratio_only` (function, line 228) `int bui_picture_ratio_only(cairo_surface_t *s);`
+  - `area` (function, line 230) `* tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by...`
   - `FREEDOM_BROWSER_UI_INTERNAL_H` (macro, line 2) `#define FREEDOM_BROWSER_UI_INTERNAL_H`
   - `UI_FONT_SIZE` (macro, line 30) `#define UI_FONT_SIZE`
   - `UI_TEXT_MARGIN` (macro, line 31) `#define UI_TEXT_MARGIN`
@@ -101,7 +103,7 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `BUI_CHROME_FONT_SIZE` (macro, line 129) `#define BUI_CHROME_FONT_SIZE`
   - `BUI_URL_FONT_SIZE` (macro, line 130) `#define BUI_URL_FONT_SIZE`
 - Depends on: `include/app_menu.h`, `include/chrome_layout.h`, `include/freedom_config.h`, `include/link_preview.h`, `include/video_controls.h`
-- Imported by: `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `gui/bui_menu.c`, `gui/bui_theme.c`, `gui/bui_window.h`
+- Imported by: `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `gui/bui_measure.c`, `gui/bui_menu.c`, `gui/bui_theme.c`, `gui/bui_window.h`
 
 ## gui/bui_action.c
 - Doc: icon: #define _GNU_SOURCE #include "bui_shared.h" #include <stdio.h> #include <stdlib.h>...
@@ -128,60 +130,67 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_addons.c
-- Doc: entry_stem: char      sha256[AAP_HASH_HEX + 1]; char      store[CWS_ID_LEN + 1]; /* the...
+- Doc: entry_stem: char      warn[XPN_SAY_MAX];         /* why it is not an ordinary update, or "" char...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `addons_ui` (struct, line 24)
-  - `ext_cmp` (function, line 44) `static int ext_cmp(const void *a, const void *b)`
-  - `entry_stem` (function, line 49) `static void entry_stem(const ext_entry *e, char *out, size_t cap)`
-  - `addons_list` (function, line 56) `size_t addons_list(browser_window *w, ext_entry *out, size_t cap)`
-  - `entry_path` (function, line 87) `static int entry_path(const ext_entry *e, char *out, size_t cap)`
-  - `package_refused` (function, line 94) `static const char *package_refused(const uint8_t *b, size_t n, const char *want, xi_info *in)`
-  - `entry_info` (function, line 111) `static int entry_info(const ext_entry *e, xi_info *in)`
-  - `find_id` (function, line 125) `static int find_id(browser_window *w, const char *id, ext_entry *out, xi_info *in)`
-  - `tab_live` (function, line 143) `static const page_live *tab_live(const browser_window *w, int i, const char **top)`
-  - `tell` (function, line 149) `static void tell(browser_window *w, uint32_t uid, int req, const char *msg)`
-  - `tell_asker` (function, line 154) `static void tell_asker(browser_window *w, const char *msg)`
-  - `tell_changed` (function, line 163) `static void tell_changed(browser_window *w, const char *what, const char *id)`
-  - `addons_enable` (function, line 176) `int addons_enable(browser_window *w, const ext_entry *e, int on)`
-  - `addons_remove` (function, line 189) `addons_removed addons_remove(browser_window *w, const ext_entry *e)`
-  - `install_dir` (function, line 204) `static int install_dir(char *out, size_t cap)`
-  - `write_package` (function, line 216) `static int write_package(const struct addons_ui *u)`
-  - `ui` (function, line 240) `static struct addons_ui *ui(browser_window *w)`
-  - `drop` (function, line 245) `static void drop(browser_window *w)`
-  - `addons_free` (function, line 255) `void addons_free(browser_window *w)`
-  - `show` (function, line 261) `static void show(browser_window *w, xpr_stage s)`
-  - `fail` (function, line 268) `static void fail(browser_window *w, const char *code, const char *why)`
-  - `host_of` (function, line 276) `static void host_of(const char *url, char *out, size_t cap)`
-  - `ask` (function, line 281) `static void ask(browser_window *w, const char *url, char *bytes, size_t len, const xi_info *in)`
-  - `addons_offer` (function, line 294) `int addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why)`
-  - `addons_offer_file` (function, line 305) `int addons_offer_file(browser_window *w, const char *path, const char **why)`
-  - `install` (function, line 317) `static void install(browser_window *w)`
-  - `panel_now` (function, line 336) `static int panel_now(browser_window *w, cairo_t *cr, xpr_panel *p)`
-  - `panel_event` (function, line 346) `static int panel_event(browser_window *w, xpr_panel *p)`
-  - `act` (function, line 354) `static void act(browser_window *w, xpr_act a)`
-  - `addons_press` (function, line 364) `int addons_press(browser_window *w, double x, double y)`
-  - `addons_hover` (function, line 376) `int addons_hover(browser_window *w, double x, double y)`
-  - `addons_escape` (function, line 384) `int addons_escape(browser_window *w)`
-  - `digest_is` (function, line 392) `static int digest_is(const uint8_t *b, size_t n, const char *want)`
-  - `addons_deliver` (function, line 402) `int addons_deliver(browser_window *w, fetch_job *j)`
-  - `answer_get` (function, line 426) `static void answer_get(browser_window *w, uint32_t uid, int req, const char *id)`
-  - `start_install` (function, line 434) `static void start_install(browser_window *w, uint32_t uid, uint64_t doc, int req, const aap_req *q)`
-  - `addons_store_state` (function, line 449) `int addons_store_state(const browser_window *w)`
-  - `addons_store_click` (function, line 455) `void addons_store_click(browser_window *w)`
-  - `addons_from_page` (function, line 476) `void addons_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page)`
-  - `addons_step` (function, line 508) `int addons_step(browser_window *w, uint64_t now)`
-  - `use_font` (function, line 526) `static void use_font(cairo_t *cr, xpr_font f)`
-  - `measure` (function, line 531) `static double measure(void *ctx, const char *s, size_t n, xpr_font f)`
-  - `paint_button` (function, line 542) `static void paint_button(cairo_t *cr, const ui_theme *th, const xpr_button *b, int hot, int armed)`
-  - `addons_paint` (function, line 559) `void addons_paint(cairo_t *cr, browser_window *w)`
-  - `addons_arm_wait` (function, line 595) `int addons_arm_wait(const browser_window *w, uint64_t now)`
+  - `addons_ui` (struct, line 26)
+  - `ext_cmp` (function, line 48) `static int ext_cmp(const void *a, const void *b)`
+  - `entry_stem` (function, line 53) `static void entry_stem(const ext_entry *e, char *out, size_t cap)`
+  - `addons_list` (function, line 60) `size_t addons_list(browser_window *w, ext_entry *out, size_t cap)`
+  - `entry_path` (function, line 91) `static int entry_path(const ext_entry *e, char *out, size_t cap)`
+  - `package_refused` (function, line 98) `static const char *package_refused(const uint8_t *b, size_t n, const char *want, xi_info *in)`
+  - `entry_info` (function, line 115) `static int entry_info(const ext_entry *e, xi_info *in)`
+  - `find_id` (function, line 129) `static int find_id(browser_window *w, const char *id, ext_entry *out, xi_info *in)`
+  - `hash_hex` (function, line 149) `static int hash_hex(const uint8_t *b, size_t n, char hex[AAP_HASH_HEX + 1])`
+  - `pins` (function, line 158) `static xpn_list *pins(browser_window *w)`
+  - `pins_save` (function, line 170) `static void pins_save(browser_window *w)`
+  - `rec_of` (function, line 179) `static xpn_rec rec_of(const xi_info *in, const char *hash, const char *from)`
+  - `installed_rec` (function, line 190) `static xpn_rec installed_rec(browser_window *w, const ext_entry *e, const xi_info *in)`
+  - `tab_live` (function, line 202) `static const page_live *tab_live(const browser_window *w, int i, const char **top)`
+  - `tell` (function, line 208) `static void tell(browser_window *w, uint32_t uid, int req, const char *msg)`
+  - `tell_asker` (function, line 213) `static void tell_asker(browser_window *w, const char *msg)`
+  - `tell_changed` (function, line 222) `static void tell_changed(browser_window *w, const char *what, const char *id)`
+  - `addons_enable` (function, line 235) `int addons_enable(browser_window *w, const ext_entry *e, int on)`
+  - `addons_remove` (function, line 248) `addons_removed addons_remove(browser_window *w, const ext_entry *e)`
+  - `install_dir` (function, line 267) `static int install_dir(char *out, size_t cap)`
+  - `write_package` (function, line 279) `static int write_package(const struct addons_ui *u)`
+  - `ui` (function, line 303) `static struct addons_ui *ui(browser_window *w)`
+  - `drop` (function, line 308) `static void drop(browser_window *w)`
+  - `addons_free` (function, line 318) `void addons_free(browser_window *w)`
+  - `show` (function, line 326) `static void show(browser_window *w, xpr_stage s)`
+  - `fail` (function, line 333) `static void fail(browser_window *w, const char *code, const char *why)`
+  - `host_of` (function, line 341) `static void host_of(const char *url, char *out, size_t cap)`
+  - `ask` (function, line 346) `static void ask(browser_window *w, const char *url, const char *from, char *bytes, size_t len, co...`
+  - `offer` (function, line 371) `static int offer(browser_window *w, const char *url, const char *from, char *bytes, size_t len, c...`
+  - `addons_offer` (function, line 382) `int addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why)`
+  - `addons_offer_file` (function, line 386) `int addons_offer_file(browser_window *w, const char *path, const char **why)`
+  - `install` (function, line 395) `static void install(browser_window *w)`
+  - `panel_now` (function, line 416) `static int panel_now(browser_window *w, cairo_t *cr, xpr_panel *p)`
+  - `panel_event` (function, line 427) `static int panel_event(browser_window *w, xpr_panel *p)`
+  - `act` (function, line 435) `static void act(browser_window *w, xpr_act a)`
+  - `addons_press` (function, line 445) `int addons_press(browser_window *w, double x, double y)`
+  - `addons_hover` (function, line 457) `int addons_hover(browser_window *w, double x, double y)`
+  - `addons_escape` (function, line 465) `int addons_escape(browser_window *w)`
+  - `digest_is` (function, line 473) `static int digest_is(const uint8_t *b, size_t n, const char *want)`
+  - `addons_deliver` (function, line 478) `int addons_deliver(browser_window *w, fetch_job *j)`
+  - `answer_get` (function, line 502) `static void answer_get(browser_window *w, uint32_t uid, int req, const char *id)`
+  - `start_install` (function, line 510) `static void start_install(browser_window *w, uint32_t uid, uint64_t doc, int req, const aap_req *q)`
+  - `addons_store_state` (function, line 525) `int addons_store_state(const browser_window *w)`
+  - `addons_store_click` (function, line 531) `void addons_store_click(browser_window *w)`
+  - `addons_from_page` (function, line 552) `void addons_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page)`
+  - `addons_step` (function, line 584) `int addons_step(browser_window *w, uint64_t now)`
+  - `use_font` (function, line 602) `static void use_font(cairo_t *cr, xpr_font f)`
+  - `measure` (function, line 607) `static double measure(void *ctx, const char *s, size_t n, xpr_font f)`
+  - `paint_button` (function, line 618) `static void paint_button(cairo_t *cr, const ui_theme *th, const xpr_button *b, int hot, int armed)`
+  - `addons_paint` (function, line 635) `void addons_paint(cairo_t *cr, browser_window *w)`
+  - `addons_arm_wait` (function, line 675) `int addons_arm_wait(const browser_window *w, uint64_t now)`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-  - `PKG_MAX` (macro, line 20) `#define PKG_MAX`
-  - `ADDON_STEP_MS` (macro, line 21) `#define ADDON_STEP_MS`
-  - `ADDON_MSG_MAX` (macro, line 22) `#define ADDON_MSG_MAX`
-- Depends on: `gui/bui_shared.h`, `include/addon_api.h`, `include/ext_prompt.h`, `include/web_store.h`, `include/zip_read.h`
+  - `PKG_MAX` (macro, line 22) `#define PKG_MAX`
+  - `ADDON_STEP_MS` (macro, line 23) `#define ADDON_STEP_MS`
+  - `ADDON_MSG_MAX` (macro, line 24) `#define ADDON_MSG_MAX`
+  - `PINS_ID` (macro, line 147) `#define PINS_ID`
+- Depends on: `gui/bui_shared.h`, `include/addon_api.h`, `include/ext_persist.h`, `include/ext_pin.h`, `include/ext_prompt.h`, `include/web_store.h`, `include/zip_read.h`
 
 ## gui/bui_bfc.c
 - Doc: reroot_run: One run of the view: the founder's float is gone (it is the root), and a run whose...
@@ -189,31 +198,92 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
 - Language: c
 - Symbols:
   - `reroot_run` (function, line 13) `static void reroot_run(rd_block *b, int key, int fbx)`
-  - `name_outer_founders` (function, line 31) `static void name_outer_founders(const rd_doc *vd, rd_block *blk, size_t n, int *run_of_box)`
-  - `drop_founder_clear` (function, line 57) `static void drop_founder_clear(rd_block *blk, size_t n)`
-  - `settle_atom_runs` (function, line 71) `static void settle_atom_runs(const rd_doc *vd, rd_block *blk, size_t n, int atom, int valign)`
-  - `original_run` (function, line 86) `static const rd_block *original_run(const rd_block *p, const rd_block *copy, size_t n,
+  - `name_outer_founders` (function, line 33) `static void name_outer_founders(const rd_doc *vd, rd_block *blk, size_t n, int *run_of_box)`
+  - `drop_founder_clear` (function, line 59) `static void drop_founder_clear(rd_block *blk, size_t n)`
+  - `settle_atom_runs` (function, line 73) `static void settle_atom_runs(const rd_doc *vd, rd_block *blk, size_t n, int atom, int valign)`
+  - `original_run` (function, line 88) `static const rd_block *original_run(const rd_block *p, const rd_block *copy, size_t n,
           ...`
-  - `absorb` (function, line 92) `static void absorb(rc_layout *L, rc_layout *Ls, double view_w, double dy, const rd_block *copy,
+  - `absorb` (function, line 94) `static void absorb(rc_layout *L, rc_layout *Ls, double view_w, double dy, const rd_block *copy,
  ...`
-  - `adopt_text_bufs` (function, line 128) `static int adopt_text_bufs(rc_layout *L, rc_layout *Ls)`
-  - `blank_gap_run` (function, line 143) `int blank_gap_run(const rd_block *b)`
-  - `float_gap_end` (function, line 152) `size_t float_gap_end(const rd_doc *doc, size_t k)`
-  - `float_founder_box` (function, line 164) `int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key)`
-  - `layout_bfc` (function, line 181) `double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc,
+  - `adopt_text_bufs` (function, line 130) `static int adopt_text_bufs(rc_layout *L, rc_layout *Ls)`
+  - `blank_gap_run` (function, line 145) `int blank_gap_run(const rd_block *b)`
+  - `float_gap_end` (function, line 154) `size_t float_gap_end(const rd_doc *doc, size_t k)`
+  - `float_founder_box` (function, line 166) `int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key)`
+  - `layout_bfc` (function, line 183) `double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc,
         ...`
-  - `lift_line` (function, line 227) `static rc_frag *lift_line(rc_layout *L, const rc_state *s, size_t *held)`
-  - `lower_line` (function, line 236) `static void lower_line(rc_layout *L, rc_state *s, rc_frag *line, size_t held)`
-  - `float_beside_line` (function, line 250) `int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+  - `lift_line` (function, line 229) `static rc_frag *lift_line(rc_layout *L, const rc_state *s, size_t *held)`
+  - `lower_line` (function, line 238) `static void lower_line(rc_layout *L, rc_state *s, rc_frag *line, size_t held)`
+  - `float_beside_line` (function, line 252) `int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
           ...`
-  - `float_place_whole` (function, line 306) `size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+  - `float_place_whole` (function, line 314) `size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
        ...`
-  - `unopened_atom` (function, line 397) `static int unopened_atom(const rc_state *s, const rd_doc *doc, const rd_block *b)`
-  - `last_baseline` (function, line 426) `static double last_baseline(const rc_layout *L, size_t r0, size_t r1)`
-  - `flow_line_atom` (function, line 434) `size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+  - `unopened_atom` (function, line 409) `static int unopened_atom(const rc_state *s, const rd_doc *doc, const rd_block *b)`
+  - `last_baseline` (function, line 438) `static double last_baseline(const rc_layout *L, size_t r0, size_t r1)`
+  - `flow_line_atom` (function, line 446) `size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
           ...`
-  - `place_line_atom` (function, line 537) `void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row)`
+  - `place_line_atom` (function, line 549) `void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row)`
   - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
+- Depends on: `gui/bui_shared.h`
+
+## gui/bui_bookmarks.c
+- Doc: save: char        *star_url;             /* the page it was opened on }; static struct...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `marks_source` (struct, line 16)
+  - `marks_panel` (struct, line 18)
+  - `panel` (function, line 43) `static struct marks_panel *panel(browser_window *w)`
+  - `save` (function, line 54) `static int save(browser_window *w)`
+  - `bookmarks_load` (function, line 62) `void bookmarks_load(browser_window *w)`
+  - `bookmarks_free` (function, line 80) `void bookmarks_free(browser_window *w)`
+  - `say` (function, line 97) `static void say(struct marks_panel *p, const char *s)`
+  - `remember` (function, line 100) `static void remember(browser_window *w)`
+  - `commit` (function, line 106) `static void commit(browser_window *w, bm_status st, const char *note)`
+  - `forget_edit` (function, line 121) `static void forget_edit(struct marks_panel *p)`
+  - `edit` (function, line 127) `static void edit(browser_window *w, bm_id id)`
+  - `save_edit` (function, line 138) `static void save_edit(browser_window *w)`
+  - `shift` (function, line 152) `static void shift(browser_window *w, int up)`
+  - `erase` (function, line 162) `static void erase(browser_window *w, bm_id id)`
+  - `undo` (function, line 173) `static void undo(browser_window *w)`
+  - `import_path` (function, line 185) `static void import_path(browser_window *w, const char *path)`
+  - `import_picked` (function, line 215) `static void import_picked(browser_window *w, const picker_for *who, char **paths, size_t n)`
+  - `find_source` (function, line 222) `static void find_source(struct marks_panel *p, const char *home, const char *name, const char *pa...`
+  - `find_sources` (function, line 247) `static void find_sources(struct marks_panel *p)`
+  - `export_html` (function, line 267) `static void export_html(browser_window *w)`
+  - `refresh` (function, line 287) `static void refresh(browser_window *w)`
+  - `lay` (function, line 307) `static stp_layout *lay(browser_window *w, cairo_t *cr)`
+  - `lay_now` (function, line 324) `static stp_layout *lay_now(browser_window *w)`
+  - `go` (function, line 333) `static void go(browser_window *w, const char *url)`
+  - `forget_visit` (function, line 339) `static void forget_visit(browser_window *w, int i)`
+  - `act` (function, line 347) `static void act(browser_window *w, bkp_act a, int arg)`
+  - `bookmarks_open` (function, line 399) `int bookmarks_open(browser_window *w, int history)`
+  - `bookmarks_paint` (function, line 413) `void bookmarks_paint(cairo_t *cr, browser_window *w, double top, double h)`
+  - `bookmarks_press` (function, line 423) `void bookmarks_press(browser_window *w, double x, double y)`
+  - `bookmarks_open_background` (function, line 435) `int bookmarks_open_background(browser_window *w, double x, double y)`
+  - `bookmarks_hover` (function, line 451) `int bookmarks_hover(browser_window *w, double x, double y)`
+  - `bookmarks_field` (function, line 457) `tf_field *bookmarks_field(browser_window *w)`
+  - `bookmarks_field_changed` (function, line 462) `void bookmarks_field_changed(browser_window *w)`
+  - `bookmarks_focus_search` (function, line 466) `void bookmarks_focus_search(browser_window *w)`
+  - `walk_key` (function, line 474) `static int walk_key(panel_ui *ui, const stp_layout *l, xkb_keysym_t sym)`
+  - `bookmarks_key` (function, line 481) `int bookmarks_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+  - `star_save` (function, line 511) `static int star_save(browser_window *w)`
+  - `star_shown` (function, line 519) `int star_shown(const browser_window *w)`
+  - `star_close` (function, line 526) `void star_close(browser_window *w)`
+  - `star_open` (function, line 538) `void star_open(browser_window *w)`
+  - `star_lay` (function, line 572) `static stp_layout *star_lay(browser_window *w, cairo_t *cr, stp_rect *box)`
+  - `bkp_star_build` (function, line 579) `bkp_star_build(&s, (stp_rect)`
+  - `star_lay_now` (function, line 583) `static stp_layout *star_lay_now(browser_window *w, stp_rect *box)`
+  - `star_act` (function, line 590) `static void star_act(browser_window *w, bkp_act a, int arg)`
+  - `star_press` (function, line 611) `int star_press(browser_window *w, double x, double y)`
+  - `star_hover` (function, line 630) `int star_hover(browser_window *w, double x, double y)`
+  - `star_field` (function, line 638) `tf_field *star_field(browser_window *w)`
+  - `star_field_changed` (function, line 642) `void star_field_changed(browser_window *w)`
+  - `star_key` (function, line 644) `int star_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+  - `star_paint` (function, line 660) `void star_paint(cairo_t *cr, browser_window *w)`
+  - `bui_paint_popup_box` (function, line 665) `bui_paint_popup_box(cr, &w->theme, (chl_rect)`
+  - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
+  - `MARKS_FILE` (macro, line 13) `#define MARKS_FILE`
+  - `MARKS_SOURCES` (macro, line 14) `#define MARKS_SOURCES`
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_border.c
@@ -235,55 +305,56 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_boxes.c
-- Doc: rc_box_context: Content rect (left, width) the current run/box is laid out in: the innermost...
+- Doc: spend_last_margin: The bottom margin of the last child, kept inside by a formatting context...
 - Layer: utility
 - Language: c
 - Symbols:
   - `box_line_visible` (function, line 13) `int box_line_visible(int style)`
   - `col_spend_free_space` (function, line 16) `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)`
-  - `close_top_box` (function, line 69) `void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)`
-  - `wins` (function, line 118) `* content taller than the ratio still wins (min-height:auto). */
+  - `spend_last_margin` (function, line 71) `void spend_last_margin(rc_state *s, double top)`
+  - `close_top_box` (function, line 77) `void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)`
+  - `wins` (function, line 125) `* content taller than the ratio still wins (min-height:auto). */
         if (bx->aspect_num > 0 &...`
-  - `rc_box_context` (function, line 250) `void rc_box_context(const rc_state *s, double content_w,
+  - `rc_box_context` (function, line 261) `void rc_box_context(const rc_state *s, double content_w,
                            double *ctx_l...`
-  - `box_margin_top` (function, line 277) `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)`
-  - `box_margin_bottom` (function, line 284) `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)`
-  - `open_box_definite_h` (function, line 294) `static double open_box_definite_h(const rc_layout *L, const rc_open_box *ob)`
-  - `collapse_into_parent` (function, line 308) `int collapse_into_parent(rc_layout *L, rc_state *s, double mt)`
-  - `children` (function, line 330) `* own content rect onto the stack so its children (text or nested boxes) place inside
+  - `box_margin_top` (function, line 288) `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)`
+  - `box_margin_bottom` (function, line 295) `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)`
+  - `open_box_definite_h` (function, line 305) `static double open_box_definite_h(const rc_layout *L, const rc_open_box *ob)`
+  - `collapse_into_parent` (function, line 319) `int collapse_into_parent(rc_layout *L, rc_state *s, double mt)`
+  - `children` (function, line 341) `* own content rect onto the stack so its children (text or nested boxes) place inside
  * it. At t...`
-  - `column` (function, line 621) `*
+  - `column` (function, line 634) `*
  * Returns the height of the tallest column (0 when there is nothing to fragment). */
 static do...`
-  - `box_path_has` (function, line 715) `int box_path_has(const rd_doc *doc, int block_id, int want)`
-  - `columns` (function, line 729) `* each card made 1080px columns (huggingface, github). */
+  - `box_path_has` (function, line 728) `int box_path_has(const rd_doc *doc, int block_id, int want)`
+  - `columns` (function, line 742) `* each card made 1080px columns (huggingface, github). */
 int deepest_open_on_path(const rc_state...`
-  - `float_item_stop` (function, line 754) `int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)`
-  - `nested_stop` (function, line 781) `int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)`
-  - `table_box_shrink_width` (function, line 792) `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
+  - `float_item_stop` (function, line 767) `int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)`
+  - `nested_stop` (function, line 794) `int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)`
+  - `table_box_shrink_width` (function, line 805) `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
   ...`
-  - `run_out_of_flow_below` (function, line 843) `static int run_out_of_flow_below(const rd_doc *doc, int id, int box_id)`
-  - `outer_cont_below` (function, line 856) `static int outer_cont_below(const rd_doc *doc, const rd_block *bk, int box_id)`
-  - `shrink_text_w` (function, line 874) `static double shrink_text_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+  - `run_out_of_flow_below` (function, line 856) `static int run_out_of_flow_below(const rd_doc *doc, int id, int box_id)`
+  - `outer_cont_below` (function, line 869) `static int outer_cont_below(const rd_doc *doc, const rd_block *bk, int box_id)`
+  - `shrink_text_w` (function, line 887) `static double shrink_text_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
            ...`
-  - `box_shrink_width` (function, line 895) `double box_shrink_width(cairo_t *cr, const browser_window *w,
+  - `box_shrink_width` (function, line 908) `double box_shrink_width(cairo_t *cr, const browser_window *w,
                                cons...`
-  - `atom_edges` (function, line 960) `double atom_edges(const pv_box_def *d, double cb_w)`
-  - `atom_outer_width` (function, line 965) `double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
+  - `atom_edges` (function, line 973) `double atom_edges(const pv_box_def *d, double cb_w)`
+  - `atom_outer_width` (function, line 978) `double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
                ...`
-  - `inside_atom` (function, line 981) `static int inside_atom(const rc_state *s)`
-  - `reconcile_boxes_below` (function, line 987) `void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
+  - `inside_atom` (function, line 994) `static int inside_atom(const rc_state *s)`
+  - `reconcile_boxes_below` (function, line 1000) `void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                                 ...`
-  - `reconcile_nested_run` (function, line 1187) `void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+  - `reconcile_nested_run` (function, line 1200) `void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
       ...`
-  - `reconcile_boxes` (function, line 1208) `void reconcile_boxes(cairo_t *cr, const browser_window *w,
+  - `reconcile_boxes` (function, line 1221) `void reconcile_boxes(cairo_t *cr, const browser_window *w,
                             rc_layout ...`
   - `multicol_fragment` (function, line 10) `static double multicol_fragment(rc_layout *L, const rc_open_box *ob, double content_bottom);`
-  - `two` (function, line 83) `* two (CSS 2.1 8.3.1). With a bottom border or padding it CANNOT escape, so it * is real space inside the content...`
-  - `behind` (function, line 339) `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...`
-  - `picture` (function, line 993) `* painter around the picture (paint_replaced_frame): opening it here too as an inline box * left two empty fragments...`
-  - `treatment` (function, line 1057) `* block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action...`
-  - `it` (function, line 1151) `* sized atom with text reaches it when the flow leaves it (leave_inline_box). */ s->pen_x += ib->pad_l + (ib_empty ?...`
+  - `two` (function, line 91) `* two (CSS 2.1 8.3.1). With a bottom border or padding it CANNOT escape, so it * is real space inside the content...`
+  - `behind` (function, line 350) `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...`
+  - `picture` (function, line 1006) `* painter around the picture (paint_replaced_frame): opening it here too as an inline box * left two empty fragments...`
+  - `treatment` (function, line 1070) `* block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action...`
+  - `it` (function, line 1164) `* sized atom with text reaches it when the flow leaves it (leave_inline_box). */ s->pen_x += ib->pad_l + (ib_empty ?...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -356,9 +427,11 @@ int deepest_open_on_path(const rc_state...`
   - `bui_paint_popup_box` (function, line 930) `void bui_paint_popup_box(cairo_t *cr, const ui_theme *th, chl_rect b)`
   - `bui_paint_site_panel` (function, line 948) `void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g,
  ...`
-  - `bui_paint_video_bar` (function, line 1022) `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total)`
-  - `bui_link_status_flips` (function, line 1081) `int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y)`
-  - `bui_paint_link_status` (function, line 1085) `double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left,
+  - `paint_speaker` (function, line 1023) `static void paint_speaker(cairo_t *cr, const vcl_rect *r, double volume)`
+  - `paint_corners` (function, line 1050) `static void paint_corners(cairo_t *cr, const vcl_rect *r, int inwards)`
+  - `bui_paint_video_bar` (function, line 1063) `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total, do...`
+  - `bui_link_status_flips` (function, line 1135) `int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y)`
+  - `bui_paint_link_status` (function, line 1139) `double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left,
  ...`
   - `BUI_TWO_PI` (macro, line 18) `#define BUI_TWO_PI`
   - `BUI_ICON_LINE` (macro, line 19) `#define BUI_ICON_LINE`
@@ -384,11 +457,11 @@ int deepest_open_on_path(const rc_state...`
   - `BUI_VTRACK_ALPHA` (macro, line 1018) `#define BUI_VTRACK_ALPHA`
   - `BUI_VKNOB_R` (macro, line 1019) `#define BUI_VKNOB_R`
   - `BUI_VTEXT_SIZE` (macro, line 1020) `#define BUI_VTEXT_SIZE`
-  - `BUI_LS_PAD_X` (macro, line 1075) `#define BUI_LS_PAD_X`
-  - `BUI_LS_PAD_Y` (macro, line 1076) `#define BUI_LS_PAD_Y`
-  - `BUI_LS_RADIUS` (macro, line 1077) `#define BUI_LS_RADIUS`
-  - `BUI_LS_MAX_FRAC` (macro, line 1078) `#define BUI_LS_MAX_FRAC`
-  - `BUI_LS_FONT` (macro, line 1079) `#define BUI_LS_FONT`
+  - `BUI_LS_PAD_X` (macro, line 1129) `#define BUI_LS_PAD_X`
+  - `BUI_LS_PAD_Y` (macro, line 1130) `#define BUI_LS_PAD_Y`
+  - `BUI_LS_RADIUS` (macro, line 1131) `#define BUI_LS_RADIUS`
+  - `BUI_LS_MAX_FRAC` (macro, line 1132) `#define BUI_LS_MAX_FRAC`
+  - `BUI_LS_FONT` (macro, line 1133) `#define BUI_LS_FONT`
 - Depends on: `gui/browser_ui_internal.h`
 
 ## gui/bui_clamp.c
@@ -401,77 +474,6 @@ int deepest_open_on_path(const rc_state...`
 #in...`
   - `clamp_lines` (function, line 55) `void clamp_lines(rc_layout *L, rc_state *s, size_t row0, size_t box0, int lines, double right)`
   - `drop_rows_past` (function, line 80) `void drop_rows_past(rc_layout *L, size_t row0, size_t box0, double bottom)`
-- Depends on: `gui/bui_shared.h`
-
-## gui/bui_container.c
-- Doc: block_is_oof: True iff the block lives inside an out-of-flow (absolute/fixed) subtree: Stage 2...
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `block_is_oof` (function, line 25) `static int block_is_oof(const rd_doc *doc, const rd_block *bk)`
-  - `item_vmargins` (function, line 109) `static void item_vmargins(const ui_theme *th, const rd_doc *doc, const pv_box_def *ib,
-          ...`
-  - `container_inner_h` (function, line 132) `static double container_inner_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w)`
-  - `container_fixed_h` (function, line 139) `static double container_fixed_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w, doub...`
-  - `grow_item_sizes` (function, line 152) `static void grow_item_sizes(rc_grow_item *gi, const pv_box_def *d, double edge, double H, int basis)`
-  - `box_inner_h` (function, line 167) `static double box_inner_h(const pv_box_def *cbd, double content_w)`
-  - `cont_next_item` (function, line 200) `int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e)`
-  - `table_item_slot` (function, line 217) `static void table_item_slot(const rd_doc *doc, size_t k, int cid, int *row, int *col, int *span)`
-  - `cell_declared` (function, line 231) `static int cell_declared(const rd_doc *doc, const item_sides *sd, tl_cell *cell)`
-  - `table_solve_fixed` (function, line 247) `static double table_solve_fixed(cairo_t *cr, const browser_window *w, const ui_theme *th,
-       ...`
-  - `table_solve` (function, line 278) `double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
-                    ...`
-  - `row` (function, line 376) `* the row (CSS 2.1 17.5.3), only the content moved by dy. boxes are the ones opened in the item. ...`
-  - `grid_item_sizes` (function, line 408) `static void grid_item_sizes(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_do...`
-  - `table_tracks` (function, line 425) `static double table_tracks(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L...`
-  - `table_grown_w` (function, line 473) `double table_grown_w(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L, cons...`
-  - `layout_table` (function, line 501) `static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
-                    ...`
-  - `layout_container` (function, line 583) `void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
-                       ...`
-  - `container_inner_h` (function, line 1618) `container_inner_h(doc, ncd, content_w) <= 0.0)`
-  - `grow_record` (function, line 1729) `grow_record(L, &(rc_grow_cont)`
-  - `TABLE` (function, line 13) `* container TABLE (rd_cont_at) rather than from the head run, because a container * whose children are all...`
-  - `axis` (function, line 739) `* differs: items stack on the vertical main axis (fx_column_place) and align on * the horizontal cross axis...`
-  - `struct` (function, line 952) `* struct (0 = auto);`
-  - `descriptor` (function, line 961) `* placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);`
-  - `builds` (function, line 1178) `* wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);`
-  - `flow` (function, line 1287) `* it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes...`
-  - `own` (function, line 1330) `* root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and...`
-  - `box` (function, line 1409) `* the declared value as the border box (which this path used to do, * despite the comment above claiming the two...`
-  - `items` (function, line 1445) `* items (Flexbox 4.2);`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `gui/bui_shared.h`, `include/grid_tracks.h`
-
-## gui/bui_control.c
-- Doc: bui_control -- native form controls: their font, sizes and painting.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `input_box_width` (function, line 11) `double input_box_width(double content_w)`
-  - `input_field_width` (function, line 32) `double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b,
-               ...`
-  - `field_chars_width` (function, line 42) `double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b)`
-  - `field_text_height` (function, line 57) `double field_text_height(const rd_block *b, double line_h)`
-  - `control_pad` (function, line 63) `void control_pad(const browser_window *w, const rd_block *b, double *px, double *py)`
-  - `select_box_width` (function, line 70) `double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w)`
-  - `control_font` (function, line 87) `void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b)`
-  - `button_label` (function, line 98) `static const char *button_label(const rd_block *b)`
-  - `button_box_width` (function, line 103) `double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
-                     ...`
-  - `control_atom_box` (function, line 114) `int control_atom_box(const rd_doc *doc, const rd_block *b)`
-  - `control_content_width` (function, line 124) `double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avai...`
-  - `control_atom_width` (function, line 150) `double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b,
-              ...`
-  - `paint_tick` (function, line 162) `static void paint_tick(cairo_t *cr, const ui_theme *th, int dark, int radio, int checked, int foc...`
-  - `paint_button_face` (function, line 201) `void paint_button_face(cairo_t *cr, const browser_window *w, double x, double y,
-                ...`
-  - `set_rgb` (function, line 246) `else set_rgb(cr, (ui_rgb)`
-  - `set_rgb` (function, line 306) `else set_rgb(cr, (ui_rgb)`
-  - `field_paint` (function, line 544) `field_paint(cr, w, b, focused, author_face,
-                (field_box)`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
 

@@ -1,13 +1,13 @@
 # `include/js_sandbox.h`
 
-> Source: [include/js_sandbox.h:1](../../include/js_sandbox.h#L1) | language `h` | coverage 57.1% | [API index](../index.md)
+> Source: [include/js_sandbox.h:1](../../include/js_sandbox.h#L1) | language `h` | coverage 57.8% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`js_limits`](#js_limits), [`js_result`](#js_result)
 - **Enums:** [`js_status`](#js_status)
 - **Type Aliases:** [`js_context`](#js_context), [`status`](#status)
-- **Functions:** [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_context_free`](#js_context_free), [`loaded`](#loaded), [`js_set_module_host`](#js_set_module_host), [`js_loc_from_stack`](#js_loc_from_stack), [`js_task_begin`](#js_task_begin), [`js_set_time_budget`](#js_set_time_budget), [`out`](#out), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`silently`](#silently), [`js_throws_report`](#js_throws_report), [`global`](#global), [`js_result_free`](#js_result_free), [`js_pump_jobs`](#js_pump_jobs), [`handle`](#handle), [`js_set_current_script`](#js_set_current_script), [`js_world_prepare`](#js_world_prepare), [`js_world_open`](#js_world_open), [`js_world_share`](#js_world_share)
+- **Functions:** [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_context_free`](#js_context_free), [`loaded`](#loaded), [`js_set_module_host`](#js_set_module_host), [`js_loc_from_stack`](#js_loc_from_stack), [`js_task_begin`](#js_task_begin), [`js_task_count`](#js_task_count), [`js_extend_deadline`](#js_extend_deadline), [`js_set_source_hook`](#js_set_source_hook), [`js_set_time_budget`](#js_set_time_budget), [`out`](#out), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`silently`](#silently), [`js_throws_report`](#js_throws_report), [`global`](#global), [`js_result_free`](#js_result_free), [`js_pump_jobs`](#js_pump_jobs), [`handle`](#handle), [`js_set_current_script`](#js_set_current_script), [`js_world_prepare`](#js_world_prepare), [`js_world_open`](#js_world_open), [`js_world_share`](#js_world_share)
 - **Macros:** [`JS_LOC_FILE_MAX`](#js_loc_file_max), [`JS_DEFAULT_MAX_SOURCE`](#js_default_max_source), [`JS_DEFAULT_MEM_LIMIT`](#js_default_mem_limit), [`JS_MIN_STACK_LIMIT`](#js_min_stack_limit), [`JS_MAX_STACK_LIMIT`](#js_max_stack_limit), [`JS_DEFAULT_STACK_LIMIT`](#js_default_stack_limit), [`JS_DEFAULT_TIME_BUDGET`](#js_default_time_budget), [`JS_MODULE_MAX`](#js_module_max), [`JS_MODULE_BYTES_MAX`](#js_module_bytes_max), [`JS_PROFILE_PERIOD_MS`](#js_profile_period_ms), [`JS_THROW_SLOTS`](#js_throw_slots), [`JS_REALM_MAX`](#js_realm_max), [`JS_WORLD_MAX`](#js_world_max), [`JS_REJECT_MAX`](#js_reject_max)
 
 ## Type Diagram
@@ -181,7 +181,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `ctx` | `js_context *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -284,11 +284,74 @@ Starts one host task (an event, a message, a tick): JS the host enters without a
 
 ---
 
+<a id="js_task_count"></a>
+
+### `js_task_count`
+
+`function` | [include/js_sandbox.h:170](../../include/js_sandbox.h#L170)
+
+```c
+unsigned js_task_count(const js_context *ctx);
+```
+
+How many tasks have begun: tells code of one task from code of the next.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+
+**Returns:** `unsigned`
+
+---
+
+<a id="js_extend_deadline"></a>
+
+### `js_extend_deadline`
+
+`function` | [include/js_sandbox.h:173](../../include/js_sandbox.h#L173)
+
+```c
+void js_extend_deadline(js_context *ctx, unsigned long ms);
+```
+
+The page was held for ms by the user's tools: every armed deadline moves that much.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `ms` | `unsigned long` |  |  |
+
+---
+
+<a id="js_set_source_hook"></a>
+
+### `js_set_source_hook`
+
+`function` | [include/js_sandbox.h:177](../../include/js_sandbox.h#L177)
+
+```c
+void js_set_source_hook(js_context *ctx, js_source_fn fn, void *opaque);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `fn` | `js_source_fn` |  |  |
+| `opaque` | `void *` |  |  |
+
+---
+
 <a id="js_set_time_budget"></a>
 
 ### `js_set_time_budget`
 
-`function` | [include/js_sandbox.h:174](../../include/js_sandbox.h#L174)
+`function` | [include/js_sandbox.h:184](../../include/js_sandbox.h#L184)
 
 ```c
 void js_set_time_budget(js_context *ctx, uint64_t budget_ms);
@@ -311,7 +374,7 @@ Used to enforce a single page-wide budget across a sequence of evaluations (e.g.
 
 ### `out`
 
-`function` | [include/js_sandbox.h:179](../../include/js_sandbox.h#L179)
+`function` | [include/js_sandbox.h:189](../../include/js_sandbox.h#L189)
 
 ```c
 * into out (NUL-terminated, truncated at cap);
@@ -332,7 +395,7 @@ Used to enforce a single page-wide budget across a sequence of evaluations (e.g.
 
 ### `js_profile_enable`
 
-`function` | [include/js_sandbox.h:182](../../include/js_sandbox.h#L182)
+`function` | [include/js_sandbox.h:192](../../include/js_sandbox.h#L192)
 
 ```c
 void js_profile_enable(js_context *ctx);
@@ -354,7 +417,7 @@ Once enabled, the interrupt handler samples the running JS stack at most once pe
 
 ### `js_profile_report`
 
-`function` | [include/js_sandbox.h:183](../../include/js_sandbox.h#L183)
+`function` | [include/js_sandbox.h:193](../../include/js_sandbox.h#L193)
 
 ```c
 size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);
@@ -377,7 +440,7 @@ size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `silently`
 
-`function` | [include/js_sandbox.h:187](../../include/js_sandbox.h#L187)
+`function` | [include/js_sandbox.h:197](../../include/js_sandbox.h#L197)
 
 ```c
 * fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first failure here. js_throws_report writes "<n>x <message> @ <frames>" lines, most * freque
@@ -398,7 +461,7 @@ size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `js_throws_report`
 
-`function` | [include/js_sandbox.h:192](../../include/js_sandbox.h#L192)
+`function` | [include/js_sandbox.h:202](../../include/js_sandbox.h#L202)
 
 ```c
 size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);
@@ -421,7 +484,7 @@ size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `global`
 
-`function` | [include/js_sandbox.h:197](../../include/js_sandbox.h#L197)
+`function` | [include/js_sandbox.h:207](../../include/js_sandbox.h#L207)
 
 ```c
 * Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the report carries real timings a page must never read. */ void js_devtools_enable(js_cont
@@ -441,7 +504,7 @@ size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `js_result_free`
 
-`function` | [include/js_sandbox.h:203](../../include/js_sandbox.h#L203)
+`function` | [include/js_sandbox.h:213](../../include/js_sandbox.h#L213)
 
 ```c
 void js_result_free(js_result *res);
@@ -455,7 +518,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 |---|---|---|---|
 | `res` | `js_result *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -463,7 +526,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `js_pump_jobs`
 
-`function` | [include/js_sandbox.h:211](../../include/js_sandbox.h#L211)
+`function` | [include/js_sandbox.h:221](../../include/js_sandbox.h#L221)
 
 ```c
 int js_pump_jobs(js_context *ctx, int max_jobs);
@@ -482,7 +545,7 @@ Job exceptions (rejected promises with no handler, etc.) are swallowed -- a job 
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -490,7 +553,7 @@ Job exceptions (rejected promises with no handler, etc.) are swallowed -- a job 
 
 ### `handle`
 
-`function` | [include/js_sandbox.h:214](../../include/js_sandbox.h#L214)
+`function` | [include/js_sandbox.h:224](../../include/js_sandbox.h#L224)
 
 ```c
 * as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive. Binding modules are the intended consumers. */ void *js_context_raw(js_context *ctx);
@@ -510,7 +573,7 @@ Job exceptions (rejected promises with no handler, etc.) are swallowed -- a job 
 
 ### `js_set_current_script`
 
-`function` | [include/js_sandbox.h:223](../../include/js_sandbox.h#L223)
+`function` | [include/js_sandbox.h:233](../../include/js_sandbox.h#L233)
 
 ```c
 void js_set_current_script(js_context *ctx, const char *src, const char *type);
@@ -534,7 +597,7 @@ The script element is a fabricated plain object with {src, type, getAttribute} t
 
 ### `js_world_prepare`
 
-`function` | [include/js_sandbox.h:244](../../include/js_sandbox.h#L244)
+`function` | [include/js_sandbox.h:254](../../include/js_sandbox.h#L254)
 
 ```c
 int js_world_prepare(js_context *ctx);
@@ -558,7 +621,7 @@ Keyed by the caller, freed with the context. js_world_prepare: takes the page's 
 
 ### `js_world_open`
 
-`function` | [include/js_sandbox.h:245](../../include/js_sandbox.h#L245)
+`function` | [include/js_sandbox.h:255](../../include/js_sandbox.h#L255)
 
 ```c
 int js_world_open(js_context *ctx, uint32_t key);
@@ -579,7 +642,7 @@ int js_world_open(js_context *ctx, uint32_t key);
 
 ### `js_world_share`
 
-`function` | [include/js_sandbox.h:248](../../include/js_sandbox.h#L248)
+`function` | [include/js_sandbox.h:258](../../include/js_sandbox.h#L258)
 
 ```c
 int js_world_share(js_context *ctx, uint32_t from, uint32_t to, const char *name);
@@ -722,7 +785,7 @@ modules per context
 
 ### `JS_PROFILE_PERIOD_MS`
 
-`macro` | [include/js_sandbox.h:181](../../include/js_sandbox.h#L181)
+`macro` | [include/js_sandbox.h:191](../../include/js_sandbox.h#L191)
 
 ```c
 #define JS_PROFILE_PERIOD_MS
@@ -738,7 +801,7 @@ Once enabled, the interrupt handler samples the running JS stack at most once pe
 
 ### `JS_THROW_SLOTS`
 
-`macro` | [include/js_sandbox.h:190](../../include/js_sandbox.h#L190)
+`macro` | [include/js_sandbox.h:200](../../include/js_sandbox.h#L200)
 
 ```c
 #define JS_THROW_SLOTS
@@ -754,7 +817,7 @@ A page that fails silently (an exception swallowed by a try/catch, a rejected pr
 
 ### `JS_REALM_MAX`
 
-`macro` | [include/js_sandbox.h:231](../../include/js_sandbox.h#L231)
+`macro` | [include/js_sandbox.h:241](../../include/js_sandbox.h#L241)
 
 ```c
 #define JS_REALM_MAX
@@ -773,7 +836,7 @@ JS_ERR_NULL_ARG; OOM => JS_ERR_OOM.
 
 ### `JS_WORLD_MAX`
 
-`macro` | [include/js_sandbox.h:243](../../include/js_sandbox.h#L243)
+`macro` | [include/js_sandbox.h:253](../../include/js_sandbox.h#L253)
 
 ```c
 #define JS_WORLD_MAX
@@ -796,7 +859,7 @@ js_world_eval: js_eval_named inside that world; an unknown key => JS_ERR_NULL_AR
 
 ### `JS_REJECT_MAX`
 
-`macro` | [include/js_sandbox.h:253](../../include/js_sandbox.h#L253)
+`macro` | [include/js_sandbox.h:263](../../include/js_sandbox.h#L263)
 
 ```c
 #define JS_REJECT_MAX

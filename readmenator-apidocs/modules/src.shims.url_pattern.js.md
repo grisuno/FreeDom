@@ -21,6 +21,7 @@ flowchart LR
     n_src_shims_url_pattern_js__split(["split"])
     n_src_file_grant_c__token["file_grant.token"]
     n_src_shims_perf_js__flush["perf.flush"]
+    n_src_shims_web_audio_js__bad["web_audio.bad"]
     n_src_js_webgl_c__exec["js_webgl.exec"]
     n_src_shims_url_pattern_js__URLPattern_test(["URLPattern.test"])
     n_src_shims_url_pattern_js__compile --> n_src_shims_url_pattern_js__mod
@@ -28,7 +29,9 @@ flowchart LR
     n_src_shims_url_pattern_js__URLPattern_constructor --> n_src_shims_url_pattern_js__split
     n_src_shims_url_pattern_js__compile -.-> n_src_file_grant_c__token
     n_src_shims_url_pattern_js__compile -.-> n_src_shims_perf_js__flush
+    n_src_shims_url_pattern_js__compile -.-> n_src_shims_web_audio_js__bad
     n_src_shims_url_pattern_js__split -.-> n_src_js_webgl_c__exec
+    n_src_shims_url_pattern_js__URLPattern_constructor -.-> n_src_shims_web_audio_js__bad
     n_src_shims_url_pattern_js__URLPattern_test -.-> n_src_js_webgl_c__exec
 ```
 
@@ -70,7 +73,7 @@ constructor(input, base, opts)
 | `base` |  |  |  |
 | `opts` |  |  |  |
 
-*Calls:* [`compile`](#compile), [`split`](#split)
+*Calls:* [`compile`](#compile), [`split`](#split), [`bad`](src.shims.web_audio.js.md#bad)
 
 <a id="urlpattern-test"></a>
 
@@ -125,7 +128,7 @@ function compile(p, part, ic)
 | `part` |  |  |  |
 | `ic` |  |  |  |
 
-*Calls:* [`token`](src.file_grant.c.md#token), [`flush`](src.shims.perf.js.md#flush), [`mod`](#mod)
+*Calls:* [`token`](src.file_grant.c.md#token), [`flush`](src.shims.perf.js.md#flush), [`mod`](#mod), [`bad`](src.shims.web_audio.js.md#bad)
 
 *Called by:* [`URLPattern.constructor`](#urlpattern-constructor)
 

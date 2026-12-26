@@ -13,8 +13,11 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_css_atrule_c__CAR_TEXT_MAX(["CAR_TEXT_MAX"])
+    n_src_csp_internal_h__is_ws["csp_internal.is_ws"]
     n_src_css_atrule_c__car_layer_rank(["car_layer_rank"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_css_atrule_c__CAR_TEXT_MAX -.-> n_src_csp_internal_h__is_ws
     n_src_css_atrule_c__car_layer_rank -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -145,5 +148,7 @@ Important declarations reverse the layer order.
 Scratch size for one declaration or selector handed to the caller.
 
 Longer text cannot be a declaration this engine accepts (CSS_URL_MAX-sized values) and is answered false.
+
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws)
 
 ---

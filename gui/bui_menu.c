@@ -124,7 +124,7 @@ void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v) {
             check_mark(cr, r->x + 8.0, r->y + r->h / 2.0);
         }
         const char *label = it->label;
-        if (it->action == AM_BOOKMARK_PAGE && v->bookmarked) label = "Remove bookmark";
+        if (it->action == AM_BOOKMARK_PAGE && v->bookmarked) label = "Edit bookmark";
         set_rgb(cr, th->menu_text);
         cairo_move_to(cr, r->x + BUI_MENU_CHECK_W, base);
         cairo_show_text(cr, label);

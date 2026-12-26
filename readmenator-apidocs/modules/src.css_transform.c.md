@@ -38,7 +38,7 @@ flowchart LR
 int expand_transform(const char *val, css_decl *dst, int cap)
 ```
 
-`transform` replaces the whole transform of a weaker rule: every slot is claimed, the ones the value does not name with "unset".
+[`transform`](include.js_geom.h.md#transform) replaces the whole transform of a weaker rule: every slot is claimed, the ones the value does not name with "unset".
 
 Emitting only the named ones left `rotate(180deg)` under a later `transform: translateX(4px)`, and the text upside down.
 

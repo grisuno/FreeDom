@@ -179,6 +179,33 @@ static void test_pack_foreach_roundtrip(void **state) {
     assert_int_equal(acc[0], 0);
 }
 
+static void test_scopes(void **state) {
+    (void)state;
+    char b[64];
+    const char *kv[] = { "k", "v" };
+    size_t n = build(b, kv, 1);
+    char key[WST_ORIGIN_MAX], other[WST_ORIGIN_MAX], small[8];
+    wst_db *db = wst_new();
+    assert_int_equal(wst_scoped(1, "https://a.test", key, sizeof key), 0);
+    assert_int_equal(wst_scoped(11, "https://a.test", other, sizeof other), 0);
+    assert_int_equal(wst_scoped(0, "https://a.test", other, sizeof other), -1);
+    assert_int_equal(wst_scoped(1, "", other, sizeof other), -1);
+    assert_int_equal(wst_scoped(1, "https://a.test", small, sizeof small), -1);
+    assert_int_equal(wst_scoped(11, "https://a.test", other, sizeof other), 0);
+    assert_int_equal(wst_replace(db, key, b, n), 0);
+    assert_int_equal(wst_origin_bytes(db, other), 0);
+    assert_int_equal(wst_origin_bytes(db, "https://a.test"), 0);
+    wst_copy_scope(db, 1, 11);
+    assert_int_equal(wst_origin_bytes(db, other), 2);
+    wst_drop_scope(db, 1);
+    assert_int_equal(wst_origin_bytes(db, key), 0);
+    assert_int_equal(wst_origin_bytes(db, other), 2);      /* 11 is not 1 */
+    wst_drop_scope(db, 0);
+    wst_drop_scope(NULL, 1);
+    wst_copy_scope(NULL, 1, 2);
+    wst_free(db);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_unknown_origin_encodes_empty),
@@ -187,6 +214,7 @@ int main(void) {
         cmocka_unit_test(test_quota_enforced),
         cmocka_unit_test(test_origin_table_is_bounded_lru),
         cmocka_unit_test(test_pack_foreach_roundtrip),
+        cmocka_unit_test(test_scopes),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

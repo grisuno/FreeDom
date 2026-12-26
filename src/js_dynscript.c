@@ -5,6 +5,7 @@
 
 #include <string.h>
 
+#include "js_dom_internal.h"
 #include "js_native_internal.h"
 
 /* Promise jobs one checkpoint may run; the rest wait for the host's own pump (js_pump_jobs). */
@@ -50,13 +51,21 @@ static const char JDS_SHIM[] =
     "  var blocking=false;"
     "  g.__scriptsBlocking=function(f){ var was=blocking; blocking=true; try{ f(); } finally{ blocking=was; } };"
     "  function text(r){ return r&&r.status>=200&&r.status<300&&/javascript|ecmascript/i.test(Str(r.contentType||''))?Str(r.body||''):null; }"
-    "  function load(u,cb,now){ var d=dataSrc(u); if(d){ cb(jsType(d.mime)||d.mime==='text/plain'?d.text:null); return; }"
+    "  function load(u,meta,cb,now){ var d=dataSrc(u);"
+    "    if(d){ cb((jsType(d.mime)||d.mime==='text/plain')&&g.__intact(meta,d.text,u)?d.text:null); return; }"
+    "    function got(r){ var t=text(r); return t!==null&&g.__intact(meta,r.bodyRaw||'',u)?t:null; }"
     "    if(typeof g.__netGet!=='function'){ cb(null); return; }"
-    "    if(now){ cb(text(g.__netGet('script',u))); return; } g.__netGet('script',u,function(r){ cb(text(r)); }); }"
+    "    if(now){ cb(got(g.__netGet('script',u))); return; } g.__netGet('script',u,function(r){ cb(got(r)); }); }"
     /* An inline module that throws still fires load; one whose graph cannot be loaded fires error. */
     "  function settle(el,go,inline){ var p; try{ p=go(); }catch(e){ if(inline) g.__reportError(e); fire(el,'error'); return; }"
     "    Promise.resolve(p).then(function(){ fire(el,'load'); },function(e){ if(inline||(e&&e.name!=='TypeError')) g.__reportError(e); fire(el,inline?'load':'error'); }); }"
     "  function nonceOf(el){ var n=el.nonce; return typeof n==='string'&&n!==''?n:Str(__dom.getAttribute(el._h,'nonce')||''); }"
+    "  function metaOf(el){ var m=__dom.getAttribute(el._h,'integrity'); return m!==null&&m!==undefined?Str(m):typeof el.integrity==='string'?el.integrity:''; }"
+    /* A module with integrity runs from the very bytes that were checked, once per address. */
+    "  var checked=Object.create(null);"
+    "  function moduleOf(el,url,meta){ var key=meta+' '+url; if(checked[key]) return checked[key];"
+    "    return checked[key]=new Promise(function(ok,no){ load(url,meta,function(body){"
+    "      if(body===null) no(new TypeError('Error resolving module')); else try{ ok(R.module(body,url)); }catch(e){ no(e); } }); }); }"
     "  function refused(what,where){ if(g.console) g.console.error('Content-Security-Policy: The page\u2019s settings blocked '+what+' (script-src-elem) from being executed: '+where); }"
     "  function start(el){ var h=el._h; if(started[h]||nstarted>=MAXS||!connected(h)) return;"
     "    var type=__dom.getAttribute(h,'type'), mod=(type!==null&&lc(type)==='module');"
@@ -77,12 +86,13 @@ static const char JDS_SHIM[] =
      * The written value lives in __async (js_reflect); the getter then keeps answering true. */
     "    if(el.__async===undefined) Object.defineProperty(el,'__async',{value:true,writable:true,configurable:true});"
     "    if(blocking&&!mod&&__dom.getAttribute(h,'async')===null&&__dom.getAttribute(h,'defer')===null){"
-    "      load(url,function(body){ if(body===null) fire(el,'error'); else { exec(body,el,url,false); fire(el,'load'); } },true); return; }"
+    "      load(url,metaOf(el),function(body){ if(body===null) fire(el,'error'); else { exec(body,el,url,false); fire(el,'load'); } },true); return; }"
     "    var it=(!mod&&el.__async===false)?{el:el,url:url,ready:0,body:null}:null; if(it) ordq.push(it);"
     "    g.__later(function(){"
-    "      if(mod){ settle(el,function(){ return R.load(url); },false); return; }"
-    "      runSrc(el,url,it); },0); }"
-    "  function runSrc(el,url,it){ load(url,function(body){ if(it){ it.ready=1; it.body=body; drainOrdered(); return; }"
+    "      var meta=metaOf(el);"
+    "      if(mod){ settle(el,function(){ return meta===''?R.load(url):moduleOf(el,url,meta); },false); return; }"
+    "      runSrc(el,url,meta,it); },0); }"
+    "  function runSrc(el,url,meta,it){ load(url,meta,function(body){ if(it){ it.ready=1; it.body=body; drainOrdered(); return; }"
     "    if(body===null){ fire(el,'error'); return; } exec(body,el,url,true); fire(el,'load'); }); }"
     /* A parser-inserted <script async src> (tab.c): fetched without blocking the scripts after it,
      * run when it lands, its load/error fired on its own element. */
@@ -90,9 +100,9 @@ static const char JDS_SHIM[] =
     "    for(var i=0;i<L.length&&i<4096;i++){ var h=L[i]._h; if(!started[h]&&__dom.getAttribute(h,'src')===src){ started[h]=1; nstarted++; return L[i]; } } return null; }"
     /* A parser-inserted blocking or deferred <script src> ran, or could not be had. */
     "  g.__parserScript=function(src,ok){ fire(claim(Str(src)),ok?'load':'error'); };"
-    "  g.__startParserAsync=function(src){ src=Str(src); var el=claim(src);"
+    "  g.__startParserAsync=function(src,meta){ src=Str(src); var el=claim(src);"
     "    var url; try{ url=new g.URL(src,g.location.href).href; }catch(e){ url=src; }"
-    "    runSrc(el,url,null); };"
+    "    runSrc(el,url,Str(meta||''),null); };"
     "  function scan(n,depth){ if(!n||depth>64) return;"
     "    if(n.nodeType===1&&n._h!==undefined){ if(lc(n.localName||n.tagName||'')==='script') start(n);"
     "      else if(__dom.firstChild(n._h)!==null&&typeof n.querySelectorAll==='function'){ var l=n.querySelectorAll('script');"
@@ -177,6 +187,7 @@ int jds_install(JSContext *ctx) {
     static const JSCFunctionListEntry FN[] = {
         JS_CFUNC_DEF("run", 2, m_run), JS_CFUNC_DEF("module", 2, m_module), JS_CFUNC_DEF("checkpoint", 0, m_checkpoint),
     };
+    if (jd_install_intact(ctx) != 0) return -1;
     JSValue g = JS_GetGlobalObject(ctx), o = JS_NewObject(ctx);
     static const char load[] = "(function(u){ return import(u); })";
     int ok = !JS_IsException(o) && JS_SetPropertyFunctionList(ctx, o, FN, (int)(sizeof FN / sizeof FN[0])) >= 0

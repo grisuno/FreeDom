@@ -1,494 +1,472 @@
-# API (page 27 of 28)
+# API (page 27 of 32)
 Previous: [API_p26.md](API_p26.md)
 
-## src/ui_layout.c
-Depends on: `include/ui.h`
-- `layout_push` (function) `src/ui_layout.c:13` `static int layout_push(ui_layout *lay, size_t offset, size_t len)`
-- `ui_wrap_text` (function) `src/ui_layout.c:27` `ui_status ui_wrap_text(const char *text, size_t len, size_t max_cols, ui_layout *out)`
-- `ui_layout_free` (function) `src/ui_layout.c:91` `void ui_layout_free(ui_layout *lay)`
-- `ui_clamp_scroll` (function) `src/ui_layout.c:99` `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines)`
-
-## src/url.c
-Depends on: `include/url.h`
-- `ci_prefix` (function) `src/url.c:20` `static int ci_prefix(const char *haystack, const char *prefix)` -- produced; every assembly is bounded and reports overflow rather than truncate.  #define _POSIX_C_SOURCE 200809L...
-- `copy_checked` (function) `src/url.c:32` `static int copy_checked(char *out, size_t outsz, const char *src)` -- /* Case-insensitive: does haystack start with prefix? static int ci_prefix(const char *haystack, const char *prefix)...
-- `cat_checked` (function) `src/url.c:40` `static int cat_checked(char *out, size_t outsz, const char *src)` -- +haystack; ++prefix; } return 1; } /* Bounded copy: out gets src (NUL-terminated).
-- `ncat_checked` (function) `src/url.c:49` `static int ncat_checked(char *out, size_t outsz, const char *src, size_t n)` -- memcpy(out, src, n + 1); return 0; } /* Bounded append: out += src.
-- `url_has_scheme` (function) `src/url.c:59` `int url_has_scheme(const char *s)`
-- `url_is_https` (function) `src/url.c:73` `int url_is_https(const char *s)`
-- `url_validate_https` (function) `src/url.c:80` `url_status url_validate_https(const char *url)`
-- `url_authority_len` (function) `src/url.c:91` `size_t url_authority_len(const char *url)`
-- `out_pop_segment` (function) `src/url.c:102` `static void out_pop_segment(char *out, size_t *olen)` -- RFC 3986 3.2: the authority ends at the first '/', '?' or '#'.
-- `url_remove_dot_segments` (function) `src/url.c:109` `url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)`
-- `dir_len` (function) `src/url.c:159` `static size_t dir_len(const char *base)` -- Length of base up to and including the last path '/', ignoring query/fragment. * If the path carries no slash...
-- `url_resolve_https` (function) `src/url.c:170` `url_status url_resolve_https(const char *base, const char *ref,
-                             char...`
-- `is_space` (function) `src/url.c:218` `static int is_space(int c)`
-- `is_unreserved` (function) `src/url.c:222` `static int is_unreserved(int c)`
-- `append_query_encoded` (function) `src/url.c:229` `static int append_query_encoded(char *out, size_t outsz, const char *src)` -- Percent-encodes src into a query value appended to out (space -> '+', every * non-unreserved byte -> %XX).
-- `assumed` (function) `src/url.c:254` `* assumed (the caller already routed whitespace to search). */
-static int looks_like_host(const c...`
-- `se_of` (function) `src/url.c:312` `static const se_row *se_of(url_search_engine e)`
-- `url_search_endpoint` (function) `src/url.c:316` `const char *url_search_endpoint(url_search_engine e)`
-- `url_search_engine_name` (function) `src/url.c:317` `const char *url_search_engine_name(url_search_engine e)`
-- `url_search_engine_host` (function) `src/url.c:318` `const char *url_search_engine_host(url_search_engine e)`
-- `build_search` (function) `src/url.c:320` `static url_status build_search(url_search_engine e, const char *query, char *out, size_t outsz)`
-- `url_omnibox` (function) `src/url.c:326` `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)`
-- `url_search_url` (function) `src/url.c:330` `url_status url_search_url(const char *text, url_search_engine e, char *out, size_t outsz)`
-- `url_omnibox_engine` (function) `src/url.c:335` `url_status url_omnibox_engine(const char *input, url_search_engine e, url_omni_kind *kind,
-      ...`
-- `host_equals` (function) `src/url.c:405` `static int host_equals(const url_parts *p, const char *want)` -- Any remaining explicit scheme is never executed nor downgraded: search for it * (so "javascript:...", "file:..."...
-- `query_find_q` (function) `src/url.c:420` `static const char *query_find_q(const char *search, size_t len, size_t *vlen)` -- Returns a pointer to the value of the "q" parameter within a "?a=b&q=v&..." search span, with its length in *vlen...
-- `url_search_rewrite` (function) `src/url.c:438` `url_status url_search_rewrite(const char *url, char *out, size_t outsz)`
-- `url_extract_userinfo` (function) `src/url.c:458` `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
-                       ...`
-- `url_is_file` (function) `src/url.c:552` `int url_is_file(const char *s)`
-- `url_file_path` (function) `src/url.c:558` `const char *url_file_path(const char *s)`
-- `url_resolve_file` (function) `src/url.c:562` `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_split` (function) `src/url.c:611` `url_status url_split(const char *url, url_parts *out)`
-- `copy_bounded` (function) `src/url.c:672` `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,
-             ...`
-- `url_history_target` (function) `src/url.c:681` `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_is_extension` (function) `src/url.c:719` `int url_is_extension(const char *s)`
-- `split_tail` (function) `src/url.c:727` `static void split_tail(const char *rem, url_parts *out)` -- || strncasecmp(pb.origin, po.origin, pb.origin_len) != 0) return URL_ERR_NOT_HTTPS; return URL_OK; } static const...
-- `url_split_location` (function) `src/url.c:736` `url_status url_split_location(const char *url, url_parts *out)`
-- `url_resolve_extension` (function) `src/url.c:767` `url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_resolve_page` (function) `src/url.c:808` `url_status url_resolve_page(const char *base, const char *ref, char *out, size_t outsz)`
-- `url_document` (function) `src/url.c:815` `int url_document(const char *requested, const char *final_url, char *out, size_t cap)`
-
-## src/url_whatwg.c
-Depends on: `include/url.h`, `include/url_whatwg.h`
-- `put` (function) `src/url_whatwg.c:16` `static void put(sink *k, const char *d, size_t n)`
-- `sink_cb` (function) `src/url_whatwg.c:31` `static lxb_status_t sink_cb(const lxb_char_t *data, size_t len, void *ctx)`
-- `is_hex` (function) `src/url_whatwg.c:46` `static int is_hex(char c)`
-- `lone_percent` (function) `src/url_whatwg.c:50` `static int lone_percent(const char *s, size_t n, size_t i)`
-- `has_lone` (function) `src/url_whatwg.c:54` `static int has_lone(const char *s, size_t n)`
-- `contains` (function) `src/url_whatwg.c:60` `static int contains(const char *s, size_t n, const char *pat, size_t pn)`
-- `mark_pick` (function) `src/url_whatwg.c:67` `static int mark_pick(mark *m, const char *a, size_t an, const char *b, size_t bn)` -- static int has_lone(const char *s, size_t n) { for (size_t i = 0; i < n; ++i) if (lone_percent(s, n, i)) return 1...
-- `marked` (function) `src/url_whatwg.c:86` `static char *marked(const mark *m, const char *s, size_t n, size_t *out_n)` -- const unsigned char u[3] = { 0xEE, 0x80, (unsigned char)(0x80u + k) }; for (int i = 0; i < 3; ++i) { m->raw[i] =...
-- `unmark` (function) `src/url_whatwg.c:100` `static void unmark(const mark *m, sink *k)`
-- `valid_utf8` (function) `src/url_whatwg.c:113` `static int valid_utf8(const char *s, size_t n)` -- static void unmark(const mark *m, sink *k) { if (m == NULL || m->raw[0] == 0 || k->s == NULL) return; size_t w = 0...
-- `emit` (function) `src/url_whatwg.c:128` `static int emit(sink *k, const mark *m, uw_span *out)`
-- `has_tuple_origin` (function) `src/url_whatwg.c:136` `static int has_tuple_origin(const uw_span *proto)`
-- `origin_of` (function) `src/url_whatwg.c:143` `static int origin_of(uw_url *u, int nested)`
-- `fill` (function) `src/url_whatwg.c:164` `static uw_status fill(const lxb_url_t *url, const mark *m, uw_url *out)` -- } else { uw_url in; const uw_span *path = &u->part[UW_PATHNAME]; if (!nested && strcmp(p->s, "blob:") == 0 &&...
-- `parser_open` (function) `src/url_whatwg.c:200` `static lxb_url_parser_t *parser_open(void)`
-- `parser_close` (function) `src/url_whatwg.c:206` `static void parser_close(lxb_url_parser_t *p)`
-- `uw_parse` (function) `src/url_whatwg.c:212` `uw_status uw_parse(const char *in, size_t in_len, const char *base, size_t base_len, uw_url *out)`
-- `uw_set` (function) `src/url_whatwg.c:241` `uw_status uw_set(uw_url *u, uw_part part, const char *v, size_t n)`
-- `uw_free` (function) `src/url_whatwg.c:292` `void uw_free(uw_url *u)`
-
-## src/video_controls.c
-Depends on: `include/video_controls.h`
-- `finite4` (function) `src/video_controls.c:7` `static int finite4(double a, double b, double c, double d)`
-- `in_rect` (function) `src/video_controls.c:11` `static int in_rect(const vcl_rect *r, double px, double py)`
-- `vcl_layout` (function) `src/video_controls.c:15` `int vcl_layout(double x, double y, double w, double h, vcl_geom *g)`
-- `vcl_clamp_frac` (function) `src/video_controls.c:34` `double vcl_clamp_frac(double f)`
-- `vcl_hit` (function) `src/video_controls.c:39` `vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double py,
-            ...`
-- `vcl_seg_duration` (function) `src/video_controls.c:54` `double vcl_seg_duration(double d)`
-- `vcl_total` (function) `src/video_controls.c:59` `double vcl_total(const hls_playlist *pl)`
-- `vcl_segment_at` (function) `src/video_controls.c:66` `size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)`
-- `vcl_segment_start` (function) `src/video_controls.c:82` `double vcl_segment_start(const hls_playlist *pl, size_t idx)`
-- `vcl_position` (function) `src/video_controls.c:90` `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total)`
-- `vcl_format_time` (function) `src/video_controls.c:99` `size_t vcl_format_time(double seconds, char *buf, size_t cap)`
-
-## src/video_pick.c
-Depends on: `include/video_pick.h`
-- `vpk_first_video` (function) `src/video_pick.c:15` `const char *vpk_first_video(const pv_view *v)`
-- `vpk_own_player` (function) `src/video_pick.c:26` `int vpk_own_player(const pv_view *v)`
-- `vpk_for_frame` (function) `src/video_pick.c:35` `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video)`
-
-## src/video_scan.c
-Depends on: `include/video_scan.h`
-- `vsc_document` (function) `src/video_scan.c:11` `int vsc_document(const char *body, size_t blen, char *out, size_t outsz)` -- Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs.
-
-## src/wamr_glue.c
-Depends on: `include/wamr_glue.h`
-- `configuration` (function) `src/wamr_glue.c:3` `* configuration (WAMR_CFLAGS);`
-- `rt_of` (function) `src/wamr_glue.c:16` `static wasm_module_inst_t rt_of(struct wasm_instance_t *inst)`
-- `wg_set_budget` (function) `src/wamr_glue.c:20` `int wg_set_budget(struct wasm_instance_t *inst, int instructions)`
-- `wg_memory` (function) `src/wamr_glue.c:29` `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size)`
-- `wg_memory_grow` (function) `src/wamr_glue.c:42` `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta)`
-- `wg_quiet` (function) `src/wamr_glue.c:53` `void wg_quiet(void)`
-- `wg_prime_stack` (function) `src/wamr_glue.c:57` `void wg_prime_stack(void)`
-- `wg_malloc` (function) `src/wamr_glue.c:67` `static void *wg_malloc(unsigned int size)`
-- `memcpy` (function) `src/wamr_glue.c:71` `memcpy(p, &(size_t)`
-- `wg_free` (function) `src/wamr_glue.c:76` `static void wg_free(void *ptr)`
-- `wg_realloc` (function) `src/wamr_glue.c:85` `static void *wg_realloc(void *ptr, unsigned int size)`
-- `memcpy` (function) `src/wamr_glue.c:94` `memcpy(q, &(size_t)`
-- `wg_engine_new` (function) `src/wamr_glue.c:99` `struct wasm_engine_t *wg_engine_new(size_t budget)`
-- `wg_heap_used` (function) `src/wamr_glue.c:109` `size_t wg_heap_used(void)`
-
-## src/web_request.c
-Depends on: `include/json_lite.h`, `include/req_meta.h`, `include/request_policy.h`, `include/web_request.h`, `include/webext.h`
-- `can_block` (function) `src/web_request.c:20` `static int can_block(wr_event ev)` -- #include <stdio.h> #include <stdlib.h> #include <string.h> #include "json_lite.h" #include "req_meta.h" #include...
-- `wr_type_name` (function) `src/web_request.c:48` `const char *wr_type_name(int dest)`
-- `list_free` (function) `src/web_request.c:64` `static void list_free(wr_list *l)`
-- `list_add` (function) `src/web_request.c:71` `static int list_add(wr_list *l, const char *s)`
-- `list_read` (function) `src/web_request.c:81` `static int list_read(const jsl_doc *d, int node, wr_list *l, size_t cap)` -- l->v = NULL; l->n = 0; } static int list_add(wr_list *l, const char *s) { char **g = (char **)realloc(l->v, (l->n +...
-- `listener_free` (function) `src/web_request.c:91` `static void listener_free(wr_listener *l)`
-- `listeners_clear` (function) `src/web_request.c:96` `static void listeners_clear(wr_ext *x)`
-- `wr_new` (function) `src/web_request.c:103` `wr_state *wr_new(void)`
-- `wr_ext_gone` (function) `src/web_request.c:105` `void wr_ext_gone(wr_state *s, uint16_t ext)`
-- `ext_clear` (function) `src/web_request.c:113` `static void ext_clear(wr_ext *x)`
-- `wr_free` (function) `src/web_request.c:119` `void wr_free(wr_state *s)`
-- `wr_set_ext` (function) `src/web_request.c:125` `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len)`
-- `wr_may_block` (function) `src/web_request.c:150` `int wr_may_block(const wr_state *s, uint16_t ext)`
-- `split` (function) `src/web_request.c:155` `static int split(const char *d, size_t len, char k, uint64_t *id, size_t *rest)` -- else if (k == 0 && strcmp(v, "webRequest") == 0) x->perm = 1; else if (k == 0 && strcmp(v, "webRequestBlocking") ==...
-- `unlisten` (function) `src/web_request.c:169` `static void unlisten(wr_ext *x, uint64_t id)`
-- `listen_to` (function) `src/web_request.c:179` `static void listen_to(wr_ext *x, uint64_t id, const char *json, size_t len)`
-- `filter_drop` (function) `src/web_request.c:208` `static int filter_drop(wr_state *s, uint16_t ext, uint64_t id)`
-- `filter_add` (function) `src/web_request.c:218` `static void filter_add(wr_state *s, uint16_t ext, uint64_t id)`
-- `wr_message` (function) `src/web_request.c:225` `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len)`
-- `matchable` (function) `src/web_request.c:238` `static const char *matchable(const char *url, char buf[WX_URL_MAX + 1])` -- The part of url the patterns are held against: they match its start, so the tail of an * over-long one (a tracker's...
-- `any_match` (function) `src/web_request.c:246` `static int any_match(const wr_list *l, const char *url)`
-- `has` (function) `src/web_request.c:251` `static int has(const wr_list *l, const char *s)`
-- `covered` (function) `src/web_request.c:257` `static int covered(const wr_ext *x, const wr_request *r)` -- return buf; } static int any_match(const wr_list *l, const char *url) { for (size_t i = 0; i < l->n; ++i) if...
-- `wr_filter_take` (function) `src/web_request.c:263` `int wr_filter_take(wr_state *s, uint16_t ext, const wr_request *r)`
-- `wr_filter_piece` (function) `src/web_request.c:268` `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, siz...`
-- `put` (function) `src/web_request.c:279` `static void put(out *o, const char *s, size_t l)`
-- `puts_` (function) `src/web_request.c:294` `static void puts_(out *o, const char *s)`
-- `put_field` (function) `src/web_request.c:297` `static void put_field(out *o, const char *key, const char *v, size_t max)` -- size_t nc = (o->n + l + 1) * 2; char *g = (char *)realloc(o->p, nc); if (g == NULL) { o->bad = 1; return; } o->p =...
-- `next_line` (function) `src/web_request.c:309` `static int next_line(const char **p, const char **name, size_t *nl, const char **value, size_t *vl)` -- /* ,"key":"value" static void put_field(out *o, const char *key, const char *v, size_t max) { size_t n = strlen(v)...
-- `put_headers` (function) `src/web_request.c:326` `static void put_headers(out *o, const char *key, const char *lines)` -- const char *c = (const char *)memchr(s, ':', (size_t)(e - s)); p = *e == '\n' ? e + 1 : e; if (c == NULL || c == s)...
-- `wr_question` (function) `src/web_request.c:351` `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask...`
-- `wr_answer_id` (function) `src/web_request.c:413` `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen)`
-- `wr_answer` (function) `src/web_request.c:423` `wr_verdict wr_answer(const char *json, size_t len, char *url, size_t cap)`
-- `ieq` (function) `src/web_request.c:442` `static int ieq(const char *a, size_t n, const char *b, size_t m)`
-- `nth_answer` (function) `src/web_request.c:456` `static int nth_answer(const jsl_doc *d, int list, const char *name, size_t nl, size_t k, hdr *h)` -- static int ieq(const char *a, size_t n, const char *b, size_t m) { if (n != m) return 0; for (size_t i = 0; i < n...
-- `nth_line` (function) `src/web_request.c:466` `static int nth_line(const char *lines, const char *name, size_t nl, size_t k, hdr *h)`
-- `add_op` (function) `src/web_request.c:473` `static int add_op(char *block, size_t cap, ho_side side, char op, const hdr *h)` -- if (h->n == NULL || !ieq(h->n, h->nl, name, nl) || k-- > 0) continue; h->v = jsl_str(d, jsl_get(d, c, "value")...
-- `diff_name` (function) `src/web_request.c:480` `static int diff_name(const jsl_doc *d, int list, ho_side side, const char *lines, const hdr *h, c...` -- static int nth_line(const char *lines, const char *name, size_t nl, size_t k, hdr *h) { while (next_line(&lines...
-- `wr_answer_headers` (function) `src/web_request.c:501` `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block,...`
-
-## src/web_storage.c
-Depends on: `include/web_storage.h`
-- `get_u32` (function) `src/web_storage.c:25` `static uint32_t get_u32(const unsigned char *p)`
-- `utf8_ok` (function) `src/web_storage.c:32` `static int utf8_ok(const unsigned char *s, size_t n)` -- Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone surrogate and rejecting it would...
-- `key_cmp` (function) `src/web_storage.c:56` `static int key_cmp(const void *a, const void *b)`
-- `check` (function) `src/web_storage.c:65` `static int check(const char *blob, size_t len, size_t *bytes_out)` -- return 1; } typedef struct key_ref { const unsigned char *p; uint32_t n; } key_ref; static int key_cmp(const void...
-- `wst_decode_check` (function) `src/web_storage.c:101` `int wst_decode_check(const char *blob, size_t len)`
-- `wst_new` (function) `src/web_storage.c:105` `wst_db *wst_new(void)`
-- `wst_free` (function) `src/web_storage.c:109` `void wst_free(wst_db *db)`
-- `find` (function) `src/web_storage.c:118` `static wst_origin *find(const wst_db *db, const char *origin)`
-- `wst_encode` (function) `src/web_storage.c:125` `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len)`
-- `wst_replace` (function) `src/web_storage.c:140` `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len)`
-- `wst_origin_bytes` (function) `src/web_storage.c:175` `size_t wst_origin_bytes(const wst_db *db, const char *origin)`
-- `wst_foreach` (function) `src/web_storage.c:181` `int wst_foreach(const char *blob, size_t len,
-                void (*fn)(void *ctx, const char *k...`
-- `put_u32` (function) `src/web_storage.c:201` `static void put_u32(char *b, uint32_t v)`
-- `wst_pack` (function) `src/web_storage.c:206` `int wst_pack(const char *const *keys, const size_t *klens,
-             const char *const *vals, ...`
-
-## src/web_store.c
-Depends on: `include/web_store.h`
-- `id_ok` (function) `src/web_store.c:33` `static int id_ok(const char *s, size_t n)`
-- `cws_item_id` (function) `src/web_store.c:40` `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1])`
-- `cws_crx_url` (function) `src/web_store.c:63` `int cws_crx_url(const char *id, char *out, size_t cap)`
-- `varint` (function) `src/web_store.c:73` `static int varint(span *s, uint64_t *v)`
-- `field` (function) `src/web_store.c:86` `static int field(span *s, uint64_t *no, span *body)` -- The next field of a protobuf message.
-- `parse` (function) `src/web_store.c:110` `static int parse(const uint8_t *d, size_t len, crx3 *c)`
-- `id_text` (function) `src/web_store.c:138` `static void id_text(const uint8_t *b, char out[CWS_ID_LEN + 1])`
-- `cws_crx_id` (function) `src/web_store.c:146` `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1])`
-- `signs` (function) `src/web_store.c:155` `static int signs(const crx3 *c, size_t i)`
-- `cws_crx_verify` (function) `src/web_store.c:179` `cws_status cws_crx_verify(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1])`
-
-## src/webcaps.c
-Depends on: `include/webcaps.h`
-- `wc_safe` (function) `src/webcaps.c:12` `wc_caps wc_safe(void)`
-- `wc_derive` (function) `src/webcaps.c:17` `wc_caps wc_derive(wc_input in)`
-- `wc_from_flags` (function) `src/webcaps.c:45` `wc_caps wc_from_flags(bool js, bool css, bool images)`
-- `wc_render_caps` (function) `src/webcaps.c:56` `rdp_caps wc_render_caps(wc_caps c)`
-- `wc_tick_quota` (function) `src/webcaps.c:63` `int wc_tick_quota(const wc_caps *c)`
-
-## src/webcrypto.c
-Depends on: `include/webcrypto.h`, `include/webcrypto_rsa.h`
-- `wcr_scalar_len` (function) `src/webcrypto.c:22` `size_t wcr_scalar_len(wcr_curve c)`
-- `wcr_point_len` (function) `src/webcrypto.c:23` `size_t wcr_point_len(wcr_curve c)`
-- `wcr_hash_len` (function) `src/webcrypto.c:24` `size_t wcr_hash_len(wcr_hash h)`
-- `wcr_random` (function) `src/webcrypto.c:26` `int wcr_random(uint8_t *out, size_t n)`
-- `ec_key` (function) `src/webcrypto.c:32` `static EVP_PKEY *ec_key(wcr_curve c, const uint8_t *d, const uint8_t *q)` -- static const size_t SCALAR[WCR_CURVE_COUNT] = { 32, 48, 66 }; static const char *const HASH_NAME[WCR_HASH_COUNT] = {...
-- `ec_parts` (function) `src/webcrypto.c:61` `static int ec_parts(EVP_PKEY *pkey, wcr_curve c, uint8_t *d, uint8_t *q)` -- OSSL_PARAM_free(params); OSSL_PARAM_BLD_free(b); BN_clear_free(bn); EVP_PKEY_CTX_free(ctx); if (pkey == NULL) return...
-- `curve_of` (function) `src/webcrypto.c:77` `static wcr_curve curve_of(EVP_PKEY *pkey)` -- if (q != NULL && (EVP_PKEY_get_octet_string_param(pkey, OSSL_PKEY_PARAM_PUB_KEY, q, 1 + 2 * SCALAR[c], &ql) != 1 ||...
-- `wcr_ec_generate` (function) `src/webcrypto.c:89` `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q)`
-- `wcr_ec_check` (function) `src/webcrypto.c:97` `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen)`
-- `wcr_ec_pair_check` (function) `src/webcrypto.c:104` `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q)`
-- `wcr_ecdh` (function) `src/webcrypto.c:111` `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z)`
-- `p1363_from_der` (function) `src/webcrypto.c:143` `static int p1363_from_der(const uint8_t *der, size_t n, size_t sl, uint8_t *sig)` -- EVP_PKEY_CTX_free(fc); int rc = -1; EVP_PKEY_CTX *ctx = (own != NULL) ?
-- `wcr_ecdsa_sign` (function) `src/webcrypto.c:154` `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q,
-                 ...`
-- `wcr_ecdsa_verify` (function) `src/webcrypto.c:171` `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n,
-   ...`
-- `wcr_hmac` (function) `src/webcrypto.c:201` `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *...`
-- `aes` (function) `src/webcrypto.c:210` `static const EVP_CIPHER *aes(size_t klen, const char *mode)`
-- `wcr_aes_gcm` (function) `src/webcrypto.c:219` `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen,
-      ...`
-- `wcr_aes_cbc` (function) `src/webcrypto.c:260` `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, s...`
-- `wcr_aes_ctr` (function) `src/webcrypto.c:278` `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits,
+## src/req_meta.c
+Depends on: `include/req_meta.h`, `include/request_policy.h`
+- `rqm_accept` (function) `src/req_meta.c:36` `const char *rqm_accept(rqm_dest d)`
+- `rqm_dest_token` (function) `src/req_meta.c:37` `const char *rqm_dest_token(rqm_dest d)`
+- `rqm_mode` (function) `src/req_meta.c:38` `const char *rqm_mode(rqm_dest d)`
+- `rqm_priority` (function) `src/req_meta.c:39` `const char *rqm_priority(rqm_dest d)`
+- `rqm_dest_line` (function) `src/req_meta.c:40` `const char *rqm_dest_line(rqm_dest d)`
+- `rqm_is_navigation` (function) `src/req_meta.c:41` `int rqm_is_navigation(rqm_dest d)`
+- `authority_of` (function) `src/req_meta.c:44` `static int authority_of(const char *url, const char **scheme, const char **a, const char **b)` -- }; static const struct dest_row *row_of(rqm_dest d) { return &ROWS[((unsigned)d < (unsigned)RQM_DEST_COUNT) ? d...
+- `rqm_origin_of` (function) `src/req_meta.c:61` `int rqm_origin_of(const char *url, char *out, size_t cap)`
+- `rqm_site_of` (function) `src/req_meta.c:86` `rqm_site rqm_site_of(const char *initiator, const char *target)`
+- `rqm_site_token` (function) `src/req_meta.c:97` `const char *rqm_site_token(rqm_site s)`
+- `origin_is_overlay` (function) `src/req_meta.c:108` `static int origin_is_overlay(const char *origin)` -- return rp_same_site(oi, ot) ?
+- `origin_only` (function) `src/req_meta.c:117` `static int origin_only(const char *oi, char *out, size_t cap)` -- } return "cross-site"; } /* An overlay service never tells another origin that the user came from it. static int...
+- `full_url` (function) `src/req_meta.c:127` `static int full_url(const char *initiator, const char *oi, char *out, size_t cap)` -- The initiator's URL without credentials or fragment (Referrer Policy 8.4); a path that is not * plain ASCII or does...
+- `rqm_referer_policy` (function) `src/req_meta.c:143` `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
      ...`
-- `wcr_hkdf` (function) `src/webcrypto.c:304` `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn,
-          ...`
-- `wcr_pbkdf2` (function) `src/webcrypto.c:324` `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn,
+- `rqm_referer` (function) `src/req_meta.c:170` `int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap)`
+- `ws_char` (function) `src/req_meta.c:179` `static int ws_char(char c)`
+- `rp_token` (function) `src/req_meta.c:182` `static rqm_rpolicy rp_token(const char *s, size_t n)` -- } int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap) { return...
+- `rqm_rp_parse` (function) `src/req_meta.c:190` `rqm_rpolicy rqm_rp_parse(const char *s, size_t n)`
+- `rqm_rp_meta` (function) `src/req_meta.c:204` `rqm_rpolicy rqm_rp_meta(const char *s, size_t n)`
+- `attr_of` (function) `src/req_meta.c:220` `static int attr_of(const char *p, const char *e, const char *name, const char **v, size_t *vn)` -- for (size_t i = 0; i < n; ++i) if (s[i] == ',') return RQM_RP_UNSET; static const struct { const char *k...
+- `rqm_rp_from_html` (function) `src/req_meta.c:251` `rqm_rpolicy rqm_rp_from_html(const char *html, size_t n)`
+- `rqm_origin` (function) `src/req_meta.c:282` `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
+       ...`
+- `rqm_take_dest` (function) `src/req_meta.c:302` `const char *rqm_take_dest(const char *block, rqm_dest *d)`
+- `rqm_set_ask` (function) `src/req_meta.c:316` `rqm_ask rqm_set_ask(rqm_ask a)`
+- `rqm_get_ask` (function) `src/req_meta.c:317` `rqm_ask rqm_get_ask(void)`
+
+## src/request_policy.c
+Depends on: `include/psl_data.h`, `include/request_policy.h`
+- `lower` (function) `src/request_policy.c:22` `static char lower(char c)`
+- `ci_starts_with` (function) `src/request_policy.c:26` `static int ci_starts_with(const char *s, const char *prefix)`
+- `psl_cmp` (function) `src/request_policy.c:36` `static int psl_cmp(const void *key, const void *elem)`
+- `psl_in` (function) `src/request_policy.c:40` `static int psl_in(const char *const *arr, size_t n, const char *key)`
+- `public_suffix_labels` (function) `src/request_policy.c:48` `static size_t public_suffix_labels(const char *host, const size_t *off, size_t n)` -- Number of labels of the public suffix (eTLD) of a lowercased host, applying the full PSL algorithm: exception rules...
+- `rp_host_of` (function) `src/request_policy.c:76` `int rp_host_of(const char *url, char *out, size_t out_size)`
+- `rp_site_of` (function) `src/request_policy.c:102` `int rp_site_of(const char *host, char *out, size_t out_size)`
+- `rp_same_site` (function) `src/request_policy.c:134` `int rp_same_site(const char *top_level_url, const char *request_url)`
+- `rp_evaluate` (function) `src/request_policy.c:143` `rp_decision rp_evaluate(const char *top_level_url, const char *request_url)`
+- `hdr_lower` (function) `src/request_policy.c:162` `static int hdr_lower(int c)`
+- `hdr_name_ieq` (function) `src/request_policy.c:164` `static int hdr_name_ieq(const char *a, size_t alen, const char *lit)`
+- `hdr_name_has_prefix` (function) `src/request_policy.c:171` `static int hdr_name_has_prefix(const char *a, size_t alen, const char *lit)`
+- `hdr_token_char` (function) `src/request_policy.c:178` `static int hdr_token_char(unsigned char c)`
+- `hdr_forbidden` (function) `src/request_policy.c:184` `static int hdr_forbidden(const char *n, size_t len)` -- static int hdr_name_has_prefix(const char *a, size_t alen, const char *lit) { size_t n = strlen(lit); if (alen < n)...
+- `rp_sanitize_request_headers` (function) `src/request_policy.c:197` `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap)`
+- `rp_headers_drop` (function) `src/request_policy.c:247` `void rp_headers_drop(char *lines, const char *name)`
+- `rp_method_ok` (function) `src/request_policy.c:263` `int rp_method_ok(const char *m)`
+- `rp_redirect_to_get` (function) `src/request_policy.c:274` `int rp_redirect_to_get(long code, const char *method)`
+
+## src/resource_gate.c
+Depends on: `include/resource_gate.h`
+- `trim` (function) `src/resource_gate.c:11` `static span trim(const char *p, size_t n)`
+- `is` (function) `src/resource_gate.c:17` `static int is(span s, const char *word)`
+- `header` (function) `src/resource_gate.c:22` `static span header(const char *lines, const char *name, int *count)` -- typedef struct { const char *p; size_t n; } span; static span trim(const char *p, size_t n) { while (n > 0 &&...
+- `is_js` (function) `src/resource_gate.c:35` `static int is_js(span t)`
+- `type_ok` (function) `src/resource_gate.c:47` `static int type_ok(rqm_dest dest, const char *ctype, const char *headers)`
+- `policy_ok` (function) `src/resource_gate.c:60` `static int policy_ok(rqm_dest dest, const char *initiator, const char *url, const char *headers)`
+- `rsg_admits` (function) `src/resource_gate.c:71` `int rsg_admits(rqm_dest dest, const char *initiator, const char *url, const char *ctype, const ch...`
+- `rsg_coop` (function) `src/resource_gate.c:75` `rsg_coop_policy rsg_coop(const char *headers)`
+- `rsg_coop_keeps` (function) `src/resource_gate.c:88` `int rsg_coop_keeps(rsg_coop_policy prev, const char *prev_origin, int fresh, rsg_coop_policy next...`
+- `rsg_coop_hop` (function) `src/resource_gate.c:96` `void rsg_coop_hop(rsg_coop_hops *h, const char *from, const char *headers)`
+- `rsg_coop_keeps_via` (function) `src/resource_gate.c:102` `int rsg_coop_keeps_via(rsg_coop_policy prev, const char *prev_origin, int fresh, const rsg_coop_h...`
+
+## src/scroll_req.c
+Depends on: `include/scroll_req.h`
+- `clamp_coord` (function) `src/scroll_req.c:10` `static int32_t clamp_coord(double v)`
+- `clamp_count` (function) `src/scroll_req.c:17` `static int32_t clamp_count(size_t n)`
+- `srq_encode` (function) `src/scroll_req.c:21` `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N])`
+- `coord_ok` (function) `src/scroll_req.c:33` `static int coord_ok(int32_t v)`
+- `srq_decode` (function) `src/scroll_req.c:37` `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out)`
+- `element_scroll` (function) `src/scroll_req.c:60` `static double element_scroll(int block, double cur, double h, double pt, double pb,
+             ...` -- The element's scroll for one block alignment inside the optimal viewing region * [scroll + pt, scroll + h - pb]...
+- `srq_target` (function) `src/scroll_req.c:80` `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom,
+            ...`
+- `srq_smooth` (function) `src/scroll_req.c:110` `int srq_smooth(const srq_req *r, int root_smooth)`
+
+## src/secure_fetch.c
+Depends on: `include/anti_fp.h`, `include/cookie_jar.h`, `include/header_ops.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/url_clean.h`, `include/wire_tls.h`, `include/xfer_loop.h`
+- `ci_starts_with` (function) `src/secure_fetch.c:55` `static int ci_starts_with(const char *haystack, const char *prefix)` -- /* --- small helpers (no libc locale dependence) --- static int ci_equal(const char *a, const char *b) { while (*a...
+- `ci_index` (function) `src/secure_fetch.c:67` `static long ci_index(const char *haystack, const char *needle)` -- /* Case-insensitive: does haystack start with prefix? static int ci_starts_with(const char *haystack, const char...
+- `sf_global_init` (function) `src/secure_fetch.c:76` `void sf_global_init(void)`
+- `top_of` (function) `src/secure_fetch.c:84` `static const char *top_of(const sf_config *c)`
+- `circuit_make` (function) `src/secure_fetch.c:89` `static void circuit_make(void)`
+- `circuit_secret` (function) `src/secure_fetch.c:94` `static const char *circuit_secret(void)`
+- `sf_config_default` (function) `src/secure_fetch.c:99` `sf_config sf_config_default(void)`
+- `header_value_clean` (function) `src/secure_fetch.c:133` `static int header_value_clean(const char *s)` -- c.nav_scripted = 0; c.share_referrer = 0; c.progress_ctx = NULL; c.progress_cb = NULL; c.cancel_ctx = NULL...
+- `sf_user_agent_or_default` (function) `src/secure_fetch.c:139` `const char *sf_user_agent_or_default(const char *ua)`
+- `sf_accept_language_or_default` (function) `src/secure_fetch.c:143` `const char *sf_accept_language_or_default(const char *lang)`
+- `sf_impersonate_kex_groups` (function) `src/secure_fetch.c:147` `const char *sf_impersonate_kex_groups(void)`
+- `sf_impersonate_tls13_ciphers` (function) `src/secure_fetch.c:148` `const char *sf_impersonate_tls13_ciphers(void)`
+- `sf_validate_url` (function) `src/secure_fetch.c:152` `sf_status sf_validate_url(const char *url)`
+- `sf_url_is_http` (function) `src/secure_fetch.c:160` `static int sf_url_is_http(const char *url)` -- Nonzero iff url is "http://host..." (case-insensitive) with a non-empty host.
+- `sf_check_tls_version` (function) `src/secure_fetch.c:172` `sf_status sf_check_tls_version(const char *negotiated_version)`
+- `sf_check_group_is_pq` (function) `src/secure_fetch.c:177` `sf_status sf_check_group_is_pq(const char *negotiated_group)`
+- `sf_check_chain_policy` (function) `src/secure_fetch.c:186` `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
+- `sf_enforce_policy` (function) `src/secure_fetch.c:196` `sf_status sf_enforce_policy(const char *tls_version, const char *group,
+                         ...`
+- `copy_checked` (function) `src/secure_fetch.c:227` `static int copy_checked(char *dst, size_t dstsz, const char *src)`
+- `sf_is_redirect_code` (function) `src/secure_fetch.c:236` `int sf_is_redirect_code(long http_code)`
+- `sf_document_url` (function) `src/secure_fetch.c:243` `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
+- `sf_header_value` (function) `src/secure_fetch.c:247` `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
+- `sf_parse_location_header` (function) `src/secure_fetch.c:269` `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
+- `sf_resolve_redirect` (function) `src/secure_fetch.c:287` `sf_status sf_resolve_redirect(const char *base_url, const char *location,
+                       ...`
+- `module` (function) `src/secure_fetch.c:292` `* pure url module (DRY);`
+- `sf_ci_prefix` (function) `src/secure_fetch.c:299` `static int sf_ci_prefix(const char *s, const char *p)` -- Reference resolution + the https-only / no-downgrade policy live in the pure url module (DRY); a redirect is just a...
+- `sf_response_free` (function) `src/secure_fetch.c:339` `void sf_response_free(sf_response *resp)`
+- `progress` (function) `src/secure_fetch.c:378` `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
+- `copy_bounded` (function) `src/secure_fetch.c:433` `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
+- `get_negotiated_group_name` (function) `src/secure_fetch.c:444` `static const char *get_negotiated_group_name(SSL *ssl)` -- static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len); static void...
+- `database` (function) `src/secure_fetch.c:448` `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
+- `group` (function) `src/secure_fetch.c:462` `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
+- `tls_capture_try` (function) `src/secure_fetch.c:477` `static void tls_capture_try(tls_capture *cap)` -- nid = SSL_get_shared_group(ssl, 0); #endif if (nid == 0) { return NULL; /* There is no negotiated group (e.g., TLS...
+- `tls_capture_from_ssl` (function) `src/secure_fetch.c:487` `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` -- static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl); /* Idempotent: takes the TLS snapshot the first time...
+- `this` (function) `src/secure_fetch.c:494` `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
+- `keep_set_cookie` (function) `src/secure_fetch.c:513` `static void keep_set_cookie(fetch_ctx *ctx, const char *line, size_t n)`
+- `header_cb` (function) `src/secure_fetch.c:527` `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` -- Fires for every HTTP response (status line + headers) even when there is no * body, so it is the reliable point to...
+- `write_cb` (function) `src/secure_fetch.c:586` `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
+- `name_is_pq_sig` (function) `src/secure_fetch.c:618` `static int name_is_pq_sig(int pknid)` -- if (grown == NULL) { sink->overflow = 2; /* OOM marker return 0; } sink->data = grown; sink->cap = newcap; }...
+- `inspect_chain` (function) `src/secure_fetch.c:628` `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` -- Walks the verified chain into *info. sigbuf receives the leaf signature alg name. * Returns 0 on success, nonzero if...
+- `refused` (function) `src/secure_fetch.c:686` `* a private peer is then refused (fail closed). */
+static void sf_guard_init(fetch_ctx *ctx, cons...`
+- `sf_guard_opensocket` (function) `src/secure_fetch.c:713` `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
+                   ...` -- CURLOPT_OPENSOCKETFUNCTION: judged on the RESOLVED address before a socket exists, so a refused request sends...
+- `sf_guard_prereq` (function) `src/secure_fetch.c:740` `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
+           ...` -- CURLOPT_PREREQFUNCTION: the same decision on the peer of the connection actually used, which covers one REUSED from...
+- `add_header` (function) `src/secure_fetch.c:816` `static int add_header(struct curl_slist **h, const char *line)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
+- `sf_accept_encoding` (function) `src/secure_fetch.c:824` `static const char *sf_accept_encoding(void)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
+- `add_header_kv` (function) `src/secure_fetch.c:830` `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
+- `sf_add_request_meta` (function) `src/secure_fetch.c:839` `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...` -- What the request is for and who asks (spec/req_meta.md): Referer, Origin, Sec-Fetch-*, Priority. * A redirect hop...
+- `sf_trace_headers` (function) `src/secure_fetch.c:866` `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)` -- } else if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val) && add_header_kv(hdrs...
+- `sf_ssl_ctx_cb` (function) `src/secure_fetch.c:878` `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)` -- Every connection's SSL_CTX: Firefox's ClientHello, and for a WebSocket the TLS snapshot hook. * A profile OpenSSL...
+- `sf_setup_handle` (function) `src/secure_fetch.c:896` `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
+           ...` -- The ONE place a curl handle is configured for a request (spec/secure_fetch.md): URL, realm proxy, TLS floor + KE...
+- `list` (function) `src/secure_fetch.c:942` `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
+- `redirect` (function) `src/secure_fetch.c:991` `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
+     * different orig...`
+- `lines_put` (function) `src/secure_fetch.c:1044` `static void lines_put(char *out, size_t cap, size_t *n, const char *name, const char *value)`
+- `sf_header_lines` (function) `src/secure_fetch.c:1051` `static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local,...` -- p = (eol != NULL) ? eol + 1 : p + n; } } return sf_add_request_meta(hdrs, url, local, method) == 0 ?
+- `sf_perform_once` (function) `src/secure_fetch.c:1104` `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
+       ...` -- The shared request engine for sf_get and sf_post.
+- `strcmp` (function) `src/secure_fetch.c:1169` `&& strcmp(method, "PATCH") != 0)`
+- `configuration` (function) `src/secure_fetch.c:1223` `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
+- `sf_perform` (function) `src/secure_fetch.c:1325` `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
+            ...` -- A served delegated credential aborts the handshake (OpenSSL cannot verify one): try once more * without announcing it.
+- `sf_get` (function) `src/secure_fetch.c:1334` `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
+- `sf_post` (function) `src/secure_fetch.c:1338` `sf_status sf_post(const char *url, const sf_config *cfg,
+                  const void *body, size...`
+- `sf_rcache_clear` (function) `src/secure_fetch.c:1368` `void sf_rcache_clear(void)`
+- `sf_rcache_set_backing` (function) `src/secure_fetch.c:1379` `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
+- `rcache_put_ram` (function) `src/secure_fetch.c:1387` `static int rcache_put_ram(const char *from, const char *to, time_t now)`
+- `sf_rcache_put` (function) `src/secure_fetch.c:1406` `int sf_rcache_put(const char *from, const char *to, time_t now)`
+- `sf_rcache_get` (function) `src/secure_fetch.c:1416` `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
+- `hop_drop_header` (function) `src/secure_fetch.c:1452` `static int hop_drop_header(sf_hop *h, const char *name)`
+- `hop_to` (function) `src/secure_fetch.c:1466` `static sf_status hop_to(sf_hop *h, const char *from, const char *to, const char *method, const sf...` -- The request goes on from `from` to `to`, asked with `method`: remote content caused it, not the user, and what...
+- `sf_get_follow` (function) `src/secure_fetch.c:1481` `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
+                ...`
+- `redirect_key` (function) `src/secure_fetch.c:1493` `static void redirect_key(const char *url, const sf_config *cfg, char out[SF_MAX_URL])` -- What a permanent redirect of url is remembered under: the jar's site too, or a tracker that sends each * visitor to...
+- `get_follow` (function) `src/secure_fetch.c:1500` `static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects)`
+- `ws_ssl_info_cb` (function) `src/secure_fetch.c:1573` `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` -- An upgraded (CONNECT_ONLY) connection never runs the header callback that snapshots TLS for a fetch, and curl no...
+- `sf_ws_url_check` (function) `src/secure_fetch.c:1588` `sf_status sf_ws_url_check(const char *url)`
+- `ws_free` (function) `src/secure_fetch.c:1600` `static void ws_free(sf_ws *ws)`
+- `sf_ws_open` (function) `src/secure_fetch.c:1609` `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
+- `sf_ws_send` (function) `src/secure_fetch.c:1672` `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
+- `sf_ws_recv` (function) `src/secure_fetch.c:1695` `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
+- `sf_ws_fd` (function) `src/secure_fetch.c:1717` `int sf_ws_fd(const sf_ws *ws)`
+- `sf_ws_close` (function) `src/secure_fetch.c:1724` `void sf_ws_close(sf_ws *ws)`
+- `sf_may_resend` (function) `src/secure_fetch.c:1735` `int sf_may_resend(int idempotent, int request_sent)`
+- `sf_fallback_policy` (function) `src/secure_fetch.c:1739` `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
+- `sf_downgrade_of` (function) `src/secure_fetch.c:1760` `static int sf_downgrade_of(sf_policy p)`
+- `sf_attempt_get` (function) `src/secure_fetch.c:1769` `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
         ...`
-- `wcr_spki_encode` (function) `src/webcrypto.c:336` `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len)`
-- `wcr_spki_decode` (function) `src/webcrypto.c:349` `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q)`
-- `wcr_pkcs8_encode` (function) `src/webcrypto.c:364` `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, s...`
-- `wcr_pkcs8_decode` (function) `src/webcrypto.c:378` `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q)`
-- `wcr_prime` (function) `src/webcrypto.c:396` `void wcr_prime(void)`
+- `sf_attempt_post` (function) `src/secure_fetch.c:1775` `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
+       ...`
+- `sf_navigable` (function) `src/secure_fetch.c:1780` `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
+           ...`
+- `sf_get_follow_navigable` (function) `src/secure_fetch.c:1802` `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
+            ...`
+- `sf_post_navigable` (function) `src/secure_fetch.c:1807` `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
+                  ...`
+- `hop_becomes_get` (function) `src/secure_fetch.c:1815` `static int hop_becomes_get(sf_hop *h)` -- sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out, int *downgraded, int...
+- `request_follow` (function) `src/secure_fetch.c:1826` `static sf_status request_follow(sf_hop *h, const char *url, const char *method, const void *body,...` -- Each hop runs its own fallback ladder: starting over from the first URL would send again a * request that the first...
+- `sf_request_navigable` (function) `src/secure_fetch.c:1856` `sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *method,
+             ...`
 
-## src/webcrypto_rsa.c
-Depends on: `include/webcrypto_rsa.h`
-- `encode` (function) `src/webcrypto_rsa.c:20` `static int encode(EVP_PKEY *k, int priv, wrs_key *out)`
-- `decode` (function) `src/webcrypto_rsa.c:41` `static EVP_PKEY *decode(const uint8_t *der, size_t n, int priv)`
-- `key_of` (function) `src/webcrypto_rsa.c:59` `static EVP_PKEY *key_of(const wrs_key *k, int priv)`
-- `sound` (function) `src/webcrypto_rsa.c:64` `static int sound(EVP_PKEY *k, int priv)` -- k = d2i_PUBKEY(NULL, &p, (long)n); } if (k != NULL && (p != der + n || !EVP_PKEY_is_a(k, "RSA"))) {...
-- `generate` (function) `src/webcrypto_rsa.c:81` `static EVP_PKEY *generate(unsigned bits, unsigned e)`
-- `wrs_generate` (function) `src/webcrypto_rsa.c:94` `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub)`
-- `wrs_import` (function) `src/webcrypto_rsa.c:103` `int wrs_import(const uint8_t *der, size_t n, int priv, wrs_key *out)`
-- `wrs_parts` (function) `src/webcrypto_rsa.c:112` `int wrs_parts(const wrs_key *k, wrs_part out[WRS_PARTS], size_t *count)`
-- `wrs_from_parts` (function) `src/webcrypto_rsa.c:128` `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out)`
-- `oaep` (function) `src/webcrypto_rsa.c:152` `static int oaep(int enc, const wrs_key *key, wcr_hash h, const uint8_t *label, size_t ln, const u...`
-- `wrs_encrypt` (function) `src/webcrypto_rsa.c:176` `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *i...`
-- `wrs_decrypt` (function) `src/webcrypto_rsa.c:181` `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *...`
-- `signature` (function) `src/webcrypto_rsa.c:187` `static int signature(int make, const wrs_key *key, wrs_scheme s, wcr_hash h, int salt, const uint...` -- return ok ?
-- `wrs_sign` (function) `src/webcrypto_rsa.c:215` `int wrs_sign(const wrs_key *priv, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t ...`
-- `wrs_verify` (function) `src/webcrypto_rsa.c:224` `int wrs_verify(const wrs_key *pub, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t...`
-- `wrs_prime` (function) `src/webcrypto_rsa.c:229` `void wrs_prime(void)`
+## src/sel_syntax.c
+Depends on: `include/sel_syntax.h`
+- `is_ws` (function) `src/sel_syntax.c:13` `static bool is_ws(unsigned char c)`
+- `is_hex` (function) `src/sel_syntax.c:14` `static bool is_hex(unsigned char c)`
+- `name_start` (function) `src/sel_syntax.c:17` `static bool name_start(unsigned char c)`
+- `name_ch` (function) `src/sel_syntax.c:20` `static bool name_ch(unsigned char c)`
+- `skip_ws` (function) `src/sel_syntax.c:23` `static size_t skip_ws(const sx_in *in, size_t p)` -- #define FAIL ((size_t)-1) typedef struct { const unsigned char *s; size_t n; int depth; } sx_in; static bool...
+- `escape` (function) `src/sel_syntax.c:37` `static size_t escape(const sx_in *in, size_t p)` -- static size_t skip_ws(const sx_in *in, size_t p) { for (;;) { while (p < in->n && is_ws(in->s[p])) p++; if (p + 1 <...
+- `starts_escape` (function) `src/sel_syntax.c:51` `static bool starts_escape(const sx_in *in, size_t p)`
+- `ident` (function) `src/sel_syntax.c:56` `static size_t ident(const sx_in *in, size_t p)`
+- `string` (function) `src/sel_syntax.c:73` `static size_t string(const sx_in *in, size_t p)` -- q++; if (!(q < in->n && (in->s[q] == '-' || name_start(in->s[q]) || starts_escape(in, q)))) return FAIL; } else if...
+- `balanced` (function) `src/sel_syntax.c:86` `static size_t balanced(sx_in *in, size_t p, bool *nonempty)` -- /* A quoted string; a raw newline is a bad string, EOF closes it. static size_t string(const sx_in *in, size_t p) {...
+- `name_is` (function) `src/sel_syntax.c:106` `static bool name_is(const sx_in *in, size_t a, size_t b, const char *w)`
+- `pseudo` (function) `src/sel_syntax.c:116` `static size_t pseudo(sx_in *in, size_t p)`
+- `attribute` (function) `src/sel_syntax.c:139` `static size_t attribute(const sx_in *in, size_t p)`
+- `ends_compound` (function) `src/sel_syntax.c:175` `static bool ends_compound(const sx_in *in, size_t p)`
+- `compound` (function) `src/sel_syntax.c:182` `static size_t compound(sx_in *in, size_t p)`
+- `complex_sel` (function) `src/sel_syntax.c:207` `static size_t complex_sel(sx_in *in, size_t p, bool relative)` -- } } while (!ends_compound(in, p)) { unsigned char c = in->s[p]; if (c == '#' || c == '.') p = ident(in, p + 1); else...
+- `list` (function) `src/sel_syntax.c:227` `static size_t list(sx_in *in, size_t p, bool nested, bool relative)`
+- `sx_valid` (function) `src/sel_syntax.c:237` `int sx_valid(const char *s, size_t n)`
 
-## src/webext.c
-Depends on: `include/json_lite.h`, `include/webext.h`
-- `dup_n` (function) `src/webext.c:17` `static char *dup_n(const char *s, size_t n)`
-- `lower` (function) `src/webext.c:26` `static char lower(char c)`
-- `eq_ci` (function) `src/webext.c:28` `static int eq_ci(const char *a, size_t al, const char *b, size_t bl)`
-- `list_free` (function) `src/webext.c:34` `static void list_free(wx_list *l)`
-- `star_match` (function) `src/webext.c:42` `static int star_match(const char *p, size_t pl, const char *s, size_t sl, int qmark)` -- static int eq_ci(const char *a, size_t al, const char *b, size_t bl) { if (al != bl) return 0; for (size_t i = 0; i...
-- `wx_path_ok` (function) `src/webext.c:56` `int wx_path_ok(const char *rel)`
-- `split_url` (function) `src/webext.c:81` `static int split_url(const char *url, url_parts *u)`
-- `scheme_is` (function) `src/webext.c:109` `static int scheme_is(const url_parts *u, const char *s)`
-- `web_scheme` (function) `src/webext.c:111` `static int web_scheme(const url_parts *u)`
-- `wx_match_pattern` (function) `src/webext.c:115` `int wx_match_pattern(const char *pattern, const char *url)`
-- `wx_glob` (function) `src/webext.c:162` `int wx_glob(const char *glob, const char *url)`
-- `url_no_fragment` (function) `src/webext.c:167` `static size_t url_no_fragment(const char *url)`
-- `any_pattern` (function) `src/webext.c:169` `static int any_pattern(const wx_list *l, const char *url)`
-- `any_glob` (function) `src/webext.c:174` `static int any_glob(const wx_list *l, const char *url)`
-- `wx_cscript_applies` (function) `src/webext.c:183` `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)`
-- `ok` (function) `src/webext.c:197` `* 0 ok (absent key = empty list), -1 the entry must be dropped. */ _Static_assert(WX_MAX_FILES <= 32u, "one bit per...`
-- `read_list` (function) `src/webext.c:199` `static int read_list(const jsl_doc *d, int obj, const char *key, int path_mode, wx_list *l, uint3...`
-- `cscript_free` (function) `src/webext.c:230` `static void cscript_free(wx_cscript *c)`
-- `read_cscript` (function) `src/webext.c:238` `static int read_cscript(const jsl_doc *d, int o, int registered, wx_cscript *c)`
-- `read_cscripts` (function) `src/webext.c:266` `static int read_cscripts(const jsl_doc *d, int cs, size_t cap, int registered, wx_manifest *out)` -- else if (strcmp(ra, "document_end") == 0) c->run_at = WX_RUN_END; else if (strcmp(ra, "document_idle") == 0)...
-- `wx_cscripts_parse` (function) `src/webext.c:277` `wx_status wx_cscripts_parse(const char *arr, size_t len, wx_manifest *out)`
-- `sanitized_id` (function) `src/webext.c:290` `static char *sanitized_id(const char *s, int braces)`
-- `text_field` (function) `src/webext.c:304` `static char *text_field(const jsl_doc *d, int root, const char *key)`
-- `gecko_id` (function) `src/webext.c:311` `static const char *gecko_id(const jsl_doc *d, int root)`
-- `wx_manifest_free` (function) `src/webext.c:321` `void wx_manifest_free(wx_manifest *m)`
-- `has_permission` (function) `src/webext.c:338` `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
-- `read_dnr` (function) `src/webext.c:350` `static int read_dnr(const jsl_doc *d, int root, wx_manifest *m)` -- The declared static rulesets of declarative_net_request, with their ids and which are enabled * (the first...
-- `read_bg` (function) `src/webext.c:399` `static int read_bg(const jsl_doc *d, int root, wx_manifest *m)`
-- `read_pages` (function) `src/webext.c:429` `static int read_pages(const jsl_doc *d, int root, wx_manifest *m)`
-- `wx_ext_url` (function) `src/webext.c:444` `int wx_ext_url(const char *url, char *id, size_t id_cap, char *path, size_t path_cap)`
-- `wx_ext_canonical` (function) `src/webext.c:471` `int wx_ext_canonical(const char *url, char *out, size_t cap)`
-- `wx_manifest_parse` (function) `src/webext.c:485` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
-- `name_char` (function) `src/webext.c:524` `static int name_char(char c)`
-- `message_of` (function) `src/webext.c:528` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
-- `wx_i18n_expand` (function) `src/webext.c:538` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
-- `le32` (function) `src/webext.c:569` `static void le32(uint8_t *p, uint32_t v)`
-- `rd32` (function) `src/webext.c:570` `static uint32_t rd32(const uint8_t *p)`
-- `wx_buf_init` (function) `src/webext.c:572` `void wx_buf_init(wx_buf *b)`
-- `wx_buf_free` (function) `src/webext.c:574` `void wx_buf_free(wx_buf *b)`
-- `wx_buf_add` (function) `src/webext.c:576` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
-- `wx_buf_mark` (function) `src/webext.c:604` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
-- `wx_buf_rollback` (function) `src/webext.c:609` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
-- `wx_buf_take` (function) `src/webext.c:615` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
-- `wx_empty_bundle` (function) `src/webext.c:626` `uint8_t *wx_empty_bundle(size_t *len)`
-- `wx_bundle_ext_mask` (function) `src/webext.c:635` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
-- `wx_bundle_decode` (function) `src/webext.c:652` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-- `sput` (function) `src/webext.c:1001` `static void sput(sbuf *s, const char *t, size_t l)`
-- `ident_ok` (function) `src/webext.c:1019` `static int ident_ok(const char *c)`
-- `leads` (function) `src/webext.c:1031` `* page code leads (through .constructor) to the PAGE's Function, never to this global. */
-static ...`
-- `wx_js_world` (function) `src/webext.c:1070` `char *wx_js_world(const wx_item *meta, const char *chan, size_t *len)`
-- `SLIT` (function) `src/webext.c:1074` `SLIT(&s, "(function()`
-- `wx_js_user_world` (function) `src/webext.c:1095` `char *wx_js_user_world(size_t *len)`
-- `SLIT` (function) `src/webext.c:1098` `SLIT(&s, "(function()`
-- `wx_js_user_begin` (function) `src/webext.c:1106` `char *wx_js_user_begin(const char *metadata, size_t mlen, size_t *len)`
-- `SLIT` (function) `src/webext.c:1110` `SLIT(&s, "(function()`
-- `wx_js_inject_main` (function) `src/webext.c:1119` `char *wx_js_inject_main(const char *chan, uint64_t id, const char *json, size_t jlen, size_t *len)`
-- `SLIT` (function) `src/webext.c:1126` `SLIT(&s, "(function()`
-- `wx_js_program_ch` (function) `src/webext.c:1139` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
-          ...`
-- `SLIT` (function) `src/webext.c:1153` `SLIT(&s, "(function()`
-
-## src/webext_store.c
-Depends on: `include/ext_api.h`, `include/header_ops.h`, `include/json_lite.h`, `include/req_meta.h`, `include/url.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
-- `read_beneath` (function) `src/webext_store.c:80` `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` -- Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it * whole when it is a regular...
-- `src_read` (function) `src/webext_store.c:125` `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
-- `files_free` (function) `src/webext_store.c:134` `static void files_free(wxs_file *f, size_t n)`
-- `entries_free` (function) `src/webext_store.c:142` `static void entries_free(wxs_entry *en, const wx_manifest *m)`
-- `dyn_free` (function) `src/webext_store.c:150` `static void dyn_free(wxs_dyn *d)`
-- `ext_free` (function) `src/webext_store.c:158` `static void ext_free(wxs_ext *x)`
-- `read_list` (function) `src/webext_store.c:175` `static wxs_file *read_list(const wxs_src *src, const wx_list *l, uint32_t code)` -- free(x->war); free(x->war_body); free(x->net_on); free(x->net_rules); files_free(x->bg, x->m.bg_scripts.n)...
-- `messages_of` (function) `src/webext_store.c:188` `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` -- /* code: bit i set when entry i is the text itself (wx_cscripts_parse). static wxs_file *read_list(const wxs_src...
-- `package_suffix` (function) `src/webext_store.c:205` `static const char *package_suffix(const char *name)`
-- `src_close` (function) `src/webext_store.c:242` `static void src_close(wxs_src *src, char *pkg)`
-- `net_build` (function) `src/webext_store.c:250` `static dnr_engine *net_build(const wxs_store *s, int verbose)` -- A new engine from every extension's enabled rulesets and run-time rules (spec/dnr.md 1b), * read again from its package.
-- `war_extend` (function) `src/webext_store.c:274` `static void war_extend(wxs_store *s, const dnr_engine *e)` -- The files the engine's redirects name, read from each package and appended to its table. * Only this (the writer)...
-- `net_start` (function) `src/webext_store.c:299` `static void net_start(wxs_store *s)` -- char *b = src_read(&x->src, paths[k], WX_MAX_FILE_BYTES, &n); char *p = b ? strdup(paths[k]) : NULL; if (p == NULL)...
-- `load_one` (function) `src/webext_store.c:304` `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
-- `name_cmp` (function) `src/webext_store.c:383` `static int name_cmp(const void *a, const void *b)`
-- `load_into` (function) `src/webext_store.c:385` `static void load_into(wxs_store *s, const char *root)`
-- `wxs_is_disabled` (function) `src/webext_store.c:407` `int wxs_is_disabled(const char *name)`
-- `store_new` (function) `src/webext_store.c:412` `static wxs_store *store_new(void)`
-- `wxs_load_root` (function) `src/webext_store.c:426` `wxs_store *wxs_load_root(const char *root)`
-- `wxs_load_dirs` (function) `src/webext_store.c:434` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
-- `wxs_count` (function) `src/webext_store.c:447` `size_t wxs_count(const wxs_store *s)`
-- `wxs_id` (function) `src/webext_store.c:448` `const char *wxs_id(const wxs_store *s, size_t i)`
-- `wxs_name` (function) `src/webext_store.c:449` `const char *wxs_name(const wxs_store *s, size_t i)`
-- `wxs_bundle_for` (function) `src/webext_store.c:478` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
-- `wxs_styles` (function) `src/webext_store.c:502` `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
-- `wxs_ext_applies` (function) `src/webext_store.c:513` `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame)`
-- `wxs_manifest_json` (function) `src/webext_store.c:525` `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_meta` (function) `src/webext_store.c:532` `const char *wxs_meta(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_set_dynamic` (function) `src/webext_store.c:539` `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len)`
-- `dnr_type_of` (function) `src/webext_store.c:566` `static dnr_type dnr_type_of(int dest)`
-- `ext_may` (function) `src/webext_store.c:585` `static int ext_may(void *ctx, int ext)` -- case RQM_SCRIPT: case RQM_MODULE: case RQM_WORKER: return DNR_T_SCRIPT; case RQM_IMAGE:    return DNR_T_IMAGE; case...
-- `wxs_net_route` (function) `src/webext_store.c:591` `dnr_result wxs_net_route(const wxs_store *s, const char *url, const char *initiator, int dest, co...`
-- `wxs_net_decide` (function) `src/webext_store.c:604` `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
-- `header_block` (function) `src/webext_store.c:608` `static size_t header_block(const wxs_hdr_ask *a, const char *url, const char *method, int respons...`
-- `wxs_request_headers` (function) `src/webext_store.c:620` `size_t wxs_request_headers(void *ctx, const char *url, const char *method, const char *lines, cha...`
-- `wxs_response_headers` (function) `src/webext_store.c:625` `char *wxs_response_headers(const wxs_hdr_ask *a, const char *url, const char *method, const char ...`
-- `wxs_redirect_body` (function) `src/webext_store.c:632` `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
-- `wxs_mime_of` (function) `src/webext_store.c:645` `const char *wxs_mime_of(const char *path)`
-- `wxs_net_rule_count` (function) `src/webext_store.c:661` `size_t wxs_net_rule_count(const wxs_store *s)`
-- `wxs_set_net` (function) `src/webext_store.c:670` `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len,
-              ...`
-- `wxs_free` (function) `src/webext_store.c:716` `void wxs_free(wxs_store *s)`
-- `wxs_ext_id` (function) `src/webext_store.c:728` `const char *wxs_ext_id(const wxs_store *s, size_t ext)`
-- `wxs_read` (function) `src/webext_store.c:732` `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)`
-- `wxs_bg_bundle` (function) `src/webext_store.c:741` `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_ext_index` (function) `src/webext_store.c:758` `size_t wxs_ext_index(const wxs_store *s, const char *id)`
-- `wxs_has_action` (function) `src/webext_store.c:765` `int wxs_has_action(const wxs_store *s, size_t ext)`
-- `wxs_popup` (function) `src/webext_store.c:769` `const char *wxs_popup(const wxs_store *s, size_t ext)`
-- `wxs_options` (function) `src/webext_store.c:773` `const char *wxs_options(const wxs_store *s, size_t ext)`
-- `wxs_page_bundle` (function) `src/webext_store.c:777` `uint8_t *wxs_page_bundle(const wxs_store *s, size_t ext, int popup, size_t *len)`
-- `wxs_page_read` (function) `src/webext_store.c:795` `char *wxs_page_read(const wxs_store *s, const char *page_url, const char *url, size_t *len, const...`
-- `wxs_bg_path` (function) `src/webext_store.c:813` `const char *wxs_bg_path(const wxs_store *s, size_t ext)`
-- `wxs_bg_doc` (function) `src/webext_store.c:818` `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_apply_api` (function) `src/webext_store.c:852` `int wxs_apply_api(wxs_store *s, const xa_state *api, size_t ext, const xa_result *res)`
-- `wxs_host_allowed` (function) `src/webext_store.c:872` `int wxs_host_allowed(const wxs_store *s, size_t ext, const char *url)`
-
-## src/webfont.c
-Depends on: `include/data_url.h`, `include/webfont.h`
-- `candidates` (function) `src/webfont.c:7` `* understanding just far enough to find candidates (family + first url() per * src entry + weight/style descriptors);`
-- `is_ws` (function) `src/webfont.c:19` `static int is_ws(char c)`
-- `lower_ch` (function) `src/webfont.c:23` `static int lower_ch(char c)`
-- `ci_eq_span` (function) `src/webfont.c:28` `static int ci_eq_span(const char *s, size_t n, const char *kw)` -- #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c) { return c == ' ' || c == '\t'...
-- `wf_list_free` (function) `src/webfont.c:49` `void wf_list_free(wf_list *l)`
-- `wf_ref_move` (function) `src/webfont.c:64` `void wf_ref_move(wf_ref *dst, wf_ref *src)`
-- `wf_supported_format` (function) `src/webfont.c:74` `int wf_supported_format(const char *fmt)`
-- `emit_slot` (function) `src/webfont.c:86` `static wf_ref *emit_slot(wf_list *out)` -- The base token: `woff2-variations` and `woff2 supports variations` (which the * scanner may have truncated) name the...
-- `emit_family_format` (function) `src/webfont.c:101` `static void emit_family_format(wf_ref *r, const char *family, const char *format)`
-- `span_is_data` (function) `src/webfont.c:117` `static int span_is_data(const char *span, size_t slen)` -- if (fl >= WF_FAMILY_MAX) fl = WF_FAMILY_MAX - 1; memcpy(r->family, family, fl); r->family[fl] = '\0'; if (format !=...
-- `emit` (function) `src/webfont.c:129` `static void emit(wf_list *out, const char *family,
-                 const char *url, size_t ulen,...` -- /* True when span[0,slen) is a data: URL (case-insensitive scheme). static int span_is_data(const char *span, size_t...
-- `emit_data` (function) `src/webfont.c:146` `static void emit_data(wf_list *out, const char *family,
-                      const char *span, s...` -- Appends one data: ref, decoding the bytes NOW (a data: URL never fits url[]; * the bytes ride the ref instead).
-- `range_hex` (function) `src/webfont.c:181` `static size_t range_hex(const char *s, size_t n, unsigned long *lo, unsigned long *hi)` -- free(bytes); return; } emit_family_format(r, family, format); r->url[0] = '\0'; r->bold = bold ?
-- `range_covers` (function) `src/webfont.c:199` `static int range_covers(const char *s, size_t n, unsigned long cp)` -- Whether a unicode-range value (CSS Fonts 4 4.5) holds cp.
-- `has_face` (function) `src/webfont.c:219` `static int has_face(const wf_list *l, const char *family, int bold, int italic)`
-- `scan_face_block` (function) `src/webfont.c:230` `static void scan_face_block(const char *s, size_t bstart, size_t bend,
-                          ...` -- Parses one @font-face {...} body (bstart..bend, braces excluded) into the block's family/weight/style, then emits...
-- `lower_ch` (function) `src/webfont.c:368` `&& lower_ch(s[k]) == 's' && k + 3 < bend
-                && lower_ch(s[k + 1]) == 'r' && lower_ch...`
-- `wf_declares_face` (function) `src/webfont.c:484` `int wf_declares_face(const char *css, size_t len)`
-- `wf_scan` (function) `src/webfont.c:496` `int wf_scan(const char *css, size_t len, wf_list *out)`
-
-## src/webfont_load.c
-Depends on: `include/data_url.h`, `include/req_meta.h`, `include/text_shape.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
-- `font_magic` (function) `src/webfont_load.c:22` `static int font_magic(const char *b, size_t n)` -- A font by its first bytes.
-- `key_find` (function) `src/webfont_load.c:52` `static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i)`
-- `ref` (function) `src/webfont_load.c:158` `* their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);`
-- `process_refs` (function) `src/webfont_load.c:166` `static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs, const char *base_url)` -- The registry keeps one face per family, weight and slant: the one that holds the letters wins over a script or...
-- `scan_inline` (function) `src/webfont_load.c:179` `static void scan_inline(const char *html, size_t len, const char *page_url,
-                     ...` -- Finds inline <style>...</style> bodies in html (case-insensitive tags) and processes each sheet's refs against the...
-- `document_pass` (function) `src/webfont_load.c:230` `static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
-- `wf_load_document` (function) `src/webfont_load.c:265` `int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                     co...`
-- `wf_prefetch_document` (function) `src/webfont_load.c:271` `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
-
-## src/wire_h2.c
-Depends on: `include/wire_identity.h`
-- `real_of` (function) `src/wire_h2.c:30` `static void *real_of(const char *name)` -- _Static_assert(sizeof(wid_h2_setting) == sizeof(nghttp2_settings_entry), "settings layout")...
-- `nghttp2_submit_settings` (function) `src/wire_h2.c:32` `WH2_EXPORT int nghttp2_submit_settings(nghttp2_session *session, uint8_t flags,
-                 ...`
-- `nghttp2_session_set_local_window_size` (function) `src/wire_h2.c:42` `WH2_EXPORT int nghttp2_session_set_local_window_size(nghttp2_session *session, uint8_t flags,
-   ...`
-- `nghttp2_submit_request` (function) `src/wire_h2.c:50` `WH2_EXPORT int32_t nghttp2_submit_request(nghttp2_session *session,
-                             ...`
-
-## src/wire_identity.c
-Depends on: `include/wire_identity.h`
-- `wid_h2_settings` (function) `src/wire_identity.c:8` `size_t wid_h2_settings(wid_h2_setting *out, size_t cap)`
-- `wid_h2_rank` (function) `src/wire_identity.c:20` `int wid_h2_rank(const uint8_t *name, size_t len)`
-- `wid_h2_order` (function) `src/wire_identity.c:40` `size_t wid_h2_order(const wid_h2_hdr *in, size_t n, wid_h2_hdr *out, size_t cap)`
-- `wid_rsl_parse` (function) `src/wire_identity.c:57` `int wid_rsl_parse(const uint8_t *in, size_t len, unsigned *fragment)`
-- `wid_ech_grease` (function) `src/wire_identity.c:65` `size_t wid_ech_grease(const uint8_t *rnd, size_t rnd_len, uint8_t *out, size_t cap)`
-
-## src/wire_tls.c
-Depends on: `include/wire_identity.h`, `include/wire_tls.h`
-- `add_ext` (function) `src/wire_tls.c:10` `static int add_ext(SSL *s, unsigned int type, unsigned int context, const unsigned char **out,
-  ...`
-- `free_ext` (function) `src/wire_tls.c:40` `static void free_ext(SSL *s, unsigned int type, unsigned int context, const unsigned char *out,
+## src/select_menu.c
+Depends on: `include/select_menu.h`
+- `put_clean` (function) `src/select_menu.c:11` `static void put_clean(char *o, const char *s, size_t n)`
+- `sm_append` (function) `src/select_menu.c:15` `int sm_append(sm_buf *b, unsigned flags, const char *value, size_t vlen, const char *label, size_...`
+- `next_record` (function) `src/select_menu.c:40` `static int next_record(const char **p, sm_opt *o)` -- char *o = b->s + b->n; o++ = (char)('0' + (flags & SM_FLAGS)); put_clean(o, value, vlen); o += vlen; o++ =...
+- `sm_parse` (function) `src/select_menu.c:57` `size_t sm_parse(const char *opts, int visible, sm_opt *out, size_t cap)`
+- `sm_current` (function) `src/select_menu.c:70` `int sm_current(const char *opts, int choice, sm_opt *out)`
+- `sm_pickable` (function) `src/select_menu.c:85` `int sm_pickable(const sm_opt *o)`
+- `sm_step` (function) `src/select_menu.c:87` `int sm_step(const sm_opt *o, size_t n, int from, int dir, size_t steps)`
+- `low` (function) `src/select_menu.c:100` `static char low(char c)`
+- `sm_type` (function) `src/select_menu.c:102` `int sm_type(const sm_opt *o, size_t n, int from, const char *prefix, size_t len)`
+- `sm_place` (function) `src/select_menu.c:117` `int sm_place(double ax, double ay, double aw, double ah, double want_w, size_t n, double row_h,
  ...`
-- `parse_ext` (function) `src/wire_tls.c:46` `static int parse_ext(SSL *s, unsigned int type, unsigned int context, const unsigned char *in,
-  ...`
-- `wtl_apply` (function) `src/wire_tls.c:68` `int wtl_apply(void *ssl_ctx, const wtl_opts *opts)`
+- `sm_scroll` (function) `src/select_menu.c:139` `size_t sm_scroll(const sm_box *b, size_t n, size_t first, int row)`
+- `sm_row_at` (function) `src/select_menu.c:146` `int sm_row_at(const sm_box *b, size_t n, size_t first, double px, double py)`
 
-## src/wl_display.c
-Depends on: `include/wl_display.h`
-- `wd_index` (function) `src/wl_display.c:13` `static int wd_index(const char *name, unsigned long *idx)`
-- `wd_pick` (function) `src/wl_display.c:27` `int wd_pick(const char *const *names, size_t n, char *out, size_t cap)`
-- `wd_resolve_env` (function) `src/wl_display.c:42` `int wd_resolve_env(void)`
+## src/settings_page.c
+Depends on: `include/settings_page.h`, `include/utf8_step.h`
+- `stp_cat_name` (function) `src/settings_page.c:45` `const char *stp_cat_name(stp_cat c)`
+- `stp_cat_title` (function) `src/settings_page.c:49` `const char *stp_cat_title(stp_cat c)`
+- `stp_list_file` (function) `src/settings_page.c:53` `const char *stp_list_file(stp_list l)`
+- `stp_cat_from_query` (function) `src/settings_page.c:57` `stp_cat stp_cat_from_query(const char *query)`
+- `stp_line_h` (function) `src/settings_page.c:69` `double stp_line_h(stp_font f)`
+- `stp_wrap` (function) `src/settings_page.c:78` `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len)`
+- `add` (function) `src/settings_page.c:114` `static stp_item *add(builder *b, stp_kind k, stp_act act, int arg, stp_rect r)`
+- `fold` (function) `src/settings_page.c:128` `static char fold(char c)`
+- `match` (function) `src/settings_page.c:130` `static void match(builder *b, const char *text)`
+- `height_of` (function) `src/settings_page.c:139` `static double height_of(const builder *b, const char *s, double w, stp_font f)`
+- `text_row` (function) `src/settings_page.c:149` `static void text_row(builder *b, stp_kind k, stp_font f, const char *text)`
+- `open_group` (function) `src/settings_page.c:159` `static void open_group(builder *b, const char *title, const char *hint)`
+- `close_group` (function) `src/settings_page.c:178` `static void close_group(builder *b)`
+- `choice` (function) `src/settings_page.c:194` `static void choice(builder *b, stp_kind k, stp_act act, int arg, int on, const char *label, const...` -- b->o->n = b->g_n; b->y = b->g_y; return; } b->titled = 1; b->y += PAD_CARD_Y; if (b->g_card < b->o->n) { stp_item *c...
+- `opt` (function) `src/settings_page.c:205` `static void opt(builder *b, stp_opt o, const char *label, const char *sub)`
+- `fact` (function) `src/settings_page.c:209` `static void fact(builder *b, const char *text)`
+- `shortcut` (function) `src/settings_page.c:218` `static void shortcut(builder *b, const char *keys, const char *what)`
+- `flow_open` (function) `src/settings_page.c:230` `static flow flow_open(builder *b)`
+- `flow_put` (function) `src/settings_page.c:235` `static stp_item *flow_put(builder *b, flow *f, stp_kind k, stp_act act, int arg, double w, const ...`
+- `flow_close` (function) `src/settings_page.c:246` `static void flow_close(builder *b)`
+- `button` (function) `src/settings_page.c:248` `static stp_item *button(builder *b, flow *f, stp_act act, int arg, const char *label)`
+- `field` (function) `src/settings_page.c:253` `static void field(builder *b, stp_field id, const char *label, const char *placeholder)`
+- `cat_general` (function) `src/settings_page.c:264` `static void cat_general(builder *b)`
+- `cat_sites` (function) `src/settings_page.c:299` `static void cat_sites(builder *b)`
+- `cat_privacy` (function) `src/settings_page.c:349` `static void cat_privacy(builder *b)`
+- `cat_network` (function) `src/settings_page.c:384` `static void cat_network(builder *b)`
+- `cat_identity` (function) `src/settings_page.c:403` `static void cat_identity(builder *b)`
+- `stp_store_url` (function) `src/settings_page.c:426` `const char *stp_store_url(int store)`
+- `cat_extensions` (function) `src/settings_page.c:434` `static void cat_extensions(builder *b)`
+- `cat_about` (function) `src/settings_page.c:472` `static void cat_about(builder *b)`
+- `build_cat` (function) `src/settings_page.c:504` `static void build_cat(builder *b, stp_cat c)`
+- `sane` (function) `src/settings_page.c:518` `static double sane(double v)`
+- `stp_build` (function) `src/settings_page.c:520` `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
+- `stp_hit` (function) `src/settings_page.c:568` `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
+- `stp_step` (function) `src/settings_page.c:579` `int stp_step(const stp_layout *l, int from, int dir)`
+- `stp_find` (function) `src/settings_page.c:590` `int stp_find(const stp_layout *l, int act, int arg)`
 
-## src/wl_guard.c
-Depends on: `include/wl_guard.h`
-- `guard_main` (function) `src/wl_guard.c:26` `static void *guard_main(void *arg)`
-- `wlg_start` (function) `src/wl_guard.c:45` `wl_guard *wlg_start(struct wl_display *display)`
-- `wlg_stop` (function) `src/wl_guard.c:61` `void wlg_stop(wl_guard *g)`
+## src/sha2.c
+Depends on: `include/sha2.h`
+- `sha_digest_len` (function) `src/sha2.c:12` `size_t sha_digest_len(sha_alg alg)`
+- `ieq` (function) `src/sha2.c:22` `static int ieq(const char *a, const char *b)`
+- `sha_alg_from_name` (function) `src/sha2.c:31` `int sha_alg_from_name(const char *name, sha_alg *out)`
+- `be32` (function) `src/sha2.c:40` `static uint32_t be32(const uint8_t *p)`
+- `be64` (function) `src/sha2.c:43` `static uint64_t be64(const uint8_t *p)`
+- `put32` (function) `src/sha2.c:44` `static void put32(uint8_t *p, uint32_t v)`
+- `put64` (function) `src/sha2.c:45` `static void put64(uint8_t *p, uint64_t v)`
+- `pad_tail` (function) `src/sha2.c:49` `static size_t pad_tail(uint8_t *blk, size_t bs, size_t lenbytes, const uint8_t *tail, size_t tl,
+...` -- Pads the tail of a message into at most two blocks of `bs` bytes with a `lenbytes`-byte * big-endian bit length.
+- `sha1_block` (function) `src/sha2.c:61` `static void sha1_block(uint32_t h[5], const uint8_t *p)`
+- `sha256_block` (function) `src/sha2.c:88` `static void sha256_block(uint32_t h[8], const uint8_t *p)`
+- `sha512_block` (function) `src/sha2.c:131` `static void sha512_block(uint64_t h[8], const uint8_t *p)`
+- `sha_digest` (function) `src/sha2.c:152` `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out)`
 
-## src/ws_hub.c
-Depends on: `include/ws_hub.h`
-- `dup_str` (function) `src/ws_hub.c:54` `static char *dup_str(const char *s)`
-- `job_free` (function) `src/ws_hub.c:63` `static void job_free(wh_job *j)`
-- `job_str` (function) `src/ws_hub.c:71` `static int job_str(wh_job *j, size_t slot, const char **field)` -- if (n == (size_t)-1) return NULL; char *d = (char *)malloc(n + 1); if (d != NULL) memcpy(d, s, n + 1); return d; }...
-- `open_thread` (function) `src/ws_hub.c:79` `static void *open_thread(void *arg)`
-- `conn_clear` (function) `src/ws_hub.c:98` `static void conn_clear(wh_conn *c)`
-- `find_id` (function) `src/ws_hub.c:104` `static wh_conn *find_id(wh_hub *h, int id)`
-- `find_token` (function) `src/ws_hub.c:110` `static wh_conn *find_token(wh_hub *h, uint64_t token)`
-- `wh_new` (function) `src/ws_hub.c:116` `wh_hub *wh_new(void)`
-- `wh_free` (function) `src/ws_hub.c:129` `void wh_free(wh_hub *h)`
-- `wh_notify_fd` (function) `src/ws_hub.c:144` `int wh_notify_fd(const wh_hub *h)`
-- `wh_open_async` (function) `src/ws_hub.c:148` `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg)`
-- `wh_on_notify` (function) `src/ws_hub.c:191` `void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)`
-- `wh_send` (function) `src/ws_hub.c:220` `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary)`
-- `wh_close` (function) `src/ws_hub.c:227` `void wh_close(wh_hub *h, int id)`
-- `wh_close_all` (function) `src/ws_hub.c:233` `void wh_close_all(wh_hub *h)`
-- `wh_poll_fds` (function) `src/ws_hub.c:239` `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap)`
-- `fail_conn` (function) `src/ws_hub.c:257` `static void fail_conn(wh_conn *c, int id, wh_emit_fn emit, void *ctx)` -- const wh_conn *c = &h->c[i]; if (!c->used || c->pending || c->ws == NULL) continue; int fd = sf_ws_fd(c->ws); if (fd...
-- `wh_on_readable` (function) `src/ws_hub.c:265` `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx)`
-- `wh_count` (function) `src/ws_hub.c:313` `size_t wh_count(const wh_hub *h)`
+## src/sheet_cache.c
+Depends on: `include/css_select.h`, `include/freedom_config.h`, `include/sheet_cache.h`
+- `shc_probe_match` (function) `src/sheet_cache.c:49` `static int shc_probe_match(void *ctx, const struct css_sel *sel)`
+- `shc_queries_free` (function) `src/sheet_cache.c:69` `static void shc_queries_free(shc_query *q, size_t n)`
+- `shc_dup` (function) `src/sheet_cache.c:74` `static char *shc_dup(const char *src, size_t len)`
+- `shc_sheet_destroy` (function) `src/sheet_cache.c:83` `static void shc_sheet_destroy(shc_sheet *s)`
+- `shc_new` (function) `src/sheet_cache.c:92` `shc_cache *shc_new(size_t max_text_bytes)`
+- `shc_release` (function) `src/sheet_cache.c:99` `void shc_release(shc_sheet *s)`
+- `shc_free` (function) `src/sheet_cache.c:104` `void shc_free(shc_cache *c)`
+- `shc_css` (function) `src/sheet_cache.c:110` `const css_sheet *shc_css(const shc_sheet *s)`
+- `shc_current` (function) `src/sheet_cache.c:114` `const css_sheet *shc_current(const shc_cache *c)`
+- `shc_current_text` (function) `src/sheet_cache.c:118` `const char *shc_current_text(const shc_cache *c, size_t *len)`
+- `shc_stats_get` (function) `src/sheet_cache.c:124` `void shc_stats_get(const shc_cache *c, shc_stats *out)`
+- `shc_key_matches` (function) `src/sheet_cache.c:130` `static int shc_key_matches(const shc_sheet *s, const shc_key *k)`
+- `shc_key_store` (function) `src/sheet_cache.c:152` `static int shc_key_store(shc_sheet *s, const shc_key *k)` -- Copies the static key into *s.
+- `shc_set_clock` (function) `src/sheet_cache.c:176` `void shc_set_clock(shc_cache *c, uint64_t (*now_us)(void))`
+- `shc_acquire` (function) `src/sheet_cache.c:180` `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)`
 
-## src/xfer_loop.c
-Depends on: `include/xfer_loop.h`
-- `finish` (function) `src/xfer_loop.c:30` `static void finish(xl_job *j, CURLcode rc)`
-- `admit_queued` (function) `src/xfer_loop.c:38` `static void admit_queued(void)`
-- `collect_finished` (function) `src/xfer_loop.c:51` `static void collect_finished(void)`
-- `loop_main` (function) `src/xfer_loop.c:64` `static void *loop_main(void *arg)`
-- `start_loop` (function) `src/xfer_loop.c:76` `static void start_loop(void)`
-- `xl_run` (function) `src/xfer_loop.c:96` `CURLcode xl_run(CURL *h)`
+## src/shims/clone.js
+Depends on: `src/shims/platform.js`
+Imported by: `src/shims/platform.js`, `src/shims/worker.js`
+- `fail` (function) `src/shims/clone.js:8`
+- `plain` (function) `src/shims/clone.js:12` -- Structured clone (HTML 2.7, spec/js_clone.md): one algorithm for structuredClone, workers, ports and * windows.
+- `platform` (function) `src/shims/clone.js:24` -- const known = new WeakMap(), ERR = ['Error', 'EvalError', 'RangeError', 'ReferenceError', 'SyntaxError'...
+- `kind` (function) `src/shims/clone.js:40`
+- `transfers` (function) `src/shims/clone.js:49` -- return undefined; } /* The kind of a value, with the brand of the builtin behind its tag checked. const BRAND = {...
+- `clone` (function) `src/shims/clone.js:63` -- function transfers(list, self) { const ports = [], bufs = [], seen = new Set(); if (list === undefined || list ===...
+- `put` (function) `src/shims/clone.js:69` -- if (g.MessagePort && t instanceof g.MessagePort) ports.push(t); else if (call(OTS, t) === '[object ArrayBuffer]') {...
+- `copy` (function) `src/shims/clone.js:70`
+- `json` (function) `src/shims/clone.js:114`
+- `set` (function) `src/shims/clone.js:160`
+- `build` (function) `src/shims/clone.js:163`
+
+## src/shims/dom_more.js
+- `num` (function) `src/shims/dom_more.js:6`
+- `attr` (function) `src/shims/dom_more.js:7`
+- `setNum` (function) `src/shims/dom_more.js:8`
+- `list` (function) `src/shims/dom_more.js:9`
+- `min` (method) `src/shims/dom_more.js:13`
+- `max` (method) `src/shims/dom_more.js:14`
+- `value` (method) `src/shims/dom_more.js:15`
+- `low` (method) `src/shims/dom_more.js:16`
+- `high` (method) `src/shims/dom_more.js:17`
+- `optimum` (method) `src/shims/dom_more.js:18`
+- `VideoPlaybackQuality.constructor` (method) `src/shims/dom_more.js:33`
+- `VideoPlaybackQuality.creationTime` (method) `src/shims/dom_more.js:34`
+- `VideoPlaybackQuality.fastSeek` (method) `src/shims/dom_more.js:41`
+- `VideoPlaybackQuality.defaultMuted` (method) `src/shims/dom_more.js:42`
+- `VideoPlaybackQuality.preservesPitch` (method) `src/shims/dom_more.js:43`
+- `VideoPlaybackQuality.mediaKeys` (method) `src/shims/dom_more.js:44`
+- `VideoPlaybackQuality.caretRangeFromPoint` (method) `src/shims/dom_more.js:49`
+- `VideoPlaybackQuality.replaceChildren` (method) `src/shims/dom_more.js:55`
+- `VideoPlaybackQuality.moveBefore` (method) `src/shims/dom_more.js:56`
+- `DOMPointReadOnly.constructor` (method) `src/shims/dom_more.js:65`
+- `DOMPointReadOnly.fromPoint` (method) `src/shims/dom_more.js:66`
+- `DOMPointReadOnly.matrixTransform` (method) `src/shims/dom_more.js:67`
+- `DOMPointReadOnly.toJSON` (method) `src/shims/dom_more.js:68`
+- `read` (function) `src/shims/dom_more.js:116`
+
+## src/shims/event_source.js
+- `EventSource.constructor` (method) `src/shims/event_source.js:8`
+- `EventSource.url` (method) `src/shims/event_source.js:9`
+- `EventSource.#fail` (method) `src/shims/event_source.js:10`
+- `EventSource.#again` (method) `src/shims/event_source.js:11` -- fail() { V.get(this).state = 2; this.dispatchEvent(new g.Event('error')); }
+- `EventSource.#open` (method) `src/shims/event_source.js:12` -- fail() { V.get(this).state = 2; this.dispatchEvent(new g.Event('error')); } again() { const s = V.get(this); if...
+- `EventSource.#feed` (method) `src/shims/event_source.js:18`
+
+## src/shims/font_face.js
+- `clean` (function) `src/shims/font_face.js:17` -- downloads it through its own gate (spec/webfont.md).
+- `source` (function) `src/shims/font_face.js:22`
+- `urls` (function) `src/shims/font_face.js:27`
+- `embedded` (function) `src/shims/font_face.js:32`
+- `FontFace.constructor` (method) `src/shims/font_face.js:43`
+- `FontFace.family` (method) `src/shims/font_face.js:59`
+- `FontFace.family` (method) `src/shims/font_face.js:60`
+- `FontFace.status` (method) `src/shims/font_face.js:61`
+- `FontFace.loaded` (method) `src/shims/font_face.js:62`
+- `FontFace.load` (method) `src/shims/font_face.js:63`
+- `settle` (function) `src/shims/font_face.js:83`
+- `rule` (function) `src/shims/font_face.js:88`
+- `reset` (function) `src/shims/font_face.js:99`
+- `touch` (function) `src/shims/font_face.js:100`
+- `FontFaceSet.constructor` (method) `src/shims/font_face.js:103`
+- `FontFaceSet.add` (method) `src/shims/font_face.js:104`
+- `FontFaceSet.delete` (method) `src/shims/font_face.js:115`
+- `FontFaceSet.clear` (method) `src/shims/font_face.js:116`
+- `FontFaceSet.has` (method) `src/shims/font_face.js:117`
+- `FontFaceSet.size` (method) `src/shims/font_face.js:118`
+- `FontFaceSet.entries` (method) `src/shims/font_face.js:119`
+- `FontFaceSet.keys` (method) `src/shims/font_face.js:120`
+- `FontFaceSet.values` (method) `src/shims/font_face.js:121`
+- `FontFaceSet.forEach` (method) `src/shims/font_face.js:122`
+- `FontFaceSet.ready` (method) `src/shims/font_face.js:124`
+- `FontFaceSet.status` (method) `src/shims/font_face.js:125`
+- `FontFaceSet.check` (method) `src/shims/font_face.js:126`
+- `FontFaceSet.load` (method) `src/shims/font_face.js:127`
+- `named` (function) `src/shims/font_face.js:130` -- clear() { if (faces.size) touch(); faces.clear(); } has(f) { return faces.has(f); } get size() { return faces.size...
+- `fire` (function) `src/shims/font_face.js:137`
+- `FontFaceSet.loading` (method) `src/shims/font_face.js:139`
+- `FontFaceSet.settled` (method) `src/shims/font_face.js:144`
+
+## src/shims/fullscreen.js
+Imported by: `src/shims/members.js`
+- `allowed` (function) `src/shims/fullscreen.js:10`
+- `fire` (function) `src/shims/fullscreen.js:13`
+- `top` (function) `src/shims/fullscreen.js:14`
+- `refuse` (function) `src/shims/fullscreen.js:17`
+- `laid` (function) `src/shims/fullscreen.js:20`
+- `enter` (function) `src/shims/fullscreen.js:24`
+- `left` (function) `src/shims/fullscreen.js:31`
+- `requestFullscreen` (method) `src/shims/fullscreen.js:45`
+- `fullscreenEnabled` (method) `src/shims/fullscreen.js:53`
+- `exitFullscreen` (method) `src/shims/fullscreen.js:54`
+
+## src/shims/inline_handler.js
+- `bodyOf` (function) `src/shims/inline_handler.js:9`
+- `compile` (function) `src/shims/inline_handler.js:12` -- Event handler content attributes (spec/js_dom.md "Manejadores en línea"): on<type>="..." compiled when it is * first...
+- `on` (function) `src/shims/inline_handler.js:16`
+
+## src/shims/kit.js
+- `mix` (function) `src/shims/kit.js:7`
+- `guard` (method) `src/shims/kit.js:19`
+- `err` (method) `src/shims/kit.js:20`
+- `expose` (method) `src/shims/kit.js:22` -- if (!target) return; for (const k of Reflect.ownKeys(members)) { const d = gopd(members, k); d.enumerable = typeof k...
+- `fill` (method) `src/shims/kit.js:37` -- name = name || C.name; for (const o of [C.prototype, C]) { for (const k of Object.getOwnPropertyNames(o)) { if (k...
+- `constants` (method) `src/shims/kit.js:42`
+- `handlers` (method) `src/shims/kit.js:46` -- def(g, name, { value: C, writable: true, configurable: true, enumerable: false }); return C; }, mix, /* Members only...
+- `mix` (method) `src/shims/kit.js:49`
+- `proto` (method) `src/shims/kit.js:63`
+- `later` (method) `src/shims/kit.js:64`
+- `lc` (method) `src/shims/kit.js:65`
+
+## src/shims/members.js
+Depends on: `src/shims/fullscreen.js`
+- `own` (function) `src/shims/members.js:6`
+- `member` (function) `src/shims/members.js:17`
+- `declare` (function) `src/shims/members.js:24` -- Area: 's hreflang;b noHref', DList: 'b compact', Directory: 'b compact', Menu: 'b compact', Legend: 's align', Font...
+- `word` (function) `src/shims/members.js:29`
+- `willValidate` (method) `src/shims/members.js:38`
+- `validity` (method) `src/shims/members.js:39`
+- `contentDocument` (method) `src/shims/members.js:40`
+- `mozFullScreen` (method) `src/shims/members.js:48`
+- `mozCancelFullScreen` (method) `src/shims/members.js:49`
+- `releaseCapture` (method) `src/shims/members.js:50`
+- `activeViewTransition` (method) `src/shims/members.js:51`
+- `clonable` (method) `src/shims/members.js:55`
+- `pictureInPictureElement` (method) `src/shims/members.js:56`
+- `styleSheets` (method) `src/shims/members.js:57`
+- `elementsFromPoint` (method) `src/shims/members.js:58`
+- `scrollByLines` (method) `src/shims/members.js:97`
+- `dump` (method) `src/shims/members.js:98`
+
+## src/shims/motion.js
+- `nameOf` (function) `src/shims/motion.js:12`
+
+## src/shims/perf.js
+- `perf` (function) `src/shims/perf.js:6`
+- `now` (function) `src/shims/perf.js:7`
+- `PerformanceEntry.constructor` (method) `src/shims/perf.js:9`
+- `PerformanceEntry.name` (method) `src/shims/perf.js:10`
+- `PerformanceEntry.startTime` (method) `src/shims/perf.js:11`
+- `PerformanceEntry.toJSON` (method) `src/shims/perf.js:12`
+- `PerformanceMark.constructor` (method) `src/shims/perf.js:15`
+- `PerformanceMark.detail` (method) `src/shims/perf.js:21`
+- `byTime` (function) `src/shims/perf.js:32`
+- `PerformanceObserverEntryList.getEntries` (method) `src/shims/perf.js:35` -- l; constructor(k, l) { K.guard(k); this.#l = l.slice().sort(byTime); }
+- `PerformanceObserverEntryList.getEntriesByType` (method) `src/shims/perf.js:36`
+- `PerformanceObserverEntryList.getEntriesByName` (method) `src/shims/perf.js:37`
+- `flush` (function) `src/shims/perf.js:41`
+- `wake` (function) `src/shims/perf.js:42`
+- `PerformanceObserver.constructor` (method) `src/shims/perf.js:44`
+- `PerformanceObserver.observe` (method) `src/shims/perf.js:45`
+- `PerformanceObserver.disconnect` (method) `src/shims/perf.js:55`
+- `PerformanceObserver.takeRecords` (method) `src/shims/perf.js:56`
+- `PerformanceObserver.supportedEntryTypes` (method) `src/shims/perf.js:57`
+- `push` (function) `src/shims/perf.js:60`
+- `navigation` (function) `src/shims/perf.js:64`
+- `at` (function) `src/shims/perf.js:72`
+- `clear` (function) `src/shims/perf.js:80`
+- `PerformanceObserver.getEntries` (method) `src/shims/perf.js:82`
+- `PerformanceObserver.getEntriesByType` (method) `src/shims/perf.js:83`
+- `PerformanceObserver.getEntriesByName` (method) `src/shims/perf.js:84`
+- `PerformanceObserver.mark` (method) `src/shims/perf.js:85`
+- `PerformanceObserver.measure` (method) `src/shims/perf.js:86`
+- `PerformanceObserver.clearMarks` (method) `src/shims/perf.js:92`
+- `PerformanceObserver.eventCounts` (method) `src/shims/perf.js:93`
+- `PerformanceObserver.toJSON` (method) `src/shims/perf.js:94`
 
 
 Next: [API_p28.md](API_p28.md)

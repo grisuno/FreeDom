@@ -30,3 +30,6 @@ de la plataforma, así que no hay *DOM clobbering* de `form.action` ni de `docum
 `document` y cada `<form>` son objetos de una clase nativa con propiedades exóticas (`jnm_prepare`, antes del shim del
 documento): la cadena de prototipos es la de Firefox. Los nombres resuelven desde `jnm_install`, con el árbol de la
 página ya puesto, y el mapa se relee solo cuando el DOM mutó.
+
+**Dado** una página que borra las funciones internas (`__namedOf`, `__wrap`) **cuando** se busca un nombre que no existe
+**entonces** es `undefined`, sin recursión: se leen como propiedades propias de la ventana, nunca por sus prototipos.

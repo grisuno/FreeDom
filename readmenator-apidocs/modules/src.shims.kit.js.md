@@ -237,7 +237,7 @@ later(f) { Promise.resolve().then(f); },
 |---|---|---|---|
 | `f` |  |  |  |
 
-*Called by:* [`nameOf`](src.shims.motion.js.md#nameof)
+*Called by:* [`js_extend_deadline`](src.js_sandbox.c.md#js_extend_deadline), [`nameOf`](src.shims.motion.js.md#nameof)
 
 ---
 

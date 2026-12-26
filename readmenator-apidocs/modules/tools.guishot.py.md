@@ -132,7 +132,7 @@ One step of --act.
 
 ### `main`
 
-`function` | [tools/guishot.py:89](../../tools/guishot.py#L89)
+`function` | [tools/guishot.py:94](../../tools/guishot.py#L94)
 
 ```python
 def main()

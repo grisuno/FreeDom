@@ -40,12 +40,10 @@ flowchart LR
     n_src_motion_c__mo_update(["mo_update"])
     n_src_motion_c__mo_frame(["mo_frame"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_shims_waapi_js__sample["waapi.sample"]
     n_src_motion_c__mo_free --> n_src_motion_c__mo_reset
     n_src_motion_c__mo_update --> n_src_motion_c__mo_frame
     n_src_motion_c__mo_update --> n_src_motion_c__mo_reset
     n_src_motion_c__mo_update -.-> n_src_wamr_glue_c__memcpy
-    n_src_motion_c__mo_frame -.-> n_src_shims_waapi_js__sample
 ```
 
 ## Structs
@@ -228,8 +226,6 @@ Fixes the time mo_get answers for.
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`mo_frame`](#mo_frame) (include/motion.h:31).
-
-*Calls:* [`sample`](src.shims.waapi.js.md#sample)
 
 *Called by:* [`mo_update`](#mo_update)
 

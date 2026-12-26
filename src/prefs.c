@@ -5,7 +5,7 @@
  * No I/O, no clock, no network: fully deterministic for tests and fuzzing.
  * Fail closed: unknown magic/version rejects the whole text; URLs with control
  * bytes are not representable; hostile titles are cleaned on entry and escaped
- * in the generated bookmarks page. See spec/prefs.md.
+ * in the bookmarks manager. See spec/prefs.md.
  */
 
 #define _POSIX_C_SOURCE 200809L  /* strdup */
@@ -76,11 +76,7 @@ void prefs_init(prefs_state *p) {
 
 void prefs_free(prefs_state *p) {
     if (p == NULL) return;
-    for (size_t i = 0; i < p->bookmarks_len; ++i) {
-        free(p->bookmarks[i].url);
-        free(p->bookmarks[i].title);
-    }
-    free(p->bookmarks);
+    prefs_bookmarks_clear(p);
     for (size_t i = 0; i < p->history_len; ++i) free(p->history[i]);
     free(p->history);
     p->bookmarks = NULL; p->bookmarks_len = 0;
@@ -201,11 +197,11 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len) {
         PREFS_MAGIC " %u\n"
         "theme=%d\nforce=%d\nimages=%d\ncss=%d\nreader=%d\njs=%d\n"
         "tor=%d\ni2p=%d\ntorify=%d\nzoom=%d\nremhist=%d\n"
-        "smooth=%d\ncache=%d\nimpersonate=%d\nsearch=%d\nnogoogle=%d\n",
+        "smooth=%d\ncache=%d\nimpersonate=%d\nsearch=%d\nnogoogle=%d\ndoh=%d\n",
         PREFS_VERSION,
         p->theme_mode, p->force_theme, p->images, p->css, p->reader, p->js_mode,
         p->tor, p->i2p, p->torify, p->zoom_pct, p->remember_history,
-        p->smooth, p->disk_cache, p->impersonate, p->search_engine, p->refuse_google);
+        p->smooth, p->disk_cache, p->impersonate, p->search_engine, p->refuse_google, p->doh);
     if (hr < 0 || (size_t)hr >= cap) { free(buf); return PREFS_ERR_FORMAT; }
     size_t n = (size_t)hr;
     if (p->identity[0] != '\0') {
@@ -253,6 +249,7 @@ static void apply_kv(prefs_state *out, const char *key, long val) {
     else if (strcmp(key, "impersonate") == 0) out->impersonate = b;
     else if (strcmp(key, "search") == 0)  out->search_engine = (val >= 0 && val < (long)URL_SE_COUNT) ? (int)val : 0;
     else if (strcmp(key, "nogoogle") == 0) out->refuse_google = b;
+    else if (strcmp(key, "doh") == 0)     out->doh = b;
     /* unknown key: ignored (forward compatibility) */
 }
 
@@ -366,100 +363,42 @@ static void sugg_push(char *out, size_t row_len, int max_rows, int *n,
     (*n)++;
 }
 
-int prefs_suggest(const prefs_state *p, const char *query,
+void prefs_history_remove(prefs_state *p, size_t i) {
+    if (p == NULL || i >= p->history_len) return;
+    free(p->history[i]);
+    memmove(&p->history[i], &p->history[i + 1], (p->history_len - i - 1) * sizeof p->history[0]);
+    p->history_len--;
+}
+
+void prefs_bookmarks_clear(prefs_state *p) {
+    if (p == NULL) return;
+    for (size_t i = 0; i < p->bookmarks_len; ++i) {
+        free(p->bookmarks[i].url);
+        free(p->bookmarks[i].title);
+    }
+    free(p->bookmarks);
+    p->bookmarks = NULL;
+    p->bookmarks_len = 0;
+}
+
+int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query,
                   char *out, size_t row_len, int max_rows) {
     if (p == NULL || query == NULL || out == NULL || row_len < 2 || max_rows <= 0)
         return 0;
     int n = 0;
-    for (size_t i = 0; i < p->bookmarks_len && n < max_rows; ++i)
-        if (url_prefix_match(p->bookmarks[i].url, query))
-            sugg_push(out, row_len, max_rows, &n, p->bookmarks[i].url);
+    if (marks == NULL) n_marks = 0;
+    for (size_t i = 0; i < n_marks && n < max_rows; ++i)
+        if (url_prefix_match(marks[i].url, query))
+            sugg_push(out, row_len, max_rows, &n, marks[i].url);
     for (size_t i = 0; i < p->history_len && n < max_rows; ++i)
         if (url_prefix_match(p->history[i], query))
             sugg_push(out, row_len, max_rows, &n, p->history[i]);
-    for (size_t i = 0; i < p->bookmarks_len && n < max_rows; ++i)
-        if (ci_contains(p->bookmarks[i].url, query) ||
-            ci_contains(p->bookmarks[i].title, query))
-            sugg_push(out, row_len, max_rows, &n, p->bookmarks[i].url);
+    for (size_t i = 0; i < n_marks && n < max_rows; ++i)
+        if (ci_contains(marks[i].url, query) ||
+            ci_contains(marks[i].title, query))
+            sugg_push(out, row_len, max_rows, &n, marks[i].url);
     for (size_t i = 0; i < p->history_len && n < max_rows; ++i)
         if (ci_contains(p->history[i], query))
             sugg_push(out, row_len, max_rows, &n, p->history[i]);
     return n;
-}
-
-/* --- internal bookmarks page ------------------------------------------------------------- */
-
-typedef struct sbuf { char *data; size_t len, cap; int oom; } sbuf;
-
-static void sb_put(sbuf *b, const char *s, size_t n) {
-    if (b->oom) return;
-    if (b->len + n + 1 > b->cap) {
-        size_t nc = (b->cap == 0) ? 1024 : b->cap;
-        while (nc < b->len + n + 1) nc *= 2;
-        char *nd = (char *)realloc(b->data, nc);
-        if (nd == NULL) { b->oom = 1; return; }
-        b->data = nd;
-        b->cap = nc;
-    }
-    memcpy(b->data + b->len, s, n);
-    b->len += n;
-    b->data[b->len] = '\0';
-}
-
-static void sb_str(sbuf *b, const char *s) { sb_put(b, s, strlen(s)); }
-
-/* HTML-escapes hostile text into the page (&<>"'). */
-static void sb_esc(sbuf *b, const char *s) {
-    for (; *s != '\0'; ++s) {
-        switch (*s) {
-        case '&':  sb_str(b, "&amp;");  break;
-        case '<':  sb_str(b, "&lt;");   break;
-        case '>':  sb_str(b, "&gt;");   break;
-        case '"':  sb_str(b, "&quot;"); break;
-        case '\'': sb_str(b, "&#39;");  break;
-        default:   sb_put(b, s, 1);     break;
-        }
-    }
-}
-
-static void sb_link_item(sbuf *b, const char *url, const char *label) {
-    sb_str(b, "<li><a href=\"");
-    sb_esc(b, url);
-    sb_str(b, "\">");
-    sb_esc(b, (label != NULL && label[0] != '\0') ? label : url);
-    sb_str(b, "</a></li>\n");
-}
-
-prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len) {
-    if (p == NULL || out == NULL || out_len == NULL) return PREFS_ERR_NULL_ARG;
-    *out = NULL;
-    *out_len = 0;
-    sbuf b = {0};
-    sb_str(&b,
-        "<html><head><title>Bookmarks</title></head><body>\n"
-        "<h1>Bookmarks</h1>\n");
-    if (p->bookmarks_len == 0) {
-        sb_str(&b, "<p>No bookmarks yet. Press Ctrl+B on a page to bookmark it.</p>\n");
-    } else {
-        sb_str(&b, "<ul>\n");
-        for (size_t i = 0; i < p->bookmarks_len; ++i)
-            sb_link_item(&b, p->bookmarks[i].url, p->bookmarks[i].title);
-        sb_str(&b, "</ul>\n");
-    }
-    sb_str(&b, "<h1>Recent history</h1>\n");
-    if (p->history_len == 0) {
-        sb_str(&b, "<p>No history recorded.</p>\n");
-    } else {
-        sb_str(&b, "<ul>\n");
-        size_t shown = (p->history_len < PREFS_PAGE_HISTORY)
-                     ? p->history_len : PREFS_PAGE_HISTORY;
-        for (size_t i = 0; i < shown; ++i)
-            sb_link_item(&b, p->history[i], NULL);
-        sb_str(&b, "</ul>\n");
-    }
-    sb_str(&b, "</body></html>\n");
-    if (b.oom) { free(b.data); return PREFS_ERR_OOM; }
-    *out = b.data;
-    *out_len = b.len;
-    return PREFS_OK;
 }

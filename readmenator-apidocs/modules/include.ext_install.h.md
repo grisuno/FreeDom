@@ -71,7 +71,7 @@ typedef struct xi_info { char id[XI_ID_MAX];
 
 ### `xi_offer`
 
-`function` | [include/ext_install.h:44](../../include/ext_install.h#L44)
+`function` | [include/ext_install.h:46](../../include/ext_install.h#L46)
 
 ```c
 int xi_offer(const char *url, const char *content_type);
@@ -98,7 +98,7 @@ NULL-safe.
 
 ### `xi_stem`
 
-`function` | [include/ext_install.h:51](../../include/ext_install.h#L51)
+`function` | [include/ext_install.h:53](../../include/ext_install.h#L53)
 
 ```c
 int xi_stem(const char *id, char *out, size_t cap);
@@ -122,7 +122,7 @@ id as the stem of the file its package is kept in (the id of the installed exten
 
 ### `xi_status_text`
 
-`function` `const` | [include/ext_install.h:54](../../include/ext_install.h#L54)
+`function` `const` | [include/ext_install.h:56](../../include/ext_install.h#L56)
 
 ```c
 const char *xi_status_text(xi_status st);

@@ -518,6 +518,7 @@ void media_decoder_run(int out_fd, int cmd_fd) {
 
 int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd) {
     if (pid == NULL || out_fd == NULL || cmd_fd == NULL) return -1;
+    if (os_is_helper_image()) return -1;
 
     int out_pipe[2], cmd_pipe[2];
     if (pipe(out_pipe) != 0 || pipe(cmd_pipe) != 0) return -1;

@@ -309,6 +309,7 @@ handshake TLS 1.3 + ML-KEM nuevo y ~10 `connect()` (DNS + happy-eyeballs) por fe
   igual que una nueva.
 - **Las sesiones TLS NO se comparten** (`CURL_LOCK_DATA_SSL_SESSION` queda fuera): un ticket es un
   identificador entre peticiones.
+- **Hoy las conexiones no van en el `CURLSH`:** hay un *pool* por sitio en `spec/xfer_loop.md`.
 - `--as-gui` llama a `sf_global_init` como la GUI (antes el arnés buscaba sin jar ni caché de
   conexiones). Medido: github.com 48 s → 28 s de pared en carga completa.
 

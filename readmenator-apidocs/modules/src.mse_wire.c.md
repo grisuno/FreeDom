@@ -46,7 +46,7 @@ Pure: whether a request obeys every bound.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`mw_req_ok`](#mw_req_ok) (include/mse_wire.h:67).
+> **Inherited:** Documentation from [`mw_req_ok`](#mw_req_ok) (include/mse_wire.h:72).
 
 *Called by:* [`mw_read_req`](#mw_read_req), [`mw_write_req`](#mw_write_req)
 
@@ -56,7 +56,7 @@ Pure: whether a request obeys every bound.
 
 ### `mw_write_req`
 
-`function` | [src/mse_wire.c:36](../../src/mse_wire.c#L36)
+`function` | [src/mse_wire.c:39](../../src/mse_wire.c#L39)
 
 ```c
 int mw_write_req(mw_io w, void *ctx, const mw_req *q)
@@ -74,7 +74,7 @@ int mw_write_req(mw_io w, void *ctx, const mw_req *q)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`mw_write_req`](#mw_write_req) (include/mse_wire.h:69).
+> **Inherited:** Documentation from [`mw_write_req`](#mw_write_req) (include/mse_wire.h:74).
 
 *Calls:* [`mw_req_ok`](#mw_req_ok), [`w`](src.shims.svg_dom.js.md#w)
 
@@ -84,7 +84,7 @@ int mw_write_req(mw_io w, void *ctx, const mw_req *q)
 
 ### `mw_read_req`
 
-`function` | [src/mse_wire.c:43](../../src/mse_wire.c#L43)
+`function` | [src/mse_wire.c:46](../../src/mse_wire.c#L46)
 
 ```c
 int mw_read_req(mw_io r, void *ctx, mw_req *q)
@@ -108,7 +108,7 @@ int mw_read_req(mw_io r, void *ctx, mw_req *q)
 
 ### `mw_write_rep`
 
-`function` | [src/mse_wire.c:66](../../src/mse_wire.c#L66)
+`function` | [src/mse_wire.c:69](../../src/mse_wire.c#L69)
 
 ```c
 int mw_write_rep(mw_io w, void *ctx, const mw_rep *p)
@@ -132,7 +132,7 @@ int mw_write_rep(mw_io w, void *ctx, const mw_rep *p)
 
 ### `mw_read_rep`
 
-`function` | [src/mse_wire.c:73](../../src/mse_wire.c#L73)
+`function` | [src/mse_wire.c:76](../../src/mse_wire.c#L76)
 
 ```c
 int mw_read_rep(mw_io r, void *ctx, mw_rep *p)
@@ -156,7 +156,7 @@ int mw_read_rep(mw_io r, void *ctx, mw_rep *p)
 
 ### `MOVE`
 
-`macro` | [src/mse_wire.c:29](../../src/mse_wire.c#L29)
+`macro` | [src/mse_wire.c:32](../../src/mse_wire.c#L32)
 
 ```c
 #define MOVE(io, ctx, f)

@@ -382,6 +382,11 @@ static void cat_privacy(builder *b) {
 }
 
 static void cat_network(builder *b) {
+    open_group(b, "Site names", NULL);
+    opt(b, STP_OPT_DOH, "Look up site names over an encrypted connection",
+        "Your internet provider no longer sees the names you look up; Quad9 (9.9.9.9), a non-profit resolver, does instead. "
+        "Names that exist only on your local network stop working. Tor and I2P look up their own.");
+    close_group(b);
     open_group(b, "Tor", "Needs a Tor proxy running on this computer. Takes effect on the next page load.");
     opt(b, STP_OPT_TOR, "Route all traffic through Tor",
         ".onion addresses become reachable and every site sees a Tor exit instead of your address.");
@@ -536,6 +541,7 @@ void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void 
         stp_item *it = add(&b, STP_K_NAV, STP_ACT_CAT, c, (stp_rect){ NAV_PAD, ny, out->side_w - 2.0 * NAV_PAD, NAV_H });
         if (it == NULL) break;
         it->fixed = 1;
+        it->icon = c;
         it->on = (b.find == NULL && (int)cat == c);
         it->label = narrow ? NULL : CATS[c].title;
     }
@@ -581,7 +587,7 @@ int stp_step(const stp_layout *l, int from, int dir) {
     return -1;
 }
 
-int stp_find(const stp_layout *l, stp_act act, int arg) {
+int stp_find(const stp_layout *l, int act, int arg) {
     for (int i = 0; l != NULL && act != STP_ACT_NONE && i < l->n; ++i)
         if (l->it[i].act == act && l->it[i].arg == arg) return i;
     return -1;

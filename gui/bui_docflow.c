@@ -715,7 +715,7 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
         cairo_rectangle(cr, 0.0, 0.0, dw, dh);
         cairo_clip(cr);
         if (is_frame_href(blk->href)) {
-            blit_frame_box(cr, w, im, dw, dh);
+            blit_frame_box(cr, w, blk, im, dw, dh);
             cairo_restore(cr);
             return;
         }

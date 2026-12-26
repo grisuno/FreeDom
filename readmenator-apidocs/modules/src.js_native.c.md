@@ -45,7 +45,7 @@ JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)
 
 **Returns:** `JSClassID`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jnm_install`](src.js_named.c.md#jnm_install), [`jw_install`](src.js_wasm.c.md#jw_install), [`jgl_install`](src.js_webgl.c.md#jgl_install)
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jnm_install`](src.js_named.c.md#jnm_install), [`jnm_prepare`](src.js_named.c.md#jnm_prepare), [`jw_install`](src.js_wasm.c.md#jw_install), [`jgl_install`](src.js_webgl.c.md#jgl_install)
 
 ---
 
@@ -70,7 +70,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 **Returns:** `JSValue`
 
-*Called by:* [`jam_install`](src.js_addons.c.md#jam_install), [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcb_install`](src.js_clipboard.c.md#jcb_install), [`jcl_install`](src.js_collection.c.md#jcl_install), [`jcn_install`](src.js_console.c.md#jcn_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jcr_install`](src.js_crypto.c.md#jcr_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jcu_install`](src.js_cssrule.c.md#jcu_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install) and 35 more
+*Called by:* [`jam_install`](src.js_addons.c.md#jam_install), [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcb_install`](src.js_clipboard.c.md#jcb_install), [`jcl_install`](src.js_collection.c.md#jcl_install), [`jcn_install`](src.js_console.c.md#jcn_install), [`jck_install`](src.js_cookie.c.md#jck_install), [`jcr_install`](src.js_crypto.c.md#jcr_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jcu_install`](src.js_cssrule.c.md#jcu_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jdbg_new`](src.js_debug.c.md#jdbg_new) and 38 more
 
 ---
 
@@ -98,7 +98,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 ### `jn_seal`
 
-`function` | [src/js_native.c:288](../../src/js_native.c#L288)
+`function` | [src/js_native.c:289](../../src/js_native.c#L289)
 
 ```c
 int jn_seal(js_context *ctx)
@@ -114,7 +114,7 @@ int jn_seal(js_context *ctx)
 
 *Calls:* [`jid_finish`](include.js_idl.h.md#jid_finish), [`jn_host_eval`](#jn_host_eval), [`js_host_slot`](src.js_native_internal.h.md#js_host_slot), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+*Called by:* [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

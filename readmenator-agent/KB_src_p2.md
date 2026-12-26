@@ -1,5 +1,89 @@
-# Subsystem: src (page 2 of 19)
+# Subsystem: src (page 2 of 22)
 Previous: [KB_src.md](KB_src.md)
+
+## src/browser.c
+- Doc: clear_status: #include <stdlib.h> #include <math.h> #include <string.h> static void...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `free_page` (function, line 20) `static void free_page(browser_state *bs)`
+  - `clear_status` (function, line 30) `static void clear_status(browser_state *bs)`
+  - `free_history` (function, line 35) `static void free_history(browser_state *bs)`
+  - `free_stash` (function, line 51) `static void free_stash(browser_state *bs)`
+  - `free_pending` (function, line 63) `static void free_pending(browser_state *bs)`
+  - `begin_pending` (function, line 76) `static void begin_pending(browser_state *bs, int kind)`
+  - `free_exceptions` (function, line 87) `static void free_exceptions(browser_state *bs)`
+  - `is_https_url` (function, line 96) `static int is_https_url(const char *s)`
+  - `is_local_path` (function, line 100) `static int is_local_path(const char *s)`
+  - `url_is_allowed` (function, line 105) `static int url_is_allowed(const char *url)`
+  - `xstrdup` (function, line 120) `static char *xstrdup(const char *s)`
+  - `cp1252_to_ucs` (function, line 134) `static unsigned int cp1252_to_ucs(unsigned char c)`
+  - `utf8_encode` (function, line 148) `static size_t utf8_encode(unsigned int cp, char *out)`
+  - `browser_init` (function, line 202) `browser_status browser_init(browser_state *bs)`
+  - `browser_free` (function, line 213) `void browser_free(browser_state *bs)`
+  - `browser_set_url_bar` (function, line 225) `browser_status browser_set_url_bar(browser_state *bs, const char *url)`
+  - `browser_commit_url_bar` (function, line 237) `browser_status browser_commit_url_bar(browser_state *bs)`
+  - `browser_navigate` (function, line 295) `browser_status browser_navigate(browser_state *bs, const char *url)`
+  - `browser_push_state` (function, line 327) `browser_status browser_push_state(browser_state *bs, const char *url)`
+  - `browser_replace_state` (function, line 335) `browser_status browser_replace_state(browser_state *bs, const char *url)`
+  - `browser_redirect_entry` (function, line 342) `browser_status browser_redirect_entry(browser_state *bs, const char *url)`
+  - `browser_set_entry_scroll` (function, line 356) `void browser_set_entry_scroll(browser_state *bs, double scroll)`
+  - `browser_entry_scroll` (function, line 361) `double browser_entry_scroll(const browser_state *bs)`
+  - `browser_entry_doc` (function, line 366) `int browser_entry_doc(const browser_state *bs, size_t pos)`
+  - `browser_doc_index` (function, line 371) `int browser_doc_index(const browser_state *bs)`
+  - `browser_back` (function, line 379) `browser_status browser_back(browser_state *bs)`
+  - `browser_forward` (function, line 392) `browser_status browser_forward(browser_state *bs)`
+  - `browser_can_back` (function, line 405) `int browser_can_back(const browser_state *bs)`
+  - `browser_can_forward` (function, line 409) `int browser_can_forward(const browser_state *bs)`
+  - `browser_current_url` (function, line 413) `const char *browser_current_url(const browser_state *bs)`
+  - `browser_url_bar_selection` (function, line 418) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
+  - `browser_url_bar_delete_selection` (function, line 429) `int browser_url_bar_delete_selection(browser_state *bs)`
+  - `browser_url_bar_insert` (function, line 439) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
+  - `browser_url_bar_backspace` (function, line 454) `browser_status browser_url_bar_backspace(browser_state *bs)`
+  - `browser_url_bar_delete` (function, line 467) `browser_status browser_url_bar_delete(browser_state *bs)`
+  - `step_cursor` (function, line 478) `static void step_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_move_cursor` (function, line 485) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_extend_cursor` (function, line 492) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_set_cursor` (function, line 498) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
+  - `browser_url_bar_select_all` (function, line 506) `browser_status browser_url_bar_select_all(browser_state *bs)`
+  - `browser_url_bar_clear` (function, line 513) `browser_status browser_url_bar_clear(browser_state *bs)`
+  - `browser_set_page` (function, line 522) `browser_status browser_set_page(browser_state *bs, const char *title,
+                           ...`
+  - `browser_set_status` (function, line 544) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
+  - `browser_status_text` (function, line 558) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
+  - `host_equal` (function, line 566) `static int host_equal(const char *a, const char *b)`
+  - `browser_is_exception` (function, line 577) `int browser_is_exception(const browser_state *bs, const char *host)`
+  - `browser_add_exception` (function, line 585) `browser_status browser_add_exception(browser_state *bs, const char *host)`
+  - `browser_closed_push` (function, line 603) `browser_status browser_closed_push(browser_closed *c, const char *url)`
+  - `browser_closed_pop` (function, line 618) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
+  - `browser_commit_pending` (function, line 630) `void browser_commit_pending(browser_state *bs)`
+  - `browser_abort_pending` (function, line 635) `int browser_abort_pending(browser_state *bs)`
+  - `browser_has_pending` (function, line 665) `int browser_has_pending(const browser_state *bs)`
+  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
+- Depends on: `include/about_page.h`, `include/browser.h`, `include/url.h`, `include/utf8_step.h`, `include/util.h`
+
+## src/cached_fetch.c
+- Doc: trace: fetcher, and so the same policy, as an uncached request.  #define _POSIX_C_SOURCE 200809L...
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `trace` (function, line 18) `static void trace(const char *what, const char *url)`
+  - `cf_set_store` (function, line 22) `void cf_set_store(hc_store *store)`
+  - `cf_store` (function, line 23) `hc_store *cf_store(void)`
+  - `cacheable_request` (function, line 26) `static int cacheable_request(const sf_config *cfg, const char *url)`
+  - `copy_val` (function, line 33) `static void copy_val(char *dst, size_t cap, const char *src)`
+  - `meta_from_response` (function, line 40) `static void meta_from_response(hc_meta *m, const sf_response *r, const char *url, time_t now)`
+  - `response_from_cache` (function, line 53) `static int response_from_cache(sf_response *out, const hc_meta *m, uint8_t *body, size_t len)`
+  - `remember` (function, line 77) `static void remember(hc_store *store, const char *partition, const char *url,
+                   ...`
+  - `cf_get_with` (function, line 85) `sf_status cf_get_with(hc_store *store, cf_fetch_fn fetch, const char *partition, const char *url,...`
+  - `cf_get` (function, line 133) `sf_status cf_get(const char *partition, const char *url, sf_config *cfg, sf_response *out,
+      ...`
+  - `redirect_load` (function, line 140) `static int redirect_load(void *ctx, const char *from, time_t now, char *out, size_t cap)`
+  - `redirect_save` (function, line 144) `static void redirect_save(void *ctx, const char *from, const char *to, time_t now)`
+  - `cf_attach_redirect_memory` (function, line 148) `void cf_attach_redirect_memory(hc_store *store)`
+  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
+- Depends on: `include/cached_fetch.h`
 
 ## src/canvas2d.c
 - Doc: singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE, where one...
@@ -154,25 +238,52 @@ Previous: [KB_src.md](KB_src.md)
   - `chl_set_offer` (function, line 138) `void chl_set_offer(chl_layout *l, int on)`
   - `chl_tab_rect` (function, line 145) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r)`
   - `chl_tab_close_rect` (function, line 155) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)`
-  - `chl_hit` (function, line 165) `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
-  - `chl_tab_drop_index` (function, line 205) `int chl_tab_drop_index(const chl_layout *l, double x)`
-  - `chl_move_index` (function, line 215) `int chl_move_index(int i, int from, int to)`
-  - `chl_tab_for_digit` (function, line 222) `int chl_tab_for_digit(int digit, int tab_count)`
-  - `lower` (function, line 230) `static int lower(int c)`
-  - `has_prefix_ci` (function, line 233) `static int has_prefix_ci(const char *s, const char *prefix)`
-  - `host_ends_with` (function, line 240) `static int host_ends_with(const char *h, size_t n, const char *suffix)`
-  - `url_host` (function, line 250) `static size_t url_host(const char *rest, const char **out)`
-  - `chl_identity_of` (function, line 268) `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
+  - `chl_hide` (function, line 165) `void chl_hide(chl_layout *l)`
+  - `chl_hit` (function, line 172) `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
+  - `chl_tab_drop_index` (function, line 212) `int chl_tab_drop_index(const chl_layout *l, double x)`
+  - `chl_move_index` (function, line 222) `int chl_move_index(int i, int from, int to)`
+  - `chl_tab_for_digit` (function, line 229) `int chl_tab_for_digit(int digit, int tab_count)`
+  - `lower` (function, line 237) `static int lower(int c)`
+  - `has_prefix_ci` (function, line 240) `static int has_prefix_ci(const char *s, const char *prefix)`
+  - `host_ends_with` (function, line 247) `static int host_ends_with(const char *h, size_t n, const char *suffix)`
+  - `url_host` (function, line 257) `static size_t url_host(const char *rest, const char **out)`
+  - `chl_identity_of` (function, line 275) `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
                ...`
-  - `chl_identity_label` (function, line 292) `const char *chl_identity_label(chl_identity id)`
-  - `chl_findbar_compute` (function, line 309) `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)`
-  - `chl_findbar_hit` (function, line 345) `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
-  - `chl_tab_fallback_title` (function, line 357) `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
+  - `chl_identity_label` (function, line 299) `const char *chl_identity_label(chl_identity id)`
+  - `chl_findbar_compute` (function, line 316) `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)`
+  - `chl_findbar_hit` (function, line 352) `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
+  - `chl_tab_fallback_title` (function, line 364) `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
   - `CHL_TAB_CLOSE_INSET` (macro, line 9) `#define CHL_TAB_CLOSE_INSET`
   - `CHL_URL_GAP` (macro, line 11) `#define CHL_URL_GAP`
   - `CHL_ID_INSET` (macro, line 13) `#define CHL_ID_INSET`
   - `CHL_WIDTH_MAX` (macro, line 15) `#define CHL_WIDTH_MAX`
 - Depends on: `include/chrome_layout.h`
+
+## src/clip_shape.c
+- Doc: clip_shape -- see include/clip_shape.h and spec/clip_shape.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `blank` (function, line 12) `static int blank(char c)`
+  - `token` (function, line 16) `static int token(const char **p, const char *e, char *out, size_t cap)`
+  - `length` (function, line 32) `static int length(const char *t, csh_len *out)`
+  - `radius` (function, line 47) `static int radius(const char *t, csh_side *side, csh_len *r)`
+  - `place` (function, line 55) `static int place(const char *t, csh_len *out)`
+  - `position` (function, line 65) `static int position(const char **p, const char *e, csh_shape *s)`
+  - `round_shape` (function, line 97) `static int round_shape(const char *p, const char *e, csh_shape *s)`
+  - `polygon` (function, line 112) `static int polygon(const char *p, const char *e, csh_shape *s)`
+  - `four` (function, line 134) `static int four(const char *p, const char *e, int positive, csh_len out[4])`
+  - `from_far` (function, line 149) `static csh_len from_far(csh_len v)`
+  - `four_exact` (function, line 152) `static int four_exact(const char *p, const char *e, int edges, csh_len v[4])`
+  - `rectangle` (function, line 164) `static int rectangle(const char *p, const char *e, char kind, csh_shape *s)`
+  - `csh_parse` (function, line 201) `int csh_parse(const char *text, csh_shape *out)`
+  - `used` (function, line 229) `static double used(csh_len v, double basis)`
+  - `side` (function, line 231) `static double side(csh_side s, double at, double size)`
+  - `csh_resolve` (function, line 236) `void csh_resolve(const csh_shape *s, double w, double h, csh_path *out)`
+  - `csh_holds` (function, line 279) `int csh_holds(const csh_path *p, double x, double y)`
+  - `csh_text_holds` (function, line 306) `int csh_text_holds(const char *text, double w, double h, double x, double y)`
+  - `COORD_MAX` (macro, line 10) `#define COORD_MAX`
+- Depends on: `include/clip_shape.h`, `include/css_box.h`, `include/css_length.h`
 
 ## src/compositor.c
 - Doc: eff_z: Not a stacking context: a positioned box with z:auto still paints in the *...
@@ -200,264 +311,146 @@ sta...`
 - Layer: utility
 - Language: c
 - Symbols:
-  - `lower` (function, line 10) `static char lower(char c)`
-  - `ieq` (function, line 12) `static int ieq(ck_str a, const char *b, size_t n)`
-  - `starts` (function, line 19) `static int starts(ck_str a, const char *lit, size_t n)`
-  - `seq` (function, line 21) `static int seq(ck_str a, ck_str b)`
-  - `trim` (function, line 23) `static ck_str trim(ck_str s)`
-  - `clean` (function, line 29) `static int clean(ck_str s)`
-  - `domain_match` (function, line 38) `static int domain_match(const char *host, ck_str domain)`
-  - `is_ip` (function, line 44) `static int is_ip(const char *host)`
-  - `public_suffix` (function, line 50) `static int public_suffix(ck_str d)`
-  - `default_path` (function, line 58) `static ck_str default_path(const char *path)`
-  - `ck_make` (function, line 67) `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int htt...`
-  - `ck_from_script` (function, line 92) `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie ...`
-  - `ck_parse_line` (function, line 140) `int ck_parse_line(const char *line, ck_cookie *out)`
-  - `ck_line` (function, line 171) `size_t ck_line(const ck_cookie *c, char *out, size_t cap)`
-  - `ck_applies` (function, line 183) `int ck_applies(const ck_cookie *c, const char *host, const char *path)`
-  - `ck_expired` (function, line 193) `int ck_expired(const ck_cookie *c, long long now)`
-  - `ck_same` (function, line 195) `int ck_same(const ck_cookie *a, const ck_cookie *b)`
-  - `ck_shadowed` (function, line 199) `int ck_shadowed(const ck_cookie *c, const ck_cookie *old)`
-  - `delimiter` (function, line 203) `static int delimiter(char c)`
-  - `digits` (function, line 209) `static int digits(ck_str t, size_t lo, size_t hi, size_t *used)`
-  - `hms` (function, line 218) `static int hms(ck_str t, int *h, int *m, int *s)`
-  - `days_from_civil` (function, line 235) `static long long days_from_civil(long long y, int m, int d)`
-  - `ck_date` (function, line 242) `long long ck_date(const char *s, size_t n)`
-  - `ck_document` (function, line 270) `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long lo...`
-  - `IS` (macro, line 17) `#define IS(a, lit)`
+  - `lower` (function, line 11) `static char lower(char c)`
+  - `ieq` (function, line 13) `static int ieq(ck_str a, const char *b, size_t n)`
+  - `starts` (function, line 20) `static int starts(ck_str a, const char *lit, size_t n)`
+  - `seq` (function, line 22) `static int seq(ck_str a, ck_str b)`
+  - `trim` (function, line 24) `static ck_str trim(ck_str s)`
+  - `clean` (function, line 30) `static int clean(ck_str s)`
+  - `domain_match` (function, line 39) `static int domain_match(const char *host, ck_str domain)`
+  - `is_ip` (function, line 45) `static int is_ip(const char *host)`
+  - `public_suffix` (function, line 51) `static int public_suffix(ck_str d)`
+  - `default_path` (function, line 59) `static ck_str default_path(const char *path)`
+  - `ck_make` (function, line 68) `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int htt...`
+  - `from_set` (function, line 93) `static int from_set(const char *set, const char *host, const char *path, long long now, int respo...`
+  - `ck_from_script` (function, line 145) `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie ...`
+  - `ck_from_response` (function, line 149) `int ck_from_response(const char *set, const char *host, const char *path, long long now, ck_cooki...`
+  - `ck_parse_line` (function, line 153) `int ck_parse_line(const char *line, ck_cookie *out)`
+  - `ck_line` (function, line 184) `size_t ck_line(const ck_cookie *c, char *out, size_t cap)`
+  - `ck_applies` (function, line 196) `int ck_applies(const ck_cookie *c, const char *host, const char *path)`
+  - `ck_expired` (function, line 206) `int ck_expired(const ck_cookie *c, long long now)`
+  - `ck_same` (function, line 208) `int ck_same(const ck_cookie *a, const ck_cookie *b)`
+  - `ck_shadowed` (function, line 212) `int ck_shadowed(const ck_cookie *c, const ck_cookie *old)`
+  - `delimiter` (function, line 216) `static int delimiter(char c)`
+  - `digits` (function, line 222) `static int digits(ck_str t, size_t lo, size_t hi, size_t *used)`
+  - `hms` (function, line 231) `static int hms(ck_str t, int *h, int *m, int *s)`
+  - `days_from_civil` (function, line 248) `static long long days_from_civil(long long y, int m, int d)`
+  - `ck_date` (function, line 255) `long long ck_date(const char *s, size_t n)`
+  - `ck_document` (function, line 283) `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long lo...`
+  - `ck_clears` (function, line 312) `unsigned ck_clears(const char *headers)`
+  - `IS` (macro, line 18) `#define IS(a, lit)`
 - Depends on: `include/cookie.h`, `include/request_policy.h`
 
-## src/css.c
-- Doc: parse_num: Parses a leading non-negative number (digits + optional fraction).
+## src/cookie_jar.c
+- Doc: --- ephemeral cookie jars (in-memory, zero persistence, Zero Knowledge) ---
 - Layer: utility
 - Language: c
 - Symbols:
-  - `parse_num` (function, line 18) `int parse_num(const char *s, double *out, const char **endp)`
-  - `parse_color` (function, line 29) `static int parse_color(const char *v)`
-  - `interp_color` (function, line 33) `int interp_color(const char *v)`
-  - `css_wide_keyword` (function, line 46) `int css_wide_keyword(const char *v)`
-  - `bg_alpha_of` (function, line 58) `int bg_alpha_of(const char *v)`
-  - `interp_bg` (function, line 62) `int interp_bg(const char *v)`
-  - `expand_bg_image` (function, line 70) `int expand_bg_image(const char *val, css_decl *dst, int cap,
-                           char (*ur...`
-  - `expand_background` (function, line 75) `int expand_background(const char *val, css_decl *dst, int cap,
-                             char ...`
-  - `emit_len` (function, line 80) `int emit_len(css_decl *dst, int cap, int slot, const char *val,
-                    int allow_aut...`
-  - `expand_box4` (function, line 85) `int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
-                   ...`
-  - `expand_box2` (function, line 90) `int expand_box2(const char *val, int slot_start, int slot_end,
-                       int allow_a...`
-  - `interp_len` (function, line 95) `int interp_len(const char *v, int allow_auto, int *out)`
-  - `interp_lp` (function, line 99) `int interp_lp(const char *v, int allow_auto, int allow_pct,
-                     int *out_px, int...`
-  - `lp_can_be_nonneg` (function, line 104) `int lp_can_be_nonneg(int px_val, int pct_pm)`
-  - `next_ws_token` (function, line 108) `int next_ws_token(const char **p, char *tok, size_t cap)`
-  - `interp_align` (function, line 112) `int interp_align(const char *v)`
-  - `interp_fontsize_ex` (function, line 116) `int interp_fontsize_ex(const char *v, int *abs_out)`
-  - `interp_lineheight` (function, line 119) `int interp_lineheight(const char *v)`
-  - `interp_weight` (function, line 123) `int interp_weight(const char *v)`
-  - `interp_style` (function, line 127) `int interp_style(const char *v)`
-  - `interp_textdeco` (function, line 131) `int interp_textdeco(const char *v)`
-  - `interp_display` (function, line 135) `int interp_display(const char *v)`
-  - `interp_gap` (function, line 139) `int interp_gap(const char *v)`
-  - `interp_justify` (function, line 143) `int interp_justify(const char *v)`
-  - `expand_grid_template_cols` (function, line 147) `int expand_grid_template_cols(const char *val, css_decl *dst, int cap)`
-  - `interp_fontfamily` (function, line 153) `int interp_fontfamily(const char *v)`
-  - `interp_texttransform` (function, line 154) `int interp_texttransform(const char *v)`
-  - `interp_opacity` (function, line 155) `int interp_opacity(const char *v)`
-  - `expand_valign` (function, line 156) `int expand_valign(const char *val, css_decl *dst, int cap)`
-  - `interp_whitespace` (function, line 157) `int interp_whitespace(const char *v)`
-  - `interp_tabsize` (function, line 158) `int interp_tabsize(const char *v)`
-  - `interp_textdeco_style` (function, line 159) `int interp_textdeco_style(const char *v)`
-  - `interp_textdeco_thickness` (function, line 160) `int interp_textdeco_thickness(const char *v)`
-  - `interp_aspect_ratio` (function, line 161) `int interp_aspect_ratio(const char *v, int *num, int *den)`
-  - `interp_direction` (function, line 162) `int interp_direction(const char *v)`
-  - `interp_liststyle` (function, line 163) `int interp_liststyle(const char *v)`
-  - `emit_spacing` (function, line 164) `int emit_spacing(css_decl *dst, int cap, int slot, const char *val)`
-  - `expand_shadow` (function, line 165) `int expand_shadow(const char *val, css_decl *dst, int cap)`
-  - `interp_position` (function, line 169) `int interp_position(const char *v)`
-  - `interp_boxsizing` (function, line 178) `int interp_boxsizing(const char *v)`
-  - `interp_float` (function, line 184) `int interp_float(const char *v)`
-  - `interp_clear` (function, line 191) `int interp_clear(const char *v)`
-  - `interp_visibility` (function, line 201) `int interp_visibility(const char *v)`
-  - `interp_overflow` (function, line 208) `int interp_overflow(const char *v)`
-  - `interp_cursor` (function, line 240) `int interp_cursor(const char *v)`
-  - `interp_text_overflow` (function, line 272) `int interp_text_overflow(const char *v)`
-  - `interp_word_break` (function, line 278) `int interp_word_break(const char *v)`
-  - `interp_overflow_wrap` (function, line 286) `int interp_overflow_wrap(const char *v)`
-  - `interp_border_collapse` (function, line 294) `int interp_border_collapse(const char *v)`
-  - `number` (function, line 303) `* number (no unit) as px (common in shorthand context like "10 5"). */
-int interp_border_spacing(...`
-  - `interp_empty_cells` (function, line 328) `int interp_empty_cells(const char *v)`
-  - `interp_caption_side` (function, line 335) `int interp_caption_side(const char *v)`
-  - `interp_table_layout` (function, line 342) `int interp_table_layout(const char *v)`
-  - `interp_font_variant` (function, line 349) `int interp_font_variant(const char *v)`
-  - `interp_hyphens` (function, line 357) `int interp_hyphens(const char *v)`
-  - `interp_user_select` (function, line 365) `int interp_user_select(const char *v)`
-  - `interp_caret_color` (function, line 374) `int interp_caret_color(const char *v)`
-  - `interp_appearance` (function, line 386) `int interp_appearance(const char *v)`
-  - `interp_pointer_events` (function, line 404) `int interp_pointer_events(const char *v)`
-  - `interp_bg_repeat` (function, line 416) `static int interp_bg_repeat(const char *v)`
-  - `interp_bg_repeat2` (function, line 427) `int interp_bg_repeat2(const char *v)`
-  - `layer` (function, line 448) `* first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling
- * and a later ...`
-  - `expand_background_layer` (function, line 457) `int expand_background_layer(const char *val, css_decl *dst, int cap)`
-  - `bg_to_mask_slot` (function, line 527) `static int bg_to_mask_slot(int prop)`
-  - `remap_to_mask` (function, line 541) `static int remap_to_mask(css_decl *dst, int n)`
-  - `expand_mask_geometry` (function, line 550) `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap)`
-  - `emit_mask_image` (function, line 569) `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap,
-                  ...`
-  - `interp_bg_size` (function, line 588) `int interp_bg_size(const char *v)`
-  - `interp_bg_clip` (function, line 595) `int interp_bg_clip(const char *v)`
-  - `interp_bg_origin` (function, line 603) `int interp_bg_origin(const char *v)`
-  - `interp_bg_attachment` (function, line 610) `int interp_bg_attachment(const char *v)`
-  - `interp_isolation` (function, line 617) `int interp_isolation(const char *v)`
-  - `interp_contain` (function, line 623) `int interp_contain(const char *v)`
-  - `interp_content_visibility` (function, line 644) `int interp_content_visibility(const char *v)`
-  - `interp_image_rendering` (function, line 651) `int interp_image_rendering(const char *v)`
-  - `interp_color_scheme` (function, line 659) `int interp_color_scheme(const char *v)`
-  - `interp_accent_color` (function, line 672) `int interp_accent_color(const char *v)`
-  - `interp_print_color_adjust` (function, line 677) `int interp_print_color_adjust(const char *v)`
-  - `interp_forced_color_adjust` (function, line 683) `int interp_forced_color_adjust(const char *v)`
-  - `interp_mix_blend_mode` (function, line 690) `int interp_mix_blend_mode(const char *v)`
-  - `interp_object_pos` (function, line 713) `int interp_object_pos(const char *v)`
-  - `interp_object_fit` (function, line 755) `int interp_object_fit(const char *v)`
-  - `interp_list_style_pos` (function, line 764) `int interp_list_style_pos(const char *v)`
-  - `interp_font_kerning` (function, line 770) `int interp_font_kerning(const char *v)`
-  - `interp_text_rendering` (function, line 777) `int interp_text_rendering(const char *v)`
-  - `interp_font_stretch` (function, line 785) `int interp_font_stretch(const char *v)`
-  - `interp_resize` (function, line 798) `int interp_resize(const char *v)`
-  - `interp_scroll_behavior` (function, line 806) `int interp_scroll_behavior(const char *v)`
-  - `interp_overscroll_behavior` (function, line 828) `int interp_overscroll_behavior(const char *v)`
-  - `interp_backface_visibility` (function, line 835) `int interp_backface_visibility(const char *v)`
-  - `interp_border_style` (function, line 858) `int interp_border_style(const char *v)`
-  - `sheet_viewport` (function, line 1007) `void sheet_viewport(const css_sheet *sheet, double *w, double *h)`
-  - `interpret_decls` (function, line 1018) `size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap,
-                      ...`
-  - `sheet_pools_reserve` (function, line 1076) `static void sheet_pools_reserve(css_sheet *sh)`
-  - `push_sel` (function, line 1082) `static int push_sel(css_sheet *sh, css_sel *sel)`
-  - `push_selectors` (function, line 1105) `static void push_selectors(css_sheet *sh, const char *s, size_t ss, size_t se)`
-  - `add_rule` (function, line 1128) `static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
-                     siz...`
-  - `add_rule_block` (function, line 1138) `static int add_rule_block(css_sheet *sh, const char *s, size_t ds, size_t de, css_drop_log *log)`
-  - `skip_at_rule` (function, line 1224) `static size_t skip_at_rule(const char *s, size_t i, size_t n)`
-  - `block_end` (function, line 1240) `static size_t block_end(const char *s, size_t open, size_t n)`
-  - `at_is_media` (function, line 1262) `static int at_is_media(const char *s, size_t i, size_t n)`
-  - `at_keyword` (function, line 1273) `static int at_keyword(const char *s, size_t i, size_t n, const char *kw)`
-  - `supports_decl_ok` (function, line 1303) `static int supports_decl_ok(void *ctx, const char *prop, const char *val)`
-  - `supports_selector_ok` (function, line 1316) `static int supports_selector_ok(void *ctx, const char *sel)`
-  - `supports_matches` (function, line 1325) `static int supports_matches(const char *s, size_t a, size_t b)`
-  - `cq_register` (function, line 1378) `static int cq_register(css_sheet *sh, const char *text, size_t len, int max_w)`
-  - `cq_holds` (function, line 1400) `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)`
-  - `layer_register` (function, line 1414) `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,
-                     ...`
-  - `collect_custom_props_scoped` (function, line 1453) `void collect_custom_props_scoped(const char *s, size_t start, size_t end,
-                       ...`
-  - `parse_block` (function, line 1535) `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
-                        ...`
-  - `csel_substr` (function, line 1313) `return known && csel_substr(val, "var(", 1);`
-- Depends on: `src/css_internal.h`
+  - `jar_mark` (struct, line 22)
+  - `cj_jar` (struct, line 23)
+  - `site` (type_alias, line 23) `typedef struct cj_jar { char site[CJ_SITE_MAX];`
+  - `cj_share_lock` (function, line 40) `static void cj_share_lock(CURL *handle, curl_lock_data data,
+                          curl_lock_...`
+  - `cj_share_unlock` (function, line 46) `static void cj_share_unlock(CURL *handle, curl_lock_data data, void *userptr)`
+  - `cj_url_parts` (function, line 53) `int cj_url_parts(const char *url, char *host, size_t hostsz,
+                            char *pa...`
+  - `cj_site` (function, line 69) `void cj_site(const char *url, const char *top, char out[CJ_SITE_MAX])`
+  - `share_new` (function, line 78) `static CURLSH *share_new(void)`
+  - `marks_drop` (function, line 90) `static void marks_drop(cj_jar *j)`
+  - `jar_slot` (function, line 98) `static cj_jar *jar_slot(void)`
+  - `jar_of` (function, line 113) `static cj_jar *jar_of(const char *site)`
+  - `jar_attach` (function, line 127) `static int jar_attach(CURL *h, const char *site)`
+  - `mark_key` (function, line 136) `static int mark_key(const ck_cookie *c, char *out, size_t cap)`
+  - `mark_find` (function, line 145) `static jar_mark *mark_find(cj_jar *j, const char *key)`
+  - `mark_of` (function, line 150) `static ck_samesite mark_of(const char *site, const ck_cookie *c)`
+  - `mark_set` (function, line 161) `static void mark_set(const char *site, const ck_cookie *c)`
+  - `jar_open` (function, line 180) `static CURL *jar_open(const char *site)`
+  - `jar_lines` (function, line 188) `static char **jar_lines(const char *site, size_t *n)`
+  - `lines_free` (function, line 204) `static void lines_free(char **v, size_t n)`
+  - `jar_put` (function, line 209) `static int jar_put(const char *site, const char *line)`
+  - `sf_cookie_store` (function, line 217) `int sf_cookie_store(const char *line)`
+  - `jar_lines_for` (function, line 227) `static char **jar_lines_for(const char *site, ck_samesite may, size_t *n, int *held)`
+  - `cj_may_send` (function, line 242) `ck_samesite cj_may_send(const char *url, const char *top, const char *asker, const char *nav_from...`
+  - `cj_attach` (function, line 256) `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)`
+  - `cj_take` (function, line 269) `void cj_take(const char *jar, const char *url, const char *set_cookies, int how)`
+  - `cj_forget` (function, line 282) `void cj_forget(const char *jar, const char *url)`
+  - `cj_cookies` (function, line 299) `char *cj_cookies(const char *site, const char *url, int http_only, ck_samesite may)`
+  - `sf_cookie_sent_for` (function, line 309) `size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz)`
+  - `sf_document_cookie` (function, line 323) `char *sf_document_cookie(const char *url, const char *top, const char *set)`
+  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
+  - `CJ_JARS_MAX` (macro, line 20) `#define CJ_JARS_MAX`
+  - `CJ_MARKS_MAX` (macro, line 21) `#define CJ_MARKS_MAX`
+- Depends on: `include/cookie_jar.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`
 
-## src/css_atrule.c
-- Doc: keyword_at: Scratch size for one declaration or selector handed to the caller.
+## src/csp.c
 - Layer: utility
 - Language: c
 - Symbols:
-  - `skip_ws` (function, line 18) `static size_t skip_ws(const char *s, size_t i, size_t b)`
-  - `keyword_at` (function, line 24) `static int keyword_at(const char *s, size_t i, size_t b, const char *kw)`
-  - `close_paren` (function, line 34) `static size_t close_paren(const char *s, size_t open, size_t b)`
-  - `copy_trimmed` (function, line 55) `static int copy_trimmed(const char *s, size_t a, size_t b, char *dst, size_t cap, int lower)`
-  - `eval_declaration` (function, line 69) `static int eval_declaration(const char *s, size_t a, size_t b, const car_ops *ops, int *ok)`
-  - `eval_in_parens` (function, line 86) `static int eval_in_parens(const char *s, size_t *i, size_t b, const car_ops *ops,
-               ...`
-  - `eval_condition` (function, line 115) `static int eval_condition(const char *s, size_t a, size_t b, const car_ops *ops,
-                ...`
-  - `car_supports` (function, line 142) `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops)`
-  - `car_layer_rank` (function, line 149) `int car_layer_rank(car_layers *L, const char *name, size_t len)`
-  - `css_defang_origin` (function, line 172) `size_t css_defang_origin(char *s, size_t n)`
-  - `car_effective_spec` (function, line 183) `int car_effective_spec(int spec, int layer, int important)`
-  - `CAR_TEXT_MAX` (macro, line 14) `#define CAR_TEXT_MAX`
-- Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_select.h`
+  - `sources_ok` (function, line 8) `static int sources_ok(span list)`
+  - `policy_ok` (function, line 19) `static int policy_ok(span policy)`
+  - `csp_inline_attr_ok` (function, line 25) `int csp_inline_attr_ok(const char *list, size_t n)`
+  - `csp_headers_inline_attr_ok` (function, line 33) `int csp_headers_inline_attr_ok(const char *lines)`
+- Depends on: `include/csp.h`, `src/csp_internal.h`
 
-## src/css_box.c
-- Doc: calc_val: bare0: the token was a unitless 0.
+## src/csp_internal.h
+- Doc: The tokens of a serialized policy, shared by csp.c and csp_match.c.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `span` (struct, line 8)
+  - `is_ws` (function, line 10) `static inline int is_ws(char c)`
+  - `lower` (function, line 12) `static inline char lower(char c)`
+  - `starts` (function, line 14) `static inline int starts(span s, const char *lit)`
+  - `is` (function, line 22) `static inline int is(span s, const char *lit)`
+  - `next_part` (function, line 25) `static inline int next_part(span *rest, char sep, span *out)`
+  - `next_token` (function, line 35) `static inline int next_token(span *rest, span *out)`
+  - `find_directive` (function, line 44) `static inline int find_directive(span policy, const char *const *names, span *out)`
+  - `FREEDOM_CSP_INTERNAL_H` (macro, line 2) `#define FREEDOM_CSP_INTERNAL_H`
+- Imported by: `src/csp.c`, `src/csp_match.c`, `src/frame_policy.c`, `src/sri.c`
+
+## src/csp_match.c
+- Doc: split_host: for (size_t i = 0; i < a.n; ++i) if (lower(a.p[i]) != lower(b.p[i])) return 0...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `calc_val` (struct, line 839)
-  - `calc_parser` (struct, line 842)
-  - `px` (type_alias, line 839) `typedef struct calc_val { double px;`
-  - `cb_parse_num` (function, line 14) `static int cb_parse_num(const char *s, double *out, const char **endp)`
-  - `cb_wide_keyword` (function, line 19) `static int cb_wide_keyword(const char *v)`
-  - `cb_copy_trim` (function, line 26) `static size_t cb_copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)`
-  - `cb_length_px` (function, line 50) `int cb_length_px(const char *v, double *px)`
-  - `cb_interp_align` (function, line 55) `int cb_interp_align(const char *v)`
-  - `font_units` (function, line 73) `static int font_units(double ratio)`
-  - `cb_interp_fontsize_ex` (function, line 77) `int cb_interp_fontsize_ex(const char *v, int *abs_out)`
-  - `cb_interp_lineheight` (function, line 150) `int cb_interp_lineheight(const char *v)`
-  - `cb_lineheight_is_length` (function, line 199) `int cb_lineheight_is_length(const char *v, int line)`
-  - `cb_interp_weight` (function, line 208) `int cb_interp_weight(const char *v)`
-  - `cb_interp_style` (function, line 218) `int cb_interp_style(const char *v)`
-  - `cb_interp_textdeco` (function, line 228) `int cb_interp_textdeco(const char *v)`
-  - `cb_interp_display` (function, line 248) `int cb_interp_display(const char *v)`
-  - `cb_interp_gap` (function, line 332) `int cb_interp_gap(const char *v)`
-  - `cb_interp_justify` (function, line 339) `int cb_interp_justify(const char *v)`
-  - `cb_starts_with_ci` (function, line 371) `static int cb_starts_with_ci(const char *s, const char *pre)`
-  - `count_tracks` (function, line 377) `static int count_tracks(const char *s, size_t n)`
-  - `track_minmax_min` (function, line 385) `static int track_minmax_min(const char *tok)`
-  - `col_size_of` (function, line 418) `static int col_size_of(const char *tok)`
-  - `track_size_of` (function, line 448) `static int track_size_of(const char *tok)`
-  - `count_one_repeat` (function, line 478) `static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
-                      ...`
-  - `walk_tracks` (function, line 525) `static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap, int *pos)`
-  - `cb_expand_grid_auto_cols` (function, line 580) `int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap)`
-  - `track_min_of` (function, line 607) `static int track_min_of(const char *tok)`
-  - `expand_auto_fill` (function, line 645) `static int expand_auto_fill(const char *val, css_decl *dst, int cap)`
-  - `cb_expand_grid_template_cols` (function, line 723) `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)`
-  - `cb_expand_grid_template_rows` (function, line 749) `int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)`
-  - `calc_skip_ws` (function, line 844) `static void calc_skip_ws(calc_parser *p)`
-  - `calc_match_fn` (function, line 851) `static int calc_match_fn(calc_parser *p, const char *name)`
-  - `calc_piecewise` (function, line 878) `static double calc_piecewise(const calc_val *args, int nargs, int want_pct)`
-  - `calc_winner` (function, line 889) `static int calc_winner(const calc_val *args, int nargs, int kind, double basis)`
-  - `calc_mathfn` (function, line 907) `static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind)`
-  - `calc_term` (function, line 1031) `static int calc_term(calc_parser *p, calc_val *out, int depth)`
-  - `calc_expr` (function, line 1058) `static int calc_expr(calc_parser *p, calc_val *out, int depth)`
-  - `calc_eval_full` (function, line 1080) `static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,
-           ...`
-  - `calc_eval_em` (function, line 1094) `static int calc_eval_em(const char *v, size_t vlen, double *out_em)`
-  - `calc_unwrap` (function, line 1102) `static int calc_unwrap(const char *s, size_t *inner_start, size_t *inner_len)`
-  - `calc_fn_kind` (function, line 1154) `static int calc_fn_kind(calc_parser *p)`
-  - `lp3_of` (function, line 1161) `static cb_lp3 lp3_of(const calc_val *c)`
-  - `cb_math_bounds` (function, line 1169) `int cb_math_bounds(const char *v, cb_lp3 *mid, cb_lp3 *lo, cb_lp3 *hi)`
-  - `pick_basis` (function, line 1207) `static double pick_basis(const char *prop, double vw, double vh)`
-  - `cb_math_pick` (function, line 1223) `int cb_math_pick(const char *prop, const char *v, double vw, double vh, char *out, size_t cap)`
-  - `cb_math_length_px` (function, line 1262) `int cb_math_length_px(const char *v, double *px)`
-  - `cb_interp_len_px` (function, line 1271) `int cb_interp_len_px(const char *v, double *px)`
-  - `cb_interp_len` (function, line 1278) `int cb_interp_len(const char *v, int allow_auto, int *out)`
-  - `pct_slot_of` (function, line 1307) `static int pct_slot_of(int slot)`
-  - `cb_value_em_milli` (function, line 1357) `int cb_value_em_milli(const char *v)`
-  - `cb_clip_inset` (function, line 1392) `int cb_clip_inset(const char *val, int px[4], int pm[4])`
-  - `cb_interp_lp` (function, line 1426) `int cb_interp_lp(const char *v, int allow_auto, int allow_pct,
-                     int *out_px, ...`
-  - `cb_emit_len` (function, line 1530) `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
-                    int allow_...`
-  - `interp_len` (function, line 1631) `* this file that might hand a token to interp_len (transitively: margin/padding/
- * inset, flex-b...`
-  - `cb_expand_box2` (function, line 1704) `int cb_expand_box2(const char *val, int slot_start, int slot_end,
-                       int allo...`
-  - `RELATIVE` (function, line 64) `* or RELATIVE (of the inherited size). Absolute: px/pt/rem/viewport units and the * absolute keywords. Relative: em...`
-  - `repeat` (function, line 360) `* repeat(<positive-integer>, <track-list>) into (count * tracks-in-pattern). * repeat(auto-fill|...) /...`
-  - `resolve` (function, line 416) `* only columns resolve (spec/grid_tracks.md). */ static int track_size_of(const char *tok);`
-  - `accepts` (function, line 809) `* itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further...`
-  - `term` (function, line 1433) `* the same expression and failed closed on the percentage term (its property * may not accept one);`
-  - `CSS_CALC_MAX_DEPTH` (macro, line 817) `#define CSS_CALC_MAX_DEPTH`
-  - `CSS_MATHFN_MAX_ARGS` (macro, line 821) `#define CSS_MATHFN_MAX_ARGS`
-  - `AUTO_REJECT` (macro, line 1499) `#define AUTO_REJECT`
-  - `AUTO_VALUE` (macro, line 1500) `#define AUTO_VALUE`
-  - `AUTO_RESET` (macro, line 1501) `#define AUTO_RESET`
-  - `AUTO_RESET_NONE` (macro, line 1505) `#define AUTO_RESET_NONE`
-- Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
+  - `url_parts` (struct, line 11)
+  - `url_ask` (struct, line 170)
+  - `inline_ask` (struct, line 196)
+  - `path` (type_alias, line 10) `typedef struct url_parts { span scheme, host, port, path;`
+  - `k` (type_alias, line 169) `typedef struct url_ask { cspm_kind k;`
+  - `k` (type_alias, line 195) `typedef struct inline_ask { cspm_kind k;`
+  - `same_ci` (function, line 23) `static int same_ci(span a, span b)`
+  - `find_char` (function, line 30) `static size_t find_char(span s, char c)`
+  - `cut` (function, line 36) `static span cut(span s, size_t from, size_t to)`
+  - `split_host` (function, line 39) `static void split_host(span a, span *host, span *port)`
+  - `split_url` (function, line 46) `static int split_url(const char *u, url_parts *o)`
+  - `scheme_ok` (function, line 69) `static int scheme_ok(span want, span have)`
+  - `default_port` (function, line 76) `static const char *default_port(span scheme)`
+  - `port_ok` (function, line 80) `static int port_ok(span want, const url_parts *u)`
+  - `host_ok` (function, line 87) `static int host_ok(span want, span have)`
+  - `hex` (function, line 96) `static int hex(char c)`
+  - `path_byte` (function, line 99) `static int path_byte(span s, size_t *i)`
+  - `path_ok` (function, line 108) `static int path_ok(span want, span have)`
+  - `self_ok` (function, line 116) `static int self_ok(const url_parts *self, const url_parts *u)`
+  - `source_ok` (function, line 123) `static int source_ok(span t, const url_parts *u, const url_parts *self, int redirected)`
+  - `nonce_ok` (function, line 139) `static int nonce_ok(span t, const cspm_asker *who)`
+  - `is_hash` (function, line 145) `static int is_hash(span t)`
+  - `hash_ok` (function, line 147) `static int hash_ok(span t, const char *s, size_t n)`
+  - `every_policy` (function, line 154) `static int every_policy(const char *list, const char *const *chain, judge_fn judge, const void *ctx)`
+  - `has_token` (function, line 163) `static int has_token(span sources, const char *want)`
+  - `judge_url` (function, line 172) `static int judge_url(span sources, const void *vask)`
+  - `cspm_url_ok` (function, line 187) `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_aske...`
+  - `judge_inline` (function, line 198) `static int judge_inline(span sources, const void *vask)`
+  - `cspm_inline_ok` (function, line 214) `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who)`
+  - `judge_eval` (function, line 220) `static int judge_eval(span sources, const void *wasm)`
+  - `cspm_eval_ok` (function, line 224) `int cspm_eval_ok(const char *list)`
+  - `cspm_wasm_ok` (function, line 225) `int cspm_wasm_ok(const char *list)`
+  - `judge_never` (function, line 229) `static int judge_never(span sources, const void *ctx)`
+  - `cspm_has_ancestors` (function, line 231) `int cspm_has_ancestors(const char *list)`
+  - `cspm_ancestor_ok` (function, line 233) `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)`
+  - `cspm_directive` (function, line 240) `const char *cspm_directive(cspm_kind k)`
+  - `cspm_from_headers` (function, line 242) `char *cspm_from_headers(const char *lines, int *bad)`
+- Depends on: `include/csp_match.h`, `include/sri.h`, `src/csp_internal.h`
 
 
 Next: [KB_src_p3.md](KB_src_p3.md)

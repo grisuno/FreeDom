@@ -60,6 +60,7 @@ typedef struct prefs_state {
     int disk_cache;        /* sealed HTTP cache (default 1) */
     int impersonate;       /* browser-like TLS handshake on trusted hosts (default 0) */
     int refuse_google;     /* the veto on every Google host (hb_refuse_google; default 0) */
+    int doh;               /* names looked up over https (sf_config.doh; default 0) */
     int search_engine;     /* url_search_engine; out of range on parse => 0 (DuckDuckGo) */
     char identity[1024];   /* idn_serialize text ("" = no override); validated by idn_parse */
     prefs_entry *bookmarks; size_t bookmarks_len;  /* insertion order */
@@ -97,19 +98,19 @@ prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,
  * => PREFS_ERR_INVALID. */
 prefs_status prefs_history_add(prefs_state *p, const char *url);
 
-/* Omnibox autocomplete: up to max_rows distinct URLs matching query (case-
- * insensitive) written to out (rows of row_len bytes, NUL-terminated).
- * Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or
- * title), history-substring; "prefix" also matches past the scheme and a
- * leading "www.". Empty query matches everything (bookmarks first). Returns
- * the count written. Pure. */
-int prefs_suggest(const prefs_state *p, const char *query,
-                  char *out, size_t row_len, int max_rows);
+/* Forgets one visit. An index that is not there does nothing. */
+void prefs_history_remove(prefs_state *p, size_t i);
 
-/* Builds the internal "about:bookmarks" page: bookmarks plus the last
- * PREFS_PAGE_HISTORY visits as links. All hostile text is HTML-escaped; the
- * page is rendered by the normal confined pipeline anyway (defence in depth).
- * *out is owned (free()); NUL-terminated besides *out_len. */
-prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len);
+/* Drops the bookmarks kept here before they had a file of their own (spec/bookmarks.md 2). */
+void prefs_bookmarks_clear(prefs_state *p);
+
+/* Omnibox autocomplete: up to max_rows distinct URLs matching query (case-
+ * insensitive) written to out (rows of row_len bytes, NUL-terminated), from the
+ * n_marks bookmarks and the history. Priority: bookmark-prefix, history-prefix,
+ * bookmark-substring (URL or title), history-substring; "prefix" also matches
+ * past the scheme and a leading "www.". Empty query matches everything
+ * (bookmarks first). Returns the count written. Pure. */
+int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query,
+                  char *out, size_t row_len, int max_rows);
 
 #endif /* FREEDOM_PREFS_H */

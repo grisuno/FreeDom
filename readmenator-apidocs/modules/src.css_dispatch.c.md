@@ -1,10 +1,10 @@
 # `src/css_dispatch.c`
 
-> Source: [src/css_dispatch.c:1](../../src/css_dispatch.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
+> Source: [src/css_dispatch.c:1](../../src/css_dispatch.c#L1) | language `c` | coverage 22.2% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`written`](#written), [`slots`](#slots), [`sentinel`](#sentinel), [`here`](#here), [`drop_record`](#drop_record), [`raw_add`](#raw_add), [`interpret_prop`](#interpret_prop)
+- **Functions:** [`written`](#written), [`slots`](#slots), [`sentinel`](#sentinel), [`here`](#here), [`drop_record`](#drop_record), [`raw_add`](#raw_add), [`url`](#url), [`interpret_prop`](#interpret_prop)
 
 ## Call Graph
 
@@ -32,7 +32,7 @@ flowchart LR
 
 ### `written`
 
-`function` | [src/css_dispatch.c:47](../../src/css_dispatch.c#L47)
+`function` | [src/css_dispatch.c:49](../../src/css_dispatch.c#L49)
 
 ```c
 * sides must parse or nothing is written (a shorthand is atomic). */ static int expand_scroll_box...
@@ -54,7 +54,7 @@ flowchart LR
 
 ### `slots`
 
-`function` | [src/css_dispatch.c:304](../../src/css_dispatch.c#L304)
+`function` | [src/css_dispatch.c:306](../../src/css_dispatch.c#L306)
 
 ```c
 * expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return emit_len(dst, cap, P_INSET_TOP, val, 1, 1);
@@ -74,7 +74,7 @@ flowchart LR
 
 ### `sentinel`
 
-`function` | [src/css_dispatch.c:446](../../src/css_dispatch.c#L446)
+`function` | [src/css_dispatch.c:449](../../src/css_dispatch.c#L449)
 
 ```c
 * cascade carries as the currentColor sentinel (in `color` the two are the * same thing);
@@ -96,7 +96,7 @@ flowchart LR
 
 ### `here`
 
-`function` | [src/css_dispatch.c:666](../../src/css_dispatch.c#L666)
+`function` | [src/css_dispatch.c:662](../../src/css_dispatch.c#L662)
 
 ```c
 * servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);
@@ -116,7 +116,7 @@ flowchart LR
 
 ### `drop_record`
 
-`function` | [src/css_dispatch.c:972](../../src/css_dispatch.c#L972)
+`function` | [src/css_dispatch.c:963](../../src/css_dispatch.c#L963)
 
 ```c
 void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)
@@ -141,7 +141,7 @@ Records one dropped declaration, coalescing by (property, cause).
 
 ### `raw_add`
 
-`function` | [src/css_dispatch.c:998](../../src/css_dispatch.c#L998)
+`function` | [src/css_dispatch.c:989](../../src/css_dispatch.c#L989)
 
 ```c
 int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)
@@ -165,11 +165,25 @@ Stores "a\0b" in the sheet's raw pool; returns its index, or -1 (bound/OOM).
 
 ---
 
+<a id="url"></a>
+
+### `url`
+
+`function` | [src/css_dispatch.c:1012](../../src/css_dispatch.c#L1012)
+
+```c
+* Strings and unquoted url()s are copied as they are. */ static size_t space_tokens(const char *v...
+```
+
+**Returns:** `* Strings and unquoted`
+
+---
+
 <a id="interpret_prop"></a>
 
 ### `interpret_prop`
 
-`function` | [src/css_dispatch.c:1018](../../src/css_dispatch.c#L1018)
+`function` | [src/css_dispatch.c:1054](../../src/css_dispatch.c#L1054)
 
 ```c
 int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, int *known)

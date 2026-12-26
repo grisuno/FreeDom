@@ -1669,7 +1669,8 @@ static void test_load_ex_media_element_facade(void **state) {
  * first read after anything that may have changed it. */
 static char g_jar[256], g_jar_url[128];
 static int g_jar_asked;
-static char *test_jar(const char *url, const char *set) {
+static char *test_jar(const char *url, const char *top, const char *set) {
+    assert_true(top == NULL || strcmp(top, "https://top.example") == 0);
     ++g_jar_asked;
     snprintf(g_jar_url, sizeof g_jar_url, "%s", url);
     if (set != NULL) {
@@ -1689,7 +1690,7 @@ static void test_cookies_go_through_the_parent(void **state) {
     tab *t = NULL;
     assert_int_equal(tab_open(&t), TAB_OK);
     tab_set_net_allowed(t, 1);
-    tab_set_cookie_jar(t, test_jar);
+    tab_set_cookie_jar(t, test_jar, "https://top.example");
     snprintf(g_jar, sizeof g_jar, "sid=abc");
     g_jar_asked = 0;
     tab_page p;
@@ -1769,7 +1770,7 @@ static void test_load_no_session_cookies_when_untrusted(void **state) {
     tab *t = NULL;
     assert_int_equal(tab_open(&t), TAB_OK);
     tab_set_net_allowed(t, 0);                 /* untrusted */
-    tab_set_cookie_jar(t, test_jar);           /* never asked */
+    tab_set_cookie_jar(t, test_jar, NULL);           /* never asked */
     g_jar_asked = 0;
     tab_page p;
     assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://untrusted.example/",
@@ -4857,6 +4858,7 @@ static const char LS_PAGE[] =
     "<html><body><p id=\"o\">x</p><button id=\"b\">save</button><script>"
     "document.getElementById('o').textContent = 'seed=' + localStorage.getItem('a');"
     "localStorage.setItem('b','2');"
+    "if (sessionStorage.getItem('a')) sessionStorage.setItem('state','abc');"
     "document.getElementById('b').addEventListener('click',function(){ localStorage.setItem('c','3'); });"
     "</script></body></html>";
 
@@ -4868,7 +4870,8 @@ static void ls_load(int net, tab **t, tab_page *p) {
     assert_int_equal(wst_pack(k, kl, v, vl, 1, &seed, &sl), 0);
     assert_int_equal(tab_open(t), TAB_OK);
     tab_set_net_allowed(*t, net);
-    tab_set_storage(*t, seed, sl);
+    tab_set_storage(*t, WST_LOCAL, seed, sl);
+    tab_set_storage(*t, WST_SESSION, seed, sl);
     free(seed);
     assert_int_equal(tab_load_full(*t, LS_PAGE, sizeof LS_PAGE - 1, "https://site.test/",
                                    1, 0, 0, p), TAB_OK);
@@ -4880,16 +4883,19 @@ static void test_local_storage_seeded_and_collected_for_trusted(void **state) {
     tab_page p;
     ls_load(1, &t, &p);
     assert_non_null(view_find_text(p.view, "seed=1"));
-    assert_non_null(p.storage);
+    assert_non_null(p.storage[WST_LOCAL].blob);
     wst_db *db = wst_new();
-    assert_int_equal(wst_replace(db, "https://site.test", p.storage, p.storage_len), 0);
+    assert_int_equal(wst_replace(db, "https://site.test", p.storage[WST_LOCAL].blob, p.storage[WST_LOCAL].len), 0);
     assert_int_equal(wst_origin_bytes(db, "https://site.test"), 4);   /* a=1, b=2 */
+    assert_int_equal(wst_replace(db, "7 https://site.test", p.storage[WST_SESSION].blob, p.storage[WST_SESSION].len), 0);
+    assert_int_equal(wst_origin_bytes(db, "7 https://site.test"), 2 + 8);   /* a=1, state=abc */
     dom_node_id nid = view_find_text(p.view, "save")->node_id;
     tab_page_free(&p);
     tab_page c;
     assert_int_equal(tab_click(t, nid, &c), TAB_OK);
-    assert_non_null(c.storage);
-    assert_int_equal(wst_replace(db, "https://site.test", c.storage, c.storage_len), 0);
+    assert_non_null(c.storage[WST_LOCAL].blob);
+    assert_null(c.storage[WST_SESSION].blob);                        /* unchanged */
+    assert_int_equal(wst_replace(db, "https://site.test", c.storage[WST_LOCAL].blob, c.storage[WST_LOCAL].len), 0);
     assert_int_equal(wst_origin_bytes(db, "https://site.test"), 6);
     tab_page_free(&c);
     wst_free(db);
@@ -4902,7 +4908,8 @@ static void test_local_storage_never_seeded_for_untrusted(void **state) {
     tab_page p;
     ls_load(0, &t, &p);
     assert_non_null(view_find_text(p.view, "seed=null"));
-    assert_null(p.storage);
+    assert_null(p.storage[WST_LOCAL].blob);
+    assert_null(p.storage[WST_SESSION].blob);
     tab_page_free(&p);
     tab_close(t);
 }
@@ -5561,7 +5568,7 @@ static void test_inline_handlers(void **state) {
     expect_eval(t, "p.click(); p.setAttribute('onclick','go(3)'); p.click(); log.join()", "");
     tab_close(t);
     t = inline_tab("<meta http-equiv='Content-Security-Policy' content=\"script-src 'self' 'nonce-a'\">", 1);
-    expect_eval(t, "p.click(); log.join()+p.hasAttribute('onclick')", "false");
+    expect_eval(t, "p.click(); typeof log+p.hasAttribute('onclick')", "undefinedfalse");   /* nor do its scripts: they have no nonce */
     tab_close(t);
 }
 

@@ -101,7 +101,7 @@ href borrowed
 
 **Returns:** `doc_pane *`
 
-> **Inherited:** Documentation from [`pane_new`](#pane_new) (gui/bui_shared.h:924).
+> **Inherited:** Documentation from [`pane_new`](#pane_new) (gui/bui_shared.h:1056).
 
 *Calls:* [`pane_free`](#pane_free), [`ui_theme_for`](gui.bui_theme.c.md#ui_theme_for)
 
@@ -196,7 +196,7 @@ takes f (NULL ok)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pane_set`](#pane_set) (gui/bui_shared.h:927).
+> **Inherited:** Documentation from [`pane_set`](#pane_set) (gui/bui_shared.h:1059).
 
 *Calls:* [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`load_bg_images`](gui.bui_shared.h.md#load_bg_images), [`load_images`](gui.bui_shared.h.md#load_images), [`rebuild_inputs`](gui.bui_shared.h.md#rebuild_inputs), [`set_doc`](gui.bui_shared.h.md#set_doc), [`rd_build`](src.render_doc.c.md#rd_build), [`rdp_caps_safe`](src.render_policy.c.md#rdp_caps_safe)
 
@@ -359,7 +359,7 @@ The select node of a pane, or NULL, and its rectangle in the pane.
 
 **Returns:** `rd_block *`
 
-> **Inherited:** Documentation from [`pane_select`](#pane_select) (gui/bui_shared.h:1078).
+> **Inherited:** Documentation from [`pane_select`](#pane_select) (gui/bui_shared.h:1253).
 
 *Calls:* [`pane_geometry`](#pane_geometry), [`pane_ready`](#pane_ready)
 
@@ -409,7 +409,7 @@ void pane_geometry(const doc_pane *p, jg_table *g)
 | `p` | `doc_pane *` |  |  |
 | `g` | `jg_table *` |  |  |
 
-> **Inherited:** Documentation from [`pane_geometry`](#pane_geometry) (gui/bui_shared.h:937).
+> **Inherited:** Documentation from [`pane_geometry`](#pane_geometry) (gui/bui_shared.h:1069).
 
 *Calls:* [`pane_ready`](#pane_ready), [`geom_from_layout`](gui.bui_shared.h.md#geom_from_layout)
 

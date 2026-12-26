@@ -80,7 +80,7 @@ The CSEL_STATE_* bits the document's dynamic state (css_chain.h cch_state) gives
 
 ### `csel_has_matches`
 
-`function` | [src/css_has.c:212](../../src/css_has.c#L212)
+`function` | [src/css_has.c:213](../../src/css_has.c#L213)
 
 ```c
 int csel_has_matches(const css_sel *sel, const css_pseudo_match *pm, const void *dom_node)

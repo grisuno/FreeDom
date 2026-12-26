@@ -248,7 +248,7 @@ A radial length resolved against a box dimension in px.
 `function` | [include/css_gradient.h:59](../../include/css_gradient.h#L59)
 
 ```c
-int cg_parse_linear(const char *fn, int *angle, int *colors, int *positions);
+int cg_parse_linear(const char *fn, int *angle, int colors[CSS_GRAD_STOPS_MAX], int positions[CSS_GRAD_STOPS_MAX]);
 ```
 
 Parses one `linear-gradient(...)` function (the whole text, nothing around it) into its angle (CSS degrees), packed stop colours (alpha rides bits 24..30 as TRANSPARENCY, 0 opaque ..
@@ -261,8 +261,8 @@ Parses one `linear-gradient(...)` function (the whole text, nothing around it) i
 |---|---|---|---|
 | `fn` | `char *` |  |  |
 | `angle` | `int *` |  |  |
-| `colors` | `int *` |  |  |
-| `positions` | `int *` |  |  |
+| `CSS_GRAD_STOPS_MAX` | `int colors[ ]` |  |  |
+| `CSS_GRAD_STOPS_MAX` | `int positions[ ]` |  |  |
 
 **Returns:** `int`
 

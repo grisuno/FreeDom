@@ -63,6 +63,11 @@ profile_status profile_load(const profile_ctx *ctx, prefs_state *out);
 /* Serializes p and writes it sealed and atomic to prefs.bin (0600). */
 profile_status profile_save(const profile_ctx *ctx, const prefs_state *p);
 
+/* Another sealed file of the profile, by a name of its own (no '/'). Read: *out is owned
+ * (ls_free wipes it), NULL with PROFILE_OK when the file does not exist. */
+profile_status profile_read(const profile_ctx *ctx, const char *name, uint8_t **out, size_t *len);
+profile_status profile_write(const profile_ctx *ctx, const char *name, const void *data, size_t len);
+
 /* Securely wipes the key in ctx. Idempotent; NULL-safe. */
 void profile_close(profile_ctx *ctx);
 

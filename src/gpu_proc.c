@@ -146,6 +146,7 @@ void gpu_client_free(gpu_client *g) {
 
 static int spawn(gpu_client *g) {
     int a[2], b[2];   /* a: parent -> gpu, b: gpu -> parent */
+    if (os_is_helper_image()) return -1;
     if (pipe2(a, O_CLOEXEC) != 0) return -1;
     if (pipe2(b, O_CLOEXEC) != 0) { close(a[0]); close(a[1]); return -1; }
     pid_t p = fork();

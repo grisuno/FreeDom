@@ -27,9 +27,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_img_memo_c__imc_free(["imc_free"])
     n_src_img_memo_c__imc_clear(["imc_clear"])
+    n_src_shims_storage_js__drop["storage.drop"]
     n_src_img_memo_c__imc_put(["imc_put"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_img_memo_c__imc_free --> n_src_img_memo_c__imc_clear
+    n_src_img_memo_c__imc_clear -.-> n_src_shims_storage_js__drop
+    n_src_img_memo_c__imc_put -.-> n_src_shims_storage_js__drop
     n_src_img_memo_c__imc_put -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -102,6 +105,8 @@ void imc_clear(imc_cache *c)
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `c` | `imc_cache *` |  |  |
+
+*Calls:* [`drop`](src.shims.storage.js.md#drop)
 
 *Called by:* [`imc_free`](#imc_free)
 
@@ -183,7 +188,7 @@ Takes ownership of value.
 
 > **Inherited:** Documentation from [`imc_put`](#imc_put) (include/img_memo.h:29).
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`drop`](src.shims.storage.js.md#drop), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

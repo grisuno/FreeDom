@@ -19,10 +19,10 @@ flowchart LR
     n_src_shims_motion_js__nameOf(["nameOf"])
     n_src_css_expand_fx_c__function["css_expand_fx.function"]
     n_src_shims_kit_js__later["kit.later"]
-    n_src_shims_waapi_js__fire["waapi.fire"]
+    n_src_shims_storage_js__drop["storage.drop"]
     n_src_shims_motion_js__nameOf -.-> n_src_css_expand_fx_c__function
     n_src_shims_motion_js__nameOf -.-> n_src_shims_kit_js__later
-    n_src_shims_motion_js__nameOf -.-> n_src_shims_waapi_js__fire
+    n_src_shims_motion_js__nameOf -.-> n_src_shims_storage_js__drop
 ```
 
 ## Functions
@@ -45,6 +45,6 @@ function nameOf(n, pseudo, what)
 | `pseudo` |  |  |  |
 | `what` |  |  |  |
 
-*Calls:* [`function`](src.css_expand_fx.c.md#function), [`later`](src.shims.kit.js.md#later), [`fire`](src.shims.waapi.js.md#fire)
+*Calls:* [`function`](src.css_expand_fx.c.md#function), [`later`](src.shims.kit.js.md#later), [`drop`](src.shims.storage.js.md#drop)
 
 ---

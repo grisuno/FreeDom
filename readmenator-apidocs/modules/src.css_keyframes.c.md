@@ -57,7 +57,7 @@ src/css_keyframes.c (spec/motion.md)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_motion_list`](#css_motion_list) (src/css_internal.h:476).
+> **Inherited:** Documentation from [`css_motion_list`](#css_motion_list) (src/css_internal.h:492).
 
 ---
 
@@ -87,7 +87,7 @@ the CMO_* list of a P_ANIM_ or P_TRANSITION_ slot, -1 for another
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`expand_motion`](#expand_motion) (src/css_internal.h:477).
+> **Inherited:** Documentation from [`expand_motion`](#expand_motion) (src/css_internal.h:493).
 
 *Calls:* [`emit`](src.css_internal.h.md#emit)
 
@@ -112,7 +112,7 @@ What the painter can move of a computed style, every group set.
 | `s` | `css_style *` |  |  |
 | `o` | `cmo_vals *` |  |  |
 
-> **Inherited:** Documentation from [`css_motion_vals`](#css_motion_vals) (include/css.h:1395).
+> **Inherited:** Documentation from [`css_motion_vals`](#css_motion_vals) (include/css.h:1403).
 
 *Calls:* [`PC`](#pc), [`PX`](#px)
 
@@ -139,7 +139,7 @@ The CMO_X_* properties of s as numbers to compare.
 | `s` | `css_style *` |  |  |
 | `CMO_NX` | `int32_t o[ ]` |  |  |
 
-> **Inherited:** Documentation from [`css_motion_x`](#css_motion_x) (include/css.h:1397).
+> **Inherited:** Documentation from [`css_motion_x`](#css_motion_x) (include/css.h:1405).
 
 ---
 
@@ -166,7 +166,7 @@ void css_parse_keyframes(css_sheet *sh, const char *s, size_t name, size_t open,
 | `end` | `size_t` |  |  |
 | `log` | `css_drop_log *` |  |  |
 
-> **Inherited:** Documentation from [`css_parse_keyframes`](#css_parse_keyframes) (src/css_internal.h:480).
+> **Inherited:** Documentation from [`css_parse_keyframes`](#css_parse_keyframes) (src/css_internal.h:496).
 
 *Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`css_style_of_decls`](src.css_cascade.c.md#css_style_of_decls), [`interpret_decls`](src.css_internal.h.md#interpret_decls), [`parse_num`](src.css_internal.h.md#parse_num), [`css_motion_vals`](#css_motion_vals), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -193,7 +193,7 @@ The sheet's @keyframes in order (the last of a name wins), *n of them; NULL-safe
 
 **Returns:** `cmo_kf *`
 
-> **Inherited:** Documentation from [`css_keyframes`](#css_keyframes) (include/css.h:1393).
+> **Inherited:** Documentation from [`css_keyframes`](#css_keyframes) (include/css.h:1401).
 
 ---
 

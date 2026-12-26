@@ -45,7 +45,8 @@ flowchart LR
     n_src_shims_xpath_js__filter(["filter"])
     n_src_shims_xpath_js__cmp(["cmp"])
     n_src_shims_xpath_js__order(["order"])
-    n_src_box_style_c__take["box_style.take"]
+    n_src_shims_web_audio_js__bad["web_audio.bad"]
+    n_src_shims_storage_js__need["storage.need"]
     n_src_shims_xpath_js__compile --> n_src_shims_xpath_js__expr
     n_src_shims_xpath_js__compile --> n_src_shims_xpath_js__lex
     n_src_shims_xpath_js__primary --> n_src_shims_xpath_js__expr
@@ -65,11 +66,11 @@ flowchart LR
     n_src_shims_xpath_js__ev --> n_src_shims_xpath_js__cmp
     n_src_shims_xpath_js__ev --> n_src_shims_xpath_js__order
     n_src_shims_xpath_js__ev --> n_src_shims_xpath_js__spend
-    n_src_shims_xpath_js__compile -.-> n_src_box_style_c__take
-    n_src_shims_xpath_js__is -.-> n_src_box_style_c__take
-    n_src_shims_xpath_js__primary -.-> n_src_box_style_c__take
-    n_src_shims_xpath_js__preds -.-> n_src_box_style_c__take
-    n_src_shims_xpath_js__step -.-> n_src_box_style_c__take
+    n_src_shims_xpath_js__lex -.-> n_src_shims_web_audio_js__bad
+    n_src_shims_xpath_js__compile -.-> n_src_shims_web_audio_js__bad
+    n_src_shims_xpath_js__is -.-> n_src_shims_web_audio_js__bad
+    n_src_shims_xpath_js__primary -.-> n_src_shims_storage_js__need
+    n_src_shims_xpath_js__primary -.-> n_src_shims_web_audio_js__bad
 ```
 
 ## Classes
@@ -193,6 +194,8 @@ function lex(s)
 |---|---|---|---|
 | `s` |  |  |  |
 
+*Calls:* [`bad`](src.shims.web_audio.js.md#bad)
+
 *Called by:* [`compile`](#compile)
 
 ---
@@ -213,7 +216,7 @@ function compile(src)
 |---|---|---|---|
 | `src` |  |  |  |
 
-*Calls:* [`take`](src.box_style.c.md#take), [`expr`](#expr), [`lex`](#lex)
+*Calls:* [`bad`](src.shims.web_audio.js.md#bad), [`expr`](#expr), [`lex`](#lex)
 
 ---
 
@@ -234,7 +237,7 @@ const is = (v, t) => T[i] && T[i].v === v && T[i].t !== 's' && (!t || T[i].t ===
 | `v` |  |  |  |
 | `t` |  |  |  |
 
-*Calls:* [`take`](src.box_style.c.md#take)
+*Calls:* [`bad`](src.shims.web_audio.js.md#bad)
 
 *Called by:* [`path`](#path), [`primary`](#primary)
 
@@ -269,9 +272,9 @@ const bin = (next, ops) => () => { let a = next(); while (T[i] && T[i].t !== 's'
 function primary()
 ```
 
-*Calls:* [`take`](src.box_style.c.md#take), [`expr`](#expr), [`is`](#is)
+*Calls:* [`need`](src.shims.storage.js.md#need), [`bad`](src.shims.web_audio.js.md#bad), [`expr`](#expr), [`is`](#is)
 
-*Called by:* [`path`](#path)
+*Called by:* [`bkp_star_build`](src.bookmark_page.c.md#bkp_star_build), [`path`](#path)
 
 ---
 
@@ -285,7 +288,7 @@ function primary()
 function preds() { const p = []; while (take('[')) { p.push(expr()); need(']'); } return p; }
 ```
 
-*Calls:* [`take`](src.box_style.c.md#take)
+*Calls:* [`need`](src.shims.storage.js.md#need)
 
 *Called by:* [`path`](#path), [`step`](#step)
 
@@ -301,7 +304,7 @@ function preds() { const p = []; while (take('[')) { p.push(expr()); need(']'); 
 function step()
 ```
 
-*Calls:* [`take`](src.box_style.c.md#take), [`preds`](#preds)
+*Calls:* [`need`](src.shims.storage.js.md#need), [`bad`](src.shims.web_audio.js.md#bad), [`preds`](#preds)
 
 *Called by:* [`path`](#path)
 
@@ -317,7 +320,7 @@ function step()
 const starts = () => T[i] && (T[i].t === 'w' || /^(\.|\.\.|@|\*)$/.test(T[i].v)) && T[i].t !== 's' && T[i].t !== 'op';
 ```
 
-*Called by:* [`IS`](src.cookie.c.md#is), [`ck_from_script`](src.cookie.c.md#ck_from_script), [`ck_make`](src.cookie.c.md#ck_make), [`path`](#path)
+*Called by:* [`path`](#path)
 
 ---
 
@@ -331,7 +334,7 @@ const starts = () => T[i] && (T[i].t === 'w' || /^(\.|\.\.|@|\*)$/.test(T[i].v))
 function path()
 ```
 
-*Calls:* [`is`](#is), [`preds`](#preds), [`primary`](#primary), [`starts`](#starts), [`step`](#step)
+*Calls:* [`bad`](src.shims.web_audio.js.md#bad), [`is`](#is), [`preds`](#preds), [`primary`](#primary), [`starts`](#starts), [`step`](#step)
 
 ---
 
@@ -344,6 +347,8 @@ function path()
 ```javascript
 function expr() { if (++depth > MAX_DEPTH) throw bad('too deep'); const e = expr0(); depth--; return e; }
 ```
+
+*Calls:* [`bad`](src.shims.web_audio.js.md#bad)
 
 *Called by:* [`compile`](#compile), [`primary`](#primary)
 
@@ -510,6 +515,6 @@ function ev(e, c)
 
 *Calls:* [`cmp`](#cmp), [`order`](#order), [`spend`](#spend)
 
-*Called by:* [`filter`](#filter), [`run`](#run)
+*Called by:* [`AudioParam.exponentialRampToValueAtTime`](src.shims.web_audio.js.md#audioparam-exponentialramptovalueattime), [`AudioParam.linearRampToValueAtTime`](src.shims.web_audio.js.md#audioparam-linearramptovalueattime), [`AudioParam.setTargetAtTime`](src.shims.web_audio.js.md#audioparam-settargetattime), [`AudioParam.setValueAtTime`](src.shims.web_audio.js.md#audioparam-setvalueattime), [`filter`](#filter), [`run`](#run)
 
 ---

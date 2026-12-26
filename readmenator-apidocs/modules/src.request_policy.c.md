@@ -17,6 +17,8 @@ flowchart LR
     n_src_request_policy_c__rp_host_of(["rp_host_of"])
     n_src_request_policy_c__rp_site_of(["rp_site_of"])
     n_src_request_policy_c__rp_evaluate(["rp_evaluate"])
+    n_src_request_policy_c__RP_MAX_LABELS(["RP_MAX_LABELS"])
+    n_src_csp_internal_h__lower["csp_internal.lower"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_request_policy_c__rp_sanitize_request_headers(["rp_sanitize_request_headers"])
     n_include_request_policy_h__rp_headers_have["request_policy.rp_headers_have"]
@@ -24,6 +26,9 @@ flowchart LR
     n_src_request_policy_c__rp_same_site --> n_src_request_policy_c__rp_site_of
     n_src_request_policy_c__rp_evaluate --> n_src_request_policy_c__rp_host_of
     n_src_request_policy_c__rp_evaluate --> n_src_request_policy_c__rp_site_of
+    n_src_request_policy_c__RP_MAX_LABELS -.-> n_src_csp_internal_h__lower
+    n_src_request_policy_c__rp_host_of -.-> n_src_csp_internal_h__lower
+    n_src_request_policy_c__rp_site_of -.-> n_src_csp_internal_h__lower
     n_src_request_policy_c__rp_site_of -.-> n_src_wamr_glue_c__memcpy
     n_src_request_policy_c__rp_sanitize_request_headers -.-> n_include_request_policy_h__rp_headers_have
     n_src_request_policy_c__rp_sanitize_request_headers -.-> n_src_wamr_glue_c__memcpy
@@ -57,6 +62,8 @@ Returns 0 on success, -1 if no host can be parsed or it does not fit in out.
 
 > **Inherited:** Documentation from [`rp_host_of`](#rp_host_of) (include/request_policy.h:30).
 
+*Calls:* [`lower`](src.csp_internal.h.md#lower)
+
 *Called by:* [`rp_evaluate`](#rp_evaluate), [`rp_same_site`](#rp_same_site)
 
 ---
@@ -87,7 +94,7 @@ Returns 0 on success, -1 on empty host or insufficient buffer.
 
 > **Inherited:** Documentation from [`rp_site_of`](#rp_site_of) (include/request_policy.h:34).
 
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`lower`](src.csp_internal.h.md#lower), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`rp_evaluate`](#rp_evaluate), [`rp_same_site`](#rp_same_site)
 
@@ -272,5 +279,7 @@ int rp_redirect_to_get(long code, const char *method)
 ```
 
 RFC 1035 maximum host length
+
+*Calls:* [`lower`](src.csp_internal.h.md#lower)
 
 ---

@@ -43,7 +43,7 @@ flowchart LR
 
 ### `src`
 
-`struct` `const` | [fuzz/fuzz_media_frames.c:12](../../fuzz/fuzz_media_frames.c#L12)
+`struct` `const` | [fuzz/fuzz_media_frames.c:13](../../fuzz/fuzz_media_frames.c#L13)
 
 ```c
 typedef struct src { const uint8_t *d; size_t len, pos; } src;
@@ -55,7 +55,7 @@ typedef struct src { const uint8_t *d; size_t len, pos; } src;
 
 ### `sink`
 
-`struct` | [fuzz/fuzz_media_frames.c:20](../../fuzz/fuzz_media_frames.c#L20)
+`struct` | [fuzz/fuzz_media_frames.c:21](../../fuzz/fuzz_media_frames.c#L21)
 
 ```c
 typedef struct sink { uint8_t *b; size_t len, cap; } sink;
@@ -69,7 +69,7 @@ typedef struct sink { uint8_t *b; size_t len, cap; } sink;
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_media_frames.c:34](../../fuzz/fuzz_media_frames.c#L34)
+`function` | [fuzz/fuzz_media_frames.c:49](../../fuzz/fuzz_media_frames.c#L49)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)

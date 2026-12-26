@@ -3,7 +3,7 @@
  *
  * The serialized text is sealed on disk, but bookmark titles were born in
  * hostile remote pages and the whole text round-trips through parse/format
- * plus the generated bookmarks page. Arbitrary bytes must never crash, leak
+ * again. Arbitrary bytes must never crash, leak
  * or trip UBSan; the caps must hold; every parsed state must re-serialize and
  * re-parse cleanly (fixpoint).
  */
@@ -44,12 +44,12 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         prefs_bookmark_toggle(&p, s, "title", &added);
         prefs_history_add(&p, s);
         char rows[4][64];
-        prefs_suggest(&p, s, (char *)rows, sizeof rows[0], 4);
+        prefs_suggest(&p, p.bookmarks, p.bookmarks_len, s, (char *)rows, sizeof rows[0], 4);
         free(s);
     }
 
     /* Round-trip fixpoint: format -> parse must always succeed on our own
-     * output and the page must always build. */
+     * output. */
     char *text = NULL;
     size_t tlen = 0;
     if (prefs_format(&p, &text, &tlen) == PREFS_OK) {
@@ -61,10 +61,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         prefs_free(&q);
         free(text);
     }
-    char *html = NULL;
-    size_t hlen = 0;
-    if (prefs_bookmarks_page(&p, &html, &hlen) == PREFS_OK) free(html);
-
     prefs_free(&p);
     return 0;
 }

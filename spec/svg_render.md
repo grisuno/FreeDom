@@ -191,6 +191,16 @@ layout. **Dado** `<svg><use href="#logo"></svg>` con un símbolo de 400×400 **c
 **entonces** la escala es 0,32 y no hay desplazamiento (con el 300×150 por defecto salía corrido y
 cortado). Un tamaño no finito, ≤ 0 o > `SV_MAX_BOX` deja el resultado de `sv_parse_ex`.
 
+## 4g. Imágenes incrustadas y `clip-path: path()` en línea (tanda 168)
+
+- **Dado** un `<svg>` en línea con `<image href="data:image/…">`, **entonces** cada imagen (hasta `SVG_EMBEDDED_MAX`)
+  ocupa una ranura de la tabla de fondos y la decodifica el worker; el padre solo pinta la superficie resultante. Ninguna
+  otra dirección es representable: sigue sin haber red.
+- **Dado** que las imágenes están apagadas, **entonces** no se decodifica ni se pinta; el resto del dibujo sí.
+- **Dado** `clip-path: path([evenodd,] '…')` en un elemento, **entonces** recorta en su espacio de usuario; una cadena sin
+  cerrar no recorta. Fuera de alcance: las comillas dobles dentro de un atributo del SVG en línea (llegan como `&quot;`).
+- Pruebas: `test_clip_path_function`; el logo de Google, en la ventana real.
+
 ## 5. Errores
 
 | Código | Cuándo |

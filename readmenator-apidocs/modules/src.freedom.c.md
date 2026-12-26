@@ -1,10 +1,11 @@
 # `src/freedom.c`
 
-> Source: [src/freedom.c:1](../../src/freedom.c#L1) | language `c` | coverage 23.8% | [API index](../index.md)
+> Source: [src/freedom.c:1](../../src/freedom.c#L1) | language `c` | coverage 21.7% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`hl_frames`](#hl_frames), [`headless_hop`](#headless_hop), [`hl_font_stash`](#hl_font_stash)
+- **Structs:** [`hl_frames`](#hl_frames), [`headless_hop`](#headless_hop), [`hl_font_stash`](#hl_font_stash), [`hl_layout`](#hl_layout)
+- **Type Aliases:** [`wc`](#wc)
 - **Functions:** [`gets`](#gets), [`pool`](#pool), [`first`](#first), [`only`](#only), [`BLOCKED`](#blocked), [`elsewhere`](#elsewhere), [`parent`](#parent), [`main`](#main)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`_DEFAULT_SOURCE`](#_default_source), [`EXIT_OK`](#exit_ok), [`EXIT_ERROR`](#exit_error), [`EXIT_USAGE`](#exit_usage), [`CSS_DROPS_REPORT_MAX`](#css_drops_report_max), [`HL_FONT_MAX_SHEETS`](#hl_font_max_sheets), [`HL_FONT_MAX_BYTES`](#hl_font_max_bytes), [`HL_JS_NAV_MAX`](#hl_js_nav_max)
 
@@ -19,6 +20,10 @@ classDiagram
     <<struct>> headless_hop
     class hl_font_stash
     <<struct>> hl_font_stash
+    class wc
+    <<type_alias>> wc
+    class hl_layout
+    <<struct>> hl_layout
 ```
 
 ## Call Graph
@@ -31,6 +36,7 @@ flowchart LR
     n_gui_bui_load_c__proxy["bui_load.proxy"]
     n_include_page_view_h__policy["page_view.policy"]
     n_include_page_view_h__pv_box_def_tree["page_view.pv_box_def.tree"]
+    n_src_shims_members_js__dump["members.dump"]
     n_src_freedom_c__gets(["gets"])
     n_include_hostblock_h__hb_is_allowlisted["hostblock.hb_is_allowlisted"]
     n_include_request_policy_h__rp_host_of["request_policy.rp_host_of"]
@@ -47,16 +53,15 @@ flowchart LR
     n_src_link_nav_c__ln_resolve["link_nav.ln_resolve"]
     n_src_net_realm_c__nr_route_for["net_realm.nr_route_for"]
     n_src_req_meta_c__rqm_get_ask["req_meta.rqm_get_ask"]
+    n_src_resource_gate_c__rsg_admits["resource_gate.rsg_admits"]
     n_src_secure_fetch_c__sf_config_default["secure_fetch.sf_config_default"]
     n_src_secure_fetch_c__sf_request_navigable["secure_fetch.sf_request_navigable"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_webext_store_c__wxs_net_route["webext_store.wxs_net_route"]
-    n_src_freedom_c__first(["first"])
-    n_include_text_shape_h__tsh_webfont_clear["text_shape.tsh_webfont_clear"]
-    n_src_webfont_load_c__wf_load_document["webfont_load.wf_load_document"]
     n_src_freedom_c__EXIT_USAGE -.-> n_gui_bui_load_c__proxy
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__policy
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__pv_box_def_tree
+    n_src_freedom_c__EXIT_USAGE -.-> n_src_shims_members_js__dump
     n_src_freedom_c__gets -.-> n_include_hostblock_h__hb_is_allowlisted
     n_src_freedom_c__gets -.-> n_include_request_policy_h__rp_host_of
     n_src_freedom_c__gets -.-> n_include_secure_fetch_h__sf_response_free
@@ -72,12 +77,11 @@ flowchart LR
     n_src_freedom_c__gets -.-> n_src_link_nav_c__ln_resolve
     n_src_freedom_c__gets -.-> n_src_net_realm_c__nr_route_for
     n_src_freedom_c__gets -.-> n_src_req_meta_c__rqm_get_ask
+    n_src_freedom_c__gets -.-> n_src_resource_gate_c__rsg_admits
     n_src_freedom_c__gets -.-> n_src_secure_fetch_c__sf_config_default
     n_src_freedom_c__gets -.-> n_src_secure_fetch_c__sf_request_navigable
     n_src_freedom_c__gets -.-> n_src_wamr_glue_c__memcpy
     n_src_freedom_c__gets -.-> n_src_webext_store_c__wxs_net_route
-    n_src_freedom_c__first -.-> n_include_text_shape_h__tsh_webfont_clear
-    n_src_freedom_c__first -.-> n_src_webfont_load_c__wf_load_document
 ```
 
 ## Structs
@@ -86,7 +90,7 @@ flowchart LR
 
 ### `hl_frames`
 
-`struct` | [src/freedom.c:219](../../src/freedom.c#L219)
+`struct` | [src/freedom.c:225](../../src/freedom.c#L225)
 
 ```c
 typedef struct hl_frames
@@ -102,7 +106,7 @@ A message a frame posts to the top document is delivered to the page worker; wha
 
 ### `headless_hop`
 
-`struct` `const` | [src/freedom.c:483](../../src/freedom.c#L483)
+`struct` `const` | [src/freedom.c:489](../../src/freedom.c#L489)
 
 ```c
 typedef struct headless_hop { const wxs_hdr_ask *a; int page_trusted; /* -1: a document */ } headless_hop;
@@ -116,10 +120,36 @@ sf_config.hop_cb without a window: a redirect to a blocked host, or one an exten
 
 ### `hl_font_stash`
 
-`struct` | [src/freedom.c:677](../../src/freedom.c#L677)
+`struct` | [src/freedom.c:685](../../src/freedom.c#L685)
 
 ```c
 typedef struct
+```
+
+---
+
+<a id="hl_layout"></a>
+
+### `hl_layout`
+
+`struct` `const` | [src/freedom.c:755](../../src/freedom.c#L755)
+
+```c
+typedef struct hl_layout { wc_caps wc; const char *top_url; } hl_layout;
+```
+
+---
+
+## Type Aliases
+
+<a id="wc"></a>
+
+### `wc`
+
+`type_alias` | [src/freedom.c:754](../../src/freedom.c#L754)
+
+```c
+typedef struct hl_layout { wc_caps wc;
 ```
 
 ---
@@ -130,7 +160,7 @@ typedef struct
 
 ### `gets`
 
-`function` | [src/freedom.c:503](../../src/freedom.c#L503)
+`function` | [src/freedom.c:509](../../src/freedom.c#L509)
 
 ```c
 * gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed (fail-closed);
@@ -146,7 +176,7 @@ typedef struct
 
 **Returns:** `* gate a click`
 
-*Calls:* [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`tab_inflight_request_headers`](include.tab.h.md#tab_inflight_request_headers), [`tab_report_final_url`](include.tab.h.md#tab_report_final_url), [`tab_report_response_headers`](include.tab.h.md#tab_report_response_headers), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`wxs_redirect_body`](include.webext_store.h.md#wxs_redirect_body), [`wxs_response_headers`](include.webext_store.h.md#wxs_response_headers), [`free`](include.webfont_load.h.md#free), [`strncmp`](src.css_color.c.md#strncmp), [`hb_check_subresource`](src.hostblock.c.md#hb_check_subresource) and 7 more
+*Calls:* [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`tab_inflight_request_headers`](include.tab.h.md#tab_inflight_request_headers), [`tab_report_final_url`](include.tab.h.md#tab_report_final_url), [`tab_report_response_headers`](include.tab.h.md#tab_report_response_headers), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`wxs_redirect_body`](include.webext_store.h.md#wxs_redirect_body), [`wxs_response_headers`](include.webext_store.h.md#wxs_response_headers), [`free`](include.webfont_load.h.md#free), [`strncmp`](src.css_color.c.md#strncmp), [`hb_check_subresource`](src.hostblock.c.md#hb_check_subresource) and 8 more
 
 ---
 
@@ -154,7 +184,7 @@ typedef struct
 
 ### `pool`
 
-`function` | [src/freedom.c:842](../../src/freedom.c#L842)
+`function` | [src/freedom.c:874](../../src/freedom.c#L874)
 
 ```c
 * the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void *)(uintptr_t)top_url);
@@ -175,7 +205,7 @@ typedef struct
 
 ### `first`
 
-`function` | [src/freedom.c:856](../../src/freedom.c#L856)
+`function` | [src/freedom.c:888](../../src/freedom.c#L888)
 
 ```c
 * always cleared first (fetch_and_render may paint several pages per * process). A NULL top_...
@@ -189,7 +219,7 @@ typedef struct
 
 **Returns:** `* always cleared`
 
-*Calls:* [`tsh_webfont_clear`](include.text_shape.h.md#tsh_webfont_clear), [`wf_load_document`](src.webfont_load.c.md#wf_load_document)
+*Calls:* [`tsh_webfont_clear`](include.text_shape.h.md#tsh_webfont_clear), [`wf_load_document`](include.webfont_load.h.md#wf_load_document)
 
 ---
 
@@ -197,7 +227,7 @@ typedef struct
 
 ### `only`
 
-`function` | [src/freedom.c:923](../../src/freedom.c#L923)
+`function` | [src/freedom.c:955](../../src/freedom.c#L955)
 
 ```c
 * styling for the local render only (no network). --images enables image loading * AND rendering, including remote fetches (so --download-png --images actually * shows images in the bitmap). */ rdp_ca
@@ -217,7 +247,7 @@ typedef struct
 
 ### `BLOCKED`
 
-`function` | [src/freedom.c:1114](../../src/freedom.c#L1114)
+`function` | [src/freedom.c:1151](../../src/freedom.c#L1151)
 
 ```c
 * is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);
@@ -237,7 +267,7 @@ typedef struct
 
 ### `elsewhere`
 
-`function` | [src/freedom.c:1166](../../src/freedom.c#L1166)
+`function` | [src/freedom.c:1208](../../src/freedom.c#L1208)
 
 ```c
 * page whose script immediately forwards elsewhere (e.g. a search engine's * JS-capability interstitial) renders as an empty husk instead of its destination. */ static int fetch_and_render(const char *url)
@@ -259,7 +289,7 @@ typedef struct
 
 ### `parent`
 
-`function` | [src/freedom.c:1192](../../src/freedom.c#L1192)
+`function` | [src/freedom.c:1234](../../src/freedom.c#L1234)
 
 ```c
 * gated by the parent (ln_resolve: a local target stays under the document's * directory, a remote one must be https), bounded by HL_JS_NAV_MAX hops. */ static int render_local(const char *target, int hop)
@@ -281,7 +311,7 @@ typedef struct
 
 ### `main`
 
-`function` | [src/freedom.c:1450](../../src/freedom.c#L1450)
+`function` | [src/freedom.c:1493](../../src/freedom.c#L1493)
 
 ```c
 int main(int argc, char **argv)
@@ -330,7 +360,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_OK`
 
-`macro` | [src/freedom.c:57](../../src/freedom.c#L57)
+`macro` | [src/freedom.c:61](../../src/freedom.c#L61)
 
 ```c
 #define EXIT_OK
@@ -342,7 +372,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_ERROR`
 
-`macro` | [src/freedom.c:58](../../src/freedom.c#L58)
+`macro` | [src/freedom.c:62](../../src/freedom.c#L62)
 
 ```c
 #define EXIT_ERROR
@@ -354,13 +384,13 @@ int main(int argc, char **argv)
 
 ### `EXIT_USAGE`
 
-`macro` | [src/freedom.c:59](../../src/freedom.c#L59)
+`macro` | [src/freedom.c:63](../../src/freedom.c#L63)
 
 ```c
 #define EXIT_USAGE
 ```
 
-*Calls:* [`proxy`](gui.bui_load.c.md#proxy), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree)
+*Calls:* [`proxy`](gui.bui_load.c.md#proxy), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree), [`dump`](src.shims.members.js.md#dump)
 
 ---
 
@@ -368,7 +398,7 @@ int main(int argc, char **argv)
 
 ### `CSS_DROPS_REPORT_MAX`
 
-`macro` | [src/freedom.c:181](../../src/freedom.c#L181)
+`macro` | [src/freedom.c:185](../../src/freedom.c#L185)
 
 ```c
 #define CSS_DROPS_REPORT_MAX
@@ -384,7 +414,7 @@ The corpus's worst page has ~25; the cap keeps the report readable and the buffe
 
 ### `HL_FONT_MAX_SHEETS`
 
-`macro` | [src/freedom.c:674](../../src/freedom.c#L674)
+`macro` | [src/freedom.c:682](../../src/freedom.c#L682)
 
 ```c
 #define HL_FONT_MAX_SHEETS
@@ -400,7 +430,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_FONT_MAX_BYTES`
 
-`macro` | [src/freedom.c:675](../../src/freedom.c#L675)
+`macro` | [src/freedom.c:683](../../src/freedom.c#L683)
 
 ```c
 #define HL_FONT_MAX_BYTES
@@ -412,7 +442,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_JS_NAV_MAX`
 
-`macro` | [src/freedom.c:1067](../../src/freedom.c#L1067)
+`macro` | [src/freedom.c:1104](../../src/freedom.c#L1104)
 
 ```c
 #define HL_JS_NAV_MAX
@@ -420,6 +450,6 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 Anti-loop cap on JS-requested navigations followed headless (mirrors the GUI's JS_NAV_MAX): a hostile page cannot chain the renderer through endless hops.
 
-*Calls:* [`dl_is_text`](include.download.h.md#dl_is_text), [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`nr_realm_allows_http`](include.net_realm.h.md#nr_realm_allows_http), [`nr_realm_name`](include.net_realm.h.md#nr_realm_name), [`pt_elapsed_us`](include.perf_trace.h.md#pt_elapsed_us), [`pt_record`](include.perf_trace.h.md#pt_record), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_document_url`](include.secure_fetch.h.md#sf_document_url), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`wxs_name`](include.webext_store.h.md#wxs_name), [`free`](include.webfont_load.h.md#free) and 8 more
+*Calls:* [`csp_headers_inline_attr_ok`](include.csp.h.md#csp_headers_inline_attr_ok), [`dl_is_text`](include.download.h.md#dl_is_text), [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`nr_realm_allows_http`](include.net_realm.h.md#nr_realm_allows_http), [`nr_realm_name`](include.net_realm.h.md#nr_realm_name), [`pt_elapsed_us`](include.perf_trace.h.md#pt_elapsed_us), [`pt_record`](include.perf_trace.h.md#pt_record), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_document_url`](include.secure_fetch.h.md#sf_document_url), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`wxs_name`](include.webext_store.h.md#wxs_name) and 10 more
 
 ---

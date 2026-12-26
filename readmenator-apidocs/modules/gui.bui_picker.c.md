@@ -43,8 +43,8 @@ flowchart LR
     n_src_shims_waapi_js__Animation_finish["waapi.Animation.finish"]
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
     n_gui_bui_shared_h__select_close["bui_shared.select_close"]
+    n_src_shims_web_audio_js__go["web_audio.go"]
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
-    n_src_box_style_c__take["box_style.take"]
     n_src_file_picker_c__fpk_hit["file_picker.fpk_hit"]
     n_gui_bui_picker_c__picker_hover(["picker_hover"])
     n_gui_bui_picker_c__picker_wheel(["picker_wheel"])
@@ -62,16 +62,16 @@ flowchart LR
     n_gui_bui_picker_c__picker_cancel -.-> n_src_shims_waapi_js__Animation_finish
     n_gui_bui_picker_c__picker_open -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_picker_c__picker_open -.-> n_gui_bui_shared_h__select_close
+    n_gui_bui_picker_c__picker_open -.-> n_src_shims_web_audio_js__go
     n_gui_bui_picker_c__picker_press -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_picker_c__picker_press -.-> n_gui_bui_shared_h__redraw
-    n_gui_bui_picker_c__picker_press -.-> n_src_box_style_c__take
     n_gui_bui_picker_c__picker_press -.-> n_src_file_picker_c__fpk_hit
+    n_gui_bui_picker_c__picker_press -.-> n_src_shims_web_audio_js__go
     n_gui_bui_picker_c__picker_hover -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_picker_c__picker_hover -.-> n_src_file_picker_c__fpk_hit
     n_gui_bui_picker_c__picker_wheel -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_picker_c__picker_key -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_picker_c__picker_key -.-> n_gui_bui_shared_h__redraw
-    n_gui_bui_picker_c__picker_key -.-> n_src_box_style_c__take
     n_gui_bui_picker_c__picker_key -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -175,7 +175,7 @@ who NULL: the window itself
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`picker_cancel`](#picker_cancel) (gui/bui_shared.h:1050).
+> **Inherited:** Documentation from [`picker_cancel`](#picker_cancel) (gui/bui_shared.h:1225).
 
 *Calls:* [`Animation.finish`](src.shims.waapi.js.md#animation-finish)
 
@@ -205,7 +205,7 @@ void picker_open(browser_window *w, const char *title, const char *ok, const cha
 | `done` | `picker_done` |  |  |
 | `who` | `picker_for *` |  |  |
 
-*Calls:* [`picker_cancel`](#picker_cancel), [`redraw`](gui.bui_shared.h.md#redraw), [`select_close`](gui.bui_shared.h.md#select_close)
+*Calls:* [`picker_cancel`](#picker_cancel), [`redraw`](gui.bui_shared.h.md#redraw), [`select_close`](gui.bui_shared.h.md#select_close), [`go`](src.shims.web_audio.js.md#go)
 
 *Called by:* [`open_file_dialog`](#open_file_dialog)
 
@@ -233,7 +233,7 @@ int picker_press(browser_window *w, double x, double y, int ctrl, int shift)
 
 **Returns:** `int`
 
-*Calls:* [`picker_cancel`](#picker_cancel), [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw), [`take`](src.box_style.c.md#take), [`fpk_hit`](src.file_picker.c.md#fpk_hit)
+*Calls:* [`picker_cancel`](#picker_cancel), [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw), [`fpk_hit`](src.file_picker.c.md#fpk_hit), [`go`](src.shims.web_audio.js.md#go)
 
 ---
 
@@ -259,7 +259,7 @@ int picker_hover(browser_window *w, double x, double y)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`picker_hover`](#picker_hover) (gui/bui_shared.h:1054).
+> **Inherited:** Documentation from [`picker_hover`](#picker_hover) (gui/bui_shared.h:1229).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw), [`fpk_hit`](src.file_picker.c.md#fpk_hit)
 
@@ -286,7 +286,7 @@ css_cursor, -1 none open
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`picker_wheel`](#picker_wheel) (gui/bui_shared.h:1055).
+> **Inherited:** Documentation from [`picker_wheel`](#picker_wheel) (gui/bui_shared.h:1230).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -315,7 +315,7 @@ int picker_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int
 
 **Returns:** `int`
 
-*Calls:* [`picker_cancel`](#picker_cancel), [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw), [`take`](src.box_style.c.md#take), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`picker_cancel`](#picker_cancel), [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

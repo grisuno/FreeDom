@@ -1,12 +1,12 @@
 # `include/hostblock.h`
 
-> Source: [include/hostblock.h:1](../../include/hostblock.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/hostblock.h:1](../../include/hostblock.h#L1) | language `h` | coverage 57.1% | [API index](../index.md)
 
 ## Contents
 
 - **Enums:** [`hb_list`](#hb_list), [`hb_decision`](#hb_decision), [`hb_status`](#hb_status)
 - **Type Aliases:** [`hb_set`](#hb_set)
-- **Functions:** [`hb_new`](#hb_new), [`hb_free`](#hb_free), [`walked`](#walked), [`hb_is_allowlisted`](#hb_is_allowlisted), [`hb_count`](#hb_count), [`hb_each`](#hb_each), [`hb_lists`](#hb_lists)
+- **Functions:** [`hb_new`](#hb_new), [`hb_free`](#hb_free), [`walked`](#walked), [`hb_is_allowlisted`](#hb_is_allowlisted), [`hb_refuse_google`](#hb_refuse_google), [`hb_is_google`](#hb_is_google), [`hb_count`](#hb_count), [`hb_each`](#hb_each), [`hb_lists`](#hb_lists)
 
 ## Type Diagram
 
@@ -183,11 +183,54 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ---
 
+<a id="hb_refuse_google"></a>
+
+### `hb_refuse_google`
+
+`function` | [include/hostblock.h:86](../../include/hostblock.h#L86)
+
+```c
+void hb_refuse_google(hb_set *s, int on);
+```
+
+The veto on Google (spec/hostblock.md "Veto"): with on != 0 every host Google serves from is HB_BLOCK and never allowlisted, for a trusted page's subresources too -- no list can take it back.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hb_set *` |  |  |
+| `on` | `int` |  |  |
+
+---
+
+<a id="hb_is_google"></a>
+
+### `hb_is_google`
+
+`function` | [include/hostblock.h:89](../../include/hostblock.h#L89)
+
+```c
+int hb_is_google(const char *host);
+```
+
+1 when host belongs to Google: google.<any country>, .google, or one of its service domains.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `host` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="hb_count"></a>
 
 ### `hb_count`
 
-`function` | [include/hostblock.h:86](../../include/hostblock.h#L86)
+`function` | [include/hostblock.h:93](../../include/hostblock.h#L93)
 
 ```c
 size_t hb_count(const hb_set *s, hb_list list);
@@ -212,7 +255,7 @@ Number of unique domains on the given list (for tests/diagnostics).
 
 ### `hb_each`
 
-`function` | [include/hostblock.h:90](../../include/hostblock.h#L90)
+`function` | [include/hostblock.h:97](../../include/hostblock.h#L97)
 
 ```c
 void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);
@@ -233,7 +276,7 @@ void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);
 
 ### `hb_lists`
 
-`function` | [include/hostblock.h:93](../../include/hostblock.h#L93)
+`function` | [include/hostblock.h:100](../../include/hostblock.h#L100)
 
 ```c
 int hb_lists(const hb_set *s, hb_list list, const char *host);

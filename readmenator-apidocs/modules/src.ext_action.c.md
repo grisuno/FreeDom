@@ -37,14 +37,12 @@ flowchart LR
     n_src_ext_action_c__xc_view_of(["xc_view_of"])
     n_include_freebug_h__fb_entry_level["freebug.fb_entry.level"]
     n_src_json_lite_c__jsl_type_of["json_lite.jsl_type_of"]
-    n_include_page_view_h__declare["page_view.declare"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_ext_action_c__xc_new --> n_src_ext_action_c__xc_free
     n_src_ext_action_c__xc_call --> n_src_ext_action_c__xc_call_tab
     n_src_ext_action_c__xc_call --> n_src_ext_action_c__xc_view_of
     n_src_ext_action_c__xc_view_of -.-> n_include_freebug_h__fb_entry_level
     n_src_ext_action_c__xc_call_tab -.-> n_src_json_lite_c__jsl_type_of
-    n_src_ext_action_c__xc_call -.-> n_include_page_view_h__declare
     n_src_ext_action_c__xc_call -.-> n_src_css_color_c__strncmp
     n_src_ext_action_c__xc_call -.-> n_src_json_lite_c__jsl_type_of
 ```
@@ -279,7 +277,7 @@ Runs action.<what>(args...).
 
 > **Inherited:** Documentation from [`xc_call`](#xc_call) (include/ext_action.h:43).
 
-*Calls:* [`declare`](include.page_view.h.md#declare), [`strncmp`](src.css_color.c.md#strncmp), [`xc_call_tab`](#xc_call_tab), [`xc_view_of`](#xc_view_of), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`xc_call_tab`](#xc_call_tab), [`xc_view_of`](#xc_view_of), [`jsl_type_of`](src.json_lite.c.md#jsl_type_of)
 
 ---
 

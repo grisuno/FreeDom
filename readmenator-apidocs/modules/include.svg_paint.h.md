@@ -70,7 +70,7 @@ void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, doubl
 
 svp_draw_ex that also paints embedded images, through image.
 
-Only the confined worker passes one: decoding hostile pixels is not the trusted side's work.
+The confined worker decodes them there; the window only hands over surfaces a worker already decoded.
 
 **Parameters**
 

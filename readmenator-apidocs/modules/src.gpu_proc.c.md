@@ -176,7 +176,7 @@ void gpu_client_free(gpu_client *g)
 
 ### `gpu_client_exec`
 
-`function` | [src/gpu_proc.c:198](../../src/gpu_proc.c#L198)
+`function` | [src/gpu_proc.c:199](../../src/gpu_proc.c#L199)
 
 ```c
 gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen)

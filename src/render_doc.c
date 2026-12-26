@@ -635,7 +635,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                  * carries no image decision and no caps.images check
                  * (spec/svg_render.md §1). */
                 rc = rd_push(d, RD_SVG, 0, r->block_break, r->text, NULL,
-                             RDP_IMG_ALLOW, fg, bg);
+                             caps.images ? RDP_IMG_ALLOW : RDP_IMG_BLOCK_DISABLED, fg, bg);   /* of its embedded pictures */
                 if (rc == 0 && d->count > 0) {
                     rd_block *sb = &d->blocks[d->count - 1];
                     sb->video_w = r->img_w;

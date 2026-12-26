@@ -1,11 +1,24 @@
 # `src/js_geom.c`
 
-> Source: [src/js_geom.c:1](../../src/js_geom.c#L1) | language `c` | coverage 86.7% | [API index](../index.md)
+> Source: [src/js_geom.c:1](../../src/js_geom.c#L1) | language `c` | coverage 73.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`jg_init`](#jg_init), [`jg_free`](#jg_free), [`jg_add`](#jg_add), [`jg_add_box`](#jg_add_box), [`jg_scroller`](#jg_scroller), [`jg_finish`](#jg_finish), [`jg_find`](#jg_find), [`jg_aggregate`](#jg_aggregate), [`jg_wire_len`](#jg_wire_len), [`jg_encode`](#jg_encode), [`jg_decode`](#jg_decode), [`jg_hash`](#jg_hash)
+- **Structs:** [`jg_span`](#jg_span)
+- **Type Aliases:** [`y1`](#y1)
+- **Functions:** [`jg_init`](#jg_init), [`jg_free`](#jg_free), [`jg_add`](#jg_add), [`jg_add_box`](#jg_add_box), [`jg_scroller`](#jg_scroller), [`jg_move`](#jg_move), [`jg_local`](#jg_local), [`jg_finish`](#jg_finish), [`jg_find`](#jg_find), [`jg_aggregate`](#jg_aggregate), [`jg_wire_len`](#jg_wire_len), [`jg_encode`](#jg_encode), [`jg_decode`](#jg_decode), [`jg_hash`](#jg_hash)
 - **Macros:** [`JG_INDEX_SLOTS`](#jg_index_slots), [`JG_SLOT_EMPTY`](#jg_slot_empty)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class y1
+    <<type_alias>> y1
+    class jg_span
+    <<struct>> jg_span
+```
 
 ## Call Graph
 
@@ -19,15 +32,48 @@ flowchart LR
     n_src_js_geom_c__jg_wire_len(["jg_wire_len"])
     n_src_js_geom_c__jg_decode(["jg_decode"])
     n_src_js_geom_c__jg_free(["jg_free"])
+    n_src_js_geom_c__jg_move(["jg_move"])
+    n_src_css_internal_h__through["css_internal.through"]
     n_include_dom_h__dom_node_id["dom.dom_node_id"]
     n_src_shims_perf_js__push["perf.push"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_js_geom_c__jg_aggregate --> n_src_js_geom_c__jg_finish
     n_src_js_geom_c__jg_encode --> n_src_js_geom_c__jg_wire_len
     n_src_js_geom_c__jg_decode --> n_src_js_geom_c__jg_finish
     n_src_js_geom_c__jg_decode --> n_src_js_geom_c__jg_free
+    n_src_js_geom_c__jg_move -.-> n_src_css_internal_h__through
     n_src_js_geom_c__jg_aggregate -.-> n_include_dom_h__dom_node_id
     n_src_js_geom_c__jg_decode -.-> n_src_shims_perf_js__push
+    n_src_js_geom_c__jg_decode -.-> n_src_wamr_glue_c__memcpy
 ```
+
+## Structs
+
+<a id="jg_span"></a>
+
+### `jg_span`
+
+`struct` | [src/js_geom.c:79](../../src/js_geom.c#L79)
+
+```c
+typedef struct jg_span { double x0, y0, x1, y1; } jg_span;
+```
+
+---
+
+## Type Aliases
+
+<a id="y1"></a>
+
+### `y1`
+
+`type_alias` | [src/js_geom.c:78](../../src/js_geom.c#L78)
+
+```c
+typedef struct jg_span { double x0, y0, x1, y1;
+```
+
+---
 
 ## Functions
 
@@ -49,7 +95,7 @@ Empty table.
 |---|---|---|---|
 | `t` | `jg_table *` |  |  |
 
-> **Inherited:** Documentation from [`jg_init`](#jg_init) (include/js_geom.h:52).
+> **Inherited:** Documentation from [`jg_init`](#jg_init) (include/js_geom.h:58).
 
 ---
 
@@ -73,7 +119,7 @@ Idempotent; NULL is a no-op.
 |---|---|---|---|
 | `t` | `jg_table *` |  |  |
 
-> **Inherited:** Documentation from [`jg_free`](#jg_free) (include/js_geom.h:55).
+> **Inherited:** Documentation from [`jg_free`](#jg_free) (include/js_geom.h:61).
 
 *Called by:* [`jg_decode`](#jg_decode)
 
@@ -106,7 +152,7 @@ DOM_NODE_NONE or a non-finite value is ignored (returns 0); coordinates are clam
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jg_add`](#jg_add) (include/js_geom.h:60).
+> **Inherited:** Documentation from [`jg_add`](#jg_add) (include/js_geom.h:66).
 
 ---
 
@@ -136,7 +182,7 @@ The same for the element's own box (border box), out of the flow when oof.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jg_add_box`](#jg_add_box) (include/js_geom.h:63).
+> **Inherited:** Documentation from [`jg_add_box`](#jg_add_box) (include/js_geom.h:69).
 
 ---
 
@@ -163,7 +209,60 @@ No-op on NULL, a rect that is not there or a value out of range.
 | `top` | `double` |  |  |
 | `max` | `double` |  |  |
 
-> **Inherited:** Documentation from [`jg_scroller`](#jg_scroller) (include/js_geom.h:67).
+> **Inherited:** Documentation from [`jg_scroller`](#jg_scroller) (include/js_geom.h:73).
+
+---
+
+<a id="jg_move"></a>
+
+### `jg_move`
+
+`function` | [src/js_geom.c:103](../../src/js_geom.c#L103)
+
+```c
+void jg_move(jg_table *t, size_t i, const double m[6], const double around[6])
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `jg_table *` |  |  |
+| `i` | `size_t` |  |  |
+| `m` | `double [6]` |  |  |
+| `around` | `double [6]` |  |  |
+
+*Calls:* [`through`](src.css_internal.h.md#through)
+
+---
+
+<a id="jg_local"></a>
+
+### `jg_local`
+
+`function` | [src/js_geom.c:134](../../src/js_geom.c#L134)
+
+```c
+int jg_local(const jg_rect *r, double px, double py, double *lx, double *ly)
+```
+
+The point (px, py) in r's own box, (0, 0) its top-left corner and (lw, lh) its bottom-right, whatever transform it is painted through.
+
+0 when r is NULL or painted flat.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `jg_rect *` |  |  |
+| `px` | `double` |  |  |
+| `py` | `double` |  |  |
+| `lx` | `double *` |  |  |
+| `ly` | `double *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`jg_local`](#jg_local) (include/js_geom.h:82).
 
 ---
 
@@ -171,7 +270,7 @@ No-op on NULL, a rect that is not there or a value out of range.
 
 ### `jg_finish`
 
-`function` | [src/js_geom.c:132](../../src/js_geom.c#L132)
+`function` | [src/js_geom.c:214](../../src/js_geom.c#L214)
 
 ```c
 int jg_finish(jg_table *t)
@@ -189,7 +288,7 @@ Returns 0, or -1 on NULL.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jg_finish`](#jg_finish) (include/js_geom.h:71).
+> **Inherited:** Documentation from [`jg_finish`](#jg_finish) (include/js_geom.h:86).
 
 *Called by:* [`jg_aggregate`](#jg_aggregate), [`jg_decode`](#jg_decode)
 
@@ -199,7 +298,7 @@ Returns 0, or -1 on NULL.
 
 ### `jg_find`
 
-`function` `const` | [src/js_geom.c:145](../../src/js_geom.c#L145)
+`function` `const` | [src/js_geom.c:227](../../src/js_geom.c#L227)
 
 ```c
 const jg_rect *jg_find(const jg_table *t, dom_node_id node)
@@ -216,7 +315,7 @@ The rect of node in a finished table, or NULL.
 
 **Returns:** `jg_rect *`
 
-> **Inherited:** Documentation from [`jg_find`](#jg_find) (include/js_geom.h:74).
+> **Inherited:** Documentation from [`jg_find`](#jg_find) (include/js_geom.h:89).
 
 ---
 
@@ -224,7 +323,7 @@ The rect of node in a finished table, or NULL.
 
 ### `jg_aggregate`
 
-`function` | [src/js_geom.c:179](../../src/js_geom.c#L179)
+`function` | [src/js_geom.c:261](../../src/js_geom.c#L261)
 
 ```c
 int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx)
@@ -244,7 +343,7 @@ A boxless element with nothing in flow measures zero height at its extent's corn
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jg_aggregate`](#jg_aggregate) (include/js_geom.h:82).
+> **Inherited:** Documentation from [`jg_aggregate`](#jg_aggregate) (include/js_geom.h:97).
 
 *Calls:* [`dom_node_id`](include.dom.h.md#dom_node_id), [`jg_finish`](#jg_finish)
 
@@ -254,13 +353,13 @@ A boxless element with nothing in flow measures zero height at its extent's corn
 
 ### `jg_wire_len`
 
-`function` | [src/js_geom.c:227](../../src/js_geom.c#L227)
+`function` | [src/js_geom.c:309](../../src/js_geom.c#L309)
 
 ```c
 size_t jg_wire_len(const jg_table *t)
 ```
 
-Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N.
+Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N, and JG_MOVED_N per moved rect.
 
 **Parameters**
 
@@ -270,7 +369,7 @@ Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`jg_wire_len`](#jg_wire_len) (include/js_geom.h:85).
+> **Inherited:** Documentation from [`jg_wire_len`](#jg_wire_len) (include/js_geom.h:100).
 
 *Called by:* [`jg_encode`](#jg_encode)
 
@@ -280,7 +379,7 @@ Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N.
 
 ### `jg_encode`
 
-`function` | [src/js_geom.c:231](../../src/js_geom.c#L231)
+`function` | [src/js_geom.c:316](../../src/js_geom.c#L316)
 
 ```c
 int jg_encode(const jg_table *t, int32_t *out, size_t cap)
@@ -300,7 +399,7 @@ Returns 0, or -1 on NULL / too small.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jg_encode`](#jg_encode) (include/js_geom.h:88).
+> **Inherited:** Documentation from [`jg_encode`](#jg_encode) (include/js_geom.h:103).
 
 *Calls:* [`jg_wire_len`](#jg_wire_len)
 
@@ -310,7 +409,7 @@ Returns 0, or -1 on NULL / too small.
 
 ### `jg_decode`
 
-`function` | [src/js_geom.c:253](../../src/js_geom.c#L253)
+`function` | [src/js_geom.c:341](../../src/js_geom.c#L341)
 
 ```c
 int jg_decode(const int32_t *in, size_t n, jg_table *out)
@@ -330,9 +429,9 @@ Validates the header, the count against n and JG_MAX_RECTS and every value's ran
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jg_decode`](#jg_decode) (include/js_geom.h:94).
+> **Inherited:** Documentation from [`jg_decode`](#jg_decode) (include/js_geom.h:109).
 
-*Calls:* [`jg_finish`](#jg_finish), [`jg_free`](#jg_free), [`push`](src.shims.perf.js.md#push)
+*Calls:* [`jg_finish`](#jg_finish), [`jg_free`](#jg_free), [`push`](src.shims.perf.js.md#push), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -340,7 +439,7 @@ Validates the header, the count against n and JG_MAX_RECTS and every value's ran
 
 ### `jg_hash`
 
-`function` | [src/js_geom.c:295](../../src/js_geom.c#L295)
+`function` | [src/js_geom.c:394](../../src/js_geom.c#L394)
 
 ```c
 uint64_t jg_hash(const jg_table *t)
@@ -356,7 +455,7 @@ FNV-1a over the header and every rect: equal tables hash equal.
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`jg_hash`](#jg_hash) (include/js_geom.h:97).
+> **Inherited:** Documentation from [`jg_hash`](#jg_hash) (include/js_geom.h:112).
 
 ---
 

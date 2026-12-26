@@ -23,13 +23,24 @@ classDiagram
     <<struct>> mkv
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_media_probe_c__mpr_probe(["mpr_probe"])
+    n_include_media_probe_audio_h__mpra_probe["media_probe_audio.mpra_probe"]
+    n_src_media_probe_c__mpr_probe -.-> n_include_media_probe_audio_h__mpra_probe
+```
+
 ## Structs
 
 <a id="walk"></a>
 
 ### `walk`
 
-`struct` | [src/media_probe.c:14](../../src/media_probe.c#L14)
+`struct` | [src/media_probe.c:15](../../src/media_probe.c#L15)
 
 ```c
 typedef struct walk { int boxes; mpr_info *out; int have_meta; } walk;
@@ -41,7 +52,7 @@ typedef struct walk { int boxes; mpr_info *out; int have_meta; } walk;
 
 ### `mkv`
 
-`struct` | [src/media_probe.c:113](../../src/media_probe.c#L113)
+`struct` | [src/media_probe.c:114](../../src/media_probe.c#L114)
 
 ```c
 typedef struct mkv { uint64_t scale; double dur; int got_info; } mkv;
@@ -55,7 +66,7 @@ typedef struct mkv { uint64_t scale; double dur; int got_info; } mkv;
 
 ### `boxes`
 
-`type_alias` | [src/media_probe.c:13](../../src/media_probe.c#L13)
+`type_alias` | [src/media_probe.c:14](../../src/media_probe.c#L14)
 
 ```c
 typedef struct walk { int boxes;
@@ -67,7 +78,7 @@ typedef struct walk { int boxes;
 
 ### `scale`
 
-`type_alias` | [src/media_probe.c:112](../../src/media_probe.c#L112)
+`type_alias` | [src/media_probe.c:113](../../src/media_probe.c#L113)
 
 ```c
 typedef struct mkv { uint64_t scale;
@@ -81,7 +92,7 @@ typedef struct mkv { uint64_t scale;
 
 ### `mpr_probe`
 
-`function` | [src/media_probe.c:161](../../src/media_probe.c#L161)
+`function` | [src/media_probe.c:162](../../src/media_probe.c#L162)
 
 ```c
 mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out)
@@ -96,5 +107,7 @@ mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out)
 | `out` | `mpr_info *` |  |  |
 
 **Returns:** `mpr_status`
+
+*Calls:* [`mpra_probe`](include.media_probe_audio.h.md#mpra_probe)
 
 ---

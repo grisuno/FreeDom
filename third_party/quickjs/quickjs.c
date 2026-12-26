@@ -1729,6 +1729,12 @@ void *js_realloc_rt(JSRuntime *rt, void *ptr, size_t size)
     return ptr;
 }
 
+/* freedom: js_realloc_rt with the type DynBuf calls it through (a cast one is undefined behaviour) */
+static void *js_dbuf_realloc_rt(void *rt, void *ptr, size_t size)
+{
+    return js_realloc_rt((JSRuntime *)rt, ptr, size);
+}
+
 size_t js_malloc_usable_size_rt(JSRuntime *rt, const void *ptr)
 {
     return rt->mf.js_malloc_usable_size(ptr);
@@ -1797,6 +1803,12 @@ void *js_realloc(JSContext *ctx, void *ptr, size_t size)
         return NULL;
     }
     return ret;
+}
+
+/* freedom: the same for js_realloc */
+static void *js_dbuf_realloc_ctx(void *ctx, void *ptr, size_t size)
+{
+    return js_realloc((JSContext *)ctx, ptr, size);
 }
 
 /* store extra allocated size in *pslack if successful */
@@ -10275,6 +10287,11 @@ static int JS_TryGetPropertyInt64(JSContext *ctx, JSValueConst obj, int64_t idx,
     }
     val = JS_EXCEPTION;
     present = -1;
+    /* freedom: C loops over an array-like of any length keep the deadline */
+    if (js_poll_interrupts(ctx)) {
+        *pval = val;
+        return -1;
+    }
     prop = JS_NewAtomInt64(ctx, idx);
     if (likely(prop != JS_ATOM_NULL)) {
         present = JS_HasProperty(ctx, obj, prop);
@@ -10303,6 +10320,8 @@ JSValue JS_GetPropertyInt64(JSContext *ctx, JSValueConst obj, int64_t idx)
         if (js_get_fast_array_element(ctx, p, idx, &val))
             return val;
     }
+    if (js_poll_interrupts(ctx)) /* freedom: as above */
+        return JS_EXCEPTION;
     prop = JS_NewAtomInt64(ctx, idx);
     if (prop == JS_ATOM_NULL)
         return JS_EXCEPTION;
@@ -11158,6 +11177,10 @@ int JS_SetPropertyInt64(JSContext *ctx, JSValueConst this_obj,
     JSAtom prop;
     int res;
 
+    if (js_poll_interrupts(ctx)) { /* freedom: as in JS_TryGetPropertyInt64 */
+        JS_FreeValue(ctx, val);
+        return -1;
+    }
     if ((uint64_t)idx <= INT32_MAX) {
         /* fast path for fast arrays */
         return JS_SetPropertyValue(ctx, this_obj, js_int32(idx), val,
@@ -48037,7 +48060,7 @@ static JSValue js_string_localeCompare(JSContext *ctx, JSValueConst this_val,
 
     // TODO(bnoordhuis) skip normalization when input is latin1
     an = unicode_normalize(&ts, as, an, UNICODE_NFC, ctx,
-                           (DynBufReallocFunc *)js_realloc);
+                           js_dbuf_realloc_ctx);
     if (an == -1)
         goto exception;
     js_free(ctx, as);
@@ -48045,7 +48068,7 @@ static JSValue js_string_localeCompare(JSContext *ctx, JSValueConst this_val,
 
     // TODO(bnoordhuis) skip normalization when input is latin1
     bn = unicode_normalize(&ts, bs, bn, UNICODE_NFC, ctx,
-                           (DynBufReallocFunc *)js_realloc);
+                           js_dbuf_realloc_ctx);
     if (bn == -1)
         goto exception;
     js_free(ctx, bs);
@@ -48187,7 +48210,7 @@ static JSValue js_string_normalize(JSContext *ctx, JSValueConst this_val,
     }
 
     out_len = unicode_normalize(&out_buf, buf, buf_len, n_type,
-                                ctx->rt, (DynBufReallocFunc *)js_realloc_rt);
+                                ctx->rt, js_dbuf_realloc_rt);
     js_free(ctx, buf);
     if (out_len < 0)
         return JS_EXCEPTION;

@@ -2,6 +2,13 @@
 
 Commit subjects between tags, by `make changelog`.
 
+## Unreleased
+
+- some bug fixing (8ba8dedc)
+- now google play videos :D (3ca6296a)
+
+_480 source files, 2 regenerated._
+
 ## 0.0.86 (2026-12-24)
 
 - test: improvements in the whole render engine css, js, html, the web it's mostly same in freedom or firefox (894971b3)

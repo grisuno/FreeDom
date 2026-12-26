@@ -1,12 +1,12 @@
 # `src/box_tree.c`
 
-> Source: [src/box_tree.c:1](../../src/box_tree.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [src/box_tree.c:1](../../src/box_tree.c#L1) | language `c` | coverage 57.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sc_chain`](#sc_chain)
 - **Type Aliases:** [`len`](#len)
-- **Functions:** [`height`](#height), [`sized`](#sized), [`bt_layout`](#bt_layout), [`bt_containing_block`](#bt_containing_block), [`block`](#block), [`bt_resolve_positioning`](#bt_resolve_positioning), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_position_of`](#bt_position_of), [`bt_resolve_positioning_ex`](#bt_resolve_positioning_ex), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_avail`](#bt_oof_avail), [`bt_fades`](#bt_fades), [`bt_defer_z`](#bt_defer_z), [`bt_defer_roots`](#bt_defer_roots)
+- **Functions:** [`height`](#height), [`bt_layout`](#bt_layout), [`bt_containing_block`](#bt_containing_block), [`block`](#block), [`bt_resolve_positioning`](#bt_resolve_positioning), [`bt_abs_auto_shift`](#bt_abs_auto_shift), [`bt_abs_auto_offset`](#bt_abs_auto_offset), [`bt_position_of`](#bt_position_of), [`bt_resolve_positioning_ex`](#bt_resolve_positioning_ex), [`bt_oof_anchor`](#bt_oof_anchor), [`bt_oof_root`](#bt_oof_root), [`bt_fixed_pinned`](#bt_fixed_pinned), [`bt_box_hidden`](#bt_box_hidden), [`bt_in_subtree`](#bt_in_subtree), [`bt_oof_avail`](#bt_oof_avail), [`bt_fades`](#bt_fades), [`bt_behind_root`](#bt_behind_root), [`bt_behind_count`](#bt_behind_count), [`bt_defer_z`](#bt_defer_z), [`bt_defer_roots`](#bt_defer_roots)
 - **Macros:** [`BT_LEN_AUTO`](#bt_len_auto), [`BT_WRAP_EPS`](#bt_wrap_eps), [`BT_SC_DEPTH`](#bt_sc_depth)
 
 ## Type Diagram
@@ -28,8 +28,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_box_tree_c__bt_resolve_positioning(["bt_resolve_positioning"])
     n_src_box_tree_c__bt_resolve_positioning_ex(["bt_resolve_positioning_ex"])
+    n_src_box_tree_c__bt_abs_auto_offset(["bt_abs_auto_offset"])
+    n_src_box_tree_c__bt_abs_auto_shift(["bt_abs_auto_shift"])
     n_src_box_tree_c__bt_position_of(["bt_position_of"])
     n_src_box_tree_c__bt_containing_block(["bt_containing_block"])
+    n_src_box_tree_c__bt_behind_count(["bt_behind_count"])
+    n_src_box_tree_c__bt_behind_root(["bt_behind_root"])
     n_src_box_tree_c__bt_defer_roots(["bt_defer_roots"])
     n_src_box_tree_c__bt_fades(["bt_fades"])
     n_src_box_tree_c__bt_oof_root(["bt_oof_root"])
@@ -38,8 +42,10 @@ flowchart LR
     n_include_compositor_h__cx_sort["compositor.cx_sort"]
     n_src_compositor_c__cx_box_layer["compositor.cx_box_layer"]
     n_src_box_tree_c__bt_resolve_positioning --> n_src_box_tree_c__bt_resolve_positioning_ex
+    n_src_box_tree_c__bt_abs_auto_offset --> n_src_box_tree_c__bt_abs_auto_shift
     n_src_box_tree_c__bt_position_of --> n_src_box_tree_c__bt_containing_block
     n_src_box_tree_c__bt_resolve_positioning_ex --> n_src_box_tree_c__bt_position_of
+    n_src_box_tree_c__bt_behind_count --> n_src_box_tree_c__bt_behind_root
     n_src_box_tree_c__bt_defer_roots --> n_src_box_tree_c__bt_fades
     n_src_box_tree_c__bt_defer_roots --> n_src_box_tree_c__bt_oof_root
     n_src_box_tree_c__height -.-> n_src_flex_layout_c__fx_auto_margins
@@ -53,7 +59,7 @@ flowchart LR
 
 ### `sc_chain`
 
-`struct` | [src/box_tree.c:673](../../src/box_tree.c#L673)
+`struct` | [src/box_tree.c:731](../../src/box_tree.c#L731)
 
 ```c
 typedef struct sc_chain
@@ -67,7 +73,7 @@ typedef struct sc_chain
 
 ### `len`
 
-`type_alias` | [src/box_tree.c:672](../../src/box_tree.c#L672)
+`type_alias` | [src/box_tree.c:730](../../src/box_tree.c#L730)
 
 ```c
 typedef struct sc_chain { uint16_t len;
@@ -103,32 +109,11 @@ Comparing chains level by level keeps every context's descendants together, righ
 
 ---
 
-<a id="sized"></a>
-
-### `sized`
-
-`function` | [src/box_tree.c:379](../../src/box_tree.c#L379)
-
-```c
-* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `Grid` | `CSS 1 11.5` |  |  |
-| `last` | `items spanning several tracks come *` |  |  |
-
-**Returns:** `* the tracks are`
-
----
-
 <a id="bt_layout"></a>
 
 ### `bt_layout`
 
-`function` | [src/box_tree.c:508](../../src/box_tree.c#L508)
+`function` | [src/box_tree.c:566](../../src/box_tree.c#L566)
 
 ```c
 bt_status bt_layout(bt_node *root, double avail_w)
@@ -151,7 +136,7 @@ bt_status bt_layout(bt_node *root, double avail_w)
 
 ### `bt_containing_block`
 
-`function` | [src/box_tree.c:615](../../src/box_tree.c#L615)
+`function` | [src/box_tree.c:673](../../src/box_tree.c#L673)
 
 ```c
 void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const char *placed, double viewport_w, double viewport_h, double *cb_x, double *cb_y, double *cb_w, double *cb_h)
@@ -180,7 +165,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 | `cb_w` | `double *` |  |  |
 | `cb_h` | `double *` |  |  |
 
-> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:314).
+> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:320).
 
 *Called by:* [`bt_position_of`](#bt_position_of)
 
@@ -190,7 +175,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
 ### `block`
 
-`function` | [src/box_tree.c:626](../../src/box_tree.c#L626)
+`function` | [src/box_tree.c:684](../../src/box_tree.c#L684)
 
 ```c
 * true block (same flow neighbourhood), strictly better than zeros. NULL * placed keeps lega...
@@ -210,7 +195,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 
 ### `bt_resolve_positioning`
 
-`function` | [src/box_tree.c:650](../../src/box_tree.c#L650)
+`function` | [src/box_tree.c:708](../../src/box_tree.c#L708)
 
 ```c
 bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox, const double *box_x, const double *box_y, const double *box_w, const double *box_h, double viewport_w, double viewport_h, bt_positioned *out, size_t out_cap, size_t *out_count)
@@ -242,7 +227,7 @@ bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox, const dou
 
 ### `bt_abs_auto_shift`
 
-`function` | [src/box_tree.c:773](../../src/box_tree.c#L773)
+`function` | [src/box_tree.c:831](../../src/box_tree.c#L831)
 
 ```c
 double bt_abs_auto_shift(double avail, double size, int horizontal)
@@ -262,7 +247,38 @@ Along the inline axis (horizontal) an overflowing box keeps its start edge; alon
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bt_abs_auto_shift`](#bt_abs_auto_shift) (include/box_tree.h:223).
+> **Inherited:** Documentation from [`bt_abs_auto_shift`](#bt_abs_auto_shift) (include/box_tree.h:226).
+
+*Called by:* [`bt_abs_auto_offset`](#bt_abs_auto_offset)
+
+---
+
+<a id="bt_abs_auto_offset"></a>
+
+### `bt_abs_auto_offset`
+
+`function` | [src/box_tree.c:836](../../src/box_tree.c#L836)
+
+```c
+double bt_abs_auto_offset(double room, int before, int after, int horizontal)
+```
+
+The same for the BT_MAUTO_* bits of one axis: the free room goes to the margins that are auto, all of it to a single one. room is what the box and its other margin leave.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `room` | `double` |  |  |
+| `before` | `int` |  |  |
+| `after` | `int` |  |  |
+| `horizontal` | `int` |  |  |
+
+**Returns:** `double`
+
+> **Inherited:** Documentation from [`bt_abs_auto_offset`](#bt_abs_auto_offset) (include/box_tree.h:229).
+
+*Calls:* [`bt_abs_auto_shift`](#bt_abs_auto_shift)
 
 ---
 
@@ -270,7 +286,7 @@ Along the inline axis (horizontal) an overflowing box keeps its start edge; alon
 
 ### `bt_position_of`
 
-`function` | [src/box_tree.c:780](../../src/box_tree.c#L780)
+`function` | [src/box_tree.c:843](../../src/box_tree.c#L843)
 
 ```c
 int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const double *static_x, const double *static_y, const char *placed, double viewport_w, double viewport_h, double *out_x, double *out_y)
@@ -311,7 +327,7 @@ Where box i goes once it is out of (or offset in) the flow: its border-box origi
 
 ### `bt_resolve_positioning_ex`
 
-`function` | [src/box_tree.c:850](../../src/box_tree.c#L850)
+`function` | [src/box_tree.c:913](../../src/box_tree.c#L913)
 
 ```c
 bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox, const double *box_x, const double *box_y, const double *box_w, const double *box_h, const double *static_x, const double *static_y, const char *placed, double viewport_w, double viewport_h, bt_positioned *out, size_t out_cap, size_t *out_count)
@@ -348,7 +364,7 @@ bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox, const 
 
 ### `bt_oof_anchor`
 
-`function` | [src/box_tree.c:949](../../src/box_tree.c#L949)
+`function` | [src/box_tree.c:1012](../../src/box_tree.c#L1012)
 
 ```c
 int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)
@@ -368,7 +384,7 @@ Both walk the parent_id chain from `bid` (self first) looking for a box whose po
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:287).
+> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:293).
 
 ---
 
@@ -376,7 +392,7 @@ Both walk the parent_id chain from `bid` (self first) looking for a box whose po
 
 ### `bt_oof_root`
 
-`function` | [src/box_tree.c:953](../../src/box_tree.c#L953)
+`function` | [src/box_tree.c:1016](../../src/box_tree.c#L1016)
 
 ```c
 int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)
@@ -400,7 +416,7 @@ int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)
 
 ### `bt_fixed_pinned`
 
-`function` | [src/box_tree.c:967](../../src/box_tree.c#L967)
+`function` | [src/box_tree.c:1030](../../src/box_tree.c#L1030)
 
 ```c
 int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)
@@ -420,7 +436,7 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:300).
+> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:306).
 
 ---
 
@@ -428,7 +444,7 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 ### `bt_box_hidden`
 
-`function` | [src/box_tree.c:984](../../src/box_tree.c#L984)
+`function` | [src/box_tree.c:1047](../../src/box_tree.c#L1047)
 
 ```c
 int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)
@@ -448,7 +464,7 @@ The property inherits (CSS 2.1 section 11.2): a box declaring `visible` shows in
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:267).
+> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:273).
 
 ---
 
@@ -456,7 +472,7 @@ The property inherits (CSS 2.1 section 11.2): a box declaring `visible` shows in
 
 ### `bt_in_subtree`
 
-`function` | [src/box_tree.c:998](../../src/box_tree.c#L998)
+`function` | [src/box_tree.c:1061](../../src/box_tree.c#L1061)
 
 ```c
 int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)
@@ -477,7 +493,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:273).
+> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:279).
 
 ---
 
@@ -485,7 +501,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 ### `bt_oof_avail`
 
-`function` | [src/box_tree.c:1009](../../src/box_tree.c#L1009)
+`function` | [src/box_tree.c:1072](../../src/box_tree.c#L1072)
 
 ```c
 double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)
@@ -512,7 +528,7 @@ double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)
 
 ### `bt_fades`
 
-`function` | [src/box_tree.c:1017](../../src/box_tree.c#L1017)
+`function` | [src/box_tree.c:1080](../../src/box_tree.c#L1080)
 
 ```c
 int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)
@@ -530,9 +546,66 @@ int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_fades`](#bt_fades) (include/box_tree.h:350).
+> **Inherited:** Documentation from [`bt_fades`](#bt_fades) (include/box_tree.h:364).
 
 *Called by:* [`bt_defer_roots`](#bt_defer_roots)
+
+---
+
+<a id="bt_behind_root"></a>
+
+### `bt_behind_root`
+
+`function` | [src/box_tree.c:1089](../../src/box_tree.c#L1089)
+
+```c
+int bt_behind_root(const pv_box_def *boxes, size_t nbox, size_t i)
+```
+
+The out-of-flow box of negative z-index that box i paints with: i itself, or the nearest ancestor whose stacking context holds it. -1 = none.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `boxes` | `pv_box_def *` |  |  |
+| `nbox` | `size_t` |  |  |
+| `i` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`bt_behind_root`](#bt_behind_root) (include/box_tree.h:356).
+
+*Called by:* [`bt_behind_count`](#bt_behind_count)
+
+---
+
+<a id="bt_behind_count"></a>
+
+### `bt_behind_count`
+
+`function` | [src/box_tree.c:1102](../../src/box_tree.c#L1102)
+
+```c
+size_t bt_behind_count(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos)
+```
+
+How many of the first boxes of a resolved positioned list paint behind the flow: the negative contexts and, right after each, what they hold (whatever its own z-index).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `boxes` | `pv_box_def *` |  |  |
+| `nbox` | `size_t` |  |  |
+| `pos` | `bt_positioned *` |  |  |
+| `npos` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`bt_behind_count`](#bt_behind_count) (include/box_tree.h:360).
+
+*Calls:* [`bt_behind_root`](#bt_behind_root)
 
 ---
 
@@ -540,7 +613,7 @@ int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)
 
 ### `bt_defer_z`
 
-`function` | [src/box_tree.c:1026](../../src/box_tree.c#L1026)
+`function` | [src/box_tree.c:1108](../../src/box_tree.c#L1108)
 
 ```c
 int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root)
@@ -563,7 +636,7 @@ int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t 
 
 ### `bt_defer_roots`
 
-`function` | [src/box_tree.c:1057](../../src/box_tree.c#L1057)
+`function` | [src/box_tree.c:1139](../../src/box_tree.c#L1139)
 
 ```c
 size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char *in_flow, int *root_of, size_t *order_of)
@@ -601,7 +674,7 @@ malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:340).
+> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:346).
 
 *Calls:* [`bt_fades`](#bt_fades), [`bt_oof_root`](#bt_oof_root)
 
@@ -641,7 +714,7 @@ PV_LEN_UNSET comes from page_view.h (= INT_MIN). CSS_LEN_AUTO is INT_MIN + 1 in 
 
 ### `BT_SC_DEPTH`
 
-`macro` | [src/box_tree.c:671](../../src/box_tree.c#L671)
+`macro` | [src/box_tree.c:729](../../src/box_tree.c#L729)
 
 ```c
 #define BT_SC_DEPTH

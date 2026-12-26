@@ -70,6 +70,12 @@ typedef struct profile_ctx {
  * (PROFILE_ERR_KEY, nunca lo pisa). Deriva la clave (Argon2id) y deja ctx listo. */
 profile_status profile_open(profile_ctx *ctx, const char *dir);
 
+/* Cualquier otro archivo sellado del perfil (bookmarks.bin). Leer: ausente => PROFILE_OK con *out
+ * NULL; manipulado => PROFILE_ERR_AUTH, y el llamador no vuelve a escribirlo. *out se libera con
+ * ls_free. Escribir: sellado, atomico, 0600. */
+profile_status profile_read(const profile_ctx *ctx, const char *name, uint8_t **out, size_t *len);
+profile_status profile_write(const profile_ctx *ctx, const char *name, const void *data, size_t len);
+
 /* Carga y descifra prefs.bin sobre un out YA inicializado (prefs_init). Ausente =>
  * PROFILE_OK con defaults (primer arranque). Manipulado/clave ajena =>
  * PROFILE_ERR_AUTH y out queda en defaults. */

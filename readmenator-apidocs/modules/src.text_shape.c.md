@@ -1,12 +1,12 @@
 # `src/text_shape.c`
 
-> Source: [src/text_shape.c:1](../../src/text_shape.c#L1) | language `c` | coverage 52.7% | [API index](../index.md)
+> Source: [src/text_shape.c:1](../../src/text_shape.c#L1) | language `c` | coverage 53.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`tsh_entry`](#tsh_entry), [`ft_lib`](#ft_lib), [`ft_owned`](#ft_owned), [`tsh_web`](#tsh_web), [`tsh_webset`](#tsh_webset), [`tsh_lfam`](#tsh_lfam), [`tsh_llist`](#tsh_llist), [`tsh_fb`](#tsh_fb), [`tsh_fb_cp`](#tsh_fb_cp), [`tsh_cover_ctx`](#tsh_cover_ctx), [`tsh_measure_slot`](#tsh_measure_slot)
 - **Type Aliases:** [`loaded`](#loaded), [`ft`](#ft), [`face`](#face), [`used`](#used), [`name`](#name), [`file`](#file)
-- **Functions:** [`characters`](#characters), [`slice`](#slice), [`blob`](#blob), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_new`](#tsh_webset_new), [`tsh_webset_use`](#tsh_webset_use), [`tsh_webset_free`](#tsh_webset_free), [`tsh_family_is_generic`](#tsh_family_is_generic), [`tsh_pick_from_list`](#tsh_pick_from_list), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`tsh_shape`](#tsh_shape), [`tsh_segment`](#tsh_segment), [`tsh_measure`](#tsh_measure), [`tsh_draw`](#tsh_draw), [`tsh_face`](#tsh_face), [`tsh_shutdown`](#tsh_shutdown)
+- **Functions:** [`characters`](#characters), [`slice`](#slice), [`blob`](#blob), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_webfont_register_weight`](#tsh_webfont_register_weight), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_new`](#tsh_webset_new), [`tsh_webset_use`](#tsh_webset_use), [`tsh_webset_free`](#tsh_webset_free), [`tsh_family_is_generic`](#tsh_family_is_generic), [`tsh_pick_from_list`](#tsh_pick_from_list), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`tsh_shape`](#tsh_shape), [`tsh_segment`](#tsh_segment), [`tsh_measure`](#tsh_measure), [`tsh_draw`](#tsh_draw), [`tsh_face`](#tsh_face), [`tsh_shutdown`](#tsh_shutdown)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`TSH_MAX_FONT_BYTES`](#tsh_max_font_bytes), [`TSH_CACHE_SLOTS`](#tsh_cache_slots), [`TSH_WGHT_SEMIBOLD`](#tsh_wght_semibold), [`TSH_OBLIQUE_SKEW`](#tsh_oblique_skew), [`TSH_WEB_SLOTS`](#tsh_web_slots), [`TSH_WGHT_REGULAR`](#tsh_wght_regular), [`TSH_WGHT_BOLD`](#tsh_wght_bold), [`TSH_VAR_AXES_MAX`](#tsh_var_axes_max), [`TSH_SUBS_MAX`](#tsh_subs_max), [`TSH_BLANK_GLYPH`](#tsh_blank_glyph), [`TSH_FB_SLOTS`](#tsh_fb_slots), [`TSH_FB_BLOCKS`](#tsh_fb_blocks), [`TSH_FB_CP_SLOTS`](#tsh_fb_cp_slots), [`TSH_MAX_RUNS`](#tsh_max_runs), [`TSH_MEASURE_SLOTS`](#tsh_measure_slots), [`TSH_MEASURE_TEXT_MAX`](#tsh_measure_text_max)
 
 ## Type Diagram
@@ -56,6 +56,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_text_shape_c__tsh_webfont_register(["tsh_webfont_register"])
+    n_src_text_shape_c__tsh_webfont_register_weight(["tsh_webfont_register_weight"])
     n_src_text_shape_c__tsh_webset_free(["tsh_webset_free"])
     n_src_text_shape_c__tsh_webfont_clear(["tsh_webfont_clear"])
     n_src_text_shape_c__tsh_webset_use(["tsh_webset_use"])
@@ -71,10 +73,11 @@ flowchart LR
     n_src_shims_worker_js__failed["worker.failed"]
     n_src_text_shape_c__TSH_WEB_SLOTS(["TSH_WEB_SLOTS"])
     n_src_css_chain_c__demand["css_chain.demand"]
-    n_src_text_shape_c__tsh_webfont_register(["tsh_webfont_register"])
     n_include_webfont_h__wf_name_hash["webfont.wf_name_hash"]
+    n_include_webfont_h__wf_weight_face["webfont.wf_weight_face"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_text_shape_c__TSH_SUBS_MAX(["TSH_SUBS_MAX"])
+    n_src_text_shape_c__tsh_webfont_register --> n_src_text_shape_c__tsh_webfont_register_weight
     n_src_text_shape_c__tsh_webset_free --> n_src_text_shape_c__tsh_webfont_clear
     n_src_text_shape_c__tsh_webset_free --> n_src_text_shape_c__tsh_webset_use
     n_src_text_shape_c__tsh_pick_from_list --> n_src_text_shape_c__tsh_family_is_generic
@@ -84,7 +87,8 @@ flowchart LR
     n_src_text_shape_c__tsh_shutdown --> n_src_text_shape_c__tsh_webfont_clear
     n_src_text_shape_c__TSH_WGHT_SEMIBOLD -.-> n_src_shims_worker_js__failed
     n_src_text_shape_c__TSH_WEB_SLOTS -.-> n_src_css_chain_c__demand
-    n_src_text_shape_c__tsh_webfont_register -.-> n_include_webfont_h__wf_name_hash
+    n_src_text_shape_c__tsh_webfont_register_weight -.-> n_include_webfont_h__wf_name_hash
+    n_src_text_shape_c__tsh_webfont_register_weight -.-> n_include_webfont_h__wf_weight_face
     n_src_text_shape_c__tsh_pick_from_list -.-> n_src_wamr_glue_c__memcpy
     n_src_text_shape_c__TSH_SUBS_MAX -.-> n_src_wamr_glue_c__memcpy
     n_src_text_shape_c__tsh_local_handle -.-> n_src_wamr_glue_c__memcpy
@@ -161,7 +165,7 @@ struct tsh_webset
 
 ### `tsh_lfam`
 
-`struct` | [src/text_shape.c:782](../../src/text_shape.c#L782)
+`struct` | [src/text_shape.c:787](../../src/text_shape.c#L787)
 
 ```c
 typedef struct tsh_lfam
@@ -173,7 +177,7 @@ typedef struct tsh_lfam
 
 ### `tsh_llist`
 
-`struct` | [src/text_shape.c:788](../../src/text_shape.c#L788)
+`struct` | [src/text_shape.c:793](../../src/text_shape.c#L793)
 
 ```c
 typedef struct tsh_llist
@@ -185,7 +189,7 @@ typedef struct tsh_llist
 
 ### `tsh_fb`
 
-`struct` | [src/text_shape.c:1011](../../src/text_shape.c#L1011)
+`struct` | [src/text_shape.c:1016](../../src/text_shape.c#L1016)
 
 ```c
 typedef struct tsh_fb
@@ -197,7 +201,7 @@ typedef struct tsh_fb
 
 ### `tsh_fb_cp`
 
-`struct` | [src/text_shape.c:1028](../../src/text_shape.c#L1028)
+`struct` | [src/text_shape.c:1033](../../src/text_shape.c#L1033)
 
 ```c
 typedef struct
@@ -213,7 +217,7 @@ The block cache above only remembers which face a 256-code-point block asked for
 
 ### `tsh_cover_ctx`
 
-`struct` | [src/text_shape.c:1192](../../src/text_shape.c#L1192)
+`struct` | [src/text_shape.c:1197](../../src/text_shape.c#L1197)
 
 ```c
 typedef struct tsh_cover_ctx
@@ -225,7 +229,7 @@ typedef struct tsh_cover_ctx
 
 ### `tsh_measure_slot`
 
-`struct` | [src/text_shape.c:1347](../../src/text_shape.c#L1347)
+`struct` | [src/text_shape.c:1352](../../src/text_shape.c#L1352)
 
 ```c
 typedef struct
@@ -301,7 +305,7 @@ Memory only, freed by tsh_webfont_clear (navigation) and tsh_shutdown. Never the
 
 ### `name`
 
-`type_alias` | [src/text_shape.c:781](../../src/text_shape.c#L781)
+`type_alias` | [src/text_shape.c:786](../../src/text_shape.c#L786)
 
 ```c
 typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];
@@ -313,7 +317,7 @@ typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];
 
 ### `file`
 
-`type_alias` | [src/text_shape.c:1010](../../src/text_shape.c#L1010)
+`type_alias` | [src/text_shape.c:1015](../../src/text_shape.c#L1015)
 
 ```c
 typedef struct tsh_fb { char file[512];
@@ -436,7 +440,40 @@ Re-registering a key replaces it. Returns 0 on success, -1 fail-closed (NULL/emp
 
 > **Inherited:** Documentation from [`tsh_webfont_register`](#tsh_webfont_register) (include/text_shape.h:114).
 
-*Calls:* [`wf_name_hash`](include.webfont.h.md#wf_name_hash)
+*Calls:* [`tsh_webfont_register_weight`](#tsh_webfont_register_weight)
+
+---
+
+<a id="tsh_webfont_register_weight"></a>
+
+### `tsh_webfont_register_weight`
+
+`function` | [src/text_shape.c:510](../../src/text_shape.c#L510)
+
+```c
+int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic, int weight)
+```
+
+The same for the face the family declares at one weight of its own (500, 600...): a run asks for it by wf_weight_face. weight 0 or 400/700 is tsh_webfont_register.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `name` | `char *` |  |  |
+| `bytes` | `unsigned char *` |  |  |
+| `nbytes` | `size_t` |  |  |
+| `bold` | `int` |  |  |
+| `italic` | `int` |  |  |
+| `weight` | `int` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`tsh_webfont_register_weight`](#tsh_webfont_register_weight) (include/text_shape.h:119).
+
+*Calls:* [`wf_name_hash`](include.webfont.h.md#wf_name_hash), [`wf_weight_face`](include.webfont.h.md#wf_weight_face)
+
+*Called by:* [`tsh_webfont_register`](#tsh_webfont_register)
 
 ---
 
@@ -444,7 +481,7 @@ Re-registering a key replaces it. Returns 0 on success, -1 fail-closed (NULL/emp
 
 ### `tsh_webfont_clear`
 
-`function` | [src/text_shape.c:565](../../src/text_shape.c#L565)
+`function` | [src/text_shape.c:570](../../src/text_shape.c#L570)
 
 ```c
 void tsh_webfont_clear(void)
@@ -454,7 +491,7 @@ Drops every registered webfont (document teardown / navigation).
 
 Idempotent, NULL-safe by construction (no args). tsh_shutdown also clears the table.
 
-> **Inherited:** Documentation from [`tsh_webfont_clear`](#tsh_webfont_clear) (include/text_shape.h:126).
+> **Inherited:** Documentation from [`tsh_webfont_clear`](#tsh_webfont_clear) (include/text_shape.h:130).
 
 *Called by:* [`tsh_shutdown`](#tsh_shutdown), [`tsh_webset_free`](#tsh_webset_free)
 
@@ -464,7 +501,7 @@ Idempotent, NULL-safe by construction (no args). tsh_shutdown also clears the ta
 
 ### `tsh_webset_new`
 
-`function` | [src/text_shape.c:571](../../src/text_shape.c#L571)
+`function` | [src/text_shape.c:576](../../src/text_shape.c#L576)
 
 ```c
 tsh_webset *tsh_webset_new(void)
@@ -478,7 +515,7 @@ tsh_webset *tsh_webset_new(void)
 
 ### `tsh_webset_use`
 
-`function` | [src/text_shape.c:577](../../src/text_shape.c#L577)
+`function` | [src/text_shape.c:582](../../src/text_shape.c#L582)
 
 ```c
 tsh_webset *tsh_webset_use(tsh_webset *s)
@@ -494,7 +531,7 @@ NULL on OOM
 
 **Returns:** `tsh_webset *`
 
-> **Inherited:** Documentation from [`tsh_webset_use`](#tsh_webset_use) (include/text_shape.h:132).
+> **Inherited:** Documentation from [`tsh_webset_use`](#tsh_webset_use) (include/text_shape.h:136).
 
 *Called by:* [`tsh_webset_free`](#tsh_webset_free)
 
@@ -504,7 +541,7 @@ NULL on OOM
 
 ### `tsh_webset_free`
 
-`function` | [src/text_shape.c:583](../../src/text_shape.c#L583)
+`function` | [src/text_shape.c:588](../../src/text_shape.c#L588)
 
 ```c
 void tsh_webset_free(tsh_webset *s)
@@ -518,7 +555,7 @@ NULL = the default table; returns the previous
 |---|---|---|---|
 | `s` | `tsh_webset *` |  |  |
 
-> **Inherited:** Documentation from [`tsh_webset_free`](#tsh_webset_free) (include/text_shape.h:133).
+> **Inherited:** Documentation from [`tsh_webset_free`](#tsh_webset_free) (include/text_shape.h:137).
 
 *Calls:* [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_use`](#tsh_webset_use)
 
@@ -528,7 +565,7 @@ NULL = the default table; returns the previous
 
 ### `tsh_family_is_generic`
 
-`function` | [src/text_shape.c:664](../../src/text_shape.c#L664)
+`function` | [src/text_shape.c:669](../../src/text_shape.c#L669)
 
 ```c
 int tsh_family_is_generic(const char *name)
@@ -556,7 +593,7 @@ Pure.
 
 ### `tsh_pick_from_list`
 
-`function` | [src/text_shape.c:676](../../src/text_shape.c#L676)
+`function` | [src/text_shape.c:681](../../src/text_shape.c#L681)
 
 ```c
 int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx, char *out, size_t cap)
@@ -584,7 +621,7 @@ int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx, c
 
 ### `tsh_pick_family`
 
-`function` `const` | [src/text_shape.c:697](../../src/text_shape.c#L697)
+`function` `const` | [src/text_shape.c:702](../../src/text_shape.c#L702)
 
 ```c
 const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int (*installed)(const char *name, void *ctx), void *ctx)
@@ -615,7 +652,7 @@ Returns the chosen name or NULL. Pure (installed is injected).
 
 ### `tsh_local_handle`
 
-`function` | [src/text_shape.c:817](../../src/text_shape.c#L817)
+`function` | [src/text_shape.c:822](../../src/text_shape.c#L822)
 
 ```c
 int tsh_local_handle(const char *list)
@@ -643,7 +680,7 @@ Trusted side only.
 
 ### `tsh_ready`
 
-`function` | [src/text_shape.c:868](../../src/text_shape.c#L868)
+`function` | [src/text_shape.c:873](../../src/text_shape.c#L873)
 
 ```c
 int tsh_ready(void)
@@ -663,7 +700,7 @@ int tsh_ready(void)
 
 ### `tsh_shape`
 
-`function` | [src/text_shape.c:873](../../src/text_shape.c#L873)
+`function` | [src/text_shape.c:878](../../src/text_shape.c#L878)
 
 ```c
 tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len, cairo_glyph_t *out, size_t cap, size_t *out_n, double *out_adv)
@@ -692,7 +729,7 @@ tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,
 
 ### `tsh_segment`
 
-`function` | [src/text_shape.c:971](../../src/text_shape.c#L971)
+`function` | [src/text_shape.c:976](../../src/text_shape.c#L976)
 
 ```c
 int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx, tsh_run *runs, size_t cap)
@@ -719,7 +756,7 @@ int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx, tsh
 
 ### `tsh_measure`
 
-`function` | [src/text_shape.c:1357](../../src/text_shape.c#L1357)
+`function` | [src/text_shape.c:1362](../../src/text_shape.c#L1362)
 
 ```c
 double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)
@@ -750,7 +787,7 @@ Returns < 0.0 on any failure so the caller can fall back to the toy-API measurem
 
 ### `tsh_draw`
 
-`function` | [src/text_shape.c:1397](../../src/text_shape.c#L1397)
+`function` | [src/text_shape.c:1402](../../src/text_shape.c#L1402)
 
 ```c
 tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px, double x, double baseline, const char *text, size_t len)
@@ -778,7 +815,7 @@ tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px, double x, double 
 
 ### `tsh_face`
 
-`function` | [src/text_shape.c:1404](../../src/text_shape.c#L1404)
+`function` | [src/text_shape.c:1409](../../src/text_shape.c#L1409)
 
 ```c
 cairo_font_face_t *tsh_face(const tsh_font *f)
@@ -796,7 +833,7 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 **Returns:** `cairo_font_face_t *`
 
-> **Inherited:** Documentation from [`tsh_face`](#tsh_face) (include/text_shape.h:140).
+> **Inherited:** Documentation from [`tsh_face`](#tsh_face) (include/text_shape.h:144).
 
 ---
 
@@ -804,7 +841,7 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 ### `tsh_shutdown`
 
-`function` | [src/text_shape.c:1410](../../src/text_shape.c#L1410)
+`function` | [src/text_shape.c:1415](../../src/text_shape.c#L1415)
 
 ```c
 void tsh_shutdown(void)
@@ -812,7 +849,7 @@ void tsh_shutdown(void)
 
 Releases cached faces / blobs / FreeType library (leak hygiene; tests).
 
-> **Inherited:** Documentation from [`tsh_shutdown`](#tsh_shutdown) (include/text_shape.h:160).
+> **Inherited:** Documentation from [`tsh_shutdown`](#tsh_shutdown) (include/text_shape.h:164).
 
 *Calls:* [`tsh_webfont_clear`](#tsh_webfont_clear)
 
@@ -952,7 +989,7 @@ Weights a variable face is instanced at (spec/webfont.md): the regular and the b
 
 ### `TSH_SUBS_MAX`
 
-`macro` | [src/text_shape.c:724](../../src/text_shape.c#L724)
+`macro` | [src/text_shape.c:729](../../src/text_shape.c#L729)
 
 ```c
 #define TSH_SUBS_MAX
@@ -966,7 +1003,7 @@ Weights a variable face is instanced at (spec/webfont.md): the regular and the b
 
 ### `TSH_BLANK_GLYPH`
 
-`macro` | [src/text_shape.c:939](../../src/text_shape.c#L939)
+`macro` | [src/text_shape.c:944](../../src/text_shape.c#L944)
 
 ```c
 #define TSH_BLANK_GLYPH
@@ -978,7 +1015,7 @@ Weights a variable face is instanced at (spec/webfont.md): the regular and the b
 
 ### `TSH_FB_SLOTS`
 
-`macro` | [src/text_shape.c:1008](../../src/text_shape.c#L1008)
+`macro` | [src/text_shape.c:1013](../../src/text_shape.c#L1013)
 
 ```c
 #define TSH_FB_SLOTS
@@ -994,7 +1031,7 @@ The block cache maps (code point >> 8, bold) to a slot + 1, or -1 for "no instal
 
 ### `TSH_FB_BLOCKS`
 
-`macro` | [src/text_shape.c:1009](../../src/text_shape.c#L1009)
+`macro` | [src/text_shape.c:1014](../../src/text_shape.c#L1014)
 
 ```c
 #define TSH_FB_BLOCKS
@@ -1006,7 +1043,7 @@ The block cache maps (code point >> 8, bold) to a slot + 1, or -1 for "no instal
 
 ### `TSH_FB_CP_SLOTS`
 
-`macro` | [src/text_shape.c:1027](../../src/text_shape.c#L1027)
+`macro` | [src/text_shape.c:1032](../../src/text_shape.c#L1032)
 
 ```c
 #define TSH_FB_CP_SLOTS
@@ -1022,7 +1059,7 @@ The block cache above only remembers which face a 256-code-point block asked for
 
 ### `TSH_MAX_RUNS`
 
-`macro` | [src/text_shape.c:1266](../../src/text_shape.c#L1266)
+`macro` | [src/text_shape.c:1271](../../src/text_shape.c#L1271)
 
 ```c
 #define TSH_MAX_RUNS
@@ -1036,7 +1073,7 @@ The block cache above only remembers which face a 256-code-point block asked for
 
 ### `TSH_MEASURE_SLOTS`
 
-`macro` | [src/text_shape.c:1345](../../src/text_shape.c#L1345)
+`macro` | [src/text_shape.c:1350](../../src/text_shape.c#L1350)
 
 ```c
 #define TSH_MEASURE_SLOTS
@@ -1052,7 +1089,7 @@ A page measures the same words over and over (every line break decision, every f
 
 ### `TSH_MEASURE_TEXT_MAX`
 
-`macro` | [src/text_shape.c:1346](../../src/text_shape.c#L1346)
+`macro` | [src/text_shape.c:1351](../../src/text_shape.c#L1351)
 
 ```c
 #define TSH_MEASURE_TEXT_MAX

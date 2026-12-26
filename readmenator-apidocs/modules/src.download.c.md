@@ -301,7 +301,7 @@ dl_status dl_pick_name(const char *url, const char *content_disposition, const c
 
 *Calls:* [`dl_ext_for_type`](#dl_ext_for_type), [`pe_safe_basename`](src.pdf_export.c.md#pe_safe_basename), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput), [`save_download`](gui.bui_events.c.md#save_download)
 
 ---
 
@@ -328,7 +328,7 @@ dl_status dl_build_path(const char *dir, const char *name, char *out, size_t out
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput), [`save_download`](gui.bui_events.c.md#save_download)
 
 ---
 
@@ -349,6 +349,8 @@ dl_status dl_check_size(size_t len)
 | `len` | `size_t` |  |  |
 
 **Returns:** `dl_status`
+
+*Called by:* [`save_download`](gui.bui_events.c.md#save_download)
 
 ---
 

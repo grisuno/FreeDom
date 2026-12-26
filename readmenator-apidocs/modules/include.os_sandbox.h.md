@@ -1,12 +1,12 @@
 # `include/os_sandbox.h`
 
-> Source: [include/os_sandbox.h:1](../../include/os_sandbox.h#L1) | language `h` | coverage 46.7% | [API index](../index.md)
+> Source: [include/os_sandbox.h:1](../../include/os_sandbox.h#L1) | language `h` | coverage 52.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`os_fs_rule`](#os_fs_rule)
 - **Enums:** [`os_status`](#os_status), [`os_violation`](#os_violation), [`os_fs_access`](#os_fs_access)
-- **Functions:** [`flags`](#flags), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`denied`](#denied), [`os_decoder_soft_denies`](#os_decoder_soft_denies), [`os_helper_denies`](#os_helper_denies), [`namespace`](#namespace), [`os_namespace_flags`](#os_namespace_flags), [`os_landlock_abi`](#os_landlock_abi), [`rights`](#rights)
+- **Functions:** [`flags`](#flags), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`denied`](#denied), [`os_decoder_soft_denies`](#os_decoder_soft_denies), [`os_helper_denies`](#os_helper_denies), [`namespace`](#namespace), [`os_namespace_flags`](#os_namespace_flags), [`os_landlock_abi`](#os_landlock_abi), [`rights`](#rights), [`os_cmdline_is_helper`](#os_cmdline_is_helper), [`os_is_helper_image`](#os_is_helper_image)
 
 ## Type Diagram
 
@@ -280,5 +280,50 @@ Kernel Landlock ABI version (>=1), 0 if unsupported, <0 on query error.
 | `device` | `read/write/execute/truncate/ioctl on a` |  |  |
 
 **Returns:** `*`
+
+---
+
+<a id="os_cmdline_is_helper"></a>
+
+### `os_cmdline_is_helper`
+
+`function` | [include/os_sandbox.h:152](../../include/os_sandbox.h#L152)
+
+```c
+int os_cmdline_is_helper(const char *cmdline, size_t n);
+```
+
+Pure: whether a /proc/<pid>/cmdline image (NUL-separated arguments) was started in a helper role.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cmdline` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`_GNU_SOURCE`](src.os_sandbox.c.md#_gnu_source), [`os_is_helper_image`](src.os_sandbox.c.md#os_is_helper_image)
+
+---
+
+<a id="os_is_helper_image"></a>
+
+### `os_is_helper_image`
+
+`function` | [include/os_sandbox.h:156](../../include/os_sandbox.h#L156)
+
+```c
+int os_is_helper_image(void);
+```
+
+Whether THIS process was.
+
+Every spawn site asks and refuses: a helper never has helpers. An unreadable command line answers 1 (fail closed).
+
+**Returns:** `int`
+
+*Called by:* [`media_decoder_spawn`](src.media_decoder.c.md#media_decoder_spawn)
 
 ---

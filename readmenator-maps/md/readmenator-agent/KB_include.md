@@ -1,5 +1,5 @@
-# Subsystem: include (page 1 of 11)
-Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md), [KB_include_p7.md](KB_include_p7.md), [KB_include_p8.md](KB_include_p8.md), [KB_include_p9.md](KB_include_p9.md), [KB_include_p10.md](KB_include_p10.md), [KB_include_p11.md](KB_include_p11.md)
+# Subsystem: include (page 1 of 12)
+Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md), [KB_include_p7.md](KB_include_p7.md), [KB_include_p8.md](KB_include_p8.md), [KB_include_p9.md](KB_include_p9.md), [KB_include_p10.md](KB_include_p10.md), [KB_include_p11.md](KB_include_p11.md), [KB_include_p12.md](KB_include_p12.md)
 
 ## include/about_page.h
 - Doc: ab_query_len: Classifies url (case-insensitive name).
@@ -7,8 +7,8 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Language: h
 - Symbols:
   - `ab_page` (enum, line 14)
-  - `ab_query_len` (function, line 28) `unsigned long ab_query_len(const char *query);`
-  - `ab_canonical` (function, line 31) `const char *ab_canonical(ab_page p);`
+  - `ab_query_len` (function, line 29) `unsigned long ab_query_len(const char *query);`
+  - `ab_canonical` (function, line 32) `const char *ab_canonical(ab_page p);`
   - `FREEDOM_ABOUT_PAGE_H` (macro, line 2) `#define FREEDOM_ABOUT_PAGE_H`
 - Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/about_page.c`, `src/browser.c`, `tests/test_about_page.c`
 
@@ -88,20 +88,20 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Layer: utility
 - Language: h
 - Symbols:
-  - `am_item` (struct, line 52)
-  - `am_rect` (struct, line 59)
-  - `am_layout` (struct, line 61)
+  - `am_item` (struct, line 53)
+  - `am_rect` (struct, line 60)
+  - `am_layout` (struct, line 62)
   - `am_action` (enum, line 26)
-  - `am_part` (enum, line 44)
-  - `action` (type_alias, line 51) `typedef struct am_item { am_action action;`
-  - `h` (type_alias, line 58) `typedef struct am_rect { double x, y, w, h;`
-  - `panel` (type_alias, line 60) `typedef struct am_layout { am_rect panel;`
-  - `am_count` (function, line 69) `int am_count(void);`
-  - `am_item_at` (function, line 72) `const am_item *am_item_at(int row);`
-  - `am_row_of` (function, line 75) `int am_row_of(am_action a);`
-  - `height` (function, line 78) `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
-  - `am_hit` (function, line 85) `int am_hit(const am_layout *l, double x, double y, am_part *part);`
-  - `am_step` (function, line 89) `int am_step(int row, int dir);`
+  - `am_part` (enum, line 45)
+  - `action` (type_alias, line 52) `typedef struct am_item { am_action action;`
+  - `h` (type_alias, line 59) `typedef struct am_rect { double x, y, w, h;`
+  - `panel` (type_alias, line 61) `typedef struct am_layout { am_rect panel;`
+  - `am_count` (function, line 70) `int am_count(void);`
+  - `am_item_at` (function, line 73) `const am_item *am_item_at(int row);`
+  - `am_row_of` (function, line 76) `int am_row_of(am_action a);`
+  - `height` (function, line 79) `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
+  - `am_hit` (function, line 86) `int am_hit(const am_layout *l, double x, double y, am_part *part);`
+  - `am_step` (function, line 90) `int am_step(int row, int dir);`
   - `FREEDOM_APP_MENU_H` (macro, line 2) `#define FREEDOM_APP_MENU_H`
   - `AM_PANEL_W` (macro, line 15) `#define AM_PANEL_W`
   - `AM_ROW_H` (macro, line 16) `#define AM_ROW_H`
@@ -155,6 +155,73 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `FREEDOM_BLUR_CACHE_H` (macro, line 2) `#define FREEDOM_BLUR_CACHE_H`
 - Imported by: `fuzz/fuzz_blur_cache.c`, `gui/bui_window.h`, `src/blur_cache.c`, `tests/test_blur_cache.c`
 
+## include/bookmark_io.h
+- Doc: bio_export_html: BIO_ERR_LARGE,      /* over BIO_MAX_FILE or BM_MAX_NODES BIO_ERR_EMPTY,      /*...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `bio_stats` (struct, line 36)
+  - `bio_format` (enum, line 20)
+  - `bio_status` (enum, line 27)
+  - `format` (type_alias, line 35) `typedef struct bio_stats { bio_format format;`
+  - `bio_export_html` (function, line 45) `char *bio_export_html(const bm_tree *t, size_t *len);`
+  - `bio_format_name` (function, line 48) `const char *bio_format_name(bio_format f);`
+  - `FREEDOM_BOOKMARK_IO_H` (macro, line 2) `#define FREEDOM_BOOKMARK_IO_H`
+  - `BIO_MAX_FILE` (macro, line 18) `#define BIO_MAX_FILE`
+- Depends on: `include/bookmarks.h`
+- Imported by: `fuzz/fuzz_bookmark_io.c`, `gui/bui_window.h`, `src/bookmark_io.c`, `tests/test_bookmark_io.c`
+
+## include/bookmark_page.h
+- Doc: bkp_state: BKP_ACT_IMPORT,         /* offers where from BKP_ACT_SOURCE,         /* index in...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `bkp_state` (struct, line 55)
+  - `bkp_star` (struct, line 77)
+  - `bkp_view` (enum, line 24)
+  - `bkp_field` (enum, line 27)
+  - `bkp_act` (enum, line 30)
+  - `bkp_build` (function, line 75) `void bkp_build(const bkp_state *s, double w, double h, double scroll, stp_measure m, void *ctx, stp_layout *out);`
+  - `bkp_star_build` (function, line 87) `void bkp_star_build(const bkp_star *s, stp_rect anchor, double win_w, double win_h, stp_measure m, void *ctx...`
+  - `FREEDOM_BOOKMARK_PAGE_H` (macro, line 2) `#define FREEDOM_BOOKMARK_PAGE_H`
+  - `BKP_ROW_H` (macro, line 19) `#define BKP_ROW_H`
+  - `BKP_STAR_W` (macro, line 20) `#define BKP_STAR_W`
+  - `BKP_STAR_FOLDERS` (macro, line 21) `#define BKP_STAR_FOLDERS`
+  - `BKP_SIDE_FOLDERS` (macro, line 22) `#define BKP_SIDE_FOLDERS`
+- Depends on: `include/bookmarks.h`, `include/settings_page.h`
+- Imported by: `fuzz/fuzz_bookmark_io.c`, `gui/bui_window.h`, `src/bookmark_page.c`, `tests/test_bookmark_page.c`
+
+## include/bookmarks.h
+- Doc: bm_info: #define BM_NONE 0u #define BM_ROOT 1u typedef enum bm_status { BM_OK = 0, BM_ERR_ARG...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `bm_info` (struct, line 38)
+  - `bm_merged` (struct, line 87)
+  - `bm_status` (enum, line 27)
+  - `bm_id` (type_alias, line 22) `typedef uint32_t bm_id;`
+  - `parent` (type_alias, line 38) `typedef struct bm_info { bm_id parent;`
+  - `bm_tree` (type_alias, line 45) `typedef struct bm_tree bm_tree;`
+  - `dups` (type_alias, line 86) `typedef struct bm_merged { size_t links, folders, dups;`
+  - `bm_new` (function, line 48) `bm_tree *bm_new(void);`
+  - `bm_free` (function, line 49) `void bm_free(bm_tree *t);`
+  - `bm_clone` (function, line 50) `bm_tree *bm_clone(const bm_tree *t);`
+  - `bm_url_ok` (function, line 52) `int bm_url_ok(const char *url);`
+  - `bm_count` (function, line 55) `void bm_count(const bm_tree *t, size_t *links, size_t *folders);`
+  - `bm_get` (function, line 58) `int bm_get(const bm_tree *t, bm_id id, bm_info *out);`
+  - `bm_search` (function, line 85) `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap);`
+  - `bm_format` (function, line 95) `char *bm_format(const bm_tree *t, size_t *len);`
+  - `bm_parse` (function, line 96) `bm_tree *bm_parse(const char *text, size_t len, bm_status *st);`
+  - `FREEDOM_BOOKMARKS_H` (macro, line 2) `#define FREEDOM_BOOKMARKS_H`
+  - `BM_MAX_NODES` (macro, line 17) `#define BM_MAX_NODES`
+  - `BM_MAX_DEPTH` (macro, line 18) `#define BM_MAX_DEPTH`
+  - `BM_MAX_URL` (macro, line 19) `#define BM_MAX_URL`
+  - `BM_MAX_TITLE` (macro, line 20) `#define BM_MAX_TITLE`
+  - `BM_MAX_TEXT` (macro, line 21) `#define BM_MAX_TEXT`
+  - `BM_NONE` (macro, line 24) `#define BM_NONE`
+  - `BM_ROOT` (macro, line 25) `#define BM_ROOT`
+- Imported by: `include/bookmark_io.h`, `include/bookmark_page.h`, `src/bookmarks.c`, `tests/test_bookmarks.c`
+
 ## include/border_collapse.h
 - Doc: conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
 - Layer: utility
@@ -180,13 +247,13 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Imported by: `fuzz/fuzz_box_blur.c`, `gui/bui_window.h`, `src/blur_cache.c`, `src/box_blur.c`, `tests/test_box_blur.c`
 
 ## include/box_hit.h
-- Doc: bh_pick_rect: bh_pick, but a box never loses to one of its own ancestors: a child overflowing a...
+- Doc: bh_pick_rect: The rect itself (NULL: none).
 - Layer: utility
 - Language: h
 - Symbols:
   - `bh_rect` (struct, line 17)
   - `h` (type_alias, line 16) `typedef struct bh_rect { double x, y, w, h;`
-  - `bh_pick_rect` (function, line 36) `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py, const int *parent, size_t nparent);`
+  - `bh_pick_rect` (function, line 38) `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py, const int *parent, const int *level...`
   - `FREEDOM_BOX_HIT_H` (macro, line 2) `#define FREEDOM_BOX_HIT_H`
 - Depends on: `include/dom.h`
 - Imported by: `fuzz/fuzz_box_hit.c`, `gui/bui_window.h`, `src/box_hit.c`, `tests/test_box_hit.c`
@@ -225,43 +292,46 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `bx_border_span` (function, line 293) `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);`
   - `bx_flex_max_clamp` (function, line 299) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);`
   - `bx_flex_min_clamp` (function, line 305) `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);`
-  - `bx_background_layer` (function, line 338) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
+  - `bx_background_layer` (function, line 339) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
   - `FREEDOM_BOX_STYLE_H` (macro, line 2) `#define FREEDOM_BOX_STYLE_H`
   - `BX_TAG_NAME_MAX` (macro, line 33) `#define BX_TAG_NAME_MAX`
 - Depends on: `include/css.h`
 - Imported by: `gui/bui_mask_img.c`, `gui/bui_window.h`, `include/box_tree.h`, `src/box_style.c`, `src/box_tree.c`, `src/dom_debug.c`, `src/page_view_internal.h`, `src/render_doc.c`, `tests/test_box_style.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
 ## include/box_tree.h
-- Doc: bt_size: 0 (the zero-init default) is START, matching the layout's behaviour before this field...
+- Doc: bt_size: STRETCH is v1-approximated as START (the engine has no mechanism to force a leaf's *...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `bt_size` (struct, line 68)
-  - `bt_node` (struct, line 74)
-  - `bt_positioned` (struct, line 167)
-  - `bt_status` (enum, line 174)
-  - `set` (type_alias, line 68) `typedef struct bt_size { int set;`
-  - `display` (type_alias, line 73) `typedef struct bt_node { bx_display display;`
-  - `box_index` (type_alias, line 167) `typedef struct bt_positioned { size_t box_index;`
+  - `bt_size` (struct, line 70)
+  - `bt_node` (struct, line 76)
+  - `bt_positioned` (struct, line 170)
+  - `bt_status` (enum, line 177)
+  - `set` (type_alias, line 70) `typedef struct bt_size { int set;`
+  - `display` (type_alias, line 75) `typedef struct bt_node { bx_display display;`
+  - `box_index` (type_alias, line 170) `typedef struct bt_positioned { size_t box_index;`
   - `closed` (function, line 34) `* fails closed (BT_ERR_RANGE) instead of overflowing the stack. */ #define BT_MAX_DEPTH 64u #define BT_MAX_CHILDREN...`
-  - `one` (function, line 112) `* of forcing them all onto one (flex-wrap);`
-  - `line` (function, line 133) `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
-  - `node` (function, line 183) `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
-  - `bt_abs_auto_shift` (function, line 223) `double bt_abs_auto_shift(double avail, double size, int horizontal);`
-  - `bt_position_of` (function, line 228) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...`
-  - `flow` (function, line 236) `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
-  - `bottom` (function, line 243) `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
-  - `placed` (function, line 250) `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
-  - `bt_box_hidden` (function, line 267) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
-  - `bt_in_subtree` (function, line 273) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
-  - `bt_oof_anchor` (function, line 287) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_oof_root` (function, line 288) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_fixed_pinned` (function, line 300) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `insets` (function, line 304) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
-  - `bt_containing_block` (function, line 314) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
-  - `bt_defer_roots` (function, line 340) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
-  - `higher` (function, line 345) `* nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */ int...`
-  - `bt_fades` (function, line 350) `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);`
+  - `one` (function, line 115) `* of forcing them all onto one (flex-wrap);`
+  - `line` (function, line 136) `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
+  - `node` (function, line 186) `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
+  - `bt_abs_auto_shift` (function, line 226) `double bt_abs_auto_shift(double avail, double size, int horizontal);`
+  - `bt_abs_auto_offset` (function, line 229) `double bt_abs_auto_offset(double room, int before, int after, int horizontal);`
+  - `bt_position_of` (function, line 234) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...`
+  - `flow` (function, line 242) `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
+  - `bottom` (function, line 249) `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
+  - `placed` (function, line 256) `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
+  - `bt_box_hidden` (function, line 273) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
+  - `bt_in_subtree` (function, line 279) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
+  - `bt_oof_anchor` (function, line 293) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_oof_root` (function, line 294) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_fixed_pinned` (function, line 306) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `insets` (function, line 310) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
+  - `bt_containing_block` (function, line 320) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
+  - `bt_defer_roots` (function, line 346) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
+  - `higher` (function, line 351) `* nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */ int...`
+  - `bt_behind_root` (function, line 356) `int bt_behind_root(const pv_box_def *boxes, size_t nbox, size_t i);`
+  - `bt_behind_count` (function, line 360) `size_t bt_behind_count(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos);`
+  - `bt_fades` (function, line 364) `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);`
   - `FREEDOM_BOX_TREE_H` (macro, line 2) `#define FREEDOM_BOX_TREE_H`
   - `BT_MAX_DEPTH` (macro, line 35) `#define BT_MAX_DEPTH`
   - `BT_MAX_CHILDREN` (macro, line 36) `#define BT_MAX_CHILDREN`
@@ -277,8 +347,10 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `BT_ALIGN_STRETCH` (macro, line 61) `#define BT_ALIGN_STRETCH`
   - `BT_MAUTO_LEFT` (macro, line 64) `#define BT_MAUTO_LEFT`
   - `BT_MAUTO_RIGHT` (macro, line 65) `#define BT_MAUTO_RIGHT`
+  - `BT_MAUTO_TOP` (macro, line 66) `#define BT_MAUTO_TOP`
+  - `BT_MAUTO_BOTTOM` (macro, line 67) `#define BT_MAUTO_BOTTOM`
 - Depends on: `include/box_style.h`, `include/flex_layout.h`, `include/page_view.h`
-- Imported by: `fuzz/fuzz_box_tree.c`, `gui/bui_window.h`, `src/box_tree.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_box_tree.c`
+- Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_view_wire.c`, `gui/bui_window.h`, `src/box_tree.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_box_tree.c`
 
 ## include/browser.h
 - Doc: browser_closed: Transient status line (a toast, e.g. "blocked: insecure http link"). msg is...
@@ -406,81 +478,6 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `CVT_MAX_PX` (macro, line 22) `#define CVT_MAX_PX`
   - `CVT_MAX_PATH` (macro, line 24) `#define CVT_MAX_PATH`
 - Imported by: `fuzz/fuzz_canvas_text.c`, `gui/bui_window.h`, `include/js_canvas.h`, `src/canvas_text.c`, `src/canvas_text_wire.c`, `tests/test_canvas_text.c`
-
-## include/chrome_layout.h
-- Doc: chl_set_actions: Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `chl_rect` (struct, line 44)
-  - `chl_layout` (struct, line 69)
-  - `chl_findbar` (struct, line 147)
-  - `chl_status` (enum, line 42)
-  - `chl_part` (enum, line 46)
-  - `chl_find_part` (enum, line 138)
-  - `chl_identity` (enum, line 160)
-  - `h` (type_alias, line 43) `typedef struct chl_rect { double x, y, w, h;`
-  - `width` (type_alias, line 68) `typedef struct chl_layout { double width;`
-  - `close` (type_alias, line 146) `typedef struct chl_findbar { chl_rect bar, field, prev, next, count, close;`
-  - `chl_set_actions` (function, line 98) `void chl_set_actions(chl_layout *l, int n);`
-  - `chl_set_offer` (function, line 101) `void chl_set_offer(chl_layout *l, int on);`
-  - `chl_tab_rect` (function, line 104) `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);`
-  - `chl_tab_close_rect` (function, line 105) `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
-  - `chl_rect_has` (function, line 108) `int chl_rect_has(chl_rect r, double x, double y);`
-  - `chl_tab_drop_index` (function, line 116) `int chl_tab_drop_index(const chl_layout *l, double x);`
-  - `chl_move_index` (function, line 120) `int chl_move_index(int i, int from, int to);`
-  - `chl_tab_for_digit` (function, line 123) `int chl_tab_for_digit(int digit, int tab_count);`
-  - `chl_tab_fallback_title` (function, line 128) `void chl_tab_fallback_title(const char *url, char *out, size_t cap);`
-  - `chl_identity_label` (function, line 179) `const char *chl_identity_label(chl_identity id);`
-  - `FREEDOM_CHROME_LAYOUT_H` (macro, line 2) `#define FREEDOM_CHROME_LAYOUT_H`
-  - `CHL_TABBAR_H` (macro, line 17) `#define CHL_TABBAR_H`
-  - `CHL_TOOLBAR_H` (macro, line 18) `#define CHL_TOOLBAR_H`
-  - `CHL_PAD` (macro, line 19) `#define CHL_PAD`
-  - `CHL_TAB_TOP_GAP` (macro, line 20) `#define CHL_TAB_TOP_GAP`
-  - `CHL_TAB_MIN_W` (macro, line 21) `#define CHL_TAB_MIN_W`
-  - `CHL_TAB_MAX_W` (macro, line 22) `#define CHL_TAB_MAX_W`
-  - `CHL_TAB_GAP` (macro, line 23) `#define CHL_TAB_GAP`
-  - `CHL_TAB_CLOSE` (macro, line 24) `#define CHL_TAB_CLOSE`
-  - `CHL_TAB_CLOSE_MIN_W` (macro, line 25) `#define CHL_TAB_CLOSE_MIN_W`
-  - `CHL_NEWTAB_W` (macro, line 26) `#define CHL_NEWTAB_W`
-  - `CHL_WIN_BTN_W` (macro, line 27) `#define CHL_WIN_BTN_W`
-  - `CHL_DRAG_MIN` (macro, line 28) `#define CHL_DRAG_MIN`
-  - `CHL_BTN` (macro, line 29) `#define CHL_BTN`
-  - `CHL_BTN_GAP` (macro, line 30) `#define CHL_BTN_GAP`
-  - `CHL_URL_H` (macro, line 31) `#define CHL_URL_H`
-  - `CHL_ID_W` (macro, line 32) `#define CHL_ID_W`
-  - `CHL_STAR_W` (macro, line 33) `#define CHL_STAR_W`
-  - `CHL_OFFER_W` (macro, line 34) `#define CHL_OFFER_W`
-  - `CHL_OFFER_MIN_URL` (macro, line 35) `#define CHL_OFFER_MIN_URL`
-  - `CHL_STAR_MIN_URL` (macro, line 36) `#define CHL_STAR_MIN_URL`
-  - `CHL_MORE_W` (macro, line 37) `#define CHL_MORE_W`
-  - `CHL_DRAG_THRESHOLD` (macro, line 38) `#define CHL_DRAG_THRESHOLD`
-  - `CHL_MAX_ACTIONS` (macro, line 39) `#define CHL_MAX_ACTIONS`
-  - `CHL_ACTIONS_MIN_URL` (macro, line 40) `#define CHL_ACTIONS_MIN_URL`
-  - `CHL_FIND_H` (macro, line 132) `#define CHL_FIND_H`
-  - `CHL_FIND_FIELD_W` (macro, line 133) `#define CHL_FIND_FIELD_W`
-  - `CHL_FIND_FIELD_H` (macro, line 134) `#define CHL_FIND_FIELD_H`
-  - `CHL_FIND_BTN` (macro, line 135) `#define CHL_FIND_BTN`
-  - `CHL_FIND_COUNT_W` (macro, line 136) `#define CHL_FIND_COUNT_W`
-- Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `include/file_picker.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`
-
-## include/compositor.h
-- Doc: cx_style: A box's resolved style, in the SAME value-spaces as css.h: position uses css_position...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `cx_style` (struct, line 46)
-  - `cx_item` (struct, line 69)
-  - `cx_layer` (enum, line 27)
-  - `position` (type_alias, line 46) `typedef struct cx_style { int position;`
-  - `layer` (type_alias, line 69) `typedef struct cx_item { cx_layer layer;`
-  - `cx_forms_stacking_context` (function, line 60) `int cx_forms_stacking_context(const cx_style *s);`
-  - `cx_item_compare` (function, line 80) `int cx_item_compare(const cx_item *a, const cx_item *b);`
-  - `cx_sort` (function, line 84) `void cx_sort(cx_item *items, size_t n);`
-  - `cx_ink_reach` (function, line 91) `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset);`
-  - `cx_span_visible` (function, line 95) `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);`
-  - `FREEDOM_COMPOSITOR_H` (macro, line 2) `#define FREEDOM_COMPOSITOR_H`
-- Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
 
 
 Next: [KB_include_p2.md](KB_include_p2.md)

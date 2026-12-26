@@ -84,7 +84,7 @@ typedef struct jgl_state { jgl_exec_fn exec;
 
 ### `jgl_install`
 
-`function` | [src/js_webgl.c:479](../../src/js_webgl.c#L479)
+`function` | [src/js_webgl.c:681](../../src/js_webgl.c#L681)
 
 ```c
 jd_status jgl_install(js_context *ctx, jgl_exec_fn exec, void *user)

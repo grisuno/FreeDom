@@ -1,12 +1,23 @@
 # `src/page_load.c`
 
-> Source: [src/page_load.c:1](../../src/page_load.c#L1) | language `c` | coverage 38.5% | [API index](../index.md)
+> Source: [src/page_load.c:1](../../src/page_load.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`pgl_fonts`](#pgl_fonts)
-- **Functions:** [`pgl_css_free`](#pgl_css_free), [`pgl_run`](#pgl_run), [`pgl_fonts_new`](#pgl_fonts_new), [`pgl_fonts_run`](#pgl_fonts_run), [`pgl_fonts_apply`](#pgl_fonts_apply), [`pgl_fonts_url`](#pgl_fonts_url), [`pgl_fonts_free`](#pgl_fonts_free)
+- **Structs:** [`pgl_fonts`](#pgl_fonts), [`font_probe`](#font_probe)
+- **Functions:** [`pgl_css_free`](#pgl_css_free), [`pgl_run`](#pgl_run), [`pgl_fonts_new`](#pgl_fonts_new), [`pgl_fonts_more`](#pgl_fonts_more), [`pgl_fonts_run`](#pgl_fonts_run), [`pgl_fonts_apply`](#pgl_fonts_apply), [`pgl_fonts_url`](#pgl_fonts_url), [`pgl_fonts_free`](#pgl_fonts_free)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`PGL_CSS_MAX_SHEETS`](#pgl_css_max_sheets), [`PGL_CSS_MAX_BYTES`](#pgl_css_max_bytes), [`PGL_FONTS_MAX`](#pgl_fonts_max)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class pgl_fonts
+    <<struct>> pgl_fonts
+    class font_probe
+    <<struct>> font_probe
+```
 
 ## Call Graph
 
@@ -17,6 +28,7 @@ flowchart LR
     n_src_page_load_c__pgl_fonts_new(["pgl_fonts_new"])
     n_src_page_load_c__pgl_css_free(["pgl_css_free"])
     n_src_page_load_c__pgl_fonts_free(["pgl_fonts_free"])
+    n_src_page_load_c__pgl_fonts_more(["pgl_fonts_more"])
     n_src_page_load_c__PGL_FONTS_MAX(["PGL_FONTS_MAX"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_include_webfont_load_h__free["webfont_load.free"]
@@ -25,12 +37,15 @@ flowchart LR
     n_src_prefetch_c__pf_pool_start_page["prefetch.pf_pool_start_page"]
     n_src_tab_parent_c__tab_load_full["tab_parent.tab_load_full"]
     n_include_tab_h__free_ctx["tab.free_ctx"]
-    n_src_page_load_c__pgl_fonts_run(["pgl_fonts_run"])
+    n_include_webfont_h__wf_weights_used["webfont.wf_weights_used"]
     n_include_webfont_load_h__wf_prefetch_document["webfont_load.wf_prefetch_document"]
+    n_src_page_load_c__pgl_fonts_run(["pgl_fonts_run"])
     n_src_page_load_c__pgl_fonts_apply(["pgl_fonts_apply"])
-    n_src_webfont_load_c__wf_load_document["webfont_load.wf_load_document"]
+    n_include_webfont_load_h__wf_load_document["webfont_load.wf_load_document"]
     n_src_page_load_c__pgl_fonts_new --> n_src_page_load_c__pgl_css_free
     n_src_page_load_c__pgl_fonts_new --> n_src_page_load_c__pgl_fonts_free
+    n_src_page_load_c__pgl_fonts_more --> n_src_page_load_c__pgl_fonts_free
+    n_src_page_load_c__pgl_fonts_more --> n_src_page_load_c__pgl_fonts_new
     n_src_page_load_c__pgl_fonts_free --> n_src_page_load_c__pgl_css_free
     n_src_page_load_c__PGL_FONTS_MAX -.-> n_src_wamr_glue_c__memcpy
     n_src_page_load_c__pgl_css_free -.-> n_include_webfont_load_h__free
@@ -38,8 +53,10 @@ flowchart LR
     n_src_page_load_c__pgl_run -.-> n_src_prefetch_c__pf_pool_start_page
     n_src_page_load_c__pgl_run -.-> n_src_tab_parent_c__tab_load_full
     n_src_page_load_c__pgl_fonts_new -.-> n_include_tab_h__free_ctx
+    n_src_page_load_c__pgl_fonts_more -.-> n_include_webfont_h__wf_weights_used
+    n_src_page_load_c__pgl_fonts_more -.-> n_include_webfont_load_h__wf_prefetch_document
     n_src_page_load_c__pgl_fonts_run -.-> n_include_webfont_load_h__wf_prefetch_document
-    n_src_page_load_c__pgl_fonts_apply -.-> n_src_webfont_load_c__wf_load_document
+    n_src_page_load_c__pgl_fonts_apply -.-> n_include_webfont_load_h__wf_load_document
     n_src_page_load_c__pgl_fonts_free -.-> n_include_webfont_load_h__free
 ```
 
@@ -49,11 +66,25 @@ flowchart LR
 
 ### `pgl_fonts`
 
-`struct` | [src/page_load.c:102](../../src/page_load.c#L102)
+`struct` | [src/page_load.c:114](../../src/page_load.c#L114)
 
 ```c
 struct pgl_fonts
 ```
+
+---
+
+<a id="font_probe"></a>
+
+### `font_probe`
+
+`struct` | [src/page_load.c:179](../../src/page_load.c#L179)
+
+```c
+typedef struct { pgl_fonts *f; int missing; } font_probe;
+```
+
+wf_fetch_fn: what is at hand; asking for anything else is noted, not done.
 
 ---
 
@@ -63,7 +94,7 @@ struct pgl_fonts
 
 ### `pgl_css_free`
 
-`function` | [src/page_load.c:31](../../src/page_load.c#L31)
+`function` | [src/page_load.c:32](../../src/page_load.c#L32)
 
 ```c
 void pgl_css_free(pgl_css *c)
@@ -85,7 +116,7 @@ void pgl_css_free(pgl_css *c)
 
 ### `pgl_run`
 
-`function` | [src/page_load.c:76](../../src/page_load.c#L76)
+`function` | [src/page_load.c:88](../../src/page_load.c#L88)
 
 ```c
 void pgl_run(pgl_load *l)
@@ -105,7 +136,7 @@ void pgl_run(pgl_load *l)
 
 ### `pgl_fonts_new`
 
-`function` | [src/page_load.c:114](../../src/page_load.c#L114)
+`function` | [src/page_load.c:126](../../src/page_load.c#L126)
 
 ```c
 pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const char *url, tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *))
@@ -127,13 +158,45 @@ pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const 
 
 *Calls:* [`free_ctx`](include.tab.h.md#free_ctx), [`pgl_css_free`](#pgl_css_free), [`pgl_fonts_free`](#pgl_fonts_free)
 
+*Called by:* [`pgl_fonts_more`](#pgl_fonts_more)
+
+---
+
+<a id="pgl_fonts_more"></a>
+
+### `pgl_fonts_more`
+
+`function` | [src/page_load.c:187](../../src/page_load.c#L187)
+
+```c
+pgl_fonts *pgl_fonts_more(const pgl_fonts *prev, const char *css, size_t len, const char *url, tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *))
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `prev` | `pgl_fonts *` |  |  |
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `url` | `char *` |  |  |
+| `fetch` | `tab_fetch_fn` |  |  |
+| `fetch_ctx` | `void *` |  |  |
+| `void` | `void (*free_ctx)( *)` |  |  |
+
+**Returns:** `pgl_fonts *`
+
+*Calls:* [`wf_weights_used`](include.webfont.h.md#wf_weights_used), [`wf_prefetch_document`](include.webfont_load.h.md#wf_prefetch_document), [`pgl_fonts_free`](#pgl_fonts_free), [`pgl_fonts_new`](#pgl_fonts_new)
+
+*Called by:* [`fonts_grow`](gui.bui_fetch.c.md#fonts_grow)
+
 ---
 
 <a id="pgl_fonts_run"></a>
 
 ### `pgl_fonts_run`
 
-`function` | [src/page_load.c:163](../../src/page_load.c#L163)
+`function` | [src/page_load.c:214](../../src/page_load.c#L214)
 
 ```c
 void pgl_fonts_run(pgl_fonts *f)
@@ -153,7 +216,7 @@ void pgl_fonts_run(pgl_fonts *f)
 
 ### `pgl_fonts_apply`
 
-`function` | [src/page_load.c:168](../../src/page_load.c#L168)
+`function` | [src/page_load.c:219](../../src/page_load.c#L219)
 
 ```c
 int pgl_fonts_apply(pgl_fonts *f)
@@ -169,9 +232,9 @@ any thread: network
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pgl_fonts_apply`](#pgl_fonts_apply) (include/page_load.h:58).
+> **Inherited:** Documentation from [`pgl_fonts_apply`](#pgl_fonts_apply) (include/page_load.h:64).
 
-*Calls:* [`wf_load_document`](src.webfont_load.c.md#wf_load_document)
+*Calls:* [`wf_load_document`](include.webfont_load.h.md#wf_load_document)
 
 ---
 
@@ -179,7 +242,7 @@ any thread: network
 
 ### `pgl_fonts_url`
 
-`function` `const` | [src/page_load.c:173](../../src/page_load.c#L173)
+`function` `const` | [src/page_load.c:224](../../src/page_load.c#L224)
 
 ```c
 const char *pgl_fonts_url(const pgl_fonts *f)
@@ -195,7 +258,7 @@ window thread: never network; faces registered
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pgl_fonts_url`](#pgl_fonts_url) (include/page_load.h:59).
+> **Inherited:** Documentation from [`pgl_fonts_url`](#pgl_fonts_url) (include/page_load.h:65).
 
 ---
 
@@ -203,7 +266,7 @@ window thread: never network; faces registered
 
 ### `pgl_fonts_free`
 
-`function` | [src/page_load.c:175](../../src/page_load.c#L175)
+`function` | [src/page_load.c:226](../../src/page_load.c#L226)
 
 ```c
 void pgl_fonts_free(pgl_fonts *f)
@@ -217,11 +280,11 @@ the document they belong to; NULL = none
 |---|---|---|---|
 | `f` | `pgl_fonts *` |  |  |
 
-> **Inherited:** Documentation from [`pgl_fonts_free`](#pgl_fonts_free) (include/page_load.h:60).
+> **Inherited:** Documentation from [`pgl_fonts_free`](#pgl_fonts_free) (include/page_load.h:66).
 
 *Calls:* [`free`](include.webfont_load.h.md#free), [`pgl_css_free`](#pgl_css_free)
 
-*Called by:* [`pgl_fonts_new`](#pgl_fonts_new)
+*Called by:* [`pgl_fonts_more`](#pgl_fonts_more), [`pgl_fonts_new`](#pgl_fonts_new)
 
 ---
 
@@ -245,13 +308,13 @@ page_load -- see include/page_load.h and spec/page_load.md.
 
 ### `PGL_CSS_MAX_SHEETS`
 
-`macro` | [src/page_load.c:18](../../src/page_load.c#L18)
+`macro` | [src/page_load.c:19](../../src/page_load.c#L19)
 
 ```c
 #define PGL_CSS_MAX_SHEETS
 ```
 
-@font-face stash bounds (spec/webfont.md b3b, anti-DoS).
+@font-face stash bounds (spec/webfont.md b3b, anti-DoS), of the blocks alone: a sheet may be megabytes and a page may have dozens.
 
 Beyond them the pass runs on what fit.
 
@@ -261,7 +324,7 @@ Beyond them the pass runs on what fit.
 
 ### `PGL_CSS_MAX_BYTES`
 
-`macro` | [src/page_load.c:19](../../src/page_load.c#L19)
+`macro` | [src/page_load.c:20](../../src/page_load.c#L20)
 
 ```c
 #define PGL_CSS_MAX_BYTES
@@ -273,7 +336,7 @@ Beyond them the pass runs on what fit.
 
 ### `PGL_FONTS_MAX`
 
-`macro` | [src/page_load.c:20](../../src/page_load.c#L20)
+`macro` | [src/page_load.c:21](../../src/page_load.c#L21)
 
 ```c
 #define PGL_FONTS_MAX

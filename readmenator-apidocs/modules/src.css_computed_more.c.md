@@ -114,7 +114,7 @@ v's transform group as matrix(…) for a box of bw x bh; its length, 0 when it d
 
 ### `ccm_more`
 
-`function` | [src/css_computed_more.c:290](../../src/css_computed_more.c#L290)
+`function` | [src/css_computed_more.c:291](../../src/css_computed_more.c#L291)
 
 ```c
 size_t ccm_more(const ccm_input *in, const char *prop, char *out, size_t cap)
@@ -155,7 +155,7 @@ The rest of the properties the cascade knows (src/css_computed_more.c); as ccm_g
 
 ### `IS`
 
-`macro` | [src/css_computed_more.c:234](../../src/css_computed_more.c#L234)
+`macro` | [src/css_computed_more.c:235](../../src/css_computed_more.c#L235)
 
 ```c
 #define IS(x)

@@ -1,5 +1,5 @@
-# Subsystem: fuzz (page 1 of 2)
-Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
+# Subsystem: fuzz (page 1 of 3)
+Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md), [KB_fuzz_p3.md](KB_fuzz_p3.md)
 
 ## fuzz/fuzz_anchor.c
 - Doc: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
@@ -28,6 +28,21 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 8) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/blur_cache.h`
+
+## fuzz/fuzz_bookmark_io.c
+- Doc: bookmark files of other browsers and the codec of the sealed file (spec/bookmarks.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `same` (function, line 13) `static void same(const bm_tree *a, const bm_tree *b)`
+  - `check` (function, line 21) `static void check(const bm_tree *t)`
+  - `walked` (function, line 44) `static size_t walked(const bm_tree *t, bm_id f)`
+  - `edit` (function, line 50) `static void edit(bm_tree *t, const uint8_t *d, size_t len)`
+  - `width` (function, line 66) `static double width(void *ctx, const char *s, size_t n, stp_font f)`
+  - `show` (function, line 68) `static void show(const bm_tree *t, const uint8_t *d, size_t len)`
+  - `bkp_star_build` (function, line 79) `bkp_star_build(&st, (stp_rect)`
+  - `LLVMFuzzerTestOneInput` (function, line 83) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/bookmark_io.h`, `include/bookmark_page.h`
 
 ## fuzz/fuzz_border_collapse.c
 - Doc: any grid: no crash, refusal leaves the cells alone, and between two plain neighbours the two...
@@ -61,9 +76,9 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 16) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `order` (function, line 11) `* order (spec/compositor.md "Anidado"): the output is a permutation of the positioned * boxes, and a non-negative...`
-  - `FB_MAX` (macro, line 8) `#define FB_MAX`
+  - `LLVMFuzzerTestOneInput` (function, line 17) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `order` (function, line 12) `* order (spec/compositor.md "Anidado"): the output is a permutation of the positioned * boxes, and a non-negative...`
+  - `FB_MAX` (macro, line 9) `#define FB_MAX`
 - Depends on: `include/box_tree.h`, `include/page_view.h`
 
 ## fuzz/fuzz_browser.c
@@ -109,13 +124,36 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 30) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/chrome_layout.h`
 
+## fuzz/fuzz_clip_shape.c
+- Doc: clip_shape (spec/clip_shape.md): hostile text.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 10) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/clip_shape.h`
+
+## fuzz/fuzz_cookie.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/cookie.h`
+
+## fuzz/fuzz_csp.c
+- Doc: csp: no crash; a policy added to a list never turns a refusal into a grant, and one that forbids...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 10) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/csp.h`
+
 ## fuzz/fuzz_css.c
 - Doc: fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed <html...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `fuzz_root_match` (function, line 80) `static int fuzz_root_match(void *ctx, const css_sel *sel)`
-  - `LLVMFuzzerTestOneInput` (function, line 94) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `fuzz_root_match` (function, line 81) `static int fuzz_root_match(void *ctx, const css_sel *sel)`
+  - `LLVMFuzzerTestOneInput` (function, line 95) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/css.h`, `include/css_mq.h`, `include/css_select.h`, `include/flex_layout.h`
 
 ## fuzz/fuzz_css_counter.c
@@ -163,6 +201,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
  * interpreted...`
 - Depends on: `include/data_url.h`
 
+## fuzz/fuzz_dbg_core.c
+- Doc: The debugger's list of breakpoints crosses a pipe as text (spec/debugger.md): what is read...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `CHECK` (macro, line 10) `#define CHECK(c)`
+- Depends on: `include/dbg_core.h`, `include/fb_panes.h`
+
 ## fuzz/fuzz_dnr.c
 - Doc: ref_glob: #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h" #include...
 - Layer: utility
@@ -191,9 +238,9 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `ensure_built` (function, line 41) `static void ensure_built(void)`
-  - `LLVMFuzzerTestOneInput` (function, line 48) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/dom.h`, `include/html_parse.h`
+  - `ensure_built` (function, line 42) `static void ensure_built(void)`
+  - `LLVMFuzzerTestOneInput` (function, line 49) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `fuzz/lexbor_quarantine.h`, `include/dom.h`, `include/html_parse.h`
 
 ## fuzz/fuzz_dom_debug.c
 - Layer: utility
@@ -256,11 +303,11 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `stem_char` (function, line 15) `static int stem_char(unsigned char c)`
-  - `all_zero` (function, line 20) `static int all_zero(const void *p, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 27) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `stem_char` (function, line 16) `static int stem_char(unsigned char c)`
+  - `all_zero` (function, line 21) `static int all_zero(const void *p, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
-- Depends on: `include/ext_install.h`
+- Depends on: `include/ext_install.h`, `include/utf8_step.h`
 
 ## fuzz/fuzz_ext_menu.c
 - Layer: utility
@@ -294,20 +341,22 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `px` (function, line 11) `static double px(void *ctx, const char *s, size_t n, xpr_font f)`
-  - `take` (function, line 16) `static char *take(const uint8_t **d, size_t *n)`
-  - `plain` (function, line 30) `static void plain(const char *s)`
-  - `readable` (function, line 35) `static void readable(const char *s)`
-  - `LLVMFuzzerTestOneInput` (function, line 42) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/addon_api.h`, `include/ext_prompt.h`, `include/load_status.h`
+  - `px` (function, line 12) `static double px(void *ctx, const char *s, size_t n, xpr_font f)`
+  - `take` (function, line 17) `static char *take(const uint8_t **d, size_t *n)`
+  - `plain` (function, line 31) `static void plain(const char *s)`
+  - `readable` (function, line 36) `static void readable(const char *s)`
+  - `pins` (function, line 44) `static void pins(const char *s, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 61) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/addon_api.h`, `include/ext_pin.h`, `include/ext_prompt.h`, `include/load_status.h`
 
 ## fuzz/fuzz_fb_cmdline.c
-- Doc: LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h> include...
+- Doc: A line of the CSS panel stays inside its line, and an edit's expression holds no quote that ends...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 5) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
-- Depends on: `include/fb_cmdline.h`
+  - `css_lines` (function, line 8) `static void css_lines(const char *t, size_t tn)`
+  - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/fb_cmdline.h`, `include/fb_panes.h`
 
 ## fuzz/fuzz_file_picker.c
 - Doc: libFuzzer harness for file_picker (spec/file_picker.md): hostile names, accept lists and windows.
@@ -340,6 +389,14 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Language: c
 - Depends on: `include/frame_broker.h`
 
+## fuzz/fuzz_frame_policy.c
+- Doc: frame_policy: no crash; one more policy, header or ancestor never turns a refusal into a grant...
+- Layer: business_logic
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 10) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/frame_policy.h`
+
 ## fuzz/fuzz_freebug.c
 - Layer: utility
 - Language: c
@@ -362,9 +419,9 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Language: c
 - Symbols:
   - `add` (function, line 17) `static void add(uint8_t **b, size_t *n, size_t *cap, uint16_t op, const uint32_t *a, uint16_t na,...`
-  - `write_seed` (function, line 22) `static void write_seed(const char *dir)`
-  - `LLVMFuzzerInitialize` (function, line 66) `int LLVMFuzzerInitialize(int *argc, char ***argv)`
-  - `LLVMFuzzerTestOneInput` (function, line 75) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `write_seed` (function, line 22) `static void write_seed(const char *dir, int feedback)`
+  - `LLVMFuzzerInitialize` (function, line 86) `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+  - `LLVMFuzzerTestOneInput` (function, line 95) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `A` (macro, line 36) `#define A(...)`
 - Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
 
@@ -376,6 +433,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `rd_i32` (function, line 14) `static int rd_i32(const uint8_t **p, size_t *n)`
   - `LLVMFuzzerTestOneInput` (function, line 22) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `NMAX` (macro, line 12) `#define NMAX`
+- Depends on: `include/flex_layout.h`
+
+## fuzz/fuzz_grid_names.c
+- Doc: libFuzzer harness for grid line names (spec/grid_areas.md section 7): track list, areas template
+- Layer: utility
+- Language: c
+- Symbols:
+  - `cut` (function, line 11) `static const char *cut(const uint8_t **p, size_t *n, char *buf, size_t cap)`
+  - `LLVMFuzzerTestOneInput` (function, line 19) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/flex_layout.h`
 
 ## fuzz/fuzz_grid_tracks.c
@@ -418,7 +484,7 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 ## fuzz/fuzz_html_parse.c
 - Layer: utility
 - Language: c
-- Depends on: `include/css_import.h`, `include/html_parse.h`
+- Depends on: `fuzz/lexbor_quarantine.h`, `include/css_import.h`, `include/html_parse.h`
 
 ## fuzz/fuzz_identity.c
 - Doc: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):
@@ -427,66 +493,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/hostedit.h`, `include/identity.h`
-
-## fuzz/fuzz_image_decode.c
-- Doc: poke_and_free: Touch every claimed pixel corner so the sanitizer flags an out-of-bounds extent...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `poke_and_free` (function, line 22) `static void poke_and_free(img_pixels *px)`
-  - `LLVMFuzzerTestOneInput` (function, line 33) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/image_decode.h`, `include/svg_raster.h`
-
-## fuzz/fuzz_img_memo.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fr` (function, line 12) `static void fr(void *v)`
-  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/img_memo.h`
-
-## fuzz/fuzz_import_map.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fres` (function, line 17) `static int fres(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
-  - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/import_map.h`
-
-## fuzz/fuzz_inner_scroll.c
-- Doc: libFuzzer harness for inner_scroll (spec/inner_scroll.md): arbitrary doubles, contract checked...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `take` (function, line 10) `static double take(const uint8_t **d, size_t *n)`
-  - `LLVMFuzzerTestOneInput` (function, line 17) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/inner_scroll.h`
-
-## fuzz/fuzz_input_queue.c
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
-- Depends on: `include/input_queue.h`
-
-## fuzz/fuzz_js_dom.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fz_dom_parent` (function, line 34) `static dom_node_id fz_dom_parent(void *ctx, dom_node_id n)`
-  - `LLVMFuzzerTestOneInput` (function, line 41) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `FUZZ_JSDOM_MAX_NODES` (macro, line 39) `#define FUZZ_JSDOM_MAX_NODES`
-- Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_geom.h`, `include/js_native.h`, `include/js_sandbox.h`, `include/js_trusted.h`, `include/url.h`, `include/web_storage.h`
-
-## fuzz/fuzz_js_geom.c
-- Doc: fz_parent_of: trigger UB, and a decoded table must re-encode to a table that decodes again.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fz_parent` (struct, line 17)
-  - `fz_parent_of` (function, line 20) `static dom_node_id fz_parent_of(void *ctx, dom_node_id n)`
-  - `LLVMFuzzerTestOneInput` (function, line 27) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/js_geom.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

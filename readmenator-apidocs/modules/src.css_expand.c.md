@@ -1,10 +1,10 @@
 # `src/css_expand.c`
 
-> Source: [src/css_expand.c:1](../../src/css_expand.c#L1) | language `c` | coverage 57.1% | [API index](../index.md)
+> Source: [src/css_expand.c:1](../../src/css_expand.c#L1) | language `c` | coverage 63.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`interp_bwidth1`](#interp_bwidth1), [`emit_radius_corner`](#emit_radius_corner), [`interp_bw_tok`](#interp_bw_tok), [`interp_bs_tok`](#interp_bs_tok), [`interp_border_color`](#interp_border_color), [`interp_bc_tok`](#interp_bc_tok), [`interp_outline_style`](#interp_outline_style), [`expand_outline`](#expand_outline), [`interp_column_count`](#interp_column_count), [`interp_column_width`](#interp_column_width), [`expand_columns`](#expand_columns), [`expand_flex_flow`](#expand_flex_flow), [`expand_column_rule`](#expand_column_rule), [`item`](#item), [`order`](#order), [`blur`](#blur), [`expand_backdrop_filter`](#expand_backdrop_filter), [`axis`](#axis), [`expand_bg_size`](#expand_bg_size), [`cap`](#cap), [`expand_counter_decls`](#expand_counter_decls), [`expand_content`](#expand_content), [`empty`](#empty), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_line`](#expand_grid_line), [`expand_grid_area`](#expand_grid_area), [`expand_grid_template`](#expand_grid_template)
+- **Functions:** [`interp_bwidth1`](#interp_bwidth1), [`emit_radius_corner`](#emit_radius_corner), [`interp_bw_tok`](#interp_bw_tok), [`interp_bs_tok`](#interp_bs_tok), [`interp_border_color`](#interp_border_color), [`interp_bc_tok`](#interp_bc_tok), [`interp_outline_style`](#interp_outline_style), [`expand_outline`](#expand_outline), [`interp_column_count`](#interp_column_count), [`interp_column_width`](#interp_column_width), [`expand_columns`](#expand_columns), [`expand_flex_flow`](#expand_flex_flow), [`expand_column_rule`](#expand_column_rule), [`comma_item_len`](#comma_item_len), [`first_comma_item`](#first_comma_item), [`order`](#order), [`blur`](#blur), [`expand_backdrop_filter`](#expand_backdrop_filter), [`axis`](#axis), [`expand_bg_size`](#expand_bg_size), [`cap`](#cap), [`expand_counter_decls`](#expand_counter_decls), [`expand_content`](#expand_content), [`empty`](#empty), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_line`](#expand_grid_line), [`expand_grid_area`](#expand_grid_area), [`expand_grid_names`](#expand_grid_names), [`expand_grid_template`](#expand_grid_template)
 
 ## Call Graph
 
@@ -19,10 +19,13 @@ flowchart LR
     n_src_css_expand_c__expand_columns(["expand_columns"])
     n_src_css_expand_c__interp_column_count(["interp_column_count"])
     n_src_css_expand_c__interp_column_width(["interp_column_width"])
+    n_src_css_expand_c__first_comma_item(["first_comma_item"])
+    n_src_css_expand_c__comma_item_len(["comma_item_len"])
     n_src_css_expand_c__expand_backdrop_filter(["expand_backdrop_filter"])
     n_src_css_expand_c__blur(["blur"])
     n_src_css_expand_c__expand_grid_template(["expand_grid_template"])
     n_src_css_expand_c__expand_grid_areas(["expand_grid_areas"])
+    n_src_css_expand_c__expand_grid_names(["expand_grid_names"])
     n_src_css_expand_c__emit_radius_corner(["emit_radius_corner"])
     n_src_css_internal_h__emit_len["css_internal.emit_len"]
     n_src_css_internal_h__next_ws_token["css_internal.next_ws_token"]
@@ -35,14 +38,14 @@ flowchart LR
     n_src_css_expand_c__expand_flex_flow(["expand_flex_flow"])
     n_src_css_internal_h__interp_flex_direction["css_internal.interp_flex_direction"]
     n_src_css_internal_h__interp_flex_wrap["css_internal.interp_flex_wrap"]
-    n_src_css_expand_c__item(["item"])
-    n_src_css_internal_h__first_comma_item["css_internal.first_comma_item"]
     n_src_css_expand_c__interp_bc_tok --> n_src_css_expand_c__interp_border_color
     n_src_css_expand_c__expand_outline --> n_src_css_expand_c__interp_outline_style
     n_src_css_expand_c__expand_columns --> n_src_css_expand_c__interp_column_count
     n_src_css_expand_c__expand_columns --> n_src_css_expand_c__interp_column_width
+    n_src_css_expand_c__first_comma_item --> n_src_css_expand_c__comma_item_len
     n_src_css_expand_c__expand_backdrop_filter --> n_src_css_expand_c__blur
     n_src_css_expand_c__expand_grid_template --> n_src_css_expand_c__expand_grid_areas
+    n_src_css_expand_c__expand_grid_template --> n_src_css_expand_c__expand_grid_names
     n_src_css_expand_c__emit_radius_corner -.-> n_src_css_internal_h__emit_len
     n_src_css_expand_c__emit_radius_corner -.-> n_src_css_internal_h__next_ws_token
     n_src_css_expand_c__interp_bs_tok -.-> n_src_css_internal_h__interp_border_style
@@ -59,8 +62,6 @@ flowchart LR
     n_src_css_expand_c__expand_columns -.-> n_src_css_internal_h__next_ws_token
     n_src_css_expand_c__expand_flex_flow -.-> n_src_css_internal_h__interp_flex_direction
     n_src_css_expand_c__expand_flex_flow -.-> n_src_css_internal_h__interp_flex_wrap
-    n_src_css_expand_c__expand_flex_flow -.-> n_src_css_internal_h__next_ws_token
-    n_src_css_expand_c__item -.-> n_src_css_internal_h__first_comma_item
 ```
 
 ## Functions
@@ -393,26 +394,51 @@ int expand_column_rule(const char *val, css_decl *dst, int cap)
 
 ---
 
-<a id="item"></a>
+<a id="comma_item_len"></a>
 
-### `item`
+### `comma_item_len`
 
-`function` | [src/css_expand.c:290](../../src/css_expand.c#L290)
+`function` | [src/css_expand.c:288](../../src/css_expand.c#L288)
 
 ```c
-* timing list takes its first item (CSS Animations/Transitions 1: with one * transition/animation running, extra items have nothing to apply to). */ void first_comma_item(const char *val, char *buf, size_t cap)
+size_t comma_item_len(const char *val)
 ```
+
+Bytes of val before its first top-level comma: one inside parentheses or quotes separates nothing.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `running` | `CSS Animations/Transitions 1: with one * transition/animation` |  |  |
-| `to` | `extra items have nothing to apply` |  |  |
+| `val` | `char *` |  |  |
 
-**Returns:** `* timing list takes its first`
+**Returns:** `size_t`
 
-*Calls:* [`first_comma_item`](src.css_internal.h.md#first_comma_item), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Called by:* [`first_comma_item`](#first_comma_item)
+
+---
+
+<a id="first_comma_item"></a>
+
+### `first_comma_item`
+
+`function` | [src/css_expand.c:307](../../src/css_expand.c#L307)
+
+```c
+void first_comma_item(const char *val, char *buf, size_t cap)
+```
+
+Copies the first top-level comma item of val into buf, trimmed of surrounding blanks. v1 represents a single animation/transition, so every timing list takes its first item (CSS Animations/Transitions 1: with one transition/animation running, extra items have nothing to apply to).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `buf` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+*Calls:* [`comma_item_len`](#comma_item_len), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -420,7 +446,7 @@ int expand_column_rule(const char *val, css_decl *dst, int cap)
 
 ### `order`
 
-`function` | [src/css_expand.c:378](../../src/css_expand.c#L378)
+`function` | [src/css_expand.c:372](../../src/css_expand.c#L372)
 
 ```c
 * declaration order (dx, dy, optional blur >= 0);
@@ -440,7 +466,7 @@ int expand_column_rule(const char *val, css_decl *dst, int cap)
 
 ### `blur`
 
-`function` | [src/css_expand.c:413](../../src/css_expand.c#L413)
+`function` | [src/css_expand.c:407](../../src/css_expand.c#L407)
 
 ```c
 * The painter consumes only blur(Npx), but ONE value owns the slot, as with `filter`: * `none` or a valid list without blur() writes 0 so it cancels a lower rule's blur, and * a CSS-wide keyword claim
@@ -456,7 +482,7 @@ int expand_column_rule(const char *val, css_decl *dst, int cap)
 
 ### `expand_backdrop_filter`
 
-`function` | [src/css_expand.c:418](../../src/css_expand.c#L418)
+`function` | [src/css_expand.c:412](../../src/css_expand.c#L412)
 
 ```c
 int expand_backdrop_filter(const char *val, css_decl *dst, int cap)
@@ -484,7 +510,7 @@ The painter consumes only blur(Npx), but ONE value owns the slot, as with [`filt
 
 ### `axis`
 
-`function` | [src/css_expand.c:464](../../src/css_expand.c#L464)
+`function` | [src/css_expand.c:458](../../src/css_expand.c#L458)
 
 ```c
 * bare center displaces it to the free axis (`center right` = x:right, y:center). * Any other co...
@@ -507,7 +533,7 @@ The painter consumes only blur(Npx), but ONE value owns the slot, as with [`filt
 
 ### `expand_bg_size`
 
-`function` | [src/css_expand.c:580](../../src/css_expand.c#L580)
+`function` | [src/css_expand.c:574](../../src/css_expand.c#L574)
 
 ```c
 int expand_bg_size(const char *val, css_decl *dst, int cap)
@@ -539,7 +565,7 @@ them.
 
 ### `cap`
 
-`function` | [src/css_expand.c:687](../../src/css_expand.c#L687)
+`function` | [src/css_expand.c:681](../../src/css_expand.c#L681)
 
 ```c
 * string past the cap (emit_content): a conforming declaration must not * count as a discard just because an icon font ate the pool. */ if (*ncontent >= contentcap) return emit_content(dst, cap, NULL,
@@ -553,7 +579,7 @@ them.
 
 ### `expand_counter_decls`
 
-`function` | [src/css_expand.c:718](../../src/css_expand.c#L718)
+`function` | [src/css_expand.c:712](../../src/css_expand.c#L712)
 
 ```c
 int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -585,7 +611,7 @@ counter-reset / counter-increment / counter-set: validated here (hostile text), 
 
 ### `expand_content`
 
-`function` | [src/css_expand.c:765](../../src/css_expand.c#L765)
+`function` | [src/css_expand.c:759](../../src/css_expand.c#L759)
 
 ```c
 int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -616,7 +642,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 ### `empty`
 
-`function` | [src/css_expand.c:774](../../src/css_expand.c#L774)
+`function` | [src/css_expand.c:768](../../src/css_expand.c#L768)
 
 ```c
 * the slot with an explicit empty (ival -1) instead of dropping, or a * lower-priority string would leak through and the drops gate would count * a conforming declaration as a discard. */ if (csel_ci_
@@ -636,7 +662,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 ### `expand_grid_areas`
 
-`function` | [src/css_expand.c:827](../../src/css_expand.c#L827)
+`function` | [src/css_expand.c:821](../../src/css_expand.c#L821)
 
 ```c
 int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -721,11 +747,46 @@ int expand_grid_area(const char *val, css_decl *dst, int cap)
 
 ---
 
+<a id="expand_grid_names"></a>
+
+### `expand_grid_names`
+
+`function` | [src/css_expand.c:916](../../src/css_expand.c#L916)
+
+```c
+int expand_grid_names(const char *val, css_decl *dst, int cap, int n, int slot, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
+```
+
+The line names of a track list ride the content pool as the text of the list, one more declaration after its tracks; a list without names says so, or an earlier rule's would stay.
+
+A full pool loses the names, not the tracks.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+| `n` | `int` |  |  |
+| `slot` | `int` |  |  |
+| `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
+| `ncontent` | `size_t *` |  |  |
+| `contentcap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`expand_grid_template`](#expand_grid_template)
+
+---
+
 <a id="expand_grid_template"></a>
 
 ### `expand_grid_template`
 
-`function` | [src/css_expand.c:928](../../src/css_expand.c#L928)
+`function` | [src/css_expand.c:945](../../src/css_expand.c#L945)
 
 ```c
 int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -762,6 +823,6 @@ better than dropping the declaration.
 
 **Returns:** `int`
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`cb_expand_grid_template_rows`](src.css_box.c.md#cb_expand_grid_template_rows), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_template_cols`](src.css_internal.h.md#expand_grid_template_cols), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`cb_expand_grid_template_rows`](src.css_box.c.md#cb_expand_grid_template_rows), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_names`](#expand_grid_names), [`expand_grid_template_cols`](src.css_internal.h.md#expand_grid_template_cols), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

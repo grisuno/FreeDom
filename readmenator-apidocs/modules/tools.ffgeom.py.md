@@ -47,11 +47,13 @@ flowchart LR
     n_tools_ffgeom_py__main(["main"])
     n_tools_ffgeom_py__height_probe(["height_probe"])
     n_tools_ffgeom_py__probe(["probe"])
+    n_src_shims_members_js__word["members.word"]
     n_tools_ffgeom_py__height --> n_tools_ffgeom_py__decode
     n_tools_ffgeom_py__main --> n_tools_ffgeom_py__decode
     n_tools_ffgeom_py__main --> n_tools_ffgeom_py__height
     n_tools_ffgeom_py__main --> n_tools_ffgeom_py__height_probe
     n_tools_ffgeom_py__main --> n_tools_ffgeom_py__probe
+    n_tools_ffgeom_py__decode -.-> n_src_shims_members_js__word
 ```
 
 ## Functions
@@ -111,6 +113,8 @@ def decode(path)
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `path` |  |  |  |
+
+*Calls:* [`word`](src.shims.members.js.md#word)
 
 *Called by:* [`height`](#height), [`main`](#main)
 

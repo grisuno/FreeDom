@@ -25,11 +25,13 @@ static JSValue n_reply(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
         || JS_ToInt32(ctx, &status, argv[1]) != 0) return JS_NewInt32(ctx, -1);
     memcpy(&h, hb, sizeof h);
     const char *ctype = JS_ToCString(ctx, argv[2]);
-    const char *body = JS_ToCStringLen(ctx, &len, argv[3]);
+    const char *text = NULL, *body;                      /* the bytes as they came, else their text */
+    if (JS_IsArrayBuffer(argv[3])) body = (const char *)JS_GetArrayBuffer(ctx, &len, argv[3]);
+    else body = text = JS_ToCStringLen(ctx, &len, argv[3]);
     int r = (h.fn != NULL && ctype != NULL && body != NULL)
                 ? h.fn(h.ctx, id, (int)status, ctype, body, len) : 0;
     JS_FreeCString(ctx, ctype);
-    JS_FreeCString(ctx, body);
+    if (text != NULL) JS_FreeCString(ctx, text);
     return JS_NewInt32(ctx, r);
 }
 
@@ -40,7 +42,7 @@ static const char JL_SHIM[] =
     "    el.dispatchEvent(new g.Event(type)); }\n"
     "  var get=g.__netGet;\n"
     "  return [function(id,h,u,d){ if(typeof get!=='function') return false;\n"
-    "    get(d,u,function(r){ var k=R(id,r?r.status|0:0,r?String(r.contentType||''):'',r?String(r.body||''):'');\n"
+    "    get(d,u,function(r){ var k=R(id,r?r.status|0:0,r?String(r.contentType||''):'',r?r.bodyRaw||String(r.body||''):'');\n"
     "      if(k>=0) fire(h,k?'load':'error'); }); return true; },\n"
     "  function(h,ok){ g.__later(function(){ fire(h,ok?'load':'error'); },0); return true; }]; })()";
 

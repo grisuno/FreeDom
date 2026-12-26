@@ -1,450 +1,480 @@
-# Subsystem: src (page 9 of 19)
+# Subsystem: src (page 9 of 22)
 Previous: [KB_src_p8.md](KB_src_p8.md)
 
-## src/http_cache.c
-- Doc: days_from_civil: #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY...
-- Layer: presentation
+## src/frame_host.c
+- Doc: fh_job: One frame load: fetch + confined worker + its first load.
+- Layer: utility
 - Language: c
 - Symbols:
-  - `hc_store` (struct, line 146)
-  - `ent` (struct, line 397)
-  - `days_in_month` (function, line 39) `static int days_in_month(int y, int m)`
-  - `days_from_civil` (function, line 46) `static long days_from_civil(int y, int m, int d)`
-  - `hc_parse_http_date` (function, line 55) `time_t hc_parse_http_date(const char *s)`
-  - `cc_find` (function, line 74) `static int cc_find(const char *cc, const char *name, const char **val)`
-  - `cc_max_age` (function, line 92) `static int cc_max_age(const char *cc, long *out)`
-  - `hc_storable` (function, line 107) `int hc_storable(long http_code, const hc_meta *m, size_t body_len)`
-  - `hc_lifetime` (function, line 115) `long hc_lifetime(const hc_meta *m)`
-  - `hc_classify` (function, line 136) `hc_class hc_classify(const hc_meta *m, time_t now)`
-  - `hex_of` (function, line 155) `static void hex_of(const uint8_t *b, size_t n, char *out)`
-  - `entry_path` (function, line 162) `static int entry_path(const hc_store *s, char kind, const char *partition, const char *url,
-     ...`
-  - `remove_entries` (function, line 180) `static void remove_entries(const char *dir)`
-  - `write_atomic` (function, line 192) `static int write_atomic(const char *path, const uint8_t *data, size_t len)`
-  - `read_file` (function, line 208) `static uint8_t *read_file(const char *path, size_t max, size_t *len)`
-  - `hc_open` (function, line 230) `hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])`
-  - `hc_close` (function, line 279) `void hc_close(hc_store *s)`
-  - `hc_body_free` (function, line 287) `void hc_body_free(uint8_t *body, size_t len)`
-  - `has_nl` (function, line 293) `static int has_nl(const char *s)`
-  - `meta_ok` (function, line 295) `static int meta_ok(const hc_meta *m)`
-  - `store_entry` (function, line 302) `static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
+  - `fh_job` (struct, line 30)
+  - `fh_slot` (struct, line 63)
+  - `fh_host` (struct, line 88)
+  - `mu` (type_alias, line 30) `typedef struct fh_job { pthread_mutex_t mu;`
+  - `frame_wants` (function, line 123) `static void frame_wants(fh_slot *sl, const char *target, const char *body, size_t bl)`
+  - `sandbox_page` (function, line 155) `static void sandbox_page(unsigned keeps, tab_page *pg)`
+  - `frame_result` (function, line 161) `static void frame_result(fh_host *h, int id, tab_page *pg)`
+  - `settle_frame` (function, line 180) `static void settle_frame(fh_host *h, int id)`
+  - `fh_new` (function, line 191) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
+                fh_top_...`
+  - `fh_set_extensions` (function, line 204) `void fh_set_extensions(fh_host *h, const struct wxs_store *s)`
+  - `fh_set_cookie_jar` (function, line 208) `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn)`
+  - `fh_set_layout` (function, line 210) `void fh_set_layout(fh_host *h, fh_layout_fn fn, void *ctx)`
+  - `fh_set_text` (function, line 216) `void fh_set_text(fh_host *h, tab_text_fn fn)`
+  - `fh_set_media_decoder` (function, line 220) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn, tab_pcm_fn pcm)`
+  - `fh_set_media_engine` (function, line 226) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)`
+  - `slot_close_engine` (function, line 233) `static void slot_close_engine(fh_host *h, fh_slot *sl)`
+  - `slot_release_view` (function, line 238) `static void slot_release_view(fh_slot *sl)`
+  - `job_destroy` (function, line 255) `static void job_destroy(fh_job *j)`
+  - `embed_ok` (function, line 271) `static int embed_ok(const fh_job *j, const char *hdrs, const char *csp)`
+  - `job_layout` (function, line 280) `static int job_layout(void *ctx, const pv_view *view, jg_table *out)`
+  - `job_viewport` (function, line 286) `static void job_viewport(fh_job *j)`
+  - `job_run` (function, line 295) `static void job_run(fh_job *j)`
+  - `job_main` (function, line 358) `static void *job_main(void *arg)`
+  - `job_abandon` (function, line 370) `static void job_abandon(fh_job *j)`
+  - `reap` (function, line 382) `static void reap(fh_host *h)`
+  - `fh_free` (function, line 402) `void fh_free(fh_host *h)`
+  - `fh_count` (function, line 418) `int fh_count(const fh_host *h)`
+  - `fh_window_uids` (function, line 425) `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap)`
+  - `frame_leaves` (function, line 448) `static void frame_leaves(fh_host *h, int id)`
+  - `frame_origin_url` (function, line 461) `static const char *frame_origin_url(unsigned keeps, const char *url)`
+  - `integrate` (function, line 467) `static void integrate(fh_host *h, fh_job *j)`
+  - `frame_names` (function, line 513) `static char *frame_names(const fh_host *h, int id)`
+  - `names_changed` (function, line 540) `static void names_changed(fh_host *h)`
+  - `sync_names` (function, line 544) `static void sync_names(fh_host *h, int id)`
+  - `find_child` (function, line 565) `static int find_child(const fh_host *h, int parent, int token)`
+  - `fh_name_url` (function, line 571) `const char *fh_name_url(const char *name)`
+  - `slot_named` (function, line 578) `static int slot_named(const fh_host *h, const char *name)`
+  - `frame_name` (function, line 599) `static char *frame_name(const fh_host *h, int id, const char *url)`
+  - `collect_jobs` (function, line 656) `static int collect_jobs(fh_host *h)`
+  - `fh_set_async` (function, line 672) `void fh_set_async(fh_host *h, int on)`
+  - `token_seen_by` (function, line 678) `static int token_seen_by(const fh_host *h, int dest, int from)`
+  - `uid_of` (function, line 684) `static uint32_t uid_of(const fh_host *h, int id)`
+  - `post_op` (function, line 705) `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
+  - `apply_ops` (function, line 763) `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
+  - `fh_apply_top` (function, line 805) `void fh_apply_top(fh_host *h, const tab_page *page)`
+  - `tick_frame` (function, line 813) `static int tick_frame(fh_host *h, int i, int elapsed_ms)`
+  - `fh_set_geometry` (function, line 849) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
+  - `start_nav` (function, line 871) `static int start_nav(fh_host *h, int i)`
+  - `fh_tick` (function, line 883) `int fh_tick(fh_host *h, int elapsed_ms)`
+  - `fh_generation` (function, line 904) `unsigned fh_generation(const fh_host *h)`
+  - `fh_console` (function, line 906) `const fb_buffer *fh_console(const fh_host *h)`
+  - `fh_frame_view` (function, line 908) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
+  - `fh_engine_at` (function, line 916) `void *fh_engine_at(const fh_host *h, int i)`
+  - `fh_frame_engine` (function, line 920) `void *fh_frame_engine(const fh_host *h, const char *url)`
+  - `fh_frame_video` (function, line 925) `const char *fh_frame_video(const fh_host *h, const char *url)`
+  - `fh_set_window_hooks` (function, line 932) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
+  - `slot_of_uid` (function, line 939) `static int slot_of_uid(const fh_host *h, uint32_t uid)`
+  - `fh_frame_uid` (function, line 946) `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
+  - `fh_window_url` (function, line 951) `const char *fh_window_url(const fh_host *h, uint32_t uid)`
+  - `fh_window_tab` (function, line 956) `tab *fh_window_tab(const fh_host *h, uint32_t uid)`
+  - `fh_window_click` (function, line 961) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
+  - `fh_window_click_at` (function, line 965) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
+  - `fh_window_mouse` (function, line 978) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+              ...`
+  - `fh_window_key` (function, line 992) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
+  - `fh_set_port_hook` (function, line 1007) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
+  - `fh_window_busy` (function, line 1014) `int fh_window_busy(fh_host *h, uint32_t uid)`
+  - `fh_window_event` (function, line 1019) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
+  - `thread` (function, line 28) `* thread (fh_set_async);`
+  - `deliver_to` (function, line 433) `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
+  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
+  - `FH_SERIAL_BASE` (macro, line 116) `#define FH_SERIAL_BASE`
+  - `FH_MAX_NAVS` (macro, line 118) `#define FH_MAX_NAVS`
+- Depends on: `include/csp.h`, `include/csp_match.h`, `include/frame_broker.h`, `include/frame_host.h`, `include/frame_policy.h`, `include/freebug.h`, `include/link_nav.h`, `include/req_meta.h`, `include/url.h`, `include/video_scan.h`, `include/webext_store.h`
+
+## src/frame_policy.c
+- Doc: xfo_ok: static span trim(span s) { while (s.n > 0 && is_ws(s.p[0])) { ++s.p; --s.n; } while (s.n...
+- Layer: business_logic
+- Language: c
+- Symbols:
+  - `trim` (function, line 9) `static span trim(span s)`
+  - `same_text` (function, line 15) `static int same_text(span a, span b)`
+  - `xfo_ok` (function, line 23) `static int xfo_ok(const char *hdrs, const char *self, const char *const *up, size_t n)`
+  - `frp_embed_ok` (function, line 47) `int frp_embed_ok(const char *hdrs, const char *csp, const char *self, const char *const *ancestor...`
+  - `frp_sandbox` (function, line 55) `unsigned frp_sandbox(const char *tokens, size_t n)`
+  - `frp_sandbox_csp` (function, line 70) `unsigned frp_sandbox_csp(const char *csp)`
+- Depends on: `include/csp_match.h`, `include/frame_policy.h`, `src/csp_internal.h`
+
+## src/freebug.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fb_buffer_init` (function, line 15) `void fb_buffer_init(fb_buffer *b)`
+  - `fb_buffer_push` (function, line 19) `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)`
+  - `fb_buffer_push_loc` (function, line 23) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,
                    ...`
-  - `load_entry` (function, line 327) `static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,
-          ...`
-  - `get_locked` (function, line 385) `static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta,
- ...`
-  - `evict` (function, line 396) `static void evict(hc_store *s)`
-  - `put_locked` (function, line 434) `static hc_status put_locked(hc_store *s, const char *partition, const char *url, const hc_meta *m...`
-  - `redirect_put_locked` (function, line 446) `static hc_status redirect_put_locked(hc_store *s, const char *from, const char *to, time_t now)`
-  - `redirect_get_locked` (function, line 459) `static hc_status redirect_get_locked(hc_store *s, const char *from, time_t now, char *out, size_t...`
-  - `hc_clear` (function, line 473) `void hc_clear(hc_store *s)`
-  - `hc_get` (function, line 480) `hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,
-            ...`
-  - `hc_put` (function, line 489) `hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta,
-      ...`
-  - `hc_redirect_put` (function, line 498) `hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)`
-  - `hc_redirect_get` (function, line 506) `hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)`
-  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
-  - `HC_KEY_FILE` (macro, line 31) `#define HC_KEY_FILE`
-  - `HC_MAGIC` (macro, line 32) `#define HC_MAGIC`
-  - `HC_NAME_HEX` (macro, line 33) `#define HC_NAME_HEX`
-  - `HC_EVICT_EVERY` (macro, line 34) `#define HC_EVICT_EVERY`
-  - `HC_MAX_AGE_CAP` (macro, line 35) `#define HC_MAX_AGE_CAP`
-- Depends on: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`
+  - `fb_buffer_reset` (function, line 78) `void fb_buffer_reset(fb_buffer *b)`
+  - `fb_buffer_free` (function, line 91) `void fb_buffer_free(fb_buffer *b)`
+  - `fb_buffer_count` (function, line 101) `size_t fb_buffer_count(const fb_buffer *b)`
+  - `fb_buffer_at` (function, line 105) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)`
+  - `fb_level_name` (function, line 110) `const char *fb_level_name(int level)`
+  - `whole` (function, line 5) `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
+- Depends on: `include/freebug.h`
 
-## src/identity.c
-- Doc: tag_valid: size_t n = strlen(ua); if (n >= IDN_UA_MAX) return -1; int printable = 0; for (size_t...
+## src/freedom.c
+- Doc: hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `is_alpha` (function, line 20) `static int is_alpha(char c)`
-  - `is_alnum` (function, line 21) `static int is_alnum(char c)`
-  - `idn_defaults` (function, line 23) `void idn_defaults(idn_config *c)`
-  - `idn_is_default` (function, line 29) `int idn_is_default(const idn_config *c)`
-  - `idn_set_user_agent` (function, line 35) `int idn_set_user_agent(idn_config *c, const char *ua)`
-  - `tag_valid` (function, line 51) `static int tag_valid(const char *s, size_t n)`
-  - `idn_set_languages` (function, line 64) `int idn_set_languages(idn_config *c, const char *list)`
-  - `idn_set_geo` (function, line 92) `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m)`
-  - `idn_clear_geo` (function, line 104) `void idn_clear_geo(idn_config *c)`
-  - `idn_user_agent` (function, line 110) `const char *idn_user_agent(const idn_config *c)`
-  - `idn_accept_language` (function, line 114) `size_t idn_accept_language(const idn_config *c, char *out, size_t cap)`
-  - `idn_primary_language` (function, line 144) `size_t idn_primary_language(const idn_config *c, char *out, size_t cap)`
-  - `hexval` (function, line 158) `static int hexval(int ch)`
-  - `pct_decode` (function, line 167) `static long pct_decode(const char *s, size_t n, char *out, size_t cap, int plus)`
-  - `append` (function, line 187) `static int append(char *buf, size_t *n, size_t cap, const char *fmt, ...)`
-  - `append_pct` (function, line 198) `static int append_pct(char *buf, size_t *n, size_t cap, const char *s)`
-  - `idn_serialize` (function, line 207) `size_t idn_serialize(const idn_config *c, char *out, size_t cap)`
-  - `parse_geo` (function, line 228) `static int parse_geo(const char *s, double *lat, double *lon, double *acc)`
-  - `idn_parse` (function, line 241) `void idn_parse(idn_config *c, const char *text)`
-  - `parse_number` (function, line 275) `static int parse_number(const char *s, double *out)`
-  - `idn_apply_query` (function, line 282) `unsigned idn_apply_query(idn_config *c, const char *query)`
-  - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
-  - `IDN_QUERY_FIELD_MAX` (macro, line 18) `#define IDN_QUERY_FIELD_MAX`
-- Depends on: `include/anti_fp.h`, `include/identity.h`
-
-## src/image_decode.c
-- Doc: jpeg_err_ctx: libjpeg error manager that longjmps instead of calling exit(), so a hostile JPEG *...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jpeg_err_ctx` (struct, line 154)
-  - `gif_reader` (struct, line 256)
-  - `gif_bits` (struct, line 291)
-  - `read_be32` (function, line 52) `static uint32_t read_be32(const uint8_t *p)`
-  - `img_png_dimensions` (function, line 57) `img_status img_png_dimensions(const uint8_t *bytes, size_t len,
-                              uin...`
-  - `img_dimensions_ok` (function, line 68) `int img_dimensions_ok(uint32_t w, uint32_t h)`
-  - `img_fit` (function, line 76) `void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h,
-             double *out_w, do...`
-  - `premultiply` (function, line 90) `static void premultiply(uint8_t *data, size_t pixels)`
-  - `img_decode_png` (function, line 102) `img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `jpeg_error_longjmp` (function, line 159) `static void jpeg_error_longjmp(j_common_ptr cinfo)`
-  - `jpeg_silence` (function, line 165) `static void jpeg_silence(j_common_ptr cinfo)`
-  - `img_decode_jpeg` (function, line 167) `img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `gr_u8` (function, line 261) `static int gr_u8(gif_reader *r, uint8_t *out)`
-  - `gr_u16le` (function, line 267) `static int gr_u16le(gif_reader *r, uint16_t *out)`
-  - `gr_skip` (function, line 274) `static int gr_skip(gif_reader *r, size_t n)`
-  - `gr_skip_subblocks` (function, line 281) `static int gr_skip_subblocks(gif_reader *r)`
-  - `gb_next_code` (function, line 299) `static int gb_next_code(gif_bits *b, unsigned width, unsigned *out)`
-  - `gif_deinterlace_row` (function, line 320) `static uint32_t gif_deinterlace_row(uint32_t r, uint32_t fh)`
-  - `gif_put_pixel` (function, line 335) `static void gif_put_pixel(uint32_t *canvas, uint32_t cw, uint32_t ch,
-                          u...`
-  - `img_decode_gif` (function, line 355) `img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode_webp` (function, line 521) `img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode` (function, line 554) `img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_pixels_free` (function, line 567) `void img_pixels_free(img_pixels *p)`
-  - `img_format_name` (function, line 576) `const char *img_format_name(img_format f)`
-  - `exit` (function, line 6) `* malformed stream fails closed instead of calling exit(). GIF uses an own pure-C * bounded LZW decoder (no giflib)....`
-  - `PNG_IHDR_MIN` (macro, line 34) `#define PNG_IHDR_MIN`
-  - `GIF_LZW_MAX_CODES` (macro, line 254) `#define GIF_LZW_MAX_CODES`
-- Depends on: `include/image_decode.h`
-
-## src/image_loader.c
-- Doc: destroy: if (free_ctx != NULL) free_ctx(fetch_ctx); return NULL; }...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `il_req` (struct, line 17)
-  - `il_loader` (struct, line 23)
-  - `il_result_free` (function, line 39) `void il_result_free(il_result *r)`
-  - `il_uid` (function, line 46) `uint64_t il_uid(const il_loader *l)`
-  - `il_new` (function, line 48) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
-  - `destroy` (function, line 65) `static void destroy(il_loader *l)`
-  - `decode` (function, line 73) `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
-  - `serve` (function, line 88) `static void serve(il_loader *l, char *href, char *data)`
-  - `thread_main` (function, line 108) `static void *thread_main(void *arg)`
-  - `il_request` (function, line 128) `int il_request(il_loader *l, const char *href, const char *data)`
-  - `il_close` (function, line 157) `void il_close(il_loader *l)`
-  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
-- Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`
-
-## src/img_memo.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `imc_entry` (struct, line 11)
-  - `imc_cache` (struct, line 19)
-  - `imc_new` (function, line 26) `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn)`
-  - `drop` (function, line 38) `static void drop(imc_cache *c, size_t i)`
-  - `imc_clear` (function, line 46) `void imc_clear(imc_cache *c)`
-  - `imc_free` (function, line 51) `void imc_free(imc_cache *c)`
-  - `find` (function, line 58) `static long find(const imc_cache *c, const char *key)`
-  - `imc_get` (function, line 64) `void *imc_get(imc_cache *c, const char *key, int *w, int *h)`
-  - `evict_lru` (function, line 74) `static void evict_lru(imc_cache *c)`
-  - `imc_put` (function, line 81) `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes)`
-  - `imc_count` (function, line 102) `size_t imc_count(const imc_cache *c)`
-  - `imc_bytes` (function, line 103) `size_t imc_bytes(const imc_cache *c)`
-  - `_POSIX_C_SOURCE` (macro, line 4) `#define _POSIX_C_SOURCE`
-- Depends on: `include/img_memo.h`
-
-## src/import_map.c
-- Doc: str: A JSON string into an owned UTF-8 buffer (escapes decoded; a lone surrogate or a * raw...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `im_entry` (struct, line 19)
-  - `im_map` (struct, line 25)
-  - `jr` (struct, line 34)
-  - `scope` (type_alias, line 18) `typedef struct im_entry { int scope;`
-  - `ws` (function, line 39) `static void ws(jr *r)`
-  - `eat` (function, line 44) `static int eat(jr *r, char c)`
-  - `hex4` (function, line 50) `static int hex4(const char *s, uint32_t *out)`
-  - `put_utf8` (function, line 64) `static size_t put_utf8(char *o, uint32_t cp)`
-  - `str` (function, line 78) `static char *str(jr *r)`
-  - `skip` (function, line 128) `static void skip(jr *r, int depth)`
-  - `url_like` (function, line 156) `static int url_like(const char *s)`
-  - `dup_s` (function, line 168) `static char *dup_s(const char *s)`
-  - `clear` (function, line 175) `static void clear(im_map *m)`
-  - `add` (function, line 185) `static int add(im_map *m, int scope, const char *key, const char *addr, const char *doc_url,
-    ...`
-  - `specifier_map` (function, line 209) `static void specifier_map(jr *r, im_map *m, int scope, const char *doc_url,
+  - `hl_frames` (struct, line 225)
+  - `headless_hop` (struct, line 489)
+  - `hl_layout` (struct, line 755)
+  - `hl_font_stash` (struct, line 685)
+  - `wc` (type_alias, line 754) `typedef struct hl_layout { wc_caps wc;`
+  - `print_usage` (function, line 65) `static void print_usage(FILE *fp, const char *prog)`
+  - `is_https_url` (function, line 95) `static int is_https_url(const char *s)`
+  - `is_http_url` (function, line 99) `static int is_http_url(const char *s)`
+  - `is_overlay_http` (function, line 104) `static int is_overlay_http(const char *s)`
+  - `now_us` (function, line 160) `static uint64_t now_us(void)`
+  - `timings_ensure_init` (function, line 166) `static void timings_ensure_init(void)`
+  - `timings_enabled` (function, line 170) `static int timings_enabled(void)`
+  - `timings_dump` (function, line 174) `static void timings_dump(void)`
+  - `hl_frame_top_msg` (function, line 230) `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
+  - `user_impersonate_enabled` (function, line 251) `static int user_impersonate_enabled(void)`
+  - `read_file` (function, line 258) `static char *read_file(const char *path, size_t *out_len)`
+  - `headless_load_hosts` (function, line 276) `static void headless_load_hosts(void)`
+  - `apply_identity` (function, line 297) `static void apply_identity(sf_config *cfg)`
+  - `apply_as_gui` (function, line 302) `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
+  - `is_blank_text` (function, line 340) `static int is_blank_text(const char *s)`
+  - `print_doc` (function, line 353) `static void print_doc(const rd_doc *doc)`
+  - `print_console` (function, line 442) `static void print_console(const fb_buffer *log)`
+  - `print_dom` (function, line 459) `static void print_dom(const rd_doc *doc)`
+  - `print_dom_css` (function, line 474) `static void print_dom_css(const rd_doc *doc)`
+  - `headless_hop_ends` (function, line 491) `static int headless_hop_ends(void *ctx, const char *from, const char *to, const char *method, lon...`
+  - `headless_fetch_hop` (function, line 513) `static int headless_fetch_hop(void *ctx, const char *method, const char *url,
+                   ...`
+  - `headless_fetch` (function, line 630) `static int headless_fetch(void *ctx, const char *method, const char *url, const char *body, size_...`
+  - `print_css_drops` (function, line 648) `static void print_css_drops(const char *html, size_t len)`
+  - `hl_font_stash_free` (function, line 694) `static void hl_font_stash_free(hl_font_stash *s)`
+  - `hl_css_sink` (function, line 707) `static void hl_css_sink(void *vctx, const char *url,
+                        const char *body, si...`
+  - `hl_font_fetch` (function, line 746) `static int hl_font_fetch(void *vctx, const char *url,
+                         int *out_status, c...`
+  - `hl_measure` (function, line 758) `static int hl_measure(void *ctx, const pv_view *view, jg_table *out)`
+  - `render_page` (function, line 793) `static int render_page(const char *html, size_t len, const char *top_url,
+                       ...`
+  - `first` (function, line 888) `* always cleared first (fetch_and_render may paint several pages per
+     * process). A NULL top_...`
+  - `sf_reason` (function, line 1086) `static const char *sf_reason(sf_status ss)`
+  - `fetch_and_render_one` (function, line 1108) `static int fetch_and_render_one(const char *url, char **out_nav)`
+  - `elsewhere` (function, line 1208) `* page whose script immediately forwards elsewhere (e.g. a search engine's
+ * JS-capability inter...`
+  - `parent` (function, line 1234) `* gated by the parent (ln_resolve: a local target stays under the document's
+ * directory, a remo...`
+  - `run_headless` (function, line 1277) `static int run_headless(const char *target)`
+  - `video_fetch_with_fallback` (function, line 1314) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
                      ...`
-  - `im_parse` (function, line 225) `im_map *im_parse(const char *json, size_t len, const char *doc_url, im_url_fn resolve, void *ctx)`
-  - `match` (function, line 272) `static int match(const im_map *m, int scope, const char *key, char *out, size_t outsz)`
-  - `im_resolve` (function, line 301) `int im_resolve(const im_map *m, const char *base, const char *specifier,
-               im_url_fn...`
-  - `im_count` (function, line 339) `size_t im_count(const im_map *m)`
-  - `im_free` (function, line 343) `void im_free(im_map *m)`
-  - `IM_MAX_DEPTH` (macro, line 16) `#define IM_MAX_DEPTH`
-  - `IM_URL_MAX` (macro, line 17) `#define IM_URL_MAX`
-- Depends on: `include/import_map.h`
+  - `run_dump_video` (function, line 1425) `static int run_dump_video(const char *url)`
+  - `run_ext_backgrounds` (function, line 1446) `static int run_ext_backgrounds(long ms)`
+  - `main` (function, line 1493) `int main(int argc, char **argv)`
+  - `gets` (function, line 509) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
+  - `pool` (function, line 874) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
+  - `only` (function, line 955) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
+  - `BLOCKED` (function, line 1151) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
+  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
+  - `_DEFAULT_SOURCE` (macro, line 10) `#define _DEFAULT_SOURCE`
+  - `EXIT_OK` (macro, line 61) `#define EXIT_OK`
+  - `EXIT_ERROR` (macro, line 62) `#define EXIT_ERROR`
+  - `EXIT_USAGE` (macro, line 63) `#define EXIT_USAGE`
+  - `CSS_DROPS_REPORT_MAX` (macro, line 185) `#define CSS_DROPS_REPORT_MAX`
+  - `HL_FONT_MAX_SHEETS` (macro, line 682) `#define HL_FONT_MAX_SHEETS`
+  - `HL_FONT_MAX_BYTES` (macro, line 683) `#define HL_FONT_MAX_BYTES`
+  - `HL_JS_NAV_MAX` (macro, line 1104) `#define HL_JS_NAV_MAX`
+- Depends on: `include/csp.h`, `include/csp_match.h`, `include/dom_debug.h`, `include/download.h`, `include/ext_api.h`, `include/ext_host.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/freedom_build.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/resource_gate.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
 
-## src/inner_scroll.c
-- Doc: inner_scroll — offsets of the scroll containers inside a page (spec/inner_scroll.md).
+## src/gl_wire.c
+- Doc: blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `finite_or_zero` (function, line 7) `static double finite_or_zero(double v)`
-  - `isc_clear` (function, line 9) `void isc_clear(isc_table *t)`
-  - `isc_get` (function, line 13) `double isc_get(const isc_table *t, uint32_t node)`
-  - `isc_set` (function, line 20) `void isc_set(isc_table *t, uint32_t node, double top)`
-  - `isc_clamp` (function, line 34) `double isc_clamp(double top, double max)`
-  - `isc_can_move` (function, line 39) `int isc_can_move(double top, double max, double delta)`
-  - `isc_thumb` (function, line 44) `int isc_thumb(double track_h, double view_h, double max, double top, double *y, double *h)`
-  - `isc_from_thumb` (function, line 55) `double isc_from_thumb(double track_h, double thumb_h, double max, double y)`
-  - `isc_stick` (function, line 61) `double isc_stick(double top, double h, double view_top, double view_bottom, double inset_top,
-   ...`
-- Depends on: `include/inner_scroll.h`
+  - `op_def` (struct, line 18)
+  - `blob_kind` (enum, line 16)
+  - `any_of` (function, line 154) `static int any_of(uint32_t v, const uint32_t *set, size_t n)`
+  - `glw_sized_format` (function, line 181) `int glw_sized_format(uint32_t ifmt, uint32_t *format, uint32_t *type)`
+  - `in_set` (function, line 191) `static int in_set(char k, uint32_t v)`
+  - `arg_ok` (function, line 243) `static glw_status arg_ok(char k, uint32_t v)`
+  - `rd32` (function, line 268) `static uint32_t rd32(const uint8_t *p)`
+  - `wr32` (function, line 271) `static void wr32(uint8_t *p, uint32_t v)`
+  - `glw_image_bytes` (function, line 275) `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type)`
+  - `glw_volume_bytes` (function, line 303) `size_t glw_volume_bytes(uint32_t w, uint32_t h, uint32_t d, uint32_t format, uint32_t type)`
+  - `glw_uniform_comps` (function, line 310) `uint32_t glw_uniform_comps(uint32_t kind)`
+  - `glw_is_query` (function, line 315) `int glw_is_query(uint16_t op)`
+  - `has_nul` (function, line 317) `static int has_nul(const uint8_t *b, uint32_t n)`
+  - `names_ok` (function, line 323) `static int names_ok(const uint8_t *b, uint32_t n, uint32_t count)`
+  - `blob_ok` (function, line 335) `static glw_status blob_ok(const glw_cmd *c)`
+  - `glw_next` (function, line 369) `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out)`
+  - `glw_read_hdr` (function, line 405) `glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)`
+  - `glw_write_hdr` (function, line 416) `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h)`
+  - `glw_check` (function, line 420) `glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)`
+  - `grow` (function, line 436) `static int grow(uint8_t **buf, size_t *cap, size_t need)`
+  - `glw_append` (function, line 447) `glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op,
+                     ...`
+  - `glw_reply_next` (function, line 468) `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)`
+  - `glw_reply_append` (function, line 484) `glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t seq, int32_t value,...`
+  - `ANY` (macro, line 158) `#define ANY(v, ...)`
+- Depends on: `include/gl_wire.h`
 
-## src/input_queue.c
-- Doc: is_motion: it->submit_node = -1; } void iq_item_free(iq_item *it) { if (it == NULL) return...
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `iq_item_init` (function, line 9) `void iq_item_init(iq_item *it, iq_kind kind, int node)`
-  - `iq_item_free` (function, line 16) `void iq_item_free(iq_item *it)`
-  - `at` (function, line 24) `static iq_item *at(const iq_queue *q, size_t i)`
-  - `is_motion` (function, line 27) `static int is_motion(const iq_item *it)`
-  - `is_type` (function, line 33) `static int is_type(const iq_item *it, const char *type)`
-  - `drop_tail` (function, line 37) `static void drop_tail(iq_queue *q)`
-  - `coalesce` (function, line 45) `static int coalesce(iq_queue *q, const iq_item *it)`
-  - `iq_push` (function, line 64) `int iq_push(iq_queue *q, iq_item *it)`
-  - `iq_pop` (function, line 92) `int iq_pop(iq_queue *q, iq_item *out)`
-  - `iq_has_text` (function, line 102) `int iq_has_text(const iq_queue *q, int node)`
-  - `iq_take_key` (function, line 108) `unsigned iq_take_key(iq_queue *q)`
-  - `iq_hold` (function, line 118) `void iq_hold(iq_queue *q)`
-  - `iq_release` (function, line 122) `int iq_release(iq_queue *q, iq_item *up)`
-  - `iq_clear` (function, line 132) `void iq_clear(iq_queue *q)`
-- Depends on: `include/input_queue.h`
-
-## src/js_addons.c
+## src/gpu_exec.c
+- Doc: zero_attached: } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jam_install` (function, line 61) `int jam_install(js_context *jc, const char *page_url)`
-- Depends on: `include/addon_api.h`, `include/js_addons.h`, `src/js_native_internal.h`
+  - `ulocation` (struct, line 35)
+  - `gctx` (struct, line 37)
+  - `gpu_exec` (struct, line 52)
+  - `loc` (type_alias, line 34) `typedef struct ulocation { GLint loc;`
+  - `live` (type_alias, line 36) `typedef struct gctx { int live;`
+  - `has_ext` (function, line 57) `static int has_ext(const char *list, const char *name)`
+  - `gpu_exec_open` (function, line 65) `gpu_exec *gpu_exec_open(void)`
+  - `ctx_free` (function, line 84) `static void ctx_free(gpu_exec *x, gctx *c)`
+  - `gpu_exec_close` (function, line 96) `void gpu_exec_close(gpu_exec *x)`
+  - `zero_attached` (function, line 104) `static void zero_attached(GLbitfield mask, int integer)`
+  - `integer_format` (function, line 129) `static int integer_format(GLenum f)`
+  - `zero_renderbuffer` (function, line 134) `static void zero_renderbuffer(GLenum f)`
+  - `canvas_storage` (function, line 156) `static int canvas_storage(gctx *c, uint32_t w, uint32_t h)`
+  - `ctx_get` (function, line 181) `static gctx *ctx_get(gpu_exec *x, const glw_hdr *h)`
+  - `raise_err` (function, line 215) `static void raise_err(gctx *c, GLenum e)`
+  - `obj` (function, line 218) `static GLuint obj(gctx *c, int k, uint32_t id)`
+  - `fbits` (function, line 224) `static float fbits(uint32_t v)`
+  - `reply` (function, line 226) `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...`
+  - `attribs_backed` (function, line 243) `static int attribs_backed(gctx *c)`
+  - `elements_backed` (function, line 254) `static int elements_backed(gctx *c)`
+  - `blocks_backed` (function, line 262) `static int blocks_backed(gctx *c)`
+  - `bound_buffer` (function, line 275) `static GLuint bound_buffer(GLenum target)`
+  - `captured` (function, line 286) `static int captured(const gctx *c, GLuint buf)`
+  - `feedback_apart` (function, line 299) `static int feedback_apart(gctx *c)`
+  - `drawable` (function, line 320) `static int drawable(gctx *c)`
+  - `set_varyings` (function, line 323) `static void set_varyings(GLuint p, const glw_cmd *m)`
+  - `read_buffer` (function, line 331) `static uint8_t *read_buffer(gctx *c, GLenum target, uint32_t off, uint32_t size)`
+  - `bound_texture` (function, line 346) `static uint32_t bound_texture(const gctx *c, GLenum target)`
+  - `note_size` (function, line 354) `static void note_size(gctx *c, GLenum target, uint32_t level, uint32_t w, uint32_t h)`
+  - `mip` (function, line 359) `static uint32_t mip(uint32_t side, uint32_t level)`
+  - `zero_storage` (function, line 362) `static void zero_storage(gctx *c, GLenum target, uint32_t levels, uint32_t ifmt, uint32_t w, uint...`
+  - `read_size` (function, line 381) `static int read_size(const gctx *c, uint32_t *w, uint32_t *h)`
+  - `clip_axis` (function, line 411) `static int clip_axis(int32_t *src, uint32_t *dst, uint32_t *len, uint32_t side)`
+  - `copy_tex` (function, line 421) `static void copy_tex(gctx *c, GLenum target, uint32_t level, uint32_t dx, uint32_t dy, uint32_t d...`
+  - `upload_pair` (function, line 432) `static int upload_pair(uint32_t ifmt, uint32_t *f, uint32_t *t)`
+  - `do_uniform` (function, line 439) `static void do_uniform(gctx *c, const glw_cmd *m)`
+  - `name_of` (function, line 478) `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])`
+  - `read_rgba` (function, line 484) `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)`
+  - `present` (function, line 497) `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)`
+  - `fbo_target_bind` (function, line 520) `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)`
+  - `take_error` (function, line 531) `static GLenum take_error(gctx *c)`
+  - `gpu_exec_run` (function, line 538) `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)`
+  - `process` (function, line 3) `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...`
+  - `_POSIX_C_SOURCE` (macro, line 19) `#define _POSIX_C_SOURCE`
+  - `TFB_BUFFERS` (macro, line 33) `#define TFB_BUFFERS`
+  - `CREATE` (macro, line 553) `#define CREATE(KIND, GEN)`
+  - `DELETE` (macro, line 555) `#define DELETE(KIND, DEL)`
+- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
 
-## src/js_adopt.c
+## src/gpu_proc.c
+- Doc: confine: Confinement before the driver loads.
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jad_install` (function, line 90) `int jad_install(js_context *jc)`
-  - `jad_take` (function, line 100) `int jad_take(js_context *jc, char **out, size_t *len)`
-- Depends on: `include/js_adopt.h`, `src/js_native_internal.h`
+  - `gpu_client` (struct, line 108)
+  - `wr_all` (function, line 24) `static int wr_all(int fd, const void *b, size_t n)`
+  - `rd_all` (function, line 35) `static int rd_all(int fd, void *b, size_t n)`
+  - `confine` (function, line 52) `static int confine(void)`
+  - `gpu_proc_main` (function, line 75) `void gpu_proc_main(int in_fd, int out_fd)`
+  - `gpu_client_new` (function, line 115) `gpu_client *gpu_client_new(const char *exe)`
+  - `gpu_client_reset` (function, line 128) `void gpu_client_reset(gpu_client *g)`
+  - `gpu_client_free` (function, line 140) `void gpu_client_free(gpu_client *g)`
+  - `spawn` (function, line 147) `static int spawn(gpu_client *g)`
+  - `now_ms` (function, line 174) `static int64_t now_ms(void)`
+  - `rd_deadline` (function, line 181) `static int rd_deadline(int fd, void *b, size_t n, int64_t deadline)`
+  - `gpu_client_exec` (function, line 199) `gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len,
+                    ...`
+  - `denylist` (function, line 55) `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `include/os_sandbox.h`
 
-## src/js_blob.c
+## src/grid_tracks.c
+- Doc: track_reads: } else if (t == CSS_TRACK_ZERO) { r.lo = r.hi = SK_PX; } else if (t > 0 && t <=...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `Blob` (class, line 31)
-  - `FileList` (class, line 50)
-  - `FormData` (class, line 88)
-  - `run` (function, line 150) `static int run(js_context *jc, const char *src, size_t len, const char *name)`
-  - `jbl_install` (function, line 160) `int jbl_install(js_context *ctx)`
-  - `jbl_install_input` (function, line 162) `int jbl_install_input(js_context *ctx)`
-  - `STR_` (macro, line 9) `#define STR_(x)`
-  - `STR` (macro, line 10) `#define STR(x)`
-- Depends on: `include/js_blob.h`, `src/js_native_internal.h`
+  - `gtk_track` (struct, line 10)
+  - `size_kind` (enum, line 8)
+  - `hi` (type_alias, line 9) `typedef struct gtk_track { size_kind lo, hi;`
+  - `track_of` (function, line 15) `static gtk_track track_of(gtk_mode mode, double avail, const int *track, const int *minv,
+       ...`
+  - `track_reads` (function, line 49) `static unsigned track_reads(gtk_mode mode, gtk_track t)`
+  - `gtk_needs` (function, line 57) `unsigned gtk_needs(gtk_mode mode, const int *track, const int *minv, size_t ntrack, size_t ncols,...`
+  - `min_ask` (function, line 66) `static double min_ask(const gtk_item *it, size_kind lo)`
+  - `span_of` (function, line 72) `static size_t span_of(const gtk_item *it, size_t ncols)`
+  - `spanning_item` (function, line 80) `static void spanning_item(const gtk_track *t, const gtk_item *it, size_t sp, double gap,
+        ...`
+  - `fr_size` (function, line 113) `static double fr_size(const gtk_track *t, const double *base, size_t n, double space)`
+  - `grow_to_limits` (function, line 131) `static void grow_to_limits(double *base, const double *limit, size_t n, double free_px)`
+  - `gtk_columns` (function, line 147) `double gtk_columns(gtk_mode mode, double avail, size_t ncols, double gap,
+                   cons...`
+  - `GTK_INF` (macro, line 5) `#define GTK_INF`
+  - `GTK_EPS` (macro, line 6) `#define GTK_EPS`
+- Depends on: `include/css.h`, `include/grid_tracks.h`
 
-## src/js_canvas.c
-- Doc: canvas_alloc: return cv; } static double arg_num(JSContext *ctx, int argc, JSValueConst *argv...
+## src/group_index.c
+- Doc: group_index (gi_) -- spec/group_index.md.
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jc_state` (struct, line 26)
-  - `jc_canvas` (struct, line 38)
-  - `jc_image` (struct, line 45)
-  - `jc_canvas` (type_alias, line 25) `typedef struct jc_canvas jc_canvas;`
-  - `refs` (type_alias, line 26) `typedef struct jc_state { int refs;`
-  - `state_unref` (function, line 52) `static void state_unref(jc_state *s)`
-  - `unbind` (function, line 56) `static void unbind(jc_canvas *cv)`
-  - `canvas_release` (function, line 63) `static void canvas_release(jc_canvas *cv)`
-  - `state_finalizer` (function, line 73) `static void state_finalizer(JSRuntime *rt, JSValue val)`
-  - `canvas_finalizer` (function, line 77) `static void canvas_finalizer(JSRuntime *rt, JSValue val)`
-  - `image_finalizer` (function, line 86) `static void image_finalizer(JSRuntime *rt, JSValue val)`
-  - `state_of` (function, line 100) `static jc_state *state_of(JSValueConst this_val)`
-  - `canvas_of` (function, line 103) `static jc_canvas *canvas_of(JSValueConst v)`
-  - `arg_num` (function, line 107) `static double arg_num(JSContext *ctx, int argc, JSValueConst *argv, int i)`
-  - `dim_of` (function, line 112) `static uint32_t dim_of(double d)`
-  - `canvas_alloc` (function, line 119) `static void canvas_alloc(jc_canvas *cv, uint32_t w, uint32_t h)`
-  - `n_create` (function, line 137) `static JSValue n_create(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_resize` (function, line 154) `static JSValue n_resize(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_bind` (function, line 162) `static JSValue n_bind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_op` (function, line 178) `static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_dims` (function, line 224) `static JSValue n_dims(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_get_transform` (function, line 242) `static JSValue n_get_transform(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_composite` (function, line 252) `static JSValue n_composite(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_norm` (function, line 264) `static JSValue n_norm(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_color` (function, line 278) `static JSValue n_color(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `array_len` (function, line 294) `static int array_len(JSContext *ctx, JSValueConst a, uint32_t *n)`
-  - `n_grad` (function, line 302) `static JSValue n_grad(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_dash` (function, line 339) `static JSValue n_dash(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_draw` (function, line 359) `static JSValue n_draw(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_get_data` (function, line 388) `static JSValue n_get_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_put_data` (function, line 407) `static JSValue n_put_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `new_image` (function, line 427) `static JSValue new_image(JSContext *ctx, jc_state *s, img_pixels *px)`
-  - `decode_bytes` (function, line 447) `static JSValue decode_bytes(JSContext *ctx, jc_state *s, const uint8_t *b, size_t n)`
-  - `n_decode` (function, line 456) `static JSValue n_decode(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_decode_data` (function, line 465) `static JSValue n_decode_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_from_rgba` (function, line 481) `static JSValue n_from_rgba(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_from_argb` (function, line 503) `static JSValue n_from_argb(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_snap` (function, line 518) `static JSValue n_snap(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_layout` (function, line 532) `static JSValue n_layout(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_text` (function, line 566) `static JSValue n_text(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `jc_install` (function, line 951) `jd_status jc_install(js_context *ctx, int load_images, jc_text_fn text, void *user)`
-  - `state_from` (function, line 994) `static jc_state *state_from(js_context *ctx)`
-  - `jc_take_dirty` (function, line 1005) `int jc_take_dirty(js_context *ctx)`
-  - `jc_canvas_pixels` (function, line 1013) `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h)`
-  - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
-  - `X` (macro, line 580) `#define X(k)`
-  - `Y` (macro, line 581) `#define Y(k)`
-- Depends on: `include/canvas2d.h`, `include/data_url.h`, `include/freedom_config.h`, `include/image_decode.h`, `include/js_canvas.h`, `include/js_sandbox.h`, `include/svg_raster.h`, `src/js_native_internal.h`
+  - `key_ok` (function, line 6) `static int key_ok(int k, size_t nkeys)`
+  - `gi_build` (function, line 10) `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)`
+- Depends on: `include/group_index.h`
 
-## src/js_clipboard.c
+## src/header_ops.c
+- Doc: line_at: while ((same_ext || q < before) && ho_next(&q, &d)) { if (!same(d.name, d.name_len...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jcb_install` (function, line 50) `int jcb_install(js_context *jc)`
-- Depends on: `include/js_clipboard.h`, `src/js_native_internal.h`
+  - `low` (function, line 7) `static char low(char c)`
+  - `same` (function, line 9) `static int same(const char *a, size_t n, const char *b, size_t m)`
+  - `in_list` (function, line 15) `static int in_list(const char *const *l, size_t n, const char *name, size_t len)`
+  - `name_ok` (function, line 22) `static int name_ok(const char *s, size_t n)`
+  - `ho_allowed` (function, line 32) `int ho_allowed(ho_side side, char op, const char *name, size_t len)`
+  - `ho_add` (function, line 44) `int ho_add(char *block, size_t cap, ho_side side, char op, const char *name, size_t nl,
+         ...`
+  - `ho_next` (function, line 67) `int ho_next(const char **p, ho_op *out)`
+  - `ho_removes` (function, line 83) `int ho_removes(const char *block, const char *name)`
+  - `ho_merge` (function, line 89) `void ho_merge(char *dst, size_t cap, const char *src, int same_ext)`
+  - `line_at` (function, line 110) `static const char *line_at(const char *s, size_t *name_len)`
+  - `ho_apply` (function, line 118) `char *ho_apply(const char *lines, const char *block)`
+  - `ho_value` (function, line 158) `long ho_value(const char *lines, const char *name, char *out, size_t cap)`
+  - `ho_cors_admits` (function, line 175) `int ho_cors_admits(const char *lines, const char *origin)`
+  - `IN` (macro, line 20) `#define IN(l, name, len)`
+- Depends on: `include/header_ops.h`
 
-## src/js_collection.c
+## src/hit_stack.c
+- Doc: hs_key: hit_stack -- see include/hit_stack.h and spec/hit_stack.md.  #include "hit_stack.h"...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jcl_install` (function, line 58) `int jcl_install(js_context *jc)`
-- Depends on: `include/js_collection.h`, `src/js_native_internal.h`
+  - `hs_key` (struct, line 9)
+  - `hs_chain` (struct, line 12)
+  - `rank` (type_alias, line 9) `typedef struct hs_key { int rank;`
+  - `k` (type_alias, line 11) `typedef struct hs_chain { hs_key k[HS_MAX_CHAIN + 1];`
+  - `is_layer` (function, line 14) `static int is_layer(const hs_elem *e)`
+  - `chain_of` (function, line 18) `static void chain_of(const hs_elem *e, size_t i, hs_chain *c)`
+  - `key_cmp` (function, line 42) `static int key_cmp(const hs_key *a, const hs_key *b)`
+  - `over` (function, line 49) `static int over(const hs_chain *a, const hs_chain *b)`
+  - `hs_holds` (function, line 57) `int hs_holds(double w, double h, const double radius[4], double x, double y)`
+  - `inside` (function, line 72) `static int inside(const hs_elem *e)`
+  - `targetable` (function, line 74) `static int targetable(const hs_elem *e, size_t i)`
+  - `hs_pick` (function, line 88) `size_t hs_pick(const hs_elem *e, size_t n, dom_node_id *out, size_t cap)`
+- Depends on: `include/hit_stack.h`
 
-## src/js_console.c
-- Doc: m_emit: if (js_loc_from_stack(p, file, cap, line, col) && file[0] != '\0' && file[0] != '<') {...
+## src/hls.c
+- Doc: last_char: Finds the last occurrence of character `c` in `s` (length `n`). * Returns NULL if not...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jcn_page_frame` (function, line 122) `int jcn_page_frame(const char *stack, char *file, size_t cap, int *line, int *col)`
-  - `m_emit` (function, line 138) `static JSValue m_emit(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_is_proxy` (function, line 157) `static JSValue m_is_proxy(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `jcn_install` (function, line 162) `int jcn_install(JSContext *ctx)`
-- Depends on: `include/freebug.h`, `include/js_console.h`, `include/js_sandbox.h`, `src/js_native_internal.h`
+  - `last_char` (function, line 43) `static const char *last_char(const char *s, size_t n, int c)`
+  - `parse_attr_long` (function, line 53) `static int parse_attr_long(const char *attrs, const char *end,
+                           const c...`
+  - `parse_attr_resolution` (function, line 67) `static void parse_attr_resolution(const char *attrs, const char *end,
+                           ...`
+  - `hls_parse` (function, line 85) `hls_status hls_parse(const char *text, size_t len, hls_playlist **out)`
+  - `hls_select_variant` (function, line 215) `size_t hls_select_variant(const hls_playlist *pl, int max_w, int max_h)`
+  - `hls_resolve_url` (function, line 236) `size_t hls_resolve_url(const char *base_url, const char *segment_url,
+                       char...`
+  - `hls_playlist_free` (function, line 266) `void hls_playlist_free(hls_playlist *pl)`
+  - `ts_sync_at` (function, line 281) `static int ts_sync_at(const unsigned char *b, size_t len, size_t off)`
+  - `hls_segment_payload` (function, line 290) `long hls_segment_payload(long http_code, const unsigned char *body, size_t len)`
+  - `https_authority` (function, line 309) `static int https_authority(const char *url, const char **a, size_t *alen)`
+  - `host_parts` (function, line 321) `static int host_parts(const char *a, size_t alen, char host[HLS_HOST_MAX], char site[HLS_HOST_MAX...`
+  - `authority_seen_before` (function, line 338) `static int authority_seen_before(const hls_playlist *pl, size_t i, const char *a, size_t alen)`
+  - `hls_mirror_url` (function, line 348) `size_t hls_mirror_url(const hls_playlist *pl, const char *seg_abs, size_t k,
+                    ...`
+  - `name` (function, line 51) `* attr is the attribute name (e.g. "BANDWIDTH=");`
+  - `_GNU_SOURCE` (macro, line 21) `#define _GNU_SOURCE`
+  - `_POSIX_C_SOURCE` (macro, line 22) `#define _POSIX_C_SOURCE`
+  - `HLS_TAG_MAX` (macro, line 32) `#define HLS_TAG_MAX`
+  - `HLS_TS_PACKET` (macro, line 277) `#define HLS_TS_PACKET`
+  - `HLS_TS_PROBE` (macro, line 278) `#define HLS_TS_PROBE`
+  - `HLS_HOST_MAX` (macro, line 305) `#define HLS_HOST_MAX`
+- Depends on: `include/hls.h`, `include/request_policy.h`
 
-## src/js_cookie.c
-- Doc: jck_io: #include <stdlib.h> #include <string.h> #include "cookie.h" #include...
+## src/host_conf.c
+- Doc: read_conf: } char shipped[HCF_PATH_MAX]; if (hcf_shipped_dir(exe, shipped, sizeof shipped) == 0)...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jck_state` (struct, line 12)
-  - `fn` (type_alias, line 11) `typedef struct jck_state { jck_fn fn;`
-  - `jck_finalize` (function, line 15) `static void jck_finalize(JSRuntime *rt, JSValueConst v)`
-  - `jck_io` (function, line 19) `static JSValue jck_io(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
-  - `jck_install` (function, line 55) `jd_status jck_install(js_context *jc, jck_fn fn, void *user)`
-- Depends on: `include/cookie.h`, `include/js_cookie.h`, `src/js_native_internal.h`
+  - `add_dir` (function, line 15) `static void add_dir(hcf_dirs *out, const char *path)`
+  - `hcf_shipped_dir` (function, line 25) `int hcf_shipped_dir(const char *exe, char *out, size_t cap)`
+  - `hcf_search_dirs` (function, line 41) `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out)`
+  - `hcf_search_dirs_from_env` (function, line 54) `void hcf_search_dirs_from_env(hcf_dirs *out)`
+  - `read_conf` (function, line 63) `static char *read_conf(const char *dir, const char *name)`
+  - `load_into` (function, line 84) `static void load_into(hb_set *s, const char *dir, const char *name, hb_list list)`
+  - `hcf_load_filter` (function, line 91) `hb_set *hcf_load_filter(const hcf_dirs *dirs)`
+  - `hcf_load_allowlist` (function, line 102) `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname)`
+  - `_DEFAULT_SOURCE` (macro, line 1) `#define _DEFAULT_SOURCE`
+  - `HCF_USER_SUBDIR` (macro, line 9) `#define HCF_USER_SUBDIR`
+  - `HCF_BIN_DIR` (macro, line 10) `#define HCF_BIN_DIR`
+  - `HCF_DATA_SUBDIR` (macro, line 11) `#define HCF_DATA_SUBDIR`
+  - `HCF_REPO_SUBDIR` (macro, line 12) `#define HCF_REPO_SUBDIR`
+  - `HCF_SELF_EXE` (macro, line 13) `#define HCF_SELF_EXE`
+- Depends on: `include/host_conf.h`
 
-## src/js_crypto.c
-- Doc: js_crypto -- crypto.subtle over the webcrypto primitives (spec/webcrypto.md).
+## src/hostblock.c
+- Doc: table_probe: Finds the slot for key (length klen) in t, which must have a free slot.
 - Layer: utility
 - Language: c
 - Symbols:
-  - `ab` (function, line 21) `static const uint8_t *ab(JSContext *ctx, JSValueConst v, size_t *n)`
-  - `to_int` (function, line 32) `static int to_int(JSContext *ctx, JSValueConst v, int lo, int hi, int *out)`
-  - `buf` (function, line 40) `static JSValue buf(JSContext *ctx, const uint8_t *p, size_t n)`
-  - `n_random` (function, line 44) `static JSValue n_random(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ec_gen` (function, line 54) `static JSValue n_ec_gen(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ec_check` (function, line 68) `static JSValue n_ec_check(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ecdh` (function, line 81) `static JSValue n_ecdh(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ecdsa_sign` (function, line 97) `static JSValue n_ecdsa_sign(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ecdsa_verify` (function, line 112) `static JSValue n_ecdsa_verify(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_hmac` (function, line 124) `static JSValue n_hmac(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `scratch` (function, line 136) `static uint8_t *scratch(JSContext *ctx, size_t n, size_t slack)`
-  - `n_gcm` (function, line 142) `static JSValue n_gcm(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_cbc` (function, line 160) `static JSValue n_cbc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_ctr` (function, line 176) `static JSValue n_ctr(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_hkdf` (function, line 192) `static JSValue n_hkdf(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_pbkdf2` (function, line 208) `static JSValue n_pbkdf2(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_spki_enc` (function, line 225) `static JSValue n_spki_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_spki_dec` (function, line 238) `static JSValue n_spki_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_pkcs8_enc` (function, line 252) `static JSValue n_pkcs8_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_pkcs8_dec` (function, line 268) `static JSValue n_pkcs8_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `rsa_key` (function, line 285) `static wrs_key *rsa_key(JSContext *ctx, JSValueConst v, int priv)`
-  - `rsa_free` (function, line 296) `static void rsa_free(JSContext *ctx, wrs_key *k)`
-  - `n_rsa_gen` (function, line 303) `static JSValue n_rsa_gen(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_rsa_import` (function, line 320) `static JSValue n_rsa_import(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_rsa_parts` (function, line 333) `static JSValue n_rsa_parts(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_rsa_from` (function, line 352) `static JSValue n_rsa_from(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_rsa_oaep` (function, line 373) `static JSValue n_rsa_oaep(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_rsa_sign` (function, line 391) `static JSValue n_rsa_sign(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `n_rsa_verify` (function, line 406) `static JSValue n_rsa_verify(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
-  - `jcr_install` (function, line 614) `int jcr_install(JSContext *ctx, JSValueConst crypto, JSValueConst digest_fn)`
-  - `JCR_MAX_DATA` (macro, line 18) `#define JCR_MAX_DATA`
-- Depends on: `include/js_crypto.h`, `include/webcrypto.h`, `include/webcrypto_rsa.h`, `src/js_native_internal.h`
+  - `hb_table` (struct, line 24)
+  - `hb_set` (struct, line 30)
+  - `table_probe` (function, line 40) `static size_t table_probe(const hb_table *t, const char *key, size_t klen)`
+  - `table_grow` (function, line 51) `static int table_grow(hb_table *t, size_t newcap)`
+  - `table_insert` (function, line 73) `static int table_insert(hb_table *t, const char *key, size_t klen)`
+  - `table_contains` (function, line 94) `static int table_contains(const hb_table *t, const char *key)`
+  - `listed` (function, line 101) `static int listed(const hb_set *s, hb_list list, const char *key)`
+  - `table_free` (function, line 105) `static void table_free(hb_table *t)`
+  - `lower` (function, line 114) `static char lower(char c)`
+  - `is_ip_token` (function, line 120) `static int is_ip_token(const char *s, size_t n)`
+  - `is_domain_char` (function, line 129) `static int is_domain_char(char c)`
+  - `hb_new` (function, line 151) `hb_set *hb_new(void)`
+  - `hb_free` (function, line 156) `void hb_free(hb_set *s)`
+  - `hb_load` (function, line 165) `hb_status hb_load(hb_set *s, const char *text, hb_list list)`
+  - `google_cmp` (function, line 216) `static int google_cmp(const void *k, const void *e)`
+  - `google_country` (function, line 221) `static int google_country(const char *s)`
+  - `hb_is_google` (function, line 230) `int hb_is_google(const char *host)`
+  - `hb_refuse_google` (function, line 242) `void hb_refuse_google(hb_set *s, int on)`
+  - `vetoed` (function, line 246) `static int vetoed(const hb_set *s, const char *host)`
+  - `hb_check` (function, line 250) `hb_decision hb_check(const hb_set *s, const char *host)`
+  - `hb_check_subresource` (function, line 276) `hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted)`
+  - `hb_is_allowlisted` (function, line 281) `int hb_is_allowlisted(const hb_set *s, const char *host)`
+  - `hb_each` (function, line 301) `void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx)`
+  - `hb_lists` (function, line 309) `int hb_lists(const hb_set *s, hb_list list, const char *host)`
+  - `count_one` (function, line 316) `static int count_one(void *ctx, const char *domain)`
+  - `hb_count` (function, line 322) `size_t hb_count(const hb_set *s, hb_list list)`
+  - `HB_MAX_HOST` (macro, line 19) `#define HB_MAX_HOST`
+  - `HB_INIT_CAP` (macro, line 20) `#define HB_INIT_CAP`
+- Depends on: `include/hostblock.h`, `include/util.h`
 
-## src/js_css_props.inc
-- Doc: Generated by tools/css_props.py from a Firefox 153 dump (make css-props).
-- Layer: utility
-- Language: inc
-- Symbols:
-  - `JCS_COMPUTED` (macro, line 2) `#define JCS_COMPUTED`
-  - `JCS_PROTO` (macro, line 387) `#define JCS_PROTO`
-  - `JCS_NPROTO` (macro, line 1540) `#define JCS_NPROTO`
-  - `JCS_PROTO_NAMES` (macro, line 1541) `#define JCS_PROTO_NAMES`
-- Imported by: `src/js_cssom.c`
-
-## src/js_cssom.c
-- Doc: jcso_ua_display: "  var gcs=function getComputedStyle(el){ var pseudo=arguments[1];\n" "...
+## src/hostedit.c
+- Doc: valid_host: #include "hostedit.h" #include <string.h> static char he_lower(char c) { return (c...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jcso_ua_display` (function, line 243) `static JSValue jcso_ua_display(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
-  - `jcso_prop` (function, line 252) `static JSValue jcso_prop(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int mag...`
-  - `jcso_accessors` (function, line 261) `static int jcso_accessors(JSContext *ctx, JSValueConst sp, JSValueConst pget, JSValueConst pset)`
-  - `jcso_install` (function, line 285) `int jcso_install(js_context *jc)`
-  - `out` (function, line 126) `* was taken out (gone);`
-- Depends on: `include/css_computed.h`, `include/js_cssom.h`, `src/js_css_props.inc`, `src/js_native_internal.h`
-
-## src/js_cssrule.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jcu_install` (function, line 157) `int jcu_install(js_context *jc)`
-- Depends on: `include/js_cssrule.h`, `src/js_native_internal.h`
-
-## src/js_custom_elements.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jdce_install` (function, line 236) `int jdce_install(JSContext *ctx)`
-- Depends on: `src/js_custom_elements.h`, `src/js_native_internal.h`
-
-## src/js_custom_elements.h
-- Doc: Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jdce_install` (function, line 9) `int jdce_install(JSContext *ctx);`
-  - `FREEDOM_JS_CUSTOM_ELEMENTS_H` (macro, line 2) `#define FREEDOM_JS_CUSTOM_ELEMENTS_H`
-- Imported by: `src/js_custom_elements.c`, `src/js_dom.c`
-
-## src/js_doc_all.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jda_flag` (function, line 47) `static JSValue jda_flag(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
-  - `jda_install` (function, line 53) `int jda_install(js_context *jc)`
-- Depends on: `include/js_doc_all.h`, `src/js_native_internal.h`
-
-## src/js_doc_write.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jdw_install` (function, line 71) `int jdw_install(js_context *jc)`
-- Depends on: `include/js_doc_write.h`, `src/js_native_internal.h`
+  - `suggest_ctx` (struct, line 191)
+  - `he_lower` (function, line 12) `static char he_lower(char c)`
+  - `is_label_char` (function, line 16) `static int is_label_char(char c)`
+  - `valid_host` (function, line 22) `static int valid_host(const char *host, size_t n)`
+  - `he_make_line` (function, line 41) `he_status he_make_line(const char *host, char *out, size_t cap)`
+  - `is_ip_token` (function, line 67) `static int is_ip_token(const char *ts, const char *te)`
+  - `he_scan` (function, line 80) `static int he_scan(const char *text, int (*fn)(const char *, size_t, void *), void *ctx)`
+  - `has_host_cb` (function, line 106) `static int has_host_cb(const char *ts, size_t tl, void *ctx)`
+  - `he_text_has_host` (function, line 110) `int he_text_has_host(const char *text, const char *host)`
+  - `emit` (function, line 116) `static int emit(char *out, size_t cap, size_t *n, const char *s, size_t l)`
+  - `is_blank` (function, line 124) `static int is_blank(char c)`
+  - `he_rewrite` (function, line 126) `he_status he_rewrite(const char *text, const char *host, he_edit op, char *out, size_t cap)`
+  - `contains_ci` (function, line 170) `static int contains_ci(const char *hs, size_t hl, const char *needle)`
+  - `starts_with_ci` (function, line 183) `static int starts_with_ci(const char *hs, size_t hl, const char *pfx)`
+  - `suggest_cb` (function, line 199) `static int suggest_cb(const char *ts, size_t tl, void *vctx)`
+  - `he_suggest` (function, line 219) `int he_suggest(const char *text, const char *query,
+               char results[][HE_MAX_HOST + 1...`
+  - `he_cdn_kind` (function, line 228) `he_cdn_kind_t he_cdn_kind(const char *url)`
+- Depends on: `include/hostedit.h`
 
 
 Next: [KB_src_p10.md](KB_src_p10.md)

@@ -22,22 +22,23 @@ flowchart LR
     n_gui_bui_pagemenu_c__pagemenu_press(["pagemenu_press"])
     n_gui_bui_pagemenu_c__pagemenu_key(["pagemenu_key"])
     n_gui_bui_shared_h__dispatch_js_event["bui_shared.dispatch_js_event"]
-    n_gui_bui_hit_c__node_at_point["bui_hit.node_at_point"]
+    n_gui_bui_hit_c__event_node_at["bui_hit.event_node_at"]
     n_gui_bui_keys_c__fip_hot_at["bui_keys.fip_hot_at"]
     n_gui_bui_shared_h__bookmark_star_state["bui_shared.bookmark_star_state"]
     n_gui_bui_shared_h__ext_panel_action["bui_shared.ext_panel_action"]
     n_gui_bui_shared_h__field_selected["bui_shared.field_selected"]
+    n_gui_bui_shared_h__find_image["bui_shared.find_image"]
     n_gui_bui_shared_h__image_at_point["bui_shared.image_at_point"]
     n_gui_bui_shared_h__input_at_point["bui_shared.input_at_point"]
     n_gui_bui_shared_h__input_is_editable["bui_shared.input_is_editable"]
     n_gui_bui_shared_h__link_at_point["bui_shared.link_at_point"]
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
+    n_gui_bui_shared_h__panel_shown["bui_shared.panel_shown"]
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
     n_gui_bui_shared_h__select_close["bui_shared.select_close"]
-    n_gui_bui_shared_h__settings_shown["bui_shared.settings_shown"]
+    n_gui_bui_shared_h__star_shown["bui_shared.star_shown"]
     n_gui_bui_shared_h__textsel_text["bui_shared.textsel_text"]
     n_gui_bui_shared_h__toolbar_top["bui_shared.toolbar_top"]
-    n_gui_bui_pagemenu_c__pagemenu_release(["pagemenu_release"])
     n_gui_bui_pagemenu_c__pagemenu_open --> n_gui_bui_pagemenu_c__field_focus
     n_gui_bui_pagemenu_c__pagemenu_open --> n_gui_bui_pagemenu_c__pagemenu_close
     n_gui_bui_pagemenu_c__pagemenu_allowed --> n_gui_bui_pagemenu_c__pagemenu_close
@@ -45,23 +46,23 @@ flowchart LR
     n_gui_bui_pagemenu_c__pagemenu_press --> n_gui_bui_pagemenu_c__pagemenu_close
     n_gui_bui_pagemenu_c__pagemenu_key --> n_gui_bui_pagemenu_c__pagemenu_close
     n_gui_bui_pagemenu_c__field_focus -.-> n_gui_bui_shared_h__dispatch_js_event
-    n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_hit_c__node_at_point
+    n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_hit_c__event_node_at
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_keys_c__fip_hot_at
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__bookmark_star_state
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__ext_panel_action
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__field_selected
+    n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__find_image
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__image_at_point
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__input_at_point
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__input_is_editable
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__link_at_point
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__now_ms
+    n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__panel_shown
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__select_close
-    n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__settings_shown
+    n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__star_shown
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__textsel_text
     n_gui_bui_pagemenu_c__pagemenu_open -.-> n_gui_bui_shared_h__toolbar_top
-    n_gui_bui_pagemenu_c__pagemenu_release -.-> n_gui_bui_shared_h__toolbar_top
-    n_gui_bui_pagemenu_c__pagemenu_allowed -.-> n_gui_bui_shared_h__redraw
 ```
 
 ## Structs
@@ -84,7 +85,7 @@ struct page_menu
 
 ### `pagemenu_close`
 
-`function` | [gui/bui_pagemenu.c:34](../../gui/bui_pagemenu.c#L34)
+`function` | [gui/bui_pagemenu.c:36](../../gui/bui_pagemenu.c#L36)
 
 ```c
 void pagemenu_close(browser_window *w)
@@ -98,7 +99,7 @@ ms until an unanswered one opens, or -1
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_close`](#pagemenu_close) (gui/bui_shared.h:1085).
+> **Inherited:** Documentation from [`pagemenu_close`](#pagemenu_close) (gui/bui_shared.h:1260).
 
 *Called by:* [`pagemenu_allowed`](#pagemenu_allowed), [`pagemenu_key`](#pagemenu_key), [`pagemenu_open`](#pagemenu_open), [`pagemenu_press`](#pagemenu_press)
 
@@ -108,7 +109,7 @@ ms until an unanswered one opens, or -1
 
 ### `field_focus`
 
-`function` | [gui/bui_pagemenu.c:104](../../gui/bui_pagemenu.c#L104)
+`function` | [gui/bui_pagemenu.c:107](../../gui/bui_pagemenu.c#L107)
 
 ```c
 void field_focus(browser_window *w, const rd_block *ctl, dom_node_id was)
@@ -124,7 +125,7 @@ Puts the keyboard in a text control of the page; was: the node that had it.
 | `ctl` | `rd_block *` |  |  |
 | `was` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`field_focus`](#field_focus) (gui/bui_shared.h:1095).
+> **Inherited:** Documentation from [`field_focus`](#field_focus) (gui/bui_shared.h:1270).
 
 *Calls:* [`dispatch_js_event`](gui.bui_shared.h.md#dispatch_js_event)
 
@@ -136,7 +137,7 @@ Puts the keyboard in a text control of the page; was: the node that had it.
 
 ### `pagemenu_open`
 
-`function` | [gui/bui_pagemenu.c:156](../../gui/bui_pagemenu.c#L156)
+`function` | [gui/bui_pagemenu.c:159](../../gui/bui_pagemenu.c#L159)
 
 ```c
 void pagemenu_open(browser_window *w, double x, double y, int force)
@@ -153,9 +154,9 @@ void pagemenu_open(browser_window *w, double x, double y, int force)
 | `y` | `double` |  |  |
 | `force` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_open`](#pagemenu_open) (gui/bui_shared.h:1081).
+> **Inherited:** Documentation from [`pagemenu_open`](#pagemenu_open) (gui/bui_shared.h:1256).
 
-*Calls:* [`node_at_point`](gui.bui_hit.c.md#node_at_point), [`fip_hot_at`](gui.bui_keys.c.md#fip_hot_at), [`field_focus`](#field_focus), [`pagemenu_close`](#pagemenu_close), [`bookmark_star_state`](gui.bui_shared.h.md#bookmark_star_state), [`ext_panel_action`](gui.bui_shared.h.md#ext_panel_action), [`field_selected`](gui.bui_shared.h.md#field_selected), [`image_at_point`](gui.bui_shared.h.md#image_at_point), [`input_at_point`](gui.bui_shared.h.md#input_at_point), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`link_at_point`](gui.bui_shared.h.md#link_at_point), [`now_ms`](gui.bui_shared.h.md#now_ms) and 5 more
+*Calls:* [`event_node_at`](gui.bui_hit.c.md#event_node_at), [`fip_hot_at`](gui.bui_keys.c.md#fip_hot_at), [`field_focus`](#field_focus), [`pagemenu_close`](#pagemenu_close), [`bookmark_star_state`](gui.bui_shared.h.md#bookmark_star_state), [`ext_panel_action`](gui.bui_shared.h.md#ext_panel_action), [`field_selected`](gui.bui_shared.h.md#field_selected), [`find_image`](gui.bui_shared.h.md#find_image), [`image_at_point`](gui.bui_shared.h.md#image_at_point), [`input_at_point`](gui.bui_shared.h.md#input_at_point), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`link_at_point`](gui.bui_shared.h.md#link_at_point) and 7 more
 
 ---
 
@@ -163,7 +164,7 @@ void pagemenu_open(browser_window *w, double x, double y, int force)
 
 ### `pagemenu_release`
 
-`function` | [gui/bui_pagemenu.c:216](../../gui/bui_pagemenu.c#L216)
+`function` | [gui/bui_pagemenu.c:224](../../gui/bui_pagemenu.c#L224)
 
 ```c
 void pagemenu_release(browser_window *w, double x, double y)
@@ -179,7 +180,7 @@ the right button went down
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_release`](#pagemenu_release) (gui/bui_shared.h:1082).
+> **Inherited:** Documentation from [`pagemenu_release`](#pagemenu_release) (gui/bui_shared.h:1257).
 
 *Calls:* [`toolbar_top`](gui.bui_shared.h.md#toolbar_top)
 
@@ -189,7 +190,7 @@ the right button went down
 
 ### `pagemenu_allowed`
 
-`function` | [gui/bui_pagemenu.c:223](../../gui/bui_pagemenu.c#L223)
+`function` | [gui/bui_pagemenu.c:231](../../gui/bui_pagemenu.c#L231)
 
 ```c
 void pagemenu_allowed(browser_window *w, int prevented)
@@ -204,7 +205,7 @@ void pagemenu_allowed(browser_window *w, int prevented)
 | `w` | `browser_window *` |  |  |
 | `prevented` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pagemenu_allowed`](#pagemenu_allowed) (gui/bui_shared.h:1083).
+> **Inherited:** Documentation from [`pagemenu_allowed`](#pagemenu_allowed) (gui/bui_shared.h:1258).
 
 *Calls:* [`pagemenu_close`](#pagemenu_close), [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -216,7 +217,7 @@ void pagemenu_allowed(browser_window *w, int prevented)
 
 ### `pagemenu_step`
 
-`function` | [gui/bui_pagemenu.c:230](../../gui/bui_pagemenu.c#L230)
+`function` | [gui/bui_pagemenu.c:238](../../gui/bui_pagemenu.c#L238)
 
 ```c
 int pagemenu_step(browser_window *w, uint64_t now)
@@ -233,7 +234,7 @@ the page answered its contextmenu
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pagemenu_step`](#pagemenu_step) (gui/bui_shared.h:1084).
+> **Inherited:** Documentation from [`pagemenu_step`](#pagemenu_step) (gui/bui_shared.h:1259).
 
 *Calls:* [`pagemenu_allowed`](#pagemenu_allowed)
 
@@ -243,7 +244,7 @@ the page answered its contextmenu
 
 ### `pagemenu_shown`
 
-`function` | [gui/bui_pagemenu.c:285](../../gui/bui_pagemenu.c#L285)
+`function` | [gui/bui_pagemenu.c:298](../../gui/bui_pagemenu.c#L298)
 
 ```c
 int pagemenu_shown(const browser_window *w)
@@ -263,7 +264,7 @@ int pagemenu_shown(const browser_window *w)
 
 ### `pagemenu_press`
 
-`function` | [gui/bui_pagemenu.c:287](../../gui/bui_pagemenu.c#L287)
+`function` | [gui/bui_pagemenu.c:300](../../gui/bui_pagemenu.c#L300)
 
 ```c
 int pagemenu_press(browser_window *w, double x, double y)
@@ -281,9 +282,9 @@ Each returns 1 when the open menu took the event.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pagemenu_press`](#pagemenu_press) (gui/bui_shared.h:1088).
+> **Inherited:** Documentation from [`pagemenu_press`](#pagemenu_press) (gui/bui_shared.h:1263).
 
-*Calls:* [`pagemenu_close`](#pagemenu_close), [`redraw`](gui.bui_shared.h.md#redraw), [`pm_row_at`](include.page_menu.h.md#pm_row_at), [`take`](src.box_style.c.md#take)
+*Calls:* [`pagemenu_close`](#pagemenu_close), [`redraw`](gui.bui_shared.h.md#redraw), [`pm_row_at`](include.page_menu.h.md#pm_row_at)
 
 ---
 
@@ -291,7 +292,7 @@ Each returns 1 when the open menu took the event.
 
 ### `pagemenu_motion`
 
-`function` | [gui/bui_pagemenu.c:300](../../gui/bui_pagemenu.c#L300)
+`function` | [gui/bui_pagemenu.c:313](../../gui/bui_pagemenu.c#L313)
 
 ```c
 int pagemenu_motion(browser_window *w, double x, double y)
@@ -315,7 +316,7 @@ int pagemenu_motion(browser_window *w, double x, double y)
 
 ### `pagemenu_key`
 
-`function` | [gui/bui_pagemenu.c:310](../../gui/bui_pagemenu.c#L310)
+`function` | [gui/bui_pagemenu.c:323](../../gui/bui_pagemenu.c#L323)
 
 ```c
 int pagemenu_key(browser_window *w, xkb_keysym_t sym)
@@ -330,7 +331,7 @@ int pagemenu_key(browser_window *w, xkb_keysym_t sym)
 
 **Returns:** `int`
 
-*Calls:* [`pagemenu_close`](#pagemenu_close), [`redraw`](gui.bui_shared.h.md#redraw), [`pm_step`](include.page_menu.h.md#pm_step), [`take`](src.box_style.c.md#take)
+*Calls:* [`pagemenu_close`](#pagemenu_close), [`redraw`](gui.bui_shared.h.md#redraw), [`pm_step`](include.page_menu.h.md#pm_step)
 
 ---
 
@@ -338,7 +339,7 @@ int pagemenu_key(browser_window *w, xkb_keysym_t sym)
 
 ### `pagemenu_paint`
 
-`function` | [gui/bui_pagemenu.c:328](../../gui/bui_pagemenu.c#L328)
+`function` | [gui/bui_pagemenu.c:341](../../gui/bui_pagemenu.c#L341)
 
 ```c
 void pagemenu_paint(cairo_t *cr, browser_window *w)

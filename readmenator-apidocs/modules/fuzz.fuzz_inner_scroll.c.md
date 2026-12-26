@@ -23,7 +23,6 @@ flowchart LR
     n_include_inner_scroll_h__isc_set["inner_scroll.isc_set"]
     n_include_inner_scroll_h__isc_stick["inner_scroll.isc_stick"]
     n_include_inner_scroll_h__isc_thumb["inner_scroll.isc_thumb"]
-    n_src_box_style_c__take["box_style.take"]
     n_fuzz_fuzz_inner_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_inner_scroll_h__isc_can_move
     n_fuzz_fuzz_inner_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_inner_scroll_h__isc_clamp
     n_fuzz_fuzz_inner_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_inner_scroll_h__isc_clear
@@ -32,7 +31,6 @@ flowchart LR
     n_fuzz_fuzz_inner_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_inner_scroll_h__isc_set
     n_fuzz_fuzz_inner_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_inner_scroll_h__isc_stick
     n_fuzz_fuzz_inner_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_inner_scroll_h__isc_thumb
-    n_fuzz_fuzz_inner_scroll_c__LLVMFuzzerTestOneInput -.-> n_src_box_style_c__take
 ```
 
 ## Functions
@@ -56,6 +54,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`isc_can_move`](include.inner_scroll.h.md#isc_can_move), [`isc_clamp`](include.inner_scroll.h.md#isc_clamp), [`isc_clear`](include.inner_scroll.h.md#isc_clear), [`isc_from_thumb`](include.inner_scroll.h.md#isc_from_thumb), [`isc_get`](include.inner_scroll.h.md#isc_get), [`isc_set`](include.inner_scroll.h.md#isc_set), [`isc_stick`](include.inner_scroll.h.md#isc_stick), [`isc_thumb`](include.inner_scroll.h.md#isc_thumb), [`take`](src.box_style.c.md#take)
+*Calls:* [`isc_can_move`](include.inner_scroll.h.md#isc_can_move), [`isc_clamp`](include.inner_scroll.h.md#isc_clamp), [`isc_clear`](include.inner_scroll.h.md#isc_clear), [`isc_from_thumb`](include.inner_scroll.h.md#isc_from_thumb), [`isc_get`](include.inner_scroll.h.md#isc_get), [`isc_set`](include.inner_scroll.h.md#isc_set), [`isc_stick`](include.inner_scroll.h.md#isc_stick), [`isc_thumb`](include.inner_scroll.h.md#isc_thumb)
 
 ---

@@ -57,7 +57,7 @@ typedef struct xpr_in
 
 ### `xpr_row`
 
-`struct` | [include/ext_prompt.h:41](../../include/ext_prompt.h#L41)
+`struct` | [include/ext_prompt.h:44](../../include/ext_prompt.h#L44)
 
 ```c
 typedef struct xpr_row
@@ -69,7 +69,7 @@ typedef struct xpr_row
 
 ### `xpr_button`
 
-`struct` `const` | [include/ext_prompt.h:48](../../include/ext_prompt.h#L48)
+`struct` `const` | [include/ext_prompt.h:51](../../include/ext_prompt.h#L51)
 
 ```c
 typedef struct xpr_button { xpr_act act; const char *label; int primary; chl_rect r; } xpr_button;
@@ -81,7 +81,7 @@ typedef struct xpr_button { xpr_act act; const char *label; int primary; chl_rec
 
 ### `xpr_panel`
 
-`struct` | [include/ext_prompt.h:50](../../include/ext_prompt.h#L50)
+`struct` | [include/ext_prompt.h:53](../../include/ext_prompt.h#L53)
 
 ```c
 typedef struct xpr_panel
@@ -122,7 +122,7 @@ typedef enum xpr_act { XPR_ACT_NONE = 0, XPR_ACT_ADD, XPR_ACT_CANCEL, XPR_ACT_OK
 `enum` | [include/ext_prompt.h:29](../../include/ext_prompt.h#L29)
 
 ```c
-typedef enum xpr_font { XPR_FONT_TITLE = 0, XPR_FONT_BODY, XPR_FONT_DIM, XPR_FONT_COUNT } xpr_font;
+typedef enum xpr_font { XPR_FONT_TITLE = 0, XPR_FONT_BODY, XPR_FONT_DIM, XPR_FONT_WARN, XPR_FONT_COUNT } xpr_font;
 ```
 
 ---
@@ -145,7 +145,7 @@ typedef struct xpr_in { xpr_stage stage;
 
 ### `text`
 
-`type_alias` | [include/ext_prompt.h:40](../../include/ext_prompt.h#L40)
+`type_alias` | [include/ext_prompt.h:43](../../include/ext_prompt.h#L43)
 
 ```c
 typedef struct xpr_row { char text[XPR_ROW_MAX];
@@ -157,7 +157,7 @@ typedef struct xpr_row { char text[XPR_ROW_MAX];
 
 ### `act`
 
-`type_alias` | [include/ext_prompt.h:47](../../include/ext_prompt.h#L47)
+`type_alias` | [include/ext_prompt.h:50](../../include/ext_prompt.h#L50)
 
 ```c
 typedef struct xpr_button { xpr_act act;
@@ -169,7 +169,7 @@ typedef struct xpr_button { xpr_act act;
 
 ### `panel`
 
-`type_alias` | [include/ext_prompt.h:49](../../include/ext_prompt.h#L49)
+`type_alias` | [include/ext_prompt.h:52](../../include/ext_prompt.h#L52)
 
 ```c
 typedef struct xpr_panel { chl_rect panel;
@@ -183,7 +183,7 @@ typedef struct xpr_panel { chl_rect panel;
 
 ### `xpr_build`
 
-`function` | [include/ext_prompt.h:67](../../include/ext_prompt.h#L67)
+`function` | [include/ext_prompt.h:70](../../include/ext_prompt.h#L70)
 
 ```c
 int xpr_build(const xpr_in *in, double win_w, double win_h, double anchor_x, double top, xpr_measure measure, void *ctx, xpr_panel *out);
@@ -216,7 +216,7 @@ Lays the panel out under y = top, at anchor_x when it fits.
 
 ### `xpr_hit`
 
-`function` | [include/ext_prompt.h:70](../../include/ext_prompt.h#L70)
+`function` | [include/ext_prompt.h:73](../../include/ext_prompt.h#L73)
 
 ```c
 int xpr_hit(const xpr_panel *p, double x, double y);
@@ -240,7 +240,7 @@ int xpr_hit(const xpr_panel *p, double x, double y);
 
 ### `xpr_armed`
 
-`function` | [include/ext_prompt.h:73](../../include/ext_prompt.h#L73)
+`function` | [include/ext_prompt.h:76](../../include/ext_prompt.h#L76)
 
 ```c
 int xpr_armed(uint64_t shown_ms, uint64_t now_ms);
@@ -265,7 +265,7 @@ int xpr_armed(uint64_t shown_ms, uint64_t now_ms);
 
 ### `xpr_permission_text`
 
-`function` | [include/ext_prompt.h:77](../../include/ext_prompt.h#L77)
+`function` | [include/ext_prompt.h:80](../../include/ext_prompt.h#L80)
 
 ```c
 size_t xpr_permission_text(const char *p, size_t n, char *out, size_t cap);

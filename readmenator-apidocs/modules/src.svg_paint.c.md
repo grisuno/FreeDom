@@ -1,12 +1,13 @@
 # `src/svg_paint.c`
 
-> Source: [src/svg_paint.c:1](../../src/svg_paint.c#L1) | language `c` | coverage 75.0% | [API index](../index.md)
+> Source: [src/svg_paint.c:1](../../src/svg_paint.c#L1) | language `c` | coverage 80.0% | [API index](../index.md)
 
 svg_paint — Cairo back end for the shapes svg_render extracted.
 
 ## Contents
 
 - **Functions:** [`svp_draw`](#svp_draw), [`svp_draw_ex`](#svp_draw_ex), [`svp_draw_images`](#svp_draw_images)
+- **Macros:** [`SVP_MAX_DASHES`](#svp_max_dashes)
 
 ## Call Graph
 
@@ -92,7 +93,7 @@ void svp_draw_ex(cairo_t *cr, const sv_image *img, double x, double y, double w,
 
 ### `svp_draw_images`
 
-`function` | [src/svg_paint.c:229](../../src/svg_paint.c#L229)
+`function` | [src/svg_paint.c:242](../../src/svg_paint.c#L242)
 
 ```c
 void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, double w, double h, int current_rgb, int draw_text, svp_image_fn image, void *ctx)
@@ -100,7 +101,7 @@ void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, doubl
 
 svp_draw_ex that also paints embedded images, through image.
 
-Only the confined worker passes one: decoding hostile pixels is not the trusted side's work.
+The confined worker decodes them there; the window only hands over surfaces a worker already decoded.
 
 **Parameters**
 
@@ -122,5 +123,21 @@ Only the confined worker passes one: decoding hostile pixels is not the trusted 
 *Calls:* [`sv_fit`](src.svg_render.c.md#sv_fit)
 
 *Called by:* [`svp_draw_ex`](#svp_draw_ex)
+
+---
+
+## Macros
+
+<a id="svp_max_dashes"></a>
+
+### `SVP_MAX_DASHES`
+
+`macro` | [src/svg_paint.c:151](../../src/svg_paint.c#L151)
+
+```c
+#define SVP_MAX_DASHES
+```
+
+The dashes of the current path, unless there would be more of them than anyone can see: a hostile pattern of tiny dashes along a huge path is work without a picture.
 
 ---

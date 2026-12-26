@@ -328,6 +328,65 @@ static int redir_fetch(void *ctx, const char *method, const char *url, const cha
     return 0;
 }
 
+/* Who may embed the document, and what <iframe sandbox> leaves it (spec/frame_policy.md). */
+static const char *g_policy;      /* the frame document's response headers */
+static int policy_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                        int *st, char **ob, size_t *ol, char **oct) {
+    static const char PAGE[] = "<html><body>b<script>parent.postMessage('ran','*'); window.open('https://pop.test/');</script></body></html>";
+    (void)ctx; (void)method; (void)body; (void)bl; (void)url;
+    tab_report_response_headers(g_policy);
+    *ob = strdup(PAGE);
+    *ol = sizeof PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+/* Loads top (at https://top.test/) with its one frame. Answers how many frames live; what the frame posted is in g_log. */
+static int embed(const char *top_html, const char *headers) {
+    tab *top = NULL;
+    tab_page p;
+    g_nlog = 0;
+    g_policy = headers;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", policy_fetch, NULL, on_top_msg, NULL);
+    assert_non_null(h);
+    assert_int_equal(tab_load_full(top, top_html, strlen(top_html), "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    const int n = fh_count(h);
+    fh_free(h);
+    tab_close(top);
+    return n;
+}
+
+#define FRAME(attrs) "<html><body><iframe src=\"https://bank.test/pay\" " attrs "></iframe></body></html>"
+
+static void test_document_refuses_to_be_embedded(void **state) {
+    (void)state;
+    assert_int_equal(embed(FRAME(""), "server: x\n"), 1);
+    assert_int_equal(g_nlog, 1);
+    assert_int_equal(embed(FRAME(""), "x-frame-options: DENY\n"), 0);
+    assert_int_equal(g_nlog, 0);                       /* its script never ran */
+    assert_int_equal(embed(FRAME(""), "x-frame-options: SAMEORIGIN\n"), 0);
+    assert_int_equal(embed(FRAME(""), "content-security-policy: frame-ancestors 'self'\n"), 0);
+    assert_int_equal(embed(FRAME(""), "x-frame-options: DENY\ncontent-security-policy: frame-ancestors https://top.test\n"), 1);
+}
+
+static void test_sandboxed_frame(void **state) {
+    (void)state;
+    assert_int_equal(embed(FRAME("sandbox"), NULL), 1);
+    assert_int_equal(g_nlog, 0);                       /* painted, but no script */
+    assert_int_equal(embed(FRAME("sandbox=\"allow-scripts\""), NULL), 1);
+    assert_int_equal(g_nlog, 1);
+    assert_string_equal(g_log[0], "null\nc1\n\n\"ran\"");
+    assert_int_equal(embed(FRAME("sandbox=\"allow-scripts allow-same-origin\""), NULL), 1);
+    assert_string_equal(g_log[0], "https://bank.test\nc1\n\n\"ran\"");
+    assert_int_equal(embed(FRAME("sandbox=\"allow-scripts\""), "content-security-policy: sandbox\n"), 1);
+    assert_int_equal(g_nlog, 0);                       /* the document's own policy takes scripts away */
+}
+
 static void test_redirected_frame_has_its_real_origin(void **state) {
     (void)state;
     static const char TOP[] = "<html><body><iframe src=\"https://trusted.test/out\"></iframe></body></html>";
@@ -473,6 +532,92 @@ static void test_open_route_both_ways_and_drop_mismatch(void **state) {
     assert_int_equal(g_nlog, 2);
     assert_string_equal(g_log[1], "https://rc.test\nc1\n\n{\"done\":\"ack:1\",\"origin\":\"https://top.test\"}");
 
+    fh_free(h);
+    tab_close(top);
+}
+
+/* spec/frame_broker.md 12: a frame's scripts see its box from the first one on, and measure while it loads. */
+static int size_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                      int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)url; (void)body; (void)bl;
+    static const char H[] = "<html><body><p id=a>alpha</p><script>"
+        "parent.postMessage([innerWidth,innerHeight,a.offsetWidth,matchMedia('(max-width:300px)').matches].join(),'*')</script></body></html>";
+    *ob = strdup(H); *ol = sizeof H - 1; *oct = strdup("text/html"); *st = 200;
+    return 0;
+}
+
+static int frame_layout(void *ctx, const char *src, const pv_view *view, jg_table *out) {
+    ++*(int *)ctx;
+    if (strcmp(src, "1:https://rc.test/anchor") != 0) return -1;
+    out->view_w = out->doc_w = 240; out->view_h = out->doc_h = 60;
+    for (size_t i = 0; view != NULL && i < pv_count(view); ++i) {
+        const pv_run *r = pv_at(view, i);
+        if (r->text != NULL && strstr(r->text, "alpha") != NULL)
+            return jg_add_box(out, r->node_id, 8, 8, 224, 20, 0) != 0 || jg_finish(out) != 0;
+    }
+    return view == NULL ? 0 : -1;
+}
+
+static void test_loading_frame_knows_its_box(void **state) {
+    (void)state;
+    for (int with = 0; with < 2; ++with) {
+        g_nlog = 0;
+        tab *top = NULL;
+        int asked = 0;
+        assert_int_equal(tab_open(&top), TAB_OK);
+        tab_set_net_allowed(top, 1);
+        fh_host *h = fh_new("https://top.test/", size_fetch, NULL, on_top_msg, NULL);
+        if (with) fh_set_layout(h, frame_layout, &asked);
+        tab_page p;
+        assert_int_equal(tab_load_full(top, TOP_PAGE, sizeof TOP_PAGE - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+        const pv_run *box = NULL;        /* the view that opens it already shows it */
+        for (size_t i = 0; i < pv_count(p.view); ++i)
+            if (pv_at(p.view, i)->kind == PV_IMAGE) box = pv_at(p.view, i);
+        assert_non_null(box);
+        fh_apply_top(h, &p);
+        tab_page_free(&p);
+        assert_int_equal(g_nlog, 1);
+        assert_string_equal(strrchr(g_log[0], '\n') + 1, with ? "\"240,60,224,true\"" : "\"1920,1080,0,false\"");
+        assert_int_equal(asked, with ? 2 : 0);
+        fh_free(h);
+        tab_close(top);
+    }
+}
+
+/* spec/frame_broker.md 14: two frames of one address, each holding another of the same address, are four. */
+static int twin_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                      int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    const char *html = strstr(url, "/in") != NULL ? "<html><body><p>inner</p></body></html>"
+                                                  : "<html><body><iframe src=/in></iframe></body></html>";
+    *st = 200; *ob = strdup(html); *ol = strlen(html); *oct = strdup("text/html");
+    return 0;
+}
+
+static void test_same_address_frames_are_told_apart(void **state) {
+    (void)state;
+    static const char PAGE[] = "<html><body><iframe src='https://w.test/a'></iframe><iframe src='https://w.test/a'></iframe>"
+                               "<script>1</script></body></html>";
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", twin_fetch, NULL, on_top_msg, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, PAGE, sizeof PAGE - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < 5; ++i) (void)fh_tick(h, 16);
+    assert_int_equal(fh_count(h), 4);
+    const pv_view *a = fh_frame_view(h, "1:https://w.test/a", NULL), *b = fh_frame_view(h, "2:https://w.test/a", NULL);
+    const pv_view *ai = fh_frame_view(h, "1.1:https://w.test/in", NULL), *bi = fh_frame_view(h, "2.1:https://w.test/in", NULL);
+    assert_true(a != NULL && b != NULL && a != b);
+    assert_true(ai != NULL && bi != NULL && ai != bi && ai != a);
+    assert_null(fh_frame_view(h, "3:https://w.test/a", NULL));
+    assert_null(fh_frame_view(h, "1.2:https://w.test/in", NULL));
+    assert_null(fh_frame_view(h, "1.:x", NULL));
+    assert_null(fh_frame_view(h, "99999999999999999999:x", NULL));
+    assert_string_equal(fh_name_url("1.1:https://w.test/in"), "https://w.test/in");
+    assert_string_equal(fh_name_url("https://w.test/in"), "https://w.test/in");
     fh_free(h);
     tab_close(top);
 }
@@ -1039,6 +1184,7 @@ int main(int argc, char **argv) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_open_route_both_ways_and_drop_mismatch),
         cmocka_unit_test(test_frame_view_is_exposed_for_painting),
+        cmocka_unit_test(test_same_address_frames_are_told_apart),
         cmocka_unit_test(test_removing_iframe_closes_worker),
         cmocka_unit_test(test_frame_media_engine_is_balanced),
         cmocka_unit_test(test_failed_fetch_leaves_no_frame),
@@ -1047,6 +1193,8 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_frame_window_click_open_and_message),
         cmocka_unit_test(test_transferred_port_round_trip),
         cmocka_unit_test(test_sibling_frames_by_name),
+        cmocka_unit_test(test_document_refuses_to_be_embedded),
+        cmocka_unit_test(test_sandboxed_frame),
         cmocka_unit_test(test_redirected_frame_has_its_real_origin),
         cmocka_unit_test(test_frame_keeps_the_requested_fragment),
         cmocka_unit_test(test_form_target_navigates_the_named_frame),
@@ -1056,6 +1204,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_frame_geometry_reaches_frame_js),
         cmocka_unit_test(test_frame_pointer_drag),
         cmocka_unit_test(test_frame_draws_its_video),
+        cmocka_unit_test(test_loading_frame_knows_its_box),
         cmocka_unit_test(test_frame_keyboard),
         cmocka_unit_test(test_frame_load_event_reaches_parent),
     };

@@ -1,5 +1,5 @@
-# Subsystem: src (page 1 of 19)
-Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_src_p3.md), [KB_src_p4.md](KB_src_p4.md), [KB_src_p5.md](KB_src_p5.md), [KB_src_p6.md](KB_src_p6.md), [KB_src_p7.md](KB_src_p7.md), [KB_src_p8.md](KB_src_p8.md), [KB_src_p9.md](KB_src_p9.md), [KB_src_p10.md](KB_src_p10.md), [KB_src_p11.md](KB_src_p11.md), [KB_src_p12.md](KB_src_p12.md), [KB_src_p13.md](KB_src_p13.md), [KB_src_p14.md](KB_src_p14.md), [KB_src_p15.md](KB_src_p15.md), [KB_src_p16.md](KB_src_p16.md), [KB_src_p17.md](KB_src_p17.md), [KB_src_p18.md](KB_src_p18.md), [KB_src_p19.md](KB_src_p19.md)
+# Subsystem: src (page 1 of 22)
+Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_src_p3.md), [KB_src_p4.md](KB_src_p4.md), [KB_src_p5.md](KB_src_p5.md), [KB_src_p6.md](KB_src_p6.md), [KB_src_p7.md](KB_src_p7.md), [KB_src_p8.md](KB_src_p8.md), [KB_src_p9.md](KB_src_p9.md), [KB_src_p10.md](KB_src_p10.md), [KB_src_p11.md](KB_src_p11.md), [KB_src_p12.md](KB_src_p12.md), [KB_src_p13.md](KB_src_p13.md), [KB_src_p14.md](KB_src_p14.md), [KB_src_p15.md](KB_src_p15.md), [KB_src_p16.md](KB_src_p16.md), [KB_src_p17.md](KB_src_p17.md), [KB_src_p18.md](KB_src_p18.md), [KB_src_p19.md](KB_src_p19.md), [KB_src_p20.md](KB_src_p20.md), [KB_src_p21.md](KB_src_p21.md), [KB_src_p22.md](KB_src_p22.md)
 
 ## src/about_page.c
 - Doc: match_ci: Length of the case-insensitive match of the literal lit at s, or 0 when s does not *...
@@ -7,11 +7,11 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Language: c
 - Symbols:
   - `ab_name` (struct, line 10)
-  - `lower` (function, line 26) `static char lower(char c)`
-  - `match_ci` (function, line 30) `static size_t match_ci(const char *s, const char *lit)`
-  - `ab_classify` (function, line 37) `ab_page ab_classify(const char *url, const char **query)`
-  - `ab_query_len` (function, line 54) `unsigned long ab_query_len(const char *query)`
-  - `ab_canonical` (function, line 61) `const char *ab_canonical(ab_page p)`
+  - `lower` (function, line 27) `static char lower(char c)`
+  - `match_ci` (function, line 31) `static size_t match_ci(const char *s, const char *lit)`
+  - `ab_classify` (function, line 38) `ab_page ab_classify(const char *url, const char **query)`
+  - `ab_query_len` (function, line 55) `unsigned long ab_query_len(const char *query)`
+  - `ab_canonical` (function, line 62) `const char *ab_canonical(ab_page p)`
 - Depends on: `include/about_page.h`
 
 ## src/addon_api.c
@@ -81,16 +81,16 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `am_count` (function, line 36) `int am_count(void)`
-  - `am_item_at` (function, line 38) `const am_item *am_item_at(int row)`
-  - `am_row_of` (function, line 42) `int am_row_of(am_action a)`
-  - `finite_or_zero` (function, line 48) `static double finite_or_zero(double v)`
-  - `natural_h` (function, line 50) `static double natural_h(am_action a)`
-  - `am_compute` (function, line 56) `void am_compute(double right, double top, double max_h, am_layout *out)`
-  - `inside` (function, line 107) `static int inside(am_rect r, double x, double y)`
-  - `am_hit` (function, line 111) `int am_hit(const am_layout *l, double x, double y, am_part *part)`
-  - `am_step` (function, line 132) `int am_step(int row, int dir)`
-  - `AM_N` (macro, line 33) `#define AM_N`
+  - `am_count` (function, line 37) `int am_count(void)`
+  - `am_item_at` (function, line 39) `const am_item *am_item_at(int row)`
+  - `am_row_of` (function, line 43) `int am_row_of(am_action a)`
+  - `finite_or_zero` (function, line 49) `static double finite_or_zero(double v)`
+  - `natural_h` (function, line 51) `static double natural_h(am_action a)`
+  - `am_compute` (function, line 57) `void am_compute(double right, double top, double max_h, am_layout *out)`
+  - `inside` (function, line 108) `static int inside(am_rect r, double x, double y)`
+  - `am_hit` (function, line 112) `int am_hit(const am_layout *l, double x, double y, am_part *part)`
+  - `am_step` (function, line 133) `int am_step(int row, int dir)`
+  - `AM_N` (macro, line 34) `#define AM_N`
 - Depends on: `include/app_menu.h`
 
 ## src/audio_sink.c
@@ -138,6 +138,149 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `bbc_hits` (function, line 122) `size_t bbc_hits(const bbc_cache *c)`
 - Depends on: `include/blur_cache.h`, `include/box_blur.h`
 
+## src/bookmark_io.c
+- Doc: entry: } if (is_name(k.p, k.n, "href") && g->href.p == NULL) g->href = v; else if (is_name(k.p...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `reader` (struct, line 17)
+  - `slice` (struct, line 111)
+  - `tag` (struct, line 112)
+  - `entry` (struct, line 156)
+  - `sink` (struct, line 388)
+  - `date` (type_alias, line 112) `typedef struct tag { slice name, href, date;`
+  - `kind` (type_alias, line 156) `typedef struct entry { int kind;`
+  - `bio_format_name` (function, line 23) `const char *bio_format_name(bio_format f)`
+  - `seconds` (function, line 33) `static int64_t seconds(double v)`
+  - `put_in` (function, line 41) `static bm_id put_in(reader *r, bm_id folder, const char *title, const char *url, int64_t added)`
+  - `low` (function, line 52) `static char low(char c)`
+  - `is_name` (function, line 54) `static int is_name(const char *s, size_t n, const char *want)`
+  - `put_utf8` (function, line 59) `static size_t put_utf8(char *d, uint32_t cp)`
+  - `entity` (function, line 73) `static size_t entity(const char *s, size_t n, uint32_t *cp)`
+  - `decode` (function, line 97) `static int decode(const char *s, size_t n, char *out, size_t cap)`
+  - `read_tag` (function, line 115) `static const char *read_tag(const char *p, const char *end, tag *g)`
+  - `date_of` (function, line 149) `static int64_t date_of(slice s)`
+  - `take_text` (function, line 158) `static void take_text(entry *e, const char *p, size_t n)`
+  - `flush` (function, line 167) `static bm_id flush(reader *r, bm_id in, entry *e, char *url)`
+  - `read_html` (function, line 179) `static void read_html(reader *r, const char *p, const char *end)`
+  - `text_is` (function, line 231) `static int text_is(const jsl_doc *d, int node, const char *key, const char *want)`
+  - `read_firefox` (function, line 238) `static void read_firefox(reader *r, const jsl_doc *d, int node, bm_id in)`
+  - `chromium_date` (function, line 259) `static int64_t chromium_date(const jsl_doc *d, int node)`
+  - `read_chromium` (function, line 265) `static void read_chromium(reader *r, const jsl_doc *d, int node, bm_id in)`
+  - `read_roots` (function, line 278) `static void read_roots(reader *r, const jsl_doc *d, int node, int level)`
+  - `lz_len` (function, line 294) `static int lz_len(const uint8_t **p, const uint8_t *end, size_t cap, size_t *n)`
+  - `unlz4` (function, line 307) `static char *unlz4(const uint8_t *s, size_t len, size_t *out_len)`
+  - `read_json` (function, line 340) `static bio_format read_json(reader *r, const char *text, size_t len)`
+  - `bio_import` (function, line 355) `bio_status bio_import(const void *data, size_t len, bm_tree **out, bio_stats *st)`
+  - `put` (function, line 390) `static void put(sink *s, const char *p)`
+  - `put_escaped` (function, line 396) `static void put_escaped(sink *s, const char *p)`
+  - `put_list` (function, line 403) `static void put_list(sink *s, const bm_tree *t, bm_id folder, int depth)`
+  - `put_file` (function, line 425) `static void put_file(sink *s, const bm_tree *t)`
+  - `bio_export_html` (function, line 436) `char *bio_export_html(const bm_tree *t, size_t *len)`
+  - `RAW_TITLE` (macro, line 14) `#define RAW_TITLE`
+  - `EPOCH_1601` (macro, line 15) `#define EPOCH_1601`
+- Depends on: `include/bookmark_io.h`, `include/json_lite.h`
+
+## src/bookmark_page.c
+- Doc: line_open: } static void icon(stp_item *it, stp_icon i, int on) { if (it != NULL) { it->icon =...
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `builder` (struct, line 25)
+  - `m` (type_alias, line 24) `typedef struct builder { stp_measure m;`
+  - `sane` (function, line 33) `static double sane(double v)`
+  - `add` (function, line 35) `static stp_item *add(builder *b, stp_kind k, bkp_act act, bm_id arg, double x, double w, double h...`
+  - `icon` (function, line 48) `static void icon(stp_item *it, stp_icon i, int on)`
+  - `text` (function, line 50) `static void text(builder *b, stp_kind k, stp_font f, const char *s)`
+  - `line_open` (function, line 60) `static void line_open(builder *b)`
+  - `put` (function, line 62) `static stp_item *put(builder *b, stp_kind k, bkp_act act, bm_id arg, double w, const char *label)`
+  - `button` (function, line 70) `static stp_item *button(builder *b, bkp_act act, bm_id arg, const char *label)`
+  - `line_close` (function, line 74) `static void line_close(builder *b)`
+  - `primary` (function, line 76) `static void primary(stp_item *it)`
+  - `name_of` (function, line 78) `static const char *name_of(const bm_tree *t, bm_id id)`
+  - `is_folder` (function, line 84) `static int is_folder(const bm_tree *t, bm_id id)`
+  - `field` (function, line 91) `static void field(builder *b, bkp_field f, const char *label)`
+  - `edit_card` (function, line 98) `static void edit_card(builder *b, const bkp_state *s, const bm_info *x)`
+  - `on_screen` (function, line 121) `static int on_screen(const builder *b, double h)`
+  - `mark_row` (function, line 125) `static void mark_row(builder *b, const bkp_state *s, bm_id id, double h)`
+  - `crumbs` (function, line 142) `static void crumbs(builder *b, const bkp_state *s, bm_id folder)`
+  - `marks` (function, line 156) `static void marks(builder *b, const bkp_state *s, bm_id folder, int searching, double h)`
+  - `history` (function, line 200) `static void history(builder *b, const bkp_state *s, int searching, double h)`
+  - `nav` (function, line 218) `static void nav(builder *b, stp_layout *out, bkp_act act, bm_id arg, stp_icon i, int on, const ch...`
+  - `bkp_build` (function, line 225) `void bkp_build(const bkp_state *s, double w, double h, double scroll, stp_measure m, void *ctx, s...`
+  - `star_folders` (function, line 269) `static void star_folders(builder *b, const bkp_star *s, bm_id in)`
+  - `bkp_star_build` (function, line 286) `void bkp_star_build(const bkp_star *s, stp_rect anchor, double win_w, double win_h,
+             ...`
+  - `PAD_PAGE` (macro, line 11) `#define PAD_PAGE`
+  - `CTL_H` (macro, line 12) `#define CTL_H`
+  - `CTL_GAP` (macro, line 13) `#define CTL_GAP`
+  - `CTL_PAD` (macro, line 14) `#define CTL_PAD`
+  - `ICON_W` (macro, line 15) `#define ICON_W`
+  - `SIDE_PAD` (macro, line 16) `#define SIDE_PAD`
+  - `SEARCH_Y` (macro, line 17) `#define SEARCH_Y`
+  - `COLUMN_W` (macro, line 18) `#define COLUMN_W`
+  - `CARD_PAD` (macro, line 19) `#define CARD_PAD`
+  - `STAR_PAD` (macro, line 20) `#define STAR_PAD`
+  - `STAR_GAP` (macro, line 21) `#define STAR_GAP`
+  - `MARGIN` (macro, line 22) `#define MARGIN`
+  - `MAX_SIZE` (macro, line 23) `#define MAX_SIZE`
+- Depends on: `include/bookmark_page.h`
+
+## src/bookmarks.c
+- Doc: sink: +m.dups; } to[i] = have; } if (st != BM_OK) while (n_made > 0) (void)bm_remove(dst...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `node` (struct, line 22)
+  - `bm_tree` (struct, line 30)
+  - `sort_key` (struct, line 316)
+  - `sink` (struct, line 415)
+  - `bm_url_ok` (function, line 40) `int bm_url_ok(const char *url)`
+  - `clean_title` (function, line 55) `static char *clean_title(const char *src)`
+  - `low` (function, line 77) `static char low(char c)`
+  - `hash` (function, line 81) `static uint32_t hash(const char *s, bm_id seed)`
+  - `key_of` (function, line 87) `static const char *key_of(const node *x)`
+  - `index_add` (function, line 89) `static void index_add(bm_tree *t, bm_id id)`
+  - `index_drop` (function, line 100) `static void index_drop(bm_tree *t, bm_id id)`
+  - `child_with` (function, line 110) `static bm_id child_with(const bm_tree *t, bm_id folder, const char *key, int is_folder)`
+  - `at` (function, line 120) `static node *at(const bm_tree *t, bm_id id)`
+  - `folder_at` (function, line 124) `static node *folder_at(const bm_tree *t, bm_id id)`
+  - `bm_new` (function, line 129) `bm_tree *bm_new(void)`
+  - `bm_free` (function, line 142) `void bm_free(bm_tree *t)`
+  - `bm_clone` (function, line 153) `bm_tree *bm_clone(const bm_tree *t)`
+  - `bm_count` (function, line 173) `void bm_count(const bm_tree *t, size_t *links, size_t *folders)`
+  - `bm_get` (function, line 178) `int bm_get(const bm_tree *t, bm_id id, bm_info *out)`
+  - `bm_first` (function, line 185) `bm_id bm_first(const bm_tree *t, bm_id folder)`
+  - `bm_next` (function, line 186) `bm_id bm_next(const bm_tree *t, bm_id id)`
+  - `bm_prev` (function, line 187) `bm_id bm_prev(const bm_tree *t, bm_id id)`
+  - `link_in` (function, line 189) `static void link_in(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
+  - `link_out` (function, line 198) `static void link_out(bm_tree *t, bm_id id)`
+  - `depth_of` (function, line 205) `static int depth_of(const bm_tree *t, bm_id id)`
+  - `walk` (function, line 213) `static bm_id walk(const bm_tree *t, bm_id top, bm_id id, int *d)`
+  - `take_slot` (function, line 223) `static bm_id take_slot(bm_tree *t)`
+  - `bm_add` (function, line 240) `bm_status bm_add(bm_tree *t, bm_id folder, const char *title, const char *url, int64_t added, bm_...`
+  - `bm_set` (function, line 262) `bm_status bm_set(bm_tree *t, bm_id id, const char *title, const char *url)`
+  - `drop_one` (function, line 275) `static void drop_one(bm_tree *t, bm_id id)`
+  - `bm_remove` (function, line 286) `bm_status bm_remove(bm_tree *t, bm_id id)`
+  - `bm_move` (function, line 297) `bm_status bm_move(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
+  - `by_title` (function, line 318) `static int by_title(const void *pa, const void *pb)`
+  - `bm_sort` (function, line 327) `bm_status bm_sort(bm_tree *t, bm_id folder)`
+  - `bm_find_url` (function, line 346) `bm_id bm_find_url(const bm_tree *t, const char *url)`
+  - `holds` (function, line 353) `static int holds(const char *s, const char *word, size_t n)`
+  - `bm_search` (function, line 362) `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap)`
+  - `bm_merge` (function, line 381) `bm_status bm_merge(bm_tree *dst, bm_id folder, const bm_tree *src, bm_merged *what)`
+  - `put` (function, line 417) `static void put(sink *s, const char *p, size_t n)`
+  - `put_node` (function, line 422) `static void put_node(sink *s, const node *x)`
+  - `put_tree` (function, line 432) `static void put_tree(sink *s, const bm_tree *t)`
+  - `bm_format` (function, line 445) `char *bm_format(const bm_tree *t, size_t *len)`
+  - `stamp` (function, line 461) `static int64_t stamp(char *s, char **rest)`
+  - `bm_parse` (function, line 469) `bm_tree *bm_parse(const char *text, size_t len, bm_status *st)`
+  - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
+  - `BM_MAGIC` (macro, line 18) `#define BM_MAGIC`
+  - `BM_VERSION` (macro, line 19) `#define BM_VERSION`
+  - `BUCKETS` (macro, line 20) `#define BUCKETS`
+- Depends on: `include/bookmarks.h`, `include/utf8_step.h`
+
 ## src/border_collapse.c
 - Doc: see border_collapse.h and spec/border_collapse.md.
 - Layer: utility
@@ -176,11 +319,13 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `inside` (function, line 16) `static int inside(int box, int anc, const int *parent, size_t nparent)`
   - `smallest` (function, line 25) `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,
                 ...`
-  - `bh_pick_rect` (function, line 40) `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
+  - `branch_level` (function, line 41) `static int branch_level(int id, int other, const int *parent, const int *level, size_t n)`
+  - `painted_over` (function, line 50) `static int painted_over(int a, int b, const int *parent, const int *level, size_t n)`
+  - `bh_pick_rect` (function, line 57) `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,
                    ...`
-  - `bh_pick_tree` (function, line 52) `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
+  - `bh_pick_tree` (function, line 76) `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
                       ...`
-  - `bh_pick` (function, line 58) `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
+  - `bh_pick` (function, line 82) `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
 - Depends on: `include/box_hit.h`
 
 ## src/box_style.c
@@ -224,12 +369,12 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `bg_size_component` (function, line 428) `static double bg_size_component(int px_val, int pct_pm, double area)`
   - `bx_background_layer` (function, line 435) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
                     ...`
-  - `bx_display_name` (function, line 474) `const char *bx_display_name(bx_display d)`
-  - `bx_flex_max_clamp` (function, line 487) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
+  - `bx_display_name` (function, line 478) `const char *bx_display_name(bx_display d)`
+  - `bx_flex_max_clamp` (function, line 491) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
                      ...`
-  - `bx_place_ex` (function, line 494) `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
+  - `bx_place_ex` (function, line 498) `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
              ...`
-  - `bx_line_height_px` (function, line 504) `double bx_line_height_px(int line_scale, double font_px)`
+  - `bx_line_height_px` (function, line 508) `double bx_line_height_px(int line_scale, double font_px)`
   - `take` (function, line 304) `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...`
   - `BX_TAG_MAX` (macro, line 24) `#define BX_TAG_MAX`
   - `BX_DISPLAY_MAX` (macro, line 25) `#define BX_DISPLAY_MAX`
@@ -256,8 +401,8 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `sc_chain` (struct, line 673)
-  - `len` (type_alias, line 672) `typedef struct sc_chain { uint16_t len;`
+  - `sc_chain` (struct, line 731)
+  - `len` (type_alias, line 730) `typedef struct sc_chain { uint16_t len;`
   - `layout_block` (function, line 40) `static bt_status layout_block(bt_node *node, bt_node *const *kids, size_t nk,
                    ...`
   - `height` (function, line 77) `* exactly that height (Flexbox 9.4 step 15).
@@ -268,143 +413,65 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
               ...`
   - `layout_flex_ltr` (function, line 118) `static bt_status layout_flex_ltr(bt_node *node, bt_node *const *kids, size_t nk,
                 ...`
-  - `swap_auto_margins` (function, line 199) `static void swap_auto_margins(bt_node *const *kids, size_t nk)`
-  - `layout_flex` (function, line 207) `static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
+  - `swap_auto_margins` (function, line 204) `static void swap_auto_margins(bt_node *const *kids, size_t nk)`
+  - `layout_flex` (function, line 212) `static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
                     ...`
-  - `rows_packed` (function, line 237) `static int rows_packed(const bt_node *node)`
-  - `grid_size_rows` (function, line 242) `static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, double rgap)`
-  - `size_px` (function, line 289) `static double size_px(const bt_size *z, double area)`
-  - `grid_item_width` (function, line 293) `static double grid_item_width(const bt_node *k, double area)`
-  - `grid_item_shift` (function, line 303) `static double grid_item_shift(const bt_node *k, double slack)`
-  - `layout_grid` (function, line 309) `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
+  - `row_flex` (function, line 242) `static double row_flex(const bt_node *node, size_t r)`
+  - `rows_packed` (function, line 248) `static int rows_packed(const bt_node *node)`
+  - `grid_size_rows` (function, line 253) `static void grid_size_rows(const bt_node *node, double *rowh, size_t nrows, double rgap)`
+  - `grid_span_rows` (function, line 304) `static void grid_span_rows(const bt_node *node, bt_node *const *kids, size_t nk, const size_t *pr...`
+  - `grid_fr_rows` (function, line 340) `static void grid_fr_rows(const bt_node *node, bt_node *const *kids, size_t nk, const size_t *prow...`
+  - `rows_are_px` (function, line 368) `static int rows_are_px(const bt_node *node, size_t r0, size_t r1)`
+  - `size_px` (function, line 373) `static double size_px(const bt_size *z, double area)`
+  - `grid_item_width` (function, line 377) `static double grid_item_width(const bt_node *k, double area)`
+  - `grid_item_shift` (function, line 387) `static double grid_item_shift(const bt_node *k, double slack)`
+  - `layout_grid` (function, line 393) `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
                     ...`
-  - `layout_node` (function, line 463) `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
-  - `bt_layout` (function, line 508) `bt_status bt_layout(bt_node *root, double avail_w)`
-  - `tree_order` (function, line 550) `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)`
-  - `find_positioned_ancestor` (function, line 580) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
+  - `layout_node` (function, line 521) `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
+  - `bt_layout` (function, line 566) `bt_status bt_layout(bt_node *root, double avail_w)`
+  - `tree_order` (function, line 608) `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)`
+  - `find_positioned_ancestor` (function, line 638) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `resolve_inset` (function, line 600) `static double resolve_inset(int v, int pct_pm, double basis)`
-  - `inset_unset` (function, line 609) `static int inset_unset(int v, int pct_pm)`
-  - `border_px` (function, line 613) `static double border_px(int w)`
-  - `bt_containing_block` (function, line 615) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
+  - `resolve_inset` (function, line 658) `static double resolve_inset(int v, int pct_pm, double basis)`
+  - `inset_unset` (function, line 667) `static int inset_unset(int v, int pct_pm)`
+  - `border_px` (function, line 671) `static double border_px(int w)`
+  - `bt_containing_block` (function, line 673) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
                         ...`
-  - `block` (function, line 626) `* true block (same flow neighbourhood), strictly better than zeros. NULL
+  - `block` (function, line 684) `* true block (same flow neighbourhood), strictly better than zeros. NULL
      * placed keeps lega...`
-  - `bt_resolve_positioning` (function, line 650) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
+  - `bt_resolve_positioning` (function, line 708) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
                           ...`
-  - `box_has_transform` (function, line 679) `static int box_has_transform(const pv_box_def *b)`
-  - `sc_forms` (function, line 686) `static int sc_forms(const pv_box_def *b)`
-  - `sc_chain_compare` (function, line 696) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
-  - `nest_in_contexts` (function, line 705) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
+  - `box_has_transform` (function, line 737) `static int box_has_transform(const pv_box_def *b)`
+  - `sc_forms` (function, line 744) `static int sc_forms(const pv_box_def *b)`
+  - `sc_chain_compare` (function, line 754) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
+  - `nest_in_contexts` (function, line 763) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
     ...`
-  - `bt_abs_auto_shift` (function, line 773) `double bt_abs_auto_shift(double avail, double size, int horizontal)`
-  - `bt_position_of` (function, line 780) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+  - `bt_abs_auto_shift` (function, line 831) `double bt_abs_auto_shift(double avail, double size, int horizontal)`
+  - `bt_abs_auto_offset` (function, line 836) `double bt_abs_auto_offset(double room, int before, int after, int horizontal)`
+  - `bt_position_of` (function, line 843) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
                    const doubl...`
-  - `bt_resolve_positioning_ex` (function, line 850) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
+  - `bt_resolve_positioning_ex` (function, line 913) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `oof_walk` (function, line 932) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
-  - `bt_oof_anchor` (function, line 949) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_oof_root` (function, line 953) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `box_captures_fixed` (function, line 959) `static int box_captures_fixed(const pv_box_def *b)`
-  - `bt_fixed_pinned` (function, line 967) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_box_hidden` (function, line 984) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
-  - `bt_in_subtree` (function, line 998) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
-  - `bt_oof_avail` (function, line 1009) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
-  - `bt_fades` (function, line 1017) `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)`
-  - `own_z` (function, line 1024) `static int own_z(const pv_box_def *b)`
-  - `bt_defer_z` (function, line 1026) `int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root)`
-  - `waits_inside` (function, line 1042) `static int waits_inside(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t np...`
-  - `bt_defer_roots` (function, line 1057) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
+  - `oof_walk` (function, line 995) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
+  - `bt_oof_anchor` (function, line 1012) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_oof_root` (function, line 1016) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `box_captures_fixed` (function, line 1022) `static int box_captures_fixed(const pv_box_def *b)`
+  - `bt_fixed_pinned` (function, line 1030) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_box_hidden` (function, line 1047) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
+  - `bt_in_subtree` (function, line 1061) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
+  - `bt_oof_avail` (function, line 1072) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
+  - `bt_fades` (function, line 1080) `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i)`
+  - `own_z` (function, line 1087) `static int own_z(const pv_box_def *b)`
+  - `bt_behind_root` (function, line 1089) `int bt_behind_root(const pv_box_def *boxes, size_t nbox, size_t i)`
+  - `bt_behind_count` (function, line 1102) `size_t bt_behind_count(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos)`
+  - `bt_defer_z` (function, line 1108) `int bt_defer_z(const pv_box_def *boxes, size_t nbox, const int *root_of, size_t root)`
+  - `waits_inside` (function, line 1124) `static int waits_inside(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t np...`
+  - `bt_defer_roots` (function, line 1139) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positi...`
-  - `sized` (function, line 379) `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
   - `BT_LEN_AUTO` (macro, line 34) `#define BT_LEN_AUTO`
   - `BT_WRAP_EPS` (macro, line 61) `#define BT_WRAP_EPS`
-  - `BT_SC_DEPTH` (macro, line 671) `#define BT_SC_DEPTH`
+  - `BT_SC_DEPTH` (macro, line 729) `#define BT_SC_DEPTH`
 - Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`
-
-## src/browser.c
-- Doc: clear_status: #include <stdlib.h> #include <math.h> #include <string.h> static void...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `free_page` (function, line 20) `static void free_page(browser_state *bs)`
-  - `clear_status` (function, line 30) `static void clear_status(browser_state *bs)`
-  - `free_history` (function, line 35) `static void free_history(browser_state *bs)`
-  - `free_stash` (function, line 51) `static void free_stash(browser_state *bs)`
-  - `free_pending` (function, line 63) `static void free_pending(browser_state *bs)`
-  - `begin_pending` (function, line 76) `static void begin_pending(browser_state *bs, int kind)`
-  - `free_exceptions` (function, line 87) `static void free_exceptions(browser_state *bs)`
-  - `is_https_url` (function, line 96) `static int is_https_url(const char *s)`
-  - `is_local_path` (function, line 100) `static int is_local_path(const char *s)`
-  - `url_is_allowed` (function, line 105) `static int url_is_allowed(const char *url)`
-  - `xstrdup` (function, line 120) `static char *xstrdup(const char *s)`
-  - `cp1252_to_ucs` (function, line 134) `static unsigned int cp1252_to_ucs(unsigned char c)`
-  - `utf8_encode` (function, line 148) `static size_t utf8_encode(unsigned int cp, char *out)`
-  - `browser_init` (function, line 202) `browser_status browser_init(browser_state *bs)`
-  - `browser_free` (function, line 213) `void browser_free(browser_state *bs)`
-  - `browser_set_url_bar` (function, line 225) `browser_status browser_set_url_bar(browser_state *bs, const char *url)`
-  - `browser_commit_url_bar` (function, line 237) `browser_status browser_commit_url_bar(browser_state *bs)`
-  - `browser_navigate` (function, line 293) `browser_status browser_navigate(browser_state *bs, const char *url)`
-  - `browser_push_state` (function, line 325) `browser_status browser_push_state(browser_state *bs, const char *url)`
-  - `browser_replace_state` (function, line 333) `browser_status browser_replace_state(browser_state *bs, const char *url)`
-  - `browser_redirect_entry` (function, line 340) `browser_status browser_redirect_entry(browser_state *bs, const char *url)`
-  - `browser_set_entry_scroll` (function, line 352) `void browser_set_entry_scroll(browser_state *bs, double scroll)`
-  - `browser_entry_scroll` (function, line 357) `double browser_entry_scroll(const browser_state *bs)`
-  - `browser_entry_doc` (function, line 362) `int browser_entry_doc(const browser_state *bs, size_t pos)`
-  - `browser_doc_index` (function, line 367) `int browser_doc_index(const browser_state *bs)`
-  - `browser_back` (function, line 375) `browser_status browser_back(browser_state *bs)`
-  - `browser_forward` (function, line 388) `browser_status browser_forward(browser_state *bs)`
-  - `browser_can_back` (function, line 401) `int browser_can_back(const browser_state *bs)`
-  - `browser_can_forward` (function, line 405) `int browser_can_forward(const browser_state *bs)`
-  - `browser_current_url` (function, line 409) `const char *browser_current_url(const browser_state *bs)`
-  - `browser_url_bar_selection` (function, line 414) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
-  - `browser_url_bar_delete_selection` (function, line 425) `int browser_url_bar_delete_selection(browser_state *bs)`
-  - `browser_url_bar_insert` (function, line 435) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
-  - `browser_url_bar_backspace` (function, line 450) `browser_status browser_url_bar_backspace(browser_state *bs)`
-  - `browser_url_bar_delete` (function, line 463) `browser_status browser_url_bar_delete(browser_state *bs)`
-  - `step_cursor` (function, line 474) `static void step_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_move_cursor` (function, line 481) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_extend_cursor` (function, line 488) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_set_cursor` (function, line 494) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
-  - `browser_url_bar_select_all` (function, line 502) `browser_status browser_url_bar_select_all(browser_state *bs)`
-  - `browser_url_bar_clear` (function, line 509) `browser_status browser_url_bar_clear(browser_state *bs)`
-  - `browser_set_page` (function, line 518) `browser_status browser_set_page(browser_state *bs, const char *title,
-                           ...`
-  - `browser_set_status` (function, line 540) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
-  - `browser_status_text` (function, line 554) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
-  - `host_equal` (function, line 562) `static int host_equal(const char *a, const char *b)`
-  - `browser_is_exception` (function, line 573) `int browser_is_exception(const browser_state *bs, const char *host)`
-  - `browser_add_exception` (function, line 581) `browser_status browser_add_exception(browser_state *bs, const char *host)`
-  - `browser_closed_push` (function, line 599) `browser_status browser_closed_push(browser_closed *c, const char *url)`
-  - `browser_closed_pop` (function, line 614) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
-  - `browser_commit_pending` (function, line 626) `void browser_commit_pending(browser_state *bs)`
-  - `browser_abort_pending` (function, line 631) `int browser_abort_pending(browser_state *bs)`
-  - `browser_has_pending` (function, line 661) `int browser_has_pending(const browser_state *bs)`
-  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
-- Depends on: `include/about_page.h`, `include/browser.h`, `include/url.h`, `include/utf8_step.h`, `include/util.h`
-
-## src/cached_fetch.c
-- Doc: trace: fetcher, and so the same policy, as an uncached request.  #define _POSIX_C_SOURCE 200809L...
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `trace` (function, line 18) `static void trace(const char *what, const char *url)`
-  - `cf_set_store` (function, line 22) `void cf_set_store(hc_store *store)`
-  - `cf_store` (function, line 23) `hc_store *cf_store(void)`
-  - `cacheable_request` (function, line 26) `static int cacheable_request(const sf_config *cfg, const char *url)`
-  - `copy_val` (function, line 33) `static void copy_val(char *dst, size_t cap, const char *src)`
-  - `meta_from_response` (function, line 40) `static void meta_from_response(hc_meta *m, const sf_response *r, const char *url, time_t now)`
-  - `response_from_cache` (function, line 53) `static int response_from_cache(sf_response *out, const hc_meta *m, uint8_t *body, size_t len)`
-  - `remember` (function, line 77) `static void remember(hc_store *store, const char *partition, const char *url,
-                   ...`
-  - `cf_get_with` (function, line 85) `sf_status cf_get_with(hc_store *store, cf_fetch_fn fetch, const char *partition, const char *url,...`
-  - `cf_get` (function, line 133) `sf_status cf_get(const char *partition, const char *url, sf_config *cfg, sf_response *out,
-      ...`
-  - `redirect_load` (function, line 140) `static int redirect_load(void *ctx, const char *from, time_t now, char *out, size_t cap)`
-  - `redirect_save` (function, line 144) `static void redirect_save(void *ctx, const char *from, const char *to, time_t now)`
-  - `cf_attach_redirect_memory` (function, line 148) `void cf_attach_redirect_memory(hc_store *store)`
-  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
-- Depends on: `include/cached_fetch.h`
 
 
 Next: [KB_src_p2.md](KB_src_p2.md)

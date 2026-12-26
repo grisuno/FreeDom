@@ -25,7 +25,7 @@ flowchart LR
 
 ### `jev_install`
 
-`function` | [src/js_event_model.c:160](../../src/js_event_model.c#L160)
+`function` | [src/js_event_model.c:168](../../src/js_event_model.c#L168)
 
 ```c
 int jev_install(js_context *jc)

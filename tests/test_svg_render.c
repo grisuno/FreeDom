@@ -513,6 +513,24 @@ static void test_use_bomb(void **state) {
     free(im);
 }
 
+/* spec/svg_render.md 4g: Google's logo is a picture cut by `clip-path: path()`. */
+static void test_clip_path_function(void **state) {
+    (void)state;
+    static const char *const ok = "<svg viewBox='0 0 48 48'><g style=\"clip-path: path(evenodd, 'M0,0h8v8z');\">"
+                                  "<image width='48' height='48' href='data:image/png;base64,AA'/></g><rect width='2' height='2'/></svg>";
+    sv_image *im = parse_ok(ok);
+    assert_int_equal(im->nclip, 1);
+    assert_int_equal(im->shapes[0].kind, SV_PATH);
+    assert_true(im->shapes[0].clip_geometry && im->shapes[0].count == 4 && im->shapes[0].fill_even_odd);
+    assert_int_equal(im->shapes[1].kind, SV_IMAGE);
+    assert_int_equal(im->shapes[1].clip, 0);
+    assert_int_equal(im->shapes[2].clip, -1);
+    free(im);
+    im = parse_ok("<svg viewBox='0 0 9 9'><rect width='9' height='9' style=\"clip-path:path('M0,0h8\"/></svg>");
+    assert_int_equal(im->nclip, 0);                    /* unclosed: no clip */
+    free(im);
+}
+
 static void test_clip_mask_image(void **state) {
     (void)state;
     static const char m[] =
@@ -557,6 +575,7 @@ int main(void) {
         cmocka_unit_test(test_use_fills_the_used_box),
         cmocka_unit_test(test_use_bomb),
         cmocka_unit_test(test_clip_mask_image),
+        cmocka_unit_test(test_clip_path_function),
         cmocka_unit_test(test_null_args),
         cmocka_unit_test(test_empty_and_garbage_do_not_parse),
         cmocka_unit_test(test_dimensions_and_viewbox),

@@ -152,7 +152,7 @@ Returns how many there are, at most SM_MAX_ROWS. NULL opts has none. visible: hi
 int sm_current(const char *opts, int choice, sm_opt *out);
 ```
 
-The option a select shows and submits: number `choice` when it is one (what the user picked), else the last selected, else the first enabled.
+The option a select shows and submits: number [`choice`](src.shims.svg_attrs.js.md#choice) when it is one (what the user picked), else the last selected, else the first enabled.
 
 1 and *out, or 0 when it has none.
 

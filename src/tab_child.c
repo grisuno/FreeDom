@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "tab_internal.h"
+#include "sri.h"
 #include "js_webauthn.h"
 #include "gl_wire.h"
 
@@ -543,42 +544,53 @@ void child_net_drain(child_state *cs, int settle_ms) {
     }
 }
 
-/* Hands a parser-inserted <script async src> to the page's dynamic-script loader (js_dom_ext
- * __startParserAsync). The src travels as a JS string literal: every byte outside [A-Za-z0-9] is
- * escaped (\xHH below 0x80, %HH above, which is what a URL means by it), so no src can close the
- * literal. 0 = handed over; -1 = not available (the caller fetches it the blocking way). */
-int child_start_parser_async(child_state *cs, const char *src) {
-    if (cs->js == NULL || src == NULL) return -1;
-    size_t n = strlen(src);
-    if (n > URL_MAX_LEN) return -1;
-    static const char pre[] = "typeof __startParserAsync==='function'?(__startParserAsync(\"";
-    static const char post[] = "\"),1):0";
-    size_t cap = sizeof pre + n * 4 + sizeof post + 1;
-    char *code = (char *)malloc(cap);
-    if (code == NULL) return -1;
-    size_t w = 0;
-    memcpy(code, pre, sizeof pre - 1);
-    w = sizeof pre - 1;
+/* Writes s at w as the inside of a JS string literal: every byte outside [A-Za-z0-9] is escaped (\xHH below
+ * 0x80, %HH above, which is what a URL means by it), so no value can close the literal. Up to 4 bytes each. */
+static char *put_literal(char *w, const char *s) {
     static const char hex[] = "0123456789abcdef";
-    for (size_t i = 0; i < n; ++i) {
-        unsigned char c = (unsigned char)src[i];
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
-            code[w++] = (char)c;
-        } else if (c < 0x80) {
-            code[w++] = '\\'; code[w++] = 'x'; code[w++] = hex[c >> 4]; code[w++] = hex[c & 15];
-        } else {
-            code[w++] = '%'; code[w++] = hex[c >> 4]; code[w++] = hex[c & 15];
-        }
+    for (; *s != '\0'; ++s) {
+        const unsigned char c = (unsigned char)*s;
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) { *w++ = (char)c; continue; }
+        if (c < 0x80) { *w++ = '\\'; *w++ = 'x'; } else *w++ = '%';
+        *w++ = hex[c >> 4];
+        *w++ = hex[c & 15];
     }
-    memcpy(code + w, post, sizeof post - 1);
+    return w;
+}
+
+/* Hands a parser-inserted <script async src> to the page's dynamic-script loader (js_dynscript
+ * __startParserAsync), with its integrity. 0 = handed over; -1 = not available (the caller fetches it the
+ * blocking way). */
+int child_start_parser_async(child_state *cs, const char *src, const char *integrity) {
+    if (cs->js == NULL || src == NULL) return -1;
+    const char *meta = integrity != NULL ? integrity : "";
+    const size_t n = strlen(src), m = strlen(meta);
+    if (n > URL_MAX_LEN || m > URL_MAX_LEN) return -1;
+    static const char pre[] = "typeof __startParserAsync==='function'?(__startParserAsync(\"";
+    static const char mid[] = "\",\"", post[] = "\"),1):0";
+    char *code = (char *)malloc(sizeof pre + sizeof mid + sizeof post + (n + m) * 4);
+    if (code == NULL) return -1;
+    memcpy(code, pre, sizeof pre - 1);
+    char *w = put_literal(code + sizeof pre - 1, src);
+    memcpy(w, mid, sizeof mid - 1);
+    w = put_literal(w + sizeof mid - 1, meta);
+    memcpy(w, post, sizeof post - 1);
     w += sizeof post - 1;
     js_result r;
     memset(&r, 0, sizeof r);
-    int ok = js_eval(cs->js, code, w, &r) == JS_OK && r.value != NULL && strcmp(r.value, "1") == 0;
+    int ok = js_eval(cs->js, code, (size_t)(w - code), &r) == JS_OK && r.value != NULL && strcmp(r.value, "1") == 0;
     js_result_free(&r);
     free(code);
     if (ok) (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
     return ok ? 0 : -1;
+}
+
+int child_sri_ok(child_state *cs, const char *integrity, const char *body, size_t len, const char *url) {
+    if (sri_ok(integrity, body, len)) return 1;
+    char msg[512];
+    int m = snprintf(msg, sizeof msg, SRI_REFUSED "%s", url);
+    if (m > 0) (void)fb_buffer_push(&cs->log, FB_ERROR, msg, (size_t)m < sizeof msg ? (size_t)m : sizeof msg - 1);
+    return 0;
 }
 
 /* FREEDOM_JS_PROFILE=1: wall time of each worker load phase, on the worker's stderr. */

@@ -1,10 +1,10 @@
 # `src/video_controls.c`
 
-> Source: [src/video_controls.c:1](../../src/video_controls.c#L1) | language `c` | coverage 70.0% | [API index](../index.md)
+> Source: [src/video_controls.c:1](../../src/video_controls.c#L1) | language `c` | coverage 75.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`vcl_layout`](#vcl_layout), [`vcl_clamp_frac`](#vcl_clamp_frac), [`vcl_hit`](#vcl_hit), [`vcl_seg_duration`](#vcl_seg_duration), [`vcl_total`](#vcl_total), [`vcl_segment_at`](#vcl_segment_at), [`vcl_segment_start`](#vcl_segment_start), [`vcl_position`](#vcl_position), [`vcl_format_time`](#vcl_format_time)
+- **Functions:** [`vcl_layout`](#vcl_layout), [`vcl_layout_audio`](#vcl_layout_audio), [`vcl_add_buttons`](#vcl_add_buttons), [`vcl_clamp_frac`](#vcl_clamp_frac), [`vcl_hit`](#vcl_hit), [`vcl_seg_duration`](#vcl_seg_duration), [`vcl_total`](#vcl_total), [`vcl_segment_at`](#vcl_segment_at), [`vcl_segment_start`](#vcl_segment_start), [`vcl_position`](#vcl_position), [`vcl_format_time`](#vcl_format_time)
 
 ## Call Graph
 
@@ -27,7 +27,7 @@ flowchart LR
 
 ### `vcl_layout`
 
-`function` | [src/video_controls.c:15](../../src/video_controls.c#L15)
+`function` | [src/video_controls.c:33](../../src/video_controls.c#L33)
 
 ```c
 int vcl_layout(double x, double y, double w, double h, vcl_geom *g)
@@ -49,7 +49,63 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`vcl_layout`](#vcl_layout) (include/video_controls.h:47).
+> **Inherited:** Documentation from [`vcl_layout`](#vcl_layout) (include/video_controls.h:58).
+
+---
+
+<a id="vcl_layout_audio"></a>
+
+### `vcl_layout_audio`
+
+`function` | [src/video_controls.c:41](../../src/video_controls.c#L41)
+
+```c
+int vcl_layout_audio(double x, double y, double w, double h, vcl_geom *g)
+```
+
+The bar of an <audio>, which is all there is of it: the whole rect.
+
+0 when the rect is under VCL_AUDIO_MIN_H or VCL_MIN_W.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `x` | `double` |  |  |
+| `y` | `double` |  |  |
+| `w` | `double` |  |  |
+| `h` | `double` |  |  |
+| `g` | `vcl_geom *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`vcl_layout_audio`](#vcl_layout_audio) (include/video_controls.h:62).
+
+---
+
+<a id="vcl_add_buttons"></a>
+
+### `vcl_add_buttons`
+
+`function` | [src/video_controls.c:61](../../src/video_controls.c#L61)
+
+```c
+void vcl_add_buttons(vcl_geom *g, int sound, int full)
+```
+
+Takes room from the track for what is asked, from the right: fullscreen, then the mute button, then its volume line.
+
+What would leave the track under VCL_TRACK_MIN stays out.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `g` | `vcl_geom *` |  |  |
+| `sound` | `int` |  |  |
+| `full` | `int` |  |  |
+
+> **Inherited:** Documentation from [`vcl_add_buttons`](#vcl_add_buttons) (include/video_controls.h:66).
 
 ---
 
@@ -57,7 +113,7 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ### `vcl_clamp_frac`
 
-`function` | [src/video_controls.c:34](../../src/video_controls.c#L34)
+`function` | [src/video_controls.c:82](../../src/video_controls.c#L82)
 
 ```c
 double vcl_clamp_frac(double f)
@@ -73,7 +129,7 @@ Clamps a seek fraction to [0,1]; NaN => 0.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`vcl_clamp_frac`](#vcl_clamp_frac) (include/video_controls.h:71).
+> **Inherited:** Documentation from [`vcl_clamp_frac`](#vcl_clamp_frac) (include/video_controls.h:90).
 
 ---
 
@@ -81,7 +137,7 @@ Clamps a seek fraction to [0,1]; NaN => 0.
 
 ### `vcl_hit`
 
-`function` | [src/video_controls.c:39](../../src/video_controls.c#L39)
+`function` | [src/video_controls.c:87](../../src/video_controls.c#L87)
 
 ```c
 vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double py, double *frac)
@@ -97,7 +153,7 @@ vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double
 | `py` | `double` |  |  |
 | `frac` | `double *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`page_key_default`](gui.bui_keys.c.md#page_key_default)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`page_key_default`](gui.bui_keys.c.md#page_key_default), [`media_bar_press`](gui.bui_mse.c.md#media_bar_press), [`media_bars_stale`](gui.bui_mse.c.md#media_bars_stale), [`paint_media_bar`](gui.bui_mse.c.md#paint_media_bar)
 
 ---
 
@@ -105,7 +161,7 @@ vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double
 
 ### `vcl_seg_duration`
 
-`function` | [src/video_controls.c:54](../../src/video_controls.c#L54)
+`function` | [src/video_controls.c:107](../../src/video_controls.c#L107)
 
 ```c
 double vcl_seg_duration(double d)
@@ -121,7 +177,7 @@ Sanitised duration of one segment: non-finite or negative => 0, capped.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`vcl_seg_duration`](#vcl_seg_duration) (include/video_controls.h:55).
+> **Inherited:** Documentation from [`vcl_seg_duration`](#vcl_seg_duration) (include/video_controls.h:74).
 
 *Called by:* [`vcl_segment_at`](#vcl_segment_at), [`vcl_segment_start`](#vcl_segment_start), [`vcl_total`](#vcl_total)
 
@@ -131,7 +187,7 @@ Sanitised duration of one segment: non-finite or negative => 0, capped.
 
 ### `vcl_total`
 
-`function` | [src/video_controls.c:59](../../src/video_controls.c#L59)
+`function` | [src/video_controls.c:112](../../src/video_controls.c#L112)
 
 ```c
 double vcl_total(const hls_playlist *pl)
@@ -149,7 +205,7 @@ Always finite.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`vcl_total`](#vcl_total) (include/video_controls.h:58).
+> **Inherited:** Documentation from [`vcl_total`](#vcl_total) (include/video_controls.h:77).
 
 *Calls:* [`vcl_seg_duration`](#vcl_seg_duration)
 
@@ -159,7 +215,7 @@ Always finite.
 
 ### `vcl_segment_at`
 
-`function` | [src/video_controls.c:66](../../src/video_controls.c#L66)
+`function` | [src/video_controls.c:119](../../src/video_controls.c#L119)
 
 ```c
 size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)
@@ -185,7 +241,7 @@ size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)
 
 ### `vcl_segment_start`
 
-`function` | [src/video_controls.c:82](../../src/video_controls.c#L82)
+`function` | [src/video_controls.c:135](../../src/video_controls.c#L135)
 
 ```c
 double vcl_segment_start(const hls_playlist *pl, size_t idx)
@@ -202,7 +258,7 @@ Start time (s) of segment idx (clamped).
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`vcl_segment_start`](#vcl_segment_start) (include/video_controls.h:65).
+> **Inherited:** Documentation from [`vcl_segment_start`](#vcl_segment_start) (include/video_controls.h:84).
 
 *Calls:* [`vcl_seg_duration`](#vcl_seg_duration)
 
@@ -212,7 +268,7 @@ Start time (s) of segment idx (clamped).
 
 ### `vcl_position`
 
-`function` | [src/video_controls.c:90](../../src/video_controls.c#L90)
+`function` | [src/video_controls.c:143](../../src/video_controls.c#L143)
 
 ```c
 double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total)
@@ -231,7 +287,7 @@ Playback position: base_s + (pts_us - pts0_us)/1e6, clamped to [0,total].
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`vcl_position`](#vcl_position) (include/video_controls.h:68).
+> **Inherited:** Documentation from [`vcl_position`](#vcl_position) (include/video_controls.h:87).
 
 ---
 
@@ -239,7 +295,7 @@ Playback position: base_s + (pts_us - pts0_us)/1e6, clamped to [0,total].
 
 ### `vcl_format_time`
 
-`function` | [src/video_controls.c:99](../../src/video_controls.c#L99)
+`function` | [src/video_controls.c:152](../../src/video_controls.c#L152)
 
 ```c
 size_t vcl_format_time(double seconds, char *buf, size_t cap)
@@ -259,6 +315,6 @@ Negative/NaN => 0:00.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`vcl_format_time`](#vcl_format_time) (include/video_controls.h:75).
+> **Inherited:** Documentation from [`vcl_format_time`](#vcl_format_time) (include/video_controls.h:94).
 
 ---

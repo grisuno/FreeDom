@@ -18,9 +18,15 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_fuzz_fuzz_webfont_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
     n_include_webfont_h__wf_list_free["webfont.wf_list_free"]
+    n_include_webfont_h__wf_new_faces["webfont.wf_new_faces"]
+    n_include_webfont_h__wf_only_faces["webfont.wf_only_faces"]
     n_include_webfont_h__wf_scan["webfont.wf_scan"]
+    n_include_webfont_h__wf_weights_used["webfont.wf_weights_used"]
     n_fuzz_fuzz_webfont_c__LLVMFuzzerTestOneInput -.-> n_include_webfont_h__wf_list_free
+    n_fuzz_fuzz_webfont_c__LLVMFuzzerTestOneInput -.-> n_include_webfont_h__wf_new_faces
+    n_fuzz_fuzz_webfont_c__LLVMFuzzerTestOneInput -.-> n_include_webfont_h__wf_only_faces
     n_fuzz_fuzz_webfont_c__LLVMFuzzerTestOneInput -.-> n_include_webfont_h__wf_scan
+    n_fuzz_fuzz_webfont_c__LLVMFuzzerTestOneInput -.-> n_include_webfont_h__wf_weights_used
 ```
 
 ## Functions
@@ -29,7 +35,7 @@ flowchart LR
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_webfont.c:11](../../fuzz/fuzz_webfont.c#L11)
+`function` | [fuzz/fuzz_webfont.c:13](../../fuzz/fuzz_webfont.c#L13)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
@@ -44,6 +50,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`wf_list_free`](include.webfont.h.md#wf_list_free), [`wf_scan`](include.webfont.h.md#wf_scan)
+*Calls:* [`wf_list_free`](include.webfont.h.md#wf_list_free), [`wf_new_faces`](include.webfont.h.md#wf_new_faces), [`wf_only_faces`](include.webfont.h.md#wf_only_faces), [`wf_scan`](include.webfont.h.md#wf_scan), [`wf_weights_used`](include.webfont.h.md#wf_weights_used)
 
 ---

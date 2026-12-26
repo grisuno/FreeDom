@@ -16,14 +16,16 @@
 #include "xfer_loop.h"
 #include "anti_fp.h"
 #include "url.h"
+#include "url_clean.h"
 #include "request_policy.h"
-#include "cookie.h"
+#include "cookie_jar.h"
 #include "header_ops.h"
 #include "net_guard.h"
 #include "wire_tls.h"
 
 #include <stdlib.h>
 #include <string.h>
+#include <sys/random.h>
 #include <strings.h>
 #include <pthread.h>
 #include <time.h>
@@ -69,144 +71,29 @@ static long ci_index(const char *haystack, const char *needle) {
     return -1;
 }
 
-/* --- ephemeral cookie jar (in-memory, zero persistence, Zero Knowledge) --- */
-
-static CURLSH *sf_share = NULL;
-/* One mutex PER shared data kind: libcurl may take the resolver lock while a cookie
- * operation is in flight on another handle, and a single non-recursive mutex would deadlock. */
-static pthread_mutex_t sf_share_locks[CURL_LOCK_DATA_LAST] = {
-    [0 ... CURL_LOCK_DATA_LAST - 1] = PTHREAD_MUTEX_INITIALIZER
-};
-
-static void sf_share_lock(CURL *handle, curl_lock_data data,
-                          curl_lock_access access, void *userptr) {
-    (void)handle; (void)access; (void)userptr;
-    if ((int)data >= 0 && data < CURL_LOCK_DATA_LAST) pthread_mutex_lock(&sf_share_locks[data]);
-}
-
-static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr) {
-    (void)handle; (void)userptr;
-    if ((int)data >= 0 && data < CURL_LOCK_DATA_LAST) pthread_mutex_unlock(&sf_share_locks[data]);
-}
-
 /* --- public: defaults --- */
 
 void sf_global_init(void) {
     /* Refcounted by libcurl; the first call from the main thread does the real (not
      * thread-safe) global setup so later per-thread curl_easy_init calls are safe. */
     curl_global_init(CURL_GLOBAL_DEFAULT);
-
-    /* In-memory cookie jar shared across ALL requests so Set-Cookie from a POST
-     * login survives the redirect GET. Zero Knowledge: never persisted to disk.
-     * Created once: a second call used to replace the share, leaking the first and
-     * silently dropping the session's cookies and pooled connections with it. */
-    if (sf_share != NULL) return;
-    sf_share = curl_share_init();
-    if (sf_share != NULL) {
-        curl_share_setopt(sf_share, CURLSHOPT_SHARE, CURL_LOCK_DATA_COOKIE);
-        /* One resolver cache for all handles: strace showed ~10 connect() calls per fetch
-         * (DNS retries + happy-eyeballs) because every handle resolved from scratch. */
-        curl_share_setopt(sf_share, CURLSHOPT_SHARE, CURL_LOCK_DATA_DNS);
-        curl_share_setopt(sf_share, CURLSHOPT_LOCKFUNC, sf_share_lock);
-        curl_share_setopt(sf_share, CURLSHOPT_UNLOCKFUNC, sf_share_unlock);
-    }
-}
-
-/* Extracts host + path from a validated https url into caller buffers (path defaults
- * to "/"). Returns 0 on success, -1 on failure. */
-static int sf_url_host_path(const char *url, char *host, size_t hostsz,
-                            char *path, size_t pathsz) {
-    url_parts p;
-    if (url_split(url, &p) != URL_OK || p.hostname_len == 0
-        || p.hostname_len >= hostsz) return -1;
-    memcpy(host, p.hostname, p.hostname_len); host[p.hostname_len] = '\0';
-    if (p.pathname_len == 0 || pathsz < 2) {
-        if (pathsz >= 2) { path[0] = '/'; path[1] = '\0'; }
-    } else {
-        size_t pl = (p.pathname_len < pathsz - 1) ? p.pathname_len : pathsz - 1;
-        memcpy(path, p.pathname, pl); path[pl] = '\0';
-    }
-    return 0;
 }
 
 #define SF_COOKIE_HEADER_MAX 32768u
 
-/* The jar is libcurl's share; a handle opened on it reads and writes it (spec/cookie.md). */
-static CURL *jar_open(void) {
-    CURL *h = sf_share != NULL ? curl_easy_init() : NULL;
-    if (h == NULL) return NULL;
-    curl_easy_setopt(h, CURLOPT_SHARE, sf_share);
-    curl_easy_setopt(h, CURLOPT_COOKIEFILE, "");
-    return h;
-}
+static const char *top_of(const sf_config *c) { return c->top_url != NULL ? c->top_url : c->referrer_url; }
 
-char **sf_cookie_lines(size_t *n) {
-    *n = 0;
-    CURL *h = jar_open();
-    if (h == NULL) return NULL;
-    struct curl_slist *list = NULL;
-    curl_easy_getinfo(h, CURLINFO_COOKIELIST, &list);
-    size_t k = 0;
-    for (struct curl_slist *c = list; c != NULL; c = c->next) ++k;
-    char **v = k > 0 ? (char **)calloc(k, sizeof *v) : NULL;
-    for (struct curl_slist *c = list; v != NULL && c != NULL; c = c->next)
-        if ((v[*n] = strdup(c->data)) != NULL) ++*n;
-    curl_slist_free_all(list);
-    curl_easy_cleanup(h);
-    return v;
+/* What sets this run's Tor circuits apart from the last one's; NULL without randomness. */
+static char           g_circuit[33];
+static pthread_once_t g_circuit_once = PTHREAD_ONCE_INIT;
+static void circuit_make(void) {
+    unsigned char b[16];
+    if (getrandom(b, sizeof b, 0) != (ssize_t)sizeof b) return;
+    for (size_t i = 0; i < sizeof b; ++i) (void)snprintf(g_circuit + 2 * i, 3, "%02x", b[i]);
 }
-
-void sf_cookie_lines_free(char **v, size_t n) {
-    for (size_t i = 0; v != NULL && i < n; ++i) free(v[i]);
-    free(v);
-}
-
-int sf_cookie_store(const char *line) {
-    ck_cookie c;
-    char host[CK_MAX_ATTR + 1];
-    if (ck_parse_line(line, &c) != 0 || c.domain.n >= sizeof host) return -1;
-    CURL *h = jar_open();
-    if (h == NULL) return -1;
-    CURLcode rc = curl_easy_setopt(h, CURLOPT_COOKIELIST, line);
-    curl_easy_cleanup(h);
-    return rc == CURLE_OK ? 0 : -1;
-}
-
-static char *cookies_for(const char *url, int http_only) {
-    char host[256], path[2048];
-    if (url == NULL || sf_url_host_path(url, host, sizeof host, path, sizeof path) != 0) return NULL;
-    size_t n = 0;
-    char **v = sf_cookie_lines(&n);
-    char *s = ck_document((const char *const *)v, n, host, path, (long long)time(NULL), http_only);
-    sf_cookie_lines_free(v, n);
-    return s;
-}
-
-size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz) {
-    if (out == NULL || outsz == 0) return 0;
-    out[0] = '\0';
-    char *s = cookies_for(url, 1);
-    size_t n = s != NULL ? strlen(s) : 0;
-    if (n > 0 && n < outsz) memcpy(out, s, n + 1);
-    else n = 0;
-    free(s);
-    return n;
-}
-
-char *sf_document_cookie(const char *url, const char *set) {
-    char host[256], path[2048];
-    ck_cookie c, old;
-    if (url == NULL || sf_url_host_path(url, host, sizeof host, path, sizeof path) != 0) return NULL;
-    if (set != NULL && ck_from_script(set, host, path, (long long)time(NULL), &c) == 0) {
-        char line[CK_MAX_LINE];
-        size_t n = 0;
-        char **v = sf_cookie_lines(&n);
-        int taken = 0;
-        for (size_t i = 0; i < n && !taken; ++i) taken = ck_parse_line(v[i], &old) == 0 && ck_shadowed(&c, &old);
-        sf_cookie_lines_free(v, n);
-        if (!taken && ck_line(&c, line, sizeof line) > 0) (void)sf_cookie_store(line);
-    }
-    return cookies_for(url, 0);
+static const char *circuit_secret(void) {
+    pthread_once(&g_circuit_once, circuit_make);
+    return g_circuit[0] != '\0' ? g_circuit : NULL;
 }
 
 sf_config sf_config_default(void) {
@@ -225,6 +112,7 @@ sf_config sf_config_default(void) {
     c.insecure = 0;
     c.impersonate = 0; /* default hardened PQ-hybrid ClientHello; opt-in per trusted host */
     c.referrer_url = NULL;
+    c.top_url = NULL;
     c.redirect_from = NULL;
     c.dest = RQM_DOCUMENT;
     c.nav_from = NULL;
@@ -520,6 +408,8 @@ typedef struct fetch_ctx {
     void      (*phase_cb)(void *ctx, sf_xfer_phase phase, int64_t now, int64_t total);
     char        hdr_all[SF_RESPONSE_HEADERS_MAX]; /* final hop's header lines, status line excluded */
     size_t      hdr_len;
+    char       *set_cookies;     /* owned: the answer's Set-Cookie values, one per line */
+    size_t      set_cookies_len;
     /* Private-network guard (spec/net_guard.md): who asked, and whether a connection
      * was refused for it (turns the transport's generic failure into SF_ERR_PRIVATE_NET). */
     ng_request  guard;
@@ -618,6 +508,20 @@ static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl) {
     cap->have = 1;
 }
 
+#define SF_SET_COOKIES_MAX (256u * 1024u)
+
+static void keep_set_cookie(fetch_ctx *ctx, const char *line, size_t n) {
+    const char *v = line + sizeof "set-cookie:" - 1;
+    n -= (size_t)(v - line);
+    if (ctx->set_cookies_len + n + 2 > SF_SET_COOKIES_MAX) return;
+    char *g = (char *)realloc(ctx->set_cookies, ctx->set_cookies_len + n + 2);
+    if (g == NULL) return;
+    ctx->set_cookies = g;
+    for (size_t i = 0; i < n && v[i] != '\r' && v[i] != '\n'; ++i) g[ctx->set_cookies_len++] = v[i];
+    g[ctx->set_cookies_len++] = '\n';
+    g[ctx->set_cookies_len] = '\0';
+}
+
 /* Fires for every HTTP response (status line + headers) even when there is no
  * body, so it is the reliable point to snapshot the negotiated TLS state. */
 static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata) {
@@ -638,6 +542,8 @@ static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata
      * hop, so what remains is the FINAL response's. Set-Cookie never reaches script. */
     if (ci_starts_with(line, "http/")) {
         ctx->hdr_len = 0;
+    } else if (n == m && ci_starts_with(line, "set-cookie:")) {
+        keep_set_cookie(ctx, line, m);
     } else if (!ci_starts_with(line, "set-cookie") && memchr(line, ':', m) != NULL) {
         size_t ll = m;
         while (ll > 0 && (line[ll - 1] == '\r' || line[ll - 1] == '\n')) --ll;
@@ -790,9 +696,9 @@ static void sf_guard_init(fetch_ctx *ctx, const char *url, const sf_config *loca
     if (initiator == NULL) return;
     ctx->guard.initiator_host = ctx->guard_host;
     char target[SF_GUARD_HOST_MAX], scratch[2];
-    if (sf_url_host_path(initiator, ctx->guard_host, sizeof ctx->guard_host,
+    if (cj_url_parts(initiator, ctx->guard_host, sizeof ctx->guard_host,
                          scratch, sizeof scratch) != 0) { ctx->guard_host[0] = '\0'; return; }
-    if (sf_url_host_path(url, target, sizeof target, scratch, sizeof scratch) != 0) return;
+    if (cj_url_parts(url, target, sizeof target, scratch, sizeof scratch) != 0) return;
     if (strcasecmp(target, ctx->guard_host) == 0) { ctx->guard.same_site = 1; return; }
     /* A registrable domain is a property of names; two literals are one site only
      * when they are the same literal. */
@@ -1008,6 +914,16 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
                          (local->proxy_type == SF_PROXY_HTTP)
                              ? (long)CURLPROXY_HTTP
                              : (long)CURLPROXY_SOCKS5_HOSTNAME);
+        if (local->proxy_type != SF_PROXY_HTTP) {   /* Tor: another circuit, so another exit, for each site */
+            char site[CJ_SITE_MAX];
+            const char *run = circuit_secret();
+            if (run == NULL) return SF_ERR_INTERNAL;
+            cj_site(url, top_of(local), site);
+            curl_easy_setopt(curl, CURLOPT_PROXYUSERNAME, site);
+            curl_easy_setopt(curl, CURLOPT_PROXYPASSWORD, run);
+        }
+    } else if (local->doh && curl_easy_setopt(curl, CURLOPT_DOH_URL, SF_DOH_URL) != CURLE_OK) {
+        return SF_ERR_NETWORK;
     }
     /* TLS 1.3 is the floor everywhere except the explicit allowlist override, which
      * lowers the floor to TLS 1.2 (1.3 still the ceiling, so it is preferred). The
@@ -1132,14 +1048,14 @@ static void lines_put(char *out, size_t cap, size_t *n, const char *name, const 
 }
 
 /* The request's header lines as the extensions see them, those libcurl writes itself included. */
-static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local) {
+static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local, const char *jar, ck_samesite may) {
     size_t cap = SF_COOKIE_HEADER_MAX + SF_MAX_URL + 4096, n = 0;
     for (const struct curl_slist *i = h; i != NULL; i = i->next) cap += strlen(i->data) + 1;
-    char *out = (char *)malloc(cap), *ck = (char *)malloc(SF_COOKIE_HEADER_MAX);
+    char *out = (char *)malloc(cap), *ck = local->no_cookies ? NULL : cj_cookies(jar, url, 1, may);
     char host[256], path[512];
-    if (out == NULL || ck == NULL) { free(out); free(ck); return NULL; }
+    if (out == NULL) { free(ck); return NULL; }
     out[0] = '\0';
-    if (sf_url_host_path(url, host, sizeof host, path, sizeof path) == 0) lines_put(out, cap, &n, "Host", host);
+    if (cj_url_parts(url, host, sizeof host, path, sizeof path) == 0) lines_put(out, cap, &n, "Host", host);
     lines_put(out, cap, &n, "User-Agent", sf_user_agent_or_default(local->user_agent));
     lines_put(out, cap, &n, "Accept-Encoding", sf_accept_encoding());
     for (const struct curl_slist *i = h; i != NULL; i = i->next) {
@@ -1151,7 +1067,7 @@ static char *sf_header_lines(const struct curl_slist *h, const char *url, const 
         out[n++] = '\n';
         out[n] = '\0';
     }
-    if (!local->no_cookies && sf_cookie_sent_for(url, ck, SF_COOKIE_HEADER_MAX) > 0) lines_put(out, cap, &n, "Cookie", ck);
+    if (ck != NULL && ck[0] != '\0' && strlen(ck) < SF_COOKIE_HEADER_MAX) lines_put(out, cap, &n, "Cookie", ck);
     free(ck);
     return out;
 }
@@ -1214,12 +1130,12 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
     CURL *curl = curl_easy_init();
     if (curl == NULL) { out->status = SF_ERR_OOM; return SF_ERR_OOM; }
 
-    /* Share the ephemeral cookie jar so cookies survive across requests (login ->
-     * redirect -> profile). The share is created once in sf_global_init; if it is
-     * NULL (init not called / OOM) we still proceed without cookies. */
-    if (sf_share != NULL && !local.no_cookies) {
-        curl_easy_setopt(curl, CURLOPT_SHARE, sf_share);
-    }
+    /* The jar of the site in the address bar, so cookies survive across requests (login ->
+     * redirect -> profile) and go nowhere else. */
+    char jar[CJ_SITE_MAX];
+    cj_site(url, top_of(&local), jar);
+    const ck_samesite may = cj_may_send(url, top_of(&local), local.referrer_url, local.nav_from, method);
+    int jar_how = local.no_cookies ? CJ_NONE : cj_attach(curl, jar, url, may);
     /* Enable libcurl's in-memory cookie engine on every handle. Even without the
      * share, this handles Set-Cookie within a single redirect chain (sf_get_follow). */
     curl_easy_setopt(curl, CURLOPT_COOKIEFILE, "");
@@ -1280,7 +1196,7 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
             && add_header(&hdrs, hbuf) != 0) { result = SF_ERR_OOM; goto done; }
     }
     if (local.hdr_cb != NULL) {
-        char *lines = sf_header_lines(hdrs, url, &local);
+        char *lines = sf_header_lines(hdrs, url, &local, jar, may);
         size_t n = SF_HDR_CANCEL;
         hdr_ops = (char *)malloc(HO_BLOCK_MAX);
         if (lines != NULL && hdr_ops != NULL) {
@@ -1289,7 +1205,11 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
         }
         free(lines);
         if (n == SF_HDR_CANCEL) { result = SF_ERR_CANCELLED; goto done; }
-        if (n > 0 && ho_removes(hdr_ops, "cookie")) curl_easy_setopt(curl, CURLOPT_SHARE, NULL);   /* and keeps none */
+        if (n > 0 && ho_removes(hdr_ops, "cookie")) {   /* and keeps none */
+            curl_easy_setopt(curl, CURLOPT_SHARE, NULL);
+            curl_easy_setopt(curl, CURLOPT_COOKIELIST, "ALL");
+            jar_how = CJ_NONE;
+        }
         if (n > 0 && sf_apply_header_ops(&hdrs, hdr_ops) != 0) { result = SF_ERR_OOM; goto done; }
     }
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, hdrs);
@@ -1302,7 +1222,7 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
      * to pay a full TLS 1.3 + ML-KEM handshake. libcurl only reuses a connection whose TLS
      * configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still
      * runs on the live SSL* of EVERY response. The pool belongs to one thread (spec/xfer_loop.md). */
-    CURLcode rc = xl_run(curl);
+    CURLcode rc = xl_run(curl, jar);
     if (rc != CURLE_OK) {
         result = ctx.guard_denied ? SF_ERR_PRIVATE_NET
                : (ctx.policy_denied != SF_OK) ? ctx.policy_denied
@@ -1370,6 +1290,8 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
             out->headers[ctx.hdr_len] = '\0';
         }
     }
+    cj_take(jar, url, ctx.set_cookies, jar_how);
+    if (!local.no_cookies && (ck_clears(out->headers) & CK_CLEAR_COOKIES)) cj_forget(jar, url);
     memcpy(out->etag, ctx.etag, sizeof out->etag);
     memcpy(out->last_modified, ctx.last_modified, sizeof out->last_modified);
     memcpy(out->cache_control, ctx.cache_control, sizeof out->cache_control);
@@ -1382,9 +1304,12 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
     curl_slist_free_all(hdrs);
     curl_easy_cleanup(curl);
     free(hdr_ops);
+    free(ctx.set_cookies);
     return SF_OK;
 
 done:
+    cj_take(jar, url, ctx.set_cookies, jar_how);
+    free(ctx.set_cookies);
     free(hdr_ops);
     free(ctx.sink.data);
     out->status = result;
@@ -1563,6 +1488,15 @@ sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
     return s;
 }
 
+/* What a permanent redirect of url is remembered under: the jar's site too, or a tracker that sends each
+ * visitor to a URL of their own would know them on every site. */
+static void redirect_key(const char *url, const sf_config *cfg, char out[SF_MAX_URL]) {
+    char site[CJ_SITE_MAX];
+    cj_site(url, top_of(cfg), site);
+    int n = snprintf(out, SF_MAX_URL, "%s|%s", site, url);
+    if (n < 0 || n >= (int)SF_MAX_URL) out[0] = '\0';
+}
+
 static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects) {
     if (url == NULL || out == NULL) return SF_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
@@ -1573,12 +1507,16 @@ static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int 
         out->status = SF_ERR_INVALID_URL;
         return SF_ERR_INVALID_URL;
     }
+    const int document = hop->cfg.dest == RQM_DOCUMENT;
+    if (document) (void)ucl_strip(url, current, sizeof current);
 
     for (int hops = 0; ; ++hops) {
+        char key[SF_MAX_URL];                     /* "" (too long): not remembered */
+        redirect_key(current, &hop->cfg, key);
         /* A permanent redirect already seen this session is not asked again: the next
          * hop is requested directly, under the full policy like any other hop. */
         char known[SF_MAX_URL];
-        if (hops < max_redirects && sf_rcache_get(current, time(NULL), known, sizeof known)) {
+        if (hops < max_redirects && key[0] != '\0' && sf_rcache_get(key, time(NULL), known, sizeof known)) {
             if (getenv("FREEDOM_TRACE_FETCH") != NULL)
                 fprintf(stderr, "redirect-memory %s -> %s\n", current, known);
             sf_status hs = hop_to(hop, current, known, "GET", NULL);
@@ -1613,8 +1551,11 @@ static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int 
             return rs;
         }
 
-        if ((out->http_code == 301 || out->http_code == 308) && !overlay)
-            (void)sf_rcache_put(current, next, time(NULL));
+        char clean[SF_MAX_URL];
+        if (document && !rp_same_site(current, next) && ucl_strip(next, clean, sizeof clean))
+            memcpy(next, clean, strlen(clean) + 1);
+        if ((out->http_code == 301 || out->http_code == 308) && !overlay && key[0] != '\0' && strcmp(current, next) != 0)
+            (void)sf_rcache_put(key, next, time(NULL));
         s = hop_to(hop, current, next, "GET", out);
         sf_response_free(out);
         if (s != SF_OK) { out->status = s; return s; }
@@ -1660,7 +1601,7 @@ static void ws_free(sf_ws *ws) {
     if (ws == NULL) return;
     if (ws->curl != NULL) curl_easy_cleanup(ws->curl);
     curl_slist_free_all(ws->hdrs);
-    if (ws->ctx != NULL) free(ws->ctx->sink.data);
+    if (ws->ctx != NULL) { free(ws->ctx->sink.data); free(ws->ctx->set_cookies); }
     free(ws->ctx);
     free(ws);
 }
@@ -1691,7 +1632,9 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     /* The upgrade request carries cookies: judged before it leaves, like any fetch. */
     ws->ctx->pre_enforce = !local.insecure;
     ws->ctx->pre_policy = local.policy;
-    if (sf_share != NULL) curl_easy_setopt(ws->curl, CURLOPT_SHARE, sf_share);
+    char jar[CJ_SITE_MAX];
+    cj_site(url, top_of(&local), jar);
+    int jar_how = cj_attach(ws->curl, jar, url, cj_may_send(url, top_of(&local), local.referrer_url, local.nav_from, "GET"));
     curl_easy_setopt(ws->curl, CURLOPT_COOKIEFILE, "");
 
     st = sf_setup_handle(ws->curl, url, &local, ws->ctx, "wss", &ws->hdrs, "GET");
@@ -1701,6 +1644,7 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     curl_easy_setopt(ws->curl, CURLOPT_CONNECT_ONLY, 2L);
 
     CURLcode rc = curl_easy_perform(ws->curl);
+    cj_take(jar, url, ws->ctx->set_cookies, jar_how);
     if (rc != CURLE_OK) {
         st = ws->ctx->guard_denied ? SF_ERR_PRIVATE_NET
            : (ws->ctx->policy_denied != SF_OK) ? ws->ctx->policy_denied

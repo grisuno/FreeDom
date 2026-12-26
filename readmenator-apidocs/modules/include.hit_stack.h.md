@@ -1,12 +1,12 @@
 # `include/hit_stack.h`
 
-> Source: [include/hit_stack.h:1](../../include/hit_stack.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/hit_stack.h:1](../../include/hit_stack.h#L1) | language `h` | coverage 42.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hs_elem`](#hs_elem)
 - **Type Aliases:** [`node`](#node)
-- **Functions:** [`hs_pick`](#hs_pick)
+- **Functions:** [`together`](#together), [`hs_pick`](#hs_pick)
 - **Macros:** [`HS_MAX_ELEMS`](#hs_max_elems), [`HS_MAX_CHAIN`](#hs_max_chain)
 
 ## Type Diagram
@@ -52,19 +52,39 @@ stacking ancestors compared per element; deeper ones tie by order
 
 ## Functions
 
+<a id="together"></a>
+
+### `together`
+
+`function` | [include/hit_stack.h:40](../../include/hit_stack.h#L40)
+
+```c
+* do not fit shrink together (5.5). */ int hs_holds(double w, double h, const double radius[4], double x, double y);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `5.5` |  |  |  |
+
+**Returns:** `* do not fit shrink`
+
+---
+
 <a id="hs_pick"></a>
 
 ### `hs_pick`
 
-`function` | [include/hit_stack.h:37](../../include/hit_stack.h#L37)
+`function` | [include/hit_stack.h:45](../../include/hit_stack.h#L45)
 
 ```c
-size_t hs_pick(const hs_elem *e, size_t n, double px, double py, dom_node_id *out, size_t cap);
+size_t hs_pick(const hs_elem *e, size_t n, dom_node_id *out, size_t cap);
 ```
 
 e[0,n) in tree order (a parent before its children, siblings in order).
 
-Writes the nodes whose box holds (px, py), half-open, topmost first; returns how many (<= cap).
+Writes the nodes whose box holds the point, topmost first; returns how many (<= cap).
 
 **Parameters**
 
@@ -72,8 +92,6 @@ Writes the nodes whose box holds (px, py), half-open, topmost first; returns how
 |---|---|---|---|
 | `e` | `hs_elem *` |  |  |
 | `n` | `size_t` |  |  |
-| `px` | `double` |  |  |
-| `py` | `double` |  |  |
 | `out` | `dom_node_id *` |  |  |
 | `cap` | `size_t` |  |  |
 

@@ -574,8 +574,8 @@ static tab *freebug_repl_worker(browser_window *w) {
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, wc.css);
     gui_seed_extensions(w, t, w->cur_top, 0);
-    tab_set_cookie_jar(t, wc.cookies ? sf_document_cookie : NULL);
-    seed_local_storage(w, t, wc.cookies);
+    tab_set_cookie_jar(t, wc.cookies ? sf_document_cookie : NULL, NULL);
+    seed_page_storage(w, t, wc.cookies);
     tab_set_viewport_w(t, gui_viewport_w(w));
     int prefers_dark = (!w->reader && w->theme_mode == UI_THEME_DARK);
     tab_page page;

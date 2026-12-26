@@ -39,6 +39,7 @@ flowchart LR
     n_src_css_counter_c__cnt_parse_decls["css_counter.cnt_parse_decls"]
     n_src_css_internal_h__css_motion_list["css_internal.css_motion_list"]
     n_src_css_internal_h__font_list_alias["css_internal.font_list_alias"]
+    n_src_flex_layout_c__fx_line_names_parse["flex_layout.fx_line_names_parse"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_rebase_c__css_parse --> n_src_css_rebase_c__css_parse_media
     n_src_css_rebase_c__css_parse_media --> n_src_css_rebase_c__css_parse_scoped
@@ -62,6 +63,7 @@ flowchart LR
     n_src_css_rebase_c__apply_decl -.-> n_src_css_counter_c__cnt_parse_decls
     n_src_css_rebase_c__apply_decl -.-> n_src_css_internal_h__css_motion_list
     n_src_css_rebase_c__apply_decl -.-> n_src_css_internal_h__font_list_alias
+    n_src_css_rebase_c__apply_decl -.-> n_src_flex_layout_c__fx_line_names_parse
     n_src_css_rebase_c__apply_decl -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -109,7 +111,7 @@ Viewport height (px) the sheet was parsed for: the initial containing block's.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_sheet_viewport_h`](#css_sheet_viewport_h) (include/css.h:1140).
+> **Inherited:** Documentation from [`css_sheet_viewport_h`](#css_sheet_viewport_h) (include/css.h:1148).
 
 ---
 
@@ -178,7 +180,7 @@ NULL on OOM. Caller frees.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:460).
+> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:476).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -326,7 +328,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `s` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1224).
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1232).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -399,7 +401,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, cons
 | `el` | `css_element *` |  |  |
 | `sheet` | `css_sheet *` |  |  |
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`wf_name_hash`](include.webfont.h.md#wf_name_hash), [`strncmp`](src.css_color.c.md#strncmp), [`cnt_parse_decls`](src.css_counter.c.md#cnt_parse_decls), [`css_motion_list`](src.css_internal.h.md#css_motion_list), [`font_list_alias`](src.css_internal.h.md#font_list_alias), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`wf_name_hash`](include.webfont.h.md#wf_name_hash), [`strncmp`](src.css_color.c.md#strncmp), [`cnt_parse_decls`](src.css_counter.c.md#cnt_parse_decls), [`css_motion_list`](src.css_internal.h.md#css_motion_list), [`font_list_alias`](src.css_internal.h.md#font_list_alias), [`fx_line_names_parse`](src.flex_layout.c.md#fx_line_names_parse), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -427,7 +429,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, cons
 
 ### `css_ua_heading_em`
 
-`function` | [src/css_rebase.c:1026](../../src/css_rebase.c#L1026)
+`function` | [src/css_rebase.c:1047](../../src/css_rebase.c#L1047)
 
 ```c
 double css_ua_heading_em(int level)
@@ -445,7 +447,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1372).
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1380).
 
 *Called by:* [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag)
 
@@ -455,7 +457,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_computed_font_size_for_tag`
 
-`function` | [src/css_rebase.c:1031](../../src/css_rebase.c#L1031)
+`function` | [src/css_rebase.c:1052](../../src/css_rebase.c#L1052)
 
 ```c
 double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
@@ -481,7 +483,7 @@ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, c
 
 ### `computed_font_size`
 
-`function` | [src/css_rebase.c:1039](../../src/css_rebase.c#L1039)
+`function` | [src/css_rebase.c:1060](../../src/css_rebase.c#L1060)
 
 ```c
 double computed_font_size(const css_style *o, const css_element *el)

@@ -140,8 +140,12 @@ typedef struct sf_config {
      * request with SF_ERR_CANCELLED. NULL => every redirect is followed. */
     void *hop_ctx;
     int (*hop_cb)(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers);
+    int doh;                     /* names are looked up over https (SF_DOH_URL) unless a proxy resolves them; a
+                                  * failure there fails the request, never the system's resolver */
     const char *referrer_url;    /* document that asks for a subresource; also the initiator of the
                                   * private-network guard. NULL => top-level navigation */
+    const char *top_url;         /* the page in the address bar: cookies and remembered redirects are of its site
+                                  * (spec/cookie.md 4). NULL => referrer_url, and without one the URL itself */
     const char *origin;          /* an extension asks: this Origin, as it is, on every request;
                                   * NULL => what the initiator implies (rqm_origin) */
     const char *redirect_from;   /* URL of the hop whose redirect led here; set by the
@@ -264,6 +268,9 @@ typedef struct sf_response {
 #define SF_CONNECT_TIMEOUT_MS      8000L
 #define SF_SUBRESOURCE_TIMEOUT_MS  8000L
 #define SF_DEFAULT_MAX_REDIRECTS 10
+/* The resolver of sf_config.doh, by address: finding it asks nobody. Used only when the user turns it on. */
+#define SF_DOH_URL "https://9.9.9.9/dns-query"
+
 #define SF_MAX_URL             8192u  /* hard cap for any single URL we will act on (matches URL_MAX_LEN; modern bundler URLs exceed 2 KiB) */
 
 /* Initialises process-global transport state (libcurl/OpenSSL) once, from the main
@@ -276,17 +283,17 @@ void sf_global_init(void);
 
 /* --- ephemeral session cookie jar (in-memory, never persisted) --- */
 
+/* One jar per site in the address bar (spec/cookie.md 4). top: the URL of that page; NULL = url is it. */
+
 /* The Cookie header url's request carries, HttpOnly ones included: for the extensions, never a page. */
-size_t sf_cookie_sent_for(const char *url, char *out, size_t outsz);
+size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz);
 
 /* document.cookie on the document at url (spec/cookie.md): set != NULL applies that assignment
  * first. What a script may read afterwards, malloc'd; NULL when url has no cookies at all. Only for
  * a trusted page (the caller gates). Safe from any thread. */
-char *sf_document_cookie(const char *url, const char *set);
+char *sf_document_cookie(const char *url, const char *top, const char *set);
 
-/* The jar's lines (cookie.h ck_parse_line), and one line put into it (a past expiry deletes). */
-char **sf_cookie_lines(size_t *n);
-void sf_cookie_lines_free(char **v, size_t n);
+/* Puts one jar line (cookie.h ck_parse_line) into the jar its own site has when visited. */
 int sf_cookie_store(const char *line);
 
 /* Returns a configuration with the secure defaults applied. */
@@ -458,9 +465,10 @@ sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *meth
                                const void *body, size_t body_len, sf_response *out,
                                int *downgraded, int allowlisted);
 
-/* Permanent-redirect memory: a 301/308 seen by sf_get_follow is remembered in RAM only
- * (never on disk) for a day, so the same URL is not asked twice. Remembering changes
- * WHEN a redirect is learned, never what policy the target is fetched under. */
+/* Permanent-redirect memory: a 301/308 seen by sf_get_follow is remembered in RAM
+ * for a day, so the same URL is not asked twice. Remembering changes
+ * WHEN a redirect is learned, never what policy the target is fetched under. sf_get_follow's `from` is
+ * "<site in the address bar>|<url>": a redirect one site taught is not told to another (spec/cookie.md 4). */
 int  sf_rcache_put(const char *from, const char *to, time_t now);
 int  sf_rcache_get(const char *from, time_t now, char *out, size_t cap); /* 1 on hit */
 void sf_rcache_clear(void);

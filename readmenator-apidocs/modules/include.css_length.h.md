@@ -215,7 +215,7 @@ double cl_unit_font_ratio(const char *unit, size_t unit_len);
 
 How many px one of `unit` is worth per 1px of font-size -- the per-unit derivative behind cl_lp.em.
 
-[`em`](include.css_box.h.md#cb_lp3-em) answers 1, `ex` its 0.5 fallback ratio, and every non-font-relative unit (px, pt, vw, and rem/rlh) answers 0.
+`em` answers 1, `ex` its 0.5 fallback ratio, and every non-font-relative unit (px, pt, vw, and rem/rlh) answers 0.
 
 Read out of the cl_unit_scale table rather than written by hand, so a unit
 added to section 6.1 gets its coefficient automatically and the two can never
@@ -421,7 +421,7 @@ A <length> token is a number plus at most a handful of ASCII unit characters; an
 
 CSS initial value of `font-size` (the `medium` absolute-size keyword mapped to px).
 
-Not a Freedom convention: it is what every UA uses as the initial computed font-size, and it is the value against which a media query's [`em`](include.css_box.h.md#cb_lp3-em) is defined to resolve.
+Not a Freedom convention: it is what every UA uses as the initial computed font-size, and it is the value against which a media query's `em` is defined to resolve.
 
 ---
 
@@ -435,7 +435,7 @@ Not a Freedom convention: it is what every UA uses as the initial computed font-
 #define CL_NORMAL_LINE_RATIO
 ```
 
-Ratio used for `line_height` in cl_ctx_initial and for `lh` under `line-height: normal`: the font's natural line box (ascent + descent).
+Ratio used for `line_height` in cl_ctx_initial and for [`lh`](include.css_box.h.md#cb_lp3-lh) under `line-height: normal`: the font's natural line box (ascent + descent).
 
 The painter measures it per font (gui/bui_text.c); the worker, which never opens a font, uses the default sans face's -- Noto Sans, hhea 1069 + 293 per 1000 em, which is also what Firefox lays `normal` out with on this platform. A smaller value made every `max-height: Nlh` clamp cut its last line in half.
 
@@ -467,9 +467,9 @@ CSS Values 4: 6.1.1 ex  -- "a value of 0.5em should be used" when x-height is un
 #define CL_FALLBACK_CH_RATIO
 ```
 
-ch (tanda 90): the cascade runs in the confined worker, which never touches a font (and must not learn the local ones: anti-fingerprinting), so [`ch`](include.js_ext.h.md#ch) is always this ratio.
+ch (tanda 90): the cascade runs in the confined worker, which never touches a font (and must not learn the local ones: anti-fingerprinting), so `ch` is always this ratio.
 
-The spec's 0.5em is the advance of `0` in Times; nearly every page that uses [`ch`](include.js_ext.h.md#ch) sets a sans face, whose `0` is wider -- Arial/Helvetica/Liberation Sans 0.556, the web's canonical sans metric (Firefox here, default sans, measures 0.5725). At 0.5 a `16ch` heading was 448 px where Firefox gives 513 and its text wrapped a line early.
+The spec's 0.5em is the advance of `0` in Times; nearly every page that uses `ch` sets a sans face, whose `0` is wider -- Arial/Helvetica/Liberation Sans 0.556, the web's canonical sans metric (Firefox here, default sans, measures 0.5725). At 0.5 a `16ch` heading was 448 px where Firefox gives 513 and its text wrapped a line early.
 
 ---
 

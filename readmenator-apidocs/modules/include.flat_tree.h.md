@@ -108,7 +108,7 @@ static inline int ft_is_top(const lxb_dom_node_t *n)
 
 **Returns:** `int`
 
-*Called by:* [`count`](src.dom.c.md#count), [`dom_in_shadow_tree`](src.dom.c.md#dom_in_shadow_tree), [`dom_set_shadow_top`](src.dom.c.md#dom_set_shadow_top), [`dom_set_text_content`](src.dom.c.md#dom_set_text_content), [`ft_project`](src.flat_tree.c.md#ft_project)
+*Called by:* [`count`](src.dom.c.md#count), [`dom_in_shadow_tree`](src.dom.c.md#dom_in_shadow_tree), [`dom_is_shadow_top`](src.dom.c.md#dom_is_shadow_top), [`dom_set_shadow_top`](src.dom.c.md#dom_set_shadow_top), [`dom_set_text_content`](src.dom.c.md#dom_set_text_content), [`ft_project`](src.flat_tree.c.md#ft_project)
 
 ---
 

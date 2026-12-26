@@ -67,7 +67,7 @@ double bf_collapse(double a, double b)
 
 *Calls:* [`bf_collapse_n`](#bf_collapse_n)
 
-*Called by:* [`children`](gui.bui_boxes.c.md#children), [`close_top_box`](gui.bui_boxes.c.md#close_top_box), [`layout_container`](gui.bui_container.c.md#layout_container), [`defer_flush`](gui.bui_defer.c.md#defer_flush), [`layout_doc`](gui.bui_oof.c.md#layout_doc), [`layout_float_band`](gui.bui_oof.c.md#layout_float_band)
+*Called by:* [`children`](gui.bui_boxes.c.md#children), [`close_top_box`](gui.bui_boxes.c.md#close_top_box), [`layout_container`](gui.bui_container.c.md#layout_container), [`defer_flush`](gui.bui_defer.c.md#defer_flush), [`emit_replaced_row`](gui.bui_flow.c.md#emit_replaced_row), [`float_band_place`](gui.bui_oof.c.md#float_band_place), [`layout_doc`](gui.bui_oof.c.md#layout_doc), [`layout_float_band`](gui.bui_oof.c.md#layout_float_band)
 
 ---
 

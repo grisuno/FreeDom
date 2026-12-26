@@ -16,8 +16,10 @@ flowchart LR
     n_src_select_menu_c__sm_step(["sm_step"])
     n_src_select_menu_c__sm_pickable(["sm_pickable"])
     n_src_select_menu_c__sm_type(["sm_type"])
+    n_src_shims_dom_more_js__low["dom_more.low"]
     n_src_select_menu_c__sm_step --> n_src_select_menu_c__sm_pickable
     n_src_select_menu_c__sm_type --> n_src_select_menu_c__sm_pickable
+    n_src_select_menu_c__sm_type -.-> n_src_shims_dom_more_js__low
 ```
 
 ## Functions
@@ -92,7 +94,7 @@ Returns how many there are, at most SM_MAX_ROWS. NULL opts has none. visible: hi
 int sm_current(const char *opts, int choice, sm_opt *out)
 ```
 
-The option a select shows and submits: number `choice` when it is one (what the user picked), else the last selected, else the first enabled.
+The option a select shows and submits: number [`choice`](src.shims.svg_attrs.js.md#choice) when it is one (what the user picked), else the last selected, else the first enabled.
 
 1 and *out, or 0 when it has none.
 
@@ -194,7 +196,7 @@ The row typing `prefix` goes to, looking from [`from`](include.smooth_scroll.h.m
 
 > **Inherited:** Documentation from [`sm_type`](#sm_type) (include/select_menu.h:54).
 
-*Calls:* [`sm_pickable`](#sm_pickable)
+*Calls:* [`sm_pickable`](#sm_pickable), [`low`](src.shims.dom_more.js.md#low)
 
 ---
 

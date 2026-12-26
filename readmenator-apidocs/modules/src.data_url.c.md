@@ -17,11 +17,13 @@ flowchart LR
     n_src_data_url_c__du_shape_ok(["du_shape_ok"])
     n_src_data_url_c__du_decode(["du_decode"])
     n_src_data_url_c__du_base64_decode(["du_base64_decode"])
+    n_src_csp_internal_h__lower["csp_internal.lower"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_data_url_c__du_base64_payload --> n_src_data_url_c__du_is_data_url
     n_src_data_url_c__du_shape_ok --> n_src_data_url_c__du_is_data_url
     n_src_data_url_c__du_decode --> n_src_data_url_c__du_base64_decode
     n_src_data_url_c__du_decode --> n_src_data_url_c__du_is_data_url
+    n_src_data_url_c__du_base64_payload -.-> n_src_csp_internal_h__lower
     n_src_data_url_c__du_decode -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -75,7 +77,7 @@ du_status du_base64_payload(const char *url, const char **payload, size_t *paylo
 
 **Returns:** `du_status`
 
-*Calls:* [`du_is_data_url`](#du_is_data_url)
+*Calls:* [`lower`](src.csp_internal.h.md#lower), [`du_is_data_url`](#du_is_data_url)
 
 ---
 

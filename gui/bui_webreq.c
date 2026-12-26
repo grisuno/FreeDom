@@ -5,6 +5,7 @@
  */
 #define _GNU_SOURCE
 #include "bui_shared.h"
+#include "cookie.h"
 #include "freedom_config.h"
 
 #include <pthread.h>
@@ -110,9 +111,22 @@ static int hop_ends(ext_hdr_ask *h, wr_verdict v, const char *method) {
     return v != WR_PASS;
 }
 
+void storage_forget_note(char **list, const char *url, const char *headers) {
+    char origin[WST_ORIGIN_MAX];
+    if ((ck_clears(headers) & CK_CLEAR_STORAGE) == 0 || rqm_origin_of(url, origin, sizeof origin) != 0) return;
+    const size_t had = *list != NULL ? strlen(*list) : 0, n = strlen(origin);
+    char *grown = (char *)realloc(*list, had + n + 2);
+    if (grown == NULL) return;
+    memcpy(grown + had, origin, n);
+    memcpy(grown + had + n, "\n", 2);
+    *list = grown;
+}
+
 int ext_hop(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers) {
     ext_hdr_ask *h = (ext_hdr_ask *)ctx;
     ++h->hops;
+    if (h->forget != NULL) storage_forget_note(h->forget, from, headers);
+    if (h->coop != NULL) rsg_coop_hop(h->coop, from, headers);
     if (h->a != NULL && headers != NULL) {
         ext_req q = *h->q;
         q.url = from;

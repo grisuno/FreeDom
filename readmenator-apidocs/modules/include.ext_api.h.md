@@ -310,6 +310,8 @@ The id the window will give the next tab: what tabs.create answers with.
 
 **Returns:** `* the flags in *`
 
+*Called by:* [`post`](src.shims.scheduler.js.md#post)
+
 ---
 
 <a id="xa_may_inject"></a>

@@ -35,7 +35,7 @@ flowchart LR
     n_gui_bui_shared_h__ext_panel_action["bui_shared.ext_panel_action"]
     n_gui_bui_shared_h__key_sym_to_js_key["bui_shared.key_sym_to_js_key"]
     n_gui_bui_shared_h__key_sym_to_keycode["bui_shared.key_sym_to_keycode"]
-    n_gui_bui_shared_h__settings_field["bui_shared.settings_field"]
+    n_gui_bui_shared_h__panel_field["bui_shared.panel_field"]
     n_gui_bui_field_c__field_states_free --> n_gui_bui_field_c__field_state_free
     n_gui_bui_field_c__field_paint --> n_gui_bui_field_c__field_state_free
     n_gui_bui_field_c__field_paste --> n_gui_bui_field_c__field_focused
@@ -58,8 +58,8 @@ flowchart LR
     n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__ext_panel_action
     n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__key_sym_to_js_key
     n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__key_sym_to_keycode
+    n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__panel_field
     n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__redraw
-    n_gui_bui_field_c__field_key -.-> n_gui_bui_shared_h__settings_field
 ```
 
 ## Functions
@@ -202,7 +202,7 @@ char *field_selected(const browser_window *w)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:127).
+> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:193).
 
 *Calls:* [`field_focused`](#field_focused)
 
@@ -228,7 +228,7 @@ malloc'd, NULL without a selection
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:128).
+> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:194).
 
 *Calls:* [`field_focused`](#field_focused), [`field_selected`](#field_selected), [`clipboard_set`](gui.bui_shared.h.md#clipboard_set)
 
@@ -279,7 +279,7 @@ int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int 
 
 **Returns:** `int`
 
-*Calls:* [`field_focused`](#field_focused), [`field_select_all`](#field_select_all), [`ext_panel_action`](gui.bui_shared.h.md#ext_panel_action), [`key_sym_to_js_key`](gui.bui_shared.h.md#key_sym_to_js_key), [`key_sym_to_keycode`](gui.bui_shared.h.md#key_sym_to_keycode), [`redraw`](gui.bui_shared.h.md#redraw), [`settings_field`](gui.bui_shared.h.md#settings_field), [`tf_insert`](src.textfield.c.md#tf_insert), [`tf_insert_text`](src.textfield.c.md#tf_insert_text)
+*Calls:* [`field_focused`](#field_focused), [`field_select_all`](#field_select_all), [`ext_panel_action`](gui.bui_shared.h.md#ext_panel_action), [`key_sym_to_js_key`](gui.bui_shared.h.md#key_sym_to_js_key), [`key_sym_to_keycode`](gui.bui_shared.h.md#key_sym_to_keycode), [`panel_field`](gui.bui_shared.h.md#panel_field), [`redraw`](gui.bui_shared.h.md#redraw), [`tf_insert`](src.textfield.c.md#tf_insert), [`tf_insert_text`](src.textfield.c.md#tf_insert_text)
 
 ---
 
@@ -348,7 +348,7 @@ void field_release(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:133).
+> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:199).
 
 *Calls:* [`field_focused`](#field_focused)
 

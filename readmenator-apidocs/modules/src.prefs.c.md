@@ -1,11 +1,10 @@
 # `src/prefs.c`
 
-> Source: [src/prefs.c:1](../../src/prefs.c#L1) | language `c` | coverage 30.8% | [API index](../index.md)
+> Source: [src/prefs.c:1](../../src/prefs.c#L1) | language `c` | coverage 46.2% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`sbuf`](#sbuf)
-- **Functions:** [`prefs_init`](#prefs_init), [`prefs_free`](#prefs_free), [`prefs_bookmark_index`](#prefs_bookmark_index), [`prefs_bookmark_toggle`](#prefs_bookmark_toggle), [`prefs_history_add`](#prefs_history_add), [`prefs_format`](#prefs_format), [`prefs_parse`](#prefs_parse), [`prefs_suggest`](#prefs_suggest), [`prefs_bookmarks_page`](#prefs_bookmarks_page)
+- **Functions:** [`prefs_init`](#prefs_init), [`prefs_free`](#prefs_free), [`prefs_bookmark_index`](#prefs_bookmark_index), [`prefs_bookmark_toggle`](#prefs_bookmark_toggle), [`prefs_history_add`](#prefs_history_add), [`prefs_format`](#prefs_format), [`prefs_parse`](#prefs_parse), [`prefs_history_remove`](#prefs_history_remove), [`prefs_bookmarks_clear`](#prefs_bookmarks_clear), [`prefs_suggest`](#prefs_suggest)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`PREFS_MAGIC`](#prefs_magic)
 
 ## Call Graph
@@ -14,17 +13,19 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_prefs_c__prefs_free(["prefs_free"])
+    n_src_prefs_c__prefs_bookmarks_clear(["prefs_bookmarks_clear"])
     n_src_prefs_c__prefs_bookmark_toggle(["prefs_bookmark_toggle"])
     n_src_prefs_c__prefs_bookmark_index(["prefs_bookmark_index"])
     n_src_prefs_c__prefs_parse(["prefs_parse"])
-    n_src_prefs_c__prefs_free(["prefs_free"])
     n_src_prefs_c__prefs_init(["prefs_init"])
     n_include_zoom_h__zm_reset["zoom.zm_reset"]
     n_include_prefs_h__free["prefs.free"]
     n_src_prefs_c__prefs_history_add(["prefs_history_add"])
     n_src_prefs_c__prefs_format(["prefs_format"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_prefs_c__prefs_bookmarks_page(["prefs_bookmarks_page"])
+    n_src_prefs_c__prefs_history_remove(["prefs_history_remove"])
+    n_src_prefs_c__prefs_free --> n_src_prefs_c__prefs_bookmarks_clear
     n_src_prefs_c__prefs_bookmark_toggle --> n_src_prefs_c__prefs_bookmark_index
     n_src_prefs_c__prefs_parse --> n_src_prefs_c__prefs_free
     n_src_prefs_c__prefs_parse --> n_src_prefs_c__prefs_init
@@ -34,22 +35,9 @@ flowchart LR
     n_src_prefs_c__prefs_history_add -.-> n_include_prefs_h__free
     n_src_prefs_c__prefs_format -.-> n_include_prefs_h__free
     n_src_prefs_c__prefs_parse -.-> n_src_wamr_glue_c__memcpy
-    n_src_prefs_c__prefs_bookmarks_page -.-> n_include_prefs_h__free
+    n_src_prefs_c__prefs_history_remove -.-> n_include_prefs_h__free
+    n_src_prefs_c__prefs_bookmarks_clear -.-> n_include_prefs_h__free
 ```
-
-## Structs
-
-<a id="sbuf"></a>
-
-### `sbuf`
-
-`struct` | [src/prefs.c:391](../../src/prefs.c#L391)
-
-```c
-typedef struct sbuf { char *data; size_t len, cap; int oom; } sbuf;
-```
-
----
 
 ## Functions
 
@@ -73,7 +61,7 @@ NULL-safe.
 |---|---|---|---|
 | `p` | `prefs_state *` |  |  |
 
-> **Inherited:** Documentation from [`prefs_init`](#prefs_init) (include/prefs.h:70).
+> **Inherited:** Documentation from [`prefs_init`](#prefs_init) (include/prefs.h:72).
 
 *Calls:* [`zm_reset`](include.zoom.h.md#zm_reset)
 
@@ -101,9 +89,9 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `p` | `prefs_state *` |  |  |
 
-> **Inherited:** Documentation from [`prefs_free`](#prefs_free) (include/prefs.h:73).
+> **Inherited:** Documentation from [`prefs_free`](#prefs_free) (include/prefs.h:75).
 
-*Calls:* [`free`](include.prefs.h.md#free)
+*Calls:* [`free`](include.prefs.h.md#free), [`prefs_bookmarks_clear`](#prefs_bookmarks_clear)
 
 *Called by:* [`prefs_parse`](#prefs_parse)
 
@@ -113,7 +101,7 @@ Idempotent; NULL-safe.
 
 ### `prefs_bookmark_index`
 
-`function` | [src/prefs.c:128](../../src/prefs.c#L128)
+`function` | [src/prefs.c:124](../../src/prefs.c#L124)
 
 ```c
 int prefs_bookmark_index(const prefs_state *p, const char *url)
@@ -132,7 +120,7 @@ NULL-safe.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`prefs_bookmark_index`](#prefs_bookmark_index) (include/prefs.h:86).
+> **Inherited:** Documentation from [`prefs_bookmark_index`](#prefs_bookmark_index) (include/prefs.h:88).
 
 *Called by:* [`prefs_bookmark_toggle`](#prefs_bookmark_toggle)
 
@@ -142,7 +130,7 @@ NULL-safe.
 
 ### `prefs_bookmark_toggle`
 
-`function` | [src/prefs.c:135](../../src/prefs.c#L135)
+`function` | [src/prefs.c:131](../../src/prefs.c#L131)
 
 ```c
 prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url, const char *title, int *added)
@@ -161,7 +149,7 @@ prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url, const char *
 
 *Calls:* [`free`](include.prefs.h.md#free), [`prefs_bookmark_index`](#prefs_bookmark_index)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -169,7 +157,7 @@ prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url, const char *
 
 ### `prefs_history_add`
 
-`function` | [src/prefs.c:155](../../src/prefs.c#L155)
+`function` | [src/prefs.c:151](../../src/prefs.c#L151)
 
 ```c
 prefs_status prefs_history_add(prefs_state *p, const char *url)
@@ -194,7 +182,7 @@ prefs_status prefs_history_add(prefs_state *p, const char *url)
 
 ### `prefs_format`
 
-`function` | [src/prefs.c:186](../../src/prefs.c#L186)
+`function` | [src/prefs.c:182](../../src/prefs.c#L182)
 
 ```c
 prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)
@@ -220,7 +208,7 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)
 
 ### `prefs_parse`
 
-`function` | [src/prefs.c:258](../../src/prefs.c#L258)
+`function` | [src/prefs.c:256](../../src/prefs.c#L256)
 
 ```c
 prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)
@@ -242,17 +230,70 @@ prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)
 
 ---
 
+<a id="prefs_history_remove"></a>
+
+### `prefs_history_remove`
+
+`function` | [src/prefs.c:366](../../src/prefs.c#L366)
+
+```c
+void prefs_history_remove(prefs_state *p, size_t i)
+```
+
+Forgets one visit.
+
+An index that is not there does nothing.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `prefs_state *` |  |  |
+| `i` | `size_t` |  |  |
+
+> **Inherited:** Documentation from [`prefs_history_remove`](#prefs_history_remove) (include/prefs.h:102).
+
+*Calls:* [`free`](include.prefs.h.md#free)
+
+---
+
+<a id="prefs_bookmarks_clear"></a>
+
+### `prefs_bookmarks_clear`
+
+`function` | [src/prefs.c:373](../../src/prefs.c#L373)
+
+```c
+void prefs_bookmarks_clear(prefs_state *p)
+```
+
+Drops the bookmarks kept here before they had a file of their own (spec/bookmarks.md 2).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `prefs_state *` |  |  |
+
+> **Inherited:** Documentation from [`prefs_bookmarks_clear`](#prefs_bookmarks_clear) (include/prefs.h:105).
+
+*Calls:* [`free`](include.prefs.h.md#free)
+
+*Called by:* [`prefs_free`](#prefs_free)
+
+---
+
 <a id="prefs_suggest"></a>
 
 ### `prefs_suggest`
 
-`function` | [src/prefs.c:368](../../src/prefs.c#L368)
+`function` | [src/prefs.c:384](../../src/prefs.c#L384)
 
 ```c
-int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows)
+int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query, char *out, size_t row_len, int max_rows)
 ```
 
-Omnibox autocomplete: up to max_rows distinct URLs matching query (case- insensitive) written to out (rows of row_len bytes, NUL-terminated).
+Omnibox autocomplete: up to max_rows distinct URLs matching query (case- insensitive) written to out (rows of row_len bytes, NUL-terminated), from the n_marks bookmarks and the history.
 
 Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), history-substring; "prefix" also matches past the scheme and a leading "www.". Empty query matches everything (bookmarks first). Returns the count written. Pure.
 
@@ -261,6 +302,8 @@ Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), hi
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `p` | `prefs_state *` |  |  |
+| `marks` | `prefs_entry *` |  |  |
+| `n_marks` | `size_t` |  |  |
 | `query` | `char *` |  |  |
 | `out` | `char *` |  |  |
 | `row_len` | `size_t` |  |  |
@@ -268,33 +311,7 @@ Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), hi
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`prefs_suggest`](#prefs_suggest) (include/prefs.h:105).
-
----
-
-<a id="prefs_bookmarks_page"></a>
-
-### `prefs_bookmarks_page`
-
-`function` | [src/prefs.c:432](../../src/prefs.c#L432)
-
-```c
-prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `p` | `prefs_state *` |  |  |
-| `out` | `char **` |  |  |
-| `out_len` | `size_t *` |  |  |
-
-**Returns:** `prefs_status`
-
-*Calls:* [`free`](include.prefs.h.md#free)
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`arrives`](gui.bui_tabs.c.md#arrives)
+> **Inherited:** Documentation from [`prefs_suggest`](#prefs_suggest) (include/prefs.h:113).
 
 ---
 

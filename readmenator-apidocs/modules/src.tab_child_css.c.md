@@ -64,7 +64,7 @@ flowchart LR
 
 ### `child_ext_css_compose`
 
-`function` | [src/tab_child_css.c:223](../../src/tab_child_css.c#L223)
+`function` | [src/tab_child_css.c:227](../../src/tab_child_css.c#L227)
 
 ```c
 void child_ext_css_compose(child_state *cs)
@@ -84,7 +84,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `window`
 
-`function` | [src/tab_child_css.c:357](../../src/tab_child_css.c#L357)
+`function` | [src/tab_child_css.c:372](../../src/tab_child_css.c#L372)
 
 ```c
 * the net window (cs->net_active). */ void child_fetch_stylesheets(child_state *cs)
@@ -106,7 +106,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `child_links_free`
 
-`function` | [src/tab_child_css.c:379](../../src/tab_child_css.c#L379)
+`function` | [src/tab_child_css.c:397](../../src/tab_child_css.c#L397)
 
 ```c
 void child_links_free(child_state *cs)
@@ -126,7 +126,7 @@ void child_links_free(child_state *cs)
 
 ### `child_links_install`
 
-`function` | [src/tab_child_css.c:415](../../src/tab_child_css.c#L415)
+`function` | [src/tab_child_css.c:440](../../src/tab_child_css.c#L440)
 
 ```c
 int child_links_install(child_state *cs)
@@ -148,7 +148,7 @@ int child_links_install(child_state *cs)
 
 ### `child_links_sync`
 
-`function` | [src/tab_child_css.c:421](../../src/tab_child_css.c#L421)
+`function` | [src/tab_child_css.c:446](../../src/tab_child_css.c#L446)
 
 ```c
 void child_links_sync(child_state *cs)
@@ -172,7 +172,7 @@ Trusted page with the network window open only.
 
 ### `child_user_css`
 
-`function` | [src/tab_child_css.c:443](../../src/tab_child_css.c#L443)
+`function` | [src/tab_child_css.c:469](../../src/tab_child_css.c#L469)
 
 ```c
 void child_user_css(child_state *cs, const char *code, size_t n, int remove)
@@ -191,7 +191,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 | `n` | `size_t` |  |  |
 | `remove` | `int` |  |  |
 
-> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:476).
+> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:535).
 
 *Calls:* [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -201,7 +201,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 
 ### `child_js_flush`
 
-`function` | [src/tab_child_css.c:475](../../src/tab_child_css.c#L475)
+`function` | [src/tab_child_css.c:501](../../src/tab_child_css.c#L501)
 
 ```c
 void child_js_flush(child_state *cs)
@@ -217,7 +217,7 @@ Call before deriving a view.
 |---|---|---|---|
 | `cs` | `child_state *` |  |  |
 
-> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:473).
+> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:532).
 
 *Calls:* [`jad_take`](src.js_adopt.c.md#jad_take)
 
@@ -243,7 +243,7 @@ Call before deriving a view.
 
 ### `TAB_EXT_PATH_CAP`
 
-`macro` | [src/tab_child_css.c:320](../../src/tab_child_css.c#L320)
+`macro` | [src/tab_child_css.c:324](../../src/tab_child_css.c#L324)
 
 ```c
 #define TAB_EXT_PATH_CAP

@@ -30,6 +30,7 @@ void fetch_job_free(fetch_job *j) {
     free(j->content_type);
     free(j->redirect_from);
     free(j->html);
+    free(j->forget);
     free(j->ext_block);
     free(j->ext_to);
     free(j->location);
@@ -72,6 +73,7 @@ static void *fetch_thread(void *arg) {
     cfg.proxy_type = j->proxy_type;
     cfg.proxy_address = j->proxy_address;
     cfg.allow_overlay_http = j->allow_overlay_http;
+    cfg.doh = j->doh;
     cfg.policy = j->policy;
     cfg.insecure = j->insecure;
     cfg.impersonate = j->impersonate;
@@ -114,7 +116,8 @@ static void *fetch_thread(void *arg) {
         return NULL;
     }
     wxs_hdr_ask hq = { j->wx, NULL, RQM_DOCUMENT };
-    ext_hdr_ask hk = { .q = &q, .a = j->wx != NULL ? &hq : NULL, .w = j->win, .page_trusted = -1, .to = to, .cap = sizeof to };
+    ext_hdr_ask hk = { .q = &q, .a = j->wx != NULL ? &hq : NULL, .w = j->win, .page_trusted = -1, .to = to, .cap = sizeof to,
+                       .coop = &j->coop_via, .forget = &j->forget };
     cfg.hop_cb = ext_hop;
     cfg.hop_ctx = &hk;
     if (j->wx != NULL) { cfg.hdr_cb = ext_request_headers; cfg.hdr_ctx = &hk; }
@@ -148,6 +151,8 @@ static void *fetch_thread(void *arg) {
         j->http_code = resp.http_code;
         j->location = (resp.location != NULL) ? strdup(resp.location) : NULL;
         j->inline_ok = csp_headers_inline_attr_ok(resp.headers);
+        j->coop = rsg_coop(resp.headers);
+        storage_forget_note(&j->forget, resp.final_url, resp.headers);
         int no_mem = 0;
         j->csp = cspm_from_headers(resp.headers, &no_mem);
         if (no_mem) j->status = SF_ERR_OOM;
@@ -224,6 +229,7 @@ static int launch(browser_window *w, const char *url, const sf_config *cfg,
     j->is_post = is_post;
     j->proxy_type = cfg->proxy_type;
     j->allow_overlay_http = cfg->allow_overlay_http;
+    j->doh = cfg->doh;
     j->policy = cfg->policy;
     j->insecure = cfg->insecure;
     j->allowlisted = allowlisted;
@@ -237,7 +243,7 @@ static int launch(browser_window *w, const char *url, const sf_config *cfg,
     j->accept_language = (cfg->accept_language != NULL) ? strdup(cfg->accept_language) : NULL;
     if (w->nav_why != NAV_TYPED) {
         const char *from = (w->nav_opener != NULL) ? w->nav_opener : w->cur_top;
-        j->nav_from = (from != NULL) ? strdup(from) : NULL;
+        j->nav_from = strdup(from != NULL ? from : "about:blank");   /* unknown is not the user */
         j->share_referrer = (w->nav_opener != NULL) ? w->nav_opener_trusted : page_trusted(w);
         j->referrer_policy = (w->nav_opener != NULL) ? RQM_RP_UNSET : w->cur_rpolicy;
         j->nav_scripted = (w->nav_why == NAV_SCRIPT);
@@ -254,6 +260,7 @@ static int launch(browser_window *w, const char *url, const sf_config *cfg,
         (cfg->user_agent != NULL && j->user_agent == NULL) ||
         (cfg->proxy_address != NULL && j->proxy_address == NULL) ||
         (cfg->redirect_from != NULL && j->redirect_from == NULL) ||
+        (w->nav_why != NAV_TYPED && j->nav_from == NULL) ||
         (is_post && content_type != NULL && j->content_type == NULL) ||
         (is_post && body_len > 0 && j->body == NULL)) {
         fetch_job_free(j);
@@ -551,7 +558,7 @@ void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_
  * background-images fetches them serially, same as it would without a pool. */
 /* lazy != 0 (the window): every image is only REGISTERED, deferred until its box nears the
  * viewport (load_lazy_bg_images). lazy == 0 (headless export): fetched now, a page export is whole. */
-void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx,
+static void load_box_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx,
                            int lazy) {
     if (w->doc == NULL) return;
     size_t nb = rd_box_count(w->doc);
@@ -604,6 +611,18 @@ void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fet
         }
     }
     w->bg_image_count = k;
+}
+
+void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx, int lazy) {
+    if (w->doc == NULL) return;
+    load_box_images(w, t, img_fetch, fetch_ctx, lazy);
+    size_t from = w->bg_image_count;
+    svg_picture_slots(w);
+    for (size_t i = from; !lazy && i < w->bg_image_count; ++i) {
+        ui_bg_image *s = &w->bg_images[i];
+        s->deferred = IMG_SETTLED;
+        fetch_decode_image(w, t, img_fetch, fetch_ctx, s->url, NULL, 0, &s->surface, &s->nat_w, &s->nat_h);
+    }
 }
 
 /* Renders the cached page source into the page/doc using the current capabilities.
@@ -677,29 +696,38 @@ static int page_origin(const char *url, char *out, size_t outsz) {
     return 1;
 }
 
-/* Seeds the next load's localStorage from the window's in-memory store (trusted host
- * only; cleared otherwise so a reused worker never carries another page's store). */
-void seed_local_storage(browser_window *w, tab *t, int trusted) {
+/* The store of an area and the key of the page on screen in it: sessionStorage is of this tab too. */
+static wst_db **page_store(browser_window *w, wst_area a, char *key, size_t cap) {
     char origin[WST_ORIGIN_MAX];
-    char *blob = NULL;
-    size_t len = 0;
-    if (trusted && w->web_store != NULL && page_origin(w->cur_top, origin, sizeof origin)
-        && wst_encode(w->web_store, origin, &blob, &len) == 0) {
-        tab_set_storage(t, blob, len);
-        free(blob);
-        return;
-    }
-    tab_set_storage(t, NULL, 0);
+    if (!page_origin(w->cur_top, origin, sizeof origin)) return NULL;
+    if (a == WST_SESSION) return wst_scoped(w->live.uid, origin, key, cap) == 0 ? &w->session_store : NULL;
+    int n = snprintf(key, cap, "%s", origin);
+    return (n > 0 && (size_t)n < cap) ? &w->web_store : NULL;
 }
 
-/* Takes the page's changed localStorage (already validated by the tab reader) into
- * the window's store. */
-void collect_local_storage(browser_window *w, const tab_page *page) {
-    char origin[WST_ORIGIN_MAX];
-    if (page->storage == NULL || !page_origin(w->cur_top, origin, sizeof origin)) return;
-    if (w->web_store == NULL) w->web_store = wst_new();
-    if (w->web_store != NULL)
-        (void)wst_replace(w->web_store, origin, page->storage, page->storage_len);
+/* Seeds the next load's localStorage and sessionStorage from the window's in-memory stores
+ * (trusted host only; cleared otherwise so a reused worker never carries another page's). */
+void seed_page_storage(browser_window *w, tab *t, int trusted) {
+    for (int a = 0; a < WST_AREAS; ++a) {
+        char key[WST_ORIGIN_MAX], *blob = NULL;
+        size_t len = 0;
+        wst_db **db = trusted ? page_store(w, (wst_area)a, key, sizeof key) : NULL;
+        if (db != NULL && *db != NULL) (void)wst_encode(*db, key, &blob, &len);
+        tab_set_storage(t, (wst_area)a, blob, len);
+        free(blob);
+    }
+}
+
+/* Takes the page's changed storage (already validated by the tab reader) into the window's stores. */
+void collect_page_storage(browser_window *w, const tab_page *page) {
+    for (int a = 0; a < WST_AREAS; ++a) {
+        char key[WST_ORIGIN_MAX];
+        const tab_stored *s = &page->storage[a];
+        wst_db **db = s->blob != NULL ? page_store(w, (wst_area)a, key, sizeof key) : NULL;
+        if (db == NULL) continue;
+        if (*db == NULL) *db = wst_new();
+        if (*db != NULL) (void)wst_replace(*db, key, s->blob, s->len);
+    }
 }
 
 static void live_close(page_live *l) {
@@ -831,8 +859,8 @@ static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const c
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, g->wc.css);
     gui_seed_extensions(w, t, w->cur_top, 0);
-    tab_set_cookie_jar(t, g->wc.cookies ? sf_document_cookie : NULL);
-    seed_local_storage(w, t, g->wc.cookies);
+    tab_set_cookie_jar(t, g->wc.cookies ? sf_document_cookie : NULL, NULL);
+    seed_page_storage(w, t, g->wc.cookies);
     tab_set_text(t, cvt_layout);
     tab_set_media_decoder(t, mf_decode_media, mpc_decode_media);   /* drawImage(video) (spec/media_frames.md) */
     g->mse = mse_for_tab(t);
@@ -1018,8 +1046,8 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
     wc_caps wc = g->wc;
     tab_page page = g->l.page;
     memset(&g->l.page, 0, sizeof g->l.page);
+    collect_page_storage(w, &page);   /* before anything below leaves for another page: a login writes, then redirects */
     start_fonts(w, g);
-
 
     /* JS-requested navigation (location.href=/assign/replace). page.nav_url is already
      * resolved AND policy-gated by the trusted parent; we never render the transient
@@ -1103,7 +1131,6 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
     g->nctx = NULL;
     if (keep) refresh_canvas_slots(w);   /* what the first paint loaded stays; new images join it */
     else show_images(w);
-    collect_local_storage(w, &page);
     for (size_t i = 0; i < page.ndropped; ++i)   /* window.open at load: a blocked popup */
         win_enqueue(w, WIN_ACT_EVENT, w->live.uid, TAB_WSE_WIN_CLOSED, page.open_dropped[i], NULL, 0);
     ws_apply_ops(w, &page);   /* sockets the load scripts opened (needs the live worker) */
@@ -1148,19 +1175,40 @@ static void post_preview(void *ctx, char *title, pv_view *view) {
     j->downgraded = lj->downgraded;
     j->redirected = lj->redirected;
     j->is_post = lj->is_post;
+    j->coop = lj->coop;
+    j->coop_via = lj->coop_via;
     memcpy(j->tls, lj->tls, sizeof j->tls);
     memcpy(j->group, lj->group, sizeof j->group);
     if (j->url == NULL || j->html == NULL || j->nav == NULL
         || write(lj->write_fd, &j, sizeof j) != (ssize_t)sizeof j) fetch_job_free(j);
 }
 
+/* Empties the localStorage, and this tab's sessionStorage, of the origins the answers named, before the document is given its copy. */
+static void storage_forget(browser_window *w, fetch_job *j) {
+    static const char EMPTY[4] = { 0 };          /* a snapshot of no pairs */
+    for (char *o = j->forget; o != NULL && *o != '\0'; ) {
+        char *end = strchr(o, '\n');
+        if (end == NULL) break;
+        *end = '\0';
+        char key[WST_ORIGIN_MAX];
+        if (w->web_store != NULL) (void)wst_replace(w->web_store, o, EMPTY, sizeof EMPTY);
+        if (w->session_store != NULL && wst_scoped(w->live.uid, o, key, sizeof key) == 0)
+            (void)wst_replace(w->session_store, key, EMPTY, sizeof EMPTY);
+        o = end + 1;
+    }
+    free(j->forget);
+    j->forget = NULL;
+}
+
 /* Starts rendering a document on its own thread: j carries the source and the navigation it serves,
  * and is consumed (its shell stays the caller's). 0 = not started, j untouched. */
 int load_launch(browser_window *w, fetch_job *j) {
     if (j->html == NULL || j->nav == NULL) return 0;
+    storage_forget(w, j);
     fetch_job *lj = (fetch_job *)calloc(1, sizeof *lj);
     gui_load *g = (lj != NULL) ? gui_load_new(w, j->html, j->html_len, j->url, j->inline_ok, j->csp) : NULL;
     if (g == NULL) { free(lj); return 0; }
+    if (!coop_keeps(w, &j->coop_via, j->coop, j->url)) tab_set_has_opener(g->l.t, 0);
     *lj = *j;
     lj->load = g;
     debug_arm(w, g->l.t);

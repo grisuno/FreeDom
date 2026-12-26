@@ -33,7 +33,7 @@ classDiagram
 
 ### `pt_stage_stats`
 
-`struct` | [include/perf_trace.h:34](../../include/perf_trace.h#L34)
+`struct` | [include/perf_trace.h:37](../../include/perf_trace.h#L37)
 
 ```c
 typedef struct pt_stage_stats
@@ -45,7 +45,7 @@ typedef struct pt_stage_stats
 
 ### `pt_trace`
 
-`struct` | [include/perf_trace.h:41](../../include/perf_trace.h#L41)
+`struct` | [include/perf_trace.h:44](../../include/perf_trace.h#L44)
 
 ```c
 typedef struct pt_trace
@@ -59,7 +59,7 @@ typedef struct pt_trace
 
 ### `order`
 
-`enum` | [include/perf_trace.h:71](../../include/perf_trace.h#L71)
+`enum` | [include/perf_trace.h:74](../../include/perf_trace.h#L74)
 
 ```c
 /* Deterministic dump, one line per stage with count > 0, enum order:
@@ -73,7 +73,7 @@ typedef struct pt_trace
 
 ### `samples`
 
-`type_alias` | [include/perf_trace.h:33](../../include/perf_trace.h#L33)
+`type_alias` | [include/perf_trace.h:36](../../include/perf_trace.h#L36)
 
 ```c
 typedef struct pt_stage_stats { uint64_t samples[PT_MAX_SAMPLES];
@@ -87,7 +87,7 @@ define PT_MAX_SAMPLES 256
 
 ### `stage`
 
-`type_alias` | [include/perf_trace.h:40](../../include/perf_trace.h#L40)
+`type_alias` | [include/perf_trace.h:43](../../include/perf_trace.h#L43)
 
 ```c
 typedef struct pt_trace { pt_stage_stats stage[PT_STAGE_COUNT];
@@ -101,7 +101,7 @@ typedef struct pt_trace { pt_stage_stats stage[PT_STAGE_COUNT];
 
 ### `pt_init`
 
-`function` | [include/perf_trace.h:46](../../include/perf_trace.h#L46)
+`function` | [include/perf_trace.h:49](../../include/perf_trace.h#L49)
 
 ```c
 void pt_init(pt_trace *t);
@@ -123,7 +123,7 @@ NULL-safe (no-op).
 
 ### `pt_elapsed_us`
 
-`function` | [include/perf_trace.h:50](../../include/perf_trace.h#L50)
+`function` | [include/perf_trace.h:53](../../include/perf_trace.h#L53)
 
 ```c
 uint64_t pt_elapsed_us(uint64_t start_us, uint64_t end_us);
@@ -150,7 +150,7 @@ Pure.
 
 ### `pt_record`
 
-`function` | [include/perf_trace.h:54](../../include/perf_trace.h#L54)
+`function` | [include/perf_trace.h:57](../../include/perf_trace.h#L57)
 
 ```c
 void pt_record(pt_trace *t, pt_stage stage, uint64_t elapsed_us);
@@ -176,7 +176,7 @@ NULL-safe and stage-bounds-safe: t==NULL or an out-of-range stage is a no-op.
 
 ### `pt_count`
 
-`function` | [include/perf_trace.h:57](../../include/perf_trace.h#L57)
+`function` | [include/perf_trace.h:60](../../include/perf_trace.h#L60)
 
 ```c
 size_t pt_count(const pt_trace *t, pt_stage stage);
@@ -199,7 +199,7 @@ Samples currently held in the stage's ring (<= PT_MAX_SAMPLES).
 
 ### `pt_last_us`
 
-`function` | [include/perf_trace.h:60](../../include/perf_trace.h#L60)
+`function` | [include/perf_trace.h:63](../../include/perf_trace.h#L63)
 
 ```c
 uint64_t pt_last_us(const pt_trace *t, pt_stage stage);
@@ -222,7 +222,7 @@ Most recently recorded sample; 0 if none or t==NULL.
 
 ### `pt_min_us`
 
-`function` | [include/perf_trace.h:63](../../include/perf_trace.h#L63)
+`function` | [include/perf_trace.h:66](../../include/perf_trace.h#L66)
 
 ```c
 uint64_t pt_min_us(const pt_trace *t, pt_stage stage);
@@ -247,7 +247,7 @@ Min / max / median over the samples currently in the ring.
 
 ### `pt_max_us`
 
-`function` | [include/perf_trace.h:64](../../include/perf_trace.h#L64)
+`function` | [include/perf_trace.h:67](../../include/perf_trace.h#L67)
 
 ```c
 uint64_t pt_max_us(const pt_trace *t, pt_stage stage);
@@ -268,7 +268,7 @@ uint64_t pt_max_us(const pt_trace *t, pt_stage stage);
 
 ### `pt_median_us`
 
-`function` | [include/perf_trace.h:65](../../include/perf_trace.h#L65)
+`function` | [include/perf_trace.h:68](../../include/perf_trace.h#L68)
 
 ```c
 uint64_t pt_median_us(const pt_trace *t, pt_stage stage);
@@ -289,7 +289,7 @@ uint64_t pt_median_us(const pt_trace *t, pt_stage stage);
 
 ### `pt_stage_name`
 
-`function` `const` | [include/perf_trace.h:69](../../include/perf_trace.h#L69)
+`function` `const` | [include/perf_trace.h:72](../../include/perf_trace.h#L72)
 
 ```c
 const char *pt_stage_name(pt_stage stage);
@@ -313,7 +313,7 @@ Static string, never NULL.
 
 ### `pt_format`
 
-`function` | [include/perf_trace.h:76](../../include/perf_trace.h#L76)
+`function` | [include/perf_trace.h:79](../../include/perf_trace.h#L79)
 
 ```c
 size_t pt_format(const pt_trace *t, char *buf, size_t cap);
@@ -341,7 +341,7 @@ Returns bytes written (excluding the NUL). buf==NULL or cap==0 returns 0 without
 
 ### `PT_MAX_SAMPLES`
 
-`macro` | [include/perf_trace.h:32](../../include/perf_trace.h#L32)
+`macro` | [include/perf_trace.h:35](../../include/perf_trace.h#L35)
 
 ```c
 #define PT_MAX_SAMPLES

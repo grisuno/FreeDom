@@ -36,7 +36,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     memset(&f, 0, sizeof f);
     f.identity = (chl_identity)(data[0] % 10);
     f.route = (sp_route)(data[1] % 3);
-    f.allowlisted = data[2] & 1; f.js_site = (data[2] >> 1) & 1; f.trusted = (data[2] >> 2) & 1; f.listable = (data[2] >> 3) & 1;
+    f.listed = data[2] & 1; f.js_site = (data[2] >> 1) & 1; f.trusted = (data[2] >> 2) & 1; f.listable = (data[2] >> 3) & 1;
     const uint8_t *p = data + 4;
     size_t n = size - 4;
     double ww = take_double(&p, &n), wh = take_double(&p, &n);

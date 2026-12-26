@@ -323,7 +323,7 @@ The pointer aliases s (not owned).
 
 **Returns:** `* it for a network or storage decision: those take`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`cj_url_parts`](src.cookie_jar.c.md#cj_url_parts)
 
 ---
 
@@ -377,7 +377,7 @@ moz-extension://<id>/path (spec/ext_background.md): an extension page's own pack
 
 ### `none`
 
-`function` | [include/url.h:227](../../include/url.h#L227)
+`function` | [include/url.h:232](../../include/url.h#L232)
 
 ```c
 * that URL has none (Fetch 4.4). 1 = redirected, 0 = the requested document, -1 = unknown or does not * fit (*out is ""). Pure. */ int url_document(const char *requested, const char *final_url, char *

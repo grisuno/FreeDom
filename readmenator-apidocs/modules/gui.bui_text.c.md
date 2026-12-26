@@ -1,11 +1,11 @@
 # `gui/bui_text.c`
 
-> Source: [gui/bui_text.c:1](../../gui/bui_text.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [gui/bui_text.c:1](../../gui/bui_text.c#L1) | language `c` | coverage 51.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`rc_float_bottom`](#rc_float_bottom), [`rc_float_clear`](#rc_float_clear), [`rc_float_clear_side`](#rc_float_clear_side), [`rc_clear_before`](#rc_clear_before), [`rc_float_band`](#rc_float_band), [`rc_float_next`](#rc_float_next), [`line_limit`](#line_limit), [`rc_free`](#rc_free), [`rc_add_box`](#rc_add_box), [`rc_add_frag`](#rc_add_frag), [`rc_add_row`](#rc_add_row), [`HarfBuzz`](#harfbuzz), [`content_font_ex`](#content_font_ex), [`sites`](#sites), [`content_font`](#content_font), [`set_rgb_alpha`](#set_rgb_alpha), [`utf8_clen`](#utf8_clen), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw), [`block_style`](#block_style), [`block_margins`](#block_margins), [`area`](#area), [`leave_inline_box`](#leave_inline_box), [`flush_line`](#flush_line), [`open_line_height`](#open_line_height), [`break_line`](#break_line), [`open_line`](#open_line), [`it`](#it), [`flow_emit_frag`](#flow_emit_frag), [`flow_smallcaps_word`](#flow_smallcaps_word)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source)
+- **Functions:** [`rc_float_bottom`](#rc_float_bottom), [`rc_float_clear`](#rc_float_clear), [`rc_float_clear_side`](#rc_float_clear_side), [`rc_clear_before`](#rc_clear_before), [`rc_float_band`](#rc_float_band), [`rc_float_next`](#rc_float_next), [`line_limit`](#line_limit), [`rc_free`](#rc_free), [`rc_add_box`](#rc_add_box), [`rc_add_frag`](#rc_add_frag), [`rc_add_row`](#rc_add_row), [`HarfBuzz`](#harfbuzz), [`content_font_ex`](#content_font_ex), [`sites`](#sites), [`content_font`](#content_font), [`set_rgb_alpha`](#set_rgb_alpha), [`utf8_clen`](#utf8_clen), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw), [`block_style`](#block_style), [`block_margins`](#block_margins), [`area`](#area), [`leave_inline_box`](#leave_inline_box), [`line_note_box`](#line_note_box), [`line_note_strut`](#line_note_strut), [`nothing`](#nothing), [`flush_line`](#flush_line), [`open_line_height`](#open_line_height), [`break_line`](#break_line), [`end_line_before`](#end_line_before), [`open_line`](#open_line), [`it`](#it), [`flow_emit_frag`](#flow_emit_frag), [`flow_smallcaps_word`](#flow_smallcaps_word)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`LINE_FIT_SLACK`](#line_fit_slack)
 
 ## Call Graph
 
@@ -29,19 +29,16 @@ flowchart LR
     n_gui_bui_text_c__block_style(["block_style"])
     n_gui_bui_text_c__area(["area"])
     n_gui_bui_text_c__rc_add_box(["rc_add_box"])
+    n_gui_bui_text_c__line_note_strut(["line_note_strut"])
+    n_gui_bui_text_c__line_note_box(["line_note_box"])
     n_gui_bui_text_c__leave_inline_box(["leave_inline_box"])
     n_gui_bui_text_c__rc_add_row(["rc_add_row"])
     n_gui_bui_text_c__break_line(["break_line"])
     n_gui_bui_text_c__open_line(["open_line"])
+    n_gui_bui_text_c__end_line_before(["end_line_before"])
     n_gui_bui_text_c__flow_emit_frag(["flow_emit_frag"])
     n_gui_bui_text_c__rc_add_frag(["rc_add_frag"])
     n_gui_bui_text_c__flow_smallcaps_word(["flow_smallcaps_word"])
-    n_gui_bui_shared_h__box_path_has["bui_shared.box_path_has"]
-    n_gui_bui_shared_h__close_top_box["bui_shared.close_top_box"]
-    n_gui_bui_text_c__rc_float_band(["rc_float_band"])
-    n_src_flex_layout_c__fx_float_insets["flex_layout.fx_float_insets"]
-    n_src_text_shape_c__tsh_draw["text_shape.tsh_draw"]
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_gui_bui_text_c__rc_float_clear --> n_gui_bui_text_c__rc_float_bottom
     n_gui_bui_text_c__rc_clear_before --> n_gui_bui_text_c__flush_line
     n_gui_bui_text_c__rc_clear_before --> n_gui_bui_text_c__rc_float_clear_side
@@ -53,19 +50,19 @@ flowchart LR
     n_gui_bui_text_c__styled_draw --> n_gui_bui_text_c__utf8_clen
     n_gui_bui_text_c__block_margins --> n_gui_bui_text_c__block_style
     n_gui_bui_text_c__area --> n_gui_bui_text_c__rc_add_box
+    n_gui_bui_text_c__line_note_strut --> n_gui_bui_text_c__content_font_ex
+    n_gui_bui_text_c__line_note_strut --> n_gui_bui_text_c__line_note_box
     n_gui_bui_text_c__flush_line --> n_gui_bui_text_c__leave_inline_box
     n_gui_bui_text_c__flush_line --> n_gui_bui_text_c__rc_add_row
     n_gui_bui_text_c__break_line --> n_gui_bui_text_c__flush_line
     n_gui_bui_text_c__break_line --> n_gui_bui_text_c__open_line
+    n_gui_bui_text_c__end_line_before --> n_gui_bui_text_c__break_line
+    n_gui_bui_text_c__end_line_before --> n_gui_bui_text_c__flush_line
+    n_gui_bui_text_c__end_line_before --> n_gui_bui_text_c__leave_inline_box
+    n_gui_bui_text_c__flow_emit_frag --> n_gui_bui_text_c__line_note_box
     n_gui_bui_text_c__flow_emit_frag --> n_gui_bui_text_c__rc_add_frag
     n_gui_bui_text_c__flow_smallcaps_word --> n_gui_bui_text_c__content_font_ex
     n_gui_bui_text_c__flow_smallcaps_word --> n_gui_bui_text_c__flow_emit_frag
-    n_gui_bui_text_c__flow_smallcaps_word --> n_gui_bui_text_c__styled_advance
-    n_gui_bui_text_c__rc_clear_before -.-> n_gui_bui_shared_h__box_path_has
-    n_gui_bui_text_c__rc_clear_before -.-> n_gui_bui_shared_h__close_top_box
-    n_gui_bui_text_c__rc_float_band -.-> n_src_flex_layout_c__fx_float_insets
-    n_gui_bui_text_c__draw_slice -.-> n_src_text_shape_c__tsh_draw
-    n_gui_bui_text_c__draw_slice -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -224,7 +221,7 @@ The nearest bottom of a live float below y, or y when there is none.
 
 ### `line_limit`
 
-`function` | [gui/bui_text.c:137](../../gui/bui_text.c#L137)
+`function` | [gui/bui_text.c:138](../../gui/bui_text.c#L138)
 
 ```c
 double line_limit(const rc_state *s, double content_w)
@@ -232,7 +229,7 @@ double line_limit(const rc_state *s, double content_w)
 
 The right edge available to the open line: the block's content width minus what a float steals from the right at this line's y.
 
-Never below FX_FLOAT_MIN_LINE, so a float wider than its container still leaves a line to wrap into.
+Never below FX_FLOAT_MIN_LINE, so a * float wider than its container still leaves a line to wrap into. define LINE_FIT_SLACK 0.01
 
 **Parameters**
 
@@ -249,7 +246,7 @@ Never below FX_FLOAT_MIN_LINE, so a float wider than its container still leaves 
 
 ### `rc_free`
 
-`function` | [gui/bui_text.c:145](../../gui/bui_text.c#L145)
+`function` | [gui/bui_text.c:148](../../gui/bui_text.c#L148)
 
 ```c
 void rc_free(rc_layout *L)
@@ -267,7 +264,7 @@ void rc_free(rc_layout *L)
 
 ### `rc_add_box`
 
-`function` | [gui/bui_text.c:169](../../gui/bui_text.c#L169)
+`function` | [gui/bui_text.c:175](../../gui/bui_text.c#L175)
 
 ```c
 rc_box *rc_add_box(rc_layout *L)
@@ -289,7 +286,7 @@ rc_box *rc_add_box(rc_layout *L)
 
 ### `rc_add_frag`
 
-`function` | [gui/bui_text.c:183](../../gui/bui_text.c#L183)
+`function` | [gui/bui_text.c:189](../../gui/bui_text.c#L189)
 
 ```c
 rc_frag *rc_add_frag(rc_layout *L)
@@ -311,7 +308,7 @@ rc_frag *rc_add_frag(rc_layout *L)
 
 ### `rc_add_row`
 
-`function` | [gui/bui_text.c:198](../../gui/bui_text.c#L198)
+`function` | [gui/bui_text.c:204](../../gui/bui_text.c#L204)
 
 ```c
 rc_row *rc_add_row(rc_layout *L)
@@ -333,7 +330,7 @@ rc_row *rc_add_row(rc_layout *L)
 
 ### `HarfBuzz`
 
-`function` | [gui/bui_text.c:225](../../gui/bui_text.c#L225)
+`function` | [gui/bui_text.c:231](../../gui/bui_text.c#L231)
 
 ```c
 * descriptor via HarfBuzz (text_shape);
@@ -347,7 +344,7 @@ rc_row *rc_add_row(rc_layout *L)
 
 ### `content_font_ex`
 
-`function` | [gui/bui_text.c:236](../../gui/bui_text.c#L236)
+`function` | [gui/bui_text.c:242](../../gui/bui_text.c#L242)
 
 ```c
 void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh, int local)
@@ -369,7 +366,7 @@ Author call sites pass their frag/block hash; every chrome call site passes 0.
 | `wfh` | `unsigned` |  |  |
 | `local` | `int` |  |  |
 
-*Called by:* [`content_font`](#content_font), [`flow_smallcaps_word`](#flow_smallcaps_word)
+*Called by:* [`content_font`](#content_font), [`flow_smallcaps_word`](#flow_smallcaps_word), [`line_note_strut`](#line_note_strut)
 
 ---
 
@@ -377,7 +374,7 @@ Author call sites pass their frag/block hash; every chrome call site passes 0.
 
 ### `sites`
 
-`function` | [gui/bui_text.c:249](../../gui/bui_text.c#L249)
+`function` | [gui/bui_text.c:255](../../gui/bui_text.c#L255)
 
 ```c
 * sites (wfh 0, local 0) get the bucket face, which is the toy face's twin. */ if (wfh != 0u ...
@@ -398,7 +395,7 @@ Author call sites pass their frag/block hash; every chrome call site passes 0.
 
 ### `content_font`
 
-`function` | [gui/bui_text.c:258](../../gui/bui_text.c#L258)
+`function` | [gui/bui_text.c:264](../../gui/bui_text.c#L264)
 
 ```c
 void content_font(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh)
@@ -423,7 +420,7 @@ void content_font(cairo_t *cr, double size, int bold, int italic, int family, un
 
 ### `set_rgb_alpha`
 
-`function` | [gui/bui_text.c:265](../../gui/bui_text.c#L265)
+`function` | [gui/bui_text.c:271](../../gui/bui_text.c#L271)
 
 ```c
 void set_rgb_alpha(cairo_t *cr, ui_rgb c, int opacity)
@@ -447,7 +444,7 @@ Used for author text and its shadow.
 
 ### `utf8_clen`
 
-`function` | [gui/bui_text.c:274](../../gui/bui_text.c#L274)
+`function` | [gui/bui_text.c:280](../../gui/bui_text.c#L280)
 
 ```c
 size_t utf8_clen(const char *s, size_t n)
@@ -472,7 +469,7 @@ Bytes in the UTF-8 cluster starting at s[0] (1 for a stray/continuation byte), c
 
 ### `draw_slice`
 
-`function` | [gui/bui_text.c:307](../../gui/bui_text.c#L307)
+`function` | [gui/bui_text.c:313](../../gui/bui_text.c#L313)
 
 ```c
 void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n)
@@ -502,7 +499,7 @@ Shapes with HarfBuzz when available; otherwise the Cairo toy API. Mirrors measur
 
 ### `frag_styled`
 
-`function` | [gui/bui_text.c:325](../../gui/bui_text.c#L325)
+`function` | [gui/bui_text.c:331](../../gui/bui_text.c#L331)
 
 ```c
 int frag_styled(const rc_frag *f)
@@ -528,7 +525,7 @@ Otherwise the fast whole-slice path is byte-identical to the pre-Hito-23b-6 rend
 
 ### `styled_advance`
 
-`function` | [gui/bui_text.c:332](../../gui/bui_text.c#L332)
+`function` | [gui/bui_text.c:338](../../gui/bui_text.c#L338)
 
 ```c
 double styled_advance(cairo_t *cr, const rc_frag *f)
@@ -557,15 +554,11 @@ The current Cairo font must already be selected. Mirrors styled_draw exactly so 
 
 ### `styled_draw`
 
-`function` | [gui/bui_text.c:354](../../gui/bui_text.c#L354)
+`function` | [gui/bui_text.c:377](../../gui/bui_text.c#L377)
 
 ```c
 void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f)
 ```
-
-Draws a fragment's text starting at (x, baseline) under its text-transform + letter-spacing.
-
-The current Cairo font/source must already be set.
 
 **Parameters**
 
@@ -584,7 +577,7 @@ The current Cairo font/source must already be set.
 
 ### `block_style`
 
-`function` | [gui/bui_text.c:377](../../gui/bui_text.c#L377)
+`function` | [gui/bui_text.c:401](../../gui/bui_text.c#L401)
 
 ```c
 void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb *color)
@@ -610,7 +603,7 @@ void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold,
 
 ### `block_margins`
 
-`function` | [gui/bui_text.c:405](../../gui/bui_text.c#L405)
+`function` | [gui/bui_text.c:429](../../gui/bui_text.c#L429)
 
 ```c
 void block_margins(const ui_theme *th, const rd_block *b, double cb_w, double *top_px, double *bottom_px)
@@ -636,7 +629,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 ### `area`
 
-`function` | [gui/bui_text.c:453](../../gui/bui_text.c#L453)
+`function` | [gui/bui_text.c:477](../../gui/bui_text.c#L477)
 
 ```c
 * box spans its CONTENT area (the font's ascent + descent plus its vertical padding * and border), centred on the baseline, as in CSS 2.1 10.6.1. */ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double row_h, double baseline)
@@ -658,7 +651,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 ### `leave_inline_box`
 
-`function` | [gui/bui_text.c:513](../../gui/bui_text.c#L513)
+`function` | [gui/bui_text.c:537](../../gui/bui_text.c#L537)
 
 ```c
 void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id)
@@ -675,7 +668,79 @@ void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id
 
 *Calls:* [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
-*Called by:* [`flush_line`](#flush_line)
+*Called by:* [`end_line_before`](#end_line_before), [`flush_line`](#flush_line)
+
+---
+
+<a id="line_note_box"></a>
+
+### `line_note_box`
+
+`function` | [gui/bui_text.c:657](../../gui/bui_text.c#L657)
+
+```c
+void line_note_box(rc_state *s, double asc, double desc, double lead)
+```
+
+An inline box of the open line on its baseline: `lead` px of line-height, 0 for `normal`.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `rc_state *` |  |  |
+| `asc` | `double` |  |  |
+| `desc` | `double` |  |  |
+| `lead` | `double` |  |  |
+
+*Called by:* [`flow_emit_frag`](#flow_emit_frag), [`line_note_strut`](#line_note_strut)
+
+---
+
+<a id="line_note_strut"></a>
+
+### `line_note_strut`
+
+`function` | [gui/bui_text.c:670](../../gui/bui_text.c#L670)
+
+```c
+void line_note_strut(cairo_t *cr, rc_state *s, const ui_theme *th, const rd_block *b)
+```
+
+The strut of the line an EMPTY inline-block (b, its placeholder run) stands on: its block's font.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `b` | `rd_block *` |  |  |
+
+> **Inherited:** Documentation from [`line_note_strut`](#line_note_strut) (gui/bui_shared.h:426).
+
+*Calls:* [`content_font_ex`](#content_font_ex), [`line_note_box`](#line_note_box)
+
+---
+
+<a id="nothing"></a>
+
+### `nothing`
+
+`function` | [gui/bui_text.c:683](../../gui/bui_text.c#L683)
+
+```c
+* nothing (an empty block opening one) takes the block's own leading when `fallback`. */ static d...
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `one` | `an empty block opening` |  |  |
+
+**Returns:** `*`
 
 ---
 
@@ -683,7 +748,7 @@ void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id
 
 ### `flush_line`
 
-`function` | [gui/bui_text.c:632](../../gui/bui_text.c#L632)
+`function` | [gui/bui_text.c:705](../../gui/bui_text.c#L705)
 
 ```c
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
@@ -699,7 +764,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
 
 *Calls:* [`valign_extend_line`](gui.bui_shared.h.md#valign_extend_line), [`valign_offset_line`](gui.bui_shared.h.md#valign_offset_line), [`valign_place_line`](gui.bui_shared.h.md#valign_place_line), [`leave_inline_box`](#leave_inline_box), [`rc_add_row`](#rc_add_row)
 
-*Called by:* [`break_line`](#break_line), [`rc_clear_before`](#rc_clear_before)
+*Called by:* [`break_line`](#break_line), [`end_line_before`](#end_line_before), [`rc_clear_before`](#rc_clear_before)
 
 ---
 
@@ -707,7 +772,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
 
 ### `open_line_height`
 
-`function` | [gui/bui_text.c:716](../../gui/bui_text.c#L716)
+`function` | [gui/bui_text.c:769](../../gui/bui_text.c#L769)
 
 ```c
 double open_line_height(const rc_state *s, const ui_theme *th)
@@ -732,7 +797,7 @@ Height the currently open line WILL have when it flushes (same formula flush_lin
 
 ### `break_line`
 
-`function` | [gui/bui_text.c:731](../../gui/bui_text.c#L731)
+`function` | [gui/bui_text.c:776](../../gui/bui_text.c#L776)
 
 ```c
 void break_line(rc_layout *L, rc_state *s, const ui_theme *th)
@@ -748,9 +813,39 @@ flush_line at a soft wrap: the inline boxes still open go on in the line it open
 | `s` | `rc_state *` |  |  |
 | `th` | `ui_theme *` |  |  |
 
-> **Inherited:** Documentation from [`break_line`](#break_line) (gui/bui_shared.h:341).
+> **Inherited:** Documentation from [`break_line`](#break_line) (gui/bui_shared.h:414).
 
 *Calls:* [`flush_line`](#flush_line), [`open_line`](#open_line)
+
+*Called by:* [`end_line_before`](#end_line_before)
+
+---
+
+<a id="end_line_before"></a>
+
+### `end_line_before`
+
+`function` | [gui/bui_text.c:818](../../gui/bui_text.c#L818)
+
+```c
+void end_line_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, const rd_block *b)
+```
+
+Ends the open line where run b, which carries a break, begins: after a <br> an inline box that holds both sides continues on the next line.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `th` | `ui_theme *` |  |  |
+| `doc` | `rd_doc *` |  |  |
+| `b` | `rd_block *` |  |  |
+
+> **Inherited:** Documentation from [`end_line_before`](#end_line_before) (gui/bui_shared.h:417).
+
+*Calls:* [`break_line`](#break_line), [`flush_line`](#flush_line), [`leave_inline_box`](#leave_inline_box)
 
 ---
 
@@ -758,7 +853,7 @@ flush_line at a soft wrap: the inline boxes still open go on in the line it open
 
 ### `open_line`
 
-`function` | [gui/bui_text.c:773](../../gui/bui_text.c#L773)
+`function` | [gui/bui_text.c:824](../../gui/bui_text.c#L824)
 
 ```c
 void open_line(rc_layout *L, rc_state *s)
@@ -779,7 +874,7 @@ void open_line(rc_layout *L, rc_state *s)
 
 ### `it`
 
-`function` | [gui/bui_text.c:783](../../gui/bui_text.c#L783)
+`function` | [gui/bui_text.c:834](../../gui/bui_text.c#L834)
 
 ```c
 * it (a default strut for an atom): a gap lower than the line, between two floats, does not * hold it. */ rc_float_fit_line(s, s->probe_h > 0.0 ? s->probe_h : RC_FLOAT_STRUT);
@@ -799,7 +894,7 @@ void open_line(rc_layout *L, rc_state *s)
 
 ### `flow_emit_frag`
 
-`function` | [gui/bui_text.c:793](../../gui/bui_text.c#L793)
+`function` | [gui/bui_text.c:844](../../gui/bui_text.c#L844)
 
 ```c
 void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *text, size_t len, double width, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)
@@ -827,7 +922,7 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const c
 | `block_id` | `int` |  |  |
 | `x` | `rc_ext *` |  |  |
 
-*Calls:* [`valign_note_frag`](gui.bui_shared.h.md#valign_note_frag), [`rc_add_frag`](#rc_add_frag), [`pv_content_hidden`](src.pv_container.c.md#pv_content_hidden)
+*Calls:* [`valign_note_frag`](gui.bui_shared.h.md#valign_note_frag), [`line_note_box`](#line_note_box), [`rc_add_frag`](#rc_add_frag), [`pv_content_hidden`](src.pv_container.c.md#pv_content_hidden)
 
 *Called by:* [`flow_smallcaps_word`](#flow_smallcaps_word)
 
@@ -837,7 +932,7 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const c
 
 ### `flow_smallcaps_word`
 
-`function` | [gui/bui_text.c:870](../../gui/bui_text.c#L870)
+`function` | [gui/bui_text.c:912](../../gui/bui_text.c#L912)
 
 ```c
 double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *w, size_t wl, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)
@@ -886,5 +981,21 @@ Measures only when L is NULL; otherwise also emits one fragment per run at the p
 ```c
 #define _GNU_SOURCE
 ```
+
+---
+
+<a id="line_fit_slack"></a>
+
+### `LINE_FIT_SLACK`
+
+`macro` | [gui/bui_text.c:137](../../gui/bui_text.c#L137)
+
+```c
+#define LINE_FIT_SLACK
+```
+
+The right edge available to the open line: the block's content width minus what a float steals from the right at this line's y.
+
+Never below FX_FLOAT_MIN_LINE, so a float wider than its container still leaves a line to wrap into.
 
 ---

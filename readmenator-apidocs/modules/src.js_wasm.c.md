@@ -110,7 +110,7 @@ typedef struct jw_inst jw_inst;
 
 ### `jw_install`
 
-`function` | [src/js_wasm.c:676](../../src/js_wasm.c#L676)
+`function` | [src/js_wasm.c:679](../../src/js_wasm.c#L679)
 
 ```c
 jd_status jw_install(js_context *ctx)

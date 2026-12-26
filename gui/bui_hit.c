@@ -12,6 +12,8 @@
 static int box_pointer_events_none(const rd_doc *doc, int block_id);
 static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py,
                                double origin, double left, double scroll);
+static bh_rect box_rect_at(const browser_window *w, const rc_layout *L, double px, double py,
+                           double origin, double left, double scroll);
 static void scroll_to_url_fragment_inner(browser_window *w);
 
 
@@ -127,6 +129,13 @@ static int paint_level(const rd_doc *doc, int id, int other) {
     return level;
 }
 
+/* The margin box of replaced fragment f of text row r, where its painter puts it. */
+static void frag_picture_rect(const rc_layout *L, const rc_row *r, const rc_frag *f, double left, double top,
+                              double content_w, double *x, double *y) {
+    *x = left + r->x_off + row_align_offset(L, r, content_w) + f->x;
+    *y = top + r->ascent - (f->repl_asc > 0.0 ? f->repl_asc : f->repl_h) + f->repl_dy;
+}
+
 /* The pictures of one layout under the point, asked after its text: rows of their own and the
  * ones that flow in a line. fn sees them as a fragment of their element. */
 static int hit_layout_pictures(const browser_window *w, const rc_layout *L, double wx, double wy,
@@ -142,13 +151,10 @@ static int hit_layout_pictures(const browser_window *w, const rc_layout *L, doub
             if (row_picture_rect(w, r, left, top, content_w, &x, &y, &dw, &dh)
                 && px >= x && px <= x + dw && py >= y && py <= y + dh) b = r->blk;
         } else {
-            double ax = row_align_offset(L, r, content_w);
             for (size_t k = r->first; k < r->first + r->count && k < L->nfrag && b == NULL; ++k) {
                 const rc_frag *f = &L->frags[k];
                 if (f->repl == NULL || f->repl->kind == RD_INPUT) continue;
-                double asc = (f->repl_asc > 0.0) ? f->repl_asc : f->repl_h;
-                x = left + r->x_off + ax + f->x;
-                y = top + r->ascent - asc + f->repl_dy;
+                frag_picture_rect(L, r, f, left, top, content_w, &x, &y);
                 if (px >= x && px <= x + f->repl_w && py >= y && py <= y + f->repl_h) b = f->repl;
             }
         }
@@ -591,8 +597,12 @@ dom_node_id frag_at_point(browser_window *w, double px, double py,
     frag_hit fh = { DOM_NODE_NONE, -1 };
     (void)hit_text_frags(w, Lp, px, py, origin, left, content_w, scroll, hit_node, &fh);
     dom_node_id hit = fh.node;
+    if (hit == DOM_NODE_NONE) {                  /* no text there: a button is pressed on its padding too */
+        bh_rect at = box_rect_at(w, Lp, px, py, origin, left, scroll);
+        hit = at.node;
+        fh.block_id = at.box;
+    }
     if (out_block_id != NULL) *out_block_id = fh.block_id;
-    if (hit == DOM_NODE_NONE) hit = box_node_at(w, Lp, px, py, origin, left, scroll);
 
     hit_layout_done(&Lown, Lowned);
     cairo_destroy(cr);
@@ -746,19 +756,21 @@ void doc_hit_at(cairo_t *cr, const browser_window *w, const rc_layout *L, double
     if (out->cursor == CSS_CUR_UNSET && ctl != NULL && input_is_editable(ctl->input_type)) out->cursor = CSS_CUR_TEXT;
 }
 
-dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
-                          double lx, double ly) {
+static int frame_in_layout(browser_window *w, const rc_layout *L, double px, double py, double origin, double left,
+                           double content_w, double scroll, frame_tgt *out);
+
+/* What lies at (lx, ly) of the bw x bh frame `name`: a node of its document, or the frame inside it
+ * that is there, mapped through both boxes. */
+static void frame_node_at(const browser_window *w, const pv_view *view, const char *name, int bw, int bh,
+                          double lx, double ly, frame_tgt *out) {
     rdp_caps caps = rdp_caps_safe();
     caps.images = true;
     caps.css = true;
     rd_doc *doc = NULL;
-    dom_node_id hit = DOM_NODE_NONE;
-    if (rd_build(view, caps, url, &doc) != RD_OK || rd_count(doc) == 0) { rd_free(doc); return hit; }
+    out->node = DOM_NODE_NONE;
+    if (rd_build(view, caps, fh_name_url(name), &doc) != RD_OK || rd_count(doc) == 0) { rd_free(doc); return; }
     browser_window fw;
-    memset(&fw, 0, sizeof fw);
-    fw.theme = ui_theme_for(UI_THEME_LIGHT);
-    fw.doc = doc;
-    fw.focused_input = -1;
+    frame_window_in(&fw, w, doc, name);
     double left = 0.0, content_w = 0.0;
     png_content_box(&fw, (double)bw, 0.0, &left, &content_w);
     cairo_surface_t *meas = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
@@ -766,37 +778,78 @@ dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
     rc_layout L;
     layout_doc(mcr, &fw, content_w, &L);
     position_doc(mcr, &fw, content_w, (double)bh, &L);
-    doc_hit at;
-    doc_hit_at(mcr, &fw, &L, lx, ly, 0.0, left, content_w, 0.0, &at);
-    hit = at.node;
+    frame_tgt in;
+    if (fw.live.frames != NULL && frame_in_layout(&fw, &L, lx, ly, 0.0, left, content_w, 0.0, &in)) {
+        out->uid = in.uid;
+        out->node = in.node;
+        out->x0 += in.x0 / out->sx;
+        out->y0 += in.y0 / out->sy;
+        out->sx *= in.sx;
+        out->sy *= in.sy;
+    } else {
+        doc_hit at;
+        doc_hit_at(mcr, &fw, &L, lx, ly, 0.0, left, content_w, 0.0, &at);
+        out->node = at.node;
+    }
     rc_free(&L);
     cairo_destroy(mcr);
     cairo_surface_destroy(meas);
+    free(fw.cur_top);
     rd_free(doc);
-    return hit;
+}
+
+typedef struct frame_rect { double x, y, w, h; } frame_rect;
+
+static int px_inside(const frame_rect *r, double px, double py) {
+    return r->w >= 1.0 && r->h >= 1.0 && px >= r->x && px <= r->x + r->w && py >= r->y && py <= r->y + r->h;
+}
+
+/* The <iframe> row r draws under (px, py), as a row of its own or in its line, and its content box. */
+static const rd_block *frame_in_row(const browser_window *w, const rc_layout *L, const rc_row *r, double px, double py,
+                                    double top, double left, double content_w, frame_rect *at) {
+    if (r->kind == RC_IMAGE && r->blk != NULL && is_frame_href(r->blk->href)) {
+        double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
+        int pending = 0;
+        return image_row_rect(w, r->blk, left + r->x_off, top, cw, r->flexed, &at->x, &at->y, &at->w, &at->h, &pending)
+               && px_inside(at, px, py) ? r->blk : NULL;
+    }
+    for (size_t k = r->first; r->kind == RC_TEXT && k < r->first + r->count && k < L->nfrag; ++k) {
+        const rc_frag *f = &L->frags[k];
+        if (f->repl == NULL || f->repl->kind != RD_IMAGE || !is_frame_href(f->repl->href)) continue;
+        repl_edges ed = replaced_edges(w->doc, f->repl, 0.0);
+        frag_picture_rect(L, r, f, left, top, content_w, &at->x, &at->y);
+        at->x += ed.ml + ed.bl + ed.pl;
+        at->y += ed.mt + ed.bt + ed.pt;
+        at->w = f->repl_w - repl_edges_x(&ed);
+        at->h = f->repl_h - repl_edges_y(&ed);
+        if (px_inside(at, px, py)) return f->repl;
+    }
+    return NULL;
 }
 
 /* The frame row of layout L under (px, py), placed at (left, origin) with width content_w. */
 static int frame_row_hit(browser_window *w, const rc_layout *L, double px, double py,
                          double origin, double left, double content_w, frame_tgt *out) {
     for (size_t i = 0; i < L->nrow; ++i) {
-        const rc_row *r = &L->rows[i];
-        if (r->blk == NULL || r->kind != RC_IMAGE || !is_frame_href(r->blk->href)) continue;
-        double ry = origin + r->top, x0 = left + r->x_off;
-        double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
-        if (py < ry || py > ry + r->height || px < x0 || px > x0 + cw || r->height <= 0.0) continue;
+        frame_rect at;
+        const rd_block *b = frame_in_row(w, L, &L->rows[i], px, py, origin + L->rows[i].top, left, content_w, &at);
+        if (b == NULL) continue;
         char abs[URL_MAX_LEN + 1];
-        const pv_view *v = live_frame_view(w, r->blk->href, NULL, abs);
+        const pv_view *v = live_frame_view(w, b->href, NULL, abs);
         if (v == NULL) continue;
         out->uid = fh_frame_uid(w->live.frames, abs);
-        out->box = (int)r->blk->block_id;
+        out->box = (int)b->block_id;
         int bw = 0, bh = 0;
-        frame_view_size(w, r->blk, &bw, &bh);
-        out->x0 = x0;
-        out->y0 = ry;
-        out->sx = (double)bw / cw;
-        out->sy = (double)bh / r->height;
-        out->node = frame_node_at(v, abs, bw, bh, (px - x0) * out->sx, (py - ry) * out->sy);
+        frame_view_size(w, b, &bw, &bh);
+        if (w->frame_path[0] != '\0') {   /* drawn at its box (blit_frame_box) */
+            bw = (int)lround(fmin(at.w, FRAME_BOX_MAX));
+            bh = (int)lround(fmin(at.h, FRAME_BOX_MAX));
+        }
+        out->x0 = at.x;
+        out->y0 = at.y;
+        out->sx = (double)bw / at.w;
+        out->sy = (double)bh / at.h;
+        frame_node_at(w, v, abs, bw, bh, (px - at.x) * out->sx, (py - at.y) * out->sy, out);
         return 1;
     }
     return 0;
@@ -827,21 +880,10 @@ static int frame_box_above(const rd_doc *doc, int fbox, int occ) {
 
 /* Same walk as hit_text_frags: the positioned layer top-down (an absolutely positioned
  * challenge overlay is an iframe there), an occluding box stops it, then the flow. */
-static int frame_target_at(browser_window *w, double px, double py, frame_tgt *out) {
+static int frame_in_layout(browser_window *w, const rc_layout *L, double px, double py, double origin, double left,
+                           double content_w, double scroll, frame_tgt *out) {
     memset(out, 0, sizeof *out);
     out->node = DOM_NODE_NONE;
-    if (w->live.frames == NULL || w->doc == NULL || w->cairo_surface == NULL) return 0;
-    double content_top, content_h;
-    content_geometry(w, &content_top, &content_h);
-    if (py < content_top || py > content_top + content_h) return 0;
-    double left = content_left(w);
-    double content_w = content_width(w);
-    cairo_t *cr = cairo_create(w->cairo_surface);
-    rc_layout Lown;
-    int Lowned = 0;
-    const rc_layout *L = hit_layout(cr, w, content_w, content_h, &Lown, &Lowned);
-    double scroll = hit_scroll(w, L, content_h);
-    double origin = content_top + page_gutter(w) - scroll;
     int found = 0, occluder = -1;
     size_t nbox = rd_box_count(w->doc);
     size_t behind = behind_count(w, L);
@@ -860,6 +902,25 @@ static int frame_target_at(browser_window *w, double px, double py, frame_tgt *o
     }
     if (found && occluder >= 0 && !frame_box_above(w->doc, out->box, occluder)) found = 0;
     if (!found && occluder < 0) found = frame_row_hit(w, L, px, py, origin, left, content_w, out);
+    return found;
+}
+
+static int frame_target_at(browser_window *w, double px, double py, frame_tgt *out) {
+    memset(out, 0, sizeof *out);
+    out->node = DOM_NODE_NONE;
+    if (w->live.frames == NULL || w->doc == NULL || w->cairo_surface == NULL) return 0;
+    double content_top, content_h;
+    content_geometry(w, &content_top, &content_h);
+    if (py < content_top || py > content_top + content_h) return 0;
+    double left = content_left(w);
+    double content_w = content_width(w);
+    cairo_t *cr = cairo_create(w->cairo_surface);
+    rc_layout Lown;
+    int Lowned = 0;
+    const rc_layout *L = hit_layout(cr, w, content_w, content_h, &Lown, &Lowned);
+    double scroll = hit_scroll(w, L, content_h);
+    double origin = content_top + page_gutter(w) - scroll;
+    int found = frame_in_layout(w, L, px, py, origin, left, content_w, scroll, out);
     hit_layout_done(&Lown, Lowned);
     cairo_destroy(cr);
     return found;

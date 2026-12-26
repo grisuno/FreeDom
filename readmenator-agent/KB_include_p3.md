@@ -1,5 +1,152 @@
-# Subsystem: include (page 3 of 11)
+# Subsystem: include (page 3 of 12)
 Previous: [KB_include_p2.md](KB_include_p2.md)
+
+## include/css_counter.h
+- Doc: cnt_hash: FNV-1a over `len` bytes of an identifier, ASCII case preserved (identifiers are *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cnt_decl` (struct, line 22)
+  - `cnt_style` (enum, line 27)
+  - `name` (type_alias, line 21) `typedef struct cnt_decl { unsigned name;`
+  - `cnt_state` (type_alias, line 55) `typedef struct cnt_state cnt_state;`
+  - `cnt_hash` (function, line 35) `unsigned cnt_hash(const char *name, size_t len);`
+  - `written` (function, line 38) `* written (0 for `none`) or -1 when invalid. `dflt` is the value of an entry with no * integer: 0 for reset, 1 for...`
+  - `cnt_parse_quotes` (function, line 44) `int cnt_parse_quotes(const char *val, char *out, size_t cap);`
+  - `cnt_parse_content` (function, line 49) `int cnt_parse_content(const char *val, char *out, size_t cap);`
+  - `cnt_is_marker` (function, line 50) `int cnt_is_marker(const char *s);`
+  - `cnt_format` (function, line 54) `size_t cnt_format(int style, long value, char *out, size_t cap);`
+  - `cnt_state_new` (function, line 57) `cnt_state *cnt_state_new(void);`
+  - `cnt_state_free` (function, line 58) `void cnt_state_free(cnt_state *s);`
+  - `cnt_reset` (function, line 63) `void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n);`
+  - `cnt_increment` (function, line 64) `void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n);`
+  - `cnt_set` (function, line 65) `void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n);`
+  - `cnt_leave` (function, line 68) `void cnt_leave(cnt_state *s, int depth);`
+  - `cnt_quotes` (function, line 75) `void cnt_quotes(cnt_state *s, const char *quotes, const char *lang, size_t lang_len);`
+  - `cnt_resolve` (function, line 79) `size_t cnt_resolve(cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap);`
+  - `FREEDOM_CSS_COUNTER_H` (macro, line 9) `#define FREEDOM_CSS_COUNTER_H`
+  - `CNT_MAX_DECL` (macro, line 17) `#define CNT_MAX_DECL`
+  - `CNT_MAX_INSTANCES` (macro, line 18) `#define CNT_MAX_INSTANCES`
+  - `CNT_NAME_MAX` (macro, line 19) `#define CNT_NAME_MAX`
+  - `CNT_QUOTES_MAX` (macro, line 20) `#define CNT_QUOTES_MAX`
+- Imported by: `fuzz/fuzz_css_counter.c`, `include/css.h`, `src/css_counter.c`, `tests/test_css_counter.c`
+
+## include/css_decl.h
+- Doc: The sheet's two string pools -- background url()s, and the ::before/::after
+- Layer: utility
+- Language: h
+- Symbols:
+  - `css_decl` (struct, line 272)
+  - `prop` (type_alias, line 271) `typedef struct css_decl { int prop;`
+  - `order` (function, line 49) `* The four margin slots are contiguous in CSS shorthand order (top,right,bottom, * left);`
+  - `contiguous` (function, line 64) `* contiguous (dx,dy,color) so expand_shadow writes them as a group. */ P_FONTFAMILY, P_TEXTTRANSFORM...`
+  - `part` (function, line 223) `* each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM...`
+  - `FREEDOM_CSS_DECL_H` (macro, line 2) `#define FREEDOM_CSS_DECL_H`
+  - `CSS_POOL_INIT` (macro, line 21) `#define CSS_POOL_INIT`
+  - `CSS_POOL_HEADROOM` (macro, line 22) `#define CSS_POOL_HEADROOM`
+  - `CSS_MAX_BG_URLS` (macro, line 23) `#define CSS_MAX_BG_URLS`
+  - `CSS_MAX_CONTENT_URLS` (macro, line 24) `#define CSS_MAX_CONTENT_URLS`
+  - `CSS_MAX_KEYFRAME_DECLS` (macro, line 26) `#define CSS_MAX_KEYFRAME_DECLS`
+  - `CSS_INLINE_BG_URLS` (macro, line 27) `#define CSS_INLINE_BG_URLS`
+  - `CSS_WIDE_PROBE_DECLS` (macro, line 34) `#define CSS_WIDE_PROBE_DECLS`
+- Depends on: `include/css.h`, `include/css_select.h`
+- Imported by: `include/css_box.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_text.h`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `src/page_view_internal.h`, `tests/test_css_box.c`, `tests/test_css_text.c`
+
+## include/css_gradient.h
+- Doc: The first url(...) token of val, unquoted and trimmed, into out.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cg_radial` (struct, line 32)
+  - `cg_radial_shape` (enum, line 27)
+  - `cg_radial_size` (enum, line 28)
+  - `shape` (type_alias, line 32) `typedef struct cg_radial { int shape;`
+  - `cg_first_url` (function, line 13) `int cg_first_url(const char *val, char *out, size_t outcap);`
+  - `cg_expand_bg_image` (function, line 15) `int cg_expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
+  - `cg_expand_background` (function, line 17) `int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...`
+  - `width` (function, line 21) `* width (x, rx) or height (y, ry);`
+  - `out` (function, line 40) `* Returns 1 and fills *out (defaults first) when seg is a valid prelude, 0 when seg is not * one (it is a colour...`
+  - `cg_radial_len_px` (function, line 45) `double cg_radial_len_px(int enc, double dim);`
+  - `zero` (function, line 49) `* floored at a hair above zero (the spec paints the last colour for a degenerate size) and * never non-finite. Pure....`
+  - `cg_parse_linear` (function, line 59) `int cg_parse_linear(const char *fn, int *angle, int colors[CSS_GRAD_STOPS_MAX], int positions[CSS_GRAD_STOPS_MAX]);`
+  - `FREEDOM_CSS_GRADIENT_H` (macro, line 2) `#define FREEDOM_CSS_GRADIENT_H`
+  - `CG_NEG_PM` (macro, line 23) `#define CG_NEG_PM`
+  - `CG_NEG_PX` (macro, line 24) `#define CG_NEG_PX`
+  - `CG_NEG_END` (macro, line 25) `#define CG_NEG_END`
+  - `CG_LEN_UNSET` (macro, line 26) `#define CG_LEN_UNSET`
+- Depends on: `include/css_decl.h`
+- Imported by: `gui/bui_window.h`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_mask.c`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_css_gradient.c`
+
+## include/css_import.h
+- Doc: ci_scan: Reads the leading @import rules of css[0,len) into out (at most cap).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ci_import` (struct, line 25)
+  - `url` (type_alias, line 24) `typedef struct ci_import { char url[CI_URL_MAX];`
+  - `ci_scan` (function, line 36) `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap);`
+  - `ci_wrap` (function, line 41) `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap);`
+  - `ci_link_media` (function, line 53) `int ci_link_media(const char *m, size_t len, char *out, size_t cap);`
+  - `ci_balanced` (function, line 57) `int ci_balanced(const char *css, size_t len);`
+  - `zero` (function, line 60) `* outside comments and strings that would take the depth below zero (a stray closer, which * the parser folds into...`
+  - `url` (function, line 75) `* rewritten to url("ABS"), ABS = resolve(base, ref) (spec/css_import.md, "Rebase"). * Fragment-only, schemed, empty...`
+  - `FREEDOM_CSS_IMPORT_H` (macro, line 2) `#define FREEDOM_CSS_IMPORT_H`
+  - `CI_URL_MAX` (macro, line 19) `#define CI_URL_MAX`
+  - `CI_COND_MAX` (macro, line 20) `#define CI_COND_MAX`
+  - `CI_MAX_DEPTH` (macro, line 21) `#define CI_MAX_DEPTH`
+  - `CI_MAX_PER_PAGE` (macro, line 22) `#define CI_MAX_PER_PAGE`
+  - `CI_MAX_PER_SHEET` (macro, line 23) `#define CI_MAX_PER_SHEET`
+  - `CI_LM_ALL` (macro, line 44) `#define CI_LM_ALL`
+  - `CI_LM_WRAP` (macro, line 45) `#define CI_LM_WRAP`
+  - `CI_LM_SKIP` (macro, line 46) `#define CI_LM_SKIP`
+- Imported by: `fuzz/fuzz_css_import.c`, `fuzz/fuzz_html_parse.c`, `src/css_import.c`, `src/page_view.c`, `src/tab_internal.h`, `tests/test_css_import.c`, `tests/test_tab.c`
+
+## include/css_index.h
+- Doc: cix_build: Builds the index over sels[0,n) into *idx, overwriting it (a built index must be *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cix_entry` (struct, line 19)
+  - `cix_index` (struct, line 27)
+  - `key` (type_alias, line 18) `typedef struct cix_entry { uint64_t key;`
+  - `selector` (function, line 5) `* selective simple selector (id, else first class, else tag, else universal). * cix_candidates returns, in ascending...`
+  - `cix_build` (function, line 38) `void cix_build(const css_sel *sels, size_t n, cix_index *idx);`
+  - `cix_build_ptrs` (function, line 41) `void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx);`
+  - `cix_free` (function, line 44) `void cix_free(cix_index *idx);`
+  - `index` (function, line 48) `* index (the caller then scans linearly). */ size_t cix_candidates(const cix_index *idx, const css_element *el...`
+  - `FREEDOM_CSS_INDEX_H` (macro, line 12) `#define FREEDOM_CSS_INDEX_H`
+- Depends on: `include/css_select.h`
+- Imported by: `src/css_index.c`, `src/css_internal.h`, `tests/test_css_index.c`
+
+## include/css_length.h
+- Doc: cl_ctx: The state a <length> is measured against.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cl_ctx` (struct, line 93)
+  - `cl_lp` (struct, line 141)
+  - `cl_status` (enum, line 70)
+  - `font_size` (type_alias, line 93) `typedef struct cl_ctx { double font_size;`
+  - `px` (type_alias, line 141) `typedef struct cl_lp { double px;`
+  - `font` (function, line 43) `* painter measures it per font (gui/bui_text.c);`
+  - `prelude` (function, line 108) `* correct context for a media query prelude (whose `em` is defined to use the * initial font size, never the...`
+  - `cl_unit_is_font_relative` (function, line 169) `* cl_unit_is_font_relative() draws. */ /* * Re-fits a resolved length to a different font-size: * * used = px + em *...`
+  - `cl_unit_font_ratio` (function, line 194) `double cl_unit_font_ratio(const char *unit, size_t unit_len);`
+  - `here` (function, line 198) `* Every input cl_resolve accepts resolves identically here (with has_pct 0);`
+  - `length` (function, line 218) `* * A basis that is not a usable length (negative, zero, non-finite) contributes * nothing, but the absolute...`
+  - `cl_number` (function, line 242) `int cl_number(const char *s, double *out, const char **endp);`
+  - `cl_is_length_unit` (function, line 258) `int cl_is_length_unit(const char *unit, size_t unit_len);`
+  - `cl_cq_rewrite` (function, line 280) `size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh, char *out, size_t cap);`
+  - `cl_has_cq_units` (function, line 284) `int cl_has_cq_units(const char *s);`
+  - `FREEDOM_CSS_LENGTH_H` (macro, line 2) `#define FREEDOM_CSS_LENGTH_H`
+  - `CL_MAX_TOKEN` (macro, line 33) `#define CL_MAX_TOKEN`
+  - `CL_INITIAL_FONT_SIZE` (macro, line 39) `#define CL_INITIAL_FONT_SIZE`
+  - `CL_NORMAL_LINE_RATIO` (macro, line 47) `#define CL_NORMAL_LINE_RATIO`
+  - `CL_FALLBACK_EX_RATIO` (macro, line 59) `#define CL_FALLBACK_EX_RATIO`
+  - `CL_FALLBACK_CH_RATIO` (macro, line 66) `#define CL_FALLBACK_CH_RATIO`
+  - `CL_FALLBACK_CAP_RATIO` (macro, line 67) `#define CL_FALLBACK_CAP_RATIO`
+  - `CL_FALLBACK_IC_RATIO` (macro, line 68) `#define CL_FALLBACK_IC_RATIO`
+- Imported by: `gui/bui_valign.c`, `src/clip_shape.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_mq.c`, `src/css_text.c`, `src/css_values.c`, `src/page_view_internal.h`, `src/svg_render.c`, `tests/test_css_length.c`
 
 ## include/css_mask.h
 - Doc: CSS Masking 1, alpha gradients only (spec/css_mask.md).
@@ -164,7 +311,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `CSEL_FOLD_MARK` (macro, line 288) `#define CSEL_FOLD_MARK`
   - `CSEL_IDENT_SCRATCH` (macro, line 289) `#define CSEL_IDENT_SCRATCH`
 - Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_has.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
+- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_has.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`, `tests/test_fullscreen.c`
 
 ## include/css_text.h
 - Layer: utility
@@ -267,6 +414,36 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
 - Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/ext_host.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
 
+## include/dbg_core.h
+- Doc: dbg_breaks_has: typedef struct dbg_break { char    *file;                  /* owned int...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `dbg_break` (struct, line 23)
+  - `dbg_breaks` (struct, line 29)
+  - `dbg_place` (struct, line 50)
+  - `dbg_stepper` (struct, line 52)
+  - `dbg_why` (enum, line 48)
+  - `at` (type_alias, line 28) `typedef struct dbg_breaks { dbg_break at[DBG_MAX_BREAKS];`
+  - `file` (type_alias, line 49) `typedef struct dbg_place { uint32_t file;`
+  - `breaks` (type_alias, line 51) `typedef struct dbg_stepper { dbg_breaks breaks;`
+  - `dbg_breaks_free` (function, line 34) `void dbg_breaks_free(dbg_breaks *b);`
+  - `dbg_breaks_has` (function, line 36) `int dbg_breaks_has(const dbg_breaks *b, const char *file, size_t flen, int line);`
+  - `dbg_breaks_toggle` (function, line 38) `int dbg_breaks_toggle(dbg_breaks *b, const char *file, size_t flen, int line);`
+  - `dbg_breaks_write` (function, line 40) `size_t dbg_breaks_write(const dbg_breaks *b, char *out, size_t cap);`
+  - `dbg_breaks_read` (function, line 42) `int dbg_breaks_read(dbg_breaks *b, const char *text, size_t n);`
+  - `dbg_needs_depth` (function, line 60) `int dbg_needs_depth(const dbg_stepper *s);`
+  - `task` (function, line 62) `* another task (an event, a timer) runs. */ dbg_why dbg_stmt(dbg_stepper *s, const dbg_place *at, int...`
+  - `dbg_go` (function, line 65) `void dbg_go(dbg_stepper *s, int cmd, const dbg_place *at);`
+  - `FREEDOM_DBG_CORE_H` (macro, line 2) `#define FREEDOM_DBG_CORE_H`
+  - `DBG_MAX_BREAKS` (macro, line 16) `#define DBG_MAX_BREAKS`
+  - `DBG_FILE_MAX` (macro, line 17) `#define DBG_FILE_MAX`
+  - `DBG_LINE_MAX` (macro, line 18) `#define DBG_LINE_MAX`
+  - `DBG_TEXT_MAX` (macro, line 19) `#define DBG_TEXT_MAX`
+  - `DBG_STATE_MAX` (macro, line 20) `#define DBG_STATE_MAX`
+  - `DBG_CMD_MAX` (macro, line 21) `#define DBG_CMD_MAX`
+- Imported by: `fuzz/fuzz_dbg_core.c`, `gui/bui_debug.c`, `gui/bui_freebug.c`, `src/dbg_core.c`, `src/js_debug.c`, `src/tab_internal.h`, `src/tab_parent.c`, `tests/test_dbg_core.c`, `tests/test_js_debug.c`, `tests/test_tab.c`
+
 ## include/disk_store.h
 - Doc: ds_free: Reads and decrypts path.
 - Layer: data_access
@@ -317,164 +494,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `DRD_MAX_PLAN` (macro, line 20) `#define DRD_MAX_PLAN`
 - Depends on: `include/dnr_regex.h`, `include/json_lite.h`
 - Imported by: `include/dnr.h`, `src/dnr_redirect.c`
-
-## include/dnr_regex.h
-- Doc: drx_groups: DRX_OK = 0, DRX_ERR_SYNTAX,   /* outside the accepted subset (isRegexSupported...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `drx_status` (enum, line 23)
-  - `drx` (type_alias, line 28) `typedef struct drx drx;`
-  - `drx_groups` (function, line 38) `int drx_groups(const drx *r);`
-  - `drx_match` (function, line 42) `int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS]);`
-  - `drx_search` (function, line 45) `int drx_search(const drx *r, const char *text, size_t len);`
-  - `drx_search_slow` (function, line 50) `int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at);`
-  - `drx_free` (function, line 52) `void drx_free(drx *r);`
-  - `FREEDOM_DNR_REGEX_H` (macro, line 2) `#define FREEDOM_DNR_REGEX_H`
-  - `DRX_MAX_PATTERN` (macro, line 16) `#define DRX_MAX_PATTERN`
-  - `DRX_MAX_PROG` (macro, line 17) `#define DRX_MAX_PROG`
-  - `DRX_MAX_DEPTH` (macro, line 18) `#define DRX_MAX_DEPTH`
-  - `DRX_MAX_REPEAT` (macro, line 19) `#define DRX_MAX_REPEAT`
-  - `DRX_CAPS` (macro, line 20) `#define DRX_CAPS`
-  - `DRX_NONE` (macro, line 21) `#define DRX_NONE`
-- Imported by: `fuzz/fuzz_dnr_regex.c`, `include/dnr_redirect.h`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
-
-## include/doc_title.h
-- Doc: doc_title -- the <title> of a received document that has not been laid out yet
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dt_scan` (function, line 20) `int dt_scan(const char *html, size_t len, char *out, size_t cap);`
-  - `FREEDOM_DOC_TITLE_H` (macro, line 5) `#define FREEDOM_DOC_TITLE_H`
-  - `DT_SCAN_MAX` (macro, line 14) `#define DT_SCAN_MAX`
-- Imported by: `fuzz/fuzz_doc_title.c`, `gui/bui_window.h`, `src/doc_title.c`, `tests/test_doc_title.c`
-
-## include/dom.h
-- Doc: dom_ns: /* Node at the given document-order position, or DOM_NODE_NONE if out of range....
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dom_status` (enum, line 26)
-  - `dom_ns` (enum, line 146)
-  - `dom_place` (enum, line 245)
-  - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
-  - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
-  - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
-  - `dom_node_count` (function, line 51) `size_t dom_node_count(const dom_index *idx);`
-  - `tree` (function, line 59) `* tree (the index only grows, so a node a script removed is still registered and must not be * found);`
-  - `dom_is_connected` (function, line 67) `int dom_is_connected(const dom_index *idx, dom_node_id node);`
-  - `count` (function, line 70) `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...`
-  - `dom_get_by_tag` (function, line 75) `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);`
-  - `dom_get_by_class` (function, line 77) `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
-  - `element` (function, line 108) `* every custom element (Reddit's login sent each field twice). The engine's own walks keep the * piercing variants...`
-  - `dom_tree_query_selector_all` (function, line 111) `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root, const char *selector, dom_node_id *out...`
-  - `dom_in_shadow_tree` (function, line 115) `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node);`
-  - `dom_matches` (function, line 118) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
-  - `dom_document_position` (function, line 128) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
-  - `dom_precedes` (function, line 131) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
-  - `dom_tag_name` (function, line 149) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
-  - `dom_get_attribute` (function, line 152) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
-  - `dom_attribute_names` (function, line 159) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
-  - `document` (function, line 165) `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
-  - `dom_document_title` (function, line 169) `const char *dom_document_title(const dom_index *idx, size_t *len);`
-  - `valid` (function, line 174) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-  - `dom_quirks` (function, line 185) `int dom_quirks(const dom_index *idx);`
-  - `DOM` (function, line 188) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-  - `dom_set_sheet_off` (function, line 193) `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);`
-  - `dom_sheet_off` (function, line 194) `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
-  - `dom_set_focus` (function, line 198) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
-  - `dom_set_shadow_top` (function, line 202) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
-  - `cycle` (function, line 227) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 254) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 279) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `dom_tree_child_count` (function, line 294) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
-  - `dom_tree_text_content` (function, line 296) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
-  - `index` (function, line 305) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 330) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 337) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 342) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
-  - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
-  - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
-  - `DOM_KIND_NONE` (macro, line 270) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 271) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 272) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 273) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 276) `#define DOM_MAX_HANDLES`
-- Depends on: `include/html_parse.h`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/hit_stack.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
-
-## include/dom_debug.h
-- Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dd_format` (function, line 36) `size_t dd_format(const rd_doc *doc, char *out, size_t cap);`
-  - `dd_format_css` (function, line 41) `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap);`
-  - `FREEDOM_DOM_DEBUG_H` (macro, line 2) `#define FREEDOM_DOM_DEBUG_H`
-  - `DD_FIELD_MAX` (macro, line 28) `#define DD_FIELD_MAX`
-- Depends on: `include/render_doc.h`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `src/dom_debug.c`, `src/freedom.c`, `tests/test_dom_debug.c`
-
-## include/download.h
-- Doc: dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dl_status` (enum, line 33)
-  - `dl_should_download` (function, line 43) `int dl_should_download(const char *content_type, const char *content_disposition);`
-  - `dl_is_text` (function, line 47) `int dl_is_text(const char *content_type);`
-  - `dl_is_text_path` (function, line 50) `int dl_is_text_path(const char *path);`
-  - `dl_text_page` (function, line 54) `char *dl_text_page(const char *body, size_t len, const char *title, size_t *out_len);`
-  - `dl_image_page` (function, line 59) `char *dl_image_page(const char *body, size_t len, const char *content_type, const char *path, size_t *out_len);`
-  - `dl_is_image_page` (function, line 64) `int dl_is_image_page(const char *html, size_t len);`
-  - `dl_original` (function, line 68) `char *dl_original(const char *html, size_t len, char *type, size_t type_cap, size_t *out_len);`
-  - `literal` (function, line 72) `* a static string literal (never freed). */ const char *dl_ext_for_type(const char *content_type);`
-  - `DL_ERR_OVERFLOW` (function, line 81) `* DL_ERR_OVERFLOW (out left empty). url/content_disposition NULL => absent. */ dl_status dl_pick_name(const char...`
-  - `basename` (function, line 86) `* sanitized basename (a name still containing '/' is rejected => DL_ERR_OVERFLOW, * so the path can never escape...`
-  - `FREEDOM_DOWNLOAD_H` (macro, line 2) `#define FREEDOM_DOWNLOAD_H`
-  - `DL_NAME_MAX` (macro, line 29) `#define DL_NAME_MAX`
-  - `DL_FALLBACK_NAME` (macro, line 30) `#define DL_FALLBACK_NAME`
-  - `DL_MAX_BYTES` (macro, line 31) `#define DL_MAX_BYTES`
-- Imported by: `fuzz/fuzz_download.c`, `gui/bui_window.h`, `src/download.c`, `src/freedom.c`, `tests/test_download.c`
-
-## include/exact_key.h
-- Doc: exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ek_key` (struct, line 17)
-  - `ek_init` (function, line 24) `void ek_init(ek_key *k);`
-  - `ek_reset` (function, line 27) `void ek_reset(ek_key *k);`
-  - `ek_put` (function, line 31) `void ek_put(ek_key *k, const void *p, size_t len);`
-  - `ek_equal` (function, line 34) `int ek_equal(const ek_key *a, const ek_key *b);`
-  - `ek_swap` (function, line 37) `void ek_swap(ek_key *a, ek_key *b);`
-  - `ek_free` (function, line 40) `void ek_free(ek_key *k);`
-  - `FREEDOM_EXACT_KEY_H` (macro, line 2) `#define FREEDOM_EXACT_KEY_H`
-  - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
-- Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `tests/test_exact_key.c`
-
-## include/ext_action.h
-- Doc: xc_view: #include <stddef.h> #include <stdint.h> #include "json_lite.h" #define XC_ICON_PX   32u...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `xc_view` (struct, line 22)
-  - `xc_action` (type_alias, line 18) `typedef struct xc_action xc_action;`
-  - `xc_new` (function, line 35) `xc_action *xc_new(const jsl_doc *d, int root);`
-  - `xc_free` (function, line 36) `void xc_free(xc_action *a);`
-  - `xc_call_tab` (function, line 39) `uint32_t xc_call_tab(const char *what, const jsl_doc *d, int args);`
-  - `xc_call` (function, line 43) `int xc_call(xc_action *a, const char *what, const jsl_doc *d, int args, char **json, int *changed, const char **why);`
-  - `xc_view_of` (function, line 46) `void xc_view_of(const xc_action *a, uint32_t tab, xc_view *out);`
-  - `xc_tab_load` (function, line 49) `void xc_tab_load(xc_action *a, uint32_t tab);`
-  - `xc_tab_reset` (function, line 53) `int xc_tab_reset(xc_action *a, uint32_t tab, int gone);`
-  - `FREEDOM_EXT_ACTION_H` (macro, line 6) `#define FREEDOM_EXT_ACTION_H`
-  - `XC_ICON_PX` (macro, line 13) `#define XC_ICON_PX`
-  - `XC_ICON_MAX` (macro, line 14) `#define XC_ICON_MAX`
-  - `XC_TITLE_MAX` (macro, line 15) `#define XC_TITLE_MAX`
-  - `XC_BADGE_MAX` (macro, line 16) `#define XC_BADGE_MAX`
-  - `XC_MAX_TABS` (macro, line 17) `#define XC_MAX_TABS`
-- Depends on: `include/json_lite.h`
-- Imported by: `fuzz/fuzz_ext_action.c`, `include/ext_api.h`, `src/ext_action.c`, `tests/test_ext_action.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

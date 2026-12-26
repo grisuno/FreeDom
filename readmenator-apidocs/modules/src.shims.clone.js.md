@@ -27,8 +27,11 @@ flowchart LR
     n_src_shims_clone_js__platform(["platform"])
     n_src_shims_clone_js__json(["json"])
     n_src_ext_inject_c__call["ext_inject.call"]
+    n_src_shims_web_audio_js__C["web_audio.C"]
     n_src_shims_clone_js__build(["build"])
+    n_include_page_load_h__new["page_load.new"]
     n_include_tab_h__bytes["tab.bytes"]
+    n_src_shims_web_audio_js__bad["web_audio.bad"]
     n_src_shims_clone_js__transfers --> n_src_shims_clone_js__fail
     n_src_shims_clone_js__clone --> n_src_shims_clone_js__copy
     n_src_shims_clone_js__clone --> n_src_shims_clone_js__put
@@ -40,7 +43,11 @@ flowchart LR
     n_src_shims_clone_js__json --> n_src_shims_clone_js__kind
     n_src_shims_clone_js__kind -.-> n_src_ext_inject_c__call
     n_src_shims_clone_js__transfers -.-> n_src_ext_inject_c__call
+    n_src_shims_clone_js__copy -.-> n_src_shims_web_audio_js__C
+    n_src_shims_clone_js__build -.-> n_include_page_load_h__new
     n_src_shims_clone_js__build -.-> n_include_tab_h__bytes
+    n_src_shims_clone_js__build -.-> n_src_shims_web_audio_js__C
+    n_src_shims_clone_js__build -.-> n_src_shims_web_audio_js__bad
 ```
 
 ## Classes
@@ -79,7 +86,7 @@ Whether objects of this prototype are plain ones: a class of the page is, an int
 |---|---|---|---|
 | `p` |  |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_prompt.c.md#llvmfuzzertestoneinput), [`copy`](#copy), [`AnimationEffect.getComputedTiming`](src.shims.waapi.js.md#animationeffect-getcomputedtiming), [`AnimationEffect.getTiming`](src.shims.waapi.js.md#animationeffect-gettiming)
+*Called by:* [`copy`](#copy)
 
 ---
 
@@ -95,7 +102,7 @@ Whether objects of this prototype are plain ones: a class of the page is, an int
 const fail = () => { throw K.err('DataCloneError', 'The object could not be cloned.'); };
 ```
 
-*Called by:* [`addons_deliver`](gui.bui_addons.c.md#addons_deliver), [`addons_store_click`](gui.bui_addons.c.md#addons_store_click), [`XA_NO_ACCESS`](src.ext_api.c.md#xa_no_access), [`xa_call`](src.ext_api.c.md#xa_call), [`copy`](#copy), [`transfers`](#transfers)
+*Called by:* [`addons_deliver`](gui.bui_addons.c.md#addons_deliver), [`addons_store_click`](gui.bui_addons.c.md#addons_store_click), [`XA_NO_ACCESS`](src.ext_api.c.md#xa_no_access), [`xa_call`](src.ext_api.c.md#xa_call), [`copy`](#copy), [`transfers`](#transfers), [`BaseAudioContext.decodeAudioData`](src.shims.web_audio.js.md#baseaudiocontext-decodeaudiodata)
 
 ---
 
@@ -233,9 +240,9 @@ function copy(s)
 |---|---|---|---|
 | `s` |  |  |  |
 
-*Calls:* [`fail`](#fail), [`kind`](#kind), [`of.plain`](#of-plain), [`platform`](#platform)
+*Calls:* [`fail`](#fail), [`kind`](#kind), [`of.plain`](#of-plain), [`platform`](#platform), [`C`](src.shims.web_audio.js.md#c)
 
-*Called by:* [`mst_add`](src.mse_store.c.md#mst_add), [`mst_set_init`](src.mse_store.c.md#mst_set_init), [`clone`](#clone)
+*Called by:* [`mst_add`](src.mse_store.c.md#mst_add), [`mst_set_file`](src.mse_store.c.md#mst_set_file), [`mst_set_init`](src.mse_store.c.md#mst_set_init), [`clone`](#clone)
 
 ---
 
@@ -295,6 +302,6 @@ function build(i)
 |---|---|---|---|
 | `i` |  |  |  |
 
-*Calls:* [`bytes`](include.tab.h.md#bytes)
+*Calls:* [`new`](include.page_load.h.md#new), [`bytes`](include.tab.h.md#bytes), [`C`](src.shims.web_audio.js.md#c), [`bad`](src.shims.web_audio.js.md#bad)
 
 ---

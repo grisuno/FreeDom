@@ -1,13 +1,13 @@
 # `include/webfont.h`
 
-> Source: [include/webfont.h:1](../../include/webfont.h#L1) | language `h` | coverage 31.6% | [API index](../index.md)
+> Source: [include/webfont.h:1](../../include/webfont.h#L1) | language `h` | coverage 40.7% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`wf_ref`](#wf_ref), [`wf_list`](#wf_list)
-- **Type Aliases:** [`family`](#family)
-- **Functions:** [`wf_scan`](#wf_scan), [`wf_declares_face`](#wf_declares_face), [`wf_list_free`](#wf_list_free), [`boundaries`](#boundaries), [`wf_supported_format`](#wf_supported_format), [`wf_name_hash`](#wf_name_hash), [`wf_weight_face`](#wf_weight_face)
-- **Macros:** [`WF_FAMILY_MAX`](#wf_family_max), [`WF_URL_MAX`](#wf_url_max), [`WF_FORMAT_MAX`](#wf_format_max), [`WF_MAX_REFS`](#wf_max_refs), [`WF_MAX_FACE_BYTES`](#wf_max_face_bytes), [`WF_MAX_TOTAL_BYTES`](#wf_max_total_bytes), [`WF_DATA_URL_MAX`](#wf_data_url_max)
+- **Structs:** [`wf_ref`](#wf_ref), [`wf_list`](#wf_list), [`wf_seen`](#wf_seen)
+- **Type Aliases:** [`family`](#family), [`hash`](#hash)
+- **Functions:** [`wf_scan`](#wf_scan), [`wf_declares_face`](#wf_declares_face), [`wf_list_free`](#wf_list_free), [`wf_weights_used`](#wf_weights_used), [`wf_only_faces`](#wf_only_faces), [`out`](#out), [`wf_new_faces`](#wf_new_faces), [`boundaries`](#boundaries), [`wf_supported_format`](#wf_supported_format), [`wf_name_hash`](#wf_name_hash), [`wf_weight_face`](#wf_weight_face)
+- **Macros:** [`WF_FAMILY_MAX`](#wf_family_max), [`WF_URL_MAX`](#wf_url_max), [`WF_FORMAT_MAX`](#wf_format_max), [`WF_MAX_REFS`](#wf_max_refs), [`WF_MAX_FACE_BYTES`](#wf_max_face_bytes), [`WF_MAX_TOTAL_BYTES`](#wf_max_total_bytes), [`WF_DATA_URL_MAX`](#wf_data_url_max), [`WF_SEEN_MAX`](#wf_seen_max), [`WF_NEW_MAX_BYTES`](#wf_new_max_bytes)
 
 ## Type Diagram
 
@@ -21,6 +21,10 @@ classDiagram
     wf_ref : here()
     class wf_list
     <<struct>> wf_list
+    class hash
+    <<type_alias>> hash
+    class wf_seen
+    <<struct>> wf_seen
 ```
 
 ## Structs
@@ -45,7 +49,7 @@ typedef struct wf_ref
 
 #### `wf_ref.here`
 
-`method` | [include/webfont.h:40](../../include/webfont.h#L40)
+`method` | [include/webfont.h:41](../../include/webfont.h#L41)
 
 ```c
 * set with the decoded bytes owned here (freed by wf_list_free);
@@ -65,11 +69,27 @@ typedef struct wf_ref
 
 ### `wf_list`
 
-`struct` | [include/webfont.h:48](../../include/webfont.h#L48)
+`struct` | [include/webfont.h:49](../../include/webfont.h#L49)
 
 ```c
 typedef struct wf_list
 ```
+
+---
+
+<a id="wf_seen"></a>
+
+### `wf_seen`
+
+`struct` | [include/webfont.h:77](../../include/webfont.h#L77)
+
+```c
+typedef struct wf_seen
+```
+
+The @font-face blocks of css that `seen` does not know yet, one after another, NUL-terminated and owned by the caller in *out (NULL for none); returns their length.
+
+They are then known. The worker tells its parent with them which faces a script brought in (spec/webfont.md). Blocks past * WF_SEEN_MAX, or that do not fit WF_NEW_MAX_BYTES, are left out. Pure. define WF_SEEN_MAX      512 define WF_NEW_MAX_BYTES ((size_t)256u * 1024u)
 
 ---
 
@@ -91,13 +111,29 @@ Longer is rejected before * decoding (fail closed, no big allocation). define WF
 
 ---
 
+<a id="hash"></a>
+
+### `hash`
+
+`type_alias` | [include/webfont.h:77](../../include/webfont.h#L77)
+
+```c
+typedef struct wf_seen { unsigned long long hash[WF_SEEN_MAX];
+```
+
+The @font-face blocks of css that `seen` does not know yet, one after another, NUL-terminated and owned by the caller in *out (NULL for none); returns their length.
+
+They are then known. The worker tells its parent with them which faces a script brought in (spec/webfont.md). Blocks past * WF_SEEN_MAX, or that do not fit WF_NEW_MAX_BYTES, are left out. Pure. define WF_SEEN_MAX      512 define WF_NEW_MAX_BYTES ((size_t)256u * 1024u)
+
+---
+
 ## Functions
 
 <a id="wf_scan"></a>
 
 ### `wf_scan`
 
-`function` | [include/webfont.h:54](../../include/webfont.h#L54)
+`function` | [include/webfont.h:55](../../include/webfont.h#L55)
 
 ```c
 int wf_scan(const char *css, size_t len, wf_list *out);
@@ -121,7 +157,7 @@ int wf_scan(const char *css, size_t len, wf_list *out);
 
 ### `wf_declares_face`
 
-`function` | [include/webfont.h:58](../../include/webfont.h#L58)
+`function` | [include/webfont.h:59](../../include/webfont.h#L59)
 
 ```c
 int wf_declares_face(const char *css, size_t len);
@@ -146,7 +182,7 @@ Pure, no allocation.
 
 ### `wf_list_free`
 
-`function` | [include/webfont.h:59](../../include/webfont.h#L59)
+`function` | [include/webfont.h:60](../../include/webfont.h#L60)
 
 ```c
 void wf_list_free(wf_list *l);
@@ -162,11 +198,111 @@ void wf_list_free(wf_list *l);
 
 ---
 
+<a id="wf_weights_used"></a>
+
+### `wf_weights_used`
+
+`function` | [include/webfont.h:64](../../include/webfont.h#L64)
+
+```c
+unsigned wf_weights_used(const char *css, size_t len);
+```
+
+The weights the rules of css (or of a page's html) name outside its @font-face blocks -- font-weight, a `--*weight*` variable, the font shorthand: bit k for k * 100.
+
+Pure, linear.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `unsigned`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont.c.md#llvmfuzzertestoneinput), [`pgl_fonts_more`](src.page_load.c.md#pgl_fonts_more)
+
+---
+
+<a id="wf_only_faces"></a>
+
+### `wf_only_faces`
+
+`function` | [include/webfont.h:69](../../include/webfont.h#L69)
+
+```c
+char *wf_only_faces(const char *css, size_t len, size_t *out_len);
+```
+
+The @font-face blocks of css[0,len) and nothing else, one per line: what wf_scan reads of a sheet, a few KiB of the megabytes a site serves.
+
+NUL-terminated, owned by the caller; "" when there is none, NULL on OOM. Pure.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `out_len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="out"></a>
+
+### `out`
+
+`function` | [include/webfont.h:72](../../include/webfont.h#L72)
+
+```c
+* owned by the caller in *out (NULL for none);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `none` | `NULL for` |  |  |
+
+**Returns:** `* owned by the caller in *`
+
+---
+
+<a id="wf_new_faces"></a>
+
+### `wf_new_faces`
+
+`function` | [include/webfont.h:81](../../include/webfont.h#L81)
+
+```c
+size_t wf_new_faces(const char *css, size_t len, wf_seen *seen, char **out);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `seen` | `wf_seen *` |  |  |
+| `out` | `char **` |  |  |
+
+**Returns:** `size_t`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="boundaries"></a>
 
 ### `boundaries`
 
-`function` | [include/webfont.h:63](../../include/webfont.h#L63)
+`function` | [include/webfont.h:85](../../include/webfont.h#L85)
 
 ```c
 * boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);
@@ -187,7 +323,7 @@ void wf_list_free(wf_list *l);
 
 ### `wf_supported_format`
 
-`function` | [include/webfont.h:66](../../include/webfont.h#L66)
+`function` | [include/webfont.h:88](../../include/webfont.h#L88)
 
 ```c
 int wf_supported_format(const char *fmt);
@@ -209,7 +345,7 @@ int wf_supported_format(const char *fmt);
 
 ### `wf_name_hash`
 
-`function` `inline` `static` | [include/webfont.h:75](../../include/webfont.h#L75)
+`function` `inline` `static` | [include/webfont.h:97](../../include/webfont.h#L97)
 
 ```c
 static inline unsigned wf_name_hash(const char *s, size_t n)
@@ -228,7 +364,7 @@ The worker hashes the cascaded first-name, the parent hashes scanned @font-face 
 
 **Returns:** `unsigned`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput), [`apply_decl`](src.css_rebase.c.md#apply_decl), [`tsh_webfont_register`](src.text_shape.c.md#tsh_webfont_register), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput), [`apply_decl`](src.css_rebase.c.md#apply_decl), [`tsh_webfont_register_weight`](src.text_shape.c.md#tsh_webfont_register_weight), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
 
 ---
 
@@ -236,7 +372,7 @@ The worker hashes the cascaded first-name, the parent hashes scanned @font-face 
 
 ### `wf_weight_face`
 
-`function` `inline` `static` | [include/webfont.h:89](../../include/webfont.h#L89)
+`function` `inline` `static` | [include/webfont.h:111](../../include/webfont.h#L111)
 
 ```c
 static inline unsigned wf_weight_face(unsigned h, int weight)
@@ -253,7 +389,7 @@ The face of family `h` (a wf_name_hash) at a weight that is neither of the regis
 
 **Returns:** `unsigned`
 
-*Called by:* [`pv_settle_weights`](src.page_view.c.md#pv_settle_weights)
+*Called by:* [`pv_settle_weights`](src.page_view.c.md#pv_settle_weights), [`tsh_webfont_register_weight`](src.text_shape.c.md#tsh_webfont_register_weight), [`WF_DATA_URL_MAX`](src.webfont_load.c.md#wf_data_url_max)
 
 ---
 
@@ -346,5 +482,33 @@ a font service declares one face per script: 120 for one CJK weight
 Upper bound on a data: font URL string: it must decode within the face cap (base64 inflates 4/3), plus scheme/mime slack.
 
 Longer is rejected before decoding (fail closed, no big allocation).
+
+---
+
+<a id="wf_seen_max"></a>
+
+### `WF_SEEN_MAX`
+
+`macro` | [include/webfont.h:75](../../include/webfont.h#L75)
+
+```c
+#define WF_SEEN_MAX
+```
+
+The @font-face blocks of css that `seen` does not know yet, one after another, NUL-terminated and owned by the caller in *out (NULL for none); returns their length.
+
+They are then known. The worker tells its parent with them which faces a script brought in (spec/webfont.md). Blocks past WF_SEEN_MAX, or that do not fit WF_NEW_MAX_BYTES, are left out. Pure.
+
+---
+
+<a id="wf_new_max_bytes"></a>
+
+### `WF_NEW_MAX_BYTES`
+
+`macro` | [include/webfont.h:76](../../include/webfont.h#L76)
+
+```c
+#define WF_NEW_MAX_BYTES
+```
 
 ---

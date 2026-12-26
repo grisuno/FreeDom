@@ -51,19 +51,19 @@ static void test_pq_page(void **state) {
     assert_string_equal(row(&p, "Third parties")->value, "Blocked");
     assert_string_equal(row(&p, "JavaScript")->value, "Off");
     assert_string_equal(row(&p, "Cookies")->value, "None");
-    assert_int_equal(p.action_count, 2);
-    assert_int_equal(p.actions[0], SP_ACT_ALLOW);
-    assert_int_equal(p.actions[1], SP_ACT_JS);
+    assert_int_equal(p.action_count, 1);
+    assert_int_equal(p.actions[0], SP_ACT_TRUST);
 }
 
-static void test_trusted_site_offers_nothing(void **state) {
+static void test_trusted_site_offers_the_way_back(void **state) {
     (void)state;
     sp_facts f = pq_facts();
-    f.allowlisted = f.js_site = f.trusted = 1;
+    f.listed = f.js_site = f.trusted = 1;
     f.route = SP_ROUTE_TOR;
     sp_panel p;
     assert_int_equal(sp_build(&f, &p), SP_OK);
-    assert_int_equal(p.action_count, 0);
+    assert_int_equal(p.action_count, 1);
+    assert_int_equal(p.actions[0], SP_ACT_UNTRUST);
     assert_string_equal(row(&p, "Third parties")->value, "Allowed (site trusted)");
     assert_string_equal(row(&p, "JavaScript")->value, "On for this site");
     assert_string_equal(row(&p, "Cookies")->value, "Session only, in memory");
@@ -192,7 +192,7 @@ static void test_layout_fits_and_hits(void **state) {
     assert_int_equal(sp_layout(&p, anchor, 1300.0, 900.0, &g), SP_OK);
     assert_true(fabs(g.panel.x - anchor.x) < 1e-9);
     assert_true(fabs(g.panel.y - (anchor.y + anchor.h + SP_GAP)) < 1e-9);
-    assert_int_equal(g.action_count, 2);
+    assert_int_equal(g.action_count, 1);
     for (int i = 0; i < g.action_count; ++i) {
         chl_rect a = g.action[i];
         assert_true(a.x >= g.panel.x && a.x + a.w <= g.panel.x + g.panel.w + 1e-9);
@@ -219,7 +219,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_rejects_null),
         cmocka_unit_test(test_pq_page),
-        cmocka_unit_test(test_trusted_site_offers_nothing),
+        cmocka_unit_test(test_trusted_site_offers_the_way_back),
         cmocka_unit_test(test_unknown_never_claims_pq),
         cmocka_unit_test(test_unlistable_host_offers_nothing),
         cmocka_unit_test(test_classical_weak_unverified),

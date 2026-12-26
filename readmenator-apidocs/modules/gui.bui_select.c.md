@@ -73,7 +73,7 @@ The visible rows of an options string; *out is the caller's to free.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`select_rows`](#select_rows) (gui/bui_shared.h:1062).
+> **Inherited:** Documentation from [`select_rows`](#select_rows) (gui/bui_shared.h:1237).
 
 ---
 
@@ -101,7 +101,7 @@ void select_close(browser_window *w)
 
 ### `select_open`
 
-`function` | [gui/bui_select.c:121](../../gui/bui_select.c#L121)
+`function` | [gui/bui_select.c:107](../../gui/bui_select.c#L107)
 
 ```c
 void select_open(browser_window *w, const rd_block *b)
@@ -122,7 +122,7 @@ void select_open(browser_window *w, const rd_block *b)
 
 ### `select_open_panel`
 
-`function` | [gui/bui_select.c:130](../../gui/bui_select.c#L130)
+`function` | [gui/bui_select.c:116](../../gui/bui_select.c#L116)
 
 ```c
 void select_open_panel(browser_window *w, const rd_block *b, double x, double y, double bw, double bh)
@@ -141,7 +141,7 @@ a control of the page
 | `bw` | `double` |  |  |
 | `bh` | `double` |  |  |
 
-> **Inherited:** Documentation from [`select_open_panel`](#select_open_panel) (gui/bui_shared.h:1064).
+> **Inherited:** Documentation from [`select_open_panel`](#select_open_panel) (gui/bui_shared.h:1239).
 
 ---
 
@@ -149,7 +149,7 @@ a control of the page
 
 ### `select_open_focused`
 
-`function` | [gui/bui_select.c:134](../../gui/bui_select.c#L134)
+`function` | [gui/bui_select.c:120](../../gui/bui_select.c#L120)
 
 ```c
 int select_open_focused(browser_window *w, xkb_keysym_t sym)
@@ -166,7 +166,7 @@ Space, Enter or a vertical arrow on the page's focused select opens it: 1 when i
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`select_open_focused`](#select_open_focused) (gui/bui_shared.h:1067).
+> **Inherited:** Documentation from [`select_open_focused`](#select_open_focused) (gui/bui_shared.h:1242).
 
 *Calls:* [`select_open`](#select_open)
 
@@ -176,7 +176,7 @@ Space, Enter or a vertical arrow on the page's focused select opens it: 1 when i
 
 ### `select_press`
 
-`function` | [gui/bui_select.c:167](../../gui/bui_select.c#L167)
+`function` | [gui/bui_select.c:153](../../gui/bui_select.c#L153)
 
 ```c
 int select_press(browser_window *w, double x, double y)
@@ -194,7 +194,7 @@ Each returns 1 when the open list took the event.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`select_press`](#select_press) (gui/bui_shared.h:1069).
+> **Inherited:** Documentation from [`select_press`](#select_press) (gui/bui_shared.h:1244).
 
 *Calls:* [`select_close`](#select_close), [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -204,7 +204,7 @@ Each returns 1 when the open list took the event.
 
 ### `select_release`
 
-`function` | [gui/bui_select.c:180](../../gui/bui_select.c#L180)
+`function` | [gui/bui_select.c:166](../../gui/bui_select.c#L166)
 
 ```c
 int select_release(browser_window *w)
@@ -224,7 +224,7 @@ int select_release(browser_window *w)
 
 ### `select_motion`
 
-`function` | [gui/bui_select.c:186](../../gui/bui_select.c#L186)
+`function` | [gui/bui_select.c:172](../../gui/bui_select.c#L172)
 
 ```c
 int select_motion(browser_window *w, double x, double y)
@@ -248,7 +248,7 @@ int select_motion(browser_window *w, double x, double y)
 
 ### `select_wheel`
 
-`function` | [gui/bui_select.c:198](../../gui/bui_select.c#L198)
+`function` | [gui/bui_select.c:184](../../gui/bui_select.c#L184)
 
 ```c
 int select_wheel(browser_window *w, double delta)
@@ -271,7 +271,7 @@ int select_wheel(browser_window *w, double delta)
 
 ### `select_key`
 
-`function` | [gui/bui_select.c:223](../../gui/bui_select.c#L223)
+`function` | [gui/bui_select.c:209](../../gui/bui_select.c#L209)
 
 ```c
 int select_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n)
@@ -296,7 +296,7 @@ int select_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n)
 
 ### `select_paint`
 
-`function` | [gui/bui_select.c:248](../../gui/bui_select.c#L248)
+`function` | [gui/bui_select.c:234](../../gui/bui_select.c#L234)
 
 ```c
 void select_paint(cairo_t *cr, browser_window *w)

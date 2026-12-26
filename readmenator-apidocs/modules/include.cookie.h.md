@@ -1,12 +1,12 @@
 # `include/cookie.h`
 
-> Source: [include/cookie.h:1](../../include/cookie.h#L1) | language `h` | coverage 61.1% | [API index](../index.md)
+> Source: [include/cookie.h:1](../../include/cookie.h#L1) | language `h` | coverage 60.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ck_str`](#ck_str), [`ck_cookie`](#ck_cookie)
 - **Type Aliases:** [`value`](#value)
-- **Functions:** [`ck_from_script`](#ck_from_script), [`ck_make`](#ck_make), [`ck_parse_line`](#ck_parse_line), [`ck_line`](#ck_line), [`ck_applies`](#ck_applies), [`ck_expired`](#ck_expired), [`ck_shadowed`](#ck_shadowed), [`ck_same`](#ck_same), [`ck_date`](#ck_date), [`ck_document`](#ck_document)
+- **Functions:** [`ck_from_script`](#ck_from_script), [`ck_from_response`](#ck_from_response), [`ck_make`](#ck_make), [`ck_parse_line`](#ck_parse_line), [`ck_line`](#ck_line), [`ck_applies`](#ck_applies), [`ck_expired`](#ck_expired), [`ck_shadowed`](#ck_shadowed), [`ck_same`](#ck_same), [`ck_clears`](#ck_clears), [`ck_date`](#ck_date), [`ck_document`](#ck_document)
 - **Macros:** [`CK_MAX_PAIR`](#ck_max_pair), [`CK_MAX_LINE`](#ck_max_line), [`CK_MAX_ATTR`](#ck_max_attr), [`CK_EXPIRED`](#ck_expired)
 
 ## Type Diagram
@@ -40,7 +40,7 @@ typedef struct ck_str { const char *p; size_t n; } ck_str;
 
 ### `ck_cookie`
 
-`struct` | [include/cookie.h:22](../../include/cookie.h#L22)
+`struct` | [include/cookie.h:25](../../include/cookie.h#L25)
 
 ```c
 typedef struct ck_cookie
@@ -54,7 +54,7 @@ typedef struct ck_cookie
 
 ### `value`
 
-`type_alias` | [include/cookie.h:21](../../include/cookie.h#L21)
+`type_alias` | [include/cookie.h:24](../../include/cookie.h#L24)
 
 ```c
 typedef struct ck_cookie { ck_str name, value;
@@ -68,7 +68,7 @@ typedef struct ck_cookie { ck_str name, value;
 
 ### `ck_from_script`
 
-`function` | [include/cookie.h:34](../../include/cookie.h#L34)
+`function` | [include/cookie.h:38](../../include/cookie.h#L38)
 
 ```c
 int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out);
@@ -90,7 +90,31 @@ One document.cookie assignment on the document at host (lowercase) and path.
 
 **Returns:** `int`
 
-*Called by:* [`sf_document_cookie`](src.secure_fetch.c.md#sf_document_cookie)
+---
+
+<a id="ck_from_response"></a>
+
+### `ck_from_response`
+
+`function` | [include/cookie.h:41](../../include/cookie.h#L41)
+
+```c
+int ck_from_response(const char *set, const char *host, const char *path, long long now, ck_cookie *out);
+```
+
+The same for a Set-Cookie value, which may be HttpOnly.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `set` | `char *` |  |  |
+| `host` | `char *` |  |  |
+| `path` | `char *` |  |  |
+| `now` | `long long` |  |  |
+| `out` | `ck_cookie *` |  |  |
+
+**Returns:** `int`
 
 ---
 
@@ -98,7 +122,7 @@ One document.cookie assignment on the document at host (lowercase) and path.
 
 ### `ck_make`
 
-`function` | [include/cookie.h:38](../../include/cookie.h#L38)
+`function` | [include/cookie.h:45](../../include/cookie.h#L45)
 
 ```c
 int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long expires, const char *host, const char *path, ck_cookie *out);
@@ -129,7 +153,7 @@ A cookie from its parts (the extensions' cookies.set), under the same rules but 
 
 ### `ck_parse_line`
 
-`function` | [include/cookie.h:42](../../include/cookie.h#L42)
+`function` | [include/cookie.h:49](../../include/cookie.h#L49)
 
 ```c
 int ck_parse_line(const char *line, ck_cookie *out);
@@ -148,7 +172,7 @@ One line of the jar (CURLINFO_COOKIELIST).
 
 **Returns:** `int`
 
-*Called by:* [`sf_cookie_store`](src.secure_fetch.c.md#sf_cookie_store), [`sf_document_cookie`](src.secure_fetch.c.md#sf_document_cookie)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_cookie.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -156,7 +180,7 @@ One line of the jar (CURLINFO_COOKIELIST).
 
 ### `ck_line`
 
-`function` | [include/cookie.h:45](../../include/cookie.h#L45)
+`function` | [include/cookie.h:52](../../include/cookie.h#L52)
 
 ```c
 size_t ck_line(const ck_cookie *c, char *out, size_t cap);
@@ -176,15 +200,13 @@ Its length, or 0 when it does not fit or cannot be written.
 
 **Returns:** `size_t`
 
-*Called by:* [`sf_document_cookie`](src.secure_fetch.c.md#sf_document_cookie)
-
 ---
 
 <a id="ck_applies"></a>
 
 ### `ck_applies`
 
-`function` | [include/cookie.h:48](../../include/cookie.h#L48)
+`function` | [include/cookie.h:55](../../include/cookie.h#L55)
 
 ```c
 int ck_applies(const ck_cookie *c, const char *host, const char *path);
@@ -210,7 +232,7 @@ The expiry is ck_expired's.
 
 ### `ck_expired`
 
-`function` | [include/cookie.h:49](../../include/cookie.h#L49)
+`function` | [include/cookie.h:56](../../include/cookie.h#L56)
 
 ```c
 int ck_expired(const ck_cookie *c, long long now);
@@ -231,7 +253,7 @@ int ck_expired(const ck_cookie *c, long long now);
 
 ### `ck_shadowed`
 
-`function` | [include/cookie.h:52](../../include/cookie.h#L52)
+`function` | [include/cookie.h:59](../../include/cookie.h#L59)
 
 ```c
 int ck_shadowed(const ck_cookie *c, const ck_cookie *old);
@@ -248,15 +270,13 @@ int ck_shadowed(const ck_cookie *c, const ck_cookie *old);
 
 **Returns:** `int`
 
-*Called by:* [`sf_document_cookie`](src.secure_fetch.c.md#sf_document_cookie)
-
 ---
 
 <a id="ck_same"></a>
 
 ### `ck_same`
 
-`function` | [include/cookie.h:53](../../include/cookie.h#L53)
+`function` | [include/cookie.h:60](../../include/cookie.h#L60)
 
 ```c
 int ck_same(const ck_cookie *a, const ck_cookie *b);
@@ -273,11 +293,33 @@ int ck_same(const ck_cookie *a, const ck_cookie *b);
 
 ---
 
+<a id="ck_clears"></a>
+
+### `ck_clears`
+
+`function` | [include/cookie.h:64](../../include/cookie.h#L64)
+
+```c
+unsigned ck_clears(const char *headers);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `headers` | `char *` |  |  |
+
+**Returns:** `unsigned`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_cookie.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_resource_gate.c.md#llvmfuzzertestoneinput), [`storage_forget_note`](gui.bui_webreq.c.md#storage_forget_note)
+
+---
+
 <a id="ck_date"></a>
 
 ### `ck_date`
 
-`function` | [include/cookie.h:56](../../include/cookie.h#L56)
+`function` | [include/cookie.h:67](../../include/cookie.h#L67)
 
 ```c
 long long ck_date(const char *s, size_t n);
@@ -302,7 +344,7 @@ Seconds since the epoch (>= 0), or -1.
 
 ### `ck_document`
 
-`function` | [include/cookie.h:60](../../include/cookie.h#L60)
+`function` | [include/cookie.h:71](../../include/cookie.h#L71)
 
 ```c
 char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long long now, int http_only);

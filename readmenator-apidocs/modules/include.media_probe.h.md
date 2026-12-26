@@ -47,7 +47,7 @@ typedef struct mpr_info
 `enum` | [include/media_probe.h:21](../../include/media_probe.h#L21)
 
 ```c
-typedef enum mpr_container { MPR_NONE = 0, MPR_MP4, MPR_WEBM } mpr_container;
+typedef enum mpr_container { MPR_NONE = 0, MPR_MP4, MPR_WEBM, MPR_AUDIO } mpr_container;
 ```
 
 ---

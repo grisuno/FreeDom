@@ -1,496 +1,489 @@
-# API (page 9 of 28)
+# API (page 9 of 32)
 Previous: [API_p8.md](API_p8.md)
 
-## include/css_values.h
-Imported by: `gui/bui_window.h`, `src/canvas2d.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `tests/test_css_values.c`
-- `cv_parse_color` (function) `include/css_values.h:12` `int cv_parse_color(const char *v);`
-- `cv_interp_color` (function) `include/css_values.h:13` `int cv_interp_color(const char *v);`
-- `cv_color_ok` (function) `include/css_values.h:14` `int cv_color_ok(int c);`
-- `cv_bg_alpha_of` (function) `include/css_values.h:15` `int cv_bg_alpha_of(const char *v);`
-- `cv_filter_scale` (function) `include/css_values.h:20` `double cv_filter_scale(int pct);` -- The multiplier a filter() brightness/contrast/saturate percentage means (150 -> 1.5).
-- `cv_parse_color_t7` (function) `include/css_values.h:24` `int cv_parse_color_t7(const char *v);` -- cv_parse_color with the color's alpha as TRANSPARENCY in bits 24..30 (0 opaque, 127 clear): an opaque color is...
-- `black` (function) `include/css_values.h:27` `* transparent black (127 << 24) -- text that paints nothing, not an absent * value. CC_COLOR_CURRENT and -1...`
-- `cv_interp_bg` (function) `include/css_values.h:30` `int cv_interp_bg(const char *v);`
+## gui/bui_textsel.c
+Depends on: `gui/bui_shared.h`, `include/text_select.h`
+- `by_text` (function) `gui/bui_textsel.c:40` `static int by_text(const void *a, const void *c)`
+- `is_text` (function) `gui/bui_textsel.c:45` `static int is_text(const rd_block *b)`
+- `drop_blocks` (function) `gui/bui_textsel.c:49` `static void drop_blocks(struct text_sel *t)`
+- `drop_text` (function) `gui/bui_textsel.c:57` `static void drop_text(struct text_sel *t)`
+- `textsel_free` (function) `gui/bui_textsel.c:63` `void textsel_free(browser_window *w)`
+- `keep_text` (function) `gui/bui_textsel.c:72` `static void keep_text(struct text_sel *t)` -- free(t->text); t->text = NULL; t->tlen = 0; } void textsel_free(browser_window *w) { if (w->tsel == NULL) return...
+- `synced` (function) `gui/bui_textsel.c:89` `static struct text_sel *synced(browser_window *w)` -- t->on = 0; if (!txs_order(&t->sel, &s, &e) || s.block >= t->n) return; size_t need = txs_text(t->b, t->n, s, e...
+- `block_of` (function) `gui/bui_textsel.c:143` `static size_t block_of(const struct text_sel *t, const char *addr)` -- } else { t->on = t->down = 0; drop_text(t); return t; } } t->sel.anchor = back ? e : s; t->sel.focus = back ? s : e...
+- `source_of` (function) `gui/bui_textsel.c:157` `static const char *source_of(const rc_frag *f, size_t *len)` -- static size_t block_of(const struct text_sel *t, const char *addr) { size_t lo = 0, hi = t->n; while (lo < hi) {...
+- `piece_room` (function) `gui/bui_textsel.c:164` `static int piece_room(pieces *q)`
+- `collect` (function) `gui/bui_textsel.c:177` `static void collect(const struct text_sel *t, const rc_layout *L, double left, double origin,
+   ...` -- static int piece_room(pieces *q) { if (q->n < q->cap) return 1; size_t cap = q->cap ? q->cap * 2 : 256; txs_piece *p...
+- `bytes_before` (function) `gui/bui_textsel.c:204` `static size_t bytes_before(cairo_t *cr, const rc_frag *f, double dx)` -- if (f->text[j] == ' ') jdx += jgap; if (f->hidden || f->repl != NULL || f->text == NULL || f->len == 0) continue...
+- `pos_at` (function) `gui/bui_textsel.c:222` `static int pos_at(browser_window *w, double px, double py, int exact, txs_pos *out)` -- double was = 0.0; for (size_t at = 0; at < f->len;) { size_t next = at + utf8_clen(f->text + at, f->len - at)...
+- `textsel_over_text` (function) `gui/bui_textsel.c:255` `int textsel_over_text(browser_window *w, double x, double y)`
+- `textsel_text` (function) `gui/bui_textsel.c:260` `const char *textsel_text(browser_window *w, size_t *len)`
+- `tell_page` (function) `gui/bui_textsel.c:269` `static void tell_page(browser_window *w)` -- Tells the page what the user selected (getSelection, selectionchange): the characters and some * before them, never...
+- `textsel_clear` (function) `gui/bui_textsel.c:293` `void textsel_clear(browser_window *w)`
+- `textsel_cancel_press` (function) `gui/bui_textsel.c:303` `void textsel_cancel_press(browser_window *w)` -- t->told = t->on; input_post(w, &it); } void textsel_clear(browser_window *w) { struct text_sel *t = w->tsel; if (t...
+- `textsel_all` (function) `gui/bui_textsel.c:307` `void textsel_all(browser_window *w)`
+- `extend_to` (function) `gui/bui_textsel.c:318` `static void extend_to(struct text_sel *t, txs_pos p)` -- if (w->tsel != NULL && w->tsel->down) { w->tsel->down = 0; textsel_clear(w); } } void textsel_all(browser_window *w)...
+- `textsel_press` (function) `gui/bui_textsel.c:327` `void textsel_press(browser_window *w, double x, double y, int shift)`
+- `textsel_motion` (function) `gui/bui_textsel.c:357` `int textsel_motion(browser_window *w, double x, double y)`
+- `textsel_release` (function) `gui/bui_textsel.c:372` `int textsel_release(browser_window *w)`
+- `textsel_step` (function) `gui/bui_textsel.c:381` `int textsel_step(browser_window *w)` -- redraw(w); } return 1; } int textsel_release(browser_window *w) { struct text_sel *t = w->tsel; if (t == NULL ||...
+- `textsel_sync` (function) `gui/bui_textsel.c:395` `void textsel_sync(browser_window *w)`
+- `textsel_paint_frag` (function) `gui/bui_textsel.c:400` `void textsel_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
+                 ...` -- double past = w->ptr_y < top ? w->ptr_y - top : w->ptr_y > top + h - 1.0 ? w->ptr_y - top - h + 1.0 : 0.0; double to...
 
-## include/css_vars.h
-Imported by: `src/css_internal.h`, `src/css_vars.c`, `src/page_view_internal.h`, `tests/test_css.c`, `tests/test_css_vars.c`
-- `name` (function) `include/css_vars.h:62` `* name (last declaration wins). Returns 1 when stored, 0 when dropped: a name that * is not "--" + at least one...`
-- `cvr_get` (function) `include/css_vars.h:69` `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen);` -- The stored value for name[0,nlen), or NULL.
-- `cvr_count` (function) `include/css_vars.h:71` `size_t cvr_count(const cvr_table *t);`
-- `cvr_reset` (function) `include/css_vars.h:75` `void cvr_reset(cvr_table *t);` -- Frees every stored string and empties the table, keeping its arrays for reuse. * NULL-safe.
-- `cvr_free` (function) `include/css_vars.h:78` `void cvr_free(cvr_table *t);` -- Frees every stored string and empties the table, keeping its arrays for reuse. * NULL-safe. void cvr_reset(cvr_table...
-- `cvr_collect_decls` (function) `include/css_vars.h:83` `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b);` -- Scans the declaration span s[a,b) for `--ident : value` pairs and stores each (a trailing !important is stripped).
-- `declaration` (function) `include/css_vars.h:91` `* then drops the whole declaration (CSS Variables 1: invalid at computed time). */ int cvr_resolve(const char *val...`
-- `cvr_lookup` (function) `include/css_vars.h:96` `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen);` -- The value name[0,nlen) has in scope sc (same lookup order as cvr_resolve), or * NULL.
+## gui/bui_theme.c
+Depends on: `gui/browser_ui_internal.h`, `include/css.h`, `include/css_color.h`
+- `ui_theme_default` (function) `gui/bui_theme.c:15` `ui_theme ui_theme_default(void)` -- bui_theme — presentation palettes for the Wayland/Cairo GUI.
+- `ui_theme_dark` (function) `gui/bui_theme.c:92` `ui_theme ui_theme_dark(void)` -- Dark reading palette.
+- `ui_theme_sepia` (function) `gui/bui_theme.c:138` `ui_theme ui_theme_sepia(void)` -- Sepia reading palette: warm paper background and dark-brown ink, easier on the eyes for long-form text.
+- `ui_theme_for` (function) `gui/bui_theme.c:190` `ui_theme ui_theme_for(int mode)` -- t.menu_bg        = (ui_rgb){ 0.95, 0.90, 0.80 }; t.menu_border    = (ui_rgb){ 0.55, 0.46, 0.32 }; t.menu_text      =...
+- `rgb_from_packed` (function) `gui/bui_theme.c:199` `ui_rgb rgb_from_packed(int packed)` -- t.scrollbar_thumb_hot = (ui_rgb){ 0.44, 0.35, 0.22 }; return t; } /* The single place that maps the theme mode to a...
+- `set_rgb` (function) `gui/bui_theme.c:204` `void set_rgb(cairo_t *cr, ui_rgb c)`
 
-## include/data_refs.h
-Imported by: `fuzz/fuzz_data_refs.c`, `include/page_view.h`, `src/data_refs.c`, `tests/test_data_refs.c`
-- `dr_add` (function) `include/data_refs.h:33` `const char *dr_add(dr_table *t, const char *url, size_t len);` -- Stores url[0, len) once.
-- `dr_find` (function) `include/data_refs.h:36` `const char *dr_find(const dr_table *t, const char *ref);` -- Stores url[0, len) once.
-- `dr_is_ref` (function) `include/data_refs.h:37` `int dr_is_ref(const char *s);`
-- `dr_clear` (function) `include/data_refs.h:38` `void dr_clear(dr_table *t);`
-- `dr_lift` (function) `include/data_refs.h:42` `char *dr_lift(dr_table *t, const char *css, size_t len, size_t *outlen);` -- css with every long url(data:image/...) replaced by its reference: a new NUL-terminated text * (*outlen bytes), or...
-- `dr_expand` (function) `include/data_refs.h:45` `int dr_expand(const dr_table *t, const char *text, char *out, size_t cap);` -- css with every long url(data:image/...) replaced by its reference: a new NUL-terminated text * (*outlen bytes), or...
+## gui/bui_valign.c
+Depends on: `gui/bui_shared.h`, `include/css_length.h`
+- `valign_note_frag` (function) `gui/bui_valign.c:11` `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap,
+ ...` -- A shifted fragment never sets the line's own ascent/descent/leading: its line-height box counts * where it ends up...
+- `valign_extend_line` (function) `gui/bui_valign.c:28` `void valign_extend_line(const rc_state *s, double *h, double *baseline_off)` -- : fe->ascent + fe->descent + 2.0 * half_gap; double half = (lead - fe->ascent - fe->descent) / 2.0; double up =...
+- `valign_place_line` (function) `gui/bui_valign.c:44` `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off)` -- The line box is final: the fragments that hang from its edges get their shift, and the ones * inside a raised atom...
+- `valign_half_ex` (function) `gui/bui_valign.c:61` `double valign_half_ex(const rc_state *s)` -- Half the x-height `middle` centres on.
+- `valign_raise_atom` (function) `gui/bui_valign.c:67` `void valign_raise_atom(const rc_state *s, rc_ibox *ib)` -- An atom with text stands with its first baseline on the line's unless vertical-align says * otherwise. up/down are...
+- `valign_ibox_raise` (function) `gui/bui_valign.c:80` `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib)` -- otherwise. up/down are its border box around that baseline, and come back moved. void valign_raise_atom(const...
+- `valign_ibox_offset` (function) `gui/bui_valign.c:92` `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y)` -- position:relative of an inline-level box and of the ones it sits in (CSS 2.1 9.4.3): the rect is * painted off its...
+- `valign_offset_line` (function) `gui/bui_valign.c:104` `void valign_offset_line(rc_layout *L, const rc_state *s)` -- position:relative of an inline-level box and of the ones it sits in (CSS 2.1 9.4.3): the rect is * painted off its...
+- `valign_in_atom` (function) `gui/bui_valign.c:125` `int valign_in_atom(const rc_state *s)` -- An atom directly inside another one (an icon in a button) is a line of THAT box: it sets the * outer baseline (CSS...
 
-## include/data_url.h
-Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_pagemenu.c`, `gui/bui_window.h`, `src/data_url.c`, `src/ext_action.c`, `src/ext_host.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/svg_raster.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
-- `allocation` (function) `include/data_url.h:21` `* * du_base64_payload does no allocation (it only slices the caller's url string);`
-- `du_is_data_url` (function) `include/data_url.h:46` `int du_is_data_url(const char *url);` -- 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/ logo/image, bounding the allocation...
-- `worker` (function) `include/data_url.h:59` `* the confined worker (du_decode). */ du_status du_shape_ok(const char *url);`
-- `closed` (function) `include/data_url.h:65` `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
+## gui/bui_webreq.c
+Depends on: `gui/bui_shared.h`, `include/cookie.h`, `include/freedom_config.h`
+- `ext_gate_set` (function) `gui/bui_webreq.c:20` `void ext_gate_set(xh_group *g)`
+- `frame_of` (function) `gui/bui_webreq.c:27` `static int frame_of(const char *url)` -- A frame has no number of its own on the network side: its document's address names it, so every * request of one...
+- `same_document` (function) `gui/bui_webreq.c:34` `static int same_document(const char *a, const char *b)` -- A frame has no number of its own on the network side: its document's address names it, so every * request of one...
+- `describe` (function) `gui/bui_webreq.c:39` `static wr_request describe(ext_req *q, int status)`
+- `ask_wait` (function) `gui/bui_webreq.c:58` `static unsigned ask_wait(void)`
+- `ext_request_ask` (function) `gui/bui_webreq.c:64` `wr_verdict ext_request_ask(ext_req *q, uint16_t *ext, char *to, size_t cap)`
+- `ext_request_done` (function) `gui/bui_webreq.c:71` `void ext_request_done(ext_req *q, int status)`
+- `ext_request_headers` (function) `gui/bui_webreq.c:77` `size_t ext_request_headers(void *ctx, const char *url, const char *method, const char *lines, cha...`
+- `hop_ends` (function) `gui/bui_webreq.c:107` `static int hop_ends(ext_hdr_ask *h, wr_verdict v, const char *method)` -- ho_merge(out, cap, ops, 0); free(now); now = ho_apply(lines, out); } r.headers = now; r.ops = NULL...
+- `storage_forget_note` (function) `gui/bui_webreq.c:114` `void storage_forget_note(char **list, const char *url, const char *headers)`
+- `ext_hop` (function) `gui/bui_webreq.c:125` `int ext_hop(void *ctx, const char *from, const char *to, const char *method, long code, const cha...`
+- `refresh` (function) `gui/bui_webreq.c:169` `static void refresh(char **field, const char *lines, const char *name)` -- if (v != WR_PASS) h->by = (uint16_t)d.ext; if (v == WR_PASS) { ext_req q = *h->q; q.url = to; q.method = method; v =...
+- `ext_response_judge` (function) `gui/bui_webreq.c:176` `wr_verdict ext_response_judge(ext_hdr_ask *h, sf_response *resp, char *to, size_t cap)`
+- `ext_request_file` (function) `gui/bui_webreq.c:207` `char *ext_request_file(const wxs_store *wx, uint16_t ext, const char *url, size_t *len, const cha...`
 
-## include/disk_store.h
-Depends on: `include/local_store.h`
-Imported by: `src/disk_store.c`, `src/ext_persist.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
-- `ds_free` (function) `include/disk_store.h:47` `void ds_free(uint8_t *buf, size_t len);` -- Reads and decrypts path.
+## gui/bui_window.h
+Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/blur_cache.h`, `include/bookmark_io.h`, `include/bookmark_page.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas_text.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/ext_api.h`, `include/ext_host.h`, `include/ext_inject.h`, `include/ext_install.h`, `include/ext_msg.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/inner_scroll.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/line_break.h`, `include/link_nav.h`, `include/load_status.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/media_pcm.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/resource_gate.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/select_menu.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
+Imported by: `gui/bui_layout.h`
+- `fields` (function) `gui/bui_window.h:316` `* fields (so the 200+ render/event call sites stay unchanged);`
+- `landed` (function) `gui/bui_window.h:567` `* yet when the document landed (spec/anchor.md);`
+- `delay` (function) `gui/bui_window.h:584` `* timer delay (tab_page.next_timer_ms);`
+- `main` (function) `gui/bui_window.h:799` `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
 
-## include/dnr.h
-Depends on: `include/dnr_redirect.h`
-Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
-- `dnr_new` (function) `include/dnr.h:55` `dnr_engine *dnr_new(void);`
-- `exceeded` (function) `include/dnr.h:60` `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
-- `dnr_finish` (function) `include/dnr.h:64` `int dnr_finish(dnr_engine *e);` -- Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
-- `dnr_rule_count` (function) `include/dnr.h:66` `size_t dnr_rule_count(const dnr_engine *e);`
-- `dnr_header_ops` (function) `include/dnr.h:75` `size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char...` -- What the matching modifyHeaders rules do to the request (response 0) or its response (1), as a header_ops block in out.
-- `dnr_header_ops_slow` (function) `include/dnr.h:77` `size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx...`
-- `dnr_redirect_paths` (function) `include/dnr.h:82` `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
-- `dnr_url_filter_match` (function) `include/dnr.h:88` `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
-- `dnr_type_from_name` (function) `include/dnr.h:91` `int dnr_type_from_name(const char *name);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
-- `dnr_free` (function) `include/dnr.h:93` `void dnr_free(dnr_engine *e);`
+## gui/bui_xform.c
+Depends on: `gui/bui_shared.h`
+- `box_is_transformed` (function) `gui/bui_xform.c:13` `int box_is_transformed(const pv_box_def *d)`
+- `bui_skew_tan` (function) `gui/bui_xform.c:35` `static double bui_skew_tan(double deg)` -- transform (M1.2 translate; M1.2b scale/rotate; M1.2c skew + origin): builds the box's full 2D affine transform...
+- `box_transform_matrix` (function) `gui/bui_xform.c:42` `int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
+                     ...`
+- `flow_matrix` (function) `gui/bui_xform.c:102` `int flow_matrix(const browser_window *w, const rc_layout *L, int id, int stop, double left,
+     ...` -- The matrix the transforms of box `id` and of the boxes around it (up to `stop`, exclusive; -1 = the page) put on...
+- `cull_band` (function) `gui/bui_xform.c:128` `void cull_band(const cairo_matrix_t *m, double left, double page_w, double *y, double *h)` -- The visible band [*y, *y + *h) as content painted under m sees it: the bounding box of the viewport taken back...
+- `flow_span_shown` (function) `gui/bui_xform.c:144` `int flow_span_shown(const browser_window *w, const rc_layout *L, int id, int stop, double left,
+ ...` -- Whether the span [y, y + h) of box `id`, grown by `ink`, shows in the band [top, top + band_h) once * the transforms...
+- `positioned_matrix` (function) `gui/bui_xform.c:156` `int positioned_matrix(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+     ...` -- The transform paint_positioned_one puts on positioned box pb (its ancestors', then its own when it forms a group)...
+- `positioned_unproject` (function) `gui/bui_xform.c:175` `int positioned_unproject(const browser_window *w, const rc_layout *L, const bt_positioned *pb,
+  ...` -- Maps the window point (*px, *py) into positioned box pb's untransformed layout space, so a hit lands on * what is...
+- `frag_matrix` (function) `gui/bui_xform.c:188` `int frag_matrix(const browser_window *w, const rc_layout *L, const rc_row *r, const rc_frag *f,
+ ...` -- The transforms a fragment has beyond its row's: those of the inline-level boxes it sits in, up to * the box that...
+- `flow_unproject` (function) `gui/bui_xform.c:201` `int flow_unproject(const browser_window *w, const rc_layout *L, int id, int stop, double left,
+  ...` -- Maps (*px, *py) into the space box `id`'s content was laid out in, back through its transforms and * those around it...
 
-## include/dnr_redirect.h
-Depends on: `include/dnr_regex.h`, `include/json_lite.h`
-Imported by: `include/dnr.h`, `src/dnr_redirect.c`
-- `drd_parse` (function) `include/dnr_redirect.h:27` `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap);` -- Compiles the action.redirect object `node` into a NUL-terminated plan (never holding a NUL inside). re: the compiled...
-- `drd_apply` (function) `include/dnr_redirect.h:31` `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t cap);` -- The address the plan gives for url, NUL-terminated into out.
+## gui/freedom_view.c
+Depends on: `include/html_parse.h`, `include/ui.h`
+- `main` (function) `gui/freedom_view.c:37` `int main(int argc, char **argv)`
 
-## include/dnr_regex.h
-Imported by: `fuzz/fuzz_dnr_regex.c`, `include/dnr_redirect.h`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
-- `drx_groups` (function) `include/dnr_regex.h:38` `int drx_groups(const drx *r);` -- DRX_OK = 0, DRX_ERR_SYNTAX,   /* outside the accepted subset (isRegexSupported: syntaxError) DRX_ERR_MEMORY    /*...
-- `drx_match` (function) `include/dnr_regex.h:42` `int drx_match(const drx *r, const char *text, size_t len, size_t cap[DRX_CAPS]);` -- The leftmost match and its groups, preferring earlier alternatives as RE2 does.
-- `drx_search` (function) `include/dnr_regex.h:45` `int drx_search(const drx *r, const char *text, size_t len);` -- The leftmost match and its groups, preferring earlier alternatives as RE2 does.
-- `drx_search_slow` (function) `include/dnr_regex.h:50` `int drx_search_slow(const drx *r, const char *text, size_t len, size_t *at);` -- Reference search by backtracking over the parsed tree (the fuzz oracle): 1, 0, or -1 when its step budget ran out....
-- `drx_free` (function) `include/dnr_regex.h:52` `void drx_free(drx *r);`
+## gui/ui_render.c
+Depends on: `include/freedom_config.h`, `include/ui.h`
+- `sanitize_utf8_inplace` (function) `gui/ui_render.c:39` `static void sanitize_utf8_inplace(char *s)` -- Rewrites s in place to well-formed UTF-8, replacing any byte that is not part of a valid sequence with '?'....
+- `button_rects` (function) `gui/ui_render.c:107` `static void button_rects(const ui_window *w, double *min_x, double *max_x, double *close_x)` -- int    use_csd;    /* draw our own titlebar/controls (compositor has no SSD) int    maximized; double ptr_x, ptr_y...
+- `buffer_release` (function) `gui/ui_render.c:115` `static void buffer_release(void *data, struct wl_buffer *wl_buffer)`
+- `destroy_buffer` (function) `gui/ui_render.c:122` `static void destroy_buffer(ui_window *w)`
+- `ensure_buffer` (function) `gui/ui_render.c:128` `static int ensure_buffer(ui_window *w)`
+- `paint` (function) `gui/ui_render.c:159` `static void paint(ui_window *w)`
+- `redraw` (function) `gui/ui_render.c:245` `static void redraw(ui_window *w)`
+- `wm_base_ping` (function) `gui/ui_render.c:260` `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)`
+- `xdg_surface_configure` (function) `gui/ui_render.c:266` `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)`
+- `toplevel_configure` (function) `gui/ui_render.c:274` `static void toplevel_configure(void *data, struct xdg_toplevel *t,
+                              ...`
+- `toplevel_close` (function) `gui/ui_render.c:283` `static void toplevel_close(void *data, struct xdg_toplevel *t)`
+- `deco_configure` (function) `gui/ui_render.c:294` `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` -- The compositor tells us the actual decoration mode it granted.
+- `ptr_enter` (function) `gui/ui_render.c:305` `static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
+                      struct wl_...`
+- `ptr_leave` (function) `gui/ui_render.c:312` `static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf)`
+- `ptr_motion` (function) `gui/ui_render.c:315` `static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, wl_fixed_t y)`
+- `ptr_button` (function) `gui/ui_render.c:322` `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t t,
+              ...` -- ui_window *w = (ui_window *)d; w->ptr_x = wl_fixed_to_double(x); w->ptr_y = wl_fixed_to_double(y); } static void...
+- `ptr_axis` (function) `gui/ui_render.c:344` `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
+                     uint32...`
+- `seat_caps` (function) `gui/ui_render.c:367` `static void seat_caps(void *data, struct wl_seat *seat, uint32_t caps)`
+- `seat_name` (function) `gui/ui_render.c:376` `static void seat_name(void *d, struct wl_seat *s, const char *name)`
+- `registry_global` (function) `gui/ui_render.c:383` `static void registry_global(void *data, struct wl_registry *reg, uint32_t name,
+                 ...`
+- `registry_remove` (function) `gui/ui_render.c:401` `static void registry_remove(void *d, struct wl_registry *r, uint32_t name)`
+- `ui_run_text_view` (function) `gui/ui_render.c:410` `ui_status ui_run_text_view(const char *title, const char *text, size_t text_len)`
 
-## include/doc_title.h
-Imported by: `fuzz/fuzz_doc_title.c`, `gui/bui_window.h`, `src/doc_title.c`, `tests/test_doc_title.c`
-- `dt_scan` (function) `include/doc_title.h:20` `int dt_scan(const char *html, size_t len, char *out, size_t cap);` -- Writes the text of the document's first <title> into out (NUL-terminated, valid UTF-8, whitespace collapsed and...
+## include/about_page.h
+Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/about_page.c`, `src/browser.c`, `tests/test_about_page.c`
+- `ab_query_len` (function) `include/about_page.h:29` `unsigned long ab_query_len(const char *query);` -- Classifies url (case-insensitive name).
+- `ab_canonical` (function) `include/about_page.h:32` `const char *ab_canonical(ab_page p);` -- Classifies url (case-insensitive name).
 
-## include/dom.h
-Depends on: `include/html_parse.h`
-Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/hit_stack.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
-- `dom_free` (function) `include/dom.h:48` `void dom_free(dom_index *idx);` -- Builds the index over an already-parsed document. doc must outlive *out. doc == NULL / out == NULL =>...
-- `dom_node_count` (function) `include/dom.h:51` `size_t dom_node_count(const dom_index *idx);` -- Builds the index over an already-parsed document. doc must outlive *out. doc == NULL / out == NULL =>...
-- `tree` (function) `include/dom.h:59` `* tree (the index only grows, so a node a script removed is still registered and must not be * found);`
-- `dom_is_connected` (function) `include/dom.h:67` `int dom_is_connected(const dom_index *idx, dom_node_id node);` -- Nonzero iff node is a valid element that is IN the document tree (a node a script * detached stays indexed but is...
-- `count` (function) `include/dom.h:70` `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...`
-- `dom_get_by_tag` (function) `include/dom.h:75` `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);`
-- `dom_get_by_class` (function) `include/dom.h:77` `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
-- `element` (function) `include/dom.h:108` `* every custom element (Reddit's login sent each field twice). The engine's own walks keep the * piercing variants...`
-- `dom_tree_query_selector_all` (function) `include/dom.h:111` `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root, const char *selector, dom_node_id *out...`
-- `dom_in_shadow_tree` (function) `include/dom.h:115` `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node);` -- The same, within root's own TREE (DOM 4.2.6 "descendant"): never past a shadow root's top-level node below root...
-- `dom_matches` (function) `include/dom.h:118` `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);` -- The same, within root's own TREE (DOM 4.2.6 "descendant"): never past a shadow root's top-level node below root...
-- `dom_document_position` (function) `include/dom.h:128` `size_t dom_document_position(const dom_index *idx, dom_node_id node);` -- Nearest element at or above node matching the selector list, or DOM_NODE_NONE * (Element.closest). dom_node_id...
-- `dom_precedes` (function) `include/dom.h:131` `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);` -- Nearest element at or above node matching the selector list, or DOM_NODE_NONE * (Element.closest). dom_node_id...
-- `dom_tag_name` (function) `include/dom.h:149` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
-- `dom_get_attribute` (function) `include/dom.h:152` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` -- dom_node_id dom_parent(const dom_index *idx, dom_node_id node); dom_node_id dom_first_child(const dom_index *idx...
-- `dom_attribute_names` (function) `include/dom.h:159` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` -- Qualified names of node's attributes, in document order, written to names[] (borrowed, valid while idx/doc are...
-- `document` (function) `include/dom.h:165` `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
-- `dom_document_title` (function) `include/dom.h:169` `const char *dom_document_title(const dom_index *idx, size_t *len);` -- Concatenated text content of node's subtree, or NULL. *len (optional) excludes the NUL.
-- `valid` (function) `include/dom.h:174` `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-- `dom_quirks` (function) `include/dom.h:185` `int dom_quirks(const dom_index *idx);` -- A counter that moves on every call that can change the rendered tree (set text/title, append/insert/move/remove...
-- `DOM` (function) `include/dom.h:188` `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-- `dom_set_sheet_off` (function) `include/dom.h:193` `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);` -- The sheet of <style>/<link> node is out of the cascade by script (`sheet.disabled`).
-- `dom_sheet_off` (function) `include/dom.h:194` `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
-- `dom_set_focus` (function) `include/dom.h:198` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` -- Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none); * visible...
-- `dom_set_shadow_top` (function) `include/dom.h:202` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` -- node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md).
-- `cycle` (function) `include/dom.h:227` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-- `parent` (function) `include/dom.h:254` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-- `dom_node_kind` (function) `include/dom.h:279` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
-- `dom_tree_child_count` (function) `include/dom.h:294` `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
-- `dom_tree_text_content` (function) `include/dom.h:296` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);` -- The same navigation inside the node's own tree (spec/js_dom.md 7k.3): a shadow root's top-level nodes, mirrored...
-- `index` (function) `include/dom.h:305` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-- `length` (function) `include/dom.h:330` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-- `process` (function) `include/dom.h:337` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-- `sight` (function) `include/dom.h:342` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+## include/addon_api.h
+Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_addons.c`, `src/addon_api.c`, `src/js_addons.c`, `tests/test_ext_prompt.c`
+- `aap_origin_ok` (function) `include/addon_api.h:32` `int aap_origin_ok(const char *url);` -- #define AAP_URL_MAX   2048u #define AAP_HASH_HEX  64u typedef enum aap_verb { AAP_NONE = 0, AAP_GET, AAP_INSTALL...
+- `aap_parse` (function) `include/addon_api.h:35` `int aap_parse(const char *data, size_t len, aap_req *out);` -- typedef enum aap_verb { AAP_NONE = 0, AAP_GET, AAP_INSTALL, AAP_ENABLE, AAP_UNINSTALL } aap_verb; typedef struct...
 
-## include/dom_debug.h
-Depends on: `include/render_doc.h`
-Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `src/dom_debug.c`, `src/freedom.c`, `tests/test_dom_debug.c`
-- `dd_format` (function) `include/dom_debug.h:36` `size_t dd_format(const rd_doc *doc, char *out, size_t cap);` -- Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec for the stable format).
-- `dd_format_css` (function) `include/dom_debug.h:41` `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap);` -- CSS inspector: dumps every block with its FULL resolved css_style fields as a compact property list.
+## include/anchor.h
+Depends on: `include/dom.h`, `include/js_geom.h`
+Imported by: `fuzz/fuzz_anchor.c`, `gui/bui_window.h`, `src/anchor.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_tab.c`
+- `fit` (function) `include/anchor.h:35` `* result does not fit (out is then "" when cap > 0). */ size_t anc_percent_decode(const char *in, char *out, size_t...`
+- `anc_collect` (function) `include/anchor.h:50` `size_t anc_collect(const dom_index *idx, dom_node_id target, dom_node_id *out, size_t cap, size_t *nsub);` -- Writes target and its element subtree in preorder (*nsub handles), then the elements that follow the subtree in tree...
+- `anc_target_top` (function) `include/anchor.h:57` `int anc_target_top(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub, double *top);` -- The document offset of the target from a FINISHED geometry table (jg_finish): the smallest y among the rects of h[0...
+- `anc_target_box` (function) `include/anchor.h:63` `int anc_target_box(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub, double *top, double *bottom);` -- As anc_target_top, plus the target's bottom: the largest y + h among the subtree's rects (= *top when the position...
+- `anc_scroll_for` (function) `include/anchor.h:68` `double anc_scroll_for(double top, double max_scroll);` -- The scroll offset that puts top at the top of the viewport, clamped to * [0, max_scroll].
 
-## include/download.h
-Imported by: `fuzz/fuzz_download.c`, `gui/bui_window.h`, `src/download.c`, `src/freedom.c`, `tests/test_download.c`
-- `dl_should_download` (function) `include/download.h:43` `int dl_should_download(const char *content_type, const char *content_disposition);` -- 1 if the response should be saved (attachment, or a non-renderable media type), 0 if it should be rendered.
-- `dl_is_text` (function) `include/download.h:47` `int dl_is_text(const char *content_type);` -- 1 when a document of this type is text to be read, not markup to be parsed: text/plain, JSON, XML, * scripts, style...
-- `dl_is_text_path` (function) `include/download.h:50` `int dl_is_text_path(const char *path);` -- 1 when a document of this type is text to be read, not markup to be parsed: text/plain, JSON, XML, * scripts, style...
-- `dl_text_page` (function) `include/download.h:54` `char *dl_text_page(const char *body, size_t len, const char *title, size_t *out_len);` -- The page that shows such a document: body escaped inside a <pre>, titled title (NULL = none), so * nothing in it is...
-- `dl_image_page` (function) `include/download.h:59` `char *dl_image_page(const char *body, size_t len, const char *content_type, const char *path, size_t *out_len);` -- The page that shows one image: content_type (or, when it is NULL, the extension of path) names an image Freedom...
-- `dl_is_image_page` (function) `include/download.h:64` `int dl_is_image_page(const char *html, size_t len);` -- 1 when html is exactly what dl_image_page makes: a page whose whole content is one image already inside it.
-- `dl_original` (function) `include/download.h:68` `char *dl_original(const char *html, size_t len, char *type, size_t type_cap, size_t *out_len);` -- The bytes a page made by dl_text_page or dl_image_page was made from, for saving, with their type in * type.
-- `literal` (function) `include/download.h:72` `* a static string literal (never freed). */ const char *dl_ext_for_type(const char *content_type);`
-- `DL_ERR_OVERFLOW` (function) `include/download.h:81` `* DL_ERR_OVERFLOW (out left empty). url/content_disposition NULL => absent. */ dl_status dl_pick_name(const char...`
-- `basename` (function) `include/download.h:86` `* sanitized basename (a name still containing '/' is rejected => DL_ERR_OVERFLOW, * so the path can never escape...`
+## include/anti_fp.h
+Imported by: `include/secure_fetch.h`, `src/anti_fp.c`, `src/identity.c`, `src/js_env.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_anti_fp.c`, `tests/test_identity.c`
+- `fp_timer_resolution_ms` (function) `include/anti_fp.h:38` `uint64_t fp_timer_resolution_ms(void);`
+- `fp_coarsen_time_ms` (function) `include/anti_fp.h:39` `uint64_t fp_coarsen_time_ms(uint64_t raw_ms);`
+- `fp_user_agent` (function) `include/anti_fp.h:43` `const char *fp_user_agent(void);`
+- `fp_accept_language` (function) `include/anti_fp.h:44` `const char *fp_accept_language(void);`
+- `fp_accept_language_header` (function) `include/anti_fp.h:45` `const char *fp_accept_language_header(void);` -- #define FP_USER_AGENT \ "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define...
+- `fp_timezone` (function) `include/anti_fp.h:46` `const char *fp_timezone(void);` -- "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0" #define FP_ACCEPT_LANGUAGE...
+- `fp_platform` (function) `include/anti_fp.h:47` `const char *fp_platform(void);` -- #define FP_ACCEPT_LANGUAGE        "en-US,en"       /* list form (navigator.languages) #define...
+- `fp_vendor` (function) `include/anti_fp.h:48` `const char *fp_vendor(void);` -- #define FP_ACCEPT_LANGUAGE_HEADER "en-US,en;q=0.9" /* HTTP Accept-Language header value /* --- clocks: coarse...
+- `fp_hardware_concurrency` (function) `include/anti_fp.h:49` `int fp_hardware_concurrency(void);` -- /* --- clocks: coarse granularity against high-resolution timing --- uint64_t fp_timer_resolution_ms(void); uint64_t...
+- `fp_device_memory_gb` (function) `include/anti_fp.h:50` `int fp_device_memory_gb(void);`
+- `properties` (function) `include/anti_fp.h:53` `* Legacy navigator properties (Hito 30b): normalized Firefox values shared by * js_env and the network layer so JS...`
+- `fp_app_code_name` (function) `include/anti_fp.h:57` `const char *fp_app_code_name(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_product` (function) `include/anti_fp.h:58` `const char *fp_product(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_app_name` (function) `include/anti_fp.h:59` `const char *fp_app_name(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_product_sub` (function) `include/anti_fp.h:60` `const char *fp_product_sub(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_oscpu` (function) `include/anti_fp.h:61` `const char *fp_oscpu(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_build_id` (function) `include/anti_fp.h:62` `const char *fp_build_id(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_max_touch_points` (function) `include/anti_fp.h:63` `int fp_max_touch_points(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_on_line` (function) `include/anti_fp.h:64` `int fp_on_line(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_cookie_enabled` (function) `include/anti_fp.h:65` `int fp_cookie_enabled(void);` -- Legacy navigator properties (Hito 30b): normalized Firefox values shared by js_env and the network layer so JS and...
+- `fp_bucket_screen` (function) `include/anti_fp.h:69` `void fp_bucket_screen(int w, int h, int *out_w, int *out_h);` -- Snaps a screen size to a standard bucket (cuts entropy). out_w/out_h non-NULL. * Picks the largest-area bucket that...
+- `fp_perturb` (function) `include/anti_fp.h:74` `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key);` -- Deterministic per-session readback poisoning (canvas/audio): flips only the least-significant bit of a sparse...
+- `domain` (function) `include/anti_fp.h:77` `* registrable domain (eTLD+1). Same (session_key, domain) => same key (poisoning * is stable within a site);`
+- `probability` (function) `include/anti_fp.h:79` `* keys with overwhelming probability (canvas/audio noise is not linkable across * sites, defeating cross-origin...`
+- `fp_origin_key` (function) `include/anti_fp.h:84` `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain);` -- Derives the per-origin readback key from the per-session secret and a site's registrable domain (eTLD+1).
 
-## include/exact_key.h
-Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `tests/test_exact_key.c`
-- `ek_init` (function) `include/exact_key.h:24` `void ek_init(ek_key *k);` -- exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared byte for byte...
-- `ek_reset` (function) `include/exact_key.h:27` `void ek_reset(ek_key *k);` -- /* Largest key (anti-DoS); a bigger one is marked bad and never equals anything. #define EK_MAX_BYTES ((size_t)1 <<...
-- `ek_put` (function) `include/exact_key.h:31` `void ek_put(ek_key *k, const void *p, size_t len);` -- Appends len bytes of p.
-- `ek_equal` (function) `include/exact_key.h:34` `int ek_equal(const ek_key *a, const ek_key *b);` -- Appends len bytes of p.
-- `ek_swap` (function) `include/exact_key.h:37` `void ek_swap(ek_key *a, ek_key *b);` -- Appends len bytes of p.
-- `ek_free` (function) `include/exact_key.h:40` `void ek_free(ek_key *k);` -- Appends len bytes of p.
+## include/app_menu.h
+Imported by: `fuzz/fuzz_app_menu.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/app_menu.c`, `tests/test_app_menu.c`
+- `am_count` (function) `include/app_menu.h:70` `int am_count(void);` -- const char *shortcut;   /* "" when none int         checkable;  /* draws a check mark when the caller says it is on...
+- `am_item_at` (function) `include/app_menu.h:73` `const am_item *am_item_at(int row);` -- typedef struct am_rect { double x, y, w, h; } am_rect; typedef struct am_layout { am_rect panel; int     n...
+- `am_row_of` (function) `include/app_menu.h:76` `int am_row_of(am_action a);` -- typedef struct am_layout { am_rect panel; int     n;                        /* rows, separators included am_rect...
+- `height` (function) `include/app_menu.h:79` `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
+- `am_hit` (function) `include/app_menu.h:86` `int am_hit(const am_layout *l, double x, double y, am_part *part);` -- The row under (x, y), or -1 outside the panel. *part (may be NULL) receives which part: AM_PART_ROW for an action...
+- `am_step` (function) `include/app_menu.h:90` `int am_step(int row, int dir);` -- Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not a * separator, wrapping around. row...
 
-## include/ext_action.h
-Depends on: `include/json_lite.h`
-Imported by: `fuzz/fuzz_ext_action.c`, `include/ext_api.h`, `src/ext_action.c`, `tests/test_ext_action.c`
-- `xc_new` (function) `include/ext_action.h:35` `xc_action *xc_new(const jsl_doc *d, int root);` -- /* Borrowed until the next call on the action.
-- `xc_free` (function) `include/ext_action.h:36` `void xc_free(xc_action *a);`
-- `xc_call_tab` (function) `include/ext_action.h:39` `uint32_t xc_call_tab(const char *what, const jsl_doc *d, int args);` -- const char    *badge;      /* "" none uint32_t       badge_bg, badge_fg; int            enabled; const char...
-- `xc_call` (function) `include/ext_action.h:43` `int xc_call(xc_action *a, const char *what, const jsl_doc *d, int args, char **json, int *changed, const char **why);` -- Runs action.<what>(args...).
-- `xc_view_of` (function) `include/ext_action.h:46` `void xc_view_of(const xc_action *a, uint32_t tab, xc_view *out);` -- Runs action.<what>(args...).
-- `xc_tab_load` (function) `include/ext_action.h:49` `void xc_tab_load(xc_action *a, uint32_t tab);` -- Runs action.<what>(args...).
-- `xc_tab_reset` (function) `include/ext_action.h:53` `int xc_tab_reset(xc_action *a, uint32_t tab, int gone);` -- tab has its new document: what belonged to the one before ends, what was set during the load * stays; with gone...
+## include/audio_sink.h
+Imported by: `gui/bui_window.h`, `src/audio_sink.c`, `src/mse_player.c`
+- `aus_init` (function) `include/audio_sink.h:31` `void aus_init(aus_sink *s, int pipe_bytes);`
+- `aus_play` (function) `include/audio_sink.h:33` `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms);` -- #define AUS_PIPE_HLS (1 << 20)      /* ~6 s of 44.1 kHz stereo: absorbs catch-up bursts #define AUS_PIPE_LIVE (1 <<...
+- `aus_stop` (function) `include/audio_sink.h:35` `void aus_stop(aus_sink *s);` -- typedef struct aus_sink { pid_t    pid;          /* player child, 0 = none int      fd;           /* its stdin, -1 =...
 
-## include/ext_api.h
-Depends on: `include/ext_action.h`, `include/ext_menu.h`
-Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`, `tests/test_ext_host.c`
-- `xa_new` (function) `include/ext_api.h:88` `xa_state *xa_new(void);`
-- `xa_free` (function) `include/ext_api.h:89` `void xa_free(xa_state *s);`
-- `xa_add_ext` (function) `include/ext_api.h:92` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- int             loading; const char     *pending;   /* the address being loaded, NULL = url uint64_t        doc...
-- `xa_call` (function) `include/ext_api.h:96` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
-- `xa_result_free` (function) `include/ext_api.h:97` `void xa_result_free(xa_result *r);`
-- `xa_set_caller` (function) `include/ext_api.h:102` `void xa_set_caller(xa_state *s, uint32_t tab);` -- The tab the next calls come from, as the trusted parent knows it (tabs.getCurrent); 0 = none (a * background, the...
-- `xa_set_next_tab` (function) `include/ext_api.h:105` `void xa_set_next_tab(xa_state *s, uint32_t id);` -- The tab the next calls come from, as the trusted parent knows it (tabs.getCurrent); 0 = none (a * background, the...
-- `res` (function) `include/ext_api.h:109` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-- `xa_may_inject` (function) `include/ext_api.h:117` `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);` -- 1 when ext may run code in window uid (a tab or frame of the last xa_set_tabs) as it is now: a * host permission...
-- `xa_inject_message` (function) `include/ext_api.h:122` `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...` -- The wire message that makes a window run injection r (spec/ext_inject.md): "i\t<id>\t{...}"; id 0 when no answer is...
-- `xa_scripts_manifest` (function) `include/ext_api.h:127` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
-- `rules` (function) `include/ext_api.h:130` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-- `xa_storage_restore` (function) `include/ext_api.h:139` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
-- `xa_set_tabs` (function) `include/ext_api.h:143` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get.
-- `xa_tab_events` (function) `include/ext_api.h:147` `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);` -- What the last xa_set_tabs that returned 1 changed, as the wire message ext's background gets *...
-- `xa_action_view` (function) `include/ext_api.h:150` `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);` -- What the last xa_set_tabs that returned 1 changed, as the wire message ext's background gets *...
-- `xa_action_clicked` (function) `include/ext_api.h:154` `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);` -- The user pressed ext's toolbar button, which has no popup: action.onClicked(tab) for tab id, as the * same wire message.
-- `xa_menu_rows` (function) `include/ext_api.h:157` `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);` -- The user pressed ext's toolbar button, which has no popup: action.onClicked(tab) for tab id, as the * same wire message.
-- `NULL` (function) `include/ext_api.h:160` `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
-- `xa_grant_active_tab` (function) `include/ext_api.h:167` `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);` -- activeTab (spec/ext_pages.md 7): the user invoked ext's action on tab `id` (a uid of the last xa_set_tabs).
-- `xa_net_state` (function) `include/ext_api.h:169` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+## include/block_flow.h
+Imported by: `gui/bui_window.h`, `src/block_flow.c`, `tests/test_block_flow.c`
+- `ABSENT` (function) `include/block_flow.h:26` `* as ABSENT (0) rather than propagated: a poisoned length must not spread into * the geometry of the rest of the...`
+- `bf_collapse_n` (function) `include/block_flow.h:33` `* bf_collapse_n((double[])`
+- `bf_margins_adjoin` (function) `include/block_flow.h:43` `int bf_margins_adjoin(double border_px, double padding_px);` -- Whether two vertical margins separated by this much border and padding ADJOIN, i.e. whether they collapse at all...
 
-## include/ext_buf.h
-Imported by: `src/ext_action.c`, `src/ext_api.c`, `src/ext_menu.c`
-- `xb_put` (function) `include/ext_buf.h:16` `static inline void xb_put(xb *b, const char *s, size_t l)`
-- `xb_puts` (function) `include/ext_buf.h:32` `static inline void xb_puts(xb *b, const char *s)`
-- `xb_str` (function) `include/ext_buf.h:35` `static inline void xb_str(xb *b, const char *s, size_t l)` -- while (c < b->n + l + 1) c *= 2; char *g = (char *)realloc(b->p, c); if (g == NULL) { b->bad = 1; return; } b->p =...
+## include/blur_cache.h
+Imported by: `fuzz/fuzz_blur_cache.c`, `gui/bui_window.h`, `src/blur_cache.c`, `tests/test_blur_cache.c`
+- `bbc_new` (function) `include/blur_cache.h:17` `bbc_cache *bbc_new(size_t byte_budget, size_t max_entries);` -- Holds at most byte_budget bytes (each entry keeps its input and its output) in max_entries. * NULL when either bound...
+- `bbc_free` (function) `include/blur_cache.h:18` `void bbc_free(bbc_cache *c);`
+- `bbc_blur` (function) `include/blur_cache.h:23` `int bbc_blur(bbc_cache *c, unsigned char *px, int w, int h, int stride, double sigma);` -- Blurs the w x h premultiplied ARGB32 rectangle px in place, or writes what the same pixels gave before: a hit...
+- `bbc_bytes` (function) `include/blur_cache.h:25` `size_t bbc_bytes(const bbc_cache *c);`
+- `bbc_hits` (function) `include/blur_cache.h:26` `size_t bbc_hits(const bbc_cache *c);`
 
-## include/ext_host.h
-Depends on: `include/web_request.h`, `include/webext_store.h`
-Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`, `tests/test_ext_host.c`
-- `xh_group_start` (function) `include/ext_host.h:47` `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);` -- Starts a host for every extension of s that has a background.
-- `xh_group_fd` (function) `include/ext_host.h:50` `int xh_group_fd(const xh_group *g);` -- Starts a host for every extension of s that has a background.
-- `xh_group_has` (function) `include/ext_host.h:53` `int xh_group_has(const xh_group *g, uint16_t ext);` -- Starts a host for every extension of s that has a background.
-- `xh_group_post` (function) `include/ext_host.h:57` `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);` -- Queues one wire message for extension ext's background.
-- `xh_group_take` (function) `include/ext_host.h:60` `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);` -- Queues one wire message for extension ext's background.
-- `xh_filter_body` (function) `include/ext_host.h:72` `int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);` -- filterResponseData: hands the body of answered request r to every background that asked for it, in install order...
-- `xh_gate_set` (function) `include/ext_host.h:85` `void xh_gate_set(xh_gate *t, xh_group *g);` -- define XH_GATE_INIT { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, NULL, 0, 0 }
-- `xh_gate_filter` (function) `include/ext_host.h:89` `int xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
-- `xh_group_free` (function) `include/ext_host.h:92` `void xh_group_free(xh_group *g);` -- pthread_mutex_t mu; pthread_cond_t  cv; xh_group       *g; unsigned        users; uint64_t        seq;      /*...
+## include/bookmark_io.h
+Depends on: `include/bookmarks.h`
+Imported by: `fuzz/fuzz_bookmark_io.c`, `gui/bui_window.h`, `src/bookmark_io.c`, `tests/test_bookmark_io.c`
+- `bio_export_html` (function) `include/bookmark_io.h:45` `char *bio_export_html(const bm_tree *t, size_t *len);` -- BIO_ERR_LARGE,      /* over BIO_MAX_FILE or BM_MAX_NODES BIO_ERR_EMPTY,      /* a known format with no bookmark in...
+- `bio_format_name` (function) `include/bookmark_io.h:48` `const char *bio_format_name(bio_format f);` -- } bio_status; typedef struct bio_stats { bio_format format; size_t     skipped;   /* entries whose address is not...
 
-## include/ext_inject.h
-Imported by: `fuzz/fuzz_ext_inject.c`, `gui/bui_window.h`, `src/ext_inject.c`, `tests/test_ext_inject.c`
-- `xj_new` (function) `include/ext_inject.h:31` `xj_table *xj_new(void);`
-- `xj_free` (function) `include/ext_inject.h:32` `void xj_free(xj_table *t);`
-- `id` (function) `include/ext_inject.h:35` `* Returns its id (> 0), or 0 when the table is full, OOM or an argument is invalid. */ uint64_t xj_open(xj_table *t...`
-- `xj_parse` (function) `include/ext_inject.h:40` `int xj_parse(const char *d, size_t len, uint64_t *id, const char **body, size_t *blen);` -- Opens an injection into n windows (uids nonzero; frames[i] is the frameId reported for each). * Returns its id (>...
-- `xj_answer` (function) `include/ext_inject.h:44` `int xj_answer(xj_table *t, uint64_t id, uint32_t uid, uint16_t ext, const char *body, size_t blen, xj_done *out);` -- Window uid answers for ext.
-- `xj_gone` (function) `include/ext_inject.h:48` `size_t xj_gone(xj_table *t, uint32_t uid, uint64_t id, xj_done *out, size_t cap);` -- Window uid cannot answer injection id (id 0: any, the window is gone; what it asked is * forgotten too).
-- `xj_bg_gone` (function) `include/ext_inject.h:51` `void xj_bg_gone(xj_table *t, uint16_t ext);` -- Window uid cannot answer injection id (id 0: any, the window is gone; what it asked is * forgotten too).
-- `xj_live` (function) `include/ext_inject.h:53` `size_t xj_live(const xj_table *t);`
-- `xj_done_free` (function) `include/ext_inject.h:54` `void xj_done_free(xj_done *d);`
+## include/bookmark_page.h
+Depends on: `include/bookmarks.h`, `include/settings_page.h`
+Imported by: `fuzz/fuzz_bookmark_io.c`, `gui/bui_window.h`, `src/bookmark_page.c`, `tests/test_bookmark_page.c`
+- `bkp_build` (function) `include/bookmark_page.h:75` `void bkp_build(const bkp_state *s, double w, double h, double scroll, stp_measure m, void *ctx, stp_layout *out);` -- Lays the manager out for an area w x h scrolled by scroll.
+- `bkp_star_build` (function) `include/bookmark_page.h:87` `void bkp_star_build(const bkp_star *s, stp_rect anchor, double win_w, double win_h, stp_measure m, void *ctx...` -- Lays the star panel out under anchor (x, y, w, h), inside a win_w x win_h window.
 
-## include/ext_install.h
-Imported by: `fuzz/fuzz_ext_install.c`, `gui/bui_window.h`, `src/ext_install.c`, `tests/test_ext_install.c`
-- `xi_offer` (function) `include/ext_install.h:44` `int xi_offer(const char *url, const char *content_type);` -- 1 when the response is a package to offer: a package Content-Type, or a URL path ending in * .xpi/.crx (query and...
-- `xi_stem` (function) `include/ext_install.h:51` `int xi_stem(const char *id, char *out, size_t cap);` -- id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when * nothing usable...
-- `xi_status_text` (function) `include/ext_install.h:54` `const char *xi_status_text(xi_status st);` -- id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when * nothing usable...
+## include/bookmarks.h
+Imported by: `include/bookmark_io.h`, `include/bookmark_page.h`, `src/bookmarks.c`, `tests/test_bookmarks.c`
+- `bm_new` (function) `include/bookmarks.h:48` `bm_tree *bm_new(void);`
+- `bm_free` (function) `include/bookmarks.h:49` `void bm_free(bm_tree *t);`
+- `bm_clone` (function) `include/bookmarks.h:50` `bm_tree *bm_clone(const bm_tree *t);`
+- `bm_url_ok` (function) `include/bookmarks.h:52` `int bm_url_ok(const char *url);`
+- `bm_count` (function) `include/bookmarks.h:55` `void bm_count(const bm_tree *t, size_t *links, size_t *folders);` -- const char *title;         /* never NULL const char *url;           /* NULL for a folder int64_t     added...
+- `bm_get` (function) `include/bookmarks.h:58` `int bm_get(const bm_tree *t, bm_id id, bm_info *out);` -- } bm_info; typedef struct bm_tree bm_tree; bm_tree *bm_new(void); void     bm_free(bm_tree *t); bm_tree...
+- `bm_search` (function) `include/bookmarks.h:85` `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap);` -- Links whose title or address holds every word of query (ASCII case-insensitive), in tree order, * at most cap.
+- `bm_format` (function) `include/bookmarks.h:95` `char *bm_format(const bm_tree *t, size_t *len);` -- The codec of the sealed file. bm_format: owned, NUL-terminated, NULL on failure. bm_parse: a * line it does not know...
+- `bm_parse` (function) `include/bookmarks.h:96` `bm_tree *bm_parse(const char *text, size_t len, bm_status *st);`
 
-## include/ext_menu.h
-Depends on: `include/json_lite.h`
-Imported by: `fuzz/fuzz_ext_menu.c`, `include/ext_api.h`, `include/page_menu.h`, `src/ext_api.c`, `src/ext_menu.c`, `tests/test_ext_menu.c`
-- `xu_new` (function) `include/ext_menu.h:43` `xu_menu *xu_new(void);`
-- `xu_free` (function) `include/ext_menu.h:44` `void xu_free(xu_menu *m);`
-- `xu_clear` (function) `include/ext_menu.h:45` `void xu_clear(xu_menu *m);`
-- `xu_create` (function) `include/ext_menu.h:48` `int xu_create(xu_menu *m, const jsl_doc *d, int props, const char **why);` -- typedef struct xu_row { char    label[XU_LABEL_MAX]; char    id[XU_ID_MAX];      /* for xu_click xu_type type; int...
-- `xu_update` (function) `include/ext_menu.h:49` `int xu_update(xu_menu *m, const jsl_doc *d, int id, int props, const char **why);`
-- `xu_remove` (function) `include/ext_menu.h:50` `int xu_remove(xu_menu *m, const jsl_doc *d, int id, const char **why);`
-- `xu_rows` (function) `include/ext_menu.h:53` `size_t xu_rows(const xu_menu *m, const xu_ctx *c, xu_row *rows, size_t cap);` -- int     depth, checked, enabled; int     group;              /* a parent: it opens nothing and is not chosen }...
-- `xu_click` (function) `include/ext_menu.h:57` `char *xu_click(xu_menu *m, const char *id, const xu_ctx *c);` -- The user chose id: its new state, and the `info` object as JSON (owned).
-- `xu_dump` (function) `include/ext_menu.h:60` `char *xu_dump(const xu_menu *m);` -- The user chose id: its new state, and the `info` object as JSON (owned).
-- `xu_restore` (function) `include/ext_menu.h:61` `xu_menu *xu_restore(const char *json, size_t len);`
+## include/border_collapse.h
+Imported by: `fuzz/fuzz_border_collapse.c`, `src/border_collapse.c`, `src/pv_collapse.c`, `tests/test_border_collapse.c`
+- `bcl_resolve` (function) `include/border_collapse.h:38` `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_side table[4]);` -- Rewrites the sides of cells[0, n): the shared borders halved, the outer ones whole. rows holds the borders of nrows...
 
-## include/ext_msg.h
-Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
-- `xm_parse` (function) `include/ext_msg.h:33` `int xm_parse(const char *d, size_t len, xm_parsed *out);` -- 0 and *out for a well-formed message, -1 otherwise (unknown kind, bad or oversized id, * missing separators, empty...
-- `xm_format` (function) `include/ext_msg.h:37` `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);` -- Writes "<kind>\t<n>\t" + json[0..jl) into out (cap bytes, NUL added). * Returns the length, or 0 when it does not...
-- `xm_init` (function) `include/ext_msg.h:69` `void xm_init(xm_router *x);`
-- `xm_open` (function) `include/ext_msg.h:73` `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);` -- Opens a request and returns its parent id (> 0), or 0 when the table is full or an * argument is invalid (a to-tab...
-- `xm_close` (function) `include/ext_msg.h:79` `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);` -- Closes request id when `replier_uid` (XM_BG_UID for a background) answering for extension `ext` is exactly the one...
-- `out` (function) `include/ext_msg.h:82` `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...`
-- `xm_bg_gone` (function) `include/ext_msg.h:87` `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);` -- Window uid is gone: every request it asked is closed silently, every request it had to answer is closed and copied...
-- `xm_live` (function) `include/ext_msg.h:89` `size_t xm_live(const xm_router *x);`
-- `xm_ports_live` (function) `include/ext_msg.h:90` `size_t xm_ports_live(const xm_router *x);`
-- `xm_from_window` (function) `include/ext_msg.h:116` `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
-- `xm_from_bg` (function) `include/ext_msg.h:120` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
-- `xm_notice` (function) `include/ext_msg.h:124` `int xm_notice(const xm_req *q, xm_delivery *out);` -- The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked a request, * "d" (disconnect) to the...
-- `xm_delivery_free` (function) `include/ext_msg.h:126` `void xm_delivery_free(xm_delivery *d);`
+## include/box_blur.h
+Imported by: `fuzz/fuzz_box_blur.c`, `gui/bui_window.h`, `src/blur_cache.c`, `src/box_blur.c`, `tests/test_box_blur.c`
+- `bb_box_sizes` (function) `include/box_blur.h:16` `int bb_box_sizes(double sigma, int sizes[3]);` -- The three odd box widths approximating a Gaussian of standard deviation sigma. * Returns 0 (sizes untouched) when...
+- `wider` (function) `include/box_blur.h:21` `* BB_BOX_MAX px or wider (buffer untouched). One scratch copy of w x h bytes. */ int bb_blur_a8(unsigned char *buf...`
+- `alpha` (function) `include/box_blur.h:27` `* no pixel has alpha (nothing to blur), 1 otherwise. Everything outside rect stays 0 after the blur, * so blurring...`
 
-## include/ext_persist.h
-Depends on: `include/local_store.h`
-Imported by: `gui/bui_ext.c`, `src/ext_persist.c`, `tests/test_ext_persist.c`
-- `xp_file_name` (function) `include/ext_persist.h:33` `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1]);` -- #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /* hex of a SHA-256 MAC #define...
-- `xp_free` (function) `include/ext_persist.h:43` `void xp_free(uint8_t *buf, size_t len);`
-
-## include/ext_prompt.h
-Depends on: `include/chrome_layout.h`
-Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_addons.c`, `src/ext_prompt.c`, `tests/test_ext_prompt.c`
-- `xpr_build` (function) `include/ext_prompt.h:67` `int xpr_build(const xpr_in *in, double win_w, double win_h, double anchor_x, double top, xpr_measure measure, void...` -- Lays the panel out under y = top, at anchor_x when it fits.
-- `xpr_hit` (function) `include/ext_prompt.h:70` `int xpr_hit(const xpr_panel *p, double x, double y);`
-- `xpr_armed` (function) `include/ext_prompt.h:73` `int xpr_armed(uint64_t shown_ms, uint64_t now_ms);` -- Lays the panel out under y = top, at anchor_x when it fits.
-- `xpr_permission_text` (function) `include/ext_prompt.h:77` `size_t xpr_permission_text(const char *p, size_t n, char *out, size_t cap);` -- What permission p lets an extension do, in Firefox's words, into out.
-
-## include/fb_cmdline.h
-Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/bui_window.h`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
-- `fbc_history_init` (function) `include/fb_cmdline.h:27` `void fbc_history_init(fbc_history *h);`
-- `fbc_history_free` (function) `include/fb_cmdline.h:28` `void fbc_history_free(fbc_history *h);`
-- `fbc_history_push` (function) `include/fb_cmdline.h:31` `int fbc_history_push(fbc_history *h, const char *text, size_t len);` -- #define FBC_BASE_MAX   256    /* bytes of a completion base path #define FBC_LIST_NAMES 40     /* candidates shown...
-- `fbc_history_prev` (function) `include/fb_cmdline.h:35` `const char *fbc_history_prev(fbc_history *h, const char *cur, size_t curlen);` -- Older entry (saves cur as the draft when leaving the live line), or NULL when there is none. * The pointer is valid...
-- `fbc_history_next` (function) `include/fb_cmdline.h:38` `const char *fbc_history_next(fbc_history *h);` -- Older entry (saves cur as the draft when leaving the live line), or NULL when there is none. * The pointer is valid...
-- `fbc_complete_split` (function) `include/fb_cmdline.h:42` `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off);` -- Splits the trailing property path of text[0,n): base ("a.b" of "a.b.c", "" = global) into base[cap], * *prefix_off =...
-- `fbc_names_expr` (function) `include/fb_cmdline.h:46` `size_t fbc_names_expr(const char *base, char *out, size_t cap);` -- JS expression returning the newline-joined property names reachable from the path `base` * (no getter is run).
-- `fbc_complete_pick` (function) `include/fb_cmdline.h:51` `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen, char *ins, size_t ins_cap, char *list...` -- From the newline-separated `names`, those starting with prefix[0,plen): `ins` gets the longest common extension...
-- `fbc_filter_passes` (function) `include/fb_cmdline.h:62` `int fbc_filter_passes(int filter, int level);`
-- `fbc_filter_next` (function) `include/fb_cmdline.h:63` `int fbc_filter_next(int filter);` -- extension beyond the prefix, `list` the candidates space-separated; *count how many matched.
-- `fbc_filter_label` (function) `include/fb_cmdline.h:64` `const char *fbc_filter_label(int filter);` -- the length of the insertion. size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen, char *ins...
-
-## include/fb_panes.h
-Imported by: `gui/bui_window.h`, `src/fb_cmdline.c`, `src/fb_panes.c`, `src/freedom.c`, `tests/test_fb_panes.c`, `tests/test_js_dom.c`
-- `fbp_tab_label` (function) `include/fb_panes.h:34` `const char *fbp_tab_label(int tab);` -- FBP_CSS, FBP_SCRIPT, FBP_NET, FBP_PROFILE,   /* where the JS time went (sampling profiler, time-weighted)...
-- `fbp_tab_from_name` (function) `include/fb_panes.h:37` `int fbp_tab_from_name(const char *name);` -- FBP_PROFILE,   /* where the JS time went (sampling profiler, time-weighted) FBP_THROWS,    /* every exception...
-- `fbp_tab_wrap` (function) `include/fb_panes.h:40` `int fbp_tab_wrap(int tab, int dir);` -- FBP_STORAGE,   /* cookies, localStorage and sessionStorage of the page FBP_COUNT } fbp_tab; #define FBP_SELECTOR_MAX...
-- `fbp_tab_span` (function) `include/fb_panes.h:43` `void fbp_tab_span(int tab, double cell_w, double pad_cells, double *x, double *w);` -- #define FBP_SELECTOR_MAX 256   /* bytes of the user's argument (selector / index / filter) #define FBP_EXPR_MAX...
-- `fbp_tab_at` (function) `include/fb_panes.h:46` `int fbp_tab_at(double x, double cell_w, double pad_cells);` -- /* Label of a tab; an out-of-range id is the console.
-- `fbp_is_pane` (function) `include/fb_panes.h:49` `int fbp_is_pane(int tab);` -- /* Tab named `name` (case-insensitive), or -1 when unknown / NULL. int fbp_tab_from_name(const char *name); /* The...
-- `fbp_js_quote` (function) `include/fb_panes.h:53` `size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap);` -- JS string literal for s[0,n) (double-quoted).
-- `fbp_expr` (function) `include/fb_panes.h:57` `size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap);` -- The expression that fills `tab`'s panel for argument sel[0,n); NUL-terminated in out. * Returns its length, or 0 for...
-
-## include/file_grant.h
-Imported by: `src/file_grant.c`, `src/tab.c`, `src/tab_parent.c`, `tests/test_file_grant.c`
-- `fg_new` (function) `include/file_grant.h:23` `fg_set *fg_new(void);`
-- `fg_free` (function) `include/file_grant.h:24` `void fg_free(fg_set *s);`
-- `fg_clear` (function) `include/file_grant.h:26` `void fg_clear(fg_set *s);` -- #include <stddef.h> #define FG_SCHEME     "freedom-file:" #define FG_TOKEN_HEX  32u                     /* 128...
-- `out` (function) `include/file_grant.h:29` `* at out (NUL-terminated). Returns its length, 0 when it was not granted. */ size_t fg_add(fg_set *s, const char...`
-- `fg_read` (function) `include/file_grant.h:34` `int fg_read(fg_set *s, const char *url, char **out, size_t *len);` -- "freedom-file:TOKEN/OFFSET/LENGTH" -> exactly LENGTH bytes in *out (owned).
-
-## include/file_picker.h
-Depends on: `include/chrome_layout.h`
-Imported by: `fuzz/fuzz_file_picker.c`, `gui/bui_shared.h`, `src/file_grant.c`, `src/file_picker.c`, `tests/test_file_picker.c`
-- `fpk_accepts` (function) `include/file_picker.h:41` `int fpk_accepts(const char *accept, const char *name);` -- } fpk_entry; typedef enum fpk_part { FPK_OUTSIDE = 0, FPK_PANEL, FPK_UP, FPK_PATH, FPK_PLACE, FPK_ROW, FPK_ALL...
-- `fpk_mime` (function) `include/file_picker.h:44` `const char *fpk_mime(const char *name);` -- FPK_OUTSIDE = 0, FPK_PANEL, FPK_UP, FPK_PATH, FPK_PLACE, FPK_ROW, FPK_ALL, FPK_CANCEL, FPK_OPEN } fpk_part; typedef...
-- `fpk_cmp` (function) `include/file_picker.h:47` `int fpk_cmp(const fpk_entry *a, const fpk_entry *b);` -- typedef struct fpk_layout { chl_rect panel, title, up, path, places, list, all, cancel, open; size_t   n_places...
-- `fpk_join` (function) `include/file_picker.h:50` `int fpk_join(const char *dir, const char *name, char *out, size_t cap);` -- size_t   rows;             /* rows in view, >= 3 size_t   n_rows; } fpk_layout; /* 1 when name satisfies the accept...
-- `fpk_parent` (function) `include/file_picker.h:53` `int fpk_parent(const char *path, char *out, size_t cap);` -- /* 1 when name satisfies the accept attribute (extensions, types, "image/" + "*").
-- `fpk_label` (function) `include/file_picker.h:56` `size_t fpk_label(const char *name, char *out, size_t cap);` -- /* The MIME type a name's extension says, "" when unknown.
-- `fpk_size_text` (function) `include/file_picker.h:59` `void fpk_size_text(uint64_t bytes, char *out, size_t cap);` -- /* Total order: directories first, then natural and ASCII case-insensitive. int fpk_cmp(const fpk_entry *a, const...
-- `fpk_build` (function) `include/file_picker.h:62` `int fpk_build(double win_w, double win_h, double top, size_t n_places, size_t n_rows, fpk_layout *l);` -- /* dir + "/" + name. -1 (out "") when it does not fit or name is not one plain component. int fpk_join(const char...
-- `fpk_scroll` (function) `include/file_picker.h:68` `size_t fpk_scroll(const fpk_layout *l, size_t first, long row);` -- /* name as it can be shown: valid UTF-8 without control characters or bidi marks.
-- `fpk_type` (function) `include/file_picker.h:71` `long fpk_type(const fpk_entry *e, size_t n, size_t from, const char *prefix, size_t len);` -- /* "812 bytes", "4.2 MB". void fpk_size_text(uint64_t bytes, char *out, size_t cap); /* Lays the panel out centred...
-
-## include/find_text.h
-Imported by: `fuzz/fuzz_find_text.c`, `gui/bui_window.h`, `src/find_text.c`, `tests/test_find_text.c`
-- `find_text` (function) `include/find_text.h:2` `* find_text (ft_) -- find in page over the rendered text (spec/find_text.md). * * Pure: no I/O, no global state...`
-- `ft_fold` (function) `include/find_text.h:35` `uint32_t ft_fold(uint32_t cp);` -- One laid-out text piece. gap_before = 1: white space separates it from the previous * piece (another line or block...
-- `written` (function) `include/find_text.h:38` `* number of code points written (<= cap, <= FT_QUERY_MAX);`
-- `ft_compile` (function) `include/find_text.h:39` `size_t ft_compile(const char *q, size_t qlen, uint32_t *out, size_t cap);` -- Folds the query, trims it and collapses white space to one ' ' (U+0020).
-- `exist` (function) `include/find_text.h:42` `* cap matches exist (truncated may be NULL). */ ft_status ft_search(const ft_piece *pieces, size_t n, const uint32_t...`
-- `ft_spans` (function) `include/find_text.h:48` `size_t ft_spans(const ft_piece *pieces, size_t n, const ft_match *m, size_t nm, ft_span *out, size_t cap);` -- Splits matches into per-piece spans (one per piece a match touches, empty spans * dropped), in order.
-- `ft_step` (function) `include/find_text.h:53` `long ft_step(long cur, size_t n, int dir);` -- Next (dir > 0) or previous (dir < 0) match index with wrap-around; -1 when n == 0. * A cur outside [0, n) starts at...
-
-## include/flat_tree.h
-Imported by: `src/css_chain.c`, `src/dom.c`, `src/flat_tree.c`, `src/page_view.c`, `src/pv_live.c`, `src/pv_style.c`
-- `ft_set_sheet_off` (function) `include/flat_tree.h:23` `static inline void ft_set_sheet_off(lxb_dom_node_t *n, int off)` -- lxb_dom_node_t.user of an ELEMENT or text: bit 0 = the node is a direct child of its parent's shadow root; bit 1 = a...
-- `ft_sheet_off` (function) `include/flat_tree.h:27` `static inline int ft_sheet_off(const lxb_dom_node_t *n)`
-- `ft_mark_top` (function) `include/flat_tree.h:29` `static inline void ft_mark_top(lxb_dom_node_t *n, int on)`
-- `ft_is_top` (function) `include/flat_tree.h:34` `static inline int ft_is_top(const lxb_dom_node_t *n)`
-- `ft_logical_parent` (function) `include/flat_tree.h:37` `static inline lxb_dom_node_t *ft_logical_parent(const lxb_dom_node_t *n)` -- static inline void ft_set_sheet_off(lxb_dom_node_t *n, int off) { n->user = (void *)(((uintptr_t)n->user &...
-- `ft_project` (function) `include/flat_tree.h:48` `ft_moves *ft_project(lxb_dom_node_t *root);` -- Projects every host under root.
-- `ft_restore` (function) `include/flat_tree.h:51` `void ft_restore(ft_moves *m);` -- Projects every host under root.
-
-## include/flex_layout.h
-Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `include/grid_tracks.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-- `fx_abspos_static` (function) `include/flex_layout.h:37` `void fx_abspos_static(int justify, int align, int direction, double cw, double ch, double w, double h, double *dx...` -- Flexbox 4.1: the static position of an absolutely positioned child of a flex container, as the offset (*dx, *dy) of...
-- `fx_hypothetical` (function) `include/flex_layout.h:62` `double fx_hypothetical(double basis, double min, double max);` -- Hypothetical main size (CSS Flexbox 9.2.3): basis held to its maximum, then to its minimum.
-- `size` (function) `include/flex_layout.h:77` `* content size (px);`
-- `out` (function) `include/flex_layout.h:79` `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
-- `fx_grid_cell` (function) `include/flex_layout.h:91` `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);` -- Row and column of the index-th item placed row-major into ncols columns. * ncols == 0 yields row = col = 0...
-- `shrunk` (function) `include/flex_layout.h:110` `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
-- `number` (function) `include/flex_layout.h:135` `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
-- `fx_grid_line_parse` (function) `include/flex_layout.h:146` `int fx_grid_line_parse(const char *v, int *start, int *end);` -- The shorthand `<side> [ / <side> ]` (no slash => end is auto).
-- `fx_grid_line_resolve` (function) `include/flex_layout.h:151` `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` -- Resolves a start/end pair against ntracks explicit tracks: *pos0 = 0-based start track or -1 (auto-place), *span >= 1.
-- `fx_autofill_count` (function) `include/flex_layout.h:158` `size_t fx_autofill_count(double avail, double gap, double minw);` -- repeat(auto-fill, minmax(min, max)): how many min-wide tracks fit in avail (CSS Grid 1 7.2.3.2; one gap between tracks).
-- `fx_grid_column_count` (function) `include/flex_layout.h:168` `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` -- Column count of a grid container (CSS Grid 1 8.5).
-- `fx_grid_area_hash` (function) `include/flex_layout.h:192` `unsigned fx_grid_area_hash(const char *name);` -- FNV-1a of a trimmed, case-sensitive CSS identifier; never returns 0 for a non-empty name (0 is reserved for "unnamed").
-- `offset` (function) `include/flex_layout.h:210` `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
-- `required` (function) `include/flex_layout.h:223` `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
-- `widths` (function) `include/flex_layout.h:233` `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
-- `stored` (function) `include/flex_layout.h:247` `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
-- `FX_ERR_NULL_ARG` (function) `include/flex_layout.h:277` `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
-- `space` (function) `include/flex_layout.h:283` `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
-- `fx_auto_min_size` (function) `include/flex_layout.h:314` `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` -- units as fx_item.basis.
-- `fx_justify_name` (function) `include/flex_layout.h:370` `const char *fx_justify_name(fx_justify j);` -- Stable, short English name of a justify mode for structured/agent output.
-- `height` (function) `include/flex_layout.h:376` `* used height (h_out);`
-- `it` (function) `include/flex_layout.h:393` `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
-- `win` (function) `include/flex_layout.h:401` `* margins win (both = centre, left only = end);`
-- `fx_cross_offset` (function) `include/flex_layout.h:403` `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` -- Cross-axis (horizontal) offset of a column item of width w in avail px. auto margins win (both = centre, left only =...
-
-## include/frame_broker.h
-Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_frame_host.c`, `tests/test_popup_link.c`
-- `fbk_origin_of` (function) `include/frame_broker.h:45` `int fbk_origin_of(const char *url, char *out, size_t cap);` -- Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1...
-- `fbk_init` (function) `include/frame_broker.h:48` `int fbk_init(fbk_table *t, const char *top_url);` -- Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1...
-- `fbk_add` (function) `include/frame_broker.h:52` `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);` -- Adds a child of `parent` for url.
-- `fbk_set_url` (function) `include/frame_broker.h:55` `int fbk_set_url(fbk_table *t, int id, const char *url);` -- Adds a child of `parent` for url.
-- `fbk_remove` (function) `include/frame_broker.h:58` `void fbk_remove(fbk_table *t, int id);` -- Adds a child of `parent` for url.
-- `it` (function) `include/frame_broker.h:61` `* addresses any other live frame of the tree by it (parent.frames[name]). */ int fbk_serial(const fbk_table *t, int id);`
-- `fbk_origin` (function) `include/frame_broker.h:65` `const char *fbk_origin(const fbk_table *t, int id);` -- Serial of a live frame (> 0), 0 for the top document, a dead frame or a bad id.
-- `to` (function) `include/frame_broker.h:69` `* to (default port, path and query do not matter). An opaque receiver ("null") matches only "*". NULL => 0. Shared *...`
-
-## include/frame_clock.h
-Imported by: `gui/bui_window.h`, `src/frame_clock.c`, `tests/test_frame_clock.c`
-- `fc_init` (function) `include/frame_clock.h:20` `void fc_init(fc_clock *c);`
-- `fc_set_active` (function) `include/frame_clock.h:21` `void fc_set_active(fc_clock *c, int active);`
-- `fc_needs_tick` (function) `include/frame_clock.h:22` `int fc_needs_tick(const fc_clock *c);`
-- `fc_interval_ms` (function) `include/frame_clock.h:23` `int fc_interval_ms(const fc_clock *c);`
-
-## include/frame_host.h
-Depends on: `include/js_geom.h`, `include/page_view.h`, `include/tab.h`
-Imported by: `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `tests/test_frame_host.c`
-- `fh_new` (function) `include/frame_host.h:31` `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);` -- top_url: the trusted top document; fetch/fetch_ctx: the page's policy-gated subresource fetcher (used for the frame...
-- `fh_set_async` (function) `include/frame_host.h:37` `void fh_set_async(fh_host *h, int on);` -- on != 0: each FRAME_OPEN loads its frame on a background thread and fh_tick integrates it (spec/frame_broker.md...
-- `fh_set_cookie_jar` (function) `include/frame_host.h:40` `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);` -- on != 0: each FRAME_OPEN loads its frame on a background thread and fh_tick integrates it (spec/frame_broker.md...
-- `fh_set_text` (function) `include/frame_host.h:45` `void fh_set_text(fh_host *h, tab_text_fn fn);` -- Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none.
-- `fh_set_media_decoder` (function) `include/frame_host.h:46` `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
-- `fh_set_extensions` (function) `include/frame_host.h:51` `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
-- `fh_set_media_engine` (function) `include/frame_host.h:58` `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
-- `fh_frame_engine` (function) `include/frame_host.h:62` `void *fh_frame_engine(const fh_host *h, const char *url);` -- The engine of the frame loaded from url, NULL = none; and the i-th live frame's, i in * [0, FBK_MAX_FRAMES).
-- `fh_engine_at` (function) `include/frame_host.h:63` `void *fh_engine_at(const fh_host *h, int i);`
-- `fh_free` (function) `include/frame_host.h:67` `void fh_free(fh_host *h);` -- Closes every frame worker and frees the host; a frame still loading is abandoned (its thread * closes its own worker...
-- `fh_apply_top` (function) `include/frame_host.h:71` `void fh_apply_top(fh_host *h, const tab_page *page);` -- Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP document; other * kinds are ignored.
-- `fh_tick` (function) `include/frame_host.h:75` `int fh_tick(fh_host *h, int elapsed_ms);` -- Advances every frame's virtual clock by elapsed_ms and processes what they posted.
-- `fh_set_geometry` (function) `include/frame_host.h:80` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
-- `fh_count` (function) `include/frame_host.h:83` `int fh_count(const fh_host *h);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
-- `fh_window_uids` (function) `include/frame_host.h:87` `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);` -- The window uids of the live frames (the top excluded, frames without one skipped), up to cap; * returns how many...
-- `it` (function) `include/frame_host.h:90` `* confined worker last built it (NULL when no live frame has that URL);`
-- `fh_frame_view` (function) `include/frame_host.h:93` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` -- Painting (spec/frame_broker.md section 5).
-- `fh_frame_video` (function) `include/frame_host.h:96` `const char *fh_frame_video(const fh_host *h, const char *url);` -- Painting (spec/frame_broker.md section 5).
-- `fh_set_window_hooks` (function) `include/frame_host.h:107` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
-- `fh_frame_uid` (function) `include/frame_host.h:110` `uint32_t fh_frame_uid(const fh_host *h, const char *url);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_url` (function) `include/frame_host.h:113` `const char *fh_window_url(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_tab` (function) `include/frame_host.h:116` `tab *fh_window_tab(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_click` (function) `include/frame_host.h:119` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` -- typedef void (*fh_win_fn)(void *ctx, uint32_t uid, const char *url, const tab_page *page); void...
-- `fh_window_click_at` (function) `include/frame_host.h:121` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` -- void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx); /* The uid of the live frame loaded...
-- `fh_window_mouse` (function) `include/frame_host.h:126` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` -- Pointer events on node inside frame uid at frame-local (client_x, client_y): `types` is the comma-separated sequence...
-- `fh_window_key` (function) `include/frame_host.h:132` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` -- One key typed while frame uid holds the keyboard: to its document.activeElement (keydown, keypress, keyup; a text...
-- `fh_window_event` (function) `include/frame_host.h:136` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
-- `fh_window_busy` (function) `include/frame_host.h:139` `int fh_window_busy(fh_host *h, uint32_t uid);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
-- `written` (function) `include/frame_host.h:143` `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
-- `fh_set_port_hook` (function) `include/frame_host.h:148` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
-- `fh_generation` (function) `include/frame_host.h:151` `unsigned fh_generation(const fh_host *h);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
-- `fh_console` (function) `include/frame_host.h:157` `const struct fb_buffer *fh_console(const fh_host *h);`
-
-## include/freebug.h
-Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_console.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
-- `fb_buffer_init` (function) `include/freebug.h:65` `void fb_buffer_init(fb_buffer *b);` -- A stored source name is truncated to this many bytes (NUL excluded).
-- `truncated` (function) `include/freebug.h:69` `* A message longer than FB_MAX_ENTRY_BYTES is stored truncated (not dropped). A * dropped push raises b->overflow...`
-- `copied` (function) `include/freebug.h:75` `* copied (truncated to FB_MAX_FILE_BYTES);`
-- `fb_buffer_push_loc` (function) `include/freebug.h:78` `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len, const char *file, int line, int col);` -- As fb_buffer_push, but also records a source location. file (may be NULL) is copied (truncated to...
-- `fb_buffer_reset` (function) `include/freebug.h:83` `void fb_buffer_reset(fb_buffer *b);` -- Frees every entry's text; resets count/total_bytes/overflow to 0 but KEEPS the * entry array allocation for reuse.
-- `fb_buffer_free` (function) `include/freebug.h:86` `void fb_buffer_free(fb_buffer *b);` -- Frees every entry's text; resets count/total_bytes/overflow to 0 but KEEPS the * entry array allocation for reuse.
-- `fb_buffer_count` (function) `include/freebug.h:89` `size_t fb_buffer_count(const fb_buffer *b);` -- Frees every entry's text; resets count/total_bytes/overflow to 0 but KEEPS the * entry array allocation for reuse.
-- `fb_buffer_at` (function) `include/freebug.h:92` `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i);` -- Frees every entry's text; resets count/total_bytes/overflow to 0 but KEEPS the * entry array allocation for reuse.
-- `fb_level_name` (function) `include/freebug.h:96` `const char *fb_level_name(int level);` -- A stable lowercase level name ("log"/"info"/"warn"/"error"/"debug"); an * out-of-range level clamps to "log".
-
-## include/gl_wire.h
-Imported by: `fuzz/fuzz_gl_wire.c`, `fuzz/fuzz_gpu_exec.c`, `src/gl_wire.c`, `src/gpu_exec.c`, `src/gpu_proc.c`, `src/js_webgl.c`, `src/tab_child.c`, `src/tab_parent.c`, `tests/test_gl_wire.c`, `tests/test_gpu_proc.c`
-- `glw_write_hdr` (function) `include/gl_wire.h:154` `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h);` -- /* Stream header of one flush: [u32 ctx][u32 canvas_w][u32 canvas_h][u32 flags] then records. #define GLW_HDR_BYTES...
-- `glw_next` (function) `include/gl_wire.h:158` `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out);` -- Decodes the record at *pos into *out and advances *pos.
-- `glw_image_bytes` (function) `include/gl_wire.h:171` `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type);` -- Appends a record to a growing buffer (*buf, *len, *cap; realloc'd).
-- `glw_uniform_comps` (function) `include/gl_wire.h:174` `uint32_t glw_uniform_comps(uint32_t kind);` -- Appends a record to a growing buffer (*buf, *len, *cap; realloc'd).
-- `glw_is_query` (function) `include/gl_wire.h:177` `int glw_is_query(uint16_t op);` -- Appends a record to a growing buffer (*buf, *len, *cap; realloc'd).
-- `glw_reply_next` (function) `include/gl_wire.h:181` `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out);`
-
-## include/gpu_proc.h
-Imported by: `fuzz/fuzz_gpu_exec.c`, `src/freedom.c`, `src/gpu_exec.c`, `src/gpu_proc.c`, `src/tab.c`, `src/tab_parent.c`, `tests/test_gpu_proc.c`
-- `gpu_client_new` (function) `include/gpu_proc.h:38` `gpu_client *gpu_client_new(const char *exe);` -- exe: the binary to exec with --gpu-process (NULL = fork only and run gpu_proc_main in the * child: tests).
-- `gpu_client_reset` (function) `include/gpu_proc.h:45` `void gpu_client_reset(gpu_client *g);` -- exe: the binary to exec with --gpu-process (NULL = fork only and run gpu_proc_main in the * child: tests).
-- `gpu_client_free` (function) `include/gpu_proc.h:46` `void gpu_client_free(gpu_client *g);`
-- `gpu_proc_main` (function) `include/gpu_proc.h:49` `void gpu_proc_main(int in_fd, int out_fd);` -- exe: the binary to exec with --gpu-process (NULL = fork only and run gpu_proc_main in the * child: tests).
-- `gpu_exec_open` (function) `include/gpu_proc.h:54` `gpu_exec *gpu_exec_open(void);` -- /* Runs one stream.
-- `gpu_exec_run` (function) `include/gpu_proc.h:56` `int gpu_exec_run(gpu_exec *x, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen, size_t *rcap);` -- uint8_t **reply, size_t *rlen); /* Kills the process (if any); the next exec starts clean. void...
-- `gpu_exec_close` (function) `include/gpu_proc.h:58` `void gpu_exec_close(gpu_exec *x);`
-
-## include/grid_tracks.h
-Depends on: `include/flex_layout.h`
-Imported by: `fuzz/fuzz_grid_tracks.c`, `gui/bui_container.c`, `gui/bui_items.c`, `gui/bui_minsize.c`, `src/grid_tracks.c`, `tests/test_grid_tracks.c`
-- `gtk_needs` (function) `include/grid_tracks.h:33` `unsigned gtk_needs(gtk_mode mode, const int *track, const int *minv, size_t ntrack, size_t ncols, size_t col, size_t...` -- Which contributions gtk_columns reads for an item spanning these tracks: bit 0 min, bit 1 max. * Measuring is what...
-- `gtk_columns` (function) `include/grid_tracks.h:39` `double gtk_columns(gtk_mode mode, double avail, size_t ncols, double gap, const int *track, const int *minv, size_t...` -- Widths of `ncols` tracks into col_w and their left edges into col_x.
-
-## include/group_index.h
-Imported by: `fuzz/fuzz_group_index.c`, `gui/bui_window.h`, `src/group_index.c`, `tests/test_group_index.c`
-- `group_index` (function) `include/group_index.h:9` `* group_index (gi_) -- stable group-by of n items by an integer key, in CSR form, so a * per-group pass visits only...`
-- `gi_build` (function) `include/group_index.h:20` `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items);` -- Groups item i under keys[i] when 0 <= keys[i] < nkeys (other keys are left out).
-
-## include/header_ops.h
-Imported by: `fuzz/fuzz_dnr.c`, `gui/bui_load.c`, `include/web_request.h`, `src/dnr.c`, `src/header_ops.c`, `src/secure_fetch.c`, `src/webext_store.c`, `tests/test_dnr.c`
-- `ho_allowed` (function) `include/header_ops.h:26` `int ho_allowed(ho_side side, char op, const char *name, size_t name_len);` -- 1 when an extension may apply op ('-', '=', '+') to header name on that side.
-- `ho_add` (function) `include/header_ops.h:30` `int ho_add(char *block, size_t cap, ho_side side, char op, const char *name, size_t name_len, const char *value...` -- Appends one operation to block (NUL-terminated, cap bytes). value is ignored for '-'.
-- `ho_merge` (function) `include/header_ops.h:35` `void ho_merge(char *dst, size_t cap, const char *src, int same_ext);` -- Merges the operations of src into dst, the lower-priority ones: a header dst already removes is * left alone, and...
-- `ho_removes` (function) `include/header_ops.h:38` `int ho_removes(const char *block, const char *name);` -- Merges the operations of src into dst, the lower-priority ones: a header dst already removes is * left alone, and...
-- `ho_apply` (function) `include/header_ops.h:41` `char *ho_apply(const char *lines, const char *block);` -- Merges the operations of src into dst, the lower-priority ones: a header dst already removes is * left alone, and...
-- `ho_value` (function) `include/header_ops.h:45` `long ho_value(const char *lines, const char *name, char *out, size_t cap);` -- The value of header name (any case) in lines, copied to out.
-- `ho_cors_admits` (function) `include/header_ops.h:49` `int ho_cors_admits(const char *lines, const char *origin);` -- 1 when the answer whose header lines these are lets origin read it without credentials (Fetch 4.10): * exactly one...
-- `ho_next` (function) `include/header_ops.h:53` `int ho_next(const char **p, ho_op *out);`
-
-## include/hit_stack.h
+## include/box_hit.h
 Depends on: `include/dom.h`
-Imported by: `fuzz/fuzz_hit_stack.c`, `src/hit_stack.c`, `src/tab_child_point.c`, `tests/test_hit_stack.c`
-- `hs_pick` (function) `include/hit_stack.h:37` `size_t hs_pick(const hs_elem *e, size_t n, double px, double py, dom_node_id *out, size_t cap);` -- e[0,n) in tree order (a parent before its children, siblings in order).
+Imported by: `fuzz/fuzz_box_hit.c`, `gui/bui_window.h`, `src/box_hit.c`, `tests/test_box_hit.c`
+- `bh_pick_rect` (function) `include/box_hit.h:38` `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py, const int *parent, const int *level...` -- The rect itself (NULL: none).
 
-## include/hls.h
-Imported by: `fuzz/fuzz_hls.c`, `gui/bui_window.h`, `include/video_controls.h`, `src/freedom.c`, `src/hls.c`, `tests/test_hls.c`
-- `hls_select_variant` (function) `include/hls.h:65` `size_t hls_select_variant(const hls_playlist *pl, int max_w, int max_h);` -- Selects the best variant from a multi-variant playlist.
-- `resolved` (function) `include/hls.h:68` `* Writes the absolute URL into resolved (bounded by resolved_sz). Returns the * written length, or 0 on failure. */...`
-- `hls_playlist_free` (function) `include/hls.h:74` `void hls_playlist_free(hls_playlist *pl);` -- Resolves a (possibly relative) segment URL against the playlist base URL.
-- `media` (function) `include/hls.h:77` `* media (non-2xx status, HTML/text error body, empty). Recognises MPEG-TS (also * behind a fake image prefix, probed...`
-- `domain` (function) `include/hls.h:87` `* domain (everything after the first label). Writes NUL-terminated into out and * returns the length, or 0 when...`
+## include/box_style.h
+Depends on: `include/css.h`
+Imported by: `gui/bui_mask_img.c`, `gui/bui_window.h`, `include/box_tree.h`, `src/box_style.c`, `src/box_tree.c`, `src/dom_debug.c`, `src/page_view_internal.h`, `src/render_doc.c`, `tests/test_box_style.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
+- `box` (function) `include/box_style.h:115` `* in_list nonzero when the block sits inside a list item: it then takes * the <li> box (zero margin), keeping items...`
+- `BX_TROLE_NONE` (function) `include/box_style.h:144` `* BX_TROLE_NONE (an unrecognised element joins no table -- fail closed). */ bx_table_role bx_table_role_of(const...`
+- `bx_display_name` (function) `include/box_style.h:156` `const char *bx_display_name(bx_display d);` -- Stable, short English name of a display type for structured/agent output.
+- `bx_width_cap` (function) `include/box_style.h:183` `double bx_width_cap(int w_px, int w_pct, double avail_w);` -- Effective width cap combining the px cap (w_px, 0 = none) with a symbolic per-mille cap (w_pct, 0 = none; Hito 32)...
+- `bx_width_cap2` (function) `include/box_style.h:188` `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w);` -- The used width cap of an element: the tighter of its `width` (w_px, w_pct) and its `max-width` (mw_px, mw_pct), each...
+- `bx_replaced_box` (function) `include/box_style.h:207` `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h);` -- CSS Sizing 4 section 4: when one axis is definite and an aspect-ratio is present, the ratio supplies the other.
+- `bx_border_box_h` (function) `include/box_style.h:221` `double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b);` -- Border-box height for a DECLARED height under box-sizing (CSS 2.1 10.6.3, CSS Box Sizing 3 section 4).
+- `block` (function) `include/box_style.h:227` `* indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Without a percentage it is px_val...`
+- `bx_line_height_px` (function) `include/box_style.h:240` `double bx_line_height_px(int line_scale, double font_px);` -- The used line-height in px of text at font_px for a css line_scale value (spec/box_style.md 4c): 0 = normal (returns...
+- `bx_definite_content_h` (function) `include/box_style.h:242` `double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);`
+- `page` (function) `include/box_style.h:246` `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow...`
+- `bx_lp_px` (function) `include/box_style.h:268` `double bx_lp_px(int px_val, int pct_pm, double basis);` -- half plus pct_pm per-mille of `basis`.
+- `bx_rel_shift` (function) `include/box_style.h:274` `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);` -- position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px + per-mille, the pair of a...
+- `bx_content_cap` (function) `include/box_style.h:282` `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- Content-width cap adjusted for box-sizing (2026-07-11).
+- `bx_border_span` (function) `include/box_style.h:293` `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- The border-inclusive span the painter lays a box out with (its content plus left/right border; padding sits outside it).
+- `bx_flex_max_clamp` (function) `include/box_style.h:299` `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);` -- Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hypothetical main size). mw_cap <= 0 =...
+- `bx_flex_min_clamp` (function) `include/box_style.h:305` `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);` -- The min-width half of the same clamp (Flexbox 9.2.3): an outer base below the item's min-width (converted to the...
+- `bx_background_layer` (function) `include/box_style.h:339` `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
 
-## include/host_conf.h
-Depends on: `include/hostblock.h`
-Imported by: `gui/bui_window.h`, `include/webext_store.h`, `src/freedom.c`, `src/host_conf.c`, `tests/test_host_conf.c`
-- `hcf_shipped_dir` (function) `include/host_conf.h:29` `int hcf_shipped_dir(const char *exe, char *out, size_t cap);` -- Pure.
-- `hcf_search_dirs` (function) `include/host_conf.h:35` `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out);` -- Pure.
-- `hcf_search_dirs_from_env` (function) `include/host_conf.h:38` `void hcf_search_dirs_from_env(hcf_dirs *out);` -- Pure.
-- `hcf_load_filter` (function) `include/host_conf.h:42` `hb_set *hcf_load_filter(const hcf_dirs *dirs);` -- block.conf (BLOCK) + allow.conf (ALLOW) from every directory, cumulative.
-- `hcf_load_allowlist` (function) `include/host_conf.h:46` `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname);` -- One file (js.conf, allow.conf, ...) from every directory as an ALLOW list.
+## include/box_tree.h
+Depends on: `include/box_style.h`, `include/flex_layout.h`, `include/page_view.h`
+Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_view_wire.c`, `gui/bui_window.h`, `src/box_tree.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_box_tree.c`
+- `closed` (function) `include/box_tree.h:34` `* fails closed (BT_ERR_RANGE) instead of overflowing the stack. */ #define BT_MAX_DEPTH 64u #define BT_MAX_CHILDREN...`
+- `one` (function) `include/box_tree.h:115` `* of forcing them all onto one (flex-wrap);`
+- `line` (function) `include/box_tree.h:136` `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
+- `node` (function) `include/box_tree.h:186` `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
+- `bt_abs_auto_shift` (function) `include/box_tree.h:226` `double bt_abs_auto_shift(double avail, double size, int horizontal);` -- Offset of an absolutely positioned box between two declared insets when BOTH its margins on that axis are auto (CSS...
+- `bt_abs_auto_offset` (function) `include/box_tree.h:229` `double bt_abs_auto_offset(double room, int before, int after, int horizontal);` -- The same for the BT_MAUTO_* bits of one axis: the free room goes to the margins that are auto, all of it * to a...
+- `bt_position_of` (function) `include/box_tree.h:234` `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...` -- Border-box origin of the single positioned box i, by the rules of bt_resolve_positioning_ex and without its paint...
+- `flow` (function) `include/box_tree.h:242` `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
+- `bottom` (function) `include/box_tree.h:249` `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
+- `placed` (function) `include/box_tree.h:256` `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
+- `bt_box_hidden` (function) `include/box_tree.h:273` `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);` -- Stage 2b visibility gate: 1 when the nearest box from `bid` up the parent_id chain that declares a visibility...
+- `bt_in_subtree` (function) `include/box_tree.h:279` `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);` -- 1 when box `bid` is `root` or a descendant of it on the parent_id chain, else 0 (ancestors, siblings, out-of-range...
+- `bt_oof_anchor` (function) `include/box_tree.h:293` `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);` -- Stage 2d out-of-flow subtree classification (spec/box_engine.md).
+- `bt_oof_root` (function) `include/box_tree.h:294` `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
+- `bt_fixed_pinned` (function) `include/box_tree.h:306` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);` -- Viewport pinning (spec/box_engine.md "Fixed pinned to the viewport"): 1 when box `bid` is position:fixed or lies...
+- `insets` (function) `include/box_tree.h:310` `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
+- `bt_containing_block` (function) `include/box_tree.h:320` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...` -- The containing block of box i as the positioning solver resolves it: the viewport for FIXED (and for ABSOLUTE with...
+- `bt_defer_roots` (function) `include/box_tree.h:346` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` -- `pos` is the positioned list (out-of-flow boxes), `in_flow[i]` nonzero when box i was laid out in flow.
+- `higher` (function) `include/box_tree.h:351` `* nested in when higher (its own z is local to their context). root_of is bt_defer_roots' output. */ int...`
+- `bt_behind_root` (function) `include/box_tree.h:356` `int bt_behind_root(const pv_box_def *boxes, size_t nbox, size_t i);` -- The out-of-flow box of negative z-index that box i paints with: i itself, or the nearest ancestor * whose stacking...
+- `bt_behind_count` (function) `include/box_tree.h:360` `size_t bt_behind_count(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos);` -- How many of the first boxes of a resolved positioned list paint behind the flow: the negative * contexts and, right...
+- `bt_fades` (function) `include/box_tree.h:364` `int bt_fades(const pv_box_def *boxes, size_t nbox, size_t i);` -- 1 when box i holds other boxes and shows them through a declared opacity (0 < opacity < 1), which * places it like a...
 
-## include/hostblock.h
-Imported by: `gui/bui_window.h`, `include/host_conf.h`, `src/freedom.c`, `src/hostblock.c`, `tests/test_hostblock.c`
-- `hb_new` (function) `include/hostblock.h:49` `hb_set *hb_new(void);` -- } hb_list; typedef enum hb_decision { HB_ALLOW = 0,  /* the host may be contacted HB_BLOCK       /* the host is on...
-- `hb_free` (function) `include/hostblock.h:52` `void hb_free(hb_set *s);` -- HB_ALLOW = 0,  /* the host may be contacted HB_BLOCK       /* the host is on the blocklist (and not re-enabled) }...
-- `walked` (function) `include/hostblock.h:66` `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...`
-- `hb_is_allowlisted` (function) `include/hostblock.h:76` `int hb_is_allowlisted(const hb_set *s, const char *host);` -- 1 iff a domain suffix of host is explicitly on the allowlist (covers subdomains), else 0.
-- `hb_count` (function) `include/hostblock.h:86` `size_t hb_count(const hb_set *s, hb_list list);` -- Number of unique domains on the given list (for tests/diagnostics).
-- `hb_each` (function) `include/hostblock.h:90` `void hb_each(const hb_set *s, hb_list list, hb_visit fn, void *ctx);`
-- `hb_lists` (function) `include/hostblock.h:93` `int hb_lists(const hb_set *s, hb_list list, const char *host);` -- Number of unique domains on the given list (for tests/diagnostics).
+## include/browser.h
+Imported by: `fuzz/fuzz_browser.c`, `gui/bui_window.h`, `src/browser.c`, `tests/test_browser.c`
+- `state` (function) `include/browser.h:76` `* state (frees old history and page buffers). */ browser_status browser_init(browser_state *bs);`
+- `browser_free` (function) `include/browser.h:80` `void browser_free(browser_state *bs);` -- Zero-initialise or reset a state.
+- `browser_set_page` (function) `include/browser.h:85` `* browser_set_page() with the result. */ browser_status browser_navigate(browser_state *bs, const char *url);`
+- `one` (function) `include/browser.h:108` `* A navigate while pending first aborts the pending one (the new one replaces it);`
+- `browser_commit_pending` (function) `include/browser.h:111` `void browser_commit_pending(browser_state *bs);` -- Provisional navigation (spec/browser.md 3c). commit: the document (or its error page) landed -- the entry stays and...
+- `browser_abort_pending` (function) `include/browser.h:112` `int browser_abort_pending(browser_state *bs);`
+- `browser_has_pending` (function) `include/browser.h:113` `int browser_has_pending(const browser_state *bs);`
+- `browser_entry_doc` (function) `include/browser.h:116` `int browser_entry_doc(const browser_state *bs, size_t pos);` -- Provisional navigation (spec/browser.md 3c). commit: the document (or its error page) landed -- the entry stays and...
+- `browser_doc_index` (function) `include/browser.h:120` `int browser_doc_index(const browser_state *bs);` -- Index of the current entry within its document's contiguous run of entries (0 for * the entry the document was...
+- `browser_set_entry_scroll` (function) `include/browser.h:126` `void browser_set_entry_scroll(browser_state *bs, double scroll);` -- Scroll offset of the CURRENT entry (spec/anchor.md 3): set it when leaving an entry, read it when a same-document...
+- `browser_entry_scroll` (function) `include/browser.h:127` `double browser_entry_scroll(const browser_state *bs);`
+- `browser_can_back` (function) `include/browser.h:130` `int browser_can_back(const browser_state *bs);` -- Scroll offset of the CURRENT entry (spec/anchor.md 3): set it when leaving an entry, read it when a same-document...
+- `browser_can_forward` (function) `include/browser.h:131` `int browser_can_forward(const browser_state *bs);`
+- `browser_current_url` (function) `include/browser.h:132` `const char *browser_current_url(const browser_state *bs);`
+- `browser_is_exception` (function) `include/browser.h:135` `int browser_is_exception(const browser_state *bs, const char *host);` -- Scroll offset of the CURRENT entry (spec/anchor.md 3): set it when leaving an entry, read it when a same-document...
+- `browser_url_bar_selection` (function) `include/browser.h:167` `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len);` -- If a selection exists, writes its start offset and length and returns 1; else 0. * Lets the GUI copy/cut the...
+- `browser_url_bar_delete_selection` (function) `include/browser.h:171` `int browser_url_bar_delete_selection(browser_state *bs);` -- Removes the selected range (if any), placing the cursor at its start; returns 1 if * something was removed, else 0.
+- `copied` (function) `include/browser.h:179` `* copied (truncated to fit) and shown until now_ms reaches the expiry * (now_ms + BROWSER_STATUS_DURATION_MS). A...`
+- `browser_status_text` (function) `include/browser.h:186` `const char *browser_status_text(const browser_state *bs, uint64_t now_ms);` -- Transient status line (a toast, e.g. "blocked: insecure http link"). msg is copied (truncated to fit) and shown...
+- `browser_closed_pop` (function) `include/browser.h:201` `int browser_closed_pop(browser_closed *c, char *out, size_t cap);` -- Takes the most recently closed URL into out[cap].
+
+## include/cached_fetch.h
+Depends on: `include/http_cache.h`, `include/secure_fetch.h`
+Imported by: `gui/bui_window.h`, `src/cached_fetch.c`, `tests/test_cached_fetch.c`
+- `cf_set_store` (function) `include/cached_fetch.h:30` `void cf_set_store(hc_store *store);` -- Cache-aware GET.
+- `cf_store` (function) `include/cached_fetch.h:31` `hc_store *cf_store(void);`
+- `cf_attach_redirect_memory` (function) `include/cached_fetch.h:38` `void cf_attach_redirect_memory(hc_store *store);` -- conditional GET is sent to the stored FINAL url and a 304 serves the stored body. sf_status cf_get_with(hc_store...
+
+## include/canvas2d.h
+Depends on: `include/freedom_config.h`
+Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests/test_canvas2d.c`
+- `c2d_free` (function) `include/canvas2d.h:51` `void c2d_free(c2d_canvas *c);`
+- `c2d_width` (function) `include/canvas2d.h:55` `uint32_t c2d_width(const c2d_canvas *c);`
+- `c2d_height` (function) `include/canvas2d.h:56` `uint32_t c2d_height(const c2d_canvas *c);`
+- `c2d_save` (function) `include/canvas2d.h:59` `void c2d_save(c2d_canvas *c);` -- Setting width/height: cleared to transparent and the context state reset (also for the * same size).
+- `c2d_restore` (function) `include/canvas2d.h:60` `void c2d_restore(c2d_canvas *c);`
+- `c2d_set_transform` (function) `include/canvas2d.h:61` `void c2d_set_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f);`
+- `c2d_transform` (function) `include/canvas2d.h:62` `void c2d_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f);`
+- `c2d_get_transform` (function) `include/canvas2d.h:63` `void c2d_get_transform(const c2d_canvas *c, double m[6]);`
+- `c2d_set_global_alpha` (function) `include/canvas2d.h:64` `void c2d_set_global_alpha(c2d_canvas *c, double a);`
+- `c2d_global_alpha` (function) `include/canvas2d.h:65` `double c2d_global_alpha(const c2d_canvas *c);`
+- `c2d_composite` (function) `include/canvas2d.h:69` `const char *c2d_composite(const c2d_canvas *c);`
+- `c2d_set_line_width` (function) `include/canvas2d.h:70` `void c2d_set_line_width(c2d_canvas *c, double w);`
+- `c2d_set_line_cap` (function) `include/canvas2d.h:71` `void c2d_set_line_cap(c2d_canvas *c, c2d_cap cap);`
+- `c2d_set_line_join` (function) `include/canvas2d.h:72` `void c2d_set_line_join(c2d_canvas *c, c2d_join join);`
+- `c2d_set_miter_limit` (function) `include/canvas2d.h:73` `void c2d_set_miter_limit(c2d_canvas *c, double m);`
+- `c2d_set_smoothing` (function) `include/canvas2d.h:76` `void c2d_set_smoothing(c2d_canvas *c, int on);`
+- `c2d_set_color` (function) `include/canvas2d.h:79` `void c2d_set_color(c2d_canvas *c, int which, const double rgba[4]);` -- A Compositing 1 operation name ("source-over", "multiply", ...).
+- `c2d_set_none` (function) `include/canvas2d.h:85` `void c2d_set_none(c2d_canvas *c, int which);` -- Gradients: stops are (offset, r, g, b, a) quintuples, offsets in [0,1], n <= C2D_MAX_STOPS. * kind 0 = linear...
+- `c2d_begin_path` (function) `include/canvas2d.h:88` `void c2d_begin_path(c2d_canvas *c);` -- Gradients: stops are (offset, r, g, b, a) quintuples, offsets in [0,1], n <= C2D_MAX_STOPS. * kind 0 = linear...
+- `c2d_move_to` (function) `include/canvas2d.h:89` `void c2d_move_to(c2d_canvas *c, double x, double y);`
+- `c2d_line_to` (function) `include/canvas2d.h:90` `void c2d_line_to(c2d_canvas *c, double x, double y);`
+- `c2d_close_path` (function) `include/canvas2d.h:91` `void c2d_close_path(c2d_canvas *c);`
+- `c2d_quad_to` (function) `include/canvas2d.h:92` `void c2d_quad_to(c2d_canvas *c, double cx, double cy, double x, double y);`
+- `c2d_bezier_to` (function) `include/canvas2d.h:93` `void c2d_bezier_to(c2d_canvas *c, double c1x, double c1y, double c2x, double c2y, double x, double y);`
+- `c2d_rect` (function) `include/canvas2d.h:99` `void c2d_rect(c2d_canvas *c, double x, double y, double w, double h);`
+- `c2d_fill` (function) `include/canvas2d.h:100` `void c2d_fill(c2d_canvas *c, int evenodd);`
+- `c2d_stroke` (function) `include/canvas2d.h:101` `void c2d_stroke(c2d_canvas *c);`
+- `c2d_clip` (function) `include/canvas2d.h:102` `void c2d_clip(c2d_canvas *c, int evenodd);`
+- `c2d_is_point_in_path` (function) `include/canvas2d.h:103` `int c2d_is_point_in_path(c2d_canvas *c, double x, double y, int evenodd);`
+- `c2d_path_stash` (function) `include/canvas2d.h:107` `void c2d_path_stash(c2d_canvas *c);` -- Path2D support: set the current path aside (one level), replay another, then bring it back.
+- `c2d_path_unstash` (function) `include/canvas2d.h:108` `void c2d_path_unstash(c2d_canvas *c);`
+- `c2d_fill_rect` (function) `include/canvas2d.h:111` `void c2d_fill_rect(c2d_canvas *c, double x, double y, double w, double h);` -- Path2D support: set the current path aside (one level), replay another, then bring it back.
+- `c2d_stroke_rect` (function) `include/canvas2d.h:112` `void c2d_stroke_rect(c2d_canvas *c, double x, double y, double w, double h);`
+- `c2d_clear_rect` (function) `include/canvas2d.h:113` `void c2d_clear_rect(c2d_canvas *c, double x, double y, double w, double h);`
+- `c2d_pixels` (function) `include/canvas2d.h:135` `const uint8_t *c2d_pixels(c2d_canvas *c, uint32_t *w, uint32_t *h, uint32_t *stride);` -- The surface as premultiplied ARGB32 (flushed), valid until the next operation.
+- `c2d_take_dirty` (function) `include/canvas2d.h:137` `int c2d_take_dirty(c2d_canvas *c);` -- The surface as premultiplied ARGB32 (flushed), valid until the next operation.
+- `c2d_parse_color` (function) `include/canvas2d.h:141` `int c2d_parse_color(const char *s, double rgba[4]);` -- The surface as premultiplied ARGB32 (flushed), valid until the next operation.
+- `written` (function) `include/canvas2d.h:143` `* written (cap >= 32 always suffices) or 0 when it does not fit. */ size_t c2d_serialize_color(const double rgba[4]...`
+
+## include/canvas_text.h
+Imported by: `fuzz/fuzz_canvas_text.c`, `gui/bui_window.h`, `include/js_canvas.h`, `src/canvas_text.c`, `src/canvas_text_wire.c`, `tests/test_canvas_text.c`
+- `cvt_req_ok` (function) `include/canvas_text.h:45` `int cvt_req_ok(const cvt_req *q);` -- uint32_t bold, italic, outline;          /* outline 0: metrics only uint32_t rtl, pad;                       /* the...
+- `cvt_layout` (function) `include/canvas_text.h:47` `int cvt_layout(const cvt_req *q, const char *family, const char *text, cvt_metrics *m, float **path);` -- uint32_t family_len, text_len; } cvt_req; typedef struct cvt_metrics { double advance; double left, right, top...
+- `cvt_check` (function) `include/canvas_text.h:49` `int cvt_check(const float *path, size_t n);` -- typedef struct cvt_metrics { double advance; double left, right, top, bottom;         /* ink box; top/bottom y down...
+
+## include/chrome_layout.h
+Imported by: `fuzz/fuzz_chrome_layout.c`, `gui/browser_ui_internal.h`, `include/ext_prompt.h`, `include/file_picker.h`, `src/chrome_layout.c`, `tests/test_chrome_layout.c`, `tests/test_fullscreen.c`
+- `chl_set_actions` (function) `include/chrome_layout.h:98` `void chl_set_actions(chl_layout *l, int n);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_set_offer` (function) `include/chrome_layout.h:101` `void chl_set_offer(chl_layout *l, int on);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_hide` (function) `include/chrome_layout.h:104` `void chl_hide(chl_layout *l);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_rect` (function) `include/chrome_layout.h:107` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` -- Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu; the pill (and its star) give up the width.
+- `chl_tab_close_rect` (function) `include/chrome_layout.h:108` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);`
+- `chl_rect_has` (function) `include/chrome_layout.h:111` `int chl_rect_has(chl_rect r, double x, double y);` -- it again with another n re-places them (0 gives the pill its width back). void chl_set_actions(chl_layout *l, int...
+- `chl_tab_drop_index` (function) `include/chrome_layout.h:119` `int chl_tab_drop_index(const chl_layout *l, double x);` -- Absolute index of the visible tab slot under x (clamped to the visible tabs): where a * dragged tab dropped at x...
+- `chl_move_index` (function) `include/chrome_layout.h:123` `int chl_move_index(int i, int from, int to);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
+- `chl_tab_for_digit` (function) `include/chrome_layout.h:126` `int chl_tab_for_digit(int digit, int tab_count);` -- Where element i ends up after the element at `from` moves to `to` (the others shift to * close the gap and open the...
+- `chl_tab_fallback_title` (function) `include/chrome_layout.h:131` `void chl_tab_fallback_title(const char *url, char *out, size_t cap);` -- A tab label for a page without <title> (Firefox): a file's name for file: URLs and local paths, otherwise the URL...
+- `chl_identity_label` (function) `include/chrome_layout.h:182` `const char *chl_identity_label(chl_identity id);` -- CHL_ID_CLASSICAL,   /* https, TLS 1.3 classical key exchange CHL_ID_WEAK,        /* https under the per-host...
+
+## include/clip_shape.h
+Imported by: `fuzz/fuzz_clip_shape.c`, `include/css.h`, `src/clip_shape.c`, `src/css_expand_fx.c`, `tests/test_clip_shape.c`
+- `csh_parse` (function) `include/clip_shape.h:46` `int csh_parse(const char *text, csh_shape *out);` -- Used values for one box: an ellipse (cx, cy, rx, ry), n points, or a rectangle from (x[0], y[0]) to * (x[1], y[1])...
+- `csh_resolve` (function) `include/clip_shape.h:49` `void csh_resolve(const csh_shape *s, double w, double h, csh_path *out);` -- Used values for one box: an ellipse (cx, cy, rx, ry), n points, or a rectangle from (x[0], y[0]) to * (x[1], y[1])...
+- `csh_holds` (function) `include/clip_shape.h:52` `int csh_holds(const csh_path *p, double x, double y);` -- csh_kind kind; double   cx, cy, rx, ry; int      evenodd, n; double   x[CSH_MAX_PTS], y[CSH_MAX_PTS]; double...
+- `csh_text_holds` (function) `include/clip_shape.h:55` `int csh_text_holds(const char *text, double w, double h, double x, double y);` -- double   x[CSH_MAX_PTS], y[CSH_MAX_PTS]; double   round[2][4]; } csh_path; /* 1 and the shape, or 0: another...
+
+## include/compositor.h
+Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
+- `cx_forms_stacking_context` (function) `include/compositor.h:60` `int cx_forms_stacking_context(const cx_style *s);` -- Does this box establish a stacking context?
+- `cx_item_compare` (function) `include/compositor.h:80` `int cx_item_compare(const cx_item *a, const cx_item *b);` -- Total paint order: layer ascending, then z-index ascending (auto == 0), then document order ascending.
+- `cx_sort` (function) `include/compositor.h:84` `void cx_sort(cx_item *items, size_t n);` -- Stable in-place sort of `items` into paint order (uses cx_item_compare).
+- `cx_ink_reach` (function) `include/compositor.h:91` `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset);` -- How far (px, >= 0) a box's paint may reach beyond its border box (spec/compositor.md, tanda 95): each outset...
+- `cx_span_visible` (function) `include/compositor.h:95` `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);` -- 1 when [top - reach, top + h + reach] touches [view_top, view_top + view_h] (edges * included), else 0.
+
+## include/cookie.h
+Imported by: `fuzz/fuzz_cookie.c`, `fuzz/fuzz_resource_gate.c`, `gui/bui_webreq.c`, `include/cookie_jar.h`, `src/cookie.c`, `src/js_cookie.c`, `src/tab_internal.h`, `tests/test_cookie.c`
+- `ck_from_script` (function) `include/cookie.h:38` `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out);` -- One document.cookie assignment on the document at host (lowercase) and path.
+- `ck_from_response` (function) `include/cookie.h:41` `int ck_from_response(const char *set, const char *host, const char *path, long long now, ck_cookie *out);` -- One document.cookie assignment on the document at host (lowercase) and path.
+- `ck_make` (function) `include/cookie.h:45` `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_parse_line` (function) `include/cookie.h:49` `int ck_parse_line(const char *line, ck_cookie *out);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_line` (function) `include/cookie.h:52` `size_t ck_line(const ck_cookie *c, char *out, size_t cap);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_applies` (function) `include/cookie.h:55` `int ck_applies(const ck_cookie *c, const char *host, const char *path);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_expired` (function) `include/cookie.h:56` `int ck_expired(const ck_cookie *c, long long now);`
+- `ck_shadowed` (function) `include/cookie.h:59` `int ck_shadowed(const ck_cookie *c, const ck_cookie *old);` -- int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...
+- `ck_same` (function) `include/cookie.h:60` `int ck_same(const ck_cookie *a, const ck_cookie *b);`
+- `ck_clears` (function) `include/cookie.h:64` `unsigned ck_clears(const char *headers);`
+- `ck_date` (function) `include/cookie.h:67` `long long ck_date(const char *s, size_t n);` -- /* 1 when c is sent to host and path.
+- `ck_document` (function) `include/cookie.h:71` `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long long now, int http_only);` -- "name=value; ..." of the n jar lines for host and path: longest path first, no expired one; * http_only 0: what a...
+
+## include/cookie_jar.h
+Depends on: `include/cookie.h`
+Imported by: `src/cookie_jar.c`, `src/secure_fetch.c`
+- `cj_site` (function) `include/cookie_jar.h:20` `void cj_site(const char *url, const char *top, char out[CJ_SITE_MAX]);` -- #define FREEDOM_COOKIE_JAR_H #ifdef __cplusplus #error "Freedom is pure C (C11).
+- `cj_url_parts` (function) `include/cookie_jar.h:23` `int cj_url_parts(const char *url, char *host, size_t hostsz, char *path, size_t pathsz);` -- #error "Freedom is pure C (C11).
+- `subresource` (function) `include/cookie_jar.h:26` `* subresource (NULL = a top-level navigation);`
+- `cj_attach` (function) `include/cookie_jar.h:32` `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may);`
+- `cj_take` (function) `include/cookie_jar.h:35` `void cj_take(const char *jar, const char *url, const char *set_cookies, int how);` -- Gives h the cookies of a jar for url.
+- `cj_forget` (function) `include/cookie_jar.h:38` `void cj_forget(const char *jar, const char *url);` -- Gives h the cookies of a jar for url.
+- `cj_cookies` (function) `include/cookie_jar.h:41` `char *cj_cookies(const char *jar, const char *url, int http_only, ck_samesite may);` -- Gives h the cookies of a jar for url.
+
+## include/csp.h
+Imported by: `fuzz/fuzz_csp.c`, `gui/bui_fetch.c`, `src/csp.c`, `src/frame_host.c`, `src/freedom.c`, `src/html_parse.c`, `tests/test_csp.c`
+- `csp_inline_attr_ok` (function) `include/csp.h:16` `int csp_inline_attr_ok(const char *list, size_t n);` -- csp -- whether a document's Content-Security-Policy lets its inline event handlers run (spec/csp.md).
+- `csp_headers_inline_attr_ok` (function) `include/csp.h:19` `int csp_headers_inline_attr_ok(const char *lines);` -- csp -- whether a document's Content-Security-Policy lets its inline event handlers run (spec/csp.md).
+
+## include/csp_match.h
+Imported by: `gui/bui_fetch.c`, `src/csp_match.c`, `src/frame_host.c`, `src/frame_policy.c`, `src/freedom.c`, `src/js_csp.c`, `src/tab_internal.h`, `tests/test_csp_match.c`
+- `cspm_url_ok` (function) `include/csp_match.h:28` `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_asker *who, int...` -- The element that asks. nonce: its nonce, "" or NULL when none. inserted: a script put it there, the parser did not *...
+- `cspm_inline_ok` (function) `include/csp_match.h:31` `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who);` -- The element that asks. nonce: its nonce, "" or NULL when none. inserted: a script put it there, the parser did not *...
+- `cspm_eval_ok` (function) `include/csp_match.h:34` `int cspm_eval_ok(const char *list);` -- The element that asks. nonce: its nonce, "" or NULL when none. inserted: a script put it there, the parser did not *...
+- `cspm_wasm_ok` (function) `include/csp_match.h:35` `int cspm_wasm_ok(const char *list);`
+- `ancestor` (function) `include/csp_match.h:38` `* origin is ancestor ("null" = opaque: only a list that declares none) above the document at self. */ int...`
+- `cspm_ancestor_ok` (function) `include/csp_match.h:40` `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self);`
+- `cspm_directive` (function) `include/csp_match.h:43` `const char *cspm_directive(cspm_kind k);` -- frame-ancestors: whether a policy of list declares it, and whether every one that does admits a document whose *...
+- `memory` (function) `include/csp_match.h:46` `* memory (*bad = 1). A set longer than CSPM_LIST_MAX becomes one that shuts everything. */ char...`
+
+## include/css.h
+Depends on: `include/clip_shape.h`, `include/css_color.h`, `include/css_counter.h`, `include/css_motion.h`, `include/css_mq.h`, `include/flex_layout.h`
+Imported by: `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/border_collapse.c`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/grid_tracks.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_border_collapse.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_grid_tracks.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
+- `verbatim` (function) `include/css.h:107` `* the quoted row strings verbatim (flex_layout parses them);`
+- `css_line_height_px` (function) `include/css.h:123` `static inline double css_line_height_px(int line_scale, double font_px)` -- A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a multiple of the font-size (CSS 2.1 10.8.1)...
+- `POINTER` (function) `include/css.h:262` `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
+- `interp_color_scheme` (function) `include/css.h:414` `int interp_color_scheme(const char *v);` -- /* content-visibility.
+- `container` (function) `include/css.h:752` `* container (Display 3 section 2);`
+- `family` (function) `include/css.h:813` `* LOCAL family (spec/text_shape.md section 7);`
+- `translate` (function) `include/css.h:993` `* translate()/translateX()/translateY();`
+- `scaleY` (function) `include/css.h:994` `* scaleY() as a PERCENT of identity (100 = scale(1) * convention);`
+- `declared` (function) `include/css.h:998` `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
+- `slots` (function) `include/css.h:1007` `* parse time into ALL seven slots (singular matrices fail closed);`
+- `parent` (function) `include/css.h:1100` `* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);`
+- `css_sheet_uses_counters` (function) `include/css.h:1145` `int css_sheet_uses_counters(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_viewport_h` (function) `include/css.h:1148` `double css_sheet_viewport_h(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_uses_containers` (function) `include/css.h:1152` `int css_sheet_uses_containers(const css_sheet *sheet);` -- 1 when the sheet holds any rule gated by an @container condition: only then does * the engine need to track query...
+- `palette` (function) `include/css.h:1169` `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
+- `them` (function) `include/css.h:1224` `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
+- `css_free` (function) `include/css.h:1232` `void css_free(css_sheet *s);` -- Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never * spell...
+- `order` (function) `include/css.h:1235` `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
+- `css_prev_element` (function) `include/css.h:1330` `static inline const css_element *css_prev_element(const css_element *e)` -- Loads `prev` when a selector asks for it (css_prev_element); NULL = prev is already final. * May cache into the...
+- `css_custom_value` (function) `include/css.h:1341` `int css_custom_value(const css_sheet *sheet, const struct cvr_chain *vars, const char *name, char *out, size_t cap);` -- As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators against el's ancestor chain. el ==...
+- `inherited_px` (function) `include/css.h:1368` `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
+- `css_ua_heading_em` (function) `include/css.h:1380` `double css_ua_heading_em(int level);` -- The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em...
+- `name` (function) `include/css.h:1385` `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
+- `css_font_face_count` (function) `include/css.h:1395` `size_t css_font_face_count(const css_sheet *sheet);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_font_face_at` (function) `include/css.h:1396` `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
+- `css_keyframes` (function) `include/css.h:1401` `const cmo_kf *css_keyframes(const css_sheet *sheet, size_t *n);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_motion_vals` (function) `include/css.h:1403` `void css_motion_vals(const css_style *s, cmo_vals *out);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_motion_x` (function) `include/css.h:1405` `void css_motion_x(const css_style *s, int32_t out[CMO_NX]);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_sheet_state_hit` (function) `include/css.h:1410` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);` -- True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and...
+- `one` (function) `include/css.h:1413` `* one (spec/css_bg_layers.md). */ void cbl_resolve(const css_style *cs, int geo[CSS_MASK_GEO_N]);`
+
+## include/css_atrule.h
+Imported by: `src/css_atrule.c`, `src/css_internal.h`, `tests/test_css_atrule.c`
+- `car_supports` (function) `include/css_atrule.h:30` `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);` -- The questions @supports asks the caller's own engine. prop is lowercased and * both strings are trimmed and...
+- `car_layer_rank` (function) `include/css_atrule.h:41` `int car_layer_rank(car_layers *L, const char *name, size_t len);` -- Rank (1..CAR_MAX_LAYERS) of the layer whose full dotted name is name[0,len), registering it on first sight. len == 0...
+- `car_effective_spec` (function) `include/css_atrule.h:45` `int car_effective_spec(int spec, int layer, int important);` -- Folds layer rank and specificity into one comparable value (layer first). layer * 0 = unlayered.
 
 
 Next: [API_p10.md](API_p10.md)

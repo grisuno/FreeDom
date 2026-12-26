@@ -103,3 +103,11 @@ hardened build. quickjs-ng requires `_GNU_SOURCE` for `alloca`, `localtime_r`, `
   generator/async constructors, however they are reached. One test in `JS_EvalObject2`, which all of them cross; code the
   host compiles with `JS_Eval` does not. Everything is allowed until the host says otherwise. Contract in `spec/csp.md`;
   covered by `tests/test_js_csp.c`.
+
+- **2026-12-26 — `js_dbuf_realloc_rt` / `js_dbuf_realloc_ctx`.** `String.prototype.normalize` handed
+  `js_realloc` and `js_realloc_rt` to the Unicode code through a cast, so they were called as a type they
+  do not have (UBSan `function`, found by `make fuzz-jsdom`). Two wrappers with the right type replace the casts.
+
+- **2026-12-26 — array-like loops poll the interrupt handler.** `JS_TryGetPropertyInt64`, `JS_GetPropertyInt64`
+  and `JS_SetPropertyInt64` call `js_poll_interrupts` off their fast path: `Array.prototype.push.call({length:
+  2**53-3})` ran in C for ever, past any deadline (found by `make fuzz-jsdom`; `test_array_functions_time_out`).

@@ -1,12 +1,12 @@
 # `include/sheet_cache.h`
 
-> Source: [include/sheet_cache.h:1](../../include/sheet_cache.h#L1) | language `h` | coverage 69.2% | [API index](../index.md)
+> Source: [include/sheet_cache.h:1](../../include/sheet_cache.h#L1) | language `h` | coverage 73.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`shc_key`](#shc_key), [`shc_stats`](#shc_stats)
 - **Type Aliases:** [`shc_cache`](#shc_cache), [`shc_sheet`](#shc_sheet), [`hits`](#hits)
-- **Functions:** [`shc_new`](#shc_new), [`shc_free`](#shc_free), [`shc_acquire`](#shc_acquire), [`shc_css`](#shc_css), [`shc_release`](#shc_release), [`shc_current`](#shc_current), [`shc_stats_get`](#shc_stats_get)
+- **Functions:** [`shc_new`](#shc_new), [`shc_set_clock`](#shc_set_clock), [`shc_free`](#shc_free), [`shc_acquire`](#shc_acquire), [`shc_css`](#shc_css), [`shc_release`](#shc_release), [`shc_current`](#shc_current), [`shc_current_text`](#shc_current_text), [`shc_stats_get`](#shc_stats_get)
 
 ## Type Diagram
 
@@ -31,7 +31,7 @@ classDiagram
 
 ### `shc_key`
 
-`struct` | [include/sheet_cache.h:36](../../include/sheet_cache.h#L36)
+`struct` | [include/sheet_cache.h:37](../../include/sheet_cache.h#L37)
 
 ```c
 typedef struct shc_key
@@ -47,7 +47,7 @@ Every input of the parse.
 
 ### `shc_stats`
 
-`struct` | [include/sheet_cache.h:43](../../include/sheet_cache.h#L43)
+`struct` | [include/sheet_cache.h:44](../../include/sheet_cache.h#L44)
 
 ```c
 typedef struct shc_stats
@@ -61,7 +61,7 @@ typedef struct shc_stats
 
 ### `shc_cache`
 
-`type_alias` | [include/sheet_cache.h:26](../../include/sheet_cache.h#L26)
+`type_alias` | [include/sheet_cache.h:27](../../include/sheet_cache.h#L27)
 
 ```c
 typedef struct shc_cache shc_cache;
@@ -75,7 +75,7 @@ ifndef __STDC_VERSION__ error "sheet_cache requires C11" endif ifdef __cplusplus
 
 ### `shc_sheet`
 
-`type_alias` | [include/sheet_cache.h:28](../../include/sheet_cache.h#L28)
+`type_alias` | [include/sheet_cache.h:29](../../include/sheet_cache.h#L29)
 
 ```c
 typedef struct shc_sheet shc_sheet;
@@ -87,7 +87,7 @@ typedef struct shc_sheet shc_sheet;
 
 ### `hits`
 
-`type_alias` | [include/sheet_cache.h:42](../../include/sheet_cache.h#L42)
+`type_alias` | [include/sheet_cache.h:43](../../include/sheet_cache.h#L43)
 
 ```c
 typedef struct shc_stats { unsigned long hits;
@@ -101,7 +101,7 @@ typedef struct shc_stats { unsigned long hits;
 
 ### `shc_new`
 
-`function` | [include/sheet_cache.h:52](../../include/sheet_cache.h#L52)
+`function` | [include/sheet_cache.h:54](../../include/sheet_cache.h#L54)
 
 ```c
 shc_cache *shc_new(size_t max_text_bytes);
@@ -121,11 +121,32 @@ NULL on OOM.
 
 ---
 
+<a id="shc_set_clock"></a>
+
+### `shc_set_clock`
+
+`function` | [include/sheet_cache.h:57](../../include/sheet_cache.h#L57)
+
+```c
+void shc_set_clock(shc_cache *c, uint64_t (*now_us)(void));
+```
+
+A monotonic microsecond clock to time the parses with; the module reads none of its own.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `shc_cache *` |  |  |
+| `void` | `uint64_t (*now_us)( )` |  |  |
+
+---
+
 <a id="shc_free"></a>
 
 ### `shc_free`
 
-`function` | [include/sheet_cache.h:55](../../include/sheet_cache.h#L55)
+`function` | [include/sheet_cache.h:60](../../include/sheet_cache.h#L60)
 
 ```c
 void shc_free(shc_cache *c);
@@ -147,7 +168,7 @@ NULL-safe.
 
 ### `shc_acquire`
 
-`function` | [include/sheet_cache.h:60](../../include/sheet_cache.h#L60)
+`function` | [include/sheet_cache.h:65](../../include/sheet_cache.h#L65)
 
 ```c
 shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key);
@@ -172,7 +193,7 @@ Returns NULL on a NULL key, a NULL text with len > 0, len == SIZE_MAX, or OOM of
 
 ### `shc_css`
 
-`function` `const` | [include/sheet_cache.h:64](../../include/sheet_cache.h#L64)
+`function` `const` | [include/sheet_cache.h:69](../../include/sheet_cache.h#L69)
 
 ```c
 const css_sheet *shc_css(const shc_sheet *s);
@@ -194,7 +215,7 @@ The read-only sheet behind a handle; NULL when the parse itself failed (the css 
 
 ### `shc_release`
 
-`function` | [include/sheet_cache.h:67](../../include/sheet_cache.h#L67)
+`function` | [include/sheet_cache.h:72](../../include/sheet_cache.h#L72)
 
 ```c
 void shc_release(shc_sheet *s);
@@ -216,7 +237,7 @@ NULL-safe.
 
 ### `shc_current`
 
-`function` `const` | [include/sheet_cache.h:70](../../include/sheet_cache.h#L70)
+`function` `const` | [include/sheet_cache.h:75](../../include/sheet_cache.h#L75)
 
 ```c
 const css_sheet *shc_current(const shc_cache *c);
@@ -234,11 +255,34 @@ The retained sheet, or NULL when none is (borrowed until the next acquire).
 
 ---
 
+<a id="shc_current_text"></a>
+
+### `shc_current_text`
+
+`function` `const` | [include/sheet_cache.h:78](../../include/sheet_cache.h#L78)
+
+```c
+const char *shc_current_text(const shc_cache *c, size_t *len);
+```
+
+The text that sheet was parsed from (borrowed likewise), its length in *len; NULL when none.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `shc_cache *` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+---
+
 <a id="shc_stats_get"></a>
 
 ### `shc_stats_get`
 
-`function` | [include/sheet_cache.h:73](../../include/sheet_cache.h#L73)
+`function` | [include/sheet_cache.h:81](../../include/sheet_cache.h#L81)
 
 ```c
 void shc_stats_get(const shc_cache *c, shc_stats *out);

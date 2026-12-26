@@ -39,6 +39,11 @@ int     wst_decode_check(const char *blob, size_t len);          /* validación 
 size_t  wst_origin_bytes(const wst_db *db, const char *origin);
 ```
 
+Lado JS (`src/shims/storage.js`, también `sessionStorage`): un elemento es además una propiedad del objeto
+(`localStorage.x = 1`, `delete`, `Object.keys`, `JSON.stringify`), salvo donde `Storage` ya tiene un miembro con ese
+nombre; igual que Firefox en las 11 sondas comparadas. `sessionStorage` dura lo que la pestaña (§7).
+`Clear-Site-Data: "storage"` vacía el origen (`spec/cookie.md`).
+
 `wst_encode` sobre un origen desconocido da una instantánea vacía válida (`n = 0`).
 
 ## 4. Garantías
@@ -61,5 +66,20 @@ size_t  wst_origin_bytes(const wst_db *db, const char *origin);
 
 ## 6. Fuera de alcance
 
-`sessionStorage` compartido por pestaña (sigue efímero por carga), el evento `storage` entre
+`sessionStorage` de un iframe (dura lo que su documento: el padre no lo guarda), el evento `storage` entre
 pestañas, IndexedDB (sigue sin implementar).
+
+## 7. `sessionStorage`: un área por pestaña
+
+Vive en la misma base en RAM que `localStorage`, con el origen precedido del id de la pestaña
+(`wst_scoped`), nunca en disco. El worker recibe las dos áreas al cargar y devuelve cada una solo si
+cambió; el padre valida ambas con el mismo `wst_decode_check`. La clave la pone el padre: un worker no
+puede nombrar otra pestaña ni otro origen.
+
+- Dado un sitio de confianza que guarda un dato, cuando la pestaña pasa a otra página del mismo
+  origen, entonces la página lo lee (los logins de varios pasos dependen de esto).
+- Dada otra pestaña del mismo sitio, entonces no lo ve.
+- Dado un popup con `opener`, entonces empieza con una copia (`wst_copy_scope`, HTML §7.3.1).
+- Dada una pestaña que se cierra, entonces su área se olvida (`wst_drop_scope`).
+
+`fuzz-wst` comprueba estas cuatro sobre cualquier instantánea.

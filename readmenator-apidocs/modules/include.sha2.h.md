@@ -44,6 +44,8 @@ Digest length in bytes of alg (20/32/48/64), or 0 for an unknown alg.
 
 **Returns:** `size_t`
 
+*Called by:* [`sri_hash_ok`](src.sri.c.md#sri_hash_ok)
+
 ---
 
 <a id="sha_alg_from_name"></a>
@@ -95,6 +97,8 @@ Hashes data[0..len) into out (>= sha_digest_len(alg) bytes).
 | `out` | `uint8_t *` |  |  |
 
 **Returns:** `int`
+
+*Called by:* [`sri_hash_ok`](src.sri.c.md#sri_hash_ok)
 
 ---
 

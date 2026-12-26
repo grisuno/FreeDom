@@ -164,10 +164,33 @@ void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx) {
     bui_group_end(cr, w, fx->group, &fx->box, 0.0, 0.0, NULL);
 }
 
+int svg_embedded(const rd_block *b, char *url[SVG_EMBEDDED_MAX]) {
+    if (b->kind != RD_SVG || b->img_decision != RDP_IMG_ALLOW || b->text == NULL || strstr(b->text, "data:image/") == NULL) return 0;
+    sv_image *img = (sv_image *)malloc(sizeof *img);
+    int n = 0;
+    if (img != NULL && sv_parse(b->text, strlen(b->text), img) == SV_OK)
+        for (size_t i = 0; i < img->nshape && n < SVG_EMBEDDED_MAX; ++i)
+            if (img->shapes[i].kind == SV_IMAGE && (url[n] = strndup(b->text + img->shapes[i].first, img->shapes[i].count)) != NULL) ++n;
+    free(img);
+    return n;
+}
+
+typedef struct svg_pics { const browser_window *w; const rd_block *b; } svg_pics;
+
+/* svp_image_fn: a picture inside the drawing, once a worker decoded it. */
+static cairo_surface_t *svg_picture(void *ctx, const sv_shape *sh) {
+    const svg_pics *p = (const svg_pics *)ctx;
+    if (p->b->img_decision != RDP_IMG_ALLOW) return NULL;
+    char *url = strndup(p->b->text + sh->first, sh->count);
+    const ui_bg_image *im = url != NULL ? find_bg_image(p->w, url) : NULL;
+    free(url);
+    return im != NULL ? im->surface : NULL;
+}
+
 /* Draws one SVG block into an arbitrary rect. Shared by the row painter and the
  * inline-fragment painter so an <svg> looks the same whether it owns a row or
  * flows inside a line. cur is the resolved currentColor. */
-static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
+static void paint_svg_at(cairo_t *cr, const browser_window *w, const rd_block *blk, int cur,
                          double dx, double dy, double dw, double dh) {
     if (blk == NULL || blk->text == NULL) return;
     /* Parse per paint: the markup is small, the parser is pure and bounded, and
@@ -178,7 +201,7 @@ static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
      * an icon follows the text only by saying `currentColor`, in the markup or in CSS (the
      * worker writes a CSS fill into the markup). */
     if (sv_parse_box(blk->text, strlen(blk->text), img, 0x000000, dw, dh) == SV_OK)
-        svp_draw(cr, img, dx, dy, dw, dh, cur);
+        svp_draw_images(cr, img, dx, dy, dw, dh, cur, 1, svg_picture, &(svg_pics){ w, blk });
     free(img);
 }
 
@@ -204,7 +227,7 @@ void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk,
     if (!repl_fx_begin(cr, w, blk, &ed, cx, cy, cw, ch, &fx)) return;
     paint_replaced_frame(cr, w, blk, &ed, cx, cy, cw, ch);
     repl_picture_clip(cr, w->doc, blk, &ed, cx, cy, cw, ch);
-    paint_svg_at(cr, blk, replaced_current_color(w, blk), cx, cy, cw, ch);
+    paint_svg_at(cr, w, blk, replaced_current_color(w, blk), cx, cy, cw, ch);
     cairo_restore(cr);
     repl_fx_end(cr, w, &fx);
 }

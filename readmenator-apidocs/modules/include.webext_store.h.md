@@ -289,8 +289,6 @@ int wxs_styles(const wxs_store *s, const char *url, int is_frame);
 
 **Returns:** `dest is an rqm_dest, initiator the asking document * (NULL`
 
-*Called by:* [`once`](src.shims.svg_dom.js.md#once)
-
 ---
 
 <a id="wxs_request_headers"></a>

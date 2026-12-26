@@ -1,12 +1,12 @@
 # `src/chrome_layout.c`
 
-> Source: [src/chrome_layout.c:1](../../src/chrome_layout.c#L1) | language `c` | coverage 75.0% | [API index](../index.md)
+> Source: [src/chrome_layout.c:1](../../src/chrome_layout.c#L1) | language `c` | coverage 76.2% | [API index](../index.md)
 
 chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md
 
 ## Contents
 
-- **Functions:** [`chl_rect_has`](#chl_rect_has), [`chl_compute`](#chl_compute), [`chl_set_actions`](#chl_set_actions), [`chl_set_offer`](#chl_set_offer), [`chl_tab_rect`](#chl_tab_rect), [`chl_tab_close_rect`](#chl_tab_close_rect), [`chl_hit`](#chl_hit), [`chl_tab_drop_index`](#chl_tab_drop_index), [`chl_move_index`](#chl_move_index), [`chl_tab_for_digit`](#chl_tab_for_digit), [`chl_identity_of`](#chl_identity_of), [`chl_identity_label`](#chl_identity_label), [`chl_findbar_compute`](#chl_findbar_compute), [`chl_findbar_hit`](#chl_findbar_hit), [`chl_tab_fallback_title`](#chl_tab_fallback_title)
+- **Functions:** [`chl_rect_has`](#chl_rect_has), [`chl_compute`](#chl_compute), [`chl_set_actions`](#chl_set_actions), [`chl_set_offer`](#chl_set_offer), [`chl_tab_rect`](#chl_tab_rect), [`chl_tab_close_rect`](#chl_tab_close_rect), [`chl_hide`](#chl_hide), [`chl_hit`](#chl_hit), [`chl_tab_drop_index`](#chl_tab_drop_index), [`chl_move_index`](#chl_move_index), [`chl_tab_for_digit`](#chl_tab_for_digit), [`chl_identity_of`](#chl_identity_of), [`chl_identity_label`](#chl_identity_label), [`chl_findbar_compute`](#chl_findbar_compute), [`chl_findbar_hit`](#chl_findbar_hit), [`chl_tab_fallback_title`](#chl_tab_fallback_title)
 - **Macros:** [`CHL_TAB_CLOSE_INSET`](#chl_tab_close_inset), [`CHL_URL_GAP`](#chl_url_gap), [`CHL_ID_INSET`](#chl_id_inset), [`CHL_WIDTH_MAX`](#chl_width_max)
 
 ## Call Graph
@@ -27,7 +27,6 @@ flowchart LR
     n_src_chrome_layout_c__chl_set_offer(["chl_set_offer"])
     n_src_chrome_layout_c__chl_identity_label(["chl_identity_label"])
     n_include_js_policy_h__allowlist["js_policy.allowlist"]
-    n_src_text_shape_c__file["text_shape.file"]
     n_src_chrome_layout_c__chl_findbar_compute(["chl_findbar_compute"])
     n_src_chrome_layout_c__chl_tab_fallback_title(["chl_tab_fallback_title"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
@@ -42,7 +41,6 @@ flowchart LR
     n_src_chrome_layout_c__chl_set_actions -.-> n_gui_bui_paint_c__rect
     n_src_chrome_layout_c__chl_set_offer -.-> n_gui_bui_paint_c__rect
     n_src_chrome_layout_c__chl_identity_label -.-> n_include_js_policy_h__allowlist
-    n_src_chrome_layout_c__chl_identity_label -.-> n_src_text_shape_c__file
     n_src_chrome_layout_c__chl_findbar_compute -.-> n_gui_bui_paint_c__rect
     n_src_chrome_layout_c__chl_tab_fallback_title -.-> n_src_css_color_c__strncmp
     n_src_chrome_layout_c__chl_tab_fallback_title -.-> n_src_wamr_glue_c__memcpy
@@ -72,7 +70,7 @@ int chl_rect_has(chl_rect r, double x, double y)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`chl_rect_has`](#chl_rect_has) (include/chrome_layout.h:108).
+> **Inherited:** Documentation from [`chl_rect_has`](#chl_rect_has) (include/chrome_layout.h:111).
 
 *Called by:* [`chl_findbar_hit`](#chl_findbar_hit), [`chl_hit`](#chl_hit)
 
@@ -182,7 +180,7 @@ Tab i's rectangle / its close button.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`chl_tab_rect`](#chl_tab_rect) (include/chrome_layout.h:104).
+> **Inherited:** Documentation from [`chl_tab_rect`](#chl_tab_rect) (include/chrome_layout.h:107).
 
 *Called by:* [`chl_hit`](#chl_hit), [`chl_tab_close_rect`](#chl_tab_close_rect)
 
@@ -214,11 +212,33 @@ int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)
 
 ---
 
+<a id="chl_hide"></a>
+
+### `chl_hide`
+
+`function` | [src/chrome_layout.c:165](../../src/chrome_layout.c#L165)
+
+```c
+void chl_hide(chl_layout *l)
+```
+
+No chrome at all (spec/fullscreen.md): every part is empty and every point is the page's.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `chl_layout *` |  |  |
+
+> **Inherited:** Documentation from [`chl_hide`](#chl_hide) (include/chrome_layout.h:104).
+
+---
+
 <a id="chl_hit"></a>
 
 ### `chl_hit`
 
-`function` | [src/chrome_layout.c:165](../../src/chrome_layout.c#L165)
+`function` | [src/chrome_layout.c:172](../../src/chrome_layout.c#L172)
 
 ```c
 chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)
@@ -245,7 +265,7 @@ chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)
 
 ### `chl_tab_drop_index`
 
-`function` | [src/chrome_layout.c:205](../../src/chrome_layout.c#L205)
+`function` | [src/chrome_layout.c:212](../../src/chrome_layout.c#L212)
 
 ```c
 int chl_tab_drop_index(const chl_layout *l, double x)
@@ -262,7 +282,7 @@ Absolute index of the visible tab slot under x (clamped to the visible tabs): wh
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`chl_tab_drop_index`](#chl_tab_drop_index) (include/chrome_layout.h:116).
+> **Inherited:** Documentation from [`chl_tab_drop_index`](#chl_tab_drop_index) (include/chrome_layout.h:119).
 
 ---
 
@@ -270,7 +290,7 @@ Absolute index of the visible tab slot under x (clamped to the visible tabs): wh
 
 ### `chl_move_index`
 
-`function` | [src/chrome_layout.c:215](../../src/chrome_layout.c#L215)
+`function` | [src/chrome_layout.c:222](../../src/chrome_layout.c#L222)
 
 ```c
 int chl_move_index(int i, int from, int to)
@@ -290,7 +310,7 @@ The single remapping for every index the GUI keeps.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`chl_move_index`](#chl_move_index) (include/chrome_layout.h:120).
+> **Inherited:** Documentation from [`chl_move_index`](#chl_move_index) (include/chrome_layout.h:123).
 
 ---
 
@@ -298,7 +318,7 @@ The single remapping for every index the GUI keeps.
 
 ### `chl_tab_for_digit`
 
-`function` | [src/chrome_layout.c:222](../../src/chrome_layout.c#L222)
+`function` | [src/chrome_layout.c:229](../../src/chrome_layout.c#L229)
 
 ```c
 int chl_tab_for_digit(int digit, int tab_count)
@@ -315,7 +335,7 @@ Ctrl+<digit>: 1..8 select that tab, 9 the last one (Firefox). -1 when there is n
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`chl_tab_for_digit`](#chl_tab_for_digit) (include/chrome_layout.h:123).
+> **Inherited:** Documentation from [`chl_tab_for_digit`](#chl_tab_for_digit) (include/chrome_layout.h:126).
 
 ---
 
@@ -323,7 +343,7 @@ Ctrl+<digit>: 1..8 select that tab, 9 the last one (Firefox). -1 when there is n
 
 ### `chl_identity_of`
 
-`function` | [src/chrome_layout.c:268](../../src/chrome_layout.c#L268)
+`function` | [src/chrome_layout.c:275](../../src/chrome_layout.c#L275)
 
 ```c
 chl_identity chl_identity_of(const char *url, int transport_known, int downgrade, int operator_insecure)
@@ -348,7 +368,7 @@ chl_identity chl_identity_of(const char *url, int transport_known, int downgrade
 
 ### `chl_identity_label`
 
-`function` `const` | [src/chrome_layout.c:292](../../src/chrome_layout.c#L292)
+`function` `const` | [src/chrome_layout.c:299](../../src/chrome_layout.c#L299)
 
 ```c
 const char *chl_identity_label(chl_identity id)
@@ -364,9 +384,9 @@ Short English label for the badge (static, never NULL).
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`chl_identity_label`](#chl_identity_label) (include/chrome_layout.h:179).
+> **Inherited:** Documentation from [`chl_identity_label`](#chl_identity_label) (include/chrome_layout.h:182).
 
-*Calls:* [`allowlist`](include.js_policy.h.md#allowlist), [`file`](src.text_shape.c.md#file)
+*Calls:* [`allowlist`](include.js_policy.h.md#allowlist)
 
 ---
 
@@ -374,7 +394,7 @@ Short English label for the badge (static, never NULL).
 
 ### `chl_findbar_compute`
 
-`function` | [src/chrome_layout.c:309](../../src/chrome_layout.c#L309)
+`function` | [src/chrome_layout.c:316](../../src/chrome_layout.c#L316)
 
 ```c
 chl_status chl_findbar_compute(double width, double height, chl_findbar *out)
@@ -404,7 +424,7 @@ A narrow window shrinks the count, then the field.
 
 ### `chl_findbar_hit`
 
-`function` | [src/chrome_layout.c:345](../../src/chrome_layout.c#L345)
+`function` | [src/chrome_layout.c:352](../../src/chrome_layout.c#L352)
 
 ```c
 chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)
@@ -430,7 +450,7 @@ chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)
 
 ### `chl_tab_fallback_title`
 
-`function` | [src/chrome_layout.c:357](../../src/chrome_layout.c#L357)
+`function` | [src/chrome_layout.c:364](../../src/chrome_layout.c#L364)
 
 ```c
 void chl_tab_fallback_title(const char *url, char *out, size_t cap)
@@ -448,7 +468,7 @@ Writes "" for NULL/empty. Truncates on a UTF-8 boundary; out is always NUL-termi
 | `out` | `char *` |  |  |
 | `cap` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`chl_tab_fallback_title`](#chl_tab_fallback_title) (include/chrome_layout.h:128).
+> **Inherited:** Documentation from [`chl_tab_fallback_title`](#chl_tab_fallback_title) (include/chrome_layout.h:131).
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 

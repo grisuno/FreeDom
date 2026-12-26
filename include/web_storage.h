@@ -2,6 +2,7 @@
 #define FREEDOM_WEB_STORAGE_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 #error "Freedom is pure C (C11). C++ is not supported."
@@ -18,6 +19,9 @@
 #define WST_MAX_KEYS    65536u
 #define WST_QUOTA       ((size_t)(5u * 1024u * 1024u))   /* key + value bytes per origin */
 #define WST_ORIGIN_MAX  512u
+
+/* The two areas of a page. */
+typedef enum wst_area { WST_LOCAL = 0, WST_SESSION, WST_AREAS } wst_area;
 
 typedef struct wst_db wst_db;
 
@@ -54,6 +58,17 @@ int wst_foreach(const char *blob, size_t len,
 int wst_pack(const char *const *keys, const size_t *klens,
              const char *const *vals, const size_t *vlens, size_t n,
              char **out, size_t *len);
+
+/* sessionStorage belongs to a tab AND an origin: its key in a database is "<scope> <origin>".
+ * 0, or -1 when it does not fit WST_ORIGIN_MAX or an argument is NULL/empty/0. */
+int wst_scoped(uint32_t scope, const char *origin, char *out, size_t cap);
+
+/* Forgets every entry of a scope (its tab was closed). */
+void wst_drop_scope(wst_db *db, uint32_t scope);
+
+/* Copies every entry of scope from into scope to: a window opened by a page starts with its
+ * opener's sessionStorage (HTML 7.3.1). Best effort under OOM or a full table. */
+void wst_copy_scope(wst_db *db, uint32_t from, uint32_t to);
 
 /* Key + value bytes stored for origin (0 if unknown). */
 size_t wst_origin_bytes(const wst_db *db, const char *origin);

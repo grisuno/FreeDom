@@ -29,7 +29,11 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_mask_cache_c__mkc_free(["mkc_free"])
     n_src_mask_cache_c__mkc_clear(["mkc_clear"])
+    n_src_shims_storage_js__drop["storage.drop"]
+    n_src_mask_cache_c__mkc_put(["mkc_put"])
     n_src_mask_cache_c__mkc_free --> n_src_mask_cache_c__mkc_clear
+    n_src_mask_cache_c__mkc_clear -.-> n_src_shims_storage_js__drop
+    n_src_mask_cache_c__mkc_put -.-> n_src_shims_storage_js__drop
 ```
 
 ## Structs
@@ -127,6 +131,8 @@ NULL-safe, idempotent.
 
 > **Inherited:** Documentation from [`mkc_clear`](#mkc_clear) (include/mask_cache.h:35).
 
+*Calls:* [`drop`](src.shims.storage.js.md#drop)
+
 *Called by:* [`mkc_free`](#mkc_free)
 
 ---
@@ -210,6 +216,8 @@ NULL, cache untouched, when an argument is invalid (stride < w, a size <= 0, an 
 **Returns:** `unsigned char *`
 
 > **Inherited:** Documentation from [`mkc_put`](#mkc_put) (include/mask_cache.h:45).
+
+*Calls:* [`drop`](src.shims.storage.js.md#drop)
 
 ---
 

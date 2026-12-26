@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include "request_policy.h"
 
@@ -89,7 +90,7 @@ int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, in
     return 0;
 }
 
-int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out) {
+static int from_set(const char *set, const char *host, const char *path, long long now, int response, ck_cookie *out) {
     if (set == NULL || host == NULL || out == NULL) return -1;
     size_t end = strcspn(set, ";");
     const char *eq = (const char *)memchr(set, '=', end);
@@ -97,7 +98,7 @@ int ck_from_script(const char *set, const char *host, const char *path, long lon
     ck_str name = trim((ck_str){ set, (size_t)(eq - set) }), value = trim((ck_str){ eq + 1, end - (size_t)(eq + 1 - set) });
     char dom[CK_MAX_ATTR + 1] = "";
     ck_str cpath = { NULL, 0 };
-    int secure = 0;
+    int secure = 0, http_only = 0, same_site = CK_SS_NONE;
     long long expires = 0, age = 0;
     int has_age = 0;
     for (const char *p = set + end; *p == ';';) {
@@ -109,7 +110,10 @@ int ck_from_script(const char *set, const char *host, const char *path, long lon
         p += n;
         if (v.n > CK_MAX_ATTR) continue;            /* 5.6: an over-long attribute is ignored */
         if (IS(k, "secure")) secure = 1;
-        else if (IS(k, "httponly")) return -1;
+        else if (IS(k, "httponly")) {
+            if (!response) return -1;
+            http_only = 1;
+        } else if (IS(k, "samesite")) same_site = IS(v, "strict") ? CK_SS_STRICT : IS(v, "lax") ? CK_SS_LAX : CK_SS_NONE;
         else if (IS(k, "path")) cpath = v;
         else if (IS(k, "domain")) {
             memcpy(dom, v.p, v.n);
@@ -129,12 +133,21 @@ int ck_from_script(const char *set, const char *host, const char *path, long lon
         }
     }
     if (has_age) expires = age > 0 ? now + age : CK_EXPIRED;
-    if (ck_make(name, value, dom, NULL, secure, 0, expires, host, path, out) != 0) return -1;
+    if (ck_make(name, value, dom, NULL, secure, http_only, expires, host, path, out) != 0) return -1;
+    out->same_site = same_site;
     if (cpath.n > 0 && cpath.p[0] == '/') {
         if (!clean(cpath)) return -1;
         out->path = cpath;
     }
     return starts(name, "__Host-", 7) && !(cpath.n == 1 && cpath.p[0] == '/') ? -1 : 0;
+}
+
+int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out) {
+    return from_set(set, host, path, now, 0, out);
+}
+
+int ck_from_response(const char *set, const char *host, const char *path, long long now, ck_cookie *out) {
+    return from_set(set, host, path, now, 1, out);
 }
 
 int ck_parse_line(const char *line, ck_cookie *out) {
@@ -294,4 +307,27 @@ char *ck_document(const char *const *lines, size_t n, const char *host, const ch
     if (out != NULL) out[o] = '\0';
     free(c);
     return out;
+}
+
+unsigned ck_clears(const char *headers) {
+    static const char NAME[] = "clear-site-data:";
+    unsigned what = 0;
+    for (const char *l = headers; l != NULL && *l != '\0'; ) {
+        const char *end = l + strcspn(l, "\n");
+        if ((size_t)(end - l) >= sizeof NAME - 1 && strncasecmp(l, NAME, sizeof NAME - 1) == 0) {
+            const char *p = l + sizeof NAME - 1;
+            while (p < end) {
+                const size_t part = strcspn(p, ",\n");
+                ck_str t = { p, part };
+                while (t.n > 0 && (*t.p == ' ' || *t.p == '\t')) { ++t.p; --t.n; }
+                while (t.n > 0 && strchr(" \t\r", t.p[t.n - 1]) != NULL) --t.n;
+                if (t.n == 9 && memcmp(t.p, "\"cookies\"", 9) == 0) what |= CK_CLEAR_COOKIES;
+                else if (t.n == 9 && memcmp(t.p, "\"storage\"", 9) == 0) what |= CK_CLEAR_STORAGE;
+                else if (t.n == 3 && memcmp(t.p, "\"*\"", 3) == 0) what |= CK_CLEAR_COOKIES | CK_CLEAR_STORAGE;
+                p += part + 1;
+            }
+        }
+        l = *end == '\n' ? end + 1 : end;
+    }
+    return what;
 }

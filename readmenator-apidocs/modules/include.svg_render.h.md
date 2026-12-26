@@ -1,6 +1,6 @@
 # `include/svg_render.h`
 
-> Source: [include/svg_render.h:1](../../include/svg_render.h#L1) | language `h` | coverage 39.4% | [API index](../index.md)
+> Source: [include/svg_render.h:1](../../include/svg_render.h#L1) | language `h` | coverage 41.2% | [API index](../index.md)
 
 ## Contents
 
@@ -8,7 +8,7 @@
 - **Enums:** [`sv_status`](#sv_status), [`sv_shape_kind`](#sv_shape_kind), [`sv_verb`](#sv_verb)
 - **Type Aliases:** [`verb`](#verb), [`kind`](#kind), [`opacity`](#opacity), [`count`](#count), [`height`](#height)
 - **Functions:** [`against`](#against), [`asks`](#asks)
-- **Macros:** [`SV_MAX_SHAPES`](#sv_max_shapes), [`SV_MAX_POINTS`](#sv_max_points), [`SV_MAX_SEGS`](#sv_max_segs), [`SV_MAX_DEPTH`](#sv_max_depth), [`SV_TEXT_MAX`](#sv_text_max), [`SV_MAX_IDS`](#sv_max_ids), [`SV_MAX_GRADS`](#sv_max_grads), [`SV_MAX_STOPS`](#sv_max_stops), [`SV_MAX_CLIPS`](#sv_max_clips), [`SV_MAX_HREF`](#sv_max_href), [`SV_MAX_USE`](#sv_max_use), [`SV_MAX_VISITS`](#sv_max_visits), [`SV_MAX_INPUT`](#sv_max_input), [`SV_MAX_BOX`](#sv_max_box), [`SV_DEFAULT_W`](#sv_default_w)
+- **Macros:** [`SV_MAX_SHAPES`](#sv_max_shapes), [`SV_MAX_POINTS`](#sv_max_points), [`SV_MAX_SEGS`](#sv_max_segs), [`SV_MAX_DEPTH`](#sv_max_depth), [`SV_TEXT_MAX`](#sv_text_max), [`SV_MAX_IDS`](#sv_max_ids), [`SV_MAX_GRADS`](#sv_max_grads), [`SV_MAX_STOPS`](#sv_max_stops), [`SV_MAX_CLIPS`](#sv_max_clips), [`SV_MAX_HREF`](#sv_max_href), [`SV_MAX_USE`](#sv_max_use), [`SV_MAX_VISITS`](#sv_max_visits), [`SV_MAX_INPUT`](#sv_max_input), [`SV_MAX_BOX`](#sv_max_box), [`SV_DEFAULT_W`](#sv_default_w), [`SV_MAX_DASHES`](#sv_max_dashes)
 
 ## Type Diagram
 
@@ -65,15 +65,13 @@ typedef struct sv_seg
 
 ### `sv_shape`
 
-`struct` | [include/svg_render.h:85](../../include/svg_render.h#L85)
+`struct` | [include/svg_render.h:86](../../include/svg_render.h#L86)
 
 ```c
 typedef struct sv_shape
 ```
 
-One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and `m` the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
-
-Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (the painter substitutes the inherited text colour).
+lengths of a stroke-dasharray; a longer list draws a solid line
 
 ---
 
@@ -81,7 +79,7 @@ Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (th
 
 ### `sv_stop`
 
-`struct` | [include/svg_render.h:115](../../include/svg_render.h#L115)
+`struct` | [include/svg_render.h:118](../../include/svg_render.h#L118)
 
 ```c
 typedef struct sv_stop { double offset, opacity; int color; } sv_stop;
@@ -93,7 +91,7 @@ typedef struct sv_stop { double offset, opacity; int color; } sv_stop;
 
 ### `sv_grad`
 
-`struct` | [include/svg_render.h:119](../../include/svg_render.h#L119)
+`struct` | [include/svg_render.h:122](../../include/svg_render.h#L122)
 
 ```c
 typedef struct sv_grad
@@ -113,7 +111,7 @@ Radial: c = cx cy r fx fy. In the shape's user space, or in fractions of its bou
 
 #### `sv_grad.user_space`
 
-`type_alias` | [include/svg_render.h:119](../../include/svg_render.h#L119)
+`type_alias` | [include/svg_render.h:122](../../include/svg_render.h#L122)
 
 ```c
 typedef struct sv_grad { int radial, user_space;
@@ -129,7 +127,7 @@ Radial: c = cx cy r fx fy. In the shape's user space, or in fractions of its bou
 
 ### `sv_clip`
 
-`struct` | [include/svg_render.h:129](../../include/svg_render.h#L129)
+`struct` | [include/svg_render.h:132](../../include/svg_render.h#L132)
 
 ```c
 typedef struct sv_clip { size_t first, count; int parent; } sv_clip;
@@ -143,7 +141,7 @@ The union of shapes[first, first+count), intersected with the parent clip (-1 no
 
 ### `sv_image`
 
-`struct` | [include/svg_render.h:136](../../include/svg_render.h#L136)
+`struct` | [include/svg_render.h:139](../../include/svg_render.h#L139)
 
 ```c
 typedef struct sv_image
@@ -211,15 +209,13 @@ typedef struct sv_seg { int verb;
 
 ### `kind`
 
-`type_alias` | [include/svg_render.h:85](../../include/svg_render.h#L85)
+`type_alias` | [include/svg_render.h:86](../../include/svg_render.h#L86)
 
 ```c
 typedef struct sv_shape { int kind;
 ```
 
-One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and `m` the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
-
-Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (the painter substitutes the inherited text colour).
+lengths of a stroke-dasharray; a longer list draws a solid line
 
 ---
 
@@ -227,7 +223,7 @@ Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (th
 
 ### `opacity`
 
-`type_alias` | [include/svg_render.h:114](../../include/svg_render.h#L114)
+`type_alias` | [include/svg_render.h:117](../../include/svg_render.h#L117)
 
 ```c
 typedef struct sv_stop { double offset, opacity;
@@ -239,7 +235,7 @@ typedef struct sv_stop { double offset, opacity;
 
 ### `count`
 
-`type_alias` | [include/svg_render.h:129](../../include/svg_render.h#L129)
+`type_alias` | [include/svg_render.h:132](../../include/svg_render.h#L132)
 
 ```c
 typedef struct sv_clip { size_t first, count;
@@ -253,7 +249,7 @@ The union of shapes[first, first+count), intersected with the parent clip (-1 no
 
 ### `height`
 
-`type_alias` | [include/svg_render.h:135](../../include/svg_render.h#L135)
+`type_alias` | [include/svg_render.h:138](../../include/svg_render.h#L138)
 
 ```c
 typedef struct sv_image { double width, height;
@@ -267,7 +263,7 @@ typedef struct sv_image { double width, height;
 
 ### `against`
 
-`function` | [include/svg_render.h:167](../../include/svg_render.h#L167)
+`function` | [include/svg_render.h:171](../../include/svg_render.h#L171)
 
 ```c
 * that box IS the viewport a percentage or a <symbol> measures against (SVG 2 8.9), and only the * layout knows it. A size that is not positive and finite leaves sv_parse_ex's answer. */ sv_status sv_
@@ -287,7 +283,7 @@ typedef struct sv_image { double width, height;
 
 ### `asks`
 
-`function` | [include/svg_render.h:173](../../include/svg_render.h#L173)
+`function` | [include/svg_render.h:177](../../include/svg_render.h#L177)
 
 ```c
 * preserveAspectRatio asks (SVG 2 8.6): meet = all of the viewBox shows, slice = it covers the box, * none = each axis on its own. Writes the scales and the translation the painter must apply. Never *
@@ -494,5 +490,21 @@ CSS default replaced-element size, used when the markup declares neither width/h
 ```
 
 a used box past this is not one
+
+---
+
+<a id="sv_max_dashes"></a>
+
+### `SV_MAX_DASHES`
+
+`macro` | [include/svg_render.h:85](../../include/svg_render.h#L85)
+
+```c
+#define SV_MAX_DASHES
+```
+
+One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and `m` the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
+
+Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (the painter substitutes the inherited text colour).
 
 ---

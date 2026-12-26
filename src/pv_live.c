@@ -809,20 +809,21 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 int ih = parse_dim(hs, hl);
                 const int is_frame = (t == LXB_TAG_IFRAME);
                 if (is_frame) {
-                    if (iw <= 0) iw = PV_FRAME_DEF_W;
-                    if (ih <= 0) ih = PV_FRAME_DEF_H;
+                    if (iw < 0) iw = PV_FRAME_DEF_W;
+                    if (ih < 0) ih = PV_FRAME_DEF_H;
                 }
                 if (is_canvas) {   /* HTML 4.12.5: 300x150 unless the attributes say otherwise */
                     if (iw < 0) iw = PV_CANVAS_DEF_W;
                     if (ih < 0) ih = PV_CANVAS_DEF_H;
                 }
                 apply_css_replaced_size(el, sheet, &cache, &iw, &ih);
+                if (is_frame) frame_zero_size(el, sheet, &cache, &iw, &ih);
                 size_t sl = 0;
                 const lxb_char_t *src =
                     lxb_dom_element_get_attribute(el, (const lxb_char_t *)"src", 3, &sl);
                 const char *img_src = (const char *)src;
                 size_t img_src_len = sl;
-                char frame_src[PV_FRAME_URL_MAX + sizeof PV_FRAME_SCHEME + 1];
+                char frame_src[PV_FRAME_URL_MAX + sizeof PV_FRAME_SCHEME + 16];
                 char canvas_src[sizeof PV_CANVAS_SCHEME + 16];
                 if (is_canvas) {
                     /* The pixels travel with the view (pv_canvas_find): an internal scheme no
@@ -837,7 +838,12 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                 } else if (is_frame) {
                     /* The src rides behind an internal scheme no <img> can resolve: the image
                      * pipeline never fetches it (render_doc/the painter look the frame up). */
-                    int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%.*s",
+                    size_t tl = 0;
+                    const lxb_char_t *tok = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"data-fzf", 8, &tl);
+                    int nth = parse_dim(tok, tl);   /* its token tells it from another frame of the same src */
+                    char id[16] = "";
+                    if (nth > 0) snprintf(id, sizeof id, "%d:", nth);
+                    int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%s%.*s", id,
                                       (int)(sl < PV_FRAME_URL_MAX ? sl : PV_FRAME_URL_MAX),
                                       src != NULL ? (const char *)src : "");
                     if (fr < 0 || (size_t)fr >= sizeof frame_src) continue;

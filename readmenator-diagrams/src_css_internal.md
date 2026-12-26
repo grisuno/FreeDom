@@ -1,6 +1,6 @@
 # src: css_internal
 
-src: css_internal groups 87 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
+src: css_internal groups 96 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
 ```mermaid
 graph LR
@@ -19,37 +19,40 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (3.1)
+## fuzz (4.1)
 
-fuzz groups 6 files (c) around NEXT, SIDE, num, LLVMFuzzerTestOneInput, fuzz_root_match. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
+fuzz groups 8 files (c) around NEXT, SIDE, num, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput. any grid: no crash, refusal leaves the cells alone, and between two plain neighbours...
 
-## gui (3.2)
+## gui (4.2)
 
 gui groups 1 files (c) around valign_note_frag, valign_extend_line, valign_place_line, valign_half_ex, valign_raise_atom. Freedom - vertical-align inside one line box (CSS 2.1 10.8.1, spec/page_view.md).
 
-## include (3.3)
+## include (4.3)
 
-include groups 23 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
+include groups 25 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. conflict resolution of the collapsing border model (CSS 2.1 17.6.2).
 
-## src (3.4)
+## src (4.4)
 
-src groups 36 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. see border_collapse.h and spec/border_collapse.md.
+src groups 39 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. see border_collapse.h and spec/border_collapse.md.
 
-## tests (3.5)
+## tests (4.5)
 
-tests groups 21 files (c) around line, cell, test_winner, test_shared_once, test_table_frame. spec/border_collapse.md.
+tests groups 23 files (c) around line, cell, test_winner, test_shared_once, test_table_frame. spec/border_collapse.md.
 
 **Files**:
 
 - fuzz/fuzz_border_collapse.c
 - fuzz/fuzz_canvas2d.c
+- fuzz/fuzz_clip_shape.c
 - fuzz/fuzz_css.c
 - fuzz/fuzz_css_counter.c
 - fuzz/fuzz_css_nest.c
+- fuzz/fuzz_table_layout.c
 - fuzz/fuzz_text_case.c
 - gui/bui_valign.c
 - include/border_collapse.h
 - include/canvas2d.h
+- include/clip_shape.h
 - include/compositor.h
 - include/css.h
 - include/css_atrule.h
@@ -70,13 +73,16 @@ tests groups 21 files (c) around line, cell, test_winner, test_shared_once, test
 - include/css_values.h
 - include/css_vars.h
 - include/pres_hints.h
+- include/table_layout.h
 - include/text_case.h
 - src/border_collapse.c
 - src/box_tree.c
 - src/canvas2d.c
+- src/clip_shape.c
 - src/compositor.c
 - src/css.c
 - src/css_atrule.c
+- src/css_bg_layers.c
 - src/css_box.c
 - src/css_cascade.c
 - src/css_chain.c
@@ -106,9 +112,11 @@ tests groups 21 files (c) around line, cell, test_winner, test_shared_once, test
 - src/dom.c
 - src/pres_hints.c
 - src/pv_collapse.c
+- src/table_layout.c
 - src/text_case.c
 - tests/test_border_collapse.c
 - tests/test_canvas2d.c
+- tests/test_clip_shape.c
 - tests/test_compositor.c
 - tests/test_css.c
 - tests/test_css_atrule.c
@@ -127,4 +135,5 @@ tests groups 21 files (c) around line, cell, test_winner, test_shared_once, test
 - tests/test_css_values.c
 - tests/test_css_vars.c
 - tests/test_pres_hints.c
+- tests/test_table_layout.c
 - tests/test_text_case.c

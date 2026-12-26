@@ -54,9 +54,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_dnr_regex_c__DRX_LITS(["DRX_LITS"])
     n_gui_bui_boxes_c__children["bui_boxes.children"]
+    n_src_dnr_regex_c__drx_search(["drx_search"])
+    n_src_csp_internal_h__lower["csp_internal.lower"]
     n_src_dnr_regex_c__drx_search_slow(["drx_search_slow"])
     n_include_box_tree_h__bt_node["box_tree.bt_node"]
     n_src_dnr_regex_c__DRX_LITS -.-> n_gui_bui_boxes_c__children
+    n_src_dnr_regex_c__drx_search -.-> n_src_csp_internal_h__lower
     n_src_dnr_regex_c__drx_search_slow -.-> n_include_box_tree_h__bt_node
 ```
 
@@ -363,6 +366,8 @@ int drx_search(const drx *r, const char *text, size_t len)
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`drx_search`](#drx_search) (include/dnr_regex.h:45).
+
+*Calls:* [`lower`](src.csp_internal.h.md#lower)
 
 ---
 

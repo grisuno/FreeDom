@@ -304,8 +304,6 @@ Never negative. Pure.
 
 **Returns:** `* caller has to`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_prompt.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_inner_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`pagemenu_key`](gui.bui_pagemenu.c.md#pagemenu_key), [`pagemenu_press`](gui.bui_pagemenu.c.md#pagemenu_press), [`picker_key`](gui.bui_picker.c.md#picker_key), [`picker_press`](gui.bui_picker.c.md#picker_press), [`jt_take_ws`](src.js_trusted.c.md#jt_take_ws), [`compile`](src.shims.xpath.js.md#compile), [`is`](src.shims.xpath.js.md#is) and 3 more
-
 ---
 
 <a id="bx_width_cap2"></a>
@@ -689,7 +687,7 @@ int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, dou
 
 ### `bx_display_name`
 
-`function` `const` | [src/box_style.c:474](../../src/box_style.c#L474)
+`function` `const` | [src/box_style.c:478](../../src/box_style.c#L478)
 
 ```c
 const char *bx_display_name(bx_display d)
@@ -715,7 +713,7 @@ Never NULL; an unknown enum value yields "inline".
 
 ### `bx_flex_max_clamp`
 
-`function` | [src/box_style.c:487](../../src/box_style.c#L487)
+`function` | [src/box_style.c:491](../../src/box_style.c#L491)
 
 ```c
 double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h)
@@ -743,7 +741,7 @@ Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hy
 
 ### `bx_place_ex`
 
-`function` | [src/box_style.c:494](../../src/box_style.c#L494)
+`function` | [src/box_style.c:498](../../src/box_style.c#L498)
 
 ```c
 bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center, double avail_w, int has_decl_width)
@@ -772,7 +770,7 @@ bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int cent
 
 ### `bx_line_height_px`
 
-`function` | [src/box_style.c:504](../../src/box_style.c#L504)
+`function` | [src/box_style.c:508](../../src/box_style.c#L508)
 
 ```c
 double bx_line_height_px(int line_scale, double font_px)

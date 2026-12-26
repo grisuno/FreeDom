@@ -9,6 +9,7 @@
  * Build & run: make fuzz-pv   (clang + -fsanitize=fuzzer,address,undefined)
  */
 
+#include "lexbor_quarantine.h"
 #include "html_parse.h"
 #include "page_view.h"
 #include "sheet_cache.h"

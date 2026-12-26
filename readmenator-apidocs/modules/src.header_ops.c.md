@@ -20,6 +20,7 @@ flowchart LR
     n_src_header_ops_c__ho_next(["ho_next"])
     n_src_header_ops_c__ho_merge(["ho_merge"])
     n_src_header_ops_c__ho_apply(["ho_apply"])
+    n_src_shims_dom_more_js__low["dom_more.low"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_header_ops_c__ho_value(["ho_value"])
     n_src_header_ops_c__ho_allowed --> n_src_header_ops_c__IN
@@ -27,6 +28,8 @@ flowchart LR
     n_src_header_ops_c__ho_removes --> n_src_header_ops_c__ho_next
     n_src_header_ops_c__ho_merge --> n_src_header_ops_c__ho_next
     n_src_header_ops_c__ho_apply --> n_src_header_ops_c__ho_next
+    n_src_header_ops_c__IN -.-> n_src_shims_dom_more_js__low
+    n_src_header_ops_c__ho_add -.-> n_src_shims_dom_more_js__low
     n_src_header_ops_c__ho_add -.-> n_src_wamr_glue_c__memcpy
     n_src_header_ops_c__ho_merge -.-> n_src_wamr_glue_c__memcpy
     n_src_header_ops_c__ho_apply -.-> n_src_wamr_glue_c__memcpy
@@ -99,7 +102,7 @@ Appends one operation to block (NUL-terminated, cap bytes). value is ignored for
 
 > **Inherited:** Documentation from [`ho_add`](#ho_add) (include/header_ops.h:30).
 
-*Calls:* [`ho_allowed`](#ho_allowed), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`ho_allowed`](#ho_allowed), [`low`](src.shims.dom_more.js.md#low), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -274,6 +277,8 @@ int ho_cors_admits(const char *lines, const char *origin)
 ```c
 #define IN(l, name, len)
 ```
+
+*Calls:* [`low`](src.shims.dom_more.js.md#low)
 
 *Called by:* [`ho_allowed`](#ho_allowed)
 

@@ -210,6 +210,8 @@ typedef struct sv_ctx {
     double font_size;
     double m[6];
     sv_span fill_ref, stroke_ref;    /* the `#id` of a url() paint server */
+    sv_span clip_path;               /* the data of this element's own `clip-path: path()` */
+    int     clip_path_eo;
     sv_span clip_ref, mask_ref, filter_ref;   /* this element's own (not inherited) */
     int tint;                        /* colour of the overlay filter in force, -1 none */
     int clip;                        /* sv_clip in force, -1 none */
@@ -336,6 +338,24 @@ static void sv_parse_dashes(const char *v, size_t vl, sv_ctx *ctx) {
     ctx->ndash = n;
 }
 
+/* The quoted data of `path([evenodd|nonzero,] "...")` (CSS Shapes 1), empty when v is anything else. */
+static sv_span sv_path_fn(const char *v, size_t n, int *even_odd) {
+    const sv_span none = { NULL, 0 };
+    *even_odd = 0;
+    if (n < 6 || !sv_span_eq(v, 5, "path(")) return none;
+    size_t i = 5;
+    while (i < n && sv_is_space(v[i])) ++i;
+    if (i + 7 < n && (sv_span_eq(v + i, 7, "evenodd") || sv_span_eq(v + i, 7, "nonzero"))) {
+        *even_odd = sv_span_eq(v + i, 7, "evenodd");
+        i += 7;
+        while (i < n && (sv_is_space(v[i]) || v[i] == ',')) ++i;
+    }
+    if (i >= n || (v[i] != '"' && v[i] != '\'')) return none;
+    size_t s = i + 1, e = s;
+    while (e < n && v[e] != v[i]) ++e;
+    return e < n ? (sv_span){ v + s, e - s } : none;
+}
+
 /* Applies one presentation property (from an attribute or from style="") to ctx. */
 static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
                           const char *v, size_t vl) {
@@ -371,6 +391,7 @@ static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
         }
     } else if (sv_span_eq(nm, nl, "clip-path")) {
         ctx->clip_ref = sv_url_ref(v, vl);
+        ctx->clip_path = sv_path_fn(v, vl, &ctx->clip_path_eo);
     } else if (sv_span_eq(nm, nl, "mask")) {
         ctx->mask_ref = sv_url_ref(v, vl);
     } else if (sv_span_eq(nm, nl, "filter")) {
@@ -552,7 +573,7 @@ static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
                               const sv_sheet *sh, const char *name, size_t tnl) {
     int group = ctx->opacity;                /* opacity does not inherit: it composes */
     ctx->opacity = 100;
-    ctx->clip_ref = ctx->mask_ref = (sv_span){ NULL, 0 };
+    ctx->clip_ref = ctx->mask_ref = ctx->clip_path = (sv_span){ NULL, 0 };
     for (size_t i = 0; i < nat; ++i)
         sv_apply_prop(ctx, at[i].name, at[i].nlen, at[i].val, at[i].vlen);
     if (sh != NULL && sh->n > 0) {
@@ -1344,6 +1365,19 @@ static int sv_overlay_of(sv_parser *P, sv_span ref) {
 /* The clip of ctx's own clip-path and mask, on top of the inherited one. A mask is approximated by
  * the geometry of its non-black shapes. An unresolvable reference clips nothing. */
 static void sv_take_clip(sv_parser *P, sv_ctx *ctx, int use_depth) {
+    if (ctx->clip_path.n != 0 && !P->in_clip && P->out->nclip < SV_MAX_CLIPS) {
+        size_t first = P->out->nshape;
+        P->in_clip = 1;
+        sv_shape *sh = sv_new_shape(P, SV_PATH, ctx);
+        P->in_clip = 0;
+        if (sh != NULL) {
+            sh->fill_even_odd = ctx->clip_path_eo;
+            sv_parse_path(P->out, sh, ctx->clip_path.s, ctx->clip_path.n);
+            P->out->clips[P->out->nclip] = (sv_clip){ .first = first, .count = 1, .parent = ctx->clip };
+            ctx->clip = (int)P->out->nclip++;
+        }
+    }
+    ctx->clip_path = (sv_span){ NULL, 0 };
     for (int mask = 0; mask < 2; ++mask) {
         sv_span ref = mask ? ctx->mask_ref : ctx->clip_ref;
         size_t at, vl = 0;

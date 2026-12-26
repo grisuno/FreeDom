@@ -1,12 +1,12 @@
 # `src/gl_wire.c`
 
-> Source: [src/gl_wire.c:1](../../src/gl_wire.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
+> Source: [src/gl_wire.c:1](../../src/gl_wire.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`op_def`](#op_def)
 - **Enums:** [`blob_kind`](#blob_kind)
-- **Functions:** [`feedback`](#feedback), [`glw_image_bytes`](#glw_image_bytes), [`glw_uniform_comps`](#glw_uniform_comps), [`glw_is_query`](#glw_is_query), [`glw_next`](#glw_next), [`glw_read_hdr`](#glw_read_hdr), [`glw_write_hdr`](#glw_write_hdr), [`glw_check`](#glw_check), [`glw_append`](#glw_append), [`glw_reply_next`](#glw_reply_next), [`glw_reply_append`](#glw_reply_append)
+- **Functions:** [`glw_sized_format`](#glw_sized_format), [`glw_image_bytes`](#glw_image_bytes), [`glw_volume_bytes`](#glw_volume_bytes), [`glw_uniform_comps`](#glw_uniform_comps), [`glw_is_query`](#glw_is_query), [`glw_next`](#glw_next), [`glw_read_hdr`](#glw_read_hdr), [`glw_write_hdr`](#glw_write_hdr), [`glw_check`](#glw_check), [`glw_append`](#glw_append), [`glw_reply_next`](#glw_reply_next), [`glw_reply_append`](#glw_reply_append)
 - **Macros:** [`ANY`](#any)
 
 ## Type Diagram
@@ -26,12 +26,15 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_gl_wire_c__glw_volume_bytes(["glw_volume_bytes"])
+    n_src_gl_wire_c__glw_image_bytes(["glw_image_bytes"])
     n_src_gl_wire_c__glw_check(["glw_check"])
     n_src_gl_wire_c__glw_next(["glw_next"])
     n_src_gl_wire_c__glw_read_hdr(["glw_read_hdr"])
     n_src_gl_wire_c__glw_append(["glw_append"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_gl_wire_c__glw_reply_append(["glw_reply_append"])
+    n_src_gl_wire_c__glw_volume_bytes --> n_src_gl_wire_c__glw_image_bytes
     n_src_gl_wire_c__glw_check --> n_src_gl_wire_c__glw_next
     n_src_gl_wire_c__glw_check --> n_src_gl_wire_c__glw_read_hdr
     n_src_gl_wire_c__glw_append -.-> n_src_wamr_glue_c__memcpy
@@ -44,7 +47,7 @@ flowchart LR
 
 ### `op_def`
 
-`struct` `const` | [src/gl_wire.c:16](../../src/gl_wire.c#L16)
+`struct` `const` | [src/gl_wire.c:18](../../src/gl_wire.c#L18)
 
 ```c
 typedef struct op_def { const char *args; uint8_t blob; uint8_t query; } op_def;
@@ -58,35 +61,43 @@ typedef struct op_def { const char *args; uint8_t blob; uint8_t query; } op_def;
 
 ### `blob_kind`
 
-`enum` | [src/gl_wire.c:14](../../src/gl_wire.c#L14)
+`enum` | [src/gl_wire.c:16](../../src/gl_wire.c#L16)
 
 ```c
-typedef enum blob_kind { B_NONE = 0, B_SRC, B_NAME, B_IMG, B_SUBIMG, B_BUF, B_SUB, B_UNI } blob_kind;
+typedef enum blob_kind { B_NONE = 0, B_SRC, B_NAME, B_IMG, B_SUBIMG, B_IMG3, B_SUBIMG3, B_BUF, B_SUB, B_UNI, B_NAMES } blob_kind;
 ```
 
-Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z id 0..MAX   d side 0..MAX_DIM x attrib index  k uniform kind l mip level   s buffer size o 0/1   r stride 0..255 c components 1..4   q count >= 1   e draw-buffer count 0..8 uppercase: an enumeration set (see in_set).
+Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z id 0..MAX   d side 0..MAX_DIM x attrib index  k uniform kind l mip level   s buffer size o 0/1   r stride 0..255 c components 1..4   q count >= 1   e draw-buffer count 0..8 v layers 0..MAX_DEPTH   g storage levels   y samples   t uniform buffer index   u texture unit w varying count uppercase: an enumeration set (see in_set).
 
 ---
 
 ## Functions
 
-<a id="feedback"></a>
+<a id="glw_sized_format"></a>
 
-### `feedback`
+### `glw_sized_format`
 
-`function` | [src/gl_wire.c:115](../../src/gl_wire.c#L115)
+`function` | [src/gl_wire.c:181](../../src/gl_wire.c#L181)
 
 ```c
-* transform feedback (out of scope) */ case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11);
+int glw_sized_format(uint32_t ifmt, uint32_t *format, uint32_t *type)
 ```
+
+The (format, type) a sized internal format is uploaded with.
+
+0 when it is not one of ES 3.0.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `scope` | `of` |  |  |
+| `ifmt` | `uint32_t` |  |  |
+| `format` | `uint32_t *` |  |  |
+| `type` | `uint32_t *` |  |  |
 
-**Returns:** `* transform`
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`glw_sized_format`](#glw_sized_format) (include/gl_wire.h:228).
 
 ---
 
@@ -94,7 +105,7 @@ Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MA
 
 ### `glw_image_bytes`
 
-`function` | [src/gl_wire.c:181](../../src/gl_wire.c#L181)
+`function` | [src/gl_wire.c:275](../../src/gl_wire.c#L275)
 
 ```c
 size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type)
@@ -113,7 +124,39 @@ Bytes of a tightly packed w x h image of (format, type); 0 for an unknown pair o
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`glw_image_bytes`](#glw_image_bytes) (include/gl_wire.h:171).
+> **Inherited:** Documentation from [`glw_image_bytes`](#glw_image_bytes) (include/gl_wire.h:222).
+
+*Called by:* [`glw_volume_bytes`](#glw_volume_bytes)
+
+---
+
+<a id="glw_volume_bytes"></a>
+
+### `glw_volume_bytes`
+
+`function` | [src/gl_wire.c:303](../../src/gl_wire.c#L303)
+
+```c
+size_t glw_volume_bytes(uint32_t w, uint32_t h, uint32_t d, uint32_t format, uint32_t type)
+```
+
+Bytes of d such images one after another; 0 also past GLW_MAX_DEPTH or GLW_MAX_TEXELS.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `uint32_t` |  |  |
+| `h` | `uint32_t` |  |  |
+| `d` | `uint32_t` |  |  |
+| `format` | `uint32_t` |  |  |
+| `type` | `uint32_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`glw_volume_bytes`](#glw_volume_bytes) (include/gl_wire.h:225).
+
+*Calls:* [`glw_image_bytes`](#glw_image_bytes)
 
 ---
 
@@ -121,7 +164,7 @@ Bytes of a tightly packed w x h image of (format, type); 0 for an unknown pair o
 
 ### `glw_uniform_comps`
 
-`function` | [src/gl_wire.c:206](../../src/gl_wire.c#L206)
+`function` | [src/gl_wire.c:310](../../src/gl_wire.c#L310)
 
 ```c
 uint32_t glw_uniform_comps(uint32_t kind)
@@ -137,7 +180,7 @@ Components of a uniform kind (matrices: 4/9/16), 0 if unknown.
 
 **Returns:** `uint32_t`
 
-> **Inherited:** Documentation from [`glw_uniform_comps`](#glw_uniform_comps) (include/gl_wire.h:174).
+> **Inherited:** Documentation from [`glw_uniform_comps`](#glw_uniform_comps) (include/gl_wire.h:231).
 
 ---
 
@@ -145,7 +188,7 @@ Components of a uniform kind (matrices: 4/9/16), 0 if unknown.
 
 ### `glw_is_query`
 
-`function` | [src/gl_wire.c:211](../../src/gl_wire.c#L211)
+`function` | [src/gl_wire.c:315](../../src/gl_wire.c#L315)
 
 ```c
 int glw_is_query(uint16_t op)
@@ -161,7 +204,7 @@ Nonzero for the ops that produce a reply record.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`glw_is_query`](#glw_is_query) (include/gl_wire.h:177).
+> **Inherited:** Documentation from [`glw_is_query`](#glw_is_query) (include/gl_wire.h:234).
 
 ---
 
@@ -169,7 +212,7 @@ Nonzero for the ops that produce a reply record.
 
 ### `glw_next`
 
-`function` | [src/gl_wire.c:245](../../src/gl_wire.c#L245)
+`function` | [src/gl_wire.c:369](../../src/gl_wire.c#L369)
 
 ```c
 int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out)
@@ -190,7 +233,7 @@ Decodes the record at *pos into *out and advances *pos.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`glw_next`](#glw_next) (include/gl_wire.h:158).
+> **Inherited:** Documentation from [`glw_next`](#glw_next) (include/gl_wire.h:209).
 
 *Called by:* [`glw_check`](#glw_check)
 
@@ -200,7 +243,7 @@ Decodes the record at *pos into *out and advances *pos.
 
 ### `glw_read_hdr`
 
-`function` | [src/gl_wire.c:280](../../src/gl_wire.c#L280)
+`function` | [src/gl_wire.c:405](../../src/gl_wire.c#L405)
 
 ```c
 glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)
@@ -224,7 +267,7 @@ glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)
 
 ### `glw_write_hdr`
 
-`function` | [src/gl_wire.c:291](../../src/gl_wire.c#L291)
+`function` | [src/gl_wire.c:416](../../src/gl_wire.c#L416)
 
 ```c
 void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h)
@@ -239,7 +282,7 @@ Writes the header into 16 bytes.
 | `GLW_HDR_BYTES` | `uint8_t out[ ]` |  |  |
 | `h` | `glw_hdr *` |  |  |
 
-> **Inherited:** Documentation from [`glw_write_hdr`](#glw_write_hdr) (include/gl_wire.h:154).
+> **Inherited:** Documentation from [`glw_write_hdr`](#glw_write_hdr) (include/gl_wire.h:205).
 
 ---
 
@@ -247,7 +290,7 @@ Writes the header into 16 bytes.
 
 ### `glw_check`
 
-`function` | [src/gl_wire.c:295](../../src/gl_wire.c#L295)
+`function` | [src/gl_wire.c:420](../../src/gl_wire.c#L420)
 
 ```c
 glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)
@@ -273,7 +316,7 @@ glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)
 
 ### `glw_append`
 
-`function` | [src/gl_wire.c:322](../../src/gl_wire.c#L322)
+`function` | [src/gl_wire.c:447](../../src/gl_wire.c#L447)
 
 ```c
 glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op, const uint32_t *args, uint16_t nargs, const void *blob, uint32_t blob_len)
@@ -304,7 +347,7 @@ glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op, cons
 
 ### `glw_reply_next`
 
-`function` | [src/gl_wire.c:343](../../src/gl_wire.c#L343)
+`function` | [src/gl_wire.c:468](../../src/gl_wire.c#L468)
 
 ```c
 int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)
@@ -327,7 +370,7 @@ int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)
 
 ### `glw_reply_append`
 
-`function` | [src/gl_wire.c:359](../../src/gl_wire.c#L359)
+`function` | [src/gl_wire.c:484](../../src/gl_wire.c#L484)
 
 ```c
 glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t seq, int32_t value, const void *blob, uint32_t blob_len)
@@ -357,7 +400,7 @@ glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t se
 
 ### `ANY`
 
-`macro` | [src/gl_wire.c:109](../../src/gl_wire.c#L109)
+`macro` | [src/gl_wire.c:158](../../src/gl_wire.c#L158)
 
 ```c
 #define ANY(v, ...)

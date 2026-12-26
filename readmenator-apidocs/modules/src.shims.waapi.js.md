@@ -175,8 +175,6 @@ constructor(k) { K.guard(k); }
 getTiming() { return plain(P(this).timing); }
 ```
 
-*Calls:* [`of.plain`](src.shims.clone.js.md#of-plain)
-
 <a id="animationeffect-getcomputedtiming"></a>
 
 #### `AnimationEffect.getComputedTiming`
@@ -187,7 +185,7 @@ getTiming() { return plain(P(this).timing); }
 getComputedTiming()
 ```
 
-*Calls:* [`active`](include.frame_clock.h.md#active), [`of.plain`](src.shims.clone.js.md#of-plain), [`computed`](#computed)
+*Calls:* [`active`](include.frame_clock.h.md#active), [`computed`](#computed)
 
 <a id="animationeffect-updatetiming"></a>
 
@@ -542,6 +540,8 @@ get timeline() { return P(this).timeline; } set timeline(v) { P(this).timeline =
 
 **Returns:** `get`
 
+*Called by:* [`MST_NO_INIT`](include.mse_store.h.md#mst_no_init)
+
 <a id="animation-starttime"></a>
 
 #### `Animation.startTime`
@@ -708,8 +708,6 @@ get ready() { return P(this).ready; }
 
 **Returns:** `get`
 
-*Called by:* [`ServiceWorkerContainer.controller`](src.shims.platform.js.md#serviceworkercontainer-controller)
-
 <a id="animation-finished"></a>
 
 #### `Animation.finished`
@@ -738,7 +736,7 @@ over() { const s = P(this), t = this.currentTime, end = s.effect ? endOf(P(s.eff
 
 *Calls:* [`now`](#now), [`promise`](#promise), [`wake`](#wake)
 
-*Called by:* [`UI_MAX_TABS`](gui.bui_window.h.md#ui_max_tabs), [`Animation.reverse`](#animation-reverse)
+*Called by:* [`UI_FACES_MAX`](gui.bui_window.h.md#ui_faces_max), [`Animation.reverse`](#animation-reverse)
 
 <a id="animation-pause"></a>
 
@@ -1096,7 +1094,7 @@ function frames(kf)
 
 *Calls:* [`easing`](#easing)
 
-*Called by:* [`UI_MAX_TABS`](gui.bui_window.h.md#ui_max_tabs), [`KeyframeEffect.constructor`](#keyframeeffect-constructor), [`KeyframeEffect.setKeyframes`](#keyframeeffect-setkeyframes)
+*Called by:* [`UI_FACES_MAX`](gui.bui_window.h.md#ui_faces_max), [`KeyframeEffect.constructor`](#keyframeeffect-constructor), [`KeyframeEffect.setKeyframes`](#keyframeeffect-setkeyframes)
 
 ---
 
@@ -1206,7 +1204,7 @@ function sample(a, under)
 
 *Calls:* [`add`](#add), [`base`](#base), [`blend`](#blend), [`computed`](#computed)
 
-*Called by:* [`mo_frame`](src.motion.c.md#mo_frame), [`Animation.commitStyles`](#animation-commitstyles), [`paint`](#paint)
+*Called by:* [`Animation.commitStyles`](#animation-commitstyles), [`paint`](#paint)
 
 ---
 
@@ -1376,7 +1374,7 @@ function fire(a, type, ct) { a.dispatchEvent(new g.AnimationPlaybackEvent(type, 
 | `type` |  |  |  |
 | `ct` |  |  |  |
 
-*Called by:* [`nameOf`](src.shims.motion.js.md#nameof), [`Animation.cancel`](#animation-cancel), [`replaced`](#replaced), [`settle`](#settle)
+*Called by:* [`Animation.cancel`](#animation-cancel), [`replaced`](#replaced), [`settle`](#settle)
 
 ---
 
@@ -1420,7 +1418,7 @@ function settle(a)
 
 *Calls:* [`computed`](#computed), [`fire`](#fire), [`release`](#release), [`replaced`](#replaced)
 
-*Called by:* [`sticky_apply`](gui.bui_sticky.c.md#sticky_apply), [`ft_search`](src.find_text.c.md#ft_search), [`frame`](#frame), [`wake`](#wake)
+*Called by:* [`frame`](#frame), [`wake`](#wake)
 
 ---
 
@@ -1505,5 +1503,7 @@ getAnimations(o) { return relevant(this, !!(o && o.subtree)); }
 | `o` |  |  |  |
 
 *Calls:* [`relevant`](#relevant)
+
+*Called by:* [`pictureInPictureElement`](src.shims.members.js.md#pictureinpictureelement)
 
 ---

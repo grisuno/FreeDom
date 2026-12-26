@@ -76,7 +76,7 @@ Returns 0 on success, -1 on empty host or insufficient buffer.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`cj_site`](src.cookie_jar.c.md#cj_site)
 
 ---
 

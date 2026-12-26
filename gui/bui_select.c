@@ -68,26 +68,12 @@ static void anchor_of(browser_window *w, dom_node_id node, double *x, double *y,
     *bw = 0.0;
     *bh = 0.0;
     if (node == DOM_NODE_NONE || w->doc == NULL || w->cairo_surface == NULL) return;
-    double top, h, cw = content_width(w);
-    content_geometry(w, &top, &h);
-    cairo_t *cr = cairo_create(w->cairo_surface);
-    rc_layout own;
-    int owned = 0;
-    const rc_layout *L = hit_layout(cr, w, cw, h, &own, &owned);
-    double scroll = hit_scroll(w, L, h);
-    jg_table g;
-    jg_init(&g);
-    geom_from_layout(w, L, content_left(w), page_gutter(w), cw, scroll, &g);
-    const jg_rect *r = jg_find(&g, node);
-    if (r != NULL && r->w > 0 && r->h > 0) {
-        *x = r->x;
-        *y = top + r->y - scroll;
-        *bw = r->w;
-        *bh = r->h;
-    }
-    jg_free(&g);
-    hit_layout_done(&own, owned);
-    cairo_destroy(cr);
+    double bx, by, rw, rh;
+    if (!box_on_window(w, node, &bx, &by, &rw, &rh) || rw <= 0.0 || rh <= 0.0) return;
+    *x = bx;
+    *y = by;
+    *bw = rw;
+    *bh = rh;
 }
 
 static void open_list(browser_window *w, const rd_block *b, int choice, int panel, double ax, double ay, double aw, double ah) {

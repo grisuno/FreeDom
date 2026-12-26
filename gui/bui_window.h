@@ -7,6 +7,7 @@
 #define FREEDOM_BUI_WINDOW_H
 
 
+#include "resource_gate.h"
 #include "smooth_scroll.h"
 #include "inner_scroll.h"
 #include "anchor.h"
@@ -39,6 +40,8 @@
 #include "app_menu.h"
 #include "select_menu.h"
 #include "settings_page.h"
+#include "bookmark_page.h"
+#include "bookmark_io.h"
 #include "ext_install.h"
 #include "hostblock.h"
 #include "hostedit.h"
@@ -209,6 +212,7 @@
 #define UI_SLICE_MAX 512
 
 /* Which host list a UI_MENU_HOSTADD item edits (carried in the item's theme_val). */
+enum { PANEL_NONE = 0, PANEL_SETTINGS, PANEL_BOOKMARKS };   /* config_page */
 enum { HOSTLIST_BLOCK = 0, HOSTLIST_ALLOW = 1, HOSTLIST_JS = 2 };
 #define AA_QUEUE_MAX 32   /* hosts queued per load; the rest are caught on the next one */
 
@@ -369,6 +373,9 @@ typedef struct page_live {
     size_t          frame_qn;
     uint32_t        uid;             /* stable tab identity (tabs reorder; spec/popup_link.md) */
     uint64_t        doc_gen;         /* documents this tab has shown (ext_tabs_sync) */
+    rsg_coop_policy coop;            /* of its document (spec/resource_gate.md); a popup starts with its opener's */
+    int             coop_fresh;      /* no document has replaced the blank one it was opened with */
+    char            coop_origin[RQM_ORIGIN_MAX];
     int             script_opened;   /* opened by window.open: window.close() may close it */
 } page_live;
 
@@ -378,7 +385,7 @@ typedef struct tab_ctx {
     rdp_caps        caps;        /* per-tab render capabilities (images/CSS/JS) */
     double          scroll, content_total_h;
     isc_table       iscroll;     /* offsets of its scroll containers */
-    int             config_page; /* shows the settings panel */
+    int             config_page; /* PANEL_*: the native panel it shows */
     ui_input_state *inputs; size_t input_count; int focused_input;
     ui_image       *images; size_t image_count;
     ui_bg_image    *bg_images; size_t bg_image_count;
@@ -488,6 +495,8 @@ typedef struct browser_window {
     prefs_state prefs;
     profile_ctx profile;
     int         profile_rw;
+    bm_tree    *bookmarks;       /* bookmarks.bin of the profile (spec/bookmarks.md 2) */
+    int         bookmarks_rw;    /* 0: that file is not ours to write; the session is memory-only */
 
     ui_theme  theme;
     int       theme_mode;  /* ui_theme_mode selected in the options menu */
@@ -600,6 +609,9 @@ typedef struct browser_window {
     double          layout_ms;     /* what the last headless layout took */
     jg_table       *paint_geom;    /* painter scratch: paint_doc_surface fills it from its layout */
     imc_cache      *img_memo;      /* painter scratch: decoded images reused by URL (borrowed) */
+    char            frame_path[48];  /* a frame's private window: its tokens from the page down ("3.1") */
+    tab_fetch_fn    frame_fetch;     /* and what fetches the pictures of the frames inside it */
+    void           *frame_fetch_ctx;
     struct browser_window *painter;   /* set on a frame's private window: who fetches its images */
     /* Painter scratch (paint_positioned_layer): subtrees of a positioned box's sub-layout that
      * form a positive z-index stacking level, painted at their turn among the positioned boxes. */
@@ -625,8 +637,9 @@ typedef struct browser_window {
     ui_bg_image    *bg_images;
     size_t          bg_image_count;
 
-    int         config_page;     /* this tab shows about:preferences (set only by do_load) */
+    int         config_page;     /* PANEL_*: the native panel this tab shows (set only by do_load) */
     struct settings_panel *settings; /* the native panel's state (bui_settings.c), NULL until first shown */
+    struct marks_panel *marks;       /* bookmarks manager and star panel (bui_bookmarks.c), NULL until first used */
     struct picker_ui *picker;        /* the open file panel (bui_picker.c), NULL = none */
     char       *picker_dir;          /* where the last pick was made (this session only) */
     struct addons_ui *addons;        /* installing an extension (bui_addons.c), NULL until first used */
@@ -748,7 +761,8 @@ typedef struct browser_window {
     mp_table  ports;         /* transferred MessagePort ends: which window holds each (spec/msg_port.md) */
     /* Cross-window actions recorded while a page operation is being applied, run from the event
      * loop (win_drain) so a delivery never closes or swaps the tab a caller is still using. */
-    struct win_act { int act; uint32_t dest; int kind, id; char *data; size_t len; } win_q[64];
+    struct win_act { int act; uint32_t dest; int kind, id; char *data; size_t len;
+                     char *from; } win_q[64];   /* from: the document that asks (NULL: the browser) */
     size_t    win_qn;
     int       win_draining;
     int     tab_count;
@@ -845,6 +859,7 @@ typedef struct browser_window {
     /* In-memory localStorage of trusted origins, shared by every tab of the window and
      * never written to disk (owner decision; spec/web_storage.md). */
     struct wst_db *web_store;
+    struct wst_db *session_store;   /* sessionStorage, by tab uid and origin (wst_scoped) */
     /* Find in page (spec/find_text.md): a bar docked at the bottom, searching the text the
      * retained layout painted. fip_hits are the match spans by text address (sorted), so
      * the painter finds them in whichever pass paints the fragment. Never sent to the
@@ -937,6 +952,7 @@ typedef struct gui_sub_prep {
     char       part[256];          /* cache partition (page host); "" = uncached */
     char       own[5][512];        /* what cfg points at: the window may change it meanwhile */
     char       from[RQM_REFERER_MAX]; /* cfg.referrer_url: the document that asks */
+    char       top[RQM_ORIGIN_MAX];   /* cfg.top_url: the origin of the page in the address bar; "" = a local file */
     const wxs_store *wx;           /* the extensions' network rules (read-only after load) */
     uint32_t   tab;                /* the tab that asks (0 none), for webRequest */
     browser_window *w;             /* whose lists judge a redirect, while *alive (NULL: the window's life) */
@@ -990,6 +1006,7 @@ typedef struct fetch_job {
     char         *proxy_address; /* may be NULL */
     sf_proxy_type proxy_type;
     int           allow_overlay_http;
+    int doh;
     sf_policy     policy;
     int           insecure;      /* operator --insecure: skip certificate verification */
     int           allowlisted;
@@ -1020,6 +1037,9 @@ typedef struct fetch_job {
     char     *location;          /* POST redirect target (owned), or NULL */
     char     *resp_ctype;        /* response Content-Type (owned), or NULL */
     char         *csp;           /* the policies of the response, NULL = none (spec/csp.md) */
+    char *forget;                /* origins whose storage it empties, one a line; owned */
+    rsg_coop_hops coop_via;      /* the redirects that led to it */
+    rsg_coop_policy coop;        /* the response's Cross-Origin-Opener-Policy */
     int           inline_ok;     /* the response admits inline event handlers (spec/csp.md) */
     char         *resp_disp;     /* response Content-Disposition (owned, hostile), or NULL */
 

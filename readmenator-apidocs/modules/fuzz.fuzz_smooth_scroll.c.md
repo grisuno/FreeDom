@@ -21,14 +21,12 @@ flowchart LR
     n_include_smooth_scroll_h__sms_jump["smooth_scroll.sms_jump"]
     n_include_smooth_scroll_h__sms_retarget["smooth_scroll.sms_retarget"]
     n_include_smooth_scroll_h__sms_sample["smooth_scroll.sms_sample"]
-    n_src_box_style_c__take["box_style.take"]
     n_fuzz_fuzz_smooth_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_smooth_scroll_h__sms_active
     n_fuzz_fuzz_smooth_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_smooth_scroll_h__sms_goal
     n_fuzz_fuzz_smooth_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_smooth_scroll_h__sms_init
     n_fuzz_fuzz_smooth_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_smooth_scroll_h__sms_jump
     n_fuzz_fuzz_smooth_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_smooth_scroll_h__sms_retarget
     n_fuzz_fuzz_smooth_scroll_c__LLVMFuzzerTestOneInput -.-> n_include_smooth_scroll_h__sms_sample
-    n_fuzz_fuzz_smooth_scroll_c__LLVMFuzzerTestOneInput -.-> n_src_box_style_c__take
 ```
 
 ## Functions
@@ -52,6 +50,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`sms_active`](include.smooth_scroll.h.md#sms_active), [`sms_goal`](include.smooth_scroll.h.md#sms_goal), [`sms_init`](include.smooth_scroll.h.md#sms_init), [`sms_jump`](include.smooth_scroll.h.md#sms_jump), [`sms_retarget`](include.smooth_scroll.h.md#sms_retarget), [`sms_sample`](include.smooth_scroll.h.md#sms_sample), [`take`](src.box_style.c.md#take)
+*Calls:* [`sms_active`](include.smooth_scroll.h.md#sms_active), [`sms_goal`](include.smooth_scroll.h.md#sms_goal), [`sms_init`](include.smooth_scroll.h.md#sms_init), [`sms_jump`](include.smooth_scroll.h.md#sms_jump), [`sms_retarget`](include.smooth_scroll.h.md#sms_retarget), [`sms_sample`](include.smooth_scroll.h.md#sms_sample)
 
 ---

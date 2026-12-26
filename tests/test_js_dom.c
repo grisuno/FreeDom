@@ -20,6 +20,7 @@
 #include "html_parse.h"
 #include "js_cookie.h"
 #include "js_dom.h"
+#include "js_named.h"
 #include "js_location.h"
 #include "scroll_req.h"
 #include "js_webauthn.h"
@@ -3954,8 +3955,17 @@ static void test_storage_untrusted_stays_ephemeral(void **state) {
     EXPECT(f, "localStorage.setItem('a','1'); localStorage.getItem('a')", "1");
     char *out = NULL;
     size_t len = 0;
-    assert_int_equal(jt_take_storage(f->ctx, &out, &len), 0);
+    assert_int_equal(jt_take_storage(f->ctx, WST_LOCAL, &out, &len), 0);
     assert_null(out);
+}
+
+/* Looking a name up on the window asks a host function by its name: a page that removes it gets no recursion. */
+static void test_named_access_without_its_helpers(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jnm_install(f->ctx), 0);
+    EXPECT(f, "typeof nothing_by_this_name", "undefined");
+    EXPECT(f, "document.body.id = '__wrap'; delete globalThis.__namedOf; delete globalThis.__wrap; typeof nothing_by_this_name + typeof window.__wrap",
+           "undefinedundefined");
 }
 
 static void test_storage_seeded_and_dirty_snapshot(void **state) {
@@ -3966,32 +3976,58 @@ static void test_storage_seeded_and_dirty_snapshot(void **state) {
     char *seed = NULL;
     size_t sl = 0;
     assert_int_equal(wst_pack(k, kl, v, vl, 2, &seed, &sl), 0);
-    assert_int_equal(jt_enable_storage(f->ctx, seed, sl), JD_OK);
+    assert_int_equal(jt_enable_storage(f->ctx), JD_OK);
+    assert_int_equal(jt_seed_storage(f->ctx, WST_LOCAL, seed, sl), JD_OK);
     free(seed);
     EXPECT(f, "[localStorage.getItem('theme'), localStorage.length, localStorage.getItem('zz'),"
               " typeof localStorage.key(0)].join('|')", "dark|2||string");
     char *out = NULL;
     size_t len = 0;
-    assert_int_equal(jt_take_storage(f->ctx, &out, &len), 0);      /* untouched: not dirty */
+    assert_int_equal(jt_take_storage(f->ctx, WST_LOCAL, &out, &len), 0);      /* untouched: not dirty */
     EXPECT(f, "localStorage.setItem('n', 6); localStorage.removeItem('theme');"
               "localStorage.setItem('draft', 'hola \\u00f1'); localStorage.length", "2");
-    assert_int_equal(jt_take_storage(f->ctx, &out, &len), 1);
+    assert_int_equal(jt_take_storage(f->ctx, WST_LOCAL, &out, &len), 1);
     assert_int_equal(wst_decode_check(out, len), 0);
     wst_db *db = wst_new();
     assert_int_equal(wst_replace(db, "https://a.test", out, len), 0);
     assert_int_equal(wst_origin_bytes(db, "https://a.test"), 1 + 1 + 5 + 7); /* "hola \\u00f1" = 7 UTF-8 bytes */
     wst_free(db);
     free(out);
-    assert_int_equal(jt_take_storage(f->ctx, &out, &len), 0);      /* cleared */
+    assert_int_equal(jt_take_storage(f->ctx, WST_LOCAL, &out, &len), 0);      /* cleared */
     EXPECT(f, "localStorage.clear(); localStorage.length", "0");
-    assert_int_equal(jt_take_storage(f->ctx, &out, &len), 1);
+    assert_int_equal(jt_take_storage(f->ctx, WST_LOCAL, &out, &len), 1);
     assert_int_equal(len, 4);
+    free(out);
+    /* An item set as a property is stored like any other. */
+    EXPECT(f, "localStorage.foo = 5; localStorage.getItem('foo') + typeof localStorage.foo", "5string");
+    assert_int_equal(jt_take_storage(f->ctx, WST_LOCAL, &out, &len), 1);
+    EXPECT(f, "Object.keys(localStorage) + '|' + JSON.stringify(localStorage) + ('foo' in localStorage)", "foo|{\"foo\":\"5\"}true");
+    EXPECT(f, "localStorage.setItem('length', 'q'); localStorage.length + localStorage.getItem('length')", "2q");
+    EXPECT(f, "delete localStorage.foo; [localStorage.foo, localStorage.length] + ''", ",1");
+    free(out);
+}
+
+static void test_storage_areas_are_apart(void **state) {
+    fixture *f = (fixture *)*state;
+    const char *k[] = { "s" }, *v[] = { "tab" };
+    size_t kl[] = { 1 }, vl[] = { 3 }, len = 0;
+    char *seed = NULL, *out = NULL;
+    assert_int_equal(wst_pack(k, kl, v, vl, 1, &seed, &len), 0);
+    assert_int_equal(jt_enable_storage(f->ctx), JD_OK);
+    assert_int_equal(jt_seed_storage(f->ctx, WST_SESSION, seed, len), JD_OK);
+    free(seed);
+    EXPECT(f, "sessionStorage.s + localStorage.length + (sessionStorage instanceof Storage)", "tab0true");
+    assert_int_equal(jt_take_storage(f->ctx, WST_SESSION, &out, &len), 0);
+    EXPECT(f, "sessionStorage.state = 'xyz'; sessionStorage.length", "2");
+    assert_int_equal(jt_take_storage(f->ctx, WST_LOCAL, &out, &len), 0);
+    assert_int_equal(jt_take_storage(f->ctx, WST_SESSION, &out, &len), 1);
+    assert_int_equal(wst_decode_check(out, len), 0);
     free(out);
 }
 
 static void test_storage_quota_exceeded(void **state) {
     fixture *f = (fixture *)*state;
-    assert_int_equal(jt_enable_storage(f->ctx, NULL, 0), JD_OK);   /* invalid seed: empty */
+    assert_int_equal(jt_enable_storage(f->ctx), JD_OK);
     EXPECT(f, "var e='none'; var big='x'.repeat(5*1024*1024);"
               "try{ localStorage.setItem('k', big); }catch(x){ e=x.name; }"
               "e+'|'+localStorage.length", "QuotaExceededError|0");
@@ -5446,8 +5482,10 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_ws_lifecycle_records_ops_and_fires_events, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ws_rejects_plaintext_and_caps, setup, teardown),
         cmocka_unit_test_setup_teardown(test_storage_untrusted_stays_ephemeral, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_named_access_without_its_helpers, setup, teardown),
         cmocka_unit_test_setup_teardown(test_storage_seeded_and_dirty_snapshot, setup, teardown),
         cmocka_unit_test_setup_teardown(test_storage_quota_exceeded, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_storage_areas_are_apart, setup, teardown),
         cmocka_unit_test_setup_teardown(test_dom_ordered_insertion, setup, teardown),
         cmocka_unit_test_setup_teardown(test_dom_childnode_mixins, setup, teardown),
         cmocka_unit_test_setup_teardown(test_dom_interface_prototypes, setup, teardown),

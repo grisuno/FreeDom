@@ -21,6 +21,7 @@ flowchart LR
     n_src_text_case_c__tc_transform --> n_src_text_case_c__tc_lower
     n_src_text_case_c__tc_transform --> n_src_text_case_c__tc_upper
     n_src_text_case_c__tc_smallcaps_runs --> n_src_text_case_c__tc_is_lower
+    n_src_text_case_c__tc_smallcaps_runs --> n_src_text_case_c__tc_lower
 ```
 
 ## Functions
@@ -65,7 +66,7 @@ uint32_t tc_lower(uint32_t cp)
 
 **Returns:** `uint32_t`
 
-*Called by:* [`tc_transform`](#tc_transform)
+*Called by:* [`tc_smallcaps_runs`](#tc_smallcaps_runs), [`tc_transform`](#tc_transform)
 
 ---
 
@@ -137,10 +138,10 @@ Returns n, or 0 (out untouched) when s/out is NULL or cap < n.
 `function` | [src/text_case.c:117](../../src/text_case.c#L117)
 
 ```c
-size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap)
+size_t tc_smallcaps_runs(const char *s, size_t n, int all, tc_run *out, size_t cap)
 ```
 
-Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest, covering the whole text in order.
+Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest, covering the whole text in order; with `all`, capital letters count as lowercase ones.
 
 Returns the runs written; when cap is too small the last run absorbs the remainder. 0 for NULL/empty input or cap 0.
 
@@ -150,6 +151,7 @@ Returns the runs written; when cap is too small the last run absorbs the remaind
 |---|---|---|---|
 | `s` | `char *` |  |  |
 | `n` | `size_t` |  |  |
+| `all` | `int` |  |  |
 | `out` | `tc_run *` |  |  |
 | `cap` | `size_t` |  |  |
 
@@ -157,6 +159,6 @@ Returns the runs written; when cap is too small the last run absorbs the remaind
 
 > **Inherited:** Documentation from [`tc_smallcaps_runs`](#tc_smallcaps_runs) (include/text_case.h:41).
 
-*Calls:* [`tc_is_lower`](#tc_is_lower)
+*Calls:* [`tc_is_lower`](#tc_is_lower), [`tc_lower`](#tc_lower)
 
 ---

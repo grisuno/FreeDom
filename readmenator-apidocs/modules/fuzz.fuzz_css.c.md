@@ -37,7 +37,7 @@ flowchart LR
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_css.c:94](../../fuzz/fuzz_css.c#L94)
+`function` | [fuzz/fuzz_css.c:95](../../fuzz/fuzz_css.c#L95)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)

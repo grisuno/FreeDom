@@ -64,7 +64,7 @@ The rows, at most cap and at most what fits in max_h.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`pm_build`](#pm_build) (include/page_menu.h:51).
+> **Inherited:** Documentation from [`pm_build`](#pm_build) (include/page_menu.h:53).
 
 ---
 
@@ -95,7 +95,7 @@ A menu w wide opened at (px, py) inside the bounds.
 | `bh` | `double` |  |  |
 | `out` | `pm_box *` |  |  |
 
-> **Inherited:** Documentation from [`pm_place`](#pm_place) (include/page_menu.h:54).
+> **Inherited:** Documentation from [`pm_place`](#pm_place) (include/page_menu.h:56).
 
 ---
 
@@ -122,7 +122,7 @@ The top of row i (n: the bottom of the last) and the row under a point (-1: none
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`pm_row_y`](#pm_row_y) (include/page_menu.h:58).
+> **Inherited:** Documentation from [`pm_row_y`](#pm_row_y) (include/page_menu.h:60).
 
 ---
 

@@ -16,9 +16,11 @@ flowchart LR
     n_src_file_picker_c__fpk_parent(["fpk_parent"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_file_picker_c__fpk_label(["fpk_label"])
-    n_include_utf8_step_h__u8_next["utf8_step.u8_next"]
+    n_include_utf8_step_h__u8_decode["utf8_step.u8_decode"]
+    n_include_utf8_step_h__u8_is_hidden["utf8_step.u8_is_hidden"]
     n_src_file_picker_c__fpk_parent -.-> n_src_wamr_glue_c__memcpy
-    n_src_file_picker_c__fpk_label -.-> n_include_utf8_step_h__u8_next
+    n_src_file_picker_c__fpk_label -.-> n_include_utf8_step_h__u8_decode
+    n_src_file_picker_c__fpk_label -.-> n_include_utf8_step_h__u8_is_hidden
     n_src_file_picker_c__fpk_label -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -161,7 +163,7 @@ The directory above an absolute path; "/" is its own. -1 when it does not fit or
 
 ### `fpk_label`
 
-`function` | [src/file_picker.c:162](../../src/file_picker.c#L162)
+`function` | [src/file_picker.c:146](../../src/file_picker.c#L146)
 
 ```c
 size_t fpk_label(const char *name, char *out, size_t cap)
@@ -183,7 +185,7 @@ Returns its length.
 
 > **Inherited:** Documentation from [`fpk_label`](#fpk_label) (include/file_picker.h:56).
 
-*Calls:* [`u8_next`](include.utf8_step.h.md#u8_next), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`u8_decode`](include.utf8_step.h.md#u8_decode), [`u8_is_hidden`](include.utf8_step.h.md#u8_is_hidden), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -191,7 +193,7 @@ Returns its length.
 
 ### `fpk_size_text`
 
-`function` | [src/file_picker.c:183](../../src/file_picker.c#L183)
+`function` | [src/file_picker.c:167](../../src/file_picker.c#L167)
 
 ```c
 void fpk_size_text(uint64_t bytes, char *out, size_t cap)
@@ -215,7 +217,7 @@ void fpk_size_text(uint64_t bytes, char *out, size_t cap)
 
 ### `fpk_build`
 
-`function` | [src/file_picker.c:195](../../src/file_picker.c#L195)
+`function` | [src/file_picker.c:179](../../src/file_picker.c#L179)
 
 ```c
 int fpk_build(double win_w, double win_h, double top, size_t n_places, size_t n_rows, fpk_layout *l)
@@ -244,7 +246,7 @@ Lays the panel out centred in the area under y = top. -1 (*l zeroed) when it doe
 
 ### `fpk_hit`
 
-`function` | [src/file_picker.c:225](../../src/file_picker.c#L225)
+`function` | [src/file_picker.c:209](../../src/file_picker.c#L209)
 
 ```c
 fpk_part fpk_hit(const fpk_layout *l, size_t first, double x, double y, size_t *index)
@@ -270,7 +272,7 @@ fpk_part fpk_hit(const fpk_layout *l, size_t first, double x, double y, size_t *
 
 ### `fpk_scroll`
 
-`function` | [src/file_picker.c:245](../../src/file_picker.c#L245)
+`function` | [src/file_picker.c:229](../../src/file_picker.c#L229)
 
 ```c
 size_t fpk_scroll(const fpk_layout *l, size_t first, long row)
@@ -296,7 +298,7 @@ The first row in view so that row is visible; row -1 only clamps.
 
 ### `fpk_type`
 
-`function` | [src/file_picker.c:256](../../src/file_picker.c#L256)
+`function` | [src/file_picker.c:240](../../src/file_picker.c#L240)
 
 ```c
 long fpk_type(const fpk_entry *e, size_t n, size_t from, const char *prefix, size_t len)

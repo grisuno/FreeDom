@@ -105,8 +105,8 @@ insignia de la anterior.
 
 ## Estrella de marcador (tanda 102)
 
-Como Firefox, la píldora lleva a la DERECHA una estrella (`star`, `CHL_PART_STAR`) que alterna el
-marcador de la página actual (el mismo `prefs_bookmark_toggle` que `Ctrl+B`). Vacía si la URL no
+Como Firefox, la píldora lleva a la DERECHA una estrella (`star`, `CHL_PART_STAR`) que guarda la
+página actual y abre su panel (como `Ctrl+B`; `spec/bookmarks.md` §5). Vacía si la URL no
 está guardada, rellena con el color de acento si lo está; oculta en páginas internas (`about:`),
 donde no hay nada que guardar. El texto de la URL termina antes de la estrella.
 
@@ -114,7 +114,7 @@ donde no hay nada que guardar. El texto de la URL termina antes de la estrella.
   derecho, sin tocar la insignia, y `chl_hit` sobre ella da `STAR`.
 - **Dado** una píldora de menos de `CHL_STAR_MIN_URL` px, **entonces** `star` mide 0 (no se pinta
   ni se pulsa) y la píldora entera sigue siendo `URL`.
-- Los marcadores viven cifrados en el perfil (AEAD + Argon2id); la estrella no abre red.
+- Los marcadores viven cifrados en el perfil (`bookmarks.bin`, AEAD + Argon2id); la estrella no abre red.
 
 ## Título de una pestaña sin `<title>` (tanda 102)
 

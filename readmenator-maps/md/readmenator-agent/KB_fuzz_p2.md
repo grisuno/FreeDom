@@ -1,5 +1,78 @@
-# Subsystem: fuzz (page 2 of 2)
+# Subsystem: fuzz (page 2 of 3)
 Previous: [KB_fuzz.md](KB_fuzz.md)
+
+## fuzz/fuzz_image_decode.c
+- Doc: poke_and_free: Touch every claimed pixel corner so the sanitizer flags an out-of-bounds extent...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `poke_and_free` (function, line 22) `static void poke_and_free(img_pixels *px)`
+  - `LLVMFuzzerTestOneInput` (function, line 33) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/image_decode.h`, `include/svg_raster.h`
+
+## fuzz/fuzz_img_memo.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fr` (function, line 12) `static void fr(void *v)`
+  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/img_memo.h`
+
+## fuzz/fuzz_import_map.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fres` (function, line 17) `static int fres(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
+  - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/import_map.h`
+
+## fuzz/fuzz_inner_scroll.c
+- Doc: libFuzzer harness for inner_scroll (spec/inner_scroll.md): arbitrary doubles, contract checked...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `take` (function, line 10) `static double take(const uint8_t **d, size_t *n)`
+  - `LLVMFuzzerTestOneInput` (function, line 17) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/inner_scroll.h`
+
+## fuzz/fuzz_input_queue.c
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/input_queue.h`
+
+## fuzz/fuzz_js_dom.c
+- Doc: run: if (f == NULL) return; (void)fwrite(P.trail, 1, P.trail_len, f); (void)fclose(f); } static...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fz_dom_parent` (function, line 85) `static dom_node_id fz_dom_parent(void *ctx, dom_node_id n)`
+  - `page_drop` (function, line 89) `static void page_drop(void)`
+  - `page_open` (function, line 100) `static int page_open(void)`
+  - `trail_save` (function, line 148) `static void trail_save(const char *report)`
+  - `trail_add` (function, line 156) `static void trail_add(const uint8_t *data, size_t size)`
+  - `run` (function, line 165) `static int run(const uint8_t *data, size_t size)`
+  - `one` (function, line 228) `static void one(const uint8_t *data, size_t size)`
+  - `replay` (function, line 235) `static void replay(const char *path)`
+  - `LLVMFuzzerInitialize` (function, line 253) `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+  - `LLVMFuzzerTestOneInput` (function, line 263) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `PAGE_INPUTS` (macro, line 45) `#define PAGE_INPUTS`
+  - `PAGE_MAX_NODES` (macro, line 46) `#define PAGE_MAX_NODES`
+  - `TRAIL_MAX` (macro, line 47) `#define TRAIL_MAX`
+  - `TRAIL_FILE` (macro, line 48) `#define TRAIL_FILE`
+- Depends on: `fuzz/lexbor_quarantine.h`, `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_geom.h`, `include/js_native.h`, `include/js_sandbox.h`, `include/js_trusted.h`, `include/url.h`, `include/web_storage.h`
+
+## fuzz/fuzz_js_geom.c
+- Doc: fz_parent_of: trigger UB, and a decoded table must re-encode to a table that decodes again.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fz_parent` (struct, line 17)
+  - `fz_parent_of` (function, line 20) `static dom_node_id fz_parent_of(void *ctx, dom_node_id n)`
+  - `LLVMFuzzerTestOneInput` (function, line 27) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `jg_move` (function, line 45) `jg_move(&t, size % 3u, (const double[6])`
+- Depends on: `include/js_geom.h`
 
 ## fuzz/fuzz_js_sandbox.c
 - Doc: fz_mod: Module host for the fuzzer: every "./" specifier resolves, and "./self.js" loads the...
@@ -58,12 +131,13 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `src` (struct, line 12)
-  - `sink` (struct, line 20)
-  - `rd` (function, line 13) `static int rd(void *c, void *buf, size_t n)`
-  - `wr` (function, line 21) `static int wr(void *c, void *buf, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 34) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/media_frames.h`
+  - `src` (struct, line 13)
+  - `sink` (struct, line 21)
+  - `rd` (function, line 14) `static int rd(void *c, void *buf, size_t n)`
+  - `wr` (function, line 22) `static int wr(void *c, void *buf, size_t n)`
+  - `sound` (function, line 35) `static void sound(const uint8_t *data, size_t size)`
+  - `LLVMFuzzerTestOneInput` (function, line 49) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/media_frames.h`, `include/media_pcm.h`
 
 ## fuzz/fuzz_media_probe.c
 - Layer: utility
@@ -87,6 +161,11 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `LLVMFuzzerTestOneInput` (function, line 156) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
   - `CHECK` (macro, line 17) `#define CHECK(c)`
 - Depends on: `include/motion.h`
+
+## fuzz/fuzz_mp4_remux.c
+- Layer: utility
+- Language: c
+- Depends on: `include/fmp4.h`, `include/mp4_remux.h`
 
 ## fuzz/fuzz_mse_wire.c
 - Layer: utility
@@ -128,7 +207,7 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 ## fuzz/fuzz_page_view.c
 - Layer: presentation
 - Language: c
-- Depends on: `include/freedom_config.h`, `include/html_parse.h`, `include/page_view.h`, `include/sheet_cache.h`
+- Depends on: `fuzz/lexbor_quarantine.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/page_view.h`, `include/sheet_cache.h`
 
 ## fuzz/fuzz_pdf_export.c
 - Layer: utility
@@ -174,6 +253,15 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Layer: utility
 - Language: c
 - Depends on: `include/request_policy.h`
+
+## fuzz/fuzz_resource_gate.c
+- Doc: resource_gate: no crash; without the two headers everything is admitted; the user is never...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
+- Depends on: `include/cookie.h`, `include/resource_gate.h`
 
 ## fuzz/fuzz_scroll_req.c
 - Doc: fuzz_scroll_req -- spec/scroll_req.md: a hostile wire record either decodes to an
@@ -227,6 +315,14 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `take` (function, line 11) `static double take(const uint8_t **d, size_t *n)`
   - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/smooth_scroll.h`
+
+## fuzz/fuzz_sri.c
+- Doc: sri: no crash; a matching sha512 beside anything weaker admits, and a broken sha512 beside...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 9) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/sri.h`
 
 ## fuzz/fuzz_style_set.c
 - Doc: libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md).
@@ -317,6 +413,14 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `LLVMFuzzerTestOneInput` (function, line 59) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/link_nav.h`, `include/url.h`
 
+## fuzz/fuzz_url_clean.c
+- Doc: url_clean: no crash; the result is shorter, stable, and has the same path and fragment.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 9) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/url_clean.h`
+
 ## fuzz/fuzz_url_whatwg.c
 - Doc: Hostile URLs and setter values.
 - Layer: utility
@@ -334,6 +438,17 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/video_controls.h`
 
+## fuzz/fuzz_view_wire.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `file_of` (function, line 18) `static int file_of(void)`
+  - `bytes_of` (function, line 24) `static uint8_t *bytes_of(int fd, size_t *n)`
+  - `links_end` (function, line 33) `static void links_end(const pv_view *v)`
+  - `LLVMFuzzerTestOneInput` (function, line 48) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `include/box_tree.h`, `include/render_doc.h`, `include/view_check.h`, `src/tab_internal.h`
+
 ## fuzz/fuzz_wasm.c
 - Doc: fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export...
 - Layer: utility
@@ -341,6 +456,18 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/freedom_config.h`, `include/wamr_glue.h`
+
+## fuzz/fuzz_web_audio.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `in` (struct, line 16)
+  - `u8` (function, line 17) `static unsigned u8(in *s)`
+  - `number` (function, line 18) `static double number(in *s)`
+  - `at` (function, line 24) `static double at(in *s)`
+  - `run` (function, line 26) `static uint64_t run(const uint8_t *d, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 81) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `src/web_audio_internal.h`
 
 ## fuzz/fuzz_web_request.c
 - Layer: utility
@@ -364,55 +491,5 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/web_store.h`
 
-## fuzz/fuzz_webcrypto.c
-- Doc: webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to
-- Layer: utility
-- Language: c
-- Symbols:
-  - `check_keys` (function, line 15) `static void check_keys(const uint8_t *data, size_t size)`
-  - `check_rsa` (function, line 43) `static void check_rsa(const uint8_t *data, size_t size)`
-  - `check_ciphers` (function, line 55) `static void check_ciphers(const uint8_t *data, size_t size)`
-  - `LLVMFuzzerTestOneInput` (function, line 88) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `MAXN` (macro, line 13) `#define MAXN`
-- Depends on: `include/webcrypto.h`, `include/webcrypto_rsa.h`
 
-## fuzz/fuzz_webext.c
-- Doc: ref_glob: 1 match pattern + URL (the fragment never changes the verdict), 2 glob vs a recursive...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ref_glob` (function, line 18) `static int ref_glob(const char *p, const char *s)`
-  - `cstr` (function, line 32) `static char *cstr(const uint8_t *d, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 41) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/webext.h`
-
-## fuzz/fuzz_webfont.c
-- Doc: libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/webfont.h`
-
-## fuzz/fuzz_webfont_register.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 26) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `FZ_GLYPHS` (macro, line 24) `#define FZ_GLYPHS`
-- Depends on: `include/text_shape.h`, `include/webfont.h`
-
-## fuzz/fuzz_wire_identity.c
-- Doc: wire_identity (spec/wire_identity.md) over hostile header lists and extension bodies.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `MAXH` (macro, line 10) `#define MAXH`
-- Depends on: `include/wire_identity.h`
-
-## fuzz/fuzz_zip_read.c
-- Layer: utility
-- Language: c
-- Depends on: `include/webext.h`, `include/zip_read.h`
-
+Next: [KB_fuzz_p3.md](KB_fuzz_p3.md)

@@ -312,7 +312,7 @@ Errs on the side of true; with no sheet to ask, only a moved focus counts.
 `function` | [include/css_chain.h:127](../../include/css_chain.h#L127)
 
 ```c
-* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size (the pseudo inherits it) and * inherited el's own custom-property chain (NULL = none).
+* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size (the pseudo inherits it) and * inherited el's own custom-property chain (NULL = none);
 ```
 
 **Returns:** `* generated`

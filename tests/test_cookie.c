@@ -116,12 +116,22 @@ static void test_document(void **state) {
     free(s);
 }
 
+static void test_clear_site_data(void **state) {
+    (void)state;
+    assert_int_equal(ck_clears(NULL), 0);
+    assert_int_equal(ck_clears("Clear-Site-Data: \"cookies\"\r\n"), CK_CLEAR_COOKIES);
+    assert_int_equal(ck_clears("a: b\nclear-site-data: \"cache\" ,\t\"storage\"\n"), CK_CLEAR_STORAGE);
+    assert_int_equal(ck_clears("clear-site-data: \"storage\"\nclear-site-data: \"cookies\""), CK_CLEAR_COOKIES | CK_CLEAR_STORAGE);
+    assert_int_equal(ck_clears("clear-site-data: \"*\"\n"), CK_CLEAR_COOKIES | CK_CLEAR_STORAGE);
+    assert_int_equal(ck_clears("clear-site-data: cookies, \"Cookies\", *\nx-clear-site-data: \"*\"\nclear-site-data:"), 0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_script_writes), cmocka_unit_test(test_script_refusals),
         cmocka_unit_test(test_long_values),   cmocka_unit_test(test_dates),
         cmocka_unit_test(test_matching),      cmocka_unit_test(test_http_only_is_not_a_scripts),
-        cmocka_unit_test(test_document),
+        cmocka_unit_test(test_document),      cmocka_unit_test(test_clear_site_data),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

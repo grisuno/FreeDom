@@ -1493,7 +1493,8 @@ const pv_box_def *pv_box_at(const pv_view *v, size_t i);
 
 
 /* Internal scheme of the src of a live <iframe> run (a PV_IMAGE): the frame's own document is its
- * pixels, never a fetched image (spec/frame_broker.md section 5). No <img> can resolve it. */
+ * pixels, never a fetched image (spec/frame_broker.md section 5). No <img> can resolve it. "N:" (the frame's
+ * token, data-fzf) comes before the src. */
 #define PV_FRAME_SCHEME "freedom-frame:"
 /* An inline <svg> whose `height` is a percentage of a containing block the worker cannot size
  * (an absolutely positioned wrapper of an auto-height box, CSS 2.1 10.5) carries it in its img_h as

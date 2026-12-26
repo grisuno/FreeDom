@@ -76,8 +76,8 @@ flowchart LR
     n_include_json_lite_h__jsl_get_str["json_lite.jsl_get_str"]
     n_include_webext_h__wx_path_ok["webext.wx_path_ok"]
     n_src_shims_clone_js__fail["clone.fail"]
-    n_src_ext_api_c__xa_tab_events(["xa_tab_events"])
-    n_include_ext_buf_h__xb_puts["ext_buf.xb_puts"]
+    n_src_ext_api_c__xa_set_tabs(["xa_set_tabs"])
+    n_include_bookmarks_h__dups["bookmarks.dups"]
     n_src_ext_api_c__xa_call --> n_src_ext_api_c__xa_result_free
     n_src_ext_api_c__xa_wire --> n_src_ext_api_c__xa_call
     n_src_ext_api_c__xa_add_ext -.-> n_include_json_lite_h__jsl_first
@@ -101,7 +101,7 @@ flowchart LR
     n_src_ext_api_c__XA_NO_ACCESS -.-> n_include_webext_h__wx_path_ok
     n_src_ext_api_c__XA_NO_ACCESS -.-> n_src_json_lite_c__jsl_type_of
     n_src_ext_api_c__XA_NO_ACCESS -.-> n_src_shims_clone_js__fail
-    n_src_ext_api_c__xa_tab_events -.-> n_include_ext_buf_h__xb_puts
+    n_src_ext_api_c__xa_set_tabs -.-> n_include_bookmarks_h__dups
 ```
 
 ## Structs
@@ -434,6 +434,8 @@ The window's tabs now, for tabs.query/tabs.get.
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`xa_set_tabs`](#xa_set_tabs) (include/ext_api.h:143).
+
+*Calls:* [`dups`](include.bookmarks.h.md#dups)
 
 ---
 

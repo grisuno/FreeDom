@@ -233,6 +233,49 @@ int host_list_edit(browser_window *w, int sel, const char *host, int add) {
     return r;
 }
 
+int host_list_ensure(browser_window *w, int sel, const char *host, int *added) {
+    if (hb_is_allowlisted(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, host)) return 0;
+    int r = host_list_edit(w, sel, host, 1);
+    if (r == LIST_APPENDED) *added = 1;
+    return (r == LIST_APPENDED || r == LIST_DUPLICATE) ? 0 : -1;
+}
+
+int site_trusted(const browser_window *w, const char *host) {
+    return hb_is_allowlisted(w->hosts, host) && hb_is_allowlisted(w->js_hosts, host);
+}
+
+/* Takes off a list the entry that covers host: itself or a domain above it. */
+static int host_list_uncover(browser_window *w, int sel, const char *host) {
+    for (const char *d = host; d != NULL && hb_is_allowlisted(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, host);) {
+        if (hb_lists(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, HB_LIST_ALLOW, d) && host_list_edit(w, sel, d, 0) != LIST_APPENDED)
+            return -1;
+        d = strchr(d, '.');
+        if (d != NULL) ++d;
+    }
+    return hb_is_allowlisted(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, host) ? -1 : 0;
+}
+
+int site_trust(browser_window *w, const char *host, int on) {
+    char msg[HE_MAX_HOST + 96];
+    int ok, allow_new = 0, js_new = 0;
+    if (on) {
+        ok = host_list_ensure(w, HOSTLIST_ALLOW, host, &allow_new) == 0 && host_list_ensure(w, HOSTLIST_JS, host, &js_new) == 0;
+        if (!ok && allow_new) (void)host_list_edit(w, HOSTLIST_ALLOW, host, 0);
+    } else {                                     /* JavaScript first: what is left if the other fails is the lesser grant */
+        ok = host_list_uncover(w, HOSTLIST_JS, host) == 0;
+        ok = host_list_uncover(w, HOSTLIST_ALLOW, host) == 0 && ok;
+    }
+    snprintf(msg, sizeof msg, !ok ? "%s: the site lists could not be written." : on ? "%s is a trusted site now."
+                                                                                    : "%s is no longer a trusted site.", host);
+    browser_set_status(&w->bs, msg, now_ms());
+    return ok;
+}
+
+int page_listable_host(const browser_window *w, char *host, size_t cap) {
+    char line[HE_MAX_HOST + 2];
+    return rp_host_of(browser_current_url(&w->bs), host, cap) == 0 && he_make_line(host, line, sizeof line) == HE_OK;
+}
+
 /* Commits the queued auto-allow hosts to allow.conf and reloads the filter. GUI thread only, and
  * only where no fetch thread is alive (after the page's image pass). */
 void aa_commit(browser_window *w) {
@@ -345,7 +388,14 @@ void omni_refresh(browser_window *w) {
         w->omni_sel = -1;
         return;
     }
-    int n = prefs_suggest(&w->prefs, w->bs.url_bar, (char *)w->omni_sugg,
+    bm_id hit[256];
+    prefs_entry marks[256];
+    size_t nm = 0, hits = bm_search(w->bookmarks, w->bs.url_bar, hit, sizeof hit / sizeof hit[0]);
+    for (size_t i = 0; i < hits; ++i) {
+        bm_info x;
+        if (bm_get(w->bookmarks, hit[i], &x) == 0) marks[nm++] = (prefs_entry){ (char *)x.url, (char *)x.title };
+    }
+    int n = prefs_suggest(&w->prefs, marks, nm, w->bs.url_bar, (char *)w->omni_sugg,
                           sizeof w->omni_sugg[0], OMNI_MAX_SUGG);
     if (n < OMNI_MAX_SUGG && w->favorites != NULL) {
         char more[OMNI_MAX_SUGG][HE_MAX_HOST + 1];
@@ -398,30 +448,8 @@ void remember_visit(browser_window *w, const char *url) {
  * page is not bookmarked, 2 it is (spec/chrome_layout.md, tanda 102). */
 int bookmark_star_state(const browser_window *w) {
     const char *url = browser_current_url(&w->bs);
-    if (url == NULL || url[0] == '\0' || strncmp(url, "about:", 6) == 0) return 0;
-    return (prefs_bookmark_index(&w->prefs, url) >= 0) ? 2 : 1;
-}
-
-/* Ctrl+B / menu: toggles a bookmark for the current page (title from the page). */
-void bookmark_toggle_current(browser_window *w) {
-    const char *url = browser_current_url(&w->bs);
-    if (url == NULL || url[0] == '\0' || strncmp(url, "about:", 6) == 0) {
-        browser_set_status(&w->bs, "Nothing to bookmark here.", now_ms());
-        redraw(w);
-        return;
-    }
-    int added = 0;
-    prefs_status ps = prefs_bookmark_toggle(&w->prefs, url, w->bs.page_title, &added);
-    if (ps == PREFS_ERR_FULL) {
-        browser_set_status(&w->bs, "Bookmark list is full.", now_ms());
-    } else if (ps != PREFS_OK) {
-        browser_set_status(&w->bs, "Cannot bookmark this URL.", now_ms());
-    } else {
-        if (w->profile_rw) profile_save(&w->profile, &w->prefs);
-        browser_set_status(&w->bs, added ? "Bookmarked. See Bookmarks & history in the menu."
-                                         : "Bookmark removed.", now_ms());
-    }
-    redraw(w);
+    if (!bm_url_ok(url)) return 0;
+    return bm_find_url(w->bookmarks, url) != BM_NONE ? 2 : 1;
 }
 
 /* Copies a proxy "host:port" into dst: if the env value is unset/empty the default is
@@ -886,6 +914,7 @@ nr_route apply_route(const browser_window *w, const char *url, sf_config *cfg) {
         cfg->proxy_type = SF_PROXY_HTTP;
         cfg->proxy_address = w->i2p_addr;
     }
+    cfg->doh = w->prefs.doh;
     /* An overlay realm routed through its proxy may use plain http (the overlay
      * authenticates + encrypts by address). Only i2p opts in today; onion stays https. */
     if (r == NR_ROUTE_TOR || r == NR_ROUTE_I2P)
@@ -1031,6 +1060,8 @@ static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_
     if (n < sizeof p->from) memcpy(p->from, from, n + 1);
     else if (rqm_origin_of(from, p->from, sizeof p->from) != 0) p->from[0] = '\0';
     p->cfg.referrer_url = p->from;
+    if (rqm_origin_of(top, p->top, sizeof p->top) != 0) p->top[0] = '\0';
+    p->cfg.top_url = p->top;
 }
 
 /* An extension's own page asks (spec/ext_pages.md): gui_sub_perform serves its package, never
@@ -1284,6 +1315,12 @@ static int gui_sub_perform(gui_sub_prep *p, const char *top, uint64_t *id, char 
     if (s == SF_OK && wv == WR_CANCEL) s = SF_ERR_CANCELLED;
     ext_request_done(&q, s == SF_OK ? (int)resp.http_code : 0);
     if (s != SF_OK) { sf_response_free(&resp); return -1; }
+    if (!rsg_admits(p->cfg.dest, p->from[0] ? p->from : NULL, resp.final_url != NULL ? resp.final_url : abs,
+                    resp.content_type, resp.headers)) {
+        if (getenv("FREEDOM_TRACE_FETCH") != NULL) fprintf(stderr, "fetch[gui] %s -> refused by its own headers\n", abs);
+        sf_response_free(&resp);
+        return -1;
+    }
     return gui_sub_deliver(&resp, out_status, out_body, out_body_len, out_ctype);
 }
 

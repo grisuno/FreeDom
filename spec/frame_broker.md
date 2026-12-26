@@ -33,7 +33,8 @@ la carga/pintado del iframe y el acceso DOM directo (cross-origin siempre denega
 ## 4. `frame_host` (`fh_`) -- el lado padre que conecta workers y corredor
 Un `fh_host` por documento top trusted. Mantiene un `fbk_table` y **una pestana-worker por frame**
 (`tab_open`, confinada como cualquier otra). Entradas: las ops que el worker anota
-(`tab_ws_op` kinds `FRAME_OPEN` / `FRAME_CLOSE` / `FRAME_POST`).
+(`tab_ws_op` kinds `FRAME_OPEN` / `FRAME_CLOSE` / `FRAME_POST`). `FRAME_OPEN` lleva `url` o
+`url<TAB>valor-de-sandbox`; qué se le permite al marco: `spec/frame_policy.md`.
 - Dado `FRAME_OPEN` (token, url): `fbk_add`, baja el HTML por el **mismo fetcher con politica** de la
   pagina (`tab_fetch_fn`), carga el worker con `tab_set_frame_id(id)` y procesa las ops de su carga.
   Falla (fetch, fbk, worker) => el frame no existe (fail-closed, sin huecos en el arbol).
@@ -58,7 +59,7 @@ Un `fh_host` por documento top trusted. Mantiene un `fbk_table` y **una pestana-
 ## 5. Pintado del frame (tanda 75, 2026-10-27)
 
 - Dado un `<iframe src>` que el worker de un host allow∩js marco como vivo (`data-fzf`), cuando se arma
-  la vista, entonces es un run `PV_IMAGE` de **elemento reemplazado** con `src = "freedom-frame:" + src`
+  la vista, entonces es un run `PV_IMAGE` de **elemento reemplazado** con `src = "freedom-frame:" + token + ":" + src` (§14)
   y tamano `width`/`height`/CSS (por defecto 300x150). Sin la marca sigue siendo el enlace
   "Embedded frame: ..." de siempre.
 - Dado ese esquema interno, `render_doc` lo permite solo con imagenes activas (trusted ya las tiene) y
@@ -215,6 +216,19 @@ Caso: el desafío de reCAPTCHA (`bframe`, `name="c-x"`) hace `parent.frames["a-x
   (`test_viewport_change_fires_resize`); un reproductor que se coloca con `innerHeight` lo necesita.
 - Su motor MSE: `spec/mse.md`.
 
+### 12a. La caja se conoce desde el primer script (tanda 168)
+
+- **Dado** un frame que carga, **entonces** su hilo pregunta a la ventana por su caja antes de ejecutar nada
+  (`fh_set_layout`, `view` NULL): `innerWidth`, `vh` y `@media` son los suyos desde la primera línea (eran 1920×1080).
+- **Dado** un script de carga que mide, **entonces** la ventana maqueta el documento del frame en esa caja
+  (`TAG_LAYOUT`, `spec/js_geom.md` §11); antes todo medía 0. Sin caja en la página actual nadie contesta y sigue como antes.
+- **Dado** un iframe añadido por el autor o por un script, **entonces** la vista que viaja con su apertura ya lo trae
+  marcado (`jt_scan_frames` antes de derivarla).
+- **Dado** `width:0; height:0` (o los atributos a 0), **entonces** mide 1×1, lo mínimo que se pinta, no 300×150
+  (`frame_zero_size`).
+- Un frame dentro de otro también (§14). Fuera de alcance: el modo headless sigue sin medida durante la carga.
+- Prueba: `test_loading_frame_knows_its_box`.
+
 ### 12b. `vh` y `@media` del frame (tanda 149)
 
 El frame se carga antes de conocer su caja. Cuando llega la geometría (`OP_GEOM`), el worker de un frame
@@ -251,3 +265,17 @@ redirección gana si lo trae). hCaptcha pasa su configuración en el fragmento: 
 - **Dado** una cola a más de la mitad, **entonces** se entrega aunque haya que esperar: un mensaje no se pierde.
 
 Reddit al cargar: de 2,5–3,8 s de ventana bloqueada a 0 en tres cargas (`make gstall`).
+
+## 14. Cada frame tiene su nombre, y los frames se anidan (tanda 169)
+
+- El pintor nombra un frame por los tokens de sus `<iframe>` (`data-fzf`) desde la página hacia abajo, y su dirección:
+  `3.1:https://…` (`fh_name_url`, `slot_named`). Por dirección sola, dos iframes de la misma eran uno.
+- **Dado** dos `<iframe>` con el mismo `src`, **entonces** cada uno pinta su documento, mide su caja y recibe sus clics.
+- **Dado** un `<iframe>` dentro del documento de un frame, **entonces** se pinta en su caja (`frame_window_in`; su imagen se
+  dibuja al conocer la caja, en `blit_frame_box`), conoce su tamaño desde el primer script (`frame_box`) y recibe el
+  puntero con las coordenadas de las dos cajas compuestas (`frame_node_at`). Antes no se pintaba ni se podía pulsar.
+- **Dado** un `<iframe>` más estrecho que su fila, centrado o dentro de una línea de texto, **entonces** el clic usa el
+  rectángulo que pintó el pintor (`frame_in_row`). Antes la coordenada x se escalaba con el ancho de la fila, y el que iba en
+  una línea no recibía ninguno.
+- Un token falsificado por la página solo puede nombrar otro frame de esa misma página: no abre nada.
+- Prueba: `test_same_address_frames_are_told_apart`. Pintado, medida y clic, solo en la ventana real.

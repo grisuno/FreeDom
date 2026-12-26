@@ -1,6 +1,10 @@
 # Especificación: `prefs`
 
 > Hito 10 — Persistencia de preferencias, marcadores e historial (lado puro).
+>
+> **Desde 2026-12-26 los marcadores viven en `bookmarks.bin`** (`spec/bookmarks.md`). Aquí `prefs_state.bookmarks` solo
+> lee los de un perfil antiguo para migrarlos; `prefs_suggest` recibe los actuales como argumento y `about:bookmarks`
+> es un panel nativo.
 > Metodología: SDD + TDD. `tests/test_prefs.c` debe fallar (no enlaza) hasta que exista
 > `src/prefs.c`.
 
@@ -91,15 +95,12 @@ prefs_status prefs_history_add(prefs_state *p, const char *url);
  * Prioridad: marcadores-prefijo, historial-prefijo, marcadores-subcadena (URL o
  * titulo), historial-subcadena. "Prefijo" tambien casa saltando el esquema y un
  * "www." inicial. query "" casa todo (marcadores primero). Puro, sin I/O. */
-int prefs_suggest(const prefs_state *p, const char *query,
+int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query,
                   char *out, size_t row_len, int max_rows);
 
-/* Pagina interna "about:bookmarks": HTML propio con los marcadores y las ultimas
- * PREFS_PAGE_HISTORY visitas como links. TODO texto hostil (titulos, URLs) va
- * escapado (&<>"'). El HTML resultante se renderiza por el pipeline normal
- * (worker confinado), nunca se interpreta en el lado confiable. */
-#define PREFS_PAGE_HISTORY 50u
-prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len);
+/* Quita una visita; vacia los marcadores antiguos una vez migrados. */
+void prefs_history_remove(prefs_state *p, size_t i);
+void prefs_bookmarks_clear(prefs_state *p);
 ```
 
 ## 3. Formato serializado v1
@@ -153,10 +154,7 @@ h\t<url>
   **entonces** es un no-op (`PREFS_OK`, sin reordenar ni duplicar).
 - **Dado** el historial lleno (`PREFS_MAX_HISTORY`), **cuando** entra una visita nueva,
   **entonces** se descarta la más antigua (FIFO por el fondo).
-- **Dado** cualquier contenido en el estado, **cuando** se genera la página de marcadores,
-  **entonces** `&<>"'` van escapados en atributos y texto: un título
-  `<script>alert(1)</script>` aparece como texto, jamás como nodo script. (Defensa en
-  profundidad: la página además se renderiza en el worker confinado con JS gateado.)
+- **Dada** una visita, **cuando** se quita (`prefs_history_remove`), **entonces** desaparece solo esa.
 - **Round-trip:** para todo estado alcanzable por la API, `prefs_parse(prefs_format(p))`
   reproduce exactamente los campos, marcadores (orden de inserción) e historial (orden
   más-reciente-primero).
@@ -176,7 +174,7 @@ sobre el tope; claves desconocidas ignoradas; clamps (tema/js/zoom/booleanos); U
 (control bytes, vacía, larga, tab); título hostil limpiado y truncado en frontera UTF-8;
 toggle add/remove; tope de marcadores (`PREFS_ERR_FULL`); dedup/move-to-front/evict del
 historial; `prefs_suggest` (prioridad prefijo-sobre-subcadena, salto de esquema y `www.`,
-match por título, dedup, query vacía, filas cortas); escapado de la página de marcadores;
+match por título, dedup, query vacía, filas cortas); quitar una visita y vaciar los marcadores migrados;
 args NULL; `prefs_free` idempotente.
 
 ## 7. Fuera de alcance

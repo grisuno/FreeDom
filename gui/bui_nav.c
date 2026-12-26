@@ -34,11 +34,24 @@ void do_load_as(browser_window *w, const char *url, nav_cause why) {
     w->nav_why = NAV_TYPED;
 }
 
-/* tab_new for a tab this page opens: the new document's request names its opener. */
-static void tab_new_from_page(browser_window *w, const char *url, nav_cause why) {
-    char *from = (w->cur_top != NULL) ? strdup(w->cur_top) : NULL;
+static int url_trusted(const browser_window *w, const char *url) {
+    char host[256];
+    return url != NULL && rp_host_of(url, host, sizeof host) == 0 && site_trusted(w, host);
+}
+
+void nav_by(browser_window *w, const char *from, int trusted) {
+    int other = from != NULL && (w->cur_top == NULL || strcmp(from, w->cur_top) != 0);
+    w->nav_opener = other ? from : NULL;
+    w->nav_opener_trusted = other && trusted;
+}
+
+/* tab_new for a tab this page, or its frame `by`, opens: the new document's request names its opener. */
+static void tab_new_from_page(browser_window *w, const char *url, nav_cause why, const char *by) {
+    const char *who = (by != NULL) ? by : (w->cur_top != NULL) ? w->cur_top : "about:blank";
+    char *from = strdup(who);
+    if (from == NULL) return;
     w->nav_opener = from;
-    w->nav_opener_trusted = page_trusted(w);
+    w->nav_opener_trusted = (by != NULL) ? url_trusted(w, by) : page_trusted(w);
     w->nav_why = why;
     tab_new(w, url);
     w->nav_why = NAV_TYPED;
@@ -72,7 +85,7 @@ static void follow_link(browser_window *w, const char *href) {
            : snprintf(target, sizeof target, "%s", res.target);
     if (tn < 0 || (size_t)tn >= sizeof target) snprintf(target, sizeof target, "%s", res.target);
     if (rd_link_blank(w->doc, href) && w->tab_count < UI_MAX_TABS) {   /* <a target=_blank> */
-        tab_new_from_page(w, target, NAV_LINK);
+        tab_new_from_page(w, target, NAV_LINK, NULL);
         return;
     }
     if (gui_navigate(w, target) != BROWSER_OK) return;
@@ -93,7 +106,7 @@ void open_link_background(browser_window *w, const char *href) {
     if (res.action != LN_NAVIGATE || w->tab_count >= UI_MAX_TABS) return;
     int from = w->active_tab;
     if (w->bg_open_from != from || w->bg_open_count != w->tab_count) w->bg_open_n = 0;
-    tab_new_from_page(w, res.target, NAV_LINK);
+    tab_new_from_page(w, res.target, NAV_LINK, NULL);
     if (w->active_tab == from) return;           /* not opened (limit, OOM) */
     tab_switch(w, from);
     int to = from + 1 + w->bg_open_n;
@@ -180,6 +193,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
         w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
         fh_set_text(w->live.frames, cvt_layout);
         fh_set_media_decoder(w->live.frames, mf_decode_media, mpc_decode_media);
+        fh_set_layout(w->live.frames, measure_frame, (void *)(intptr_t)w->fetch_pipe[1]);
         fh_set_cookie_jar(w->live.frames, sf_document_cookie);
         fh_set_extensions(w->live.frames, w->webext);
         fh_set_media_engine(w->live.frames, mse_for_frame, mse_close_frame);
@@ -338,8 +352,8 @@ static const char *tab_top_url(const browser_window *w, int idx) {
 
 /* Records a cross-window action for win_drain. Bounded: past the cap the action is dropped (a page
  * cannot grow the queue without limit). */
-void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
-                        const char *data, size_t len) {
+static void win_enqueue_from(browser_window *w, int act, uint32_t dest, int kind, int id,
+                             const char *data, size_t len, const char *from) {
     if (w->win_qn >= sizeof w->win_q / sizeof w->win_q[0] || dest == 0) return;
     char *c = NULL;
     if (data != NULL) {
@@ -349,20 +363,62 @@ void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
         memcpy(c, data, len);
         c[len] = '\0';
     }
+    char *by = (from != NULL) ? strdup(from) : NULL;
+    if (from != NULL && by == NULL) { free(c); return; }
     struct win_act *a = &w->win_q[w->win_qn++];
     a->act = act; a->dest = dest; a->kind = kind; a->id = id; a->data = c; a->len = (c != NULL) ? len : 0;
+    a->from = by;
+}
+
+void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, size_t len) {
+    win_enqueue_from(w, act, dest, kind, id, data, len, NULL);
+}
+
+/* The tab whose page holds frame uid, or -1. */
+static int frame_owner_tab(const browser_window *w, uint32_t uid) {
+    for (int i = 0; i < w->tab_count; ++i) {
+        const page_live *l = (i == w->active_tab) ? &w->live : &w->tab_slots[i].live;
+        if (fh_window_url(l->frames, uid) != NULL) return i;
+    }
+    return -1;
+}
+
+int coop_keeps(const browser_window *w, const rsg_coop_hops *via, rsg_coop_policy next, const char *url) {
+    char origin[RQM_ORIGIN_MAX];
+    if (rqm_origin_of(url, origin, sizeof origin) != 0) origin[0] = '\0';
+    return rsg_coop_keeps_via(w->live.coop, w->live.coop_origin, w->live.coop_fresh, via, next, origin);
+}
+
+void coop_adopt(browser_window *w, const rsg_coop_hops *via, rsg_coop_policy next, const char *url) {
+    if (!coop_keeps(w, via, next, url)) {
+        pl_note notes[PL_MAX_LINKS];
+        const size_t nn = pl_gone(&w->popups, w->live.uid, notes, PL_MAX_LINKS);
+        for (size_t i = 0; i < nn; ++i)
+            win_enqueue(w, WIN_ACT_EVENT, notes[i].dest, TAB_WSE_WIN_CLOSED, notes[i].id, NULL, 0);
+    }
+    w->live.coop = next;
+    w->live.coop_fresh = 0;
+    if (rqm_origin_of(url, w->live.coop_origin, sizeof w->live.coop_origin) != 0) w->live.coop_origin[0] = '\0';
 }
 
 /* Opens a WindowProxy target in a new tab and links it to its opener (token 0 = noopener). "" is
  * about:blank. A link that cannot be recorded leaves the proxy closed. */
-static void popup_open(browser_window *w, uint32_t opener, const char *url, int token) {
+static void popup_open(browser_window *w, uint32_t opener, const char *url, int token, const char *by) {
     int before = w->tab_count;
-    tab_new_from_page(w, (url != NULL && url[0] != '\0') ? url : "about:blank", NAV_SCRIPT);
+    tab_new_from_page(w, (url != NULL && url[0] != '\0') ? url : "about:blank", NAV_SCRIPT, by);
     if (w->tab_count == before) {   /* tab limit: the page sees a blocked popup */
         if (token > 0) win_enqueue(w, WIN_ACT_EVENT, opener, TAB_WSE_WIN_CLOSED, token, NULL, 0);
         return;
     }
     w->live.script_opened = 1;
+    int from = tab_index_of_uid(w, opener);
+    if (from < 0) from = frame_owner_tab(w, opener);
+    if (from >= 0 && from != w->active_tab) {
+        w->live.coop = w->tab_slots[from].live.coop;
+        memcpy(w->live.coop_origin, w->tab_slots[from].live.coop_origin, sizeof w->live.coop_origin);
+        w->live.coop_fresh = 1;
+    }
+    if (token > 0 && from >= 0) wst_copy_scope(w->session_store, w->tab_slots[from].live.uid, w->live.uid);
     if (token > 0 && pl_link(&w->popups, opener, w->live.uid, token) != 0)
         win_enqueue(w, WIN_ACT_EVENT, opener, TAB_WSE_WIN_CLOSED, token, NULL, 0);
 }
@@ -380,15 +436,6 @@ static const char *window_url(const browser_window *w, uint32_t uid) {
         if (u != NULL) return u;
     }
     return NULL;
-}
-
-/* The tab whose page holds frame uid, or -1. */
-static int frame_owner_tab(const browser_window *w, uint32_t uid) {
-    for (int i = 0; i < w->tab_count; ++i) {
-        const page_live *l = (i == w->active_tab) ? &w->live : &w->tab_slots[i].live;
-        if (fh_window_url(l->frames, uid) != NULL) return i;
-    }
-    return -1;
 }
 
 static void win_apply_ops(browser_window *w, const tab_page *page) {
@@ -411,7 +458,7 @@ static void win_apply_ops(browser_window *w, const tab_page *page) {
             if (m != NULL) {
                 memcpy(m, ln.target, ul);
                 memcpy(m + ul, nl, bl);
-                win_enqueue(w, WIN_ACT_POST, w->live.uid, multi, 0, m, ul + bl);
+                win_enqueue_from(w, WIN_ACT_POST, w->live.uid, multi, 0, m, ul + bl, w->cur_top);
                 free(m);
             }
         }
@@ -449,7 +496,7 @@ static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_pa
         win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_WIN_CLOSED, page->open_dropped[i], NULL, 0);
     for (size_t i = 0; i < page->nopen; ++i) {
         const char *u = page->open_urls[i];
-        win_enqueue(w, WIN_ACT_OPEN, uid, 0, page->open_tokens[i], u, strlen(u));
+        win_enqueue_from(w, WIN_ACT_OPEN, uid, 0, page->open_tokens[i], u, strlen(u), url);
     }
     win_apply_ops_as(w, uid, url, 0, page);
 }
@@ -548,7 +595,7 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
                 && now_ms() - w->activation_ms <= UI_ACTIVATION_MS
                 && ln_resolve(self_url, op->data, &ln) == LN_OK && ln.action == LN_NAVIGATE
                 && ln.kind == LN_TARGET_HTTPS)
-                win_enqueue(w, WIN_ACT_NAV, w->live.uid, 0, 0, ln.target, strlen(ln.target));
+                win_enqueue_from(w, WIN_ACT_NAV, w->live.uid, 0, 0, ln.target, strlen(ln.target), self_url);
             continue;
         }
         if (op->kind < TAB_WS_WIN_POST || op->kind > TAB_WS_WIN_NAV || op->id < 0) continue;   /* 12/13: above */
@@ -585,7 +632,7 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
             if (ln_resolve(self_url, op->data, &ln) != LN_OK
                 || ln.action != LN_NAVIGATE
                 || (ln.kind != LN_TARGET_HTTPS && ln.kind != LN_TARGET_FILE)) continue;
-            win_enqueue(w, WIN_ACT_NAV, dest, 0, 0, ln.target, strlen(ln.target));
+            win_enqueue_from(w, WIN_ACT_NAV, dest, 0, 0, ln.target, strlen(ln.target), self_url);
         }
     }
 }
@@ -633,8 +680,10 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
     } else if (a->act == WIN_ACT_RELOAD) {
         load_current(w);
     } else if (a->act == WIN_ACT_NAV && a->data != NULL) {
+        nav_by(w, a->from, url_trusted(w, a->from));
         if (gui_navigate(w, a->data) == BROWSER_OK)
             do_load_as(w, a->data, a->kind == WIN_NAV_BROWSER ? NAV_TYPED : NAV_SCRIPT);
+        nav_by(w, NULL, 0);
     } else if (a->act == WIN_ACT_POST && a->data != NULL) {   /* "url\nbody", gated when queued */
         char *nl = strchr(a->data, '\n');
         if (nl != NULL) {
@@ -643,8 +692,10 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
             char type[160];
             /* Sent by the page's code, but on a press of the user: a navigation of the user's (Sec-Fetch-User). */
             const nav_cause why = (w->activation_ms != 0 && now_ms() - w->activation_ms <= UI_ACTIVATION_MS) ? NAV_LINK : NAV_SCRIPT;
+            nav_by(w, a->from, url_trusted(w, a->from));
             if (a->kind == 0) do_submit_post(w, a->data, nl + 1, bl, FM_CONTENT_TYPE_URLENCODED, why);
             else if (fm_multipart_type(nl + 1, bl, type, sizeof type) == FM_OK) do_submit_post(w, a->data, nl + 1, bl, type, why);
+            nav_by(w, NULL, 0);
         }
     } else if (a->act == WIN_ACT_TICK && w->live.tab_worker != NULL && w->live.js_ticks_left > 0) {
         w->live.js_ticks_left--;
@@ -717,6 +768,7 @@ int win_drain(browser_window *w) {
         int idx = tab_index_of_uid(w, a.dest);
         if (a.act == WIN_ACT_EVENT && a.kind == TAB_WSE_EXT_MSG && ext_inject_drop(w, a.dest, a.id, a.data, a.len)) {
             free(a.data);
+            free(a.from);
             continue;
         }
         if (ext_panel_owns(w, a.dest)) {   /* the extension popup: a window, never a tab */
@@ -728,7 +780,7 @@ int win_drain(browser_window *w) {
             tab_new_as(w, a.data, a.dest);
             if (a.id != 0 && w->active_tab != from) tab_switch(w, from);   /* active: false */
         } else if (a.act == WIN_ACT_OPEN) {   /* a frame's window.open: the frame is the opener */
-            if (frame_owner_tab(w, a.dest) >= 0) popup_open(w, a.dest, a.data, a.id);
+            if (frame_owner_tab(w, a.dest) >= 0) popup_open(w, a.dest, a.data, a.id, a.from);
         } else if (idx >= 0) {
             if (a.act == WIN_ACT_CLOSE) uitab_close(w, idx);
             else if (a.act == WIN_ACT_FOCUS) tab_switch(w, idx);
@@ -740,6 +792,7 @@ int win_drain(browser_window *w) {
             ext_window_gone(w, a.dest);   /* no such window: whoever waits on it is told */
         }
         free(a.data);
+        free(a.from);
     }
     w->win_draining = 0;
     if (ran) redraw(w);
@@ -766,6 +819,7 @@ void focus_follow_page(browser_window *w, dom_node_id node) {
 }
 
 int apply_click_result(browser_window *w, tab_page *page) {
+    collect_page_storage(w, page);   /* first: the same handler may leave for another page */
     char js_frag[ANC_MAX_FRAGMENT];
     const char *jf = js_same_doc_fragment(w, page);
     int js_frag_set = (jf != NULL && snprintf(js_frag, sizeof js_frag, "%s", jf) >= 0);
@@ -812,7 +866,6 @@ int apply_click_result(browser_window *w, tab_page *page) {
     /* Handlers may have (re)armed timers: schedule the next tick from the report. */
     schedule_js_tick(w, page->next_timer_ms);
     apply_history_ops(w, page);
-    collect_local_storage(w, page);
     ws_apply_ops(w, page);
     /* window.scrollTo/scrollBy/scrollIntoView (spec/scroll_req.md), on the view just built. */
     if (w->live.tab_worker != NULL) (void)scroll_apply_request(w, &page->scroll, page->scroll_handles, 1);
@@ -823,7 +876,9 @@ int apply_click_result(browser_window *w, tab_page *page) {
         win_enqueue(w, WIN_ACT_EVENT, w->live.uid, TAB_WSE_WIN_CLOSED, page->open_dropped[i], NULL, 0);
     if (page->nopen > 0) {
         uint32_t opener = w->live.uid;
-        for (size_t i = 0; i < page->nopen; ++i) popup_open(w, opener, page->open_urls[i], page->open_tokens[i]);
+        char *by = strdup(w->cur_top != NULL ? w->cur_top : "about:blank");   /* the first one changes the page in front */
+        for (size_t i = 0; by != NULL && i < page->nopen; ++i) popup_open(w, opener, page->open_urls[i], page->open_tokens[i], by);
+        free(by);
         return 1;
     }
     if (page->hist_go != 0 && w->hist_depth < HIST_STEP_DEPTH_MAX) {

@@ -39,7 +39,7 @@ classDiagram
 
 ### `am_item`
 
-`struct` | [include/app_menu.h:52](../../include/app_menu.h#L52)
+`struct` | [include/app_menu.h:53](../../include/app_menu.h#L53)
 
 ```c
 typedef struct am_item
@@ -51,7 +51,7 @@ typedef struct am_item
 
 ### `am_rect`
 
-`struct` | [include/app_menu.h:59](../../include/app_menu.h#L59)
+`struct` | [include/app_menu.h:60](../../include/app_menu.h#L60)
 
 ```c
 typedef struct am_rect { double x, y, w, h; } am_rect;
@@ -63,7 +63,7 @@ typedef struct am_rect { double x, y, w, h; } am_rect;
 
 ### `am_layout`
 
-`struct` | [include/app_menu.h:61](../../include/app_menu.h#L61)
+`struct` | [include/app_menu.h:62](../../include/app_menu.h#L62)
 
 ```c
 typedef struct am_layout
@@ -89,7 +89,7 @@ typedef enum am_action
 
 ### `am_part`
 
-`enum` | [include/app_menu.h:44](../../include/app_menu.h#L44)
+`enum` | [include/app_menu.h:45](../../include/app_menu.h#L45)
 
 ```c
 typedef enum am_part
@@ -103,7 +103,7 @@ typedef enum am_part
 
 ### `action`
 
-`type_alias` | [include/app_menu.h:51](../../include/app_menu.h#L51)
+`type_alias` | [include/app_menu.h:52](../../include/app_menu.h#L52)
 
 ```c
 typedef struct am_item { am_action action;
@@ -115,7 +115,7 @@ typedef struct am_item { am_action action;
 
 ### `h`
 
-`type_alias` | [include/app_menu.h:58](../../include/app_menu.h#L58)
+`type_alias` | [include/app_menu.h:59](../../include/app_menu.h#L59)
 
 ```c
 typedef struct am_rect { double x, y, w, h;
@@ -127,7 +127,7 @@ typedef struct am_rect { double x, y, w, h;
 
 ### `panel`
 
-`type_alias` | [include/app_menu.h:60](../../include/app_menu.h#L60)
+`type_alias` | [include/app_menu.h:61](../../include/app_menu.h#L61)
 
 ```c
 typedef struct am_layout { am_rect panel;
@@ -141,7 +141,7 @@ typedef struct am_layout { am_rect panel;
 
 ### `am_count`
 
-`function` | [include/app_menu.h:69](../../include/app_menu.h#L69)
+`function` | [include/app_menu.h:70](../../include/app_menu.h#L70)
 
 ```c
 int am_count(void);
@@ -159,7 +159,7 @@ Number of rows (separators included).
 
 ### `am_item_at`
 
-`function` `const` | [include/app_menu.h:72](../../include/app_menu.h#L72)
+`function` `const` | [include/app_menu.h:73](../../include/app_menu.h#L73)
 
 ```c
 const am_item *am_item_at(int row);
@@ -183,7 +183,7 @@ Row i, or NULL when out of range.
 
 ### `am_row_of`
 
-`function` | [include/app_menu.h:75](../../include/app_menu.h#L75)
+`function` | [include/app_menu.h:76](../../include/app_menu.h#L76)
 
 ```c
 int am_row_of(am_action a);
@@ -205,7 +205,7 @@ The row of an action (its first occurrence), or -1.
 
 ### `height`
 
-`function` | [include/app_menu.h:78](../../include/app_menu.h#L78)
+`function` | [include/app_menu.h:79](../../include/app_menu.h#L79)
 
 ```c
 * bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are treated as 0. out == NULL is a no-op. */ void am_compute(double right, double top, doubl
@@ -226,7 +226,7 @@ The row of an action (its first occurrence), or -1.
 
 ### `am_hit`
 
-`function` | [include/app_menu.h:85](../../include/app_menu.h#L85)
+`function` | [include/app_menu.h:86](../../include/app_menu.h#L86)
 
 ```c
 int am_hit(const am_layout *l, double x, double y, am_part *part);
@@ -253,7 +253,7 @@ The row under (x, y), or -1 outside the panel. *part (may be NULL) receives whic
 
 ### `am_step`
 
-`function` | [include/app_menu.h:89](../../include/app_menu.h#L89)
+`function` | [include/app_menu.h:90](../../include/app_menu.h#L90)
 
 ```c
 int am_step(int row, int dir);

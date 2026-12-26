@@ -1,12 +1,12 @@
 # `src/mse_player.c`
 
-> Source: [src/mse_player.c:1](../../src/mse_player.c#L1) | language `c` | coverage 51.9% | [API index](../index.md)
+> Source: [src/mse_player.c:1](../../src/mse_player.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`pic`](#pic), [`track`](#track), [`player`](#player), [`msp_hub`](#msp_hub)
 - **Type Aliases:** [`pts`](#pts), [`player`](#player)
-- **Functions:** [`queue_pic`](#queue_pic), [`msp_request`](#msp_request), [`msp_advance`](#msp_advance), [`msp_next_ms`](#msp_next_ms), [`msp_lock_frame`](#msp_lock_frame), [`msp_video_size`](#msp_video_size), [`msp_size_serial`](#msp_size_serial), [`msp_unlock_frame`](#msp_unlock_frame), [`msp_new`](#msp_new), [`msp_ref`](#msp_ref), [`msp_stop`](#msp_stop), [`msp_unref`](#msp_unref)
+- **Functions:** [`queue_pic`](#queue_pic), [`msp_request`](#msp_request), [`msp_advance`](#msp_advance), [`msp_next_ms`](#msp_next_ms), [`msp_lock_frame`](#msp_lock_frame), [`msp_video_size`](#msp_video_size), [`msp_get_state`](#msp_get_state), [`msp_size_serial`](#msp_size_serial), [`msp_unlock_frame`](#msp_unlock_frame), [`msp_new`](#msp_new), [`msp_ref`](#msp_ref), [`msp_stop`](#msp_stop), [`msp_unref`](#msp_unref)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`PICS`](#pics), [`AUDIO_LEAD_US`](#audio_lead_us), [`RESUME_US`](#resume_us), [`POLL_MS`](#poll_ms), [`MAX_PCM`](#max_pcm), [`MAX_PIC_BYTES`](#max_pic_bytes), [`GET`](#get)
 
 ## Type Diagram
@@ -39,9 +39,12 @@ flowchart LR
     n_src_mse_player_c__msp_unlock_frame(["msp_unlock_frame"])
     n_src_mse_player_c__GET(["GET"])
     n_include_util_h__read_full["util.read_full"]
+    n_src_mse_player_c__msp_new(["msp_new"])
+    n_include_audio_sink_h__aus_init["audio_sink.aus_init"]
     n_src_mse_player_c__msp_video_size --> n_src_mse_player_c__msp_lock_frame
     n_src_mse_player_c__msp_video_size --> n_src_mse_player_c__msp_unlock_frame
     n_src_mse_player_c__GET -.-> n_include_util_h__read_full
+    n_src_mse_player_c__msp_new -.-> n_include_audio_sink_h__aus_init
 ```
 
 ## Structs
@@ -128,7 +131,7 @@ typedef struct player player;
 
 ### `queue_pic`
 
-`function` | [src/mse_player.c:312](../../src/mse_player.c#L312)
+`function` | [src/mse_player.c:316](../../src/mse_player.c#L316)
 
 ```c
 queue_pic(k, (pic)
@@ -146,7 +149,7 @@ queue_pic(k, (pic)
 
 ### `msp_request`
 
-`function` | [src/mse_player.c:487](../../src/mse_player.c#L487)
+`function` | [src/mse_player.c:504](../../src/mse_player.c#L504)
 
 ```c
 void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep)
@@ -172,7 +175,7 @@ Always fills rep.
 
 ### `msp_advance`
 
-`function` | [src/mse_player.c:499](../../src/mse_player.c#L499)
+`function` | [src/mse_player.c:516](../../src/mse_player.c#L516)
 
 ```c
 int msp_advance(msp_hub *h)
@@ -196,7 +199,7 @@ Moves every player to now: 1 when some element has a new picture to paint.
 
 ### `msp_next_ms`
 
-`function` | [src/mse_player.c:515](../../src/mse_player.c#L515)
+`function` | [src/mse_player.c:532](../../src/mse_player.c#L532)
 
 ```c
 int msp_next_ms(msp_hub *h)
@@ -220,7 +223,7 @@ Milliseconds until msp_advance is worth calling again; -1 = nothing is playing.
 
 ### `msp_lock_frame`
 
-`function` `const` | [src/mse_player.c:539](../../src/mse_player.c#L539)
+`function` `const` | [src/mse_player.c:556](../../src/mse_player.c#L556)
 
 ```c
 const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px)
@@ -251,7 +254,7 @@ ARGB32, w * 4 bytes per row.
 
 ### `msp_video_size`
 
-`function` | [src/mse_player.c:553](../../src/mse_player.c#L553)
+`function` | [src/mse_player.c:570](../../src/mse_player.c#L570)
 
 ```c
 int msp_video_size(msp_hub *h, int node, int *w, int *h_px)
@@ -276,11 +279,34 @@ The size of that picture: 1 and *w, *h_px, or 0.
 
 ---
 
+<a id="msp_get_state"></a>
+
+### `msp_get_state`
+
+`function` | [src/mse_player.c:576](../../src/mse_player.c#L576)
+
+```c
+msp_state msp_get_state(msp_hub *h, int node)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `h` | `msp_hub *` |  |  |
+| `node` | `int` |  |  |
+
+**Returns:** `msp_state`
+
+*Called by:* [`media_bars_stale`](gui.bui_mse.c.md#media_bars_stale), [`paint_media_bar`](gui.bui_mse.c.md#paint_media_bar)
+
+---
+
 <a id="msp_size_serial"></a>
 
 ### `msp_size_serial`
 
-`function` | [src/mse_player.c:559](../../src/mse_player.c#L559)
+`function` | [src/mse_player.c:597](../../src/mse_player.c#L597)
 
 ```c
 unsigned msp_size_serial(msp_hub *h)
@@ -296,7 +322,7 @@ Advances whenever an answer of msp_video_size may have changed.
 
 **Returns:** `unsigned`
 
-> **Inherited:** Documentation from [`msp_size_serial`](#msp_size_serial) (include/mse_player.h:48).
+> **Inherited:** Documentation from [`msp_size_serial`](#msp_size_serial) (include/mse_player.h:52).
 
 ---
 
@@ -304,7 +330,7 @@ Advances whenever an answer of msp_video_size may have changed.
 
 ### `msp_unlock_frame`
 
-`function` | [src/mse_player.c:567](../../src/mse_player.c#L567)
+`function` | [src/mse_player.c:605](../../src/mse_player.c#L605)
 
 ```c
 void msp_unlock_frame(msp_hub *h)
@@ -324,7 +350,7 @@ void msp_unlock_frame(msp_hub *h)
 
 ### `msp_new`
 
-`function` | [src/mse_player.c:569](../../src/mse_player.c#L569)
+`function` | [src/mse_player.c:607](../../src/mse_player.c#L607)
 
 ```c
 msp_hub *msp_new(int audio)
@@ -344,13 +370,15 @@ One reference. NULL on OOM.
 
 > **Inherited:** Documentation from [`msp_new`](#msp_new) (include/mse_player.h:24).
 
+*Calls:* [`aus_init`](include.audio_sink.h.md#aus_init)
+
 ---
 
 <a id="msp_ref"></a>
 
 ### `msp_ref`
 
-`function` | [src/mse_player.c:584](../../src/mse_player.c#L584)
+`function` | [src/mse_player.c:622](../../src/mse_player.c#L622)
 
 ```c
 msp_hub *msp_ref(msp_hub *h)
@@ -370,7 +398,7 @@ msp_hub *msp_ref(msp_hub *h)
 
 ### `msp_stop`
 
-`function` | [src/mse_player.c:599](../../src/mse_player.c#L599)
+`function` | [src/mse_player.c:640](../../src/mse_player.c#L640)
 
 ```c
 void msp_stop(msp_hub *h)
@@ -394,7 +422,7 @@ The window calls it when the page goes away, while the page's worker may still b
 
 ### `msp_unref`
 
-`function` | [src/mse_player.c:606](../../src/mse_player.c#L606)
+`function` | [src/mse_player.c:647](../../src/mse_player.c#L647)
 
 ```c
 void msp_unref(msp_hub *h)
@@ -432,7 +460,7 @@ See include/mse_player.h.
 
 Each SourceBuffer of a player has one decoder process and two threads: the feeder copies stored
 segments into the decoder, the reader takes pictures and sound out of it. Both stop when the
-decoder is killed (its pipes break) and `stop` is set. One mutex guards the whole hub; nobody
+decoder is killed (its pipes break) and [`stop`](src.shims.scheduler.js.md#stop) is set. One mutex guards the whole hub; nobody
 holds it across pipe I/O or a join.
 
 ---
@@ -519,7 +547,7 @@ data wanted ahead before a stalled clock restarts
 
 ### `GET`
 
-`macro` | [src/mse_player.c:296](../../src/mse_player.c#L296)
+`macro` | [src/mse_player.c:300](../../src/mse_player.c#L300)
 
 ```c
 #define GET(v)

@@ -240,7 +240,7 @@ static int tab_serve_cookie(tab *t, int net_granted) {
     char *set = (char *)malloc(n + 1);
     if (set == NULL || (n != 0 && tab_read_full(t->resp_fd, set, n) != 0)) { free(set); return -1; }
     set[n] = '\0';
-    char *s = net_granted && t->cookie != NULL && t->page_url != NULL ? t->cookie(t->page_url, has ? set : NULL) : NULL;
+    char *s = net_granted && t->cookie != NULL && t->page_url != NULL ? t->cookie(t->page_url, t->cookie_top, has ? set : NULL) : NULL;
     free(set);
     size_t sl = s != NULL ? strlen(s) : 0;
     if (sl > TAB_MAX_COOKIES) sl = 0;
@@ -529,27 +529,30 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
     return TAB_OK;
 }
 
-/* Reads the localStorage block (see write_storage). The snapshot is kept only for a
- * trusted load and only when it passes wst_decode_check (the worker is hostile). */
-static tab_status read_storage(tab *t, char **out, size_t *nout) {
-    *out = NULL;
-    *nout = 0;
-    int32_t dirty = 0;
-    size_t len = 0;
-    if (tab_read_full(t->resp_fd, &dirty, sizeof dirty) != 0
-     || tab_read_full(t->resp_fd, &len, sizeof len) != 0) return io_failure(t);
-    if (len > TAB_MAX_STORAGE) return io_failure(t);
-    if (len == 0) return TAB_OK;
-    char *b = (char *)malloc(len);
-    if (b == NULL) return TAB_ERR_OOM;
-    if (tab_read_full(t->resp_fd, b, len) != 0) { free(b); return io_failure(t); }
-    if (!dirty || !t->last_net_granted || wst_decode_check(b, len) != 0) {
-        free(b);
-        return TAB_OK;
+static void stored_free(tab_stored *s) {
+    for (int a = 0; a < WST_AREAS; ++a) { free(s[a].blob); s[a].blob = NULL; s[a].len = 0; }
+}
+
+/* Reads the storage block (see write_storage) into s[WST_AREAS]. A snapshot is kept only for a
+ * trusted load and only when it passes wst_decode_check (the worker is hostile). On failure s is empty. */
+static tab_status read_storage(tab *t, tab_stored *s) {
+    tab_status st = TAB_OK;
+    memset(s, 0, WST_AREAS * sizeof *s);
+    for (int a = 0; a < WST_AREAS && st == TAB_OK; ++a) {
+        int32_t dirty = 0;
+        size_t len = 0;
+        if (tab_read_full(t->resp_fd, &dirty, sizeof dirty) != 0
+         || tab_read_full(t->resp_fd, &len, sizeof len) != 0
+         || len > TAB_MAX_STORAGE) { st = io_failure(t); break; }
+        if (len == 0) continue;
+        char *b = (char *)malloc(len);
+        if (b == NULL || tab_read_full(t->resp_fd, b, len) != 0) { free(b); st = io_failure(t); break; }
+        if (!dirty || !t->last_net_granted || wst_decode_check(b, len) != 0) { free(b); continue; }
+        s[a].blob = b;
+        s[a].len = len;
     }
-    *out = b;
-    *nout = len;
-    return TAB_OK;
+    if (st != TAB_OK) stored_free(s);
+    return st;
 }
 
 /* Reads the scroll block of a response (see write_scroll) into out->scroll /
@@ -638,6 +641,18 @@ tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_pag
     return tab_load_full(t, html, len, NULL, run_js, 0, 0, out);
 }
 
+/* The storage seeds of OP_LOAD, one per area; none unless the load is trusted (the worker also
+ * re-checks net). */
+static int write_seeds(tab *t, int trusted) {
+    for (int a = 0; a < WST_AREAS; ++a) {
+        const tab_stored *s = &t->storage_in[a];
+        size_t n = (trusted && s->blob != NULL) ? s->len : 0;
+        if (tab_write_full(t->req_fd, &n, sizeof n) != 0
+         || (n != 0 && tab_write_full(t->req_fd, s->blob, n) != 0)) return -1;
+    }
+    return 0;
+}
+
 tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,
                          int run_js, int reader, int prefers_dark, tab_page *out) {
     tab_async_sync(t);
@@ -654,7 +669,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     t->lazy_ok = 0;
 
     /* OP_LOAD framing: [op][run_js:1][net:1][reader:1][dark:1][css:1][frame:1][vpw:4][url_len][url]
-     * [st_len][storage][id_len][identity][fn_len][frame names][csp_len][policies][ext_len][ext bundle][len][html] (the flags, viewport width and URL
+     * [st_len][storage] x WST_AREAS [id_len][identity][fn_len][frame names][csp_len][policies][ext_len][ext bundle][len][html] (the flags, viewport width and URL
      * precede the payload so the html stays zero-copy). net grants XHR/fetch and is only
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
      * vpw is the @media render width. */
@@ -667,8 +682,6 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
             fflag = (uint8_t)(((nflag && t->frame_id > 0 && t->frame_id <= 15) ? t->frame_id : 0)
                               | ((nflag && t->has_opener) ? TAB_FRAME_OPENER_BIT : 0));
     int32_t vpw = (int32_t)t->viewport_w;
-    /* localStorage seed: a trusted load only (the worker also re-checks net). */
-    size_t stlen = (nflag && t->storage_in != NULL) ? t->storage_in_len : 0;
     size_t idlen = strlen(t->identity);
     size_t cslen = (nflag && t->csp != NULL) ? strlen(t->csp) : 0;
     size_t fnlen = (nflag && t->frame_names != NULL) ? strlen(t->frame_names) : 0;
@@ -682,8 +695,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      || tab_write_full(t->req_fd, &vpw, sizeof vpw) != 0
      || tab_write_full(t->req_fd, &ulen, sizeof ulen) != 0
      || (ulen != 0 && tab_write_full(t->req_fd, page_url, ulen) != 0)
-     || tab_write_full(t->req_fd, &stlen, sizeof stlen) != 0
-     || (stlen != 0 && tab_write_full(t->req_fd, t->storage_in, stlen) != 0)
+     || write_seeds(t, nflag) != 0
      || tab_write_full(t->req_fd, &idlen, sizeof idlen) != 0
      || (idlen != 0 && tab_write_full(t->req_fd, t->identity, idlen) != 0)
      || tab_write_full(t->req_fd, &fnlen, sizeof fnlen) != 0
@@ -775,9 +787,8 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
         hist_ops_free(hist, nhist);
         return hs;
     }
-    char *stor = NULL;
-    size_t stor_len = 0;
-    hs = read_storage(t, &stor, &stor_len);
+    tab_stored stor[WST_AREAS];
+    hs = read_storage(t, stor);
     if (hs != TAB_OK) {
         free(title); free(text); free(navreq); pv_free(view);
         hist_ops_free(hist, nhist); ws_ops_free(wsops, nws);
@@ -788,7 +799,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     fb_buffer_init(&console);
     if (read_console(t->resp_fd, &console) != 0) {
         free(title); free(text); free(navreq); pv_free(view);
-        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
+        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); stored_free(stor);
         fb_buffer_free(&console);
         return io_failure(t);
     }
@@ -796,13 +807,13 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     int32_t next_ms = -1;
     if (tab_read_full(t->resp_fd, &next_ms, sizeof next_ms) != 0) {
         free(title); free(text); free(navreq); pv_free(view);
-        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
+        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); stored_free(stor);
         fb_buffer_free(&console);
         return io_failure(t);
     }
     if (read_scroll(t, out) != TAB_OK || tab_read_full(t->resp_fd, t->phase_us, sizeof t->phase_us) != 0) {
         free(title); free(text); free(navreq); pv_free(view);
-        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
+        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); stored_free(stor);
         fb_buffer_free(&console);
         return TAB_ERR_IO;
     }
@@ -816,7 +827,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     free(navreq);
     if (nav_oom) {
         free(title); free(text); pv_free(view);
-        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); free(stor);
+        hist_ops_free(hist, nhist); ws_ops_free(wsops, nws); stored_free(stor);
         fb_buffer_free(&console);
         free(out->scroll_handles); out->scroll_handles = NULL;
         memset(&out->scroll, 0, sizeof out->scroll);
@@ -833,7 +844,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     out->next_timer_ms = (next_ms >= 0) ? (int)next_ms : -1;
     out->hist = hist; out->nhist = nhist; out->hist_go = hist_go;
     out->ws = wsops; out->nws = nws;
-    out->storage = stor; out->storage_len = stor_len;
+    memcpy(out->storage, stor, sizeof stor);
     t->lazy_ok = 1;                    /* the caller holds the page's current view */
     return TAB_OK;
 }
@@ -1107,9 +1118,8 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
         hist_ops_free(hist, nhist); open_urls_free(opens, nopen);
         return hs;
     }
-    char *stor = NULL;
-    size_t stor_len = 0;
-    hs = read_storage(t, &stor, &stor_len);
+    tab_stored stor[WST_AREAS];
+    hs = read_storage(t, stor);
     if (hs != TAB_OK) {
         free(title); free(text); pv_free(view); free(nav_url); free(nav_frag);
         hist_ops_free(hist, nhist); open_urls_free(opens, nopen); ws_ops_free(wsops, nws);
@@ -1121,7 +1131,7 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     if (read_console(t->resp_fd, &console) != 0) {
         free(title); free(text); pv_free(view); free(nav_url); free(nav_frag);
         hist_ops_free(hist, nhist); open_urls_free(opens, nopen); ws_ops_free(wsops, nws);
-        free(stor);
+        stored_free(stor);
         fb_buffer_free(&console);
         return io_failure(t);
     }
@@ -1129,14 +1139,14 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     if (tab_read_full(t->resp_fd, &next_ms, sizeof next_ms) != 0) {
         free(title); free(text); pv_free(view); free(nav_url); free(nav_frag);
         hist_ops_free(hist, nhist); open_urls_free(opens, nopen); ws_ops_free(wsops, nws);
-        free(stor);
+        stored_free(stor);
         fb_buffer_free(&console);
         return io_failure(t);
     }
     if (read_scroll(t, out) != TAB_OK) {
         free(title); free(text); pv_free(view); free(nav_url); free(nav_frag);
         hist_ops_free(hist, nhist); open_urls_free(opens, nopen); ws_ops_free(wsops, nws);
-        free(stor);
+        stored_free(stor);
         fb_buffer_free(&console);
         return TAB_ERR_IO;
     }
@@ -1146,7 +1156,7 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     memcpy(out->open_dropped, odrop, sizeof out->open_dropped);
     out->ndropped = ndrop;
     out->ws = wsops; out->nws = nws;
-    out->storage = stor; out->storage_len = stor_len;
+    memcpy(out->storage, stor, sizeof stor);
 
     out->title = title; out->title_len = tl;
     out->text  = text;  out->text_len  = xl;
@@ -1307,8 +1317,9 @@ void tab_close(tab *t) {
     free(t->gpu_exe);
     free(t->frame_names);
     free(t->csp);
+    free(t->cookie_top);
     free(t->page_url);
-    free(t->storage_in);
+    stored_free(t->storage_in);
     free(t->ext_in);
     fg_free(t->files);
     free(t);
@@ -1324,6 +1335,13 @@ void tab_dispose(tab *t) {
     else tab_close(t);
 }
 
+void tab_page_drop_opens(tab_page *p) {
+    if (p == NULL) return;
+    open_urls_free(p->open_urls, p->nopen);
+    p->open_urls = NULL;
+    p->nopen = 0;
+}
+
 void tab_page_free(tab_page *p) {
     if (p == NULL) return;
     free(p->title);
@@ -1334,15 +1352,11 @@ void tab_page_free(tab_page *p) {
     hist_ops_free(p->hist, p->nhist);
     p->hist = NULL;
     p->nhist = 0;
-    open_urls_free(p->open_urls, p->nopen);
-    p->open_urls = NULL;
-    p->nopen = 0;
+    tab_page_drop_opens(p);
     ws_ops_free(p->ws, p->nws);
     p->ws = NULL;
     p->nws = 0;
-    free(p->storage);
-    p->storage = NULL;
-    p->storage_len = 0;
+    stored_free(p->storage);
     free(p->scroll_handles);
     p->scroll_handles = NULL;
     memset(&p->scroll, 0, sizeof p->scroll);
@@ -1630,17 +1644,17 @@ tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, si
     return do_ws_event(t, id, kind, code, data, len, out);
 }
 
-void tab_set_storage(tab *t, const char *blob, size_t len) {
-    if (t == NULL) return;
-    free(t->storage_in);
-    t->storage_in = NULL;
-    t->storage_in_len = 0;
+void tab_set_storage(tab *t, wst_area area, const char *blob, size_t len) {
+    if (t == NULL || (unsigned)area >= WST_AREAS) return;
+    tab_stored *s = &t->storage_in[area];
+    free(s->blob);
+    s->blob = NULL;
+    s->len = 0;
     if (blob == NULL || len == 0 || len > TAB_MAX_STORAGE) return;
-    char *c = (char *)malloc(len);
-    if (c == NULL) return;
-    memcpy(c, blob, len);
-    t->storage_in = c;
-    t->storage_in_len = len;
+    s->blob = (char *)malloc(len);
+    if (s->blob == NULL) return;
+    memcpy(s->blob, blob, len);
+    s->len = len;
 }
 
 void tab_anchor_free(tab_anchor *a) {

@@ -1,13 +1,13 @@
 # `include/prefs.h`
 
-> Source: [include/prefs.h:1](../../include/prefs.h#L1) | language `h` | coverage 38.9% | [API index](../index.md)
+> Source: [include/prefs.h:1](../../include/prefs.h#L1) | language `h` | coverage 47.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`prefs_entry`](#prefs_entry), [`prefs_state`](#prefs_state)
 - **Enums:** [`prefs_status`](#prefs_status)
 - **Type Aliases:** [`theme_mode`](#theme_mode)
-- **Functions:** [`prefs_init`](#prefs_init), [`prefs_free`](#prefs_free), [`free`](#free), [`prefs_bookmark_index`](#prefs_bookmark_index), [`prefs_suggest`](#prefs_suggest), [`anyway`](#anyway)
+- **Functions:** [`prefs_init`](#prefs_init), [`prefs_free`](#prefs_free), [`free`](#free), [`prefs_bookmark_index`](#prefs_bookmark_index), [`prefs_history_remove`](#prefs_history_remove), [`prefs_bookmarks_clear`](#prefs_bookmarks_clear), [`prefs_suggest`](#prefs_suggest)
 - **Macros:** [`PREFS_VERSION`](#prefs_version), [`PREFS_MAX_URL`](#prefs_max_url), [`PREFS_MAX_TITLE`](#prefs_max_title), [`PREFS_MAX_BOOKMARKS`](#prefs_max_bookmarks), [`PREFS_MAX_HISTORY`](#prefs_max_history), [`PREFS_MAX_TEXT`](#prefs_max_text), [`PREFS_PAGE_HISTORY`](#prefs_page_history)
 
 ## Type Diagram
@@ -85,7 +85,7 @@ typedef struct prefs_state { int theme_mode;
 
 ### `prefs_init`
 
-`function` | [include/prefs.h:70](../../include/prefs.h#L70)
+`function` | [include/prefs.h:72](../../include/prefs.h#L72)
 
 ```c
 void prefs_init(prefs_state *p);
@@ -109,7 +109,7 @@ NULL-safe.
 
 ### `prefs_free`
 
-`function` | [include/prefs.h:73](../../include/prefs.h#L73)
+`function` | [include/prefs.h:75](../../include/prefs.h#L75)
 
 ```c
 void prefs_free(prefs_state *p);
@@ -133,7 +133,7 @@ Idempotent; NULL-safe.
 
 ### `free`
 
-`function` | [include/prefs.h:76](../../include/prefs.h#L76)
+`function` | [include/prefs.h:78](../../include/prefs.h#L78)
 
 ```c
 * free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);
@@ -141,7 +141,7 @@ Idempotent; NULL-safe.
 
 **Returns:** `*`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`prefs_bookmark_toggle`](src.prefs.c.md#prefs_bookmark_toggle), [`prefs_bookmarks_page`](src.prefs.c.md#prefs_bookmarks_page), [`prefs_format`](src.prefs.c.md#prefs_format), [`prefs_free`](src.prefs.c.md#prefs_free), [`prefs_history_add`](src.prefs.c.md#prefs_history_add)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`prefs_bookmark_toggle`](src.prefs.c.md#prefs_bookmark_toggle), [`prefs_bookmarks_clear`](src.prefs.c.md#prefs_bookmarks_clear), [`prefs_format`](src.prefs.c.md#prefs_format), [`prefs_free`](src.prefs.c.md#prefs_free), [`prefs_history_add`](src.prefs.c.md#prefs_history_add), [`prefs_history_remove`](src.prefs.c.md#prefs_history_remove)
 
 ---
 
@@ -149,7 +149,7 @@ Idempotent; NULL-safe.
 
 ### `prefs_bookmark_index`
 
-`function` | [include/prefs.h:86](../../include/prefs.h#L86)
+`function` | [include/prefs.h:88](../../include/prefs.h#L88)
 
 ```c
 int prefs_bookmark_index(const prefs_state *p, const char *url);
@@ -170,17 +170,60 @@ NULL-safe.
 
 ---
 
-<a id="prefs_suggest"></a>
+<a id="prefs_history_remove"></a>
 
-### `prefs_suggest`
+### `prefs_history_remove`
+
+`function` | [include/prefs.h:102](../../include/prefs.h#L102)
+
+```c
+void prefs_history_remove(prefs_state *p, size_t i);
+```
+
+Forgets one visit.
+
+An index that is not there does nothing.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `prefs_state *` |  |  |
+| `i` | `size_t` |  |  |
+
+---
+
+<a id="prefs_bookmarks_clear"></a>
+
+### `prefs_bookmarks_clear`
 
 `function` | [include/prefs.h:105](../../include/prefs.h#L105)
 
 ```c
-int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);
+void prefs_bookmarks_clear(prefs_state *p);
 ```
 
-Omnibox autocomplete: up to max_rows distinct URLs matching query (case- insensitive) written to out (rows of row_len bytes, NUL-terminated).
+Drops the bookmarks kept here before they had a file of their own (spec/bookmarks.md 2).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `prefs_state *` |  |  |
+
+---
+
+<a id="prefs_suggest"></a>
+
+### `prefs_suggest`
+
+`function` | [include/prefs.h:113](../../include/prefs.h#L113)
+
+```c
+int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query, char *out, size_t row_len, int max_rows);
+```
+
+Omnibox autocomplete: up to max_rows distinct URLs matching query (case- insensitive) written to out (rows of row_len bytes, NUL-terminated), from the n_marks bookmarks and the history.
 
 Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), history-substring; "prefix" also matches past the scheme and a leading "www.". Empty query matches everything (bookmarks first). Returns the count written. Pure.
 
@@ -189,6 +232,8 @@ Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), hi
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `p` | `prefs_state *` |  |  |
+| `marks` | `prefs_entry *` |  |  |
+| `n_marks` | `size_t` |  |  |
 | `query` | `char *` |  |  |
 | `out` | `char *` |  |  |
 | `row_len` | `size_t` |  |  |
@@ -197,26 +242,6 @@ Priority: bookmark-prefix, history-prefix, bookmark-substring (URL or title), hi
 **Returns:** `int`
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput)
-
----
-
-<a id="anyway"></a>
-
-### `anyway`
-
-`function` | [include/prefs.h:110](../../include/prefs.h#L110)
-
-```c
-* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `depth` | `defence in` |  |  |
-
-**Returns:** `* page is rendered by the normal confined pipeline`
 
 ---
 

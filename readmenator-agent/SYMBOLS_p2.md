@@ -1,8 +1,121 @@
-# Symbols (page 2 of 36)
+# Symbols (page 2 of 41)
 Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `go` | function | `gui/bui_bookmarks.c:333` | `static void go(browser_window *w, const char *url)` |
+| `import_path` | function | `gui/bui_bookmarks.c:185` | `static void import_path(browser_window *w, const char *path)` |
+| `import_picked` | function | `gui/bui_bookmarks.c:215` | `static void import_picked(browser_window *w, const picker_for *who, char **paths, size_t n)` |
+| `lay` | function | `gui/bui_bookmarks.c:307` | `static stp_layout *lay(browser_window *w, cairo_t *cr)` |
+| `lay_now` | function | `gui/bui_bookmarks.c:324` | `static stp_layout *lay_now(browser_window *w)` |
+| `marks_panel` | struct | `gui/bui_bookmarks.c:18` | `` |
+| `marks_source` | struct | `gui/bui_bookmarks.c:16` | `` |
+| `panel` | function | `gui/bui_bookmarks.c:43` | `static struct marks_panel *panel(browser_window *w)` |
+| `refresh` | function | `gui/bui_bookmarks.c:287` | `static void refresh(browser_window *w)` |
+| `remember` | function | `gui/bui_bookmarks.c:100` | `static void remember(browser_window *w)` |
+| `save` | function | `gui/bui_bookmarks.c:54` | `static int save(browser_window *w)` |
+| `save_edit` | function | `gui/bui_bookmarks.c:138` | `static void save_edit(browser_window *w)` |
+| `say` | function | `gui/bui_bookmarks.c:97` | `static void say(struct marks_panel *p, const char *s)` |
+| `shift` | function | `gui/bui_bookmarks.c:152` | `static void shift(browser_window *w, int up)` |
+| `star_act` | function | `gui/bui_bookmarks.c:590` | `static void star_act(browser_window *w, bkp_act a, int arg)` |
+| `star_close` | function | `gui/bui_bookmarks.c:526` | `void star_close(browser_window *w)` |
+| `star_field` | function | `gui/bui_bookmarks.c:638` | `tf_field *star_field(browser_window *w)` |
+| `star_field_changed` | function | `gui/bui_bookmarks.c:642` | `void star_field_changed(browser_window *w)` |
+| `star_hover` | function | `gui/bui_bookmarks.c:630` | `int star_hover(browser_window *w, double x, double y)` |
+| `star_key` | function | `gui/bui_bookmarks.c:644` | `int star_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)` |
+| `star_lay` | function | `gui/bui_bookmarks.c:572` | `static stp_layout *star_lay(browser_window *w, cairo_t *cr, stp_rect *box)` |
+| `star_lay_now` | function | `gui/bui_bookmarks.c:583` | `static stp_layout *star_lay_now(browser_window *w, stp_rect *box)` |
+| `star_open` | function | `gui/bui_bookmarks.c:538` | `void star_open(browser_window *w)` |
+| `star_paint` | function | `gui/bui_bookmarks.c:660` | `void star_paint(cairo_t *cr, browser_window *w)` |
+| `star_press` | function | `gui/bui_bookmarks.c:611` | `int star_press(browser_window *w, double x, double y)` |
+| `star_save` | function | `gui/bui_bookmarks.c:511` | `static int star_save(browser_window *w)` |
+| `star_shown` | function | `gui/bui_bookmarks.c:519` | `int star_shown(const browser_window *w)` |
+| `undo` | function | `gui/bui_bookmarks.c:173` | `static void undo(browser_window *w)` |
+| `walk_key` | function | `gui/bui_bookmarks.c:474` | `static int walk_key(panel_ui *ui, const stp_layout *l, xkb_keysym_t sym)` |
+| `BEVEL_BLACK` | macro | `gui/bui_border.c:16` | `#define BEVEL_BLACK` |
+| `bevel_shade` | function | `gui/bui_border.c:20` | `static int bevel_shade(int col, int dark)` |
+| `border_default_color` | function | `gui/bui_border.c:9` | `int border_default_color(const ui_theme *th)` |
+| `cairo_set_dash` | function | `gui/bui_border.c:139` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/bui_border.c:142` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/bui_border.c:188` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/bui_border.c:191` | `cairo_set_dash(cr, (double[])` |
+| `paint_box_borders` | function | `gui/bui_border.c:107` | `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h,    ...` |
+| `set_bevel` | function | `gui/bui_border.c:28` | `static void set_bevel(cairo_t *cr, int col, int dark)` |
+| `side_color` | function | `gui/bui_border.c:31` | `static int side_color(int style, int col, int k, const ui_theme *th)` |
+| `_GNU_SOURCE` | macro | `gui/bui_boxes.c:6` | `#define _GNU_SOURCE` |
+| `atom_edges` | function | `gui/bui_boxes.c:973` | `double atom_edges(const pv_box_def *d, double cb_w)` |
+| `atom_outer_width` | function | `gui/bui_boxes.c:978` | `double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th,                ...` |
+| `behind` | function | `gui/bui_boxes.c:350` | `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...` |
+| `box_line_visible` | function | `gui/bui_boxes.c:13` | `int box_line_visible(int style)` |
+| `box_margin_bottom` | function | `gui/bui_boxes.c:295` | `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)` |
+| `box_margin_top` | function | `gui/bui_boxes.c:288` | `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)` |
+| `box_path_has` | function | `gui/bui_boxes.c:728` | `int box_path_has(const rd_doc *doc, int block_id, int want)` |
+| `box_shrink_width` | function | `gui/bui_boxes.c:908` | `double box_shrink_width(cairo_t *cr, const browser_window *w,                                cons...` |
+| `children` | function | `gui/bui_boxes.c:341` | `* own content rect onto the stack so its children (text or nested boxes) place inside  * it. At t...` |
+| `close_top_box` | function | `gui/bui_boxes.c:77` | `void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)` |
+| `col_spend_free_space` | function | `gui/bui_boxes.c:16` | `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)` |
+| `collapse_into_parent` | function | `gui/bui_boxes.c:319` | `int collapse_into_parent(rc_layout *L, rc_state *s, double mt)` |
+| `column` | function | `gui/bui_boxes.c:634` | `*  * Returns the height of the tallest column (0 when there is nothing to fragment). */ static do...` |
+| `columns` | function | `gui/bui_boxes.c:742` | `* each card made 1080px columns (huggingface, github). */ int deepest_open_on_path(const rc_state...` |
+| `float_item_stop` | function | `gui/bui_boxes.c:767` | `int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)` |
+| `inside_atom` | function | `gui/bui_boxes.c:994` | `static int inside_atom(const rc_state *s)` |
+| `it` | function | `gui/bui_boxes.c:1164` | `* sized atom with text reaches it when the flow leaves it (leave_inline_box). */ s->pen_x += ib->pad_l + (ib_empty ?...` |
+| `multicol_fragment` | function | `gui/bui_boxes.c:10` | `static double multicol_fragment(rc_layout *L, const rc_open_box *ob, double content_bottom);` |
+| `nested_stop` | function | `gui/bui_boxes.c:794` | `int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)` |
+| `open_box_definite_h` | function | `gui/bui_boxes.c:305` | `static double open_box_definite_h(const rc_layout *L, const rc_open_box *ob)` |
+| `outer_cont_below` | function | `gui/bui_boxes.c:869` | `static int outer_cont_below(const rd_doc *doc, const rd_block *bk, int box_id)` |
+| `picture` | function | `gui/bui_boxes.c:1006` | `* painter around the picture (paint_replaced_frame): opening it here too as an inline box * left two empty fragments...` |
+| `rc_box_context` | function | `gui/bui_boxes.c:261` | `void rc_box_context(const rc_state *s, double content_w,                            double *ctx_l...` |
+| `reconcile_boxes` | function | `gui/bui_boxes.c:1221` | `void reconcile_boxes(cairo_t *cr, const browser_window *w,                             rc_layout ...` |
+| `reconcile_boxes_below` | function | `gui/bui_boxes.c:1000` | `void reconcile_boxes_below(cairo_t *cr, const browser_window *w,                                 ...` |
+| `reconcile_nested_run` | function | `gui/bui_boxes.c:1200` | `void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,       ...` |
+| `run_out_of_flow_below` | function | `gui/bui_boxes.c:856` | `static int run_out_of_flow_below(const rd_doc *doc, int id, int box_id)` |
+| `shrink_text_w` | function | `gui/bui_boxes.c:887` | `static double shrink_text_w(cairo_t *cr, const browser_window *w, const ui_theme *th,            ...` |
+| `spend_last_margin` | function | `gui/bui_boxes.c:71` | `void spend_last_margin(rc_state *s, double top)` |
+| `table_box_shrink_width` | function | `gui/bui_boxes.c:805` | `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,   ...` |
+| `treatment` | function | `gui/bui_boxes.c:1070` | `* block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action...` |
+| `two` | function | `gui/bui_boxes.c:91` | `* two (CSS 2.1 8.3.1). With a bottom border or padding it CANNOT escape, so it * is real space inside the content...` |
+| `wins` | function | `gui/bui_boxes.c:125` | `* content taller than the ratio still wins (min-height:auto). */         if (bx->aspect_num > 0 &...` |
+| `caption_note` | function | `gui/bui_caption.c:9` | `void caption_note(const rc_layout *L, rc_state *s, const rc_open_box *cap, double bottom)` |
+| `caption_place` | function | `gui/bui_caption.c:20` | `void caption_place(rc_layout *L, const rc_open_box *tbl)` |
+| `BUI_ACT_BADGE` | macro | `gui/bui_chrome.c:494` | `#define BUI_ACT_BADGE` |
+| `BUI_ACT_BCHARS` | macro | `gui/bui_chrome.c:496` | `#define BUI_ACT_BCHARS` |
+| `BUI_ACT_BFONT` | macro | `gui/bui_chrome.c:495` | `#define BUI_ACT_BFONT` |
+| `BUI_ACT_ICON` | macro | `gui/bui_chrome.c:493` | `#define BUI_ACT_ICON` |
+| `BUI_DISABLED` | macro | `gui/bui_chrome.c:30` | `#define BUI_DISABLED` |
+| `BUI_FOCUS_RING` | macro | `gui/bui_chrome.c:28` | `#define BUI_FOCUS_RING` |
+| `BUI_ICON_LINE` | macro | `gui/bui_chrome.c:19` | `#define BUI_ICON_LINE` |
+| `BUI_INACTIVE_TEXT` | macro | `gui/bui_chrome.c:29` | `#define BUI_INACTIVE_TEXT` |
+| `BUI_LS_FONT` | macro | `gui/bui_chrome.c:1133` | `#define BUI_LS_FONT` |
+| `BUI_LS_MAX_FRAC` | macro | `gui/bui_chrome.c:1132` | `#define BUI_LS_MAX_FRAC` |
+| `BUI_LS_PAD_X` | macro | `gui/bui_chrome.c:1129` | `#define BUI_LS_PAD_X` |
+| `BUI_LS_PAD_Y` | macro | `gui/bui_chrome.c:1130` | `#define BUI_LS_PAD_Y` |
+| `BUI_LS_RADIUS` | macro | `gui/bui_chrome.c:1131` | `#define BUI_LS_RADIUS` |
+| `BUI_PILL_RADIUS` | macro | `gui/bui_chrome.c:21` | `#define BUI_PILL_RADIUS` |
+| `BUI_SPINNER_R` | macro | `gui/bui_chrome.c:24` | `#define BUI_SPINNER_R` |
+| `BUI_SP_LABEL_W` | macro | `gui/bui_chrome.c:896` | `#define BUI_SP_LABEL_W` |
+| `BUI_SP_RADIUS` | macro | `gui/bui_chrome.c:895` | `#define BUI_SP_RADIUS` |
+| `BUI_STOP_HALF` | macro | `gui/bui_chrome.c:25` | `#define BUI_STOP_HALF` |
+| `BUI_TAB_FADE` | macro | `gui/bui_chrome.c:23` | `#define BUI_TAB_FADE` |
+| `BUI_TAB_PAD` | macro | `gui/bui_chrome.c:22` | `#define BUI_TAB_PAD` |
+| `BUI_TAB_RADIUS` | macro | `gui/bui_chrome.c:20` | `#define BUI_TAB_RADIUS` |
+| `BUI_TWO_PI` | macro | `gui/bui_chrome.c:18` | `#define BUI_TWO_PI` |
+| `BUI_URL_END_PAD` | macro | `gui/bui_chrome.c:27` | `#define BUI_URL_END_PAD` |
+| `BUI_URL_MEASURE` | macro | `gui/bui_chrome.c:31` | `#define BUI_URL_MEASURE` |
+| `BUI_URL_TEXT_PAD` | macro | `gui/bui_chrome.c:26` | `#define BUI_URL_TEXT_PAD` |
+| `BUI_VBAR_ALPHA` | macro | `gui/bui_chrome.c:1017` | `#define BUI_VBAR_ALPHA` |
+| `BUI_VKNOB_R` | macro | `gui/bui_chrome.c:1019` | `#define BUI_VKNOB_R` |
+| `BUI_VTEXT_SIZE` | macro | `gui/bui_chrome.c:1020` | `#define BUI_VTEXT_SIZE` |
+| `BUI_VTRACK_ALPHA` | macro | `gui/bui_chrome.c:1018` | `#define BUI_VTRACK_ALPHA` |
+| `bui_chrome_font` | function | `gui/bui_chrome.c:61` | `void bui_chrome_font(cairo_t *cr, double size)` |
+| `bui_link_status_flips` | function | `gui/bui_chrome.c:1135` | `int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y)` |
+| `bui_paint_chrome` | function | `gui/bui_chrome.c:760` | `void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v)` |
+| `bui_paint_findbar` | function | `gui/bui_chrome.c:846` | `void bui_paint_findbar(cairo_t *cr, const bui_find_view *v)` |
+| `bui_paint_link_status` | function | `gui/bui_chrome.c:1139` | `double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left,  ...` |
+| `bui_paint_popup_box` | function | `gui/bui_chrome.c:930` | `void bui_paint_popup_box(cairo_t *cr, const ui_theme *th, chl_rect b)` |
+| `bui_paint_site_panel` | function | `gui/bui_chrome.c:948` | `void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g,  ...` |
+| `bui_paint_video_bar` | function | `gui/bui_chrome.c:1063` | `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total, do...` |
+| `bui_round_rect` | function | `gui/bui_chrome.c:35` | `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r)` |
 | `bui_url_index_at` | function | `gui/bui_chrome.c:371` | `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x)` |
 | `bui_url_text_x` | function | `gui/bui_chrome.c:357` | `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift)` |
 | `find_button` | function | `gui/bui_chrome.c:826` | `static void find_button(cairo_t *cr, const bui_find_view *v, chl_rect r, chl_find_part part,     ...` |
@@ -23,11 +136,13 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `mix_rgb` | function | `gui/bui_chrome.c:899` | `static ui_rgb mix_rgb(ui_rgb a, ui_rgb b, double t)` |
 | `paint_action` | function | `gui/bui_chrome.c:565` | `static void paint_action(cairo_t *cr, const bui_chrome_view *v, int i)` |
 | `paint_badge` | function | `gui/bui_chrome.c:503` | `static void paint_badge(cairo_t *cr, chl_rect r, const char *text, unsigned bg, unsigned fg)` |
+| `paint_corners` | function | `gui/bui_chrome.c:1050` | `static void paint_corners(cairo_t *cr, const vcl_rect *r, int inwards)` |
 | `paint_find_field` | function | `gui/bui_chrome.c:777` | `static void paint_find_field(cairo_t *cr, const bui_find_view *v)` |
 | `paint_icon` | function | `gui/bui_chrome.c:534` | `static void paint_icon(cairo_t *cr, chl_rect r, cairo_surface_t *s, double alpha)` |
 | `paint_identity` | function | `gui/bui_chrome.c:220` | `static void paint_identity(cairo_t *cr, const bui_chrome_view *v)` |
 | `paint_letter` | function | `gui/bui_chrome.c:548` | `static void paint_letter(cairo_t *cr, const bui_chrome_view *v, chl_rect r, const char *nm, doubl...` |
 | `paint_offer` | function | `gui/bui_chrome.c:302` | `static void paint_offer(cairo_t *cr, const bui_chrome_view *v)` |
+| `paint_speaker` | function | `gui/bui_chrome.c:1023` | `static void paint_speaker(cairo_t *cr, const vcl_rect *r, double volume)` |
 | `paint_star` | function | `gui/bui_chrome.c:280` | `static void paint_star(cairo_t *cr, const bui_chrome_view *v)` |
 | `paint_tabstrip` | function | `gui/bui_chrome.c:666` | `static void paint_tabstrip(cairo_t *cr, const bui_chrome_view *v)` |
 | `paint_toolbar` | function | `gui/bui_chrome.c:581` | `static void paint_toolbar(cairo_t *cr, const bui_chrome_view *v)` |
@@ -52,33 +167,33 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `stack` | function | `gui/bui_clamp.c:6` | `* box stack (close_top_box) and a flex/grid item (layout_container) -- come through here. */  #in...` |
 | `TABLE` | function | `gui/bui_container.c:13` | `* container TABLE (rd_cont_at) rather than from the head run, because a container * whose children are all...` |
 | `_GNU_SOURCE` | macro | `gui/bui_container.c:6` | `#define _GNU_SOURCE` |
-| `axis` | function | `gui/bui_container.c:739` | `* differs: items stack on the vertical main axis (fx_column_place) and align on * the horizontal cross axis...` |
+| `axis` | function | `gui/bui_container.c:755` | `* differs: items stack on the vertical main axis (fx_column_place) and align on * the horizontal cross axis...` |
 | `block_is_oof` | function | `gui/bui_container.c:25` | `static int block_is_oof(const rd_doc *doc, const rd_block *bk)` |
-| `box` | function | `gui/bui_container.c:1409` | `* the declared value as the border box (which this path used to do, * despite the comment above claiming the two...` |
-| `box_inner_h` | function | `gui/bui_container.c:167` | `static double box_inner_h(const pv_box_def *cbd, double content_w)` |
-| `builds` | function | `gui/bui_container.c:1178` | `* wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);` |
-| `cell_declared` | function | `gui/bui_container.c:231` | `static int cell_declared(const rd_doc *doc, const item_sides *sd, tl_cell *cell)` |
-| `cont_next_item` | function | `gui/bui_container.c:200` | `int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e)` |
-| `container_fixed_h` | function | `gui/bui_container.c:139` | `static double container_fixed_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w, doub...` |
+| `box` | function | `gui/bui_container.c:1440` | `* the declared value as the border box (which this path used to do, * despite the comment above claiming the two...` |
+| `box_inner_h` | function | `gui/bui_container.c:183` | `static double box_inner_h(const pv_box_def *cbd, double content_w)` |
+| `builds` | function | `gui/bui_container.c:1201` | `* wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);` |
+| `cell_declared` | function | `gui/bui_container.c:247` | `static int cell_declared(const rd_doc *doc, const item_sides *sd, tl_cell *cell)` |
+| `cont_next_item` | function | `gui/bui_container.c:216` | `int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e)` |
+| `container_fixed_h` | function | `gui/bui_container.c:155` | `static double container_fixed_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w, doub...` |
 | `container_inner_h` | function | `gui/bui_container.c:132` | `static double container_inner_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w)` |
-| `container_inner_h` | function | `gui/bui_container.c:1618` | `container_inner_h(doc, ncd, content_w) <= 0.0)` |
-| `descriptor` | function | `gui/bui_container.c:961` | `* placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);` |
-| `flow` | function | `gui/bui_container.c:1287` | `* it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes...` |
-| `grid_item_sizes` | function | `gui/bui_container.c:408` | `static void grid_item_sizes(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_do...` |
-| `grow_item_sizes` | function | `gui/bui_container.c:152` | `static void grow_item_sizes(rc_grow_item *gi, const pv_box_def *d, double edge, double H, int basis)` |
-| `grow_record` | function | `gui/bui_container.c:1729` | `grow_record(L, &(rc_grow_cont)` |
+| `container_inner_h` | function | `gui/bui_container.c:1664` | `container_inner_h(doc, ncd, content_w) <= 0.0)` |
+| `descriptor` | function | `gui/bui_container.c:984` | `* placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);` |
+| `flow` | function | `gui/bui_container.c:1318` | `* it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes...` |
+| `grid_item_sizes` | function | `gui/bui_container.c:424` | `static void grid_item_sizes(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_do...` |
+| `grow_item_sizes` | function | `gui/bui_container.c:168` | `static void grow_item_sizes(rc_grow_item *gi, const pv_box_def *d, double edge, double H, int basis)` |
+| `grow_record` | function | `gui/bui_container.c:1775` | `grow_record(L, &(rc_grow_cont)` |
 | `item_vmargins` | function | `gui/bui_container.c:109` | `static void item_vmargins(const ui_theme *th, const rd_doc *doc, const pv_box_def *ib,           ...` |
-| `items` | function | `gui/bui_container.c:1445` | `* items (Flexbox 4.2);` |
-| `layout_container` | function | `gui/bui_container.c:583` | `void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,                        ...` |
-| `layout_table` | function | `gui/bui_container.c:501` | `static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,                     ...` |
-| `own` | function | `gui/bui_container.c:1330` | `* root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and...` |
-| `row` | function | `gui/bui_container.c:376` | `* the row (CSS 2.1 17.5.3), only the content moved by dy. boxes are the ones opened in the item. ...` |
-| `struct` | function | `gui/bui_container.c:952` | `* struct (0 = auto);` |
-| `table_grown_w` | function | `gui/bui_container.c:473` | `double table_grown_w(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L, cons...` |
-| `table_item_slot` | function | `gui/bui_container.c:217` | `static void table_item_slot(const rd_doc *doc, size_t k, int cid, int *row, int *col, int *span)` |
-| `table_solve` | function | `gui/bui_container.c:278` | `double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,                     ...` |
-| `table_solve_fixed` | function | `gui/bui_container.c:247` | `static double table_solve_fixed(cairo_t *cr, const browser_window *w, const ui_theme *th,        ...` |
-| `table_tracks` | function | `gui/bui_container.c:425` | `static double table_tracks(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L...` |
+| `items` | function | `gui/bui_container.c:1484` | `* items (Flexbox 4.2);` |
+| `layout_container` | function | `gui/bui_container.c:599` | `void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,                        ...` |
+| `layout_table` | function | `gui/bui_container.c:517` | `static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,                     ...` |
+| `own` | function | `gui/bui_container.c:1361` | `* root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and...` |
+| `row` | function | `gui/bui_container.c:392` | `* the row (CSS 2.1 17.5.3), only the content moved by dy. boxes are the ones opened in the item. ...` |
+| `struct` | function | `gui/bui_container.c:975` | `* struct (0 = auto);` |
+| `table_grown_w` | function | `gui/bui_container.c:489` | `double table_grown_w(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L, cons...` |
+| `table_item_slot` | function | `gui/bui_container.c:233` | `static void table_item_slot(const rd_doc *doc, size_t k, int cid, int *row, int *col, int *span)` |
+| `table_solve` | function | `gui/bui_container.c:294` | `double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,                     ...` |
+| `table_solve_fixed` | function | `gui/bui_container.c:263` | `static double table_solve_fixed(cairo_t *cr, const browser_window *w, const ui_theme *th,        ...` |
+| `table_tracks` | function | `gui/bui_container.c:441` | `static double table_tracks(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L...` |
 | `_GNU_SOURCE` | macro | `gui/bui_control.c:6` | `#define _GNU_SOURCE` |
 | `button_box_width` | function | `gui/bui_control.c:103` | `double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,                      ...` |
 | `button_label` | function | `gui/bui_control.c:98` | `static const char *button_label(const rd_block *b)` |
@@ -97,6 +212,29 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `select_box_width` | function | `gui/bui_control.c:70` | `double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w)` |
 | `set_rgb` | function | `gui/bui_control.c:246` | `else set_rgb(cr, (ui_rgb)` |
 | `set_rgb` | function | `gui/bui_control.c:306` | `else set_rgb(cr, (ui_rgb)` |
+| `DEBUG_LOOK_MS` | macro | `gui/bui_debug.c:11` | `#define DEBUG_LOOK_MS` |
+| `_GNU_SOURCE` | macro | `gui/bui_debug.c:6` | `#define _GNU_SOURCE` |
+| `answer` | function | `gui/bui_debug.c:101` | `static void answer(debug_hub *h, char *cmd)` |
+| `breaks_text` | function | `gui/bui_debug.c:153` | `static char *breaks_text(const debug_hub *h, size_t *n)` |
+| `debug_answer` | function | `gui/bui_debug.c:181` | `void debug_answer(browser_window *w, int cmd, const char *text, size_t n)` |
+| `debug_arm` | function | `gui/bui_debug.c:171` | `void debug_arm(browser_window *w, tab *t)` |
+| `debug_fd` | function | `gui/bui_debug.c:109` | `int debug_fd(const browser_window *w)` |
+| `debug_has_break` | function | `gui/bui_debug.c:191` | `int debug_has_break(const browser_window *w, const char *file, size_t flen, int line)` |
+| `debug_hub` | struct | `gui/bui_debug.c:14` | `` |
+| `debug_idle` | function | `gui/bui_debug.c:203` | `void debug_idle(browser_window *w)` |
+| `debug_is_on` | function | `gui/bui_debug.c:110` | `int debug_is_on(const browser_window *w)` |
+| `debug_key` | function | `gui/bui_debug.c:218` | `int debug_key(browser_window *w, xkb_keysym_t sym, int shift)` |
+| `debug_on_screen` | function | `gui/bui_debug.c:161` | `void debug_on_screen(browser_window *w, const tab *t)` |
+| `debug_reload` | function | `gui/bui_debug.c:135` | `void debug_reload(browser_window *w)` |
+| `debug_stopped` | function | `gui/bui_debug.c:112` | `const char *debug_stopped(const browser_window *w)` |
+| `debug_toggle_break` | function | `gui/bui_debug.c:195` | `int debug_toggle_break(browser_window *w, const char *file, size_t flen, int line)` |
+| `debug_wake` | function | `gui/bui_debug.c:116` | `void debug_wake(browser_window *w)` |
+| `debug_watch` | function | `gui/bui_debug.c:143` | `void debug_watch(browser_window *w, int open)` |
+| `hub_get` | function | `gui/bui_debug.c:89` | `static debug_hub *hub_get(browser_window *w)` |
+| `hub_recheck` | function | `gui/bui_debug.c:84` | `static void hub_recheck(debug_hub *h)` |
+| `hub_signal` | function | `gui/bui_debug.c:33` | `static void hub_signal(debug_hub *h)` |
+| `on_poke` | function | `gui/bui_debug.c:76` | `static void on_poke(void *ctx)` |
+| `on_stop` | function | `gui/bui_debug.c:39` | `static char *on_stop(void *ctx, tab *t, const char *state, size_t n)` |
 | `_GNU_SOURCE` | macro | `gui/bui_defer.c:6` | `#define _GNU_SOURCE` |
 | `beside` | function | `gui/bui_defer.c:172` | `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...` |
 | `block_in_table_caption` | function | `gui/bui_defer.c:16` | `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` |
@@ -113,101 +251,117 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `width` | function | `gui/bui_defer.c:466` | `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...` |
 | `x` | function | `gui/bui_defer.c:521` | `* reported x is already the BORDER x (the §7c.2 rule);` |
 | `_GNU_SOURCE` | macro | `gui/bui_docflow.c:6` | `#define _GNU_SOURCE` |
-| `approximation` | function | `gui/bui_docflow.c:39` | `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */ static void oof_s...` |
-| `blit_image_box` | function | `gui/bui_docflow.c:559` | `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,                         ...` |
+| `abs_is_replaced` | function | `gui/bui_docflow.c:31` | `static int abs_is_replaced(const rd_doc *doc, size_t run, int a)` |
+| `approximation` | function | `gui/bui_docflow.c:45` | `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */ static void oof_s...` |
+| `blit_image_box` | function | `gui/bui_docflow.c:708` | `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,                         ...` |
+| `collect_mixed_rows` | function | `gui/bui_docflow.c:400` | `static void collect_mixed_rows(rc_layout *L)` |
 | `count` | function | `gui/bui_docflow.c:17` | `* the box count (a hostile parent cycle terminates). */ static int oof_depth(const rd_doc *doc, s...` |
-| `defer_root_of` | function | `gui/bui_docflow.c:542` | `int defer_root_of(const rc_layout *L, int bid)` |
-| `defer_wants` | function | `gui/bui_docflow.c:550` | `int defer_wants(const rc_layout *L, int bid, int only_root)` |
-| `it` | function | `gui/bui_docflow.c:210` | `* can make layout_doc open boxes above it (the page's <body>, a nav wrapper);` |
-| `margin` | function | `gui/bui_docflow.c:258` | `* own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the...` |
-| `one` | function | `gui/bui_docflow.c:441` | `* the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its...` |
-| `page` | function | `gui/bui_docflow.c:312` | `* such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no  * in-flo...` |
-| `paint_image_row` | function | `gui/bui_docflow.c:658` | `void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,                        ...` |
-| `position_boxes` | function | `gui/bui_docflow.c:346` | `static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,               ...` |
-| `position_doc` | function | `gui/bui_docflow.c:328` | `void position_doc(cairo_t *cr, const browser_window *w, double content_w,                        ...` |
+| `cut_or_moving` | function | `gui/bui_docflow.c:357` | `static int cut_or_moving(const rd_doc *doc, int id)` |
+| `defer_root_of` | function | `gui/bui_docflow.c:638` | `int defer_root_of(const rc_layout *L, int bid)` |
+| `defer_wants` | function | `gui/bui_docflow.c:646` | `int defer_wants(const rc_layout *L, int bid, int only_root)` |
+| `it` | function | `gui/bui_docflow.c:243` | `* can make layout_doc open boxes above it (the page's <body>, a nav wrapper);` |
+| `margin` | function | `gui/bui_docflow.c:291` | `* own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the...` |
+| `moved_bottom` | function | `gui/bui_docflow.c:345` | `static double moved_bottom(const cairo_matrix_t *m, double x, double y, double bw, double bh)` |
+| `one` | function | `gui/bui_docflow.c:536` | `* the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its...` |
+| `page` | function | `gui/bui_docflow.c:373` | `* such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no  * in-flo...` |
+| `paint_image_row` | function | `gui/bui_docflow.c:755` | `void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,                        ...` |
+| `place_object` | function | `gui/bui_docflow.c:654` | `void place_object(cairo_t *cr, const rd_block *blk, int unset, double nw, double nh, double dw, d...` |
+| `position_boxes` | function | `gui/bui_docflow.c:441` | `static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,               ...` |
+| `position_doc` | function | `gui/bui_docflow.c:423` | `void position_doc(cairo_t *cr, const browser_window *w, double content_w,                        ...` |
 | `LOAD_BAR_H` | macro | `gui/bui_events.c:10` | `#define LOAD_BAR_H` |
 | `LOAD_SHIMMER_MS` | macro | `gui/bui_events.c:12` | `#define LOAD_SHIMMER_MS` |
 | `LOAD_SHIMMER_W` | macro | `gui/bui_events.c:11` | `#define LOAD_SHIMMER_W` |
 | `LOAD_TEXT_AFTER_MS` | macro | `gui/bui_events.c:13` | `#define LOAD_TEXT_AFTER_MS` |
 | `_GNU_SOURCE` | macro | `gui/bui_events.c:6` | `#define _GNU_SOURCE` |
-| `adopt_document` | function | `gui/bui_events.c:110` | `static void adopt_document(browser_window *w, fetch_job *j)` |
-| `chrome_view_fill` | function | `gui/bui_events.c:704` | `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles,               ...` |
-| `deco_configure` | function | `gui/bui_events.c:1016` | `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` |
-| `deliver_fetch_result` | function | `gui/bui_events.c:222` | `void deliver_fetch_result(browser_window *w, fetch_job *j)` |
-| `drain_fetch_results` | function | `gui/bui_events.c:337` | `void drain_fetch_results(browser_window *w)` |
-| `draw_findbar` | function | `gui/bui_events.c:785` | `static void draw_findbar(cairo_t *cr, browser_window *w)` |
-| `draw_hover_url` | function | `gui/bui_events.c:617` | `static double draw_hover_url(cairo_t *cr, browser_window *w)` |
-| `draw_load_bar` | function | `gui/bui_events.c:590` | `static void draw_load_bar(cairo_t *cr, browser_window *w)` |
-| `draw_menu` | function | `gui/bui_events.c:575` | `static void draw_menu(cairo_t *cr, browser_window *w)` |
-| `draw_omnibox` | function | `gui/bui_events.c:750` | `static void draw_omnibox(cairo_t *cr, browser_window *w)` |
-| `draw_site_panel` | function | `gui/bui_events.c:689` | `static void draw_site_panel(cairo_t *cr, browser_window *w)` |
-| `draw_toast` | function | `gui/bui_events.c:637` | `static void draw_toast(cairo_t *cr, browser_window *w, double bottom_offset)` |
+| `adopt_document` | function | `gui/bui_events.c:150` | `static void adopt_document(browser_window *w, fetch_job *j)` |
+| `chrome_view_fill` | function | `gui/bui_events.c:758` | `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles,               ...` |
+| `deco_configure` | function | `gui/bui_events.c:1075` | `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` |
+| `deliver_fetch_result` | function | `gui/bui_events.c:268` | `void deliver_fetch_result(browser_window *w, fetch_job *j)` |
+| `drain_fetch_results` | function | `gui/bui_events.c:386` | `void drain_fetch_results(browser_window *w)` |
+| `draw_findbar` | function | `gui/bui_events.c:839` | `static void draw_findbar(cairo_t *cr, browser_window *w)` |
+| `draw_hover_url` | function | `gui/bui_events.c:672` | `static double draw_hover_url(cairo_t *cr, browser_window *w)` |
+| `draw_load_bar` | function | `gui/bui_events.c:645` | `static void draw_load_bar(cairo_t *cr, browser_window *w)` |
+| `draw_menu` | function | `gui/bui_events.c:630` | `static void draw_menu(cairo_t *cr, browser_window *w)` |
+| `draw_omnibox` | function | `gui/bui_events.c:804` | `static void draw_omnibox(cairo_t *cr, browser_window *w)` |
+| `draw_site_panel` | function | `gui/bui_events.c:743` | `static void draw_site_panel(cairo_t *cr, browser_window *w)` |
+| `draw_toast` | function | `gui/bui_events.c:692` | `static void draw_toast(cairo_t *cr, browser_window *w, double bottom_offset)` |
 | `ensure_download_dir` | function | `gui/bui_events.c:24` | `static int ensure_download_dir(char *out, size_t outsz)` |
-| `ext_navigation_stopped` | function | `gui/bui_events.c:193` | `static void ext_navigation_stopped(browser_window *w, fetch_job *j)` |
-| `form_fields` | function | `gui/bui_events.c:419` | `size_t form_fields(browser_window *w, const rd_block *rep, fm_field *fields, char **picked, const...` |
-| `it` | function | `gui/bui_events.c:315` | `* the new one can replace it (spec/page_load.md). */ if (!load_launch(w, j)) show_loaded(w, j, NULL);` |
-| `menu_activate` | function | `gui/bui_events.c:544` | `void menu_activate(browser_window *w, int row, am_part part)` |
-| `menu_checked_bits` | function | `gui/bui_events.c:532` | `static unsigned menu_checked_bits(const browser_window *w)` |
-| `open_site_panel` | function | `gui/bui_events.c:524` | `void open_site_panel(browser_window *w)` |
-| `over` | function | `gui/bui_events.c:211` | `* extension that took it over (a script manager opening its install page) shows what it did. */ if (j->ext_block !=...` |
-| `page_identity` | function | `gui/bui_events.c:663` | `static chl_identity page_identity(const browser_window *w)` |
-| `paint` | function | `gui/bui_events.c:800` | `static void paint(browser_window *w)` |
-| `paint_chrome` | function | `gui/bui_events.c:738` | `static void paint_chrome(cairo_t *cr, browser_window *w)` |
-| `preview_drop` | function | `gui/bui_events.c:145` | `void preview_drop(browser_window *w)` |
-| `preview_step` | function | `gui/bui_events.c:151` | `int preview_step(browser_window *w, uint64_t now)` |
-| `redraw` | function | `gui/bui_events.c:916` | `void redraw(browser_window *w)` |
-| `reopen_closed_tab` | function | `gui/bui_events.c:517` | `void reopen_closed_tab(browser_window *w)` |
-| `resizes` | function | `gui/bui_events.c:993` | `* when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);` |
-| `save_current_page` | function | `gui/bui_events.c:94` | `void save_current_page(browser_window *w)` |
-| `save_deliver` | function | `gui/bui_events.c:320` | `static int save_deliver(browser_window *w, const fetch_job *j)` |
-| `save_download` | function | `gui/bui_events.c:61` | `static void save_download(browser_window *w, const char *url, const char *bytes,                 ...` |
-| `show_preview` | function | `gui/bui_events.c:131` | `static void show_preview(browser_window *w, fetch_job *j)` |
-| `site_panel_act` | function | `gui/bui_events.c:697` | `void site_panel_act(browser_window *w, sp_action a)` |
-| `site_panel_now` | function | `gui/bui_events.c:669` | `int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g)` |
-| `submit_form_now` | function | `gui/bui_events.c:456` | `void submit_form_now(browser_window *w, const rd_block *rep)` |
-| `toggle_choice` | function | `gui/bui_events.c:385` | `void toggle_choice(browser_window *w, const rd_block *ctl)` |
-| `toggle_reader` | function | `gui/bui_events.c:506` | `void toggle_reader(browser_window *w)` |
-| `toplevel_close` | function | `gui/bui_events.c:1007` | `static void toplevel_close(void *data, struct xdg_toplevel *t)` |
-| `toplevel_configure` | function | `gui/bui_events.c:985` | `static void toplevel_configure(void *data, struct xdg_toplevel *t,                               ...` |
-| `wl_array_for_each` | function | `gui/bui_events.c:1001` | `wl_array_for_each(st, states)` |
-| `wm_base_ping` | function | `gui/bui_events.c:971` | `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)` |
+| `ext_navigation_stopped` | function | `gui/bui_events.c:237` | `static void ext_navigation_stopped(browser_window *w, fetch_job *j)` |
+| `form_fields` | function | `gui/bui_events.c:473` | `size_t form_fields(browser_window *w, const rd_block *rep, fm_field *fields, char **picked, const...` |
+| `image_save_png` | function | `gui/bui_events.c:124` | `void image_save_png(browser_window *w, cairo_surface_t *s)` |
+| `it` | function | `gui/bui_events.c:364` | `* the new one can replace it (spec/page_load.md). */ if (!load_launch(w, j)) show_loaded(w, j, NULL);` |
+| `menu_activate` | function | `gui/bui_events.c:598` | `void menu_activate(browser_window *w, int row, am_part part)` |
+| `menu_checked_bits` | function | `gui/bui_events.c:586` | `static unsigned menu_checked_bits(const browser_window *w)` |
+| `open_site_panel` | function | `gui/bui_events.c:578` | `void open_site_panel(browser_window *w)` |
+| `over` | function | `gui/bui_events.c:257` | `* extension that took it over (a script manager opening its install page) shows what it did. */ if (j->ext_block !=...` |
+| `page_identity` | function | `gui/bui_events.c:718` | `static chl_identity page_identity(const browser_window *w)` |
+| `paint` | function | `gui/bui_events.c:854` | `static void paint(browser_window *w)` |
+| `paint_chrome` | function | `gui/bui_events.c:792` | `static void paint_chrome(cairo_t *cr, browser_window *w)` |
+| `png_buf` | struct | `gui/bui_events.c:92` | `` |
+| `png_grow` | function | `gui/bui_events.c:94` | `static cairo_status_t png_grow(void *closure, const unsigned char *data, unsigned len)` |
+| `preview_drop` | function | `gui/bui_events.c:189` | `void preview_drop(browser_window *w)` |
+| `preview_step` | function | `gui/bui_events.c:195` | `int preview_step(browser_window *w, uint64_t now)` |
+| `redraw` | function | `gui/bui_events.c:974` | `void redraw(browser_window *w)` |
+| `reopen_closed_tab` | function | `gui/bui_events.c:571` | `void reopen_closed_tab(browser_window *w)` |
+| `resizes` | function | `gui/bui_events.c:1051` | `* when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);` |
+| `save_current_page` | function | `gui/bui_events.c:134` | `void save_current_page(browser_window *w)` |
+| `save_deliver` | function | `gui/bui_events.c:369` | `static int save_deliver(browser_window *w, const fetch_job *j)` |
+| `save_download` | function | `gui/bui_events.c:61` | `void save_download(browser_window *w, const char *url, const char *bytes,                        ...` |
+| `show_preview` | function | `gui/bui_events.c:175` | `static void show_preview(browser_window *w, fetch_job *j)` |
+| `site_panel_act` | function | `gui/bui_events.c:751` | `void site_panel_act(browser_window *w, sp_action a)` |
+| `site_panel_now` | function | `gui/bui_events.c:724` | `int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g)` |
+| `submit_form_now` | function | `gui/bui_events.c:510` | `void submit_form_now(browser_window *w, const rd_block *rep)` |
+| `toggle_choice` | function | `gui/bui_events.c:439` | `void toggle_choice(browser_window *w, const rd_block *ctl)` |
+| `toggle_reader` | function | `gui/bui_events.c:560` | `void toggle_reader(browser_window *w)` |
+| `toplevel_close` | function | `gui/bui_events.c:1066` | `static void toplevel_close(void *data, struct xdg_toplevel *t)` |
+| `toplevel_configure` | function | `gui/bui_events.c:1043` | `static void toplevel_configure(void *data, struct xdg_toplevel *t,                               ...` |
+| `wl_array_for_each` | function | `gui/bui_events.c:1059` | `wl_array_for_each(st, states)` |
+| `wm_base_ping` | function | `gui/bui_events.c:1029` | `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)` |
 | `write_file_atomic` | function | `gui/bui_events.c:39` | `static int write_file_atomic(const char *path, const void *bytes, size_t len)` |
-| `xdg_surface_configure` | function | `gui/bui_events.c:977` | `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
+| `xdg_surface_configure` | function | `gui/bui_events.c:1035` | `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
 | `_GNU_SOURCE` | macro | `gui/bui_export.c:6` | `#define _GNU_SOURCE` |
-| `blit_frame_box` | function | `gui/bui_export.c:456` | `void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh)` |
-| `caller` | function | `gui/bui_export.c:709` | `* caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the  * out_path ve...` |
-| `ensure_bg_slots` | function | `gui/bui_export.c:549` | `static void ensure_bg_slots(browser_window *w)` |
-| `ensure_image_slots` | function | `gui/bui_export.c:519` | `static int ensure_image_slots(browser_window *w)` |
+| `bg_slot_add` | function | `gui/bui_export.c:610` | `static void bg_slot_add(browser_window *w, char *url)` |
+| `blit_frame_box` | function | `gui/bui_export.c:514` | `void blit_frame_box(cairo_t *cr, browser_window *w, const rd_block *b, const ui_image *im, double...` |
+| `caller` | function | `gui/bui_export.c:786` | `* caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the  * out_path ve...` |
+| `ensure_bg_slots` | function | `gui/bui_export.c:633` | `static void ensure_bg_slots(browser_window *w)` |
+| `ensure_image_slots` | function | `gui/bui_export.c:581` | `static int ensure_image_slots(browser_window *w)` |
 | `export_pdf` | function | `gui/bui_export.c:142` | `void export_pdf(browser_window *w)` |
-| `export_png` | function | `gui/bui_export.c:675` | `void export_png(browser_window *w)` |
-| `fill_frame_slot` | function | `gui/bui_export.c:473` | `void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,                       ...` |
+| `export_png` | function | `gui/bui_export.c:752` | `void export_png(browser_window *w)` |
+| `fill_frame_slot` | function | `gui/bui_export.c:535` | `void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,                       ...` |
 | `first` | function | `gui/bui_export.c:195` | `* decoration first (behind the rows), then the rows, at a constant origin (no * pagination);` |
-| `frame_image_land` | function | `gui/bui_export.c:606` | `static int frame_image_land(page_live *l, const il_result *r, cairo_surface_t *surf)` |
-| `frame_view_size` | function | `gui/bui_export.c:445` | `void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh)` |
-| `image_fill` | function | `gui/bui_export.c:580` | `static void image_fill(const il_result *r, cairo_surface_t *surf, ui_image *im, size_t nim,      ...` |
-| `images_land` | function | `gui/bui_export.c:618` | `void images_land(browser_window *w)` |
-| `in` | function | `gui/bui_export.c:858` | `* a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);` |
-| `live_frame_view` | function | `gui/bui_export.c:429` | `const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft,              ...` |
-| `origin` | function | `gui/bui_export.c:788` | `* top_url is the page origin (https or file://);` |
-| `paint_doc_layout` | function | `gui/bui_export.c:273` | `void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin,  ...` |
-| `paint_doc_surface` | function | `gui/bui_export.c:306` | `static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, double png_margin,   ...` |
-| `paint_png_deferred` | function | `gui/bui_export.c:241` | `static void paint_png_deferred(void *ctx, int root)` |
+| `frame_doc_geometry` | function | `gui/bui_export.c:401` | `int frame_doc_geometry(rd_doc *doc, int bw, int bh, jg_table *out)` |
+| `frame_href_abs` | function | `gui/bui_export.c:480` | `int frame_href_abs(const browser_window *w, const char *href, char abs[URL_MAX_LEN + 1])` |
+| `frame_href_token` | function | `gui/bui_export.c:473` | `int frame_href_token(const char *href)` |
+| `frame_image_land` | function | `gui/bui_export.c:683` | `static int frame_image_land(page_live *l, const il_result *r, cairo_surface_t *surf)` |
+| `frame_view_size` | function | `gui/bui_export.c:503` | `void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh)` |
+| `frame_window` | function | `gui/bui_export.c:384` | `static void frame_window(browser_window *fw, rd_doc *doc, jg_table *geom)` |
+| `frame_window_in` | function | `gui/bui_export.c:392` | `void frame_window_in(browser_window *fw, const browser_window *outer, rd_doc *doc, const char *name)` |
+| `frames_soon` | function | `gui/bui_export.c:410` | `static void frames_soon(browser_window *w, uint64_t due)` |
+| `image_fill` | function | `gui/bui_export.c:657` | `static void image_fill(const il_result *r, cairo_surface_t *surf, ui_image *im, size_t nim,      ...` |
+| `images_land` | function | `gui/bui_export.c:695` | `void images_land(browser_window *w)` |
+| `in` | function | `gui/bui_export.c:936` | `* a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);` |
+| `live_frame_view` | function | `gui/bui_export.c:468` | `const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft,              ...` |
+| `origin` | function | `gui/bui_export.c:865` | `* top_url is the page origin (https or file://);` |
+| `paint_doc_layout` | function | `gui/bui_export.c:281` | `void paint_doc_layout(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin,  ...` |
+| `paint_doc_surface` | function | `gui/bui_export.c:315` | `static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, double png_margin,   ...` |
+| `paint_png_deferred` | function | `gui/bui_export.c:249` | `static void paint_png_deferred(void *ctx, int root)` |
 | `paint_png_inflow` | function | `gui/bui_export.c:197` | `static void paint_png_inflow(const png_flow_ctx *c, int only_root)` |
-| `print_layout` | function | `gui/bui_export.c:853` | `void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w)` |
-| `refresh_canvas_slots` | function | `gui/bui_export.c:501` | `void refresh_canvas_slots(browser_window *w)` |
-| `refresh_frame_images` | function | `gui/bui_export.c:658` | `void refresh_frame_images(browser_window *w)` |
-| `render_doc_images` | function | `gui/bui_export.c:792` | `static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_url,               ...` |
-| `render_frame_surface` | function | `gui/bui_export.c:374` | `static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,      ...` |
-| `repaint_frames_of` | function | `gui/bui_export.c:645` | `void repaint_frames_of(browser_window *w, const void *engine)` |
-| `ui_dump_layout` | function | `gui/bui_export.c:898` | `ui_status ui_dump_layout(const rd_doc *doc)` |
+| `print_layout` | function | `gui/bui_export.c:931` | `void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w)` |
+| `refresh_canvas_slots` | function | `gui/bui_export.c:563` | `void refresh_canvas_slots(browser_window *w)` |
+| `refresh_frame_images` | function | `gui/bui_export.c:735` | `void refresh_frame_images(browser_window *w)` |
+| `render_doc_images` | function | `gui/bui_export.c:869` | `static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_url,               ...` |
+| `render_frame_surface` | function | `gui/bui_export.c:416` | `static cairo_surface_t *render_frame_surface(browser_window *w, const pv_view *view, tab *ft, con...` |
+| `repaint_frames_of` | function | `gui/bui_export.c:722` | `void repaint_frames_of(browser_window *w, const void *engine)` |
+| `svg_picture_slots` | function | `gui/bui_export.c:624` | `void svg_picture_slots(browser_window *w)` |
+| `ui_dump_layout` | function | `gui/bui_export.c:976` | `ui_status ui_dump_layout(const rd_doc *doc)` |
 | `ui_persisted_prefs` | function | `gui/bui_export.c:180` | `int ui_persisted_prefs(prefs_state *out)` |
-| `ui_render_pdf_images` | function | `gui/bui_export.c:837` | `ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url,                   ...` |
-| `ui_render_png` | function | `gui/bui_export.c:732` | `ui_status ui_render_png(const rd_doc *doc, const char *out_path, long *out_h)` |
-| `ui_render_png_frames` | function | `gui/bui_export.c:831` | `ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url,                   ...` |
-| `ui_render_png_images` | function | `gui/bui_export.c:825` | `ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url,                   ...` |
+| `ui_render_pdf_images` | function | `gui/bui_export.c:915` | `ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url,                   ...` |
+| `ui_render_png` | function | `gui/bui_export.c:809` | `ui_status ui_render_png(const rd_doc *doc, const char *out_path, long *out_h)` |
+| `ui_render_png_frames` | function | `gui/bui_export.c:909` | `ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url,                   ...` |
+| `ui_render_png_images` | function | `gui/bui_export.c:903` | `ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url,                   ...` |
 | `ui_render_viewport_w` | function | `gui/bui_export.c:191` | `int ui_render_viewport_w(void)` |
 | `write_doc_pdf` | function | `gui/bui_export.c:26` | `static long write_doc_pdf(browser_window *w, const char *path)` |
-| `write_doc_png` | function | `gui/bui_export.c:362` | `static long write_doc_png(browser_window *w, const char *path)` |
+| `write_doc_png` | function | `gui/bui_export.c:373` | `static long write_doc_png(browser_window *w, const char *path)` |
 | `deliver` | function | `gui/bui_ext.c:375` | `static void deliver(browser_window *w, xm_delivery *d)` |
 | `ext_action_clicked` | function | `gui/bui_ext.c:234` | `void ext_action_clicked(browser_window *w, size_t ext)` |
 | `ext_bg_start` | function | `gui/bui_ext.c:48` | `void ext_bg_start(browser_window *w)` |
@@ -242,59 +396,65 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `flow_root_open` | function | `gui/bui_fade.c:104` | `int flow_root_open(cairo_t *cr, browser_window *w, int root, flow_fade *f)` |
 | `flow_row_close` | function | `gui/bui_fade.c:136` | `void flow_row_close(cairo_t *cr, browser_window *w, const flow_fade *f)` |
 | `flow_row_open` | function | `gui/bui_fade.c:114` | `int flow_row_open(cairo_t *cr, browser_window *w, const rc_row *r, int box, int stop, double ry, ...` |
-| `ALIVE` | function | `gui/bui_fetch.c:1043` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
+| `ALIVE` | function | `gui/bui_fetch.c:1115` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
 | `_GNU_SOURCE` | macro | `gui/bui_fetch.c:6` | `#define _GNU_SOURCE` |
-| `addon_launch` | function | `gui/bui_fetch.c:284` | `nt_token *addon_launch(browser_window *w, const char *url)` |
-| `close_page_worker` | function | `gui/bui_fetch.c:737` | `void close_page_worker(browser_window *w)` |
-| `collect_local_storage` | function | `gui/bui_fetch.c:689` | `void collect_local_storage(browser_window *w, const tab_page *page)` |
-| `compute_page_js` | function | `gui/bui_fetch.c:619` | `int compute_page_js(const browser_window *w)` |
-| `drop_repl_worker` | function | `gui/bui_fetch.c:743` | `void drop_repl_worker(browser_window *w)` |
-| `ext_page_index` | function | `gui/bui_fetch.c:646` | `size_t ext_page_index(const browser_window *w, const char *url)` |
-| `fetch_decode_image` | function | `gui/bui_fetch.c:296` | `static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,     ...` |
-| `fetch_decode_image_now` | function | `gui/bui_fetch.c:333` | `static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch, ...` |
-| `fetch_job_cancelled` | function | `gui/bui_fetch.c:49` | `static int fetch_job_cancelled(void *ctx)` |
-| `fetch_job_free` | function | `gui/bui_fetch.c:19` | `void fetch_job_free(fetch_job *j)` |
-| `fetch_job_phase` | function | `gui/bui_fetch.c:55` | `static void fetch_job_phase(void *ctx, sf_xfer_phase phase, int64_t now, int64_t total)` |
-| `fetch_launch` | function | `gui/bui_fetch.c:267` | `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,                       ...` |
-| `fetch_thread` | function | `gui/bui_fetch.c:63` | `static void *fetch_thread(void *arg)` |
-| `fill_canvas_slot` | function | `gui/bui_fetch.c:399` | `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot)` |
-| `fonts_drop` | function | `gui/bui_fetch.c:898` | `void fonts_drop(pgl_fonts *f)` |
-| `fonts_sync` | function | `gui/bui_fetch.c:907` | `void fonts_sync(browser_window *w)` |
-| `frame_image_ask` | function | `gui/bui_fetch.c:424` | `static void frame_image_ask(browser_window *w, const char *href)` |
-| `gui_load_free` | function | `gui/bui_fetch.c:780` | `void gui_load_free(gui_load *g)` |
-| `gui_load_new` | function | `gui/bui_fetch.c:794` | `static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top)` |
-| `gui_seed_extensions` | function | `gui/bui_fetch.c:652` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup)` |
-| `gui_viewport_w` | function | `gui/bui_fetch.c:755` | `int gui_viewport_w(const browser_window *w)` |
-| `identity_load` | function | `gui/bui_fetch.c:1246` | `void identity_load(browser_window *w)` |
-| `image_ask` | function | `gui/bui_fetch.c:437` | `void image_ask(browser_window *w, const char *href, int *state)` |
-| `is_canvas_href` | function | `gui/bui_fetch.c:395` | `int is_canvas_href(const char *href)` |
-| `is_frame_href` | function | `gui/bui_fetch.c:392` | `int is_frame_href(const char *href)` |
-| `launch` | function | `gui/bui_fetch.c:196` | `static int launch(browser_window *w, const char *url, const sf_config *cfg,                      ...` |
-| `live_close` | function | `gui/bui_fetch.c:697` | `static void live_close(page_live *l)` |
-| `live_release` | function | `gui/bui_fetch.c:730` | `void live_release(page_live *l)` |
-| `load_images` | function | `gui/bui_fetch.c:451` | `void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx,             ...` |
-| `memo_surface_free` | function | `gui/bui_fetch.c:295` | `void memo_surface_free(void *v)` |
-| `nav_supersede` | function | `gui/bui_fetch.c:188` | `void nav_supersede(browser_window *w)` |
-| `page_images` | function | `gui/bui_fetch.c:417` | `static il_loader *page_images(browser_window *w)` |
-| `page_js_host_allowlisted` | function | `gui/bui_fetch.c:613` | `int page_js_host_allowlisted(const browser_window *w)` |
-| `page_wc` | function | `gui/bui_fetch.c:633` | `wc_caps page_wc(const browser_window *w)` |
-| `panel_launch` | function | `gui/bui_fetch.c:870` | `int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, size_t len, int v...` |
-| `post_preview` | function | `gui/bui_fetch.c:1086` | `static void post_preview(void *ctx, char *title, pv_view *view)` |
-| `records` | function | `gui/bui_fetch.c:3` | `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "bui_shared.h"...` |
-| `render_current` | function | `gui/bui_fetch.c:1137` | `void render_current(browser_window *w)` |
-| `render_current_ex` | function | `gui/bui_fetch.c:1073` | `void render_current_ex(browser_window *w, int allow_js_nav)` |
-| `save_url_as` | function | `gui/bui_fetch.c:273` | `void save_url_as(browser_window *w, const char *url)` |
-| `schedule_js_tick` | function | `gui/bui_fetch.c:769` | `void schedule_js_tick(browser_window *w, int next_ms)` |
-| `seed_local_storage` | function | `gui/bui_fetch.c:674` | `void seed_local_storage(browser_window *w, tab *t, int trusted)` |
-| `show_busy` | function | `gui/bui_fetch.c:1170` | `void show_busy(browser_window *w)` |
-| `show_fetch_error` | function | `gui/bui_fetch.c:1179` | `void show_fetch_error(browser_window *w, const char *url, sf_status ss,                          ...` |
-| `show_images` | function | `gui/bui_fetch.c:952` | `void show_images(browser_window *w)` |
-| `stage_launch` | function | `gui/bui_fetch.c:862` | `static int stage_launch(browser_window *w, fetch_job *j)` |
-| `stage_thread` | function | `gui/bui_fetch.c:849` | `static void *stage_thread(void *arg)` |
-| `string` | function | `gui/bui_fetch.c:539` | `* or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike...` |
-| `toggle` | function | `gui/bui_fetch.c:602` | `* No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source...` |
-| `wc_derive` | function | `gui/bui_fetch.c:634` | `return wc_derive((wc_input)` |
-| `window` | function | `gui/bui_fetch.c:807` | `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...` |
+| `addon_launch` | function | `gui/bui_fetch.c:299` | `nt_token *addon_launch(browser_window *w, const char *url)` |
+| `close_page_worker` | function | `gui/bui_fetch.c:776` | `void close_page_worker(browser_window *w)` |
+| `collect_page_storage` | function | `gui/bui_fetch.c:722` | `void collect_page_storage(browser_window *w, const tab_page *page)` |
+| `compute_page_js` | function | `gui/bui_fetch.c:646` | `int compute_page_js(const browser_window *w)` |
+| `drop_repl_worker` | function | `gui/bui_fetch.c:782` | `void drop_repl_worker(browser_window *w)` |
+| `ext_page_index` | function | `gui/bui_fetch.c:673` | `size_t ext_page_index(const browser_window *w, const char *url)` |
+| `fetch_decode_image` | function | `gui/bui_fetch.c:311` | `static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,     ...` |
+| `fetch_decode_image_now` | function | `gui/bui_fetch.c:348` | `static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch, ...` |
+| `fetch_job_cancelled` | function | `gui/bui_fetch.c:54` | `static int fetch_job_cancelled(void *ctx)` |
+| `fetch_job_free` | function | `gui/bui_fetch.c:21` | `void fetch_job_free(fetch_job *j)` |
+| `fetch_job_phase` | function | `gui/bui_fetch.c:60` | `static void fetch_job_phase(void *ctx, sf_xfer_phase phase, int64_t now, int64_t total)` |
+| `fetch_launch` | function | `gui/bui_fetch.c:282` | `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,                       ...` |
+| `fetch_thread` | function | `gui/bui_fetch.c:68` | `static void *fetch_thread(void *arg)` |
+| `fill_canvas_slot` | function | `gui/bui_fetch.c:414` | `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot)` |
+| `fonts_drop` | function | `gui/bui_fetch.c:939` | `void fonts_drop(pgl_fonts *f)` |
+| `fonts_from_page` | function | `gui/bui_fetch.c:981` | `void fonts_from_page(browser_window *w, const tab_page *page)` |
+| `fonts_grow` | function | `gui/bui_fetch.c:971` | `void fonts_grow(browser_window *w)` |
+| `fonts_launch` | function | `gui/bui_fetch.c:956` | `static int fonts_launch(browser_window *w, pgl_fonts *f)` |
+| `fonts_sync` | function | `gui/bui_fetch.c:948` | `void fonts_sync(browser_window *w)` |
+| `frame_image_ask` | function | `gui/bui_fetch.c:439` | `static void frame_image_ask(browser_window *w, const char *href)` |
+| `gui_load_free` | function | `gui/bui_fetch.c:819` | `void gui_load_free(gui_load *g)` |
+| `gui_load_new` | function | `gui/bui_fetch.c:833` | `static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top, int inl...` |
+| `gui_seed_extensions` | function | `gui/bui_fetch.c:679` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup)` |
+| `gui_viewport_w` | function | `gui/bui_fetch.c:794` | `int gui_viewport_w(const browser_window *w)` |
+| `identity_load` | function | `gui/bui_fetch.c:1344` | `void identity_load(browser_window *w)` |
+| `image_ask` | function | `gui/bui_fetch.c:452` | `void image_ask(browser_window *w, const char *href, int *state)` |
+| `is_canvas_href` | function | `gui/bui_fetch.c:410` | `int is_canvas_href(const char *href)` |
+| `is_frame_href` | function | `gui/bui_fetch.c:407` | `int is_frame_href(const char *href)` |
+| `launch` | function | `gui/bui_fetch.c:209` | `static int launch(browser_window *w, const char *url, const sf_config *cfg,                      ...` |
+| `live_close` | function | `gui/bui_fetch.c:733` | `static void live_close(page_live *l)` |
+| `live_release` | function | `gui/bui_fetch.c:769` | `void live_release(page_live *l)` |
+| `load_bg_images` | function | `gui/bui_fetch.c:616` | `void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx, int lazy)` |
+| `load_images` | function | `gui/bui_fetch.c:466` | `void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx,             ...` |
+| `memo_surface_free` | function | `gui/bui_fetch.c:310` | `void memo_surface_free(void *v)` |
+| `nav_supersede` | function | `gui/bui_fetch.c:201` | `void nav_supersede(browser_window *w)` |
+| `page_images` | function | `gui/bui_fetch.c:432` | `static il_loader *page_images(browser_window *w)` |
+| `page_js_host_allowlisted` | function | `gui/bui_fetch.c:640` | `int page_js_host_allowlisted(const browser_window *w)` |
+| `page_store` | function | `gui/bui_fetch.c:700` | `static wst_db **page_store(browser_window *w, wst_area a, char *key, size_t cap)` |
+| `page_wc` | function | `gui/bui_fetch.c:660` | `wc_caps page_wc(const browser_window *w)` |
+| `panel_launch` | function | `gui/bui_fetch.c:911` | `int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, size_t len, int v...` |
+| `post_preview` | function | `gui/bui_fetch.c:1161` | `static void post_preview(void *ctx, char *title, pv_view *view)` |
+| `records` | function | `gui/bui_fetch.c:3` | `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "csp.h" #include...` |
+| `render_current` | function | `gui/bui_fetch.c:1235` | `void render_current(browser_window *w)` |
+| `render_current_ex` | function | `gui/bui_fetch.c:1145` | `void render_current_ex(browser_window *w, int allow_js_nav)` |
+| `save_url_as` | function | `gui/bui_fetch.c:288` | `void save_url_as(browser_window *w, const char *url)` |
+| `schedule_js_tick` | function | `gui/bui_fetch.c:808` | `void schedule_js_tick(browser_window *w, int next_ms)` |
+| `seed_page_storage` | function | `gui/bui_fetch.c:710` | `void seed_page_storage(browser_window *w, tab *t, int trusted)` |
+| `show_busy` | function | `gui/bui_fetch.c:1268` | `void show_busy(browser_window *w)` |
+| `show_fetch_error` | function | `gui/bui_fetch.c:1277` | `void show_fetch_error(browser_window *w, const char *url, sf_status ss,                          ...` |
+| `show_images` | function | `gui/bui_fetch.c:1024` | `void show_images(browser_window *w)` |
+| `stage_launch` | function | `gui/bui_fetch.c:903` | `static int stage_launch(browser_window *w, fetch_job *j)` |
+| `stage_thread` | function | `gui/bui_fetch.c:890` | `static void *stage_thread(void *arg)` |
+| `storage_forget` | function | `gui/bui_fetch.c:1187` | `static void storage_forget(browser_window *w, fetch_job *j)` |
+| `string` | function | `gui/bui_fetch.c:554` | `* or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike...` |
+| `toggle` | function | `gui/bui_fetch.c:629` | `* No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source...` |
+| `wc_derive` | function | `gui/bui_fetch.c:661` | `return wc_derive((wc_input)` |
+| `window` | function | `gui/bui_fetch.c:847` | `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...` |
 | `FLD_CARET_W` | macro | `gui/bui_field.c:16` | `#define FLD_CARET_W` |
 | `FLD_GUESS` | macro | `gui/bui_field.c:18` | `#define FLD_GUESS` |
 | `FLD_MASK` | macro | `gui/bui_field.c:19` | `#define FLD_MASK` |
@@ -336,165 +496,5 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `row_end` | function | `gui/bui_field.c:128` | `static size_t row_end(const ui_input_state *st, size_t i)` |
 | `row_of` | function | `gui/bui_field.c:117` | `static size_t row_of(const ui_input_state *st, size_t pos)` |
 | `rows_ready` | function | `gui/bui_field.c:106` | `static int rows_ready(cairo_t *cr, ui_input_state *st, double maxw)` |
-| `set_placeholder_color` | function | `gui/bui_field.c:182` | `static void set_placeholder_color(cairo_t *cr, const browser_window *w, const rd_block *b, int au...` |
-| `set_text_color` | function | `gui/bui_field.c:176` | `static void set_text_color(cairo_t *cr, const browser_window *w, const rd_block *b, int author_face)` |
-| `tell` | function | `gui/bui_field.c:357` | `static void tell(browser_window *w, const ui_input_state *st, const char *key, int code, int edited)` |
-| `unmask_pos` | function | `gui/bui_field.c:162` | `static size_t unmask_pos(const char *t, size_t len, size_t shown)` |
-| `utf16_units` | function | `gui/bui_field.c:346` | `static int utf16_units(const char *s, size_t n)` |
-| `vertical` | function | `gui/bui_field.c:410` | `static void vertical(browser_window *w, ui_input_state *st, long lines, int extend)` |
-| `FILES_BROWSE` | macro | `gui/bui_files.c:16` | `#define FILES_BROWSE` |
-| `FILES_BTN_PX` | macro | `gui/bui_files.c:19` | `#define FILES_BTN_PX` |
-| `FILES_EMPTY` | macro | `gui/bui_files.c:14` | `#define FILES_EMPTY` |
-| `FILES_EMPTYS` | macro | `gui/bui_files.c:15` | `#define FILES_EMPTYS` |
-| `FILES_GAP` | macro | `gui/bui_files.c:17` | `#define FILES_GAP` |
-| `FILES_LABEL_EM` | macro | `gui/bui_files.c:18` | `#define FILES_LABEL_EM` |
-| `_GNU_SOURCE` | macro | `gui/bui_files.c:6` | `#define _GNU_SOURCE` |
-| `button_w` | function | `gui/bui_files.c:160` | `static double button_w(cairo_t *cr)` |
-| `files_forget` | function | `gui/bui_files.c:21` | `void files_forget(ui_input_state *st)` |
-| `files_form_multipart` | function | `gui/bui_files.c:118` | `int files_form_multipart(browser_window *w, const rd_block *rep, char **out, size_t *len)` |
-| `files_from_page` | function | `gui/bui_files.c:96` | `void files_from_page(browser_window *w, uint32_t uid, const tab_page *page)` |
-| `files_move` | function | `gui/bui_files.c:30` | `void files_move(ui_input_state *to, ui_input_state *from)` |
-| `files_paint` | function | `gui/bui_files.c:170` | `void files_paint(cairo_t *cr, browser_window *w, const rd_block *b, double x, double y, double wi...` |
-| `files_press` | function | `gui/bui_files.c:89` | `void files_press(browser_window *w, const rd_block *b)` |
-| `files_width` | function | `gui/bui_files.c:162` | `double files_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double avail)` |
-| `keep` | function | `gui/bui_files.c:49` | `static void keep(ui_input_state *st, char **paths, size_t n)` |
-| `open_panel` | function | `gui/bui_files.c:84` | `static void open_panel(browser_window *w, int many, const char *accept, picker_done done, uint32_...` |
-| `page_picked` | function | `gui/bui_files.c:61` | `static void page_picked(browser_window *w, const picker_for *who, char **paths, size_t n)` |
-| `state_of` | function | `gui/bui_files.c:40` | `static ui_input_state *state_of(browser_window *w, dom_node_id node, const rd_block *b)` |
-| `window_picked` | function | `gui/bui_files.c:78` | `static void window_picked(browser_window *w, const picker_for *who, char **paths, size_t n)` |
-| `FLOW_WHOLE_MAX` | macro | `gui/bui_flow.c:152` | `#define FLOW_WHOLE_MAX` |
-| `_GNU_SOURCE` | macro | `gui/bui_flow.c:6` | `#define _GNU_SOURCE` |
-| `atom_line_edge` | function | `gui/bui_flow.c:20` | `static double atom_line_edge(const rc_layout *L, const rc_state *s, double edge)` |
-| `bare_tick` | function | `gui/bui_flow.c:619` | `static int bare_tick(const rd_block *b)` |
-| `block_text_style` | function | `gui/bui_flow.c:1092` | `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,            ...` |
-| `box` | function | `gui/bui_flow.c:996` | `* declared intrinsic size reserves that box (broken-image parity);` |
-| `closing_side` | function | `gui/bui_flow.c:63` | `static double closing_side(const rc_state *s, int block_id)` |
-| `control_height` | function | `gui/bui_flow.c:624` | `static double control_height(const rd_doc *doc, const rd_block *b, const cairo_font_extents_t *fe...` |
-| `css_replaced_box` | function | `gui/bui_flow.c:897` | `static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w,                ...` |
-| `emit_replaced_row` | function | `gui/bui_flow.c:1066` | `int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,                       r...` |
-| `emit_replaced_row_at` | function | `gui/bui_flow.c:942` | `static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout *L,              ...` |
-| `fit_piece` | function | `gui/bui_flow.c:92` | `static size_t fit_piece(cairo_t *cr, const rc_frag *w, double budget, int force, int keep_all, do...` |
-| `flow_piece` | function | `gui/bui_flow.c:134` | `static void flow_piece(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, cairo_font_ext...` |
-| `flow_text` | function | `gui/bui_flow.c:190` | `static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,                ...` |
-| `flow_text_block` | function | `gui/bui_flow.c:1138` | `void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,                         ...` |
-| `hang_marker` | function | `gui/bui_flow.c:1105` | `static size_t hang_marker(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const rd_bl...` |
-| `ibx_advance` | function | `gui/bui_flow.c:53` | `static void ibx_advance(const rc_layout *L, rc_state *s, double adv)` |
-| `inlines` | function | `gui/bui_flow.c:733` | `* next run may also be a replaced element without its own break: consecutive  * atomic inlines (`...` |
-| `input_inline_eligible` | function | `gui/bui_flow.c:606` | `static int input_inline_eligible(const rd_block *b)` |
-| `input_inline_size` | function | `gui/bui_flow.c:637` | `static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_b...` |
-| `line` | function | `gui/bui_flow.c:258` | `* its neighbours on the line (spec/page_view.md "Colapso de espacio en el borde * entre runs"). Read from src, the...` |
-| `line_mate_box` | function | `gui/bui_flow.c:692` | `int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align)` |
-| `line_mate_of` | function | `gui/bui_flow.c:752` | `static size_t line_mate_of(const rd_doc *doc, size_t i, size_t end)` |
-| `lone_strut` | function | `gui/bui_flow.c:1048` | `static int lone_strut(cairo_t *cr, const ui_theme *th, const rd_block *b, double *above, double *...` |
-| `map_tab_frags` | function | `gui/bui_flow.c:171` | `static void map_tab_frags(rc_layout *L, size_t first, size_t bufs, const char *text, int tab_n)` |
-| `nothing` | function | `gui/bui_flow.c:510` | `* that emitted nothing (all whitespace) still passes its whitespace along, which * is what makes `<b>a</b> <i>b</i>`...` |
-| `place_inline_replaced` | function | `gui/bui_flow.c:788` | `int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,            ...` |
-| `produced` | function | `gui/bui_flow.c:32` | `* href tags every fragment produced (NULL for non-link runs) so a later hit-test * can recover the click target...` |
-| `replaced_inline_size` | function | `gui/bui_flow.c:652` | `static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,        ...` |
-| `replaced_is_inline_level` | function | `gui/bui_flow.c:683` | `int replaced_is_inline_level(const rc_state *s, const rd_block *b)` |
-| `run_in_atom` | function | `gui/bui_flow.c:705` | `static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside)` |
-| `run_inline_opacity` | function | `gui/bui_flow.c:1131` | `static int run_inline_opacity(const rd_doc *doc, const rd_block *b)` |
-| `shown_bytes` | function | `gui/bui_flow.c:161` | `static size_t shown_bytes(char c, int tab_n, size_t *col)` |
-| `split_tail` | function | `gui/bui_flow.c:116` | `static size_t split_tail(cairo_t *cr, rc_layout *L, size_t c, int keep_all)` |
-| `svg_auto_height` | function | `gui/bui_flow.c:553` | `static int svg_auto_height(const rd_block *b)` |
-| `svg_display_size` | function | `gui/bui_flow.c:588` | `static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h)` |
-| `svg_pct_height` | function | `gui/bui_flow.c:566` | `int svg_pct_height(const rd_doc *doc, const rd_block *b)` |
-| `tab_columns` | function | `gui/bui_flow.c:154` | `static int tab_columns(const rc_ext *x)` |
-| `tail_word_start` | function | `gui/bui_flow.c:71` | `static size_t tail_word_start(const rc_layout *L, const rc_state *s)` |
-| `time` | function | `gui/bui_flow.c:979` | `* paint time (an icon button that is a flex item). */ r->x_off = repl_row_shift(doc, b, avail - sw);` |
-| `_GNU_SOURCE` | macro | `gui/bui_frame.c:6` | `#define _GNU_SOURCE` |
-| `bui_group_end` | function | `gui/bui_frame.c:555` | `bui_group_end(cr, w, group, bx, left, origin,                                     &(bui_mask_ctx)` |
-| `defer_root_z` | function | `gui/bui_frame.c:217` | `static int defer_root_z(const rd_doc *doc, const rc_layout *L, size_t root)` |
-| `flow_box_of` | function | `gui/bui_frame.c:397` | `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)` |
-| `flow_index_build` | function | `gui/bui_frame.c:411` | `static void flow_index_build(screen_flow_ctx *c, void **blob)` |
-| `flow_index_free` | function | `gui/bui_frame.c:475` | `static void flow_index_free(void **blob)` |
-| `geom_add_layout` | function | `gui/bui_frame.c:95` | `static void geom_add_layout(const browser_window *w, const rc_layout *L, double left,            ...` |
-| `geom_add_row` | function | `gui/bui_frame.c:53` | `static void geom_add_row(const browser_window *w, const rc_layout *L, const rc_row *r, double lef...` |
-| `geom_flow_range` | function | `gui/bui_frame.c:45` | `static void geom_flow_range(const browser_window *w, const rc_layout *L, int id, int anchor, doub...` |
-| `geom_from_layout` | function | `gui/bui_frame.c:122` | `void geom_from_layout(const browser_window *w, const rc_layout *L, double left,                  ...` |
-| `geom_map_range` | function | `gui/bui_frame.c:23` | `static void geom_map_range(jg_table *g, size_t first, const cairo_matrix_t *m)` |
-| `gui_prof_log` | function | `gui/bui_frame.c:704` | `void gui_prof_log(const char *what, double ms)` |
-| `gui_prof_now_ms` | function | `gui/bui_frame.c:699` | `double gui_prof_now_ms(void)` |
-| `height` | function | `gui/bui_frame.c:572` | `* and a declared height (including 0px);` |
-| `layout_cache_free` | function | `gui/bui_frame.c:850` | `void layout_cache_free(browser_window *w)` |
-| `layout_diff` | function | `gui/bui_frame.c:764` | `static const char *layout_diff(const rc_layout *a, const rc_layout *b)` |
-| `layout_for_frame` | function | `gui/bui_frame.c:804` | `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,                    ...` |
-| `layout_key_build` | function | `gui/bui_frame.c:715` | `static void layout_key_build(const browser_window *w, double content_w, double content_h,        ...` |
-| `lazy_slot` | function | `gui/bui_frame.c:609` | `static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx)` |
-| `load_lazy_bg_images` | function | `gui/bui_frame.c:662` | `static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,            ...` |
-| `once` | function | `gui/bui_frame.c:661` | `* box the layout never placed loads at once (fail open);` |
-| `paint_positioned_layer` | function | `gui/bui_frame.c:348` | `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,                  ...` |
-| `paint_screen_deferred` | function | `gui/bui_frame.c:694` | `static void paint_screen_deferred(void *ctx, int root)` |
-| `paint_screen_inflow` | function | `gui/bui_frame.c:484` | `static void paint_screen_inflow(const screen_flow_ctx *c, int only_root)` |
-| `paint_structured` | function | `gui/bui_frame.c:860` | `void paint_structured(cairo_t *cr, browser_window *w, double content_top,                        ...` |
-| `pass_close_clips` | function | `gui/bui_frame.c:248` | `static void pass_close_clips(positioned_pass *p)` |
-| `pass_next_root` | function | `gui/bui_frame.c:314` | `static size_t pass_next_root(const positioned_pass *p)` |
-| `pass_paint_one` | function | `gui/bui_frame.c:301` | `static void pass_paint_one(positioned_pass *p, const bt_positioned *pb)` |
-| `pass_paint_root` | function | `gui/bui_frame.c:336` | `static void pass_paint_root(positioned_pass *p, size_t root)` |
-| `pass_sort_roots` | function | `gui/bui_frame.c:320` | `static void pass_sort_roots(positioned_pass *p)` |
-| `positioned_pass` | struct | `gui/bui_frame.c:231` | `` |
-| `publish_geometry` | function | `gui/bui_frame.c:153` | `static void publish_geometry(browser_window *w, const rc_layout *L, double left,                 ...` |
-| `root_at` | struct | `gui/bui_frame.c:222` | `` |
-| `root_at_cmp` | function | `gui/bui_frame.c:224` | `static int root_at_cmp(const void *pa, const void *pb)` |
-| `same_y` | function | `gui/bui_frame.c:762` | `static int same_y(double a, double b)` |
-| `z` | type_alias | `gui/bui_frame.c:222` | `typedef struct root_at { int z;` |
-| `_GNU_SOURCE` | macro | `gui/bui_freebug.c:5` | `#define _GNU_SOURCE` |
-| `con_at` | function | `gui/bui_freebug.c:63` | `const fb_entry *con_at(const browser_window *w, size_t i)` |
-| `con_count` | function | `gui/bui_freebug.c:59` | `size_t con_count(const browser_window *w)` |
-| `con_overflow` | function | `gui/bui_freebug.c:68` | `int con_overflow(const browser_window *w)` |
-| `fbw_arg_hint` | function | `gui/bui_freebug.c:99` | `static const char *fbw_arg_hint(int which)` |
-| `fbw_cell_w` | function | `gui/bui_freebug.c:86` | `static double fbw_cell_w(cairo_t *cr)` |
-| `fbw_console_lines` | function | `gui/bui_freebug.c:74` | `static size_t fbw_console_lines(const browser_window *w, int filter)` |
-| `fbw_level_rgb` | function | `gui/bui_freebug.c:47` | `static void fbw_level_rgb(int level, double *r, double *g, double *b)` |
-| `fbw_paint_pane` | function | `gui/bui_freebug.c:143` | `static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, double split_y)` |
-| `fbw_paint_tabs` | function | `gui/bui_freebug.c:110` | `static void fbw_paint_tabs(cairo_t *cr, const freebug_window *fb)` |
-| `fbw_split_y` | function | `gui/bui_freebug.c:11` | `static double fbw_split_y(const freebug_window *fb)` |
-| `fbw_text_lines` | function | `gui/bui_freebug.c:92` | `static size_t fbw_text_lines(const char *t)` |
-| `fbw_toplevel_close` | function | `gui/bui_freebug.c:432` | `static void fbw_toplevel_close(void *data, struct xdg_toplevel *t)` |
-| `fbw_toplevel_configure` | function | `gui/bui_freebug.c:423` | `static void fbw_toplevel_configure(void *data, struct xdg_toplevel *t,                           ...` |
-| `fbw_xdg_surface_configure` | function | `gui/bui_freebug.c:415` | `static void fbw_xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
-| `freebug_complete` | function | `gui/bui_freebug.c:650` | `static void freebug_complete(browser_window *w)` |
-| `freebug_destroy` | function | `gui/bui_freebug.c:477` | `void freebug_destroy(browser_window *w)` |
-| `freebug_ensure_buffer` | function | `gui/bui_freebug.c:20` | `static int freebug_ensure_buffer(freebug_window *fb)` |
-| `freebug_eval` | function | `gui/bui_freebug.c:599` | `static void freebug_eval(browser_window *w)` |
-| `freebug_handle_key` | function | `gui/bui_freebug.c:680` | `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,                                const...` |
-| `freebug_hide` | function | `gui/bui_freebug.c:399` | `static void freebug_hide(browser_window *w)` |
-| `freebug_is_open` | function | `gui/bui_freebug.c:491` | `int freebug_is_open(const browser_window *w)` |
-| `freebug_owns_surface` | function | `gui/bui_freebug.c:487` | `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)` |
-| `freebug_paint` | function | `gui/bui_freebug.c:174` | `static void freebug_paint(freebug_window *fb)` |
-| `freebug_pane_refresh` | function | `gui/bui_freebug.c:537` | `static void freebug_pane_refresh(browser_window *w)` |
-| `freebug_panes_invalidate` | function | `gui/bui_freebug.c:592` | `void freebug_panes_invalidate(browser_window *w)` |
-| `freebug_pointer_axis` | function | `gui/bui_freebug.c:784` | `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)` |
-| `freebug_pointer_button` | function | `gui/bui_freebug.c:733` | `void freebug_pointer_button(browser_window *w, uint32_t serial,                                  ...` |
-| `freebug_pointer_motion` | function | `gui/bui_freebug.c:762` | `void freebug_pointer_motion(browser_window *w)` |
-| `freebug_redraw` | function | `gui/bui_freebug.c:395` | `void freebug_redraw(browser_window *w)` |
-| `freebug_redraw_fb` | function | `gui/bui_freebug.c:386` | `static void freebug_redraw_fb(freebug_window *fb)` |
-| `freebug_repl_worker` | function | `gui/bui_freebug.c:498` | `static tab *freebug_repl_worker(browser_window *w)` |
-| `freebug_set_editor` | function | `gui/bui_freebug.c:642` | `static void freebug_set_editor(freebug_window *fb, const char *s)` |
-| `freebug_set_tab` | function | `gui/bui_freebug.c:574` | `static void freebug_set_tab(browser_window *w, int which)` |
-| `freebug_show` | function | `gui/bui_freebug.c:442` | `void freebug_show(browser_window *w)` |
-| `freebug_toggle` | function | `gui/bui_freebug.c:472` | `void freebug_toggle(browser_window *w)` |
-| `sees` | function | `gui/bui_freebug.c:505` | `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);` |
-| `fit_column` | function | `gui/bui_grow.c:104` | `static void fit_column(rc_layout *L, rc_grow_cont *c, double H, unsigned depth)` |
-| `fit_container` | function | `gui/bui_grow.c:152` | `double fit_container(rc_layout *L, int cont_id, double H, unsigned depth)` |
-| `fit_row` | function | `gui/bui_grow.c:135` | `static void fit_row(rc_layout *L, rc_grow_cont *c, double H, unsigned depth)` |
-| `grow_container` | function | `gui/bui_grow.c:51` | `int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth)` |
-| `grow_record` | function | `gui/bui_grow.c:20` | `void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items)` |
-| `grow_reserve` | function | `gui/bui_grow.c:8` | `static int grow_reserve(void **p, size_t *cap, size_t need, size_t size)` |
-| `item_resize` | function | `gui/bui_grow.c:87` | `static void item_resize(rc_layout *L, size_t k, double h, unsigned depth)` |
-| `least_h` | function | `gui/bui_grow.c:100` | `static double least_h(const rc_grow_item *it)` |
-| `record_of` | function | `gui/bui_grow.c:45` | `static rc_grow_cont *record_of(rc_layout *L, int cont_id)` |
-| `shift_content` | function | `gui/bui_grow.c:32` | `static void shift_content(rc_layout *L, const rc_grow_item *it, double dy)` |
-| `shift_item` | function | `gui/bui_grow.c:39` | `static void shift_item(rc_layout *L, const rc_grow_item *it, double dy)` |
-| `Firefox` | function | `gui/bui_hit.c:464` | `* on its face does in Firefox (spec/page_view.md, tanda 40). */ const rd_block *submit_proxy_for_...` |
-| `SRQ_SMOOTH` | function | `gui/bui_hit.c:862` | `* lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when  * the...` |
-| `_GNU_SOURCE` | macro | `gui/bui_hit.c:6` | `#define _GNU_SOURCE` |
-| `box` | function | `gui/bui_hit.c:332` | `* frame box (an embedded player) whose frame -- else the top document -- carries a video. * *host_out is the frame...` |
-| `box_at_point` | function | `gui/bui_hit.c:619` | `int box_at_point(browser_window *w, double px, double py)` |
-| `box_node_at` | function | `gui/bui_hit.c:613` | `static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py,...` |
-| `box_paints_surface` | function | `gui/bui_hit.c:86` | `static int box_paints_surface(const pv_box_def *d)` |
-| `box_pointer_events_none` | function | `gui/bui_hit.c:398` | `static int box_pointer_events_none(const rd_doc *doc, int block_id)` |
-| `box_rect_at` | function | `gui/bui_hit.c:219` | `static bh_rect box_rect_at(const browser_window *w, const rc_layout *L, double px, double py, double origin, double...` |
-| `box_rects` | function | `gui/bui_hit.c:542` | `static size_t box_rects(const browser_window *w, const rc_layout *L, double origin, double left, ...` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

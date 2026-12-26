@@ -6,6 +6,7 @@
 #include "web_storage.h"
 
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -234,4 +235,38 @@ int wst_pack(const char *const *keys, const size_t *klens,
     *out = b;
     *len = total;
     return 0;
+}
+
+int wst_scoped(uint32_t scope, const char *origin, char *out, size_t cap) {
+    if (origin == NULL || origin[0] == '\0' || out == NULL || cap == 0 || scope == 0) return -1;
+    int r = snprintf(out, cap, "%u %s", (unsigned)scope, origin);
+    return (r > 0 && (size_t)r < cap && (size_t)r < WST_ORIGIN_MAX) ? 0 : -1;
+}
+
+/* The origin part of a key of this scope, or NULL. */
+static const char *in_scope(const char *key, uint32_t scope) {
+    char head[16];
+    int n = snprintf(head, sizeof head, "%u ", (unsigned)scope);
+    if (key == NULL || scope == 0 || n <= 0 || (size_t)n >= sizeof head) return NULL;
+    return strncmp(key, head, (size_t)n) == 0 ? key + n : NULL;
+}
+
+void wst_drop_scope(wst_db *db, uint32_t scope) {
+    if (db == NULL) return;
+    for (size_t i = 0; i < WST_MAX_ORIGINS; ++i) {
+        if (in_scope(db->o[i].origin, scope) == NULL) continue;
+        free(db->o[i].origin);
+        free(db->o[i].blob);
+        memset(&db->o[i], 0, sizeof db->o[i]);
+    }
+}
+
+void wst_copy_scope(wst_db *db, uint32_t from, uint32_t to) {
+    if (db == NULL || from == to) return;
+    char key[WST_ORIGIN_MAX];
+    for (size_t i = 0; i < WST_MAX_ORIGINS; ++i) {
+        const char *origin = in_scope(db->o[i].origin, from);
+        if (origin == NULL || wst_scoped(to, origin, key, sizeof key) != 0) continue;
+        (void)wst_replace(db, key, db->o[i].blob, db->o[i].len);   /* it copies before it evicts */
+    }
 }

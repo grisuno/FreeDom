@@ -1,11 +1,11 @@
 # `src/dom.c`
 
-> Source: [src/dom.c:1](../../src/dom.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
+> Source: [src/dom.c:1](../../src/dom.c#L1) | language `c` | coverage 24.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sm_entry`](#sm_entry), [`strmap`](#strmap), [`pm_entry`](#pm_entry), [`ptrmap`](#ptrmap), [`dom_index`](#dom_index), [`qs_list`](#qs_list), [`top_slot`](#top_slot), [`ih_block`](#ih_block), [`ih_acc`](#ih_acc)
-- **Functions:** [`dom_build`](#dom_build), [`dom_free`](#dom_free), [`dom_quirks`](#dom_quirks), [`dom_mutation_count`](#dom_mutation_count), [`dom_set_focus`](#dom_set_focus), [`dom_set_shadow_top`](#dom_set_shadow_top), [`dom_note_repaint`](#dom_note_repaint), [`dom_set_sheet_off`](#dom_set_sheet_off), [`dom_sheet_off`](#dom_sheet_off), [`dom_node_count`](#dom_node_count), [`dom_get_element_by_id`](#dom_get_element_by_id), [`dom_is_connected`](#dom_is_connected), [`dom_get_connected_by_id`](#dom_get_connected_by_id), [`dom_get_tree_by_id`](#dom_get_tree_by_id), [`dom_live_by_tag`](#dom_live_by_tag), [`dom_get_by_tag`](#dom_get_by_tag), [`dom_get_by_class`](#dom_get_by_class), [`count`](#count), [`dom_query_selector`](#dom_query_selector), [`dom_tree_query_selector`](#dom_tree_query_selector), [`dom_tree_query_selector_all`](#dom_tree_query_selector_all), [`dom_in_shadow_tree`](#dom_in_shadow_tree), [`dom_query_selector_all`](#dom_query_selector_all), [`dom_matches`](#dom_matches), [`dom_closest`](#dom_closest), [`dom_document_position`](#dom_document_position), [`dom_precedes`](#dom_precedes), [`dom_node_at`](#dom_node_at), [`dom_parent`](#dom_parent), [`dom_first_child`](#dom_first_child), [`dom_next_sibling`](#dom_next_sibling), [`dom_tag_name`](#dom_tag_name), [`dom_get_attribute`](#dom_get_attribute), [`dom_attribute_names`](#dom_attribute_names), [`dom_tree_text_content`](#dom_tree_text_content), [`dom_text_content`](#dom_text_content), [`dom_document_title`](#dom_document_title), [`dom_set_text_content`](#dom_set_text_content), [`dom_set_document_title`](#dom_set_document_title), [`dom_create_element`](#dom_create_element), [`dom_create_element_ns`](#dom_create_element_ns), [`dom_namespace`](#dom_namespace), [`dom_append_child`](#dom_append_child), [`dom_remove_child`](#dom_remove_child), [`dom_set_attribute`](#dom_set_attribute), [`dom_remove_attribute`](#dom_remove_attribute), [`dom_set_inner_html`](#dom_set_inner_html), [`dom_get_inner_html`](#dom_get_inner_html), [`dom_insert_before`](#dom_insert_before), [`dom_clone_node`](#dom_clone_node), [`dom_move_children`](#dom_move_children), [`dom_node_kind`](#dom_node_kind), [`dom_child_node`](#dom_child_node), [`dom_sibling_node`](#dom_sibling_node), [`dom_tree_child_node`](#dom_tree_child_node), [`dom_tree_child_count`](#dom_tree_child_count), [`dom_tree_sibling_node`](#dom_tree_sibling_node), [`dom_create_char_node`](#dom_create_char_node), [`dom_handle_of_native`](#dom_handle_of_native), [`dom_native_node`](#dom_native_node), [`dom_take_template_content`](#dom_take_template_content), [`dom_set_custom_defined`](#dom_set_custom_defined)
+- **Functions:** [`dom_build`](#dom_build), [`dom_free`](#dom_free), [`dom_quirks`](#dom_quirks), [`dom_mutation_count`](#dom_mutation_count), [`dom_set_focus`](#dom_set_focus), [`dom_is_shadow_top`](#dom_is_shadow_top), [`dom_set_shadow_top`](#dom_set_shadow_top), [`dom_note_repaint`](#dom_note_repaint), [`dom_set_sheet_off`](#dom_set_sheet_off), [`dom_sheet_off`](#dom_sheet_off), [`dom_node_count`](#dom_node_count), [`dom_get_element_by_id`](#dom_get_element_by_id), [`dom_is_connected`](#dom_is_connected), [`dom_get_connected_by_id`](#dom_get_connected_by_id), [`dom_get_tree_by_id`](#dom_get_tree_by_id), [`dom_live_by_tag`](#dom_live_by_tag), [`dom_get_by_tag`](#dom_get_by_tag), [`dom_get_by_class`](#dom_get_by_class), [`count`](#count), [`dom_query_selector`](#dom_query_selector), [`dom_tree_query_selector`](#dom_tree_query_selector), [`dom_tree_query_selector_all`](#dom_tree_query_selector_all), [`dom_in_shadow_tree`](#dom_in_shadow_tree), [`dom_query_selector_all`](#dom_query_selector_all), [`dom_matches`](#dom_matches), [`dom_closest`](#dom_closest), [`dom_document_position`](#dom_document_position), [`dom_precedes`](#dom_precedes), [`dom_node_at`](#dom_node_at), [`dom_parent`](#dom_parent), [`dom_first_child`](#dom_first_child), [`dom_next_sibling`](#dom_next_sibling), [`dom_tag_name`](#dom_tag_name), [`dom_get_attribute`](#dom_get_attribute), [`dom_attribute_names`](#dom_attribute_names), [`dom_tree_text_content`](#dom_tree_text_content), [`dom_text_content`](#dom_text_content), [`dom_document_title`](#dom_document_title), [`dom_set_text_content`](#dom_set_text_content), [`dom_set_document_title`](#dom_set_document_title), [`dom_create_element`](#dom_create_element), [`dom_create_element_ns`](#dom_create_element_ns), [`dom_namespace`](#dom_namespace), [`dom_append_child`](#dom_append_child), [`dom_remove_child`](#dom_remove_child), [`dom_set_attribute`](#dom_set_attribute), [`dom_remove_attribute`](#dom_remove_attribute), [`dom_set_inner_html`](#dom_set_inner_html), [`dom_get_inner_html`](#dom_get_inner_html), [`dom_insert_before`](#dom_insert_before), [`dom_clone_node`](#dom_clone_node), [`dom_move_children`](#dom_move_children), [`dom_node_kind`](#dom_node_kind), [`dom_child_node`](#dom_child_node), [`dom_sibling_node`](#dom_sibling_node), [`dom_tree_child_node`](#dom_tree_child_node), [`dom_tree_child_count`](#dom_tree_child_count), [`dom_tree_sibling_node`](#dom_tree_sibling_node), [`dom_create_char_node`](#dom_create_char_node), [`dom_handle_of_native`](#dom_handle_of_native), [`dom_native_node`](#dom_native_node), [`dom_take_template_content`](#dom_take_template_content), [`dom_set_custom_defined`](#dom_set_custom_defined)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`DOM_QS_INLINE_SELECTORS`](#dom_qs_inline_selectors), [`DOM_QS_MAX_SELECTORS`](#dom_qs_max_selectors), [`IH_BLOCK_SIZE`](#ih_block_size)
 
 ## Type Diagram
@@ -60,14 +60,14 @@ flowchart LR
     n_src_dom_c__dom_set_focus(["dom_set_focus"])
     n_include_css_chain_h__cch_state_of["css_chain.cch_state_of"]
     n_include_dom_h__valid["dom.valid"]
-    n_src_dom_c__dom_set_shadow_top(["dom_set_shadow_top"])
+    n_src_dom_c__dom_is_shadow_top(["dom_is_shadow_top"])
     n_include_flat_tree_h__ft_is_top["flat_tree.ft_is_top"]
+    n_src_dom_c__dom_set_shadow_top(["dom_set_shadow_top"])
     n_include_flat_tree_h__ft_mark_top["flat_tree.ft_mark_top"]
     n_include_flat_tree_h__ft_set_sheet_off["flat_tree.ft_set_sheet_off"]
     n_include_flat_tree_h__ft_sheet_off["flat_tree.ft_sheet_off"]
     n_src_dom_c__dom_sheet_off(["dom_sheet_off"])
     n_src_dom_c__count(["count"])
-    n_src_dom_c__dom_in_shadow_tree(["dom_in_shadow_tree"])
     n_src_dom_c__dom_build --> n_src_dom_c__dom_free
     n_src_dom_c__dom_set_sheet_off --> n_src_dom_c__dom_tag_name
     n_src_dom_c__dom_live_by_tag --> n_src_dom_c__dom_get_by_tag
@@ -81,6 +81,8 @@ flowchart LR
     n_src_dom_c__dom_build -.-> n_include_html_parse_h__hp_document_root
     n_src_dom_c__dom_set_focus -.-> n_include_css_chain_h__cch_state_of
     n_src_dom_c__dom_set_focus -.-> n_include_dom_h__valid
+    n_src_dom_c__dom_is_shadow_top -.-> n_include_dom_h__valid
+    n_src_dom_c__dom_is_shadow_top -.-> n_include_flat_tree_h__ft_is_top
     n_src_dom_c__dom_set_shadow_top -.-> n_include_dom_h__valid
     n_src_dom_c__dom_set_shadow_top -.-> n_include_flat_tree_h__ft_is_top
     n_src_dom_c__dom_set_shadow_top -.-> n_include_flat_tree_h__ft_mark_top
@@ -90,8 +92,6 @@ flowchart LR
     n_src_dom_c__dom_sheet_off -.-> n_include_dom_h__valid
     n_src_dom_c__dom_sheet_off -.-> n_include_flat_tree_h__ft_sheet_off
     n_src_dom_c__count -.-> n_include_flat_tree_h__ft_is_top
-    n_src_dom_c__dom_in_shadow_tree -.-> n_include_dom_h__valid
-    n_src_dom_c__dom_in_shadow_tree -.-> n_include_flat_tree_h__ft_is_top
 ```
 
 ## Structs
@@ -160,7 +160,7 @@ struct dom_index
 
 ### `qs_list`
 
-`struct` | [src/dom.c:608](../../src/dom.c#L608)
+`struct` | [src/dom.c:610](../../src/dom.c#L610)
 
 ```c
 typedef struct
@@ -172,7 +172,7 @@ typedef struct
 
 ### `top_slot`
 
-`struct` | [src/dom.c:800](../../src/dom.c#L800)
+`struct` | [src/dom.c:822](../../src/dom.c#L822)
 
 ```c
 typedef struct { lxb_dom_node_t *n, *parent, *next; } top_slot;
@@ -188,7 +188,7 @@ The mirrored top-level nodes of the subtree are taken out, the ordinary Lexbor p
 
 ### `ih_block`
 
-`struct` | [src/dom.c:1110](../../src/dom.c#L1110)
+`struct` | [src/dom.c:1132](../../src/dom.c#L1132)
 
 ```c
 typedef struct ih_block
@@ -200,7 +200,7 @@ typedef struct ih_block
 
 ### `ih_acc`
 
-`struct` | [src/dom.c:1115](../../src/dom.c#L1115)
+`struct` | [src/dom.c:1137](../../src/dom.c#L1137)
 
 ```c
 typedef struct ih_acc
@@ -231,7 +231,7 @@ dom_status dom_build(const hp_document *doc, dom_index **out)
 
 *Calls:* [`hp_document_root`](include.html_parse.h.md#hp_document_root), [`dom_free`](#dom_free)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js)
 
 ---
 
@@ -255,7 +255,7 @@ Does not free the tree.
 |---|---|---|---|
 | `idx` | `dom_index *` |  |  |
 
-> **Inherited:** Documentation from [`dom_free`](#dom_free) (include/dom.h:48).
+> **Inherited:** Documentation from [`dom_free`](#dom_free) (include/dom.h:50).
 
 *Called by:* [`dom_build`](#dom_build)
 
@@ -281,7 +281,7 @@ int dom_quirks(const dom_index *idx)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`dom_quirks`](#dom_quirks) (include/dom.h:185).
+> **Inherited:** Documentation from [`dom_quirks`](#dom_quirks) (include/dom.h:187).
 
 ---
 
@@ -303,7 +303,7 @@ uint64_t dom_mutation_count(const dom_index *idx)
 
 **Returns:** `uint64_t`
 
-*Called by:* [`child_computed_style`](src.tab_child.c.md#child_computed_style), [`child_links_sync`](src.tab_child_css.c.md#child_links_sync), [`window`](src.tab_child_css.c.md#window), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+*Called by:* [`child_computed_style`](src.tab_child.c.md#child_computed_style), [`child_base`](src.tab_child_base.c.md#child_base), [`child_links_sync`](src.tab_child_css.c.md#child_links_sync), [`window`](src.tab_child_css.c.md#window), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load), [`child_layout`](src.tab_child_layout.c.md#child_layout)
 
 ---
 
@@ -329,9 +329,32 @@ Does not count as a mutation.
 | `node` | `dom_node_id` |  |  |
 | `visible` | `int` |  |  |
 
-> **Inherited:** Documentation from [`dom_set_focus`](#dom_set_focus) (include/dom.h:198).
+> **Inherited:** Documentation from [`dom_set_focus`](#dom_set_focus) (include/dom.h:200).
 
 *Calls:* [`cch_state_of`](include.css_chain.h.md#cch_state_of), [`valid`](include.dom.h.md#valid)
+
+---
+
+<a id="dom_is_shadow_top"></a>
+
+### `dom_is_shadow_top`
+
+`function` | [src/dom.c:367](../../src/dom.c#L367)
+
+```c
+int dom_is_shadow_top(const dom_index *idx, dom_node_id node)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `idx` | `dom_index *` |  |  |
+| `node` | `dom_node_id` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`valid`](include.dom.h.md#valid), [`ft_is_top`](include.flat_tree.h.md#ft_is_top)
 
 ---
 
@@ -339,7 +362,7 @@ Does not count as a mutation.
 
 ### `dom_set_shadow_top`
 
-`function` | [src/dom.c:367](../../src/dom.c#L367)
+`function` | [src/dom.c:369](../../src/dom.c#L369)
 
 ```c
 void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on)
@@ -357,7 +380,7 @@ An invalid id is a no-op.
 | `node` | `dom_node_id` |  |  |
 | `on` | `int` |  |  |
 
-> **Inherited:** Documentation from [`dom_set_shadow_top`](#dom_set_shadow_top) (include/dom.h:202).
+> **Inherited:** Documentation from [`dom_set_shadow_top`](#dom_set_shadow_top) (include/dom.h:204).
 
 *Calls:* [`valid`](include.dom.h.md#valid), [`ft_is_top`](include.flat_tree.h.md#ft_is_top), [`ft_mark_top`](include.flat_tree.h.md#ft_mark_top)
 
@@ -367,7 +390,7 @@ An invalid id is a no-op.
 
 ### `dom_note_repaint`
 
-`function` | [src/dom.c:373](../../src/dom.c#L373)
+`function` | [src/dom.c:375](../../src/dom.c#L375)
 
 ```c
 void dom_note_repaint(dom_index *idx)
@@ -385,7 +408,7 @@ void dom_note_repaint(dom_index *idx)
 
 ### `dom_set_sheet_off`
 
-`function` | [src/dom.c:377](../../src/dom.c#L377)
+`function` | [src/dom.c:379](../../src/dom.c#L379)
 
 ```c
 void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off)
@@ -403,7 +426,7 @@ Setting it counts as a mutation: the view derived before is stale.
 | `node` | `dom_node_id` |  |  |
 | `off` | `int` |  |  |
 
-> **Inherited:** Documentation from [`dom_set_sheet_off`](#dom_set_sheet_off) (include/dom.h:193).
+> **Inherited:** Documentation from [`dom_set_sheet_off`](#dom_set_sheet_off) (include/dom.h:195).
 
 *Calls:* [`valid`](include.dom.h.md#valid), [`ft_set_sheet_off`](include.flat_tree.h.md#ft_set_sheet_off), [`ft_sheet_off`](include.flat_tree.h.md#ft_sheet_off), [`dom_tag_name`](#dom_tag_name)
 
@@ -413,7 +436,7 @@ Setting it counts as a mutation: the view derived before is stale.
 
 ### `dom_sheet_off`
 
-`function` | [src/dom.c:386](../../src/dom.c#L386)
+`function` | [src/dom.c:388](../../src/dom.c#L388)
 
 ```c
 int dom_sheet_off(const dom_index *idx, dom_node_id node)
@@ -436,7 +459,7 @@ int dom_sheet_off(const dom_index *idx, dom_node_id node)
 
 ### `dom_node_count`
 
-`function` | [src/dom.c:390](../../src/dom.c#L390)
+`function` | [src/dom.c:392](../../src/dom.c#L392)
 
 ```c
 size_t dom_node_count(const dom_index *idx)
@@ -454,7 +477,7 @@ NULL idx => 0.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`dom_node_count`](#dom_node_count) (include/dom.h:51).
+> **Inherited:** Documentation from [`dom_node_count`](#dom_node_count) (include/dom.h:53).
 
 ---
 
@@ -462,7 +485,7 @@ NULL idx => 0.
 
 ### `dom_get_element_by_id`
 
-`function` | [src/dom.c:404](../../src/dom.c#L404)
+`function` | [src/dom.c:406](../../src/dom.c#L406)
 
 ```c
 dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)
@@ -485,7 +508,7 @@ dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)
 
 ### `dom_is_connected`
 
-`function` | [src/dom.c:410](../../src/dom.c#L410)
+`function` | [src/dom.c:412](../../src/dom.c#L412)
 
 ```c
 int dom_is_connected(const dom_index *idx, dom_node_id node)
@@ -504,7 +527,7 @@ NULL idx / invalid node => 0.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`dom_is_connected`](#dom_is_connected) (include/dom.h:67).
+> **Inherited:** Documentation from [`dom_is_connected`](#dom_is_connected) (include/dom.h:69).
 
 *Called by:* [`dom_live_by_tag`](#dom_live_by_tag)
 
@@ -514,7 +537,7 @@ NULL idx / invalid node => 0.
 
 ### `dom_get_connected_by_id`
 
-`function` | [src/dom.c:416](../../src/dom.c#L416)
+`function` | [src/dom.c:418](../../src/dom.c#L418)
 
 ```c
 dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)
@@ -535,7 +558,7 @@ dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)
 
 ### `dom_get_tree_by_id`
 
-`function` | [src/dom.c:420](../../src/dom.c#L420)
+`function` | [src/dom.c:422](../../src/dom.c#L422)
 
 ```c
 dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id)
@@ -556,7 +579,7 @@ dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id)
 
 ### `dom_live_by_tag`
 
-`function` | [src/dom.c:455](../../src/dom.c#L455)
+`function` | [src/dom.c:457](../../src/dom.c#L457)
 
 ```c
 size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)
@@ -575,13 +598,15 @@ size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, 
 
 *Calls:* [`dom_get_by_tag`](#dom_get_by_tag), [`dom_is_connected`](#dom_is_connected), [`dom_query_selector_all`](#dom_query_selector_all)
 
+*Called by:* [`child_base`](src.tab_child_base.c.md#child_base)
+
 ---
 
 <a id="dom_get_by_tag"></a>
 
 ### `dom_get_by_tag`
 
-`function` | [src/dom.c:473](../../src/dom.c#L473)
+`function` | [src/dom.c:475](../../src/dom.c#L475)
 
 ```c
 size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)
@@ -606,7 +631,7 @@ size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, s
 
 ### `dom_get_by_class`
 
-`function` | [src/dom.c:482](../../src/dom.c#L482)
+`function` | [src/dom.c:484](../../src/dom.c#L484)
 
 ```c
 size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap)
@@ -629,7 +654,7 @@ size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out,
 
 ### `count`
 
-`function` | [src/dom.c:557](../../src/dom.c#L557)
+`function` | [src/dom.c:559](../../src/dom.c#L559)
 
 ```c
 * count (may exceed cap), and returns DOM_NODE_NONE. */ /* node_next, without entering a shadow r...
@@ -651,7 +676,7 @@ size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out,
 
 ### `dom_query_selector`
 
-`function` | [src/dom.c:631](../../src/dom.c#L631)
+`function` | [src/dom.c:633](../../src/dom.c#L633)
 
 ```c
 dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root, const char *selector)
@@ -675,7 +700,7 @@ dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root, const cha
 
 ### `dom_tree_query_selector`
 
-`function` | [src/dom.c:641](../../src/dom.c#L641)
+`function` | [src/dom.c:643](../../src/dom.c#L643)
 
 ```c
 dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector)
@@ -697,7 +722,7 @@ dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, cons
 
 ### `dom_tree_query_selector_all`
 
-`function` | [src/dom.c:650](../../src/dom.c#L650)
+`function` | [src/dom.c:652](../../src/dom.c#L652)
 
 ```c
 size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root, const char *selector, dom_node_id *out, size_t cap)
@@ -721,7 +746,7 @@ size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root, const
 
 ### `dom_in_shadow_tree`
 
-`function` | [src/dom.c:661](../../src/dom.c#L661)
+`function` | [src/dom.c:663](../../src/dom.c#L663)
 
 ```c
 int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)
@@ -738,7 +763,7 @@ int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`dom_in_shadow_tree`](#dom_in_shadow_tree) (include/dom.h:115).
+> **Inherited:** Documentation from [`dom_in_shadow_tree`](#dom_in_shadow_tree) (include/dom.h:117).
 
 *Calls:* [`valid`](include.dom.h.md#valid), [`ft_is_top`](include.flat_tree.h.md#ft_is_top)
 
@@ -748,7 +773,7 @@ int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)
 
 ### `dom_query_selector_all`
 
-`function` | [src/dom.c:668](../../src/dom.c#L668)
+`function` | [src/dom.c:670](../../src/dom.c#L670)
 
 ```c
 size_t dom_query_selector_all(const dom_index *idx, dom_node_id root, const char *selector, dom_node_id *out, size_t cap)
@@ -774,7 +799,7 @@ size_t dom_query_selector_all(const dom_index *idx, dom_node_id root, const char
 
 ### `dom_matches`
 
-`function` | [src/dom.c:679](../../src/dom.c#L679)
+`function` | [src/dom.c:681](../../src/dom.c#L681)
 
 ```c
 int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)
@@ -792,7 +817,7 @@ Nonzero iff node itself matches the selector list (Element.matches).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`dom_matches`](#dom_matches) (include/dom.h:118).
+> **Inherited:** Documentation from [`dom_matches`](#dom_matches) (include/dom.h:120).
 
 ---
 
@@ -800,7 +825,7 @@ Nonzero iff node itself matches the selector list (Element.matches).
 
 ### `dom_closest`
 
-`function` | [src/dom.c:690](../../src/dom.c#L690)
+`function` | [src/dom.c:692](../../src/dom.c#L692)
 
 ```c
 dom_node_id dom_closest(const dom_index *idx, dom_node_id node, const char *selector)
@@ -824,7 +849,7 @@ dom_node_id dom_closest(const dom_index *idx, dom_node_id node, const char *sele
 
 ### `dom_document_position`
 
-`function` | [src/dom.c:704](../../src/dom.c#L704)
+`function` | [src/dom.c:706](../../src/dom.c#L706)
 
 ```c
 size_t dom_document_position(const dom_index *idx, dom_node_id node)
@@ -841,7 +866,7 @@ size_t dom_document_position(const dom_index *idx, dom_node_id node)
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`dom_document_position`](#dom_document_position) (include/dom.h:128).
+> **Inherited:** Documentation from [`dom_document_position`](#dom_document_position) (include/dom.h:130).
 
 *Calls:* [`valid`](include.dom.h.md#valid)
 
@@ -851,7 +876,7 @@ size_t dom_document_position(const dom_index *idx, dom_node_id node)
 
 ### `dom_precedes`
 
-`function` | [src/dom.c:709](../../src/dom.c#L709)
+`function` | [src/dom.c:711](../../src/dom.c#L711)
 
 ```c
 int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)
@@ -869,7 +894,7 @@ Nonzero iff a precedes b in document order.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`dom_precedes`](#dom_precedes) (include/dom.h:131).
+> **Inherited:** Documentation from [`dom_precedes`](#dom_precedes) (include/dom.h:133).
 
 *Calls:* [`valid`](include.dom.h.md#valid)
 
@@ -879,7 +904,7 @@ Nonzero iff a precedes b in document order.
 
 ### `dom_node_at`
 
-`function` | [src/dom.c:714](../../src/dom.c#L714)
+`function` | [src/dom.c:716](../../src/dom.c#L716)
 
 ```c
 dom_node_id dom_node_at(const dom_index *idx, size_t position)
@@ -900,7 +925,7 @@ dom_node_id dom_node_at(const dom_index *idx, size_t position)
 
 ### `dom_parent`
 
-`function` | [src/dom.c:719](../../src/dom.c#L719)
+`function` | [src/dom.c:721](../../src/dom.c#L721)
 
 ```c
 dom_node_id dom_parent(const dom_index *idx, dom_node_id node)
@@ -917,7 +942,7 @@ dom_node_id dom_parent(const dom_index *idx, dom_node_id node)
 
 *Calls:* [`valid`](include.dom.h.md#valid)
 
-*Called by:* [`child_elements_at`](src.tab_child_point.c.md#child_elements_at)
+*Called by:* [`_GNU_SOURCE`](src.tab_child_layout.c.md#_gnu_source), [`child_elements_at`](src.tab_child_point.c.md#child_elements_at)
 
 ---
 
@@ -925,7 +950,7 @@ dom_node_id dom_parent(const dom_index *idx, dom_node_id node)
 
 ### `dom_first_child`
 
-`function` | [src/dom.c:729](../../src/dom.c#L729)
+`function` | [src/dom.c:731](../../src/dom.c#L731)
 
 ```c
 dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)
@@ -950,7 +975,7 @@ dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)
 
 ### `dom_next_sibling`
 
-`function` | [src/dom.c:737](../../src/dom.c#L737)
+`function` | [src/dom.c:739](../../src/dom.c#L739)
 
 ```c
 dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)
@@ -975,7 +1000,7 @@ dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)
 
 ### `dom_tag_name`
 
-`function` `const` | [src/dom.c:745](../../src/dom.c#L745)
+`function` `const` | [src/dom.c:747](../../src/dom.c#L747)
 
 ```c
 const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)
@@ -999,7 +1024,7 @@ const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)
 
 ### `dom_get_attribute`
 
-`function` `const` | [src/dom.c:756](../../src/dom.c#L756)
+`function` `const` | [src/dom.c:758](../../src/dom.c#L758)
 
 ```c
 const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len)
@@ -1018,7 +1043,7 @@ Attribute value by name, or NULL if absent. *len (optional) excludes NUL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`dom_get_attribute`](#dom_get_attribute) (include/dom.h:152).
+> **Inherited:** Documentation from [`dom_get_attribute`](#dom_get_attribute) (include/dom.h:154).
 
 *Calls:* [`lxb_dom_element_has_attribute`](src.html_parse.c.md#lxb_dom_element_has_attribute)
 
@@ -1028,7 +1053,7 @@ Attribute value by name, or NULL if absent. *len (optional) excludes NUL.
 
 ### `dom_attribute_names`
 
-`function` | [src/dom.c:778](../../src/dom.c#L778)
+`function` | [src/dom.c:799](../../src/dom.c#L799)
 
 ```c
 size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap)
@@ -1050,7 +1075,7 @@ Writes at most cap entries; returns the total attribute count (which may exceed 
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`dom_attribute_names`](#dom_attribute_names) (include/dom.h:159).
+> **Inherited:** Documentation from [`dom_attribute_names`](#dom_attribute_names) (include/dom.h:161).
 
 ---
 
@@ -1058,7 +1083,7 @@ Writes at most cap entries; returns the total attribute count (which may exceed 
 
 ### `dom_tree_text_content`
 
-`function` `const` | [src/dom.c:838](../../src/dom.c#L838)
+`function` `const` | [src/dom.c:860](../../src/dom.c#L860)
 
 ```c
 const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len)
@@ -1076,7 +1101,7 @@ dom_text_content of the node's own tree: shadow content mirrored below a host is
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`dom_tree_text_content`](#dom_tree_text_content) (include/dom.h:296).
+> **Inherited:** Documentation from [`dom_tree_text_content`](#dom_tree_text_content) (include/dom.h:299).
 
 *Calls:* [`valid`](include.dom.h.md#valid), [`dom_text_content`](#dom_text_content)
 
@@ -1086,7 +1111,7 @@ dom_text_content of the node's own tree: shadow content mirrored below a host is
 
 ### `dom_text_content`
 
-`function` `const` | [src/dom.c:851](../../src/dom.c#L851)
+`function` `const` | [src/dom.c:873](../../src/dom.c#L873)
 
 ```c
 const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)
@@ -1112,7 +1137,7 @@ const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)
 
 ### `dom_document_title`
 
-`function` `const` | [src/dom.c:877](../../src/dom.c#L877)
+`function` `const` | [src/dom.c:899](../../src/dom.c#L899)
 
 ```c
 const char *dom_document_title(const dom_index *idx, size_t *len)
@@ -1129,7 +1154,7 @@ Current document <title> text (borrowed), or NULL. *len excludes the NUL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`dom_document_title`](#dom_document_title) (include/dom.h:169).
+> **Inherited:** Documentation from [`dom_document_title`](#dom_document_title) (include/dom.h:171).
 
 ---
 
@@ -1137,7 +1162,7 @@ Current document <title> text (borrowed), or NULL. *len excludes the NUL.
 
 ### `dom_set_text_content`
 
-`function` | [src/dom.c:890](../../src/dom.c#L890)
+`function` | [src/dom.c:912](../../src/dom.c#L912)
 
 ```c
 dom_status dom_set_text_content(dom_index *idx, dom_node_id node, const char *text, size_t len)
@@ -1162,7 +1187,7 @@ dom_status dom_set_text_content(dom_index *idx, dom_node_id node, const char *te
 
 ### `dom_set_document_title`
 
-`function` | [src/dom.c:928](../../src/dom.c#L928)
+`function` | [src/dom.c:950](../../src/dom.c#L950)
 
 ```c
 dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)
@@ -1184,7 +1209,7 @@ dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)
 
 ### `dom_create_element`
 
-`function` | [src/dom.c:968](../../src/dom.c#L968)
+`function` | [src/dom.c:990](../../src/dom.c#L990)
 
 ```c
 dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)
@@ -1210,7 +1235,7 @@ dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_
 
 ### `dom_create_element_ns`
 
-`function` | [src/dom.c:972](../../src/dom.c#L972)
+`function` | [src/dom.c:994](../../src/dom.c#L994)
 
 ```c
 dom_status dom_create_element_ns(dom_index *idx, dom_ns ns, const char *tag, dom_node_id *out_id)
@@ -1235,7 +1260,7 @@ dom_status dom_create_element_ns(dom_index *idx, dom_ns ns, const char *tag, dom
 
 ### `dom_namespace`
 
-`function` | [src/dom.c:989](../../src/dom.c#L989)
+`function` | [src/dom.c:1011](../../src/dom.c#L1011)
 
 ```c
 dom_ns dom_namespace(const dom_index *idx, dom_node_id node)
@@ -1256,7 +1281,7 @@ dom_ns dom_namespace(const dom_index *idx, dom_node_id node)
 
 ### `dom_append_child`
 
-`function` | [src/dom.c:995](../../src/dom.c#L995)
+`function` | [src/dom.c:1017](../../src/dom.c#L1017)
 
 ```c
 dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)
@@ -1282,7 +1307,7 @@ dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id chil
 
 ### `dom_remove_child`
 
-`function` | [src/dom.c:1010](../../src/dom.c#L1010)
+`function` | [src/dom.c:1032](../../src/dom.c#L1032)
 
 ```c
 dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)
@@ -1306,7 +1331,7 @@ dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id chil
 
 ### `dom_set_attribute`
 
-`function` | [src/dom.c:1019](../../src/dom.c#L1019)
+`function` | [src/dom.c:1041](../../src/dom.c#L1041)
 
 ```c
 dom_status dom_set_attribute(dom_index *idx, dom_node_id node, const char *name, const char *value)
@@ -1323,6 +1348,8 @@ dom_status dom_set_attribute(dom_index *idx, dom_node_id node, const char *name,
 
 **Returns:** `dom_status`
 
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws)
+
 *Called by:* [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes)
 
 ---
@@ -1331,7 +1358,7 @@ dom_status dom_set_attribute(dom_index *idx, dom_node_id node, const char *name,
 
 ### `dom_remove_attribute`
 
-`function` | [src/dom.c:1049](../../src/dom.c#L1049)
+`function` | [src/dom.c:1071](../../src/dom.c#L1071)
 
 ```c
 dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)
@@ -1353,7 +1380,7 @@ dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *na
 
 ### `dom_set_inner_html`
 
-`function` | [src/dom.c:1069](../../src/dom.c#L1069)
+`function` | [src/dom.c:1091](../../src/dom.c#L1091)
 
 ```c
 dom_status dom_set_inner_html(dom_index *idx, dom_node_id node, const char *html, size_t len)
@@ -1376,7 +1403,7 @@ dom_status dom_set_inner_html(dom_index *idx, dom_node_id node, const char *html
 
 ### `dom_get_inner_html`
 
-`function` | [src/dom.c:1177](../../src/dom.c#L1177)
+`function` | [src/dom.c:1199](../../src/dom.c#L1199)
 
 ```c
 dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node, char **out, size_t *out_len)
@@ -1399,7 +1426,7 @@ dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node, char **out
 
 ### `dom_insert_before`
 
-`function` | [src/dom.c:1211](../../src/dom.c#L1211)
+`function` | [src/dom.c:1233](../../src/dom.c#L1233)
 
 ```c
 dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child, dom_node_id ref)
@@ -1424,7 +1451,7 @@ dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id chi
 
 ### `dom_clone_node`
 
-`function` | [src/dom.c:1229](../../src/dom.c#L1229)
+`function` | [src/dom.c:1251](../../src/dom.c#L1251)
 
 ```c
 dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)
@@ -1449,7 +1476,7 @@ dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_i
 
 ### `dom_move_children`
 
-`function` | [src/dom.c:1249](../../src/dom.c#L1249)
+`function` | [src/dom.c:1271](../../src/dom.c#L1271)
 
 ```c
 dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent, dom_place where, dom_node_id ref)
@@ -1475,7 +1502,7 @@ dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent
 
 ### `dom_node_kind`
 
-`function` | [src/dom.c:1302](../../src/dom.c#L1302)
+`function` | [src/dom.c:1324](../../src/dom.c#L1324)
 
 ```c
 int dom_node_kind(const dom_index *idx, dom_node_id node)
@@ -1492,7 +1519,7 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`dom_node_kind`](#dom_node_kind) (include/dom.h:279).
+> **Inherited:** Documentation from [`dom_node_kind`](#dom_node_kind) (include/dom.h:282).
 
 *Calls:* [`valid`](include.dom.h.md#valid)
 
@@ -1502,7 +1529,7 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 ### `dom_child_node`
 
-`function` | [src/dom.c:1306](../../src/dom.c#L1306)
+`function` | [src/dom.c:1328](../../src/dom.c#L1328)
 
 ```c
 dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)
@@ -1524,7 +1551,7 @@ dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)
 
 ### `dom_sibling_node`
 
-`function` | [src/dom.c:1313](../../src/dom.c#L1313)
+`function` | [src/dom.c:1335](../../src/dom.c#L1335)
 
 ```c
 dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)
@@ -1548,7 +1575,7 @@ dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)
 
 ### `dom_tree_child_node`
 
-`function` | [src/dom.c:1335](../../src/dom.c#L1335)
+`function` | [src/dom.c:1357](../../src/dom.c#L1357)
 
 ```c
 dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements)
@@ -1573,7 +1600,7 @@ dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int 
 
 ### `dom_tree_child_count`
 
-`function` | [src/dom.c:1341](../../src/dom.c#L1341)
+`function` | [src/dom.c:1363](../../src/dom.c#L1363)
 
 ```c
 uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements)
@@ -1597,7 +1624,7 @@ uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements)
 
 ### `dom_tree_sibling_node`
 
-`function` | [src/dom.c:1348](../../src/dom.c#L1348)
+`function` | [src/dom.c:1370](../../src/dom.c#L1370)
 
 ```c
 dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements)
@@ -1624,7 +1651,7 @@ dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, in
 
 ### `dom_create_char_node`
 
-`function` | [src/dom.c:1361](../../src/dom.c#L1361)
+`function` | [src/dom.c:1383](../../src/dom.c#L1383)
 
 ```c
 dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len, dom_node_id *out_id)
@@ -1648,7 +1675,7 @@ dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size
 
 ### `dom_handle_of_native`
 
-`function` | [src/dom.c:1375](../../src/dom.c#L1375)
+`function` | [src/dom.c:1397](../../src/dom.c#L1397)
 
 ```c
 dom_node_id dom_handle_of_native(dom_index *idx, const void *native)
@@ -1669,7 +1696,7 @@ dom_node_id dom_handle_of_native(dom_index *idx, const void *native)
 
 ### `dom_native_node`
 
-`function` `const` | [src/dom.c:1381](../../src/dom.c#L1381)
+`function` `const` | [src/dom.c:1403](../../src/dom.c#L1403)
 
 ```c
 const void *dom_native_node(const dom_index *idx, dom_node_id node)
@@ -1692,7 +1719,7 @@ const void *dom_native_node(const dom_index *idx, dom_node_id node)
 
 ### `dom_take_template_content`
 
-`function` | [src/dom.c:1385](../../src/dom.c#L1385)
+`function` | [src/dom.c:1407](../../src/dom.c#L1407)
 
 ```c
 dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)
@@ -1714,7 +1741,7 @@ dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_
 
 ### `dom_set_custom_defined`
 
-`function` | [src/dom.c:1403](../../src/dom.c#L1403)
+`function` | [src/dom.c:1425](../../src/dom.c#L1425)
 
 ```c
 dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)
@@ -1749,7 +1776,7 @@ dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)
 
 ### `DOM_QS_INLINE_SELECTORS`
 
-`macro` | [src/dom.c:492](../../src/dom.c#L492)
+`macro` | [src/dom.c:494](../../src/dom.c#L494)
 
 ```c
 #define DOM_QS_INLINE_SELECTORS
@@ -1763,7 +1790,7 @@ Complex selectors of one list kept on the stack; a longer list goes to the heap,
 
 ### `DOM_QS_MAX_SELECTORS`
 
-`macro` | [src/dom.c:493](../../src/dom.c#L493)
+`macro` | [src/dom.c:495](../../src/dom.c#L495)
 
 ```c
 #define DOM_QS_MAX_SELECTORS
@@ -1775,7 +1802,7 @@ Complex selectors of one list kept on the stack; a longer list goes to the heap,
 
 ### `IH_BLOCK_SIZE`
 
-`macro` | [src/dom.c:1108](../../src/dom.c#L1108)
+`macro` | [src/dom.c:1130](../../src/dom.c#L1130)
 
 ```c
 #define IH_BLOCK_SIZE

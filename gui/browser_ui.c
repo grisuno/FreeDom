@@ -218,8 +218,8 @@ static void update_hover_inner(browser_window *w) {
     int cur = (w->doc != NULL && !w->menu_open)
               ? cursor_at_point(w, w->ptr_x, w->ptr_y) : CSS_CUR_UNSET;
     ui_hot hot = chrome_hot_at(w, w->ptr_x, w->ptr_y);
-    if (settings_shown(w) && !w->menu_open && !w->site_panel_open && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H)
-        cur = settings_hover(w, w->ptr_x, w->ptr_y);
+    if (panel_shown(w) && !w->menu_open && !w->site_panel_open && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H)
+        cur = panel_hover(w, w->ptr_x, w->ptr_y);
     if (w->site_panel_open) {
         sp_panel sp;
         sp_geom sg;
@@ -233,6 +233,7 @@ static void update_hover_inner(browser_window *w) {
     if (fhot != CHL_FIND_NONE) { h = NULL; cur = CSS_CUR_UNSET; }
     if (fhot != w->fip_hot) { w->fip_hot = fhot; redraw(w); }
     int pcur = addons_hover(w, w->ptr_x, w->ptr_y);
+    if (pcur < 0) pcur = star_hover(w, w->ptr_x, w->ptr_y);
     if (pcur < 0) pcur = ext_panel_cursor(w);
     if (pcur >= 0) { h = NULL; cur = pcur; hot = UI_HOT_NONE; }   /* the popup covers what is under it */
     if (h != NULL && h == w->hover_href &&
@@ -423,7 +424,9 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             redraw(w);
             return;
         }
-        if (mp == CHL_PART_CONTENT && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
+        if (mp == CHL_PART_CONTENT && !star_shown(w) && w->config_page == PANEL_BOOKMARKS
+            && bookmarks_open_background(w, w->ptr_x, w->ptr_y)) return;
+        if (mp == CHL_PART_CONTENT && !star_shown(w) && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
             const char *h = link_at_point(w, w->ptr_x, w->ptr_y);
             char *own = (h != NULL) ? strdup(h) : NULL;
             if (own != NULL) {
@@ -478,6 +481,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
         if (picker_press(w, w->ptr_x, w->ptr_y, c, s)) return;
     }
     if (addons_press(w, w->ptr_x, w->ptr_y)) return;
+    if (star_press(w, w->ptr_x, w->ptr_y)) return;
     if (ext_panel_press(w, w->ptr_x, w->ptr_y)) { redraw(w); return; }
     /* Dispatch mousedown before any chrome logic so JS handlers see the press even
      * when the UI consumes the release (e.g. toolbar click). Only content-area
@@ -613,8 +617,8 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             case CHL_PART_OFFER:        /* a store page: add or remove its extension */
                 addons_store_click(w);
                 break;
-            case CHL_PART_STAR:         /* the pill's bookmark toggle (same as Ctrl+B) */
-                bookmark_toggle_current(w);
+            case CHL_PART_STAR:         /* keeps the page (same as Ctrl+B) */
+                star_open(w);
                 break;
             case CHL_PART_ACTION:       /* an extension's popup, anchored under its button */
                 if (hit_tab >= 0) ext_panel_open(w, hit_tab);
@@ -663,9 +667,9 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
                 }
             }
         }
-        if (settings_shown(w)) {
+        if (panel_shown(w)) {
             w->url_bar_focused = 0;
-            settings_press(w, w->ptr_x, w->ptr_y);
+            panel_press(w, w->ptr_x, w->ptr_y);
             redraw(w);
             return;
         }
@@ -1094,6 +1098,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
              * is keyed by the profile key, so a foreign key empties it (spec/http_cache.md). */
             if (w.prefs.disk_cache) http_cache_enable(&w, 1);
         }
+        bookmarks_load(&w);
     }
     w.theme_mode  = w.prefs.theme_mode;
     w.force_theme = w.prefs.force_theme;
@@ -1631,6 +1636,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     preview_drop(&w);
     live_release(&w.live);
     wst_free(w.web_store);
+    wst_free(w.session_store);
     if (w.copy_source) wl_data_source_destroy(w.copy_source);
     free(w.copy_text);
     free(w.copy_png);
@@ -1680,6 +1686,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     hb_free(w.js_hosts);
     ext_panel_close(&w);
     settings_free(&w);
+    bookmarks_free(&w);
     addons_free(&w);
     picker_free(&w);
     ext_bg_stop(&w);          /* before the store its hosts read */

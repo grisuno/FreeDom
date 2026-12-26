@@ -398,20 +398,25 @@ static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len) {
     return c;
 }
 
+void jt_scan_frames(js_context *ctx) {
+    JSContext *jsctx = ctx != NULL ? (JSContext *)js_context_raw(ctx) : NULL;
+    if (jsctx == NULL) return;
+    JSValue global = JS_GetGlobalObject(jsctx), scan = JS_GetPropertyStr(jsctx, global, "__fzScan");
+    if (JS_IsFunction(jsctx, scan)) {
+        JSValue r = JS_Call(jsctx, scan, global, 0, NULL);
+        if (JS_IsException(r)) JS_FreeValue(jsctx, JS_GetException(jsctx));
+        JS_FreeValue(jsctx, r);
+    }
+    JS_FreeValue(jsctx, scan);
+    JS_FreeValue(jsctx, global);
+}
+
 size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
     if (ctx == NULL || ops == NULL || cap == 0) return 0;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 0;
+    jt_scan_frames(ctx);
     JSValue global = JS_GetGlobalObject(jsctx);
-    {   /* frames: surface <iframe> elements added/removed since the last take (spec/frame_broker.md) */
-        JSValue scan = JS_GetPropertyStr(jsctx, global, "__fzScan");
-        if (JS_IsFunction(jsctx, scan)) {
-            JSValue r = JS_Call(jsctx, scan, global, 0, NULL);
-            if (JS_IsException(r)) JS_FreeValue(jsctx, JS_GetException(jsctx));
-            JS_FreeValue(jsctx, r);
-        }
-        JS_FreeValue(jsctx, scan);
-    }
     JSValue arr = JS_GetPropertyStr(jsctx, global, "__wsOps");
     size_t k = 0, bytes = 0;
     int upload = 0;
@@ -585,12 +590,16 @@ static const char JT_FRAMES_BODY[] =
     "      if((!src||src==='about:blank')&&!el.__fzl){ try{ Object.defineProperty(el,'__fzl',{value:1}); }catch(e){}"
     "        (function(f){ __G.__later(function(){ try{ f.dispatchEvent(new g.Event('load')); }catch(e){} },0); })(el); }"
     "      if(src){ try{ var u=new g.URL(src,(g.location&&g.location.href)||undefined); if(u.protocol==='https:') abs=u.href; }catch(e){} }"
+    "      if(abs&&g.__cspFrame&&!g.__cspFrame(abs)){ if(el.__fzc!==abs){ try{ Object.defineProperty(el,'__fzc',{value:abs,configurable:true}); }catch(e){}"
+    "        if(g.console) g.console.error('Content-Security-Policy: The page\u2019s settings blocked the loading of a frame (frame-src): '+abs); } abs=null; }"
     "      var pb=el.__fzp; if(pb!==undefined) el.__fzp=undefined;"
     "      if(t&&live[t]&&live[t].url===abs&&pb===undefined){ seen[t]=1; continue; }"
     "      if(t&&live[t]){ g.__wsOps.push([7,t,'']); delete live[t]; delete wins[t]; nlive--; el.removeAttribute('data-fzf'); t=0; }"
     "      if(!abs||nlive>=MAXF||g.__wsOps.length>=MAXQ) continue;"
     "      t=++seq; el.setAttribute('data-fzf',String(t)); live[t]={url:abs}; nlive++; seen[t]=1;"
-    "      var nm=String(el.getAttribute('name')||'').replace(/[\\r\\n]/g,''); g.__wsOps.push([6,t,(pb!==undefined&&pb!==null)?abs+'\\n'+nm+'\\n'+pb:(nm?abs+'\\n'+nm:abs)]);"
+    "      var nm=String(el.getAttribute('name')||'').replace(/[\\r\\n]/g,''), sb=el.getAttribute('sandbox');"
+    "      var to=sb===null?abs:abs+'\\t'+String(sb).replace(/\\s+/g,' ');"
+    "      g.__wsOps.push([6,t,(pb!==undefined&&pb!==null)?to+'\\n'+nm+'\\n'+pb:(nm?to+'\\n'+nm:to)]);"
     "      if(nm) child(nm,function(){ return kid(function(e){ return e.getAttribute('name')===nm; }); }); }"
     "    for(var x=0;x<list.length;x++) (function(n){ child(String(n),function(){ return kid(function(e,i){ return i===n; }); }); })(x);"
     "    for(var k in live){ if(!seen[k]){ g.__wsOps.push([7,Number(k),'']); delete live[k]; delete wins[k]; nlive--; } } };"
@@ -681,29 +690,12 @@ jd_status jt_enable_frames(js_context *ctx, int frame_id) {
     return ok ? JD_OK : JD_ERR_INTERNAL;
 }
 
-/* In-memory localStorage for a trusted host (spec/web_storage.md): a Map with the
- * UTF-8 byte count WST_QUOTA is measured in, and a dirty bit the parent polls. */
+/* localStorage and sessionStorage of a trusted host (spec/web_storage.md): areas of shims/storage.js
+ * whose changes the parent polls. */
 static const char JT_STORAGE_SHIM[] =
-    "(function(){ var g=__G, m=new Map(), dirty=false, bytes=0, Q=5242880;"
-    "  function u8(s){ return __dom.u8len(s); }"
-    "  g.__lsSeed=function(k,v){ k=String(k); v=String(v);"
-    "    if(!m.has(k)){ m.set(k,v); bytes+=u8(k)+u8(v); } };"
-    "  var st={"
-    "    getItem:function(k){ k=String(k); return m.has(k)?m.get(k):null; },"
-    "    setItem:function(k,v){ k=String(k); v=String(v);"
-    "      var nb=bytes-(m.has(k)?u8(k)+u8(m.get(k)):0)+u8(k)+u8(v);"
-    "      if(nb>Q){ var e=new Error('The quota has been exceeded.');"
-    "        e.name='QuotaExceededError'; e.code=22; throw e; }"
-    "      m.set(k,v); bytes=nb; dirty=true; },"
-    "    removeItem:function(k){ k=String(k);"
-    "      if(m.has(k)){ bytes-=u8(k)+u8(m.get(k)); m.delete(k); dirty=true; } },"
-    "    clear:function(){ if(m.size){ m.clear(); bytes=0; dirty=true; } },"
-    "    key:function(i){ i=Number(i)|0; if(i<0||i>=m.size) return null;"
-    "      var j=0, r=null; m.forEach(function(v,k){ if(j++===i) r=k; }); return r; },"
-    "    get length(){ return m.size; } };"
-    "  g.__lsTake=function(){ if(!dirty) return null; dirty=false; var a=[];"
-    "    m.forEach(function(v,k){ a.push(k,v); }); return a; };"
-    "  Object.defineProperty(g,'localStorage',{configurable:true,get:function(){return st;}}); })()";
+    "(function(){ var g=__G; [['localStorage','__ls'],['sessionStorage','__ss']].forEach(function(p){"
+    "  var s=g.__mkStorage(); g[p[1]+'Seed']=s.seed; g[p[1]+'Take']=s.take;"
+    "  Object.defineProperty(g,p[0],{configurable:true,enumerable:true,get:function(){return s.area;}}); }); })()";
 
 typedef struct jt_seed_ctx { JSContext *js; JSValue fn; JSValue global; } jt_seed_ctx;
 
@@ -717,7 +709,7 @@ static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, si
     JS_FreeValue(c->js, args[1]);
 }
 
-jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len) {
+jd_status jt_enable_storage(js_context *ctx) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
@@ -725,26 +717,34 @@ jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len) {
     int ok = !JS_IsException(r);
     if (!ok) JS_FreeValue(jsctx, JS_GetException(jsctx));
     JS_FreeValue(jsctx, r);
-    if (!ok) return JD_ERR_INTERNAL;
+    return ok ? JD_OK : JD_ERR_INTERNAL;
+}
+
+jd_status jt_seed_storage(js_context *ctx, wst_area area, const char *blob, size_t len) {
+    if (ctx == NULL) return JD_ERR_NULL_ARG;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    if (jsctx == NULL) return JD_ERR_INTERNAL;
     if (blob == NULL || len == 0) return JD_OK;       /* nothing to seed */
     jt_seed_ctx c;
     c.js = jsctx;
     c.global = JS_GetGlobalObject(jsctx);
-    c.fn = JS_GetPropertyStr(jsctx, c.global, "__lsSeed");
+    c.fn = JS_GetPropertyStr(jsctx, c.global, area == WST_SESSION ? "__ssSeed" : "__lsSeed");
     if (JS_IsFunction(jsctx, c.fn)) (void)wst_foreach(blob, len, jt_seed_pair, &c);
     JS_FreeValue(jsctx, c.fn);
     JS_FreeValue(jsctx, c.global);
     return JD_OK;
 }
 
-int jt_take_storage(js_context *ctx, char **out, size_t *len) {
+int jt_take_storage(js_context *ctx, wst_area area, char **out, size_t *len) {
     if (out != NULL) *out = NULL;
     if (len != NULL) *len = 0;
     if (ctx == NULL || out == NULL || len == NULL) return 0;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 0;
-    static const char take[] = "typeof __lsTake==='function'?__lsTake():null";
-    JSValue arr = jn_host_eval(jsctx, take, sizeof take - 1, "<storage-take>");
+    static const char *const TAKE[WST_AREAS] = { "typeof __lsTake==='function'?__lsTake():null",
+                                                 "typeof __ssTake==='function'?__ssTake():null" };
+    const char *take = TAKE[area == WST_SESSION ? WST_SESSION : WST_LOCAL];
+    JSValue arr = jn_host_eval(jsctx, take, strlen(take), "<storage-take>");
     if (JS_IsException(arr)) { JS_FreeValue(jsctx, JS_GetException(jsctx)); return 0; }
     int64_t n = 0;
     if (!JS_IsArray(arr) || JS_GetLength(jsctx, arr, &n) != 0 || n < 0 || (n % 2) != 0

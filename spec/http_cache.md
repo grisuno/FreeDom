@@ -34,5 +34,7 @@ visita entra directo al destino. Solo destinos `https`. El destino se vuelve a p
 política completa (TLS, hostblock, realm): la memoria cambia **a dónde se va primero**, jamás
 qué se permite.
 
+La clave es `<sitio de la barra>|<url>`: lo que un sitio aprendió no lo sabe otro (`spec/cookie.md` §4).
+
 ## Fuera de alcance
 `Vary`, `Range`/206, `stale-while-revalidate`, caché de POST, caché compartida entre perfiles.

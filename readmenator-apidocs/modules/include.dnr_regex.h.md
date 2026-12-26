@@ -20,6 +20,17 @@ classDiagram
     <<type_alias>> drx
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_include_dnr_regex_h__DRX_NONE(["DRX_NONE"])
+    n_include_csp_match_h__memory["csp_match.memory"]
+    n_include_dnr_regex_h__DRX_NONE -.-> n_include_csp_match_h__memory
+```
+
 ## Enums
 
 <a id="drx_status"></a>
@@ -251,5 +262,7 @@ n and m of {n,m}, as RE2
 ```
 
 offsets of a match: [2g, 2g+1) is group g, 0 the whole match
+
+*Calls:* [`memory`](include.csp_match.h.md#memory)
 
 ---

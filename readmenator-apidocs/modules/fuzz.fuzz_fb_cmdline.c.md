@@ -1,6 +1,6 @@
 # `fuzz/fuzz_fb_cmdline.c`
 
-> Source: [fuzz/fuzz_fb_cmdline.c:1](../../fuzz/fuzz_fb_cmdline.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [fuzz/fuzz_fb_cmdline.c:1](../../fuzz/fuzz_fb_cmdline.c#L1) | language `c` | coverage 0.0% | [API index](../index.md)
 
 ## Contents
 
@@ -39,13 +39,11 @@ flowchart LR
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_fb_cmdline.c:5](../../fuzz/fuzz_fb_cmdline.c#L5)
+`function` | [fuzz/fuzz_fb_cmdline.c:24](../../fuzz/fuzz_fb_cmdline.c#L24)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 ```
-
-include <stdint.h> include <stdlib.h> include <string.h> include "fb_cmdline.h"
 
 **Parameters**
 

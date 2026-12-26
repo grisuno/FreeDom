@@ -1,10 +1,10 @@
 # `src/tab_child_ev.c`
 
-> Source: [src/tab_child_ev.c:1](../../src/tab_child_ev.c#L1) | language `c` | coverage 46.7% | [API index](../index.md)
+> Source: [src/tab_child_ev.c:1](../../src/tab_child_ev.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`write_ws`](#write_ws), [`write_storage`](#write_storage), [`write_opens`](#write_opens), [`child_next_timer_ms`](#child_next_timer_ms), [`here`](#here), [`tab_write_full`](#tab_write_full), [`navigation`](#navigation), [`child_attach_canvases`](#child_attach_canvases), [`tab_worker_run`](#tab_worker_run), [`EPIPE`](#epipe), [`tzset`](#tzset), [`depth`](#depth), [`jx_port_deliver`](#jx_port_deliver)
+- **Functions:** [`write_ws`](#write_ws), [`write_storage`](#write_storage), [`write_opens`](#write_opens), [`child_next_timer_ms`](#child_next_timer_ms), [`here`](#here), [`tab_write_full`](#tab_write_full), [`navigation`](#navigation), [`child_debug_attach`](#child_debug_attach), [`tab_worker_run`](#tab_worker_run), [`EPIPE`](#epipe), [`tzset`](#tzset), [`depth`](#depth), [`jx_port_deliver`](#jx_port_deliver)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -27,8 +27,6 @@ flowchart LR
     n_src_dom_c__dom_native_node["dom.dom_native_node"]
     n_src_js_location_c__jd_frag_push["js_location.jd_frag_push"]
     n_src_tab_internal_h__child_scroll_margins["tab_internal.child_scroll_margins"]
-    n_src_tab_child_ev_c__child_attach_canvases(["child_attach_canvases"])
-    n_src_pv_canvas_c__pv_canvas_add["pv_canvas.pv_canvas_add"]
     n_include_tab_h__view["tab.view"]
     n_include_webcrypto_h__wcr_prime["webcrypto.wcr_prime"]
     n_src_os_sandbox_c__os_cap_memory["os_sandbox.os_cap_memory"]
@@ -36,6 +34,7 @@ flowchart LR
     n_src_os_sandbox_c__os_isolate_namespaces["os_sandbox.os_isolate_namespaces"]
     n_src_os_sandbox_c__os_landlock_restrict["os_sandbox.os_landlock_restrict"]
     n_src_os_sandbox_c__os_no_dump["os_sandbox.os_no_dump"]
+    n_src_shims_font_face_js__loading["font_face.loading"]
     n_src_tab_internal_h__child_cookie_forget["tab_internal.child_cookie_forget"]
     n_src_tab_internal_h__child_ext_inject["tab_internal.child_ext_inject"]
     n_src_tab_internal_h__child_handle_load["tab_internal.child_handle_load"]
@@ -52,7 +51,6 @@ flowchart LR
     n_src_tab_child_ev_c__navigation -.-> n_src_dom_c__dom_native_node
     n_src_tab_child_ev_c__navigation -.-> n_src_js_location_c__jd_frag_push
     n_src_tab_child_ev_c__navigation -.-> n_src_tab_internal_h__child_scroll_margins
-    n_src_tab_child_ev_c__child_attach_canvases -.-> n_src_pv_canvas_c__pv_canvas_add
     n_src_tab_child_ev_c__tab_worker_run -.-> n_include_tab_h__view
     n_src_tab_child_ev_c__tab_worker_run -.-> n_include_webcrypto_h__wcr_prime
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_cap_memory
@@ -60,6 +58,7 @@ flowchart LR
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_isolate_namespaces
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_landlock_restrict
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_no_dump
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_shims_font_face_js__loading
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_cookie_forget
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_ext_inject
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_handle_load
@@ -72,7 +71,7 @@ flowchart LR
 
 ### `write_ws`
 
-`function` | [src/tab_child_ev.c:18](../../src/tab_child_ev.c#L18)
+`function` | [src/tab_child_ev.c:42](../../src/tab_child_ev.c#L42)
 
 ```c
 int write_ws(int wfd, child_state *cs)
@@ -99,13 +98,13 @@ Empty without JS.
 
 ### `write_storage`
 
-`function` | [src/tab_child_ev.c:45](../../src/tab_child_ev.c#L45)
+`function` | [src/tab_child_ev.c:63](../../src/tab_child_ev.c#L63)
 
 ```c
 int write_storage(int wfd, child_state *cs)
 ```
 
-Writes the localStorage block of a response: [dirty:int32][len][snapshot].
+Writes the storage block of a response, one per area: [dirty:int32][len][snapshot].
 
 **Parameters**
 
@@ -124,7 +123,7 @@ Writes the localStorage block of a response: [dirty:int32][len][snapshot].
 
 ### `write_opens`
 
-`function` | [src/tab_child_ev.c:59](../../src/tab_child_ev.c#L59)
+`function` | [src/tab_child_ev.c:96](../../src/tab_child_ev.c#L96)
 
 ```c
 int write_opens(int wfd, child_state *cs)
@@ -149,7 +148,7 @@ Writes the window.open block of a response: [len][targets "url\n"...].
 
 ### `child_next_timer_ms`
 
-`function` | [src/tab_child_ev.c:71](../../src/tab_child_ev.c#L71)
+`function` | [src/tab_child_ev.c:108](../../src/tab_child_ev.c#L108)
 
 ```c
 int32_t child_next_timer_ms(child_state *cs)
@@ -175,7 +174,7 @@ Does NOT touch the console transcript.
 
 ### `here`
 
-`function` | [src/tab_child_ev.c:140](../../src/tab_child_ev.c#L140)
+`function` | [src/tab_child_ev.c:177](../../src/tab_child_ev.c#L177)
 
 ```c
 * here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers never gets. */ if (!is_tick && cs->js != NULL) (void)js_pump_jobs(cs->js, TAB_MAX_JS_JO
@@ -189,10 +188,10 @@ Does NOT touch the console transcript.
 
 ### `tab_write_full`
 
-`function` | [src/tab_child_ev.c:203](../../src/tab_child_ev.c#L203)
+`function` | [src/tab_child_ev.c:241](../../src/tab_child_ev.c#L241)
 
 ```c
-&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd, write_which) == 0)) && tab_write_full(wfd, &navlen, sizeof navlen) == 0 && (navlen ==
+&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && child_write_view(wfd, cs, write_which) == 0)) && tab_write_full(wfd, &navlen, sizeof navlen) == 0 && (
 ```
 
 **Parameters**
@@ -212,7 +211,7 @@ Does NOT touch the console transcript.
 
 ### `navigation`
 
-`function` | [src/tab_child_ev.c:229](../../src/tab_child_ev.c#L229)
+`function` | [src/tab_child_ev.c:267](../../src/tab_child_ev.c#L267)
 
 ```c
 * the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written * befo...
@@ -231,26 +230,21 @@ Does NOT touch the console transcript.
 
 ---
 
-<a id="child_attach_canvases"></a>
+<a id="child_debug_attach"></a>
 
-### `child_attach_canvases`
+### `child_debug_attach`
 
-`function` | [src/tab_child_ev.c:473](../../src/tab_child_ev.c#L473)
+`function` | [src/tab_child_ev.c:488](../../src/tab_child_ev.c#L488)
 
 ```c
-void child_attach_canvases(js_context *js, pv_view *v)
+void child_debug_attach(child_state *cs)
 ```
-
-Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md 4).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `js` | `js_context *` |  |  |
-| `v` | `pv_view *` |  |  |
-
-*Calls:* [`pv_canvas_add`](src.pv_canvas.c.md#pv_canvas_add)
+| `cs` | `child_state *` |  |  |
 
 ---
 
@@ -258,7 +252,7 @@ Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md
 
 ### `tab_worker_run`
 
-`function` | [src/tab_child_ev.c:553](../../src/tab_child_ev.c#L553)
+`function` | [src/tab_child_ev.c:641](../../src/tab_child_ev.c#L641)
 
 ```c
 void tab_worker_run(int rfd, int wfd)
@@ -275,7 +269,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 | `rfd` | `int` |  |  |
 | `wfd` | `int` |  |  |
 
-*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_cookie_forget`](src.tab_internal.h.md#child_cookie_forget), [`child_ext_inject`](src.tab_internal.h.md#child_ext_inject), [`child_handle_load`](src.tab_internal.h.md#child_handle_load) and 6 more
+*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`loading`](src.shims.font_face.js.md#loading), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_cookie_forget`](src.tab_internal.h.md#child_cookie_forget), [`child_ext_inject`](src.tab_internal.h.md#child_ext_inject) and 7 more
 
 ---
 
@@ -283,7 +277,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `EPIPE`
 
-`function` | [src/tab_child_ev.c:555](../../src/tab_child_ev.c#L555)
+`function` | [src/tab_child_ev.c:643](../../src/tab_child_ev.c#L643)
 
 ```c
 * surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();
@@ -303,7 +297,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `tzset`
 
-`function` | [src/tab_child_ev.c:571](../../src/tab_child_ev.c#L571)
+`function` | [src/tab_child_ev.c:659](../../src/tab_child_ev.c#L659)
 
 ```c
 * tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);
@@ -319,7 +313,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `depth`
 
-`function` | [src/tab_child_ev.c:587](../../src/tab_child_ev.c#L587)
+`function` | [src/tab_child_ev.c:675](../../src/tab_child_ev.c#L675)
 
 ```c
 * defense in depth (seccomp already excludes open/socket/exec);
@@ -341,7 +335,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 
 ### `jx_port_deliver`
 
-`function` | [src/tab_child_ev.c:657](../../src/tab_child_ev.c#L657)
+`function` | [src/tab_child_ev.c:755](../../src/tab_child_ev.c#L755)
 
 ```c
 && jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0 && wlen > 2 && ...

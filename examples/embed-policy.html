@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SRI, frames</title>
+<style>body{font:16px sans-serif;margin:20px}iframe{width:420px;height:150px;border:2px solid #888}td{padding:6px;vertical-align:top}</style></head><body>
+<h2>Subresource Integrity and frame policy</h2>
+<ul id="log"></ul>
+<script>function say(s){var l=document.createElement('li');l.textContent=s;document.getElementById('log').appendChild(l)}
+function add(name,hash){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js?'+name;s.integrity=hash;s.crossOrigin='anonymous';
+s.onload=function(){say(name+': ran, _ is '+typeof _)};s.onerror=function(){say(name+': refused, _ is '+typeof _)};document.head.appendChild(s)}
+add('wrong-hash','sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+setTimeout(function(){add('right-hash','sha384-H6KKS1H1WwuERMSm+54dYLzjg0fKqRK5ZRyASdbrI/lwrCc6bXEmtGYr5SwvP1pZ')},1500);</script>
+<table><tr><td>example.com (allows framing)<br><iframe src="https://example.com/"></iframe></td>
+<td>github.com (X-Frame-Options: deny)<br><iframe src="https://github.com/"></iframe></td></tr>
+<tr><td>example.com, sandbox<br><iframe sandbox src="https://example.com/"></iframe></td></tr></table>
+</body></html>

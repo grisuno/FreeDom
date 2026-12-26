@@ -91,7 +91,7 @@ size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_ro
         add(&b, PM_BACK, "Back", "Alt+Left", c->can_back);
         add(&b, PM_FORWARD, "Forward", "Alt+Right", c->can_forward);
         add(&b, PM_RELOAD, "Reload", "Ctrl+R", 1);
-        if (c->bookmarkable) add(&b, PM_BOOKMARK, c->bookmarked ? "Remove Bookmark" : "Bookmark Page", "Ctrl+B", 1);
+        if (c->bookmarkable) add(&b, PM_BOOKMARK, c->bookmarked ? "Edit Bookmark" : "Bookmark Page", "Ctrl+B", 1);
         b.line = 1;
         add(&b, PM_SAVE_PAGE, "Save Page As\xE2\x80\xA6", "Ctrl+S", 1);
         add(&b, PM_SAVE_PDF, "Save Page as PDF", "Ctrl+P", 1);

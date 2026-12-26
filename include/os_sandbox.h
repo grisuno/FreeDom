@@ -145,4 +145,14 @@ int os_landlock_abi(void);
  * Returns OS_ERR_UNSUPPORTED if the kernel lacks Landlock. */
 os_status os_landlock_restrict(const os_fs_rule *rules, size_t n);
 
+/* --- Helper images (spec/os_sandbox.md 15). Every helper re-execs /proc/self/exe, so a main() that forgets to
+ * dispatch its role runs as the program again and spawns helpers of its own, without end. --- */
+
+/* Pure: whether a /proc/<pid>/cmdline image (NUL-separated arguments) was started in a helper role. */
+int os_cmdline_is_helper(const char *cmdline, size_t n);
+
+/* Whether THIS process was. Every spawn site asks and refuses: a helper never has helpers. An unreadable
+ * command line answers 1 (fail closed). */
+int os_is_helper_image(void);
+
 #endif /* FREEDOM_OS_SANDBOX_H */

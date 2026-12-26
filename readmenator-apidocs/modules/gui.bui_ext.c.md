@@ -1,6 +1,6 @@
 # `gui/bui_ext.c`
 
-> Source: [gui/bui_ext.c:1](../../gui/bui_ext.c#L1) | language `c` | coverage 53.8% | [API index](../index.md)
+> Source: [gui/bui_ext.c:1](../../gui/bui_ext.c#L1) | language `c` | coverage 61.5% | [API index](../index.md)
 
 ## Contents
 
@@ -70,7 +70,7 @@ Returns ms until the next save is due, or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:877).
+> **Inherited:** Documentation from [`ext_storage_flush`](#ext_storage_flush) (gui/bui_shared.h:1009).
 
 *Calls:* [`xa_storage_dump`](src.ext_api.c.md#xa_storage_dump), [`xp_save`](src.ext_persist.c.md#xp_save)
 
@@ -96,7 +96,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:871).
+> **Inherited:** Documentation from [`ext_bg_start`](#ext_bg_start) (gui/bui_shared.h:1003).
 
 *Calls:* [`ext_gate_set`](gui.bui_shared.h.md#ext_gate_set)
 
@@ -243,7 +243,7 @@ The user chose an item an extension put in the menu.
 | `id` | `char *` |  |  |
 | `c` | `xu_ctx *` |  |  |
 
-> **Inherited:** Documentation from [`ext_menu_clicked`](#ext_menu_clicked) (gui/bui_shared.h:1104).
+> **Inherited:** Documentation from [`ext_menu_clicked`](#ext_menu_clicked) (gui/bui_shared.h:1279).
 
 *Calls:* [`ext_grant_active`](#ext_grant_active), [`ext_tabs_sync`](#ext_tabs_sync), [`xa_menu_clicked`](src.ext_api.c.md#xa_menu_clicked)
 
@@ -310,7 +310,7 @@ The user invoked ext's action on the page in front: activeTab for that tab (bui_
 | `w` | `browser_window *` |  |  |
 | `ext` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:888).
+> **Inherited:** Documentation from [`ext_grant_active`](#ext_grant_active) (gui/bui_shared.h:1020).
 
 *Calls:* [`ext_tabs_sync`](#ext_tabs_sync)
 
@@ -328,12 +328,16 @@ The user invoked ext's action on the page in front: activeTab for that tab (bui_
 void ext_window_gone(browser_window *w, uint32_t uid)
 ```
 
+The node under (lx, ly) of a view laid out at bw x bh (the frame/panel hit-test).
+
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 | `uid` | `uint32_t` |  |  |
+
+> **Inherited:** Documentation from [`ext_window_gone`](#ext_window_gone) (gui/bui_shared.h:1075).
 
 *Calls:* [`xm_gone`](src.ext_msg.c.md#xm_gone)
 

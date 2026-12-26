@@ -670,7 +670,9 @@ static const char JW_SHIM[] =
     "    compileStreaming:function(r){ return Promise.resolve(r).then(function(x){ return x.arrayBuffer(); }).then(function(b){ return new Module(b); }); },"
     "    instantiateStreaming:function(r,imp){ return Promise.resolve(r).then(function(x){ return x.arrayBuffer(); })"
     "      .then(function(b){ var m=new Module(b); return {module:m, instance:new Instance(m,imp)}; }); } };"
-    "  try{ Object.defineProperty(W,Symbol.toStringTag,{value:'WebAssembly'}); }catch(e){}"
+    "  Object.defineProperty(W,Symbol.toStringTag,{value:'WebAssembly',configurable:true});"
+    "  ['Module','Instance','Memory','Global','Table'].forEach(function(k){"
+    "    Object.defineProperty(W[k].prototype,Symbol.toStringTag,{value:'WebAssembly.'+k,configurable:true}); });"
     "  Object.defineProperty(g,'WebAssembly',{value:W,writable:true,configurable:true,enumerable:false});"
     "})()";
 

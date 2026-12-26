@@ -20,11 +20,14 @@ flowchart LR
     n_src_data_refs_c__dr_lift(["dr_lift"])
     n_src_data_refs_c__dr_add(["dr_add"])
     n_src_data_refs_c__dr_expand(["dr_expand"])
+    n_src_data_refs_c__IMG_LEN(["IMG_LEN"])
+    n_src_csp_internal_h__is_ws["csp_internal.is_ws"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_data_refs_c__dr_find --> n_src_data_refs_c__dr_is_ref
     n_src_data_refs_c__dr_lift --> n_src_data_refs_c__dr_add
     n_src_data_refs_c__dr_expand --> n_src_data_refs_c__dr_is_ref
+    n_src_data_refs_c__IMG_LEN -.-> n_src_csp_internal_h__is_ws
     n_src_data_refs_c__dr_is_ref -.-> n_src_css_color_c__strncmp
     n_src_data_refs_c__dr_add -.-> n_src_wamr_glue_c__memcpy
     n_src_data_refs_c__dr_lift -.-> n_src_wamr_glue_c__memcpy
@@ -205,5 +208,7 @@ Length, or -1 (out empty) when it does not fit.
 ```c
 #define IMG_LEN
 ```
+
+*Calls:* [`is_ws`](src.csp_internal.h.md#is_ws)
 
 ---

@@ -243,7 +243,7 @@ function check(e, want)
 | `e` |  |  |  |
 | `want` |  |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_inject.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_media_probe.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_textfield.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_web_store.c.md#llvmfuzzertestoneinput), [`hide`](#hide), [`show`](#show), [`togglePopover`](#togglepopover), [`wst_decode_check`](src.web_storage.c.md#wst_decode_check), [`wst_foreach`](src.web_storage.c.md#wst_foreach), [`wst_pack`](src.web_storage.c.md#wst_pack), [`wst_replace`](src.web_storage.c.md#wst_replace)
+*Called by:* [`hide`](#hide), [`show`](#show), [`togglePopover`](#togglepopover)
 
 ---
 
@@ -288,7 +288,7 @@ function show(e, source)
 
 *Calls:* [`check`](#check), [`mark`](#mark), [`owner`](#owner), [`queueToggle`](#queuetoggle), [`toggled`](#toggled)
 
-*Called by:* [`addons_store_click`](gui.bui_addons.c.md#addons_store_click), [`command`](#command), [`show`](#show), [`showPopover`](#showpopover), [`togglePopover`](#togglepopover)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_bookmark_io.c.md#llvmfuzzertestoneinput), [`addons_store_click`](gui.bui_addons.c.md#addons_store_click), [`command`](#command), [`show`](#show), [`showPopover`](#showpopover), [`togglePopover`](#togglepopover)
 
 ---
 

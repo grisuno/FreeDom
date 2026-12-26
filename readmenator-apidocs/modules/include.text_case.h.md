@@ -130,10 +130,10 @@ Returns n, or 0 (out untouched) when s/out is NULL or cap < n.
 `function` | [include/text_case.h:41](../../include/text_case.h#L41)
 
 ```c
-size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);
+size_t tc_smallcaps_runs(const char *s, size_t n, int all, tc_run *out, size_t cap);
 ```
 
-Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest, covering the whole text in order.
+Splits s[0,n) into consecutive maximal runs of lowercase letters vs the rest, covering the whole text in order; with `all`, capital letters count as lowercase ones.
 
 Returns the runs written; when cap is too small the last run absorbs the remainder. 0 for NULL/empty input or cap 0.
 
@@ -143,6 +143,7 @@ Returns the runs written; when cap is too small the last run absorbs the remaind
 |---|---|---|---|
 | `s` | `char *` |  |  |
 | `n` | `size_t` |  |  |
+| `all` | `int` |  |  |
 | `out` | `tc_run *` |  |  |
 | `cap` | `size_t` |  |  |
 

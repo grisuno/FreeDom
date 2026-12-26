@@ -60,7 +60,7 @@ Resolves the borders of every border-collapse table into its cells' styles (pv_c
 | `sheet` | `css_sheet *` |  |  |
 | `cache` | `pv_style_cache *` |  |  |
 
-> **Inherited:** Documentation from [`pv_collapse_pass`](#pv_collapse_pass) (src/page_view_internal.h:879).
+> **Inherited:** Documentation from [`pv_collapse_pass`](#pv_collapse_pass) (src/page_view_internal.h:897).
 
 *Calls:* [`node_next`](src.page_view_internal.h.md#node_next), [`node_tag`](src.page_view_internal.h.md#node_tag), [`pv_col_widths`](src.page_view_internal.h.md#pv_col_widths)
 

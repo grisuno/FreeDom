@@ -1,6 +1,6 @@
 # `src/js_dom_internal.h`
 
-> Source: [src/js_dom_internal.h:1](../../src/js_dom_internal.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [src/js_dom_internal.h:1](../../src/js_dom_internal.h#L1) | language `h` | coverage 60.0% | [API index](../index.md)
 
 Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context accessors every native needs.
 
@@ -8,7 +8,7 @@ Engine types stay out of include/.
 
 ## Contents
 
-- **Functions:** [`jd_opaque_get`](#jd_opaque_get), [`jd_idx`](#jd_idx), [`jd_handle`](#jd_handle)
+- **Functions:** [`jd_opaque_get`](#jd_opaque_get), [`jd_idx`](#jd_idx), [`jd_handle`](#jd_handle), [`jd_install_intact`](#jd_install_intact)
 
 ## Functions
 
@@ -75,5 +75,31 @@ Coerces a JS argument to a node handle; -1 with a pending exception if it threw.
 | `out` | `dom_node_id *` |  |  |
 
 **Returns:** `int`
+
+---
+
+<a id="jd_install_intact"></a>
+
+### `jd_install_intact`
+
+`function` | [src/js_dom_internal.h:19](../../src/js_dom_internal.h#L19)
+
+```c
+int jd_install_intact(JSContext *ctx);
+```
+
+The host key __intact(integrity, bytes or text, url) -> may it be used (spec/sri.md); a refusal is a console error.
+
+Idempotent. 0, or -1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `JSContext *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`jds_install`](src.js_dynscript.c.md#jds_install)
 
 ---
