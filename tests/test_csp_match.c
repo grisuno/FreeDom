@@ -80,6 +80,19 @@ static void test_nonce_and_strict_dynamic(void **state) {
     assert_false(cspm_url_ok("img-src 'nonce-Ab1'", CSPM_IMG, "https://b.test/x", PAGE, &n, 0));
 }
 
+static void test_worker_strict_dynamic(void **state) {
+    (void)state;
+    static const char P[] = "script-src 'nonce-Ab1' 'strict-dynamic' https:";
+    assert_true(url(P, CSPM_WORKER, "https://www.google.com/recaptcha/api2/webworker.js?hl=en"));
+    assert_true(url("script-src 'strict-dynamic'", CSPM_WORKER, "https://b.test/w.js"));   /* as Chrome: no nonce needed */
+    assert_true(url("script-src 'nonce-Ab1'; worker-src 'strict-dynamic'", CSPM_WORKER, "https://b.test/w.js"));
+    assert_false(url("script-src 'nonce-Ab1' 'strict-dynamic'; worker-src 'none'", CSPM_WORKER, "https://b.test/w.js"));
+    assert_false(url("script-src 'nonce-Ab1' 'strict-dynamic'; child-src 'none'", CSPM_WORKER, "https://b.test/w.js"));
+    assert_false(url("script-src 'nonce-Ab1'", CSPM_WORKER, "https://b.test/w.js"));
+    assert_true(url("worker-src 'self'", CSPM_WORKER, "https://a.test/w.js"));
+    assert_false(url("worker-src 'self'", CSPM_WORKER, "https://b.test/w.js"));
+}
+
 static void test_inline(void **state) {
     (void)state;
     const cspm_asker n = { "k", 0 }, empty = { "", 0 }, ins = { NULL, 1 };
@@ -140,7 +153,7 @@ static void test_headers(void **state) {
 int main(void) {
     const struct CMUnitTest t[] = {
         cmocka_unit_test(test_no_policy_admits), cmocka_unit_test(test_fallback_chain), cmocka_unit_test(test_sources),
-        cmocka_unit_test(test_nonce_and_strict_dynamic), cmocka_unit_test(test_inline), cmocka_unit_test(test_eval),
+        cmocka_unit_test(test_nonce_and_strict_dynamic), cmocka_unit_test(test_worker_strict_dynamic), cmocka_unit_test(test_inline), cmocka_unit_test(test_eval),
         cmocka_unit_test(test_headers),
     };
     return cmocka_run_group_tests(t, NULL, NULL);

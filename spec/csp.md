@@ -19,6 +19,11 @@ Módulo puro `csp` (`csp_`). Freedom no aplica CSP entera; aplica la parte sin l
 - Admite si su lista tiene `'unsafe-inline'` y **no** tiene ningún nonce, hash ni `'strict-dynamic'`
   (que lo anulan). Sin distinguir mayúsculas.
 - `'unsafe-hashes'` con el hash del manejador: no se calcula ⇒ se deniega (falla cerrado).
+- **Un worker no lleva nonce**: si la directiva efectiva (`worker-src`, `child-src`, `script-src` o
+  `default-src`) contiene `'strict-dynamic'`, el worker se admite (como Chrome y Firefox: Google
+  reCAPTCHA carga `webworker.js` desde un `script-src` con nonce y `'strict-dynamic'`). Una
+  `worker-src 'none'` o `child-src 'none'` explícita sigue denegando, porque no cae a `script-src`.
+  La lista `'strict-dynamic'` no anula las demás fuentes para workers (`https:` sigue valiendo).
 
 ## Quién pregunta
 
@@ -34,4 +39,4 @@ Los manejadores en sí: `spec/js_dom.md` «Manejadores en línea».
 
 ## Fuera de alcance
 
-El resto de CSP (`connect-src`, `script-src` de los `<script>`, `frame-ancestors`…).
+El resto de CSP (`frame-ancestors`, `report-uri`, `sandbox`…).

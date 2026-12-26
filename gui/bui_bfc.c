@@ -322,6 +322,10 @@ size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_
         if (defer_key_block(bk) != key) break;
         if (bk->float_oid == key) holds = 1;
     }
+    /* A band with more than one outer founder (a float holding floats beside a sibling
+     * float) is laid out as ONE band: consuming only the first key left the sibling in a
+     * new band, which cleared the first float and dropped the sibling below it. */
+    if (e != j) return i;
     int fbox = holds ? float_founder_box(doc, i, e, key) : -1;
     if (fbox < 0 || s->ibx_open > 0 || s->nfloats >= RC_FLOAT_MAX) return i;
     size_t before = i;

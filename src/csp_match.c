@@ -198,7 +198,9 @@ typedef struct url_ask { cspm_kind k; url_parts u, self; const cspm_asker *who; 
 static int judge_url(span sources, const void *vask) {
     const url_ask *a = (const url_ask *)vask;
     const int elem = a->k == CSPM_SCRIPT || a->k == CSPM_STYLE;
-    const int dynamic = (a->k == CSPM_SCRIPT || a->k == CSPM_WORKER) && has_token(sources, "'strict-dynamic'");
+    const int strict = has_token(sources, "'strict-dynamic'");
+    const int dynamic = a->k == CSPM_SCRIPT && strict;
+    if (a->k == CSPM_WORKER && strict) return 1;        /* a worker has no nonce: strict-dynamic itself trusts it */
     if (dynamic && a->who != NULL && a->who->inserted) return 1;
     span t;
     while (next_token(&sources, &t)) {

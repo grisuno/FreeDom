@@ -3925,6 +3925,52 @@ static void layout_flags(const char *html, const char *flags, char *out, size_t 
     unlink("__freedom_layout.html");
 }
 
+/* A float that holds floats (a bar of icon floats) beside a sibling float packs as one
+ * band: the whole-float path must not consume only the first outer founder and leave the
+ * sibling in a new band, which clears the first and drops it below. Red: the right float
+ * landed under the 60px bar instead of at its top-right. */
+static void test_dump_layout_float_holding_floats_beside_sibling_float(void **state) {
+    (void)state;
+    char out[16384];
+    layout_flags("<html><head><style>body{margin:0}.p{width:400px;height:60px}"
+              ".l{float:left;margin:6px 0 6px 6px}.l>i{display:block;float:left;width:48px;height:48px}"
+              ".r{float:right;margin:8px 8px 9px 0}.r>i{display:block;width:100px;height:42px}"
+              "</style></head><body><div class=\"p\"><div class=\"l\"><i></i><i></i><i></i></div>"
+              "<div class=\"r\"><i></i></div></div></body></html>",
+              "--author-css", out, sizeof out);
+    int right_ok = 0;
+    for (const char *q = strstr(out, "box["); q != NULL; q = strstr(q + 1, "box[")) {
+        double x, top, w, h;
+        if (sscanf(q, "box[%*u] bid=%*d x=%lf top=%lf w=%lf h=%lf", &x, &top, &w, &h) == 4
+            && x == 292.0 && top == 8.0 && w == 100.0 && h == 42.0)
+            right_ok = 1;
+    }
+    assert_true(right_ok);
+    assert_non_null(strstr(out, "h=60.0"));
+}
+
+/* An empty `width:auto` float (every child display:none) shrinks to 0, never 1px: a
+ * 1px floor made a float of an exact 144px row wrap its last sibling to a second row. */
+static void test_dump_layout_empty_auto_float_has_zero_width(void **state) {
+    (void)state;
+    char out[16384];
+    layout_flags("<html><head><style>body{margin:0}.c{width:144px}"
+              ".a{float:left;width:48px;height:20px}.e{float:left;height:20px}"
+              "</style></head><body><div class=\"c\"><div class=\"a\"></div>"
+              "<div class=\"a\"></div><div class=\"e\"><span style=\"display:none\">x</span>"
+              "</div><div class=\"a\"></div></div></body></html>",
+              "--author-css", out, sizeof out);
+    int last_ok = 0;
+    for (const char *q = strstr(out, "box["); q != NULL; q = strstr(q + 1, "box[")) {
+        double x, top, w, h;
+        if (sscanf(q, "box[%*u] bid=%*d x=%lf top=%lf w=%lf h=%lf", &x, &top, &w, &h) == 4
+            && x == 96.0 && top == 0.0 && w == 48.0 && h == 20.0)
+            last_ok = 1;
+    }
+    assert_true(last_ok);
+    assert_non_null(strstr(out, "total_h=20.0"));
+}
+
 /* spec/table_layout.md "Ancho declarado": the declared width of a table is a minimum. */
 static void test_dump_layout_table_grows_to_its_columns(void **state) {
     (void)state;
@@ -5241,6 +5287,8 @@ int main(void) {
         cmocka_unit_test(test_dump_layout_inline_block_heading_keeps_author_margin),
         cmocka_unit_test(test_dump_layout_root_box_survives_replaced_run),
         cmocka_unit_test(test_dump_layout_float_two_columns),
+        cmocka_unit_test(test_dump_layout_float_holding_floats_beside_sibling_float),
+        cmocka_unit_test(test_dump_layout_empty_auto_float_has_zero_width),
         cmocka_unit_test(test_dump_layout_pulled_rail_single_margin),
         cmocka_unit_test(test_dump_layout_table_grows_to_its_columns),
         cmocka_unit_test(test_dump_layout_float_table_holding_a_float),

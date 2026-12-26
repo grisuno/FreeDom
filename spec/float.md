@@ -780,3 +780,23 @@ limpia, a la primera altura donde cabe, y el flujo sigue donde estaba, con las l
   (`pv_clear_gap_before`). Uno en línea, fuera de flujo o ítem flex/grid no limpia.
 - La caja compartida de una banda nunca es la de uno de sus flotantes (`band_shared_box`): dado `<img float>` sin caja y
   un `<div float>` de varias líneas, entonces la imagen no se maqueta dentro del `<div>` (cabecera de sqlite.org).
+
+## 7f. Banda mixta de flotantes y flotante vacío (tanda 161)
+
+`float_place_whole` solo coloca la banda entera cuando TODOS sus bloques tienen el mismo fundador
+exterior (`e == j`). Si la banda mezcla fundadores —un `float:left` que contiene flotantes y un
+`float:right` hermano—, se deja entera a `defer_split`/`layout_float_band`: consumir solo el primer
+grupo dejaba al hermano en una banda nueva, que limpia los flotantes vivos y lo baja debajo de la
+primera.
+
+Un flotante `width:auto` sin contenido en flujo ni padding/borde (hijos `display:none`) mide **0**
+(CSS 2.1 §10.3.5), no 1 px: el piso de 1 px hacía que el siguiente flotante no cupiera en una fila
+de ancho exacto y bajara de línea.
+
+- **DADO** un `float:left` de 144 px con dos flotantes de 48 px, uno vacío `auto` y otro de 48 px
+  **ENTONCES** los cuatro caben en una fila (`x = 0, 48, 96, 96`, `total_h = 20`).
+- **DADO** un `float:left` de 60 px de alto que contiene flotantes y un `float:right` hermano
+  **ENTONCES** el hermano queda en la misma fila (`x = 292, top = 8`), no debajo.
+
+Tests: `test_dump_layout_float_holding_floats_beside_sibling_float`,
+`test_dump_layout_empty_auto_float_has_zero_width` (`tests/test_freedom.c`).

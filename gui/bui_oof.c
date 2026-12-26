@@ -493,7 +493,8 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (least > 0.0 && fd->box_sizing != CSS_BOXS_BORDER) least += edges;
                 if (wj < least) wj = least;
             }
-            if (wj < 1.0) wj = 1.0;
+            /* An empty auto float shrinks to zero (CSS 2.1 10.3.5), not to a 1px floor. */
+            if (wj < 0.0) wj = 0.0;
             /* The available width is the containing block's, not what the floats before it left: one
              * that no longer fits beside them moves down whole (CSS 2.1 9.5.1). */
             double room = ctx_w - fmax(0.0, bx_lp_px(fj->float_ml, fj->float_ml_pct, ctx_w))
