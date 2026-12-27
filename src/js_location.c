@@ -239,7 +239,9 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace) 
 
     if (present && replace != NULL) {
         JSValue rep = JS_GetPropertyStr(jsctx, global, "__navReplace");
-        *replace = JS_ToBool(jsctx, rep) ? 1 : 0;
+        int32_t how = 0;                          /* a bool, or 2: el.click() on a noreferrer link */
+        if (JS_ToInt32(jsctx, &how, rep) != 0) JS_FreeValue(jsctx, JS_GetException(jsctx));
+        *replace = how & 3;
         JS_FreeValue(jsctx, rep);
     }
     if (present) /* clear so a later op does not re-trigger the same navigation */

@@ -192,7 +192,7 @@ A repeated name keeps its first occurrence. Pure; fail-closed (anything doubtful
 void rp_headers_drop(char *lines, const char *name)
 ```
 
-Removes every line of the sanitized block `lines` whose name is `name` (lowercase), in place.
+Removes every line of the sanitized block [`lines`](include.req_meta.h.md#lines) whose name is `name` (lowercase), in place.
 
 **Parameters**
 

@@ -303,7 +303,7 @@ fw = the private window of the frame `name` of outer's page, able to reach the f
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`svg_embedded`](#svg_embedded) (gui/bui_shared.h:948).
+> **Inherited:** Documentation from [`svg_embedded`](#svg_embedded) (gui/bui_shared.h:973).
 
 *Calls:* [`sv_parse`](src.svg_render.c.md#sv_parse)
 

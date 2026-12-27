@@ -10,6 +10,7 @@
 #include "webext_store.h"
 #include "url.h"
 #include "link_nav.h"
+#include "request_policy.h"
 #include "req_meta.h"
 #include "video_scan.h"
 
@@ -41,6 +42,7 @@ typedef struct fh_job {
     int          id;
     char        *url;        /* asked for */
     char        *body;       /* urlencoded POST body, NULL = GET (owned) */
+    char        *doc;        /* the document itself, an <iframe srcdoc>: nothing is fetched (owned) */
     char        *src;        /* a frame that navigates keeps the <iframe src> it is painted by */
     char        *final;      /* where the document came from; NULL = url */
     char         video[VSC_URL_MAX]; /* stream the document names, "" = none */
@@ -57,6 +59,8 @@ typedef struct fh_job {
     unsigned     keeps;      /* FRP_*: what its sandbox leaves it (spec/frame_policy.md) */
     char         up[FBK_MAX_DEPTH + 1][FBK_ORIGIN_MAX]; /* the origins above it, up to the tab */
     size_t       nup;
+    rqm_ask      ask;        /* the document that embeds it, and its policies (owned) */
+    int          written;    /* it came from srcdoc */
     int          refused;    /* its own headers do not let this page embed it */
 } fh_job;
 
@@ -64,6 +68,7 @@ typedef struct fh_slot {
     fh_job *job;         /* a background load in flight (async hosts only) */
     tab *t;
     char name[FBK_NAME_MAX];   /* window.name: the <iframe name> it was opened with */
+    int  rp;             /* its element's referrerpolicy (rqm_rpolicy), 0 = none */
     int  names_stale;    /* the named windows it can reach changed since it was told */
     unsigned asked;      /* FRP_*: its <iframe sandbox> crossed with what its parent keeps */
     unsigned keeps;      /* asked crossed with the sandbox of its own document's policy */
@@ -73,8 +78,10 @@ typedef struct fh_slot {
     char    *url;        /* where its document came from, redirects followed (owned) */
     char     video[VSC_URL_MAX]; /* stream its markup names (spec/video_pick.md), "" = none */
     char    *src;        /* the URL the <iframe> asked for: the painter names the frame by it (owned) */
+    int      is_doc;     /* its document came written in its <iframe srcdoc> (section 16) */
     char    *nav_url;    /* where the frame asked to go next, "url" already gated (owned, section 12) */
     char    *nav_body;   /* that navigation's POST body, NULL = GET */
+    int      nav_quiet;  /* it goes without a Referer */
     int      navs;       /* navigations of this frame so far */
     uint32_t uid;        /* window uid from the owner's hook (0 = none), spec section 6 */
     size_t   con_seen;   /* worker transcript entries already copied to the host console (section 7) */
@@ -110,10 +117,13 @@ struct fh_host {
     fb_buffer     console; /* every frame's console, append-only (spec section 7) */
     fh_port_fn    port_fn; /* transferred MessagePorts (spec/msg_port.md) */
     void         *port_ctx;
+    rqm_ask       ask;     /* the page itself, as the asker of its frames (owned) */
     uint32_t      top_uid;
 };
 
 #define FH_SERIAL_BASE (-1000)   /* a post to window id -1000-serial: FBK_REL_SERIAL */
+
+#define FH_SRCDOC "about:srcdoc"  /* what the worker asks for an <iframe srcdoc> */
 
 #define FH_MAX_NAVS 64            /* a frame that keeps navigating itself stops here */
 
@@ -128,6 +138,8 @@ static void frame_wants(fh_slot *sl, const char *target, const char *body, size_
     char full[LN_MAX_TARGET + LN_MAX_FRAGMENT + 2];
     int n = snprintf(full, sizeof full, "%s%s%s", ln.target, ln.fragment[0] != '\0' ? "#" : "", ln.fragment);
     if (n < 0 || (size_t)n >= FBK_URL_MAX) return;
+    const size_t own = strcspn(sl->url, "#");
+    if (sl->is_doc && strncmp(sl->url, full, own) == 0 && (full[own] == '\0' || full[own] == '#')) return;  /* its embedder's address, not its own */
     char *u = strdup(full), *b = (body != NULL) ? strndup(body, bl) : NULL;
     if (u == NULL || (body != NULL && b == NULL)) { free(u); free(b); return; }
     free(sl->nav_url);
@@ -168,7 +180,7 @@ static void frame_result(fh_host *h, int id, tab_page *pg) {
         pg->view = NULL;
         h->gen++;
     }
-    if (pg->nav_url != NULL) frame_wants(sl, pg->nav_url, NULL, 0);
+    if (pg->nav_url != NULL) { frame_wants(sl, pg->nav_url, NULL, 0); sl->nav_quiet = pg->nav_quiet; }
     if (fbk_origin(&h->tbl, id) != NULL) apply_ops(h, id, pg->ws, pg->nws);
     sandbox_page(sl->keeps, pg);
     if (h->sink != NULL && sl->t != NULL && sl->uid != 0 && sl->url != NULL)
@@ -196,9 +208,21 @@ fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
     if (fbk_init(&h->tbl, top_url) != 0) { free(h); return NULL; }
     h->fetch = fetch; h->fetch_ctx = fetch_ctx;
     h->top_msg = top_msg; h->top_ctx = top_ctx;
+    if (rqm_ask_own(&h->ask, &(rqm_ask){ .dest = RQM_IFRAME, .initiator = top_url }) != 0) { free(h); return NULL; }
     for (int i = 0; i < FBK_MAX_FRAMES; ++i) h->slot[i].next_timer_ms = -1;
     fb_buffer_init(&h->console);
     return h;
+}
+
+int fh_set_policy(fh_host *h, const char *csp, int rpolicy) {
+    if (h == NULL) return -1;
+    rqm_ask now = h->ask, own;
+    now.csp = csp;
+    now.rpolicy = rpolicy;
+    if (rqm_ask_own(&own, &now) != 0) { rqm_ask_free(&h->ask); h->fetch = NULL; return -1; }
+    rqm_ask_free(&h->ask);
+    h->ask = own;
+    return 0;
 }
 
 void fh_set_extensions(fh_host *h, const struct wxs_store *s) {
@@ -259,10 +283,12 @@ static void job_destroy(fh_job *j) {
     tab_page_free(&j->pg);
     free(j->url);
     free(j->body);
+    free(j->doc);
     free(j->src);
     free(j->final);
     free(j->names);
     free(j->name);
+    rqm_ask_free(&j->ask);
     pthread_mutex_destroy(&j->mu);
     free(j);
 }
@@ -291,14 +317,34 @@ static void job_viewport(fh_job *j) {
     tab_set_layout(j->t, job_layout, j);
 }
 
-/* Fetch the frame document and load it into a fresh confined worker (no host state touched). */
-static void job_run(fh_job *j) {
+/* What a frame's document is loaded with (owned). */
+typedef struct fh_doc {
+    char *body, *csp;
+    size_t blen;
+    int handlers;                                     /* its inline handlers may run */
+    rqm_rpolicy rpolicy;
+} fh_doc;
+
+/* An <iframe srcdoc>: the text of the page that embeds it, under all of that page's policies (section 16). */
+static int job_written(fh_job *j, fh_doc *d) {
+    d->blen = strlen(j->doc);
+    if (d->blen == 0 || d->blen > TAB_MAX_INPUT) return -1;
+    if (j->ask.csp != NULL && (d->csp = strdup(j->ask.csp)) == NULL) return -1;
+    d->body = j->doc;
+    j->doc = NULL;
+    j->keeps &= frp_sandbox_csp(d->csp);
+    d->handlers = d->csp == NULL || csp_inline_attr_ok(d->csp, strlen(d->csp));
+    d->rpolicy = (rqm_rpolicy)j->ask.rpolicy;
+    return 0;
+}
+
+/* Fetches the frame document. */
+static int job_fetch(fh_job *j, fh_doc *d) {
     int status = 0;
     char *body = NULL, *ctype = NULL;
     size_t blen = 0;
-    j->ok = 0;
     free(tab_take_final_url());      /* a stale report of an earlier fetch on this thread */
-    rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_IFRAME, NULL, 0 });
+    rqm_ask outer = rqm_set_ask(j->ask);
     tab_watch_response_headers();
     int frc = j->fetch(j->fetch_ctx, j->body != NULL ? "POST" : "GET", j->url,
                        j->body, j->body != NULL ? strlen(j->body) : 0, &status, &body, &blen, &ctype);
@@ -310,47 +356,62 @@ static void job_run(fh_job *j) {
     if (frc != 0 || no_mem
         || status < 200 || status >= 300 || body == NULL || blen == 0 || blen > TAB_MAX_INPUT) {
         free(body); free(ctype); free(csp); free(hdrs);
-        return;
+        return -1;
     }
     free(ctype);
     j->final = tab_take_final_url();
     j->keeps &= frp_sandbox_csp(csp);
     j->refused = !embed_ok(j, hdrs, csp);
+    const rqm_rpolicy rpolicy = rqm_rp_from_headers(hdrs);
     free(hdrs);
-    if (j->refused) { free(body); free(csp); return; }
+    if (j->refused) { free(body); free(csp); return -1; }
     char landed[FBK_URL_MAX];
     if (j->final != NULL && url_document(j->url, j->final, landed, sizeof landed) >= 0) {
         char *own = strdup(landed);
         if (own != NULL) { free(j->final); j->final = own; }
     }
+    *d = (fh_doc){ body, csp, blen, handlers, rpolicy };
+    return 0;
+}
+
+/* Loads the frame document into a fresh confined worker (no host state touched). */
+static void job_run(fh_job *j) {
+    fh_doc d = { 0 };
+    const int written = j->written = j->doc != NULL;
+    j->ok = 0;
+    if ((written ? job_written(j, &d) : job_fetch(j, &d)) != 0) return;
+    char *const body = d.body, *const csp = d.csp;
     const char *doc_url = (j->final != NULL) ? j->final : j->url;
     if (tab_open(&j->t) != TAB_OK) { j->t = NULL; free(body); free(csp); return; }
+    tab_set_live_frames(j->t, 1);                     /* its own frames are this host's too: nothing asks for them twice */
     int held = tab_set_csp(j->t, csp);
     free(csp);
     if (held != 0) { free(body); return; }
+    tab_set_standing(j->t, (j->keeps & FRP_SAME_ORIGIN) == 0, j->ask.apart);
     tab_set_lazy_ticks(j->t, 1);   /* fh_tick keeps the frame's last view when a tick sends none */
     tab_set_net_allowed(j->t, 1);
     const int scripts = (j->keeps & FRP_SCRIPTS) != 0;
-    tab_set_inline_handlers(j->t, handlers && scripts);
+    tab_set_referrer_policy(j->t, (int)d.rpolicy);
+    tab_set_inline_handlers(j->t, d.handlers && scripts);
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
-    tab_set_cookie_jar(j->t, (j->keeps & FRP_SAME_ORIGIN) != 0 ? j->cookie : NULL, j->nup > 0 ? j->up[j->nup - 1] : NULL);
+    tab_set_cookie_jar(j->t, (j->keeps & FRP_SAME_ORIGIN) != 0 && !j->ask.apart ? j->cookie : NULL, j->nup > 0 ? j->up[j->nup - 1] : NULL);
     tab_set_text(j->t, j->text);
     tab_set_media_decoder(j->t, j->media, j->pcm);
     if (j->engine_open != NULL) j->engine = j->engine_open(j->t);
     if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
     tab_set_frame_id(j->t, j->id);
     tab_set_frame_names(j->t, j->names);
-    if (j->wx != NULL) {
+    if (j->wx != NULL && !written) {                  /* a pattern names an address, and this one has none */
         size_t wl = 0;
         uint8_t *wb = wxs_bundle_for(j->wx, doc_url, 1, &wl);
         tab_set_extensions(j->t, wb, wl);
         free(wb);
     }
-    (void)vsc_document(body, blen, j->video, sizeof j->video);
+    (void)vsc_document(body, d.blen, j->video, sizeof j->video);
     memset(&j->pg, 0, sizeof j->pg);
     if (j->layout != NULL && j->name != NULL) job_viewport(j);
-    j->ok = (tab_load_full(j->t, body, blen, doc_url, scripts, 0, 0, &j->pg) == TAB_OK);
+    j->ok = (tab_load_full(j->t, body, d.blen, doc_url, scripts, 0, 0, &j->pg) == TAB_OK);
     tab_set_layout(j->t, NULL, NULL);
     free(body);
 }
@@ -412,6 +473,7 @@ void fh_free(fh_host *h) {
         slot_release_view(&h->slot[i]);
     }
     fb_buffer_free(&h->console);
+    rqm_ask_free(&h->ask);
     free(h);
 }
 
@@ -502,6 +564,7 @@ static void integrate(fh_host *h, fh_job *j) {
         return;
     }
     h->slot[id].keeps = j->keeps;
+    h->slot[id].is_doc = j->written;
     h->slot[id].uid = (h->uid_fn != NULL) ? h->uid_fn(h->win_ctx) : 0;
     h->gen++;
     frame_result(h, id, &j->pg);
@@ -610,9 +673,17 @@ static char *frame_name(const fh_host *h, int id, const char *url) {
     return out;
 }
 
+/* Does a page of another site, or of none, stand between frame id and the address bar? */
+static int frame_apart(const fh_host *h, int id) {
+    for (int a = h->tbl.f[id].parent; a > 0; a = h->tbl.f[a].parent)
+        if (!rp_same_site(h->tbl.f[a].origin, h->tbl.f[0].origin)) return 1;
+    return 0;
+}
+
 /* Loads the document of frame `id` (already registered in the table): inline, or on a thread
- * that fh_tick collects (fh_set_async). */
-static void load_frame(fh_host *h, int id, const char *url, const char *body, const char *src) {
+ * that fh_tick collects (fh_set_async). doc: the document itself, when the <iframe> has it written in srcdoc; url is
+ * then its embedder's. */
+static void load_frame(fh_host *h, int id, const char *url, const char *body, const char *doc, const char *src) {
     fh_job *j = (fh_job *)calloc(1, sizeof *j);
     size_t ul = strlen(url);
     if (j == NULL || ul == (size_t)-1 || pthread_mutex_init(&j->mu, NULL) != 0) {
@@ -621,7 +692,32 @@ static void load_frame(fh_host *h, int id, const char *url, const char *body, co
     j->url = (char *)malloc(ul + 1);
     if (j->url == NULL) { pthread_mutex_destroy(&j->mu); free(j); fbk_remove(&h->tbl, id); return; }
     memcpy(j->url, url, ul + 1);
-    if ((body != NULL && (j->body = strdup(body)) == NULL) || (src != NULL && (j->src = strdup(src)) == NULL)) {
+    if ((body != NULL && (j->body = strdup(body)) == NULL) || (doc != NULL && (j->doc = strdup(doc)) == NULL) || (src != NULL && (j->src = strdup(src)) == NULL)) {
+        if (src == NULL) fbk_remove(&h->tbl, id);
+        job_destroy(j);
+        return;
+    }
+    rqm_ask who = h->ask;                             /* the document that embeds it asks, under its own policies */
+    const fh_slot *self = &h->slot[id];
+    const int up = h->tbl.f[id].parent;
+    if (up > 0 && h->slot[up].t != NULL) {
+        const char *u = h->slot[up].url;
+        if (u != NULL && strncmp(u, "https://", 8) == 0) who.initiator = u;
+        who.csp = tab_csp(h->slot[up].t);
+        who.rpolicy = tab_referrer_policy(h->slot[up].t);
+        who.opaque = tab_is_opaque(h->slot[up].t);
+    }
+    who.apart = frame_apart(h, id);
+    who.own_rp = self->rp;
+    if (src != NULL) {                                /* it navigates itself: never in its embedder's name (spec/cookie.md 5) */
+        who.csp_self = who.initiator;
+        who.own_rp = self->nav_quiet ? RQM_RP_NO_REFERRER : RQM_RP_UNSET;
+        who.opaque = (self->keeps & FRP_SAME_ORIGIN) == 0;
+        if (self->url != NULL && strncmp(self->url, "https://", 8) == 0) who.initiator = self->url;
+        if (self->t != NULL) who.rpolicy = tab_referrer_policy(self->t);
+    }
+    h->slot[id].nav_quiet = 0;
+    if (h->fetch == NULL || rqm_ask_own(&j->ask, &who) != 0) {
         if (src == NULL) fbk_remove(&h->tbl, id);
         job_destroy(j);
         return;
@@ -775,18 +871,28 @@ static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n) {
             char *box = strchr(op->data, '\t');         /* "url\tSANDBOX" (spec/frame_policy.md) */
             if (box != NULL) *box++ = '\0';
             const unsigned asked = frp_sandbox(box, box != NULL ? strlen(box) : 0) & (from != 0 ? h->slot[from].keeps : FRP_ALL);
+            char *rp = strchr(op->data, '\r');          /* "url\rN": the element's referrerpolicy (spec/req_meta.md) */
+            if (rp != NULL) *rp++ = '\0';
             if (strlen(op->data) >= FBK_URL_MAX) continue;
             if (from != 0 && h->slot[from].t == NULL) continue;
             if (find_child(h, from, op->id) >= 0) continue;
-            if (fbk_add(&h->tbl, from, frame_origin_url(asked, op->data), &id) != 0) continue;
+            const char *doc = NULL, *url = op->data;
+            if (strcmp(url, FH_SRCDOC) == 0) {        /* the document came along: its address is its embedder's (section 16) */
+                doc = body != NULL ? body : "";
+                body = NULL;
+                url = from != 0 ? h->slot[from].url : h->ask.initiator;
+                if (url == NULL || strncmp(url, "https://", 8) != 0) continue;
+            }
+            if (fbk_add(&h->tbl, from, frame_origin_url(asked, url), &id) != 0) continue;
             h->slot[id].asked = h->slot[id].keeps = asked;
             h->slot[id].token = op->id;
+            h->slot[id].rp = (rp != NULL && rp[0] > '0' && rp[0] < '0' + RQM_RP_COUNT) ? rp[0] - '0' : 0;
             h->slot[id].name[0] = '\0';
             if (name != NULL && strlen(name) < FBK_NAME_MAX && strpbrk(name, "\r\n") == NULL)
                 memcpy(h->slot[id].name, name, strlen(name) + 1);
             names_changed(h);
             h->slot[id].names_stale = 0;             /* its own load carries the current set */
-            load_frame(h, id, op->data, body, NULL);
+            load_frame(h, id, url, body, doc, NULL);
         } else if (op->kind == TAB_WS_FRAME_CLOSE) {
             int c = find_child(h, from, op->id);
             if (c > 0) { fbk_remove(&h->tbl, c); reap(h); names_changed(h); }
@@ -874,7 +980,7 @@ static int start_nav(fh_host *h, int i) {
     char *u = sl->nav_url, *b = sl->nav_body;
     sl->nav_url = sl->nav_body = NULL;
     int go = sl->navs < FH_MAX_NAVS && sl->src != NULL;
-    if (go) { ++sl->navs; load_frame(h, i, u, b, sl->src); }
+    if (go) { ++sl->navs; load_frame(h, i, u, b, NULL, sl->src); }
     free(u);
     free(b);
     return go;
@@ -894,8 +1000,8 @@ int fh_tick(fh_host *h, int elapsed_ms) {
      * earliest of what every frame wants NOW, or that one sleeps forever. */
     for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
         const fh_slot *sl = &h->slot[i];
-        if (sl->t == NULL) continue;
-        int t = tab_async_busy(sl->t) ? FH_POLL_MS : sl->next_timer_ms;
+        if (sl->t == NULL && sl->job == NULL) continue;           /* one that is loading is collected by the next call */
+        int t = sl->job != NULL || tab_async_busy(sl->t) || sl->nav_url != NULL ? FH_POLL_MS : sl->next_timer_ms;
         if (t >= 0 && (next < 0 || t < next)) next = t;
     }
     return next;
@@ -920,6 +1026,11 @@ void *fh_engine_at(const fh_host *h, int i) {
 void *fh_frame_engine(const fh_host *h, const char *url) {
     int i = slot_named(h, url);
     return i > 0 ? h->slot[i].engine : NULL;
+}
+
+const char *fh_frame_csp(const fh_host *h, const char *url) {
+    int i = slot_named(h, url);
+    return i > 0 && h->slot[i].t != NULL ? tab_csp(h->slot[i].t) : NULL;
 }
 
 const char *fh_frame_video(const fh_host *h, const char *url) {

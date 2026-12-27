@@ -1,13 +1,13 @@
 # `src/cookie_jar.c`
 
-> Source: [src/cookie_jar.c:1](../../src/cookie_jar.c#L1) | language `c` | coverage 70.6% | [API index](../index.md)
+> Source: [src/cookie_jar.c:1](../../src/cookie_jar.c#L1) | language `c` | coverage 72.2% | [API index](../index.md)
 
 --- ephemeral cookie jars (in-memory, zero persistence, Zero Knowledge) ---
 
 ## Contents
 
 - **Structs:** [`jar_mark`](#jar_mark), [`cj_jar`](#cj_jar)
-- **Functions:** [`cj_url_parts`](#cj_url_parts), [`cj_site`](#cj_site), [`sf_cookie_store`](#sf_cookie_store), [`cj_may_send`](#cj_may_send), [`cj_attach`](#cj_attach), [`cj_take`](#cj_take), [`cj_forget`](#cj_forget), [`cj_cookies`](#cj_cookies), [`sf_cookie_sent_for`](#sf_cookie_sent_for), [`sf_document_cookie`](#sf_document_cookie)
+- **Functions:** [`cj_url_parts`](#cj_url_parts), [`cj_site`](#cj_site), [`sf_cookie_store`](#sf_cookie_store), [`cj_may_send`](#cj_may_send), [`cj_foreign`](#cj_foreign), [`cj_attach`](#cj_attach), [`cj_take`](#cj_take), [`cj_forget`](#cj_forget), [`cj_cookies`](#cj_cookies), [`sf_cookie_sent_for`](#sf_cookie_sent_for), [`sf_document_cookie`](#sf_document_cookie)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`CJ_JARS_MAX`](#cj_jars_max), [`CJ_MARKS_MAX`](#cj_marks_max)
 
 ## Type Diagram
@@ -33,6 +33,7 @@ flowchart LR
     n_src_cookie_jar_c__cj_url_parts(["cj_url_parts"])
     n_src_cookie_jar_c__sf_cookie_store(["sf_cookie_store"])
     n_src_cookie_jar_c__cj_may_send(["cj_may_send"])
+    n_src_cookie_jar_c__cj_foreign(["cj_foreign"])
     n_src_cookie_jar_c__cj_attach(["cj_attach"])
     n_src_cookie_jar_c__cj_take(["cj_take"])
     n_src_cookie_jar_c__cj_forget(["cj_forget"])
@@ -45,6 +46,7 @@ flowchart LR
     n_src_cookie_jar_c__cj_site --> n_src_cookie_jar_c__cj_url_parts
     n_src_cookie_jar_c__sf_cookie_store --> n_src_cookie_jar_c__cj_site
     n_src_cookie_jar_c__cj_may_send --> n_src_cookie_jar_c__cj_site
+    n_src_cookie_jar_c__cj_foreign --> n_src_cookie_jar_c__cj_site
     n_src_cookie_jar_c__cj_attach --> n_src_cookie_jar_c__cj_url_parts
     n_src_cookie_jar_c__cj_take --> n_src_cookie_jar_c__cj_url_parts
     n_src_cookie_jar_c__cj_forget --> n_src_cookie_jar_c__cj_site
@@ -167,7 +169,7 @@ The site whose jar a request uses: the page in the address bar's, or its own whe
 
 *Calls:* [`rp_site_of`](include.request_policy.h.md#rp_site_of), [`cj_url_parts`](#cj_url_parts), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`cj_forget`](#cj_forget), [`cj_may_send`](#cj_may_send), [`sf_cookie_sent_for`](#sf_cookie_sent_for), [`sf_cookie_store`](#sf_cookie_store), [`sf_document_cookie`](#sf_document_cookie)
+*Called by:* [`cj_foreign`](#cj_foreign), [`cj_forget`](#cj_forget), [`cj_may_send`](#cj_may_send), [`sf_cookie_sent_for`](#sf_cookie_sent_for), [`sf_cookie_store`](#sf_cookie_store), [`sf_document_cookie`](#sf_document_cookie)
 
 ---
 
@@ -191,7 +193,7 @@ Puts one jar line (cookie.h ck_parse_line) into the jar its own site has when vi
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sf_cookie_store`](#sf_cookie_store) (include/secure_fetch.h:297).
+> **Inherited:** Documentation from [`sf_cookie_store`](#sf_cookie_store) (include/secure_fetch.h:306).
 
 *Calls:* [`cj_site`](#cj_site)
 
@@ -221,7 +223,38 @@ ck_samesite cj_may_send(const char *url, const char *top, const char *asker, con
 
 *Calls:* [`cj_site`](#cj_site)
 
-*Called by:* [`sf_cookie_sent_for`](#sf_cookie_sent_for), [`sf_document_cookie`](#sf_document_cookie), [`sf_ws_open`](src.secure_fetch.c.md#sf_ws_open)
+*Called by:* [`sf_cookie_sent_for`](#sf_cookie_sent_for), [`sf_document_cookie`](#sf_document_cookie), [`OPAQUE_ASKER`](src.secure_fetch.c.md#opaque_asker)
+
+---
+
+<a id="cj_foreign"></a>
+
+### `cj_foreign`
+
+`function` | [src/cookie_jar.c:256](../../src/cookie_jar.c#L256)
+
+```c
+int cj_foreign(const char *url, const char *top, const char *asker, int alone)
+```
+
+Nonzero: asker, inside the page top, is not of its site (or alone: opaque, or framed by a stranger) and wants something of that site.
+
+It gets no cookie at all, for it can read the answer. Pure.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `char *` |  |  |
+| `top` | `char *` |  |  |
+| `asker` | `char *` |  |  |
+| `alone` | `int` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`cj_foreign`](#cj_foreign) (include/cookie_jar.h:31).
+
+*Calls:* [`cj_site`](#cj_site)
 
 ---
 
@@ -229,7 +262,7 @@ ck_samesite cj_may_send(const char *url, const char *top, const char *asker, con
 
 ### `cj_attach`
 
-`function` | [src/cookie_jar.c:256](../../src/cookie_jar.c#L256)
+`function` | [src/cookie_jar.c:267](../../src/cookie_jar.c#L267)
 
 ```c
 int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)
@@ -254,7 +287,7 @@ int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)
 
 ### `cj_take`
 
-`function` | [src/cookie_jar.c:269](../../src/cookie_jar.c#L269)
+`function` | [src/cookie_jar.c:280](../../src/cookie_jar.c#L280)
 
 ```c
 void cj_take(const char *jar, const char *url, const char *set_cookies, int how)
@@ -271,7 +304,7 @@ After the answer: its Set-Cookie values, one per line.
 | `set_cookies` | `char *` |  |  |
 | `how` | `int` |  |  |
 
-> **Inherited:** Documentation from [`cj_take`](#cj_take) (include/cookie_jar.h:35).
+> **Inherited:** Documentation from [`cj_take`](#cj_take) (include/cookie_jar.h:39).
 
 *Calls:* [`cj_url_parts`](#cj_url_parts)
 
@@ -281,7 +314,7 @@ After the answer: its Set-Cookie values, one per line.
 
 ### `cj_forget`
 
-`function` | [src/cookie_jar.c:282](../../src/cookie_jar.c#L282)
+`function` | [src/cookie_jar.c:293](../../src/cookie_jar.c#L293)
 
 ```c
 void cj_forget(const char *jar, const char *url)
@@ -304,7 +337,7 @@ Every cookie of the site of url in one jar, whatever its host below it, path or 
 
 ### `cj_cookies`
 
-`function` | [src/cookie_jar.c:299](../../src/cookie_jar.c#L299)
+`function` | [src/cookie_jar.c:310](../../src/cookie_jar.c#L310)
 
 ```c
 char *cj_cookies(const char *site, const char *url, int http_only, ck_samesite may)
@@ -323,7 +356,7 @@ The Cookie header (http_only) or document.cookie of url in a jar; malloc'd, NULL
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`cj_cookies`](#cj_cookies) (include/cookie_jar.h:41).
+> **Inherited:** Documentation from [`cj_cookies`](#cj_cookies) (include/cookie_jar.h:45).
 
 *Calls:* [`cj_url_parts`](#cj_url_parts)
 
@@ -335,7 +368,7 @@ The Cookie header (http_only) or document.cookie of url in a jar; malloc'd, NULL
 
 ### `sf_cookie_sent_for`
 
-`function` | [src/cookie_jar.c:309](../../src/cookie_jar.c#L309)
+`function` | [src/cookie_jar.c:320](../../src/cookie_jar.c#L320)
 
 ```c
 size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz)
@@ -354,7 +387,7 @@ The Cookie header url's request carries, HttpOnly ones included: for the extensi
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`sf_cookie_sent_for`](#sf_cookie_sent_for) (include/secure_fetch.h:289).
+> **Inherited:** Documentation from [`sf_cookie_sent_for`](#sf_cookie_sent_for) (include/secure_fetch.h:298).
 
 *Calls:* [`cj_cookies`](#cj_cookies), [`cj_may_send`](#cj_may_send), [`cj_site`](#cj_site), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -364,7 +397,7 @@ The Cookie header url's request carries, HttpOnly ones included: for the extensi
 
 ### `sf_document_cookie`
 
-`function` | [src/cookie_jar.c:323](../../src/cookie_jar.c#L323)
+`function` | [src/cookie_jar.c:334](../../src/cookie_jar.c#L334)
 
 ```c
 char *sf_document_cookie(const char *url, const char *top, const char *set)

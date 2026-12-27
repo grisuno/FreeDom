@@ -18,29 +18,29 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
   - `script_classify` (function, line 141) `static int script_classify(const lxb_dom_node_t *n,
                            const lxb_char_t *...`
   - `hp_extract_script_list` (function, line 182) `hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)`
-  - `hp_free_scripts` (function, line 270) `void hp_free_scripts(hp_script *scripts, size_t count)`
-  - `attr_has_token_ci` (function, line 285) `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)`
-  - `link_is_stylesheet` (function, line 306) `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
+  - `hp_free_scripts` (function, line 272) `void hp_free_scripts(hp_script *scripts, size_t count)`
+  - `attr_has_token_ci` (function, line 288) `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)`
+  - `link_is_stylesheet` (function, line 309) `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
      ...`
-  - `hp_extract_stylesheets` (function, line 325) `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
-  - `hp_free_stylesheets` (function, line 354) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
-  - `next_meta_csp` (function, line 361) `static const lxb_char_t *next_meta_csp(lxb_html_document_t *document, lxb_dom_node_t **at, size_t...`
-  - `metas_admit_handlers` (function, line 378) `static int metas_admit_handlers(lxb_html_document_t *document)`
-  - `hp_meta_csp` (function, line 386) `char *hp_meta_csp(const hp_document *doc, int *bad)`
-  - `strip_event_handlers` (function, line 404) `static void strip_event_handlers(lxb_html_document_t *document)`
-  - `hp_config_default` (function, line 427) `hp_config hp_config_default(void)`
-  - `hp_validate_input` (function, line 436) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
-  - `hp_parse` (function, line 446) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
-  - `hp_element_count` (function, line 482) `size_t hp_element_count(const hp_document *doc)`
-  - `hp_script_count` (function, line 492) `size_t hp_script_count(const hp_document *doc)`
-  - `hp_event_handler_count` (function, line 502) `size_t hp_event_handler_count(const hp_document *doc)`
-  - `hp_extract_text` (function, line 518) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
-  - `hp_get_title` (function, line 537) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
-  - `hp_free` (function, line 552) `void hp_free(char *buf)`
-  - `hp_document_free` (function, line 556) `void hp_document_free(hp_document *doc)`
-  - `hp_document_root` (function, line 562) `const void *hp_document_root(const hp_document *doc)`
-  - `hp_line_of` (function, line 567) `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
-  - `lxb_dom_element_has_attribute` (function, line 262) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
+  - `hp_extract_stylesheets` (function, line 328) `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
+  - `hp_free_stylesheets` (function, line 357) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
+  - `next_meta_csp` (function, line 364) `static const lxb_char_t *next_meta_csp(lxb_html_document_t *document, lxb_dom_node_t **at, size_t...`
+  - `metas_admit_handlers` (function, line 381) `static int metas_admit_handlers(lxb_html_document_t *document)`
+  - `hp_meta_csp` (function, line 389) `char *hp_meta_csp(const hp_document *doc, int *bad)`
+  - `strip_event_handlers` (function, line 407) `static void strip_event_handlers(lxb_html_document_t *document)`
+  - `hp_config_default` (function, line 430) `hp_config hp_config_default(void)`
+  - `hp_validate_input` (function, line 439) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
+  - `hp_parse` (function, line 449) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
+  - `hp_element_count` (function, line 485) `size_t hp_element_count(const hp_document *doc)`
+  - `hp_script_count` (function, line 495) `size_t hp_script_count(const hp_document *doc)`
+  - `hp_event_handler_count` (function, line 505) `size_t hp_event_handler_count(const hp_document *doc)`
+  - `hp_extract_text` (function, line 521) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
+  - `hp_get_title` (function, line 540) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
+  - `hp_free` (function, line 555) `void hp_free(char *buf)`
+  - `hp_document_free` (function, line 559) `void hp_document_free(hp_document *doc)`
+  - `hp_document_root` (function, line 565) `const void *hp_document_root(const hp_document *doc)`
+  - `hp_line_of` (function, line 570) `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
+  - `lxb_dom_element_has_attribute` (function, line 264) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
   - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
 - Depends on: `include/csp.h`, `include/dom.h`, `include/html_parse.h`, `include/util.h`
 
@@ -50,7 +50,7 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
 - Language: c
 - Symbols:
   - `hc_store` (struct, line 146)
-  - `ent` (struct, line 397)
+  - `ent` (struct, line 423)
   - `days_in_month` (function, line 39) `static int days_in_month(int y, int m)`
   - `days_from_civil` (function, line 46) `static long days_from_civil(int y, int m, int d)`
   - `hc_parse_http_date` (function, line 55) `time_t hc_parse_http_date(const char *s)`
@@ -65,28 +65,32 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
   - `remove_entries` (function, line 180) `static void remove_entries(const char *dir)`
   - `write_atomic` (function, line 192) `static int write_atomic(const char *path, const uint8_t *data, size_t len)`
   - `read_file` (function, line 208) `static uint8_t *read_file(const char *path, size_t max, size_t *len)`
-  - `hc_open` (function, line 230) `hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])`
-  - `hc_close` (function, line 279) `void hc_close(hc_store *s)`
-  - `hc_body_free` (function, line 287) `void hc_body_free(uint8_t *body, size_t len)`
-  - `has_nl` (function, line 293) `static int has_nl(const char *s)`
-  - `meta_ok` (function, line 295) `static int meta_ok(const hc_meta *m)`
-  - `store_entry` (function, line 302) `static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
+  - `keys_load` (function, line 232) `static hc_status keys_load(hc_store *s, const uint8_t wrap[LS_KEY_LEN], int fresh)`
+  - `keys_wipe` (function, line 265) `static void keys_wipe(hc_store *s)`
+  - `hc_open` (function, line 272) `hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])`
+  - `hc_suspend` (function, line 287) `void hc_suspend(hc_store *s)`
+  - `hc_resume` (function, line 294) `hc_status hc_resume(hc_store *s, const uint8_t wrap[LS_KEY_LEN])`
+  - `hc_close` (function, line 303) `void hc_close(hc_store *s)`
+  - `hc_body_free` (function, line 311) `void hc_body_free(uint8_t *body, size_t len)`
+  - `has_nl` (function, line 317) `static int has_nl(const char *s)`
+  - `meta_ok` (function, line 319) `static int meta_ok(const hc_meta *m)`
+  - `store_entry` (function, line 326) `static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
                    ...`
-  - `load_entry` (function, line 327) `static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,
+  - `load_entry` (function, line 352) `static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,
           ...`
-  - `get_locked` (function, line 385) `static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta,
+  - `get_locked` (function, line 411) `static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta,
  ...`
-  - `evict` (function, line 396) `static void evict(hc_store *s)`
-  - `put_locked` (function, line 434) `static hc_status put_locked(hc_store *s, const char *partition, const char *url, const hc_meta *m...`
-  - `redirect_put_locked` (function, line 446) `static hc_status redirect_put_locked(hc_store *s, const char *from, const char *to, time_t now)`
-  - `redirect_get_locked` (function, line 459) `static hc_status redirect_get_locked(hc_store *s, const char *from, time_t now, char *out, size_t...`
-  - `hc_clear` (function, line 473) `void hc_clear(hc_store *s)`
-  - `hc_get` (function, line 480) `hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,
+  - `evict` (function, line 422) `static void evict(hc_store *s)`
+  - `put_locked` (function, line 460) `static hc_status put_locked(hc_store *s, const char *partition, const char *url, const hc_meta *m...`
+  - `redirect_put_locked` (function, line 472) `static hc_status redirect_put_locked(hc_store *s, const char *from, const char *to, time_t now)`
+  - `redirect_get_locked` (function, line 485) `static hc_status redirect_get_locked(hc_store *s, const char *from, time_t now, char *out, size_t...`
+  - `hc_clear` (function, line 499) `void hc_clear(hc_store *s)`
+  - `hc_get` (function, line 506) `hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,
             ...`
-  - `hc_put` (function, line 489) `hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta,
+  - `hc_put` (function, line 515) `hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta,
       ...`
-  - `hc_redirect_put` (function, line 498) `hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)`
-  - `hc_redirect_get` (function, line 506) `hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)`
+  - `hc_redirect_put` (function, line 524) `hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)`
+  - `hc_redirect_get` (function, line 532) `hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)`
   - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
   - `HC_KEY_FILE` (macro, line 31) `#define HC_KEY_FILE`
   - `HC_MAGIC` (macro, line 32) `#define HC_MAGIC`
@@ -124,6 +128,16 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
   - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
   - `IDN_QUERY_FIELD_MAX` (macro, line 18) `#define IDN_QUERY_FIELD_MAX`
 - Depends on: `include/anti_fp.h`, `include/identity.h`
+
+## src/idle_lock.c
+- Doc: idle_lock -- see include/idle_lock.h.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ilk_minutes` (function, line 8) `int ilk_minutes(long asked)`
+  - `ilk_wait_ms` (function, line 15) `int ilk_wait_ms(uint64_t now, uint64_t used, int minutes)`
+  - `MS_PER_MIN` (macro, line 6) `#define MS_PER_MIN`
+- Depends on: `include/idle_lock.h`
 
 ## src/image_decode.c
 - Doc: jpeg_err_ctx: libjpeg error manager that longjmps instead of calling exit(), so a hostile JPEG *...
@@ -167,19 +181,20 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `il_req` (struct, line 17)
-  - `il_loader` (struct, line 23)
-  - `il_result_free` (function, line 39) `void il_result_free(il_result *r)`
-  - `il_uid` (function, line 46) `uint64_t il_uid(const il_loader *l)`
-  - `il_new` (function, line 48) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
-  - `destroy` (function, line 65) `static void destroy(il_loader *l)`
-  - `decode` (function, line 73) `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
-  - `serve` (function, line 88) `static void serve(il_loader *l, char *href, char *data)`
-  - `thread_main` (function, line 108) `static void *thread_main(void *arg)`
-  - `il_request` (function, line 128) `int il_request(il_loader *l, const char *href, const char *data)`
-  - `il_close` (function, line 157) `void il_close(il_loader *l)`
+  - `il_req` (struct, line 18)
+  - `il_loader` (struct, line 33)
+  - `req_free` (function, line 25) `static void req_free(il_req *q)`
+  - `il_result_free` (function, line 49) `void il_result_free(il_result *r)`
+  - `il_uid` (function, line 56) `uint64_t il_uid(const il_loader *l)`
+  - `il_new` (function, line 58) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
+  - `destroy` (function, line 75) `static void destroy(il_loader *l)`
+  - `decode` (function, line 83) `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
+  - `serve` (function, line 98) `static void serve(il_loader *l, char *href, char *data)`
+  - `thread_main` (function, line 118) `static void *thread_main(void *arg)`
+  - `il_request` (function, line 141) `int il_request(il_loader *l, const char *href, const char *data)`
+  - `il_close` (function, line 173) `void il_close(il_loader *l)`
   - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
-- Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`
+- Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`, `include/req_meta.h`
 
 ## src/img_memo.c
 - Layer: utility
@@ -473,15 +488,6 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
 - Symbols:
   - `jdce_install` (function, line 236) `int jdce_install(JSContext *ctx)`
 - Depends on: `src/js_custom_elements.h`, `src/js_native_internal.h`
-
-## src/js_custom_elements.h
-- Doc: Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jdce_install` (function, line 9) `int jdce_install(JSContext *ctx);`
-  - `FREEDOM_JS_CUSTOM_ELEMENTS_H` (macro, line 2) `#define FREEDOM_JS_CUSTOM_ELEMENTS_H`
-- Imported by: `src/js_custom_elements.c`, `src/js_dom.c`
 
 
 Next: [KB_src_p11.md](KB_src_p11.md)

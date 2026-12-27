@@ -51,6 +51,6 @@ Call after jn_seal, once the interface chains are final; again is a no-op.
 
 **Returns:** `*`
 
-*Called by:* [`xpn_read`](src.ext_pin.c.md#xpn_read)
+*Called by:* [`xpn_read`](src.ext_pin.c.md#xpn_read), [`stp_build_unlock`](src.settings_page.c.md#stp_build_unlock)
 
 ---

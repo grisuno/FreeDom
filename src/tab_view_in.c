@@ -44,11 +44,11 @@ static int read_motion(int fd, cmo_table *t) {
     return cmo_table_ok(t) ? 0 : -1;
 }
 
-/* The link table: [nhref][n][nblank], each href as a field, n (node, index) pairs, nblank indexes. */
+/* The link table: [nhref][n][nblank][npolicy], each href as a field, n (node, index) pairs, then the indexes. */
 static int read_links(int fd, pv_links *l) {
-    uint32_t h[3];
+    uint32_t h[4];
     if (tab_read_full(fd, h, sizeof h) != 0 || h[0] > FC_LINKS_MAX || h[1] > FC_LINKS_MAX
-        || h[2] > FC_LINKS_MAX) return -1;
+        || h[2] > FC_LINKS_MAX || h[3] > FC_LINKS_MAX) return -1;
     for (uint32_t i = 0; i < h[0]; ++i) {
         char *s = NULL;
         size_t n = 0;
@@ -64,6 +64,10 @@ static int read_links(int fd, pv_links *l) {
     for (uint32_t i = 0; i < h[2]; ++i) {
         int32_t b;
         if (tab_read_full(fd, &b, sizeof b) != 0 || pv_links_blank_add(l, b) != 0) return -1;
+    }
+    for (uint32_t i = 0; i < h[3]; ++i) {
+        int32_t q;
+        if (tab_read_full(fd, &q, sizeof q) != 0 || pv_links_policy_add(l, q) != 0) return -1;
     }
     return 0;
 }

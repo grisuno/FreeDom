@@ -1,11 +1,11 @@
 # `src/http_cache.c`
 
-> Source: [src/http_cache.c:1](../../src/http_cache.c#L1) | language `c` | coverage 14.3% | [API index](../index.md)
+> Source: [src/http_cache.c:1](../../src/http_cache.c#L1) | language `c` | coverage 17.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hc_store`](#hc_store), [`ent`](#ent)
-- **Functions:** [`hc_parse_http_date`](#hc_parse_http_date), [`hc_storable`](#hc_storable), [`hc_lifetime`](#hc_lifetime), [`hc_classify`](#hc_classify), [`hc_open`](#hc_open), [`hc_close`](#hc_close), [`hc_body_free`](#hc_body_free), [`hc_clear`](#hc_clear), [`hc_get`](#hc_get), [`hc_put`](#hc_put), [`hc_redirect_put`](#hc_redirect_put), [`hc_redirect_get`](#hc_redirect_get)
+- **Functions:** [`hc_parse_http_date`](#hc_parse_http_date), [`hc_storable`](#hc_storable), [`hc_lifetime`](#hc_lifetime), [`hc_classify`](#hc_classify), [`hc_open`](#hc_open), [`hc_suspend`](#hc_suspend), [`hc_resume`](#hc_resume), [`hc_close`](#hc_close), [`hc_body_free`](#hc_body_free), [`hc_clear`](#hc_clear), [`hc_get`](#hc_get), [`hc_put`](#hc_put), [`hc_redirect_put`](#hc_redirect_put), [`hc_redirect_get`](#hc_redirect_get)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`HC_KEY_FILE`](#hc_key_file), [`HC_MAGIC`](#hc_magic), [`HC_NAME_HEX`](#hc_name_hex), [`HC_EVICT_EVERY`](#hc_evict_every), [`HC_MAX_AGE_CAP`](#hc_max_age_cap)
 
 ## Type Diagram
@@ -29,26 +29,12 @@ flowchart LR
     n_src_http_cache_c__hc_parse_http_date(["hc_parse_http_date"])
     n_src_http_cache_c__hc_classify(["hc_classify"])
     n_src_http_cache_c__hc_open(["hc_open"])
-    n_include_disk_store_h__ds_free["disk_store.ds_free"]
-    n_include_pq_seal_h__pqs_buf_free["pq_seal.pqs_buf_free"]
-    n_include_pq_seal_h__pqs_free["pq_seal.pqs_free"]
-    n_src_disk_store_c__ds_read["disk_store.ds_read"]
-    n_src_disk_store_c__ds_write["disk_store.ds_write"]
-    n_src_pq_seal_c__pqs_export["pq_seal.pqs_export"]
-    n_src_pq_seal_c__pqs_generate["pq_seal.pqs_generate"]
-    n_src_pq_seal_c__pqs_import["pq_seal.pqs_import"]
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_http_cache_c__hc_close(["hc_close"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_include_pq_seal_h__pqs_free["pq_seal.pqs_free"]
     n_src_http_cache_c__hc_lifetime --> n_src_http_cache_c__hc_parse_http_date
     n_src_http_cache_c__hc_classify --> n_src_http_cache_c__hc_lifetime
-    n_src_http_cache_c__hc_open -.-> n_include_disk_store_h__ds_free
-    n_src_http_cache_c__hc_open -.-> n_include_pq_seal_h__pqs_buf_free
-    n_src_http_cache_c__hc_open -.-> n_include_pq_seal_h__pqs_free
-    n_src_http_cache_c__hc_open -.-> n_src_disk_store_c__ds_read
-    n_src_http_cache_c__hc_open -.-> n_src_disk_store_c__ds_write
-    n_src_http_cache_c__hc_open -.-> n_src_pq_seal_c__pqs_export
-    n_src_http_cache_c__hc_open -.-> n_src_pq_seal_c__pqs_generate
-    n_src_http_cache_c__hc_open -.-> n_src_pq_seal_c__pqs_import
+    n_src_http_cache_c__hc_open --> n_src_http_cache_c__hc_close
     n_src_http_cache_c__hc_open -.-> n_src_wamr_glue_c__memcpy
     n_src_http_cache_c__hc_close -.-> n_include_pq_seal_h__pqs_free
 ```
@@ -71,7 +57,7 @@ struct hc_store
 
 ### `ent`
 
-`struct` | [src/http_cache.c:397](../../src/http_cache.c#L397)
+`struct` | [src/http_cache.c:423](../../src/http_cache.c#L423)
 
 ```c
 typedef struct { time_t mt; size_t sz; char name[80]; } ent;
@@ -186,7 +172,7 @@ hc_class hc_classify(const hc_meta *m, time_t now)
 
 ### `hc_open`
 
-`function` | [src/http_cache.c:230](../../src/http_cache.c#L230)
+`function` | [src/http_cache.c:272](../../src/http_cache.c#L272)
 
 ```c
 hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])
@@ -202,9 +188,52 @@ hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN
 
 **Returns:** `hc_status`
 
-*Calls:* [`ds_free`](include.disk_store.h.md#ds_free), [`pqs_buf_free`](include.pq_seal.h.md#pqs_buf_free), [`pqs_free`](include.pq_seal.h.md#pqs_free), [`ds_read`](src.disk_store.c.md#ds_read), [`ds_write`](src.disk_store.c.md#ds_write), [`pqs_export`](src.pq_seal.c.md#pqs_export), [`pqs_generate`](src.pq_seal.c.md#pqs_generate), [`pqs_import`](src.pq_seal.c.md#pqs_import), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`hc_close`](#hc_close), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`http_cache_enable`](gui.browser_ui.c.md#http_cache_enable)
+
+---
+
+<a id="hc_suspend"></a>
+
+### `hc_suspend`
+
+`function` | [src/http_cache.c:287](../../src/http_cache.c#L287)
+
+```c
+void hc_suspend(hc_store *s)
+```
+
+A locked window (spec/profile.md 7). suspend wipes every key: each get is a miss, each put is dropped, and no entry is touched. resume brings them back, with the key hc_open had.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hc_store *` |  |  |
+
+> **Inherited:** Documentation from [`hc_suspend`](#hc_suspend) (include/http_cache.h:75).
+
+---
+
+<a id="hc_resume"></a>
+
+### `hc_resume`
+
+`function` | [src/http_cache.c:294](../../src/http_cache.c#L294)
+
+```c
+hc_status hc_resume(hc_store *s, const uint8_t wrap[LS_KEY_LEN])
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hc_store *` |  |  |
+| `LS_KEY_LEN` | `uint8_t wrap[ ]` |  |  |
+
+**Returns:** `hc_status`
 
 ---
 
@@ -212,7 +241,7 @@ hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN
 
 ### `hc_close`
 
-`function` | [src/http_cache.c:279](../../src/http_cache.c#L279)
+`function` | [src/http_cache.c:303](../../src/http_cache.c#L303)
 
 ```c
 void hc_close(hc_store *s)
@@ -226,13 +255,15 @@ void hc_close(hc_store *s)
 
 *Calls:* [`pqs_free`](include.pq_seal.h.md#pqs_free)
 
+*Called by:* [`hc_open`](#hc_open)
+
 ---
 
 <a id="hc_body_free"></a>
 
 ### `hc_body_free`
 
-`function` | [src/http_cache.c:287](../../src/http_cache.c#L287)
+`function` | [src/http_cache.c:311](../../src/http_cache.c#L311)
 
 ```c
 void hc_body_free(uint8_t *body, size_t len)
@@ -251,7 +282,7 @@ void hc_body_free(uint8_t *body, size_t len)
 
 ### `hc_clear`
 
-`function` | [src/http_cache.c:473](../../src/http_cache.c#L473)
+`function` | [src/http_cache.c:499](../../src/http_cache.c#L499)
 
 ```c
 void hc_clear(hc_store *s)
@@ -265,7 +296,7 @@ Removes every entry.
 |---|---|---|---|
 | `s` | `hc_store *` |  |  |
 
-> **Inherited:** Documentation from [`hc_clear`](#hc_clear) (include/http_cache.h:84).
+> **Inherited:** Documentation from [`hc_clear`](#hc_clear) (include/http_cache.h:88).
 
 ---
 
@@ -273,7 +304,7 @@ Removes every entry.
 
 ### `hc_get`
 
-`function` | [src/http_cache.c:480](../../src/http_cache.c#L480)
+`function` | [src/http_cache.c:506](../../src/http_cache.c#L506)
 
 ```c
 hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta, uint8_t **body, size_t *body_len)
@@ -300,7 +331,7 @@ hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *m
 
 ### `hc_put`
 
-`function` | [src/http_cache.c:489](../../src/http_cache.c#L489)
+`function` | [src/http_cache.c:515](../../src/http_cache.c#L515)
 
 ```c
 hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta, const uint8_t *body, size_t body_len)
@@ -327,7 +358,7 @@ hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_m
 
 ### `hc_redirect_put`
 
-`function` | [src/http_cache.c:498](../../src/http_cache.c#L498)
+`function` | [src/http_cache.c:524](../../src/http_cache.c#L524)
 
 ```c
 hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)
@@ -350,7 +381,7 @@ hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t 
 
 ### `hc_redirect_get`
 
-`function` | [src/http_cache.c:506](../../src/http_cache.c#L506)
+`function` | [src/http_cache.c:532](../../src/http_cache.c#L532)
 
 ```c
 hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)

@@ -1972,6 +1972,8 @@ y `block_id`/`own_box_id`/`cont_box_id`/`float_box` pasan a apuntar a esa tabla 
   `<p><code>x</code></p>` con `code` más pequeño, **entonces** la línea mide lo mismo que las demás del párrafo.
 - **`clear` de un elemento vacío.** `<div style="clear:both"></div>` no imprime nada: el run siguiente lleva sus lados en
   `clear_before`, y los flotantes de esos lados acaban por encima de él.
+- **Enlaces que no dicen de dónde vienen** (tanda 169). `pv_links.quiet` marca los `href` con `rel=noreferrer` o
+  `referrerpolicy=no-referrer`; cruza el IPC junto a `blank` (`spec/req_meta.md`).
 - **Enlaces a ventana nueva.** `pv_links.blank` marca los `href` cuyo `target` es `_blank` o un nombre sin frame; el clic
   abre una pestaña (`rd_link_blank`).
 

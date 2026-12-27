@@ -48,7 +48,7 @@ flowchart LR
 
 ### `__async`
 
-`function` | [src/js_dynscript.c:86](../../src/js_dynscript.c#L86)
+`function` | [src/js_dynscript.c:88](../../src/js_dynscript.c#L88)
 
 ```c
 * The written value lives in __async (js_reflect);
@@ -62,7 +62,7 @@ flowchart LR
 
 ### `jds_parser_done`
 
-`function` | [src/js_dynscript.c:173](../../src/js_dynscript.c#L173)
+`function` | [src/js_dynscript.c:175](../../src/js_dynscript.c#L175)
 
 ```c
 void jds_parser_done(JSContext *ctx, const char *src, int ok)
@@ -86,7 +86,7 @@ The parser's own <script src> (not async) ran, or could not be fetched: its elem
 
 ### `jds_install`
 
-`function` | [src/js_dynscript.c:186](../../src/js_dynscript.c#L186)
+`function` | [src/js_dynscript.c:188](../../src/js_dynscript.c#L188)
 
 ```c
 int jds_install(JSContext *ctx)

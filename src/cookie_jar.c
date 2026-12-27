@@ -253,6 +253,17 @@ ck_samesite cj_may_send(const char *url, const char *top, const char *asker, con
     return method != NULL && (strcmp(method, "GET") == 0 || strcmp(method, "HEAD") == 0) ? CK_SS_LAX : CK_SS_NONE;
 }
 
+int cj_foreign(const char *url, const char *top, const char *asker, int alone) {
+    char own[CJ_SITE_MAX], jar[CJ_SITE_MAX], from[CJ_SITE_MAX];
+    if (top == NULL) return alone;
+    cj_site(url, NULL, own);
+    cj_site(url, top, jar);
+    if (strcmp(own, jar) != 0) return 0;
+    if (alone || asker == NULL) return alone;
+    cj_site(asker, NULL, from);
+    return strcmp(from, jar) != 0;
+}
+
 int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may) {
     char host[256], path[8];
     int held = 0;

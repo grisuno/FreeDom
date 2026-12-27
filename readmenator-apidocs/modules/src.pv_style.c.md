@@ -281,7 +281,7 @@ The memoized style of node, writable, or NULL when it is not in the cache.
 
 **Returns:** `css_style *`
 
-> **Inherited:** Documentation from [`pv_cached_style`](#pv_cached_style) (src/page_view_internal.h:892).
+> **Inherited:** Documentation from [`pv_cached_style`](#pv_cached_style) (src/page_view_internal.h:895).
 
 ---
 
@@ -379,7 +379,7 @@ PV_IN_HIDDEN gives a bare block box.
 | `node` | `dom_node_id` |  |  |
 | `out` | `pv_box_def *` |  |  |
 
-> **Inherited:** Documentation from [`pv_ua_control_def`](#pv_ua_control_def) (include/page_view.h:1447).
+> **Inherited:** Documentation from [`pv_ua_control_def`](#pv_ua_control_def) (include/page_view.h:1449).
 
 *Calls:* [`css_parse_inline`](src.css_cascade.c.md#css_parse_inline), [`boxdef_from_style`](src.page_view_internal.h.md#boxdef_from_style)
 
@@ -405,7 +405,7 @@ The box of a list, quote or dd as the user agent's sheet alone draws it; flow = 
 | `node` | `dom_node_id` |  |  |
 | `out` | `pv_box_def *` |  |  |
 
-> **Inherited:** Documentation from [`pv_ua_flow_def`](#pv_ua_flow_def) (include/page_view.h:1449).
+> **Inherited:** Documentation from [`pv_ua_flow_def`](#pv_ua_flow_def) (include/page_view.h:1451).
 
 *Calls:* [`css_parse_inline`](src.css_cascade.c.md#css_parse_inline), [`boxdef_from_style`](src.page_view_internal.h.md#boxdef_from_style)
 
@@ -964,7 +964,7 @@ The custom properties in scope on a cached element.
 
 **Returns:** `cvr_chain *`
 
-> **Inherited:** Documentation from [`pv_cached_vars`](#pv_cached_vars) (src/page_view_internal.h:879).
+> **Inherited:** Documentation from [`pv_cached_vars`](#pv_cached_vars) (src/page_view_internal.h:882).
 
 ---
 

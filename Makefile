@@ -148,9 +148,9 @@ PSL_OBJ    = $(BUILD_DIR)/psl_data.o
 
 # Host scripts (src/shims, plain JavaScript) -> generated C table. The kit comes first.
 JWB_JS     = $(addprefix $(SRC_DIR)/shims/,kit.js storage.js clone.js motion.js waapi.js top_layer.js fullscreen.js perf.js svg_dom.js svg_attrs.js tracks.js xpath.js platform.js \
-               streams.js url_pattern.js event_source.js scheduler.js dom_more.js members.js font_face.js inline_handler.js worker.js web_audio.js)
+               streams.js url_pattern.js event_source.js scheduler.js dom_more.js members.js font_face.js inline_handler.js worker.js web_audio.js refresh.js)
 JWB_OBJ    = $(BUILD_DIR)/js_web.o $(BUILD_DIR)/js_web_data.o
-TEST_BINS := $(BUILD_DIR)/test_resource_gate $(BUILD_DIR)/test_url_clean $(BUILD_DIR)/test_frame_policy $(BUILD_DIR)/test_tab_sri $(BUILD_DIR)/test_sri $(BUILD_DIR)/test_csp $(BUILD_DIR)/test_csp_match $(BUILD_DIR)/test_tab_csp $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUILD_DIR)/test_html_parse \
+TEST_BINS := $(BUILD_DIR)/test_idle_lock $(BUILD_DIR)/test_site_lists $(BUILD_DIR)/test_cert_log $(BUILD_DIR)/test_cert_status $(BUILD_DIR)/test_resource_gate $(BUILD_DIR)/test_url_clean $(BUILD_DIR)/test_frame_policy $(BUILD_DIR)/test_tab_sri $(BUILD_DIR)/test_sri $(BUILD_DIR)/test_csp $(BUILD_DIR)/test_csp_match $(BUILD_DIR)/test_csp_request $(BUILD_DIR)/test_tab_csp $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUILD_DIR)/test_html_parse \
              $(BUILD_DIR)/test_js_sandbox $(BUILD_DIR)/test_dom \
              $(BUILD_DIR)/test_js_dom $(BUILD_DIR)/test_os_sandbox \
              $(BUILD_DIR)/test_ui $(BUILD_DIR)/test_request_policy $(BUILD_DIR)/test_request_flow \
@@ -192,7 +192,7 @@ TEST_BINS := $(BUILD_DIR)/test_resource_gate $(BUILD_DIR)/test_url_clean $(BUILD
                $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_text_select $(BUILD_DIR)/test_style_set $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
                $(BUILD_DIR)/test_about_page $(BUILD_DIR)/test_app_menu $(BUILD_DIR)/test_select_menu $(BUILD_DIR)/test_file_picker $(BUILD_DIR)/test_file_grant $(BUILD_DIR)/test_page_menu $(BUILD_DIR)/test_settings_page
 
-.PHONY: fuzz-ck fuzz-bio api-gaps fuzz-frp fuzz-sri fuzz-ucl fuzz-rsg fuzz-dbg fuzz-wau fuzz-csp gconsole hitparity fuzz-csh fuzz-cvt fuzz-mo fuzz-fpk fuzz-bbc fuzz-tcd fuzz-cws fuzz-xpr emoji-table fuzz-dr fuzz-tf line-breaks fuzz-bcl fuzz-lbk fuzz-hs fuzz-xi css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mrx fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-isc fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am fuzz-sm css-sweep fuzz-gmm fuzz-gln fuzz-gtk fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-txs fuzz-xu fuzz-xc fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-jsl fuzz-wx fuzz-zr fuzz-xm fuzz-xj fuzz-wr fuzz-drx fuzz-xa fuzz-dnr fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
+.PHONY: fuzz-slt cert-logs fuzz-clg fuzz-cst fuzz-ck fuzz-bio api-gaps fuzz-frp fuzz-sri fuzz-ucl fuzz-rsg fuzz-dbg fuzz-wau fuzz-csp gconsole hitparity fuzz-csh fuzz-cvt fuzz-mo fuzz-fpk fuzz-bbc fuzz-tcd fuzz-cws fuzz-xpr emoji-table fuzz-dr fuzz-tf line-breaks fuzz-bcl fuzz-lbk fuzz-hs fuzz-xi css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mrx fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-isc fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am fuzz-sm css-sweep fuzz-gmm fuzz-gln fuzz-gtk fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-txs fuzz-xu fuzz-xc fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-jsl fuzz-wx fuzz-zr fuzz-xm fuzz-xj fuzz-wr fuzz-drx fuzz-xa fuzz-dnr fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
         deps run deb docker view clean \
         parity parity-update layout-diff layout-update geom bench wpt wpt-update drops drops-update
 
@@ -212,7 +212,7 @@ $(BUILD_DIR)/freedom_build.o: $(BUILD_DIR)/freedom_build.c
 FORCE:
 
 # tab is split by contract into units sharing src/tab_internal.h.
-TAB_UNITS = csp_match resource_gate frame_policy sri js_csp tab_child_csp dbg_core js_debug js_navigation webfont addon_api js_addons js_clipboard js_cookie js_named tab tab_wire tab_view_in tab_view_out view_check tab_child tab_child_base hit_stack tab_child_point tab_child_css tab_child_js tab_child_motion tab_child_box tab_child_layout tab_child_ev tab_parent
+TAB_UNITS = csp_match csp_request resource_gate frame_policy sri js_csp tab_child_csp dbg_core js_debug js_navigation webfont addon_api js_addons js_clipboard js_cookie js_named tab tab_wire tab_view_in tab_view_out view_check tab_child tab_child_base hit_stack tab_child_point tab_child_css tab_child_js tab_child_motion tab_child_box tab_child_layout tab_child_ev tab_parent
 # WebExtensions (spec/webext.md): the worker decodes the bundle, both trusted sides load the store.
 WX_OBJ = $(BUILD_DIR)/ext_install.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/webext_store.o $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/dnr.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/dnr_redirect.o $(BUILD_DIR)/js_ext.o $(BUILD_DIR)/ext_msg.o $(BUILD_DIR)/ext_inject.o $(BUILD_DIR)/ext_host.o $(BUILD_DIR)/ext_api.o $(BUILD_DIR)/ext_action.o $(BUILD_DIR)/ext_menu.o $(BUILD_DIR)/web_request.o
 TAB_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(TAB_UNITS)) $(WX_OBJ)
@@ -468,10 +468,10 @@ CAGE := $(shell systemd-run --user --scope -q true 2>/dev/null && echo systemd-r
 test: $(TEST_BINS)
 	@set -e; for t in $(TEST_BINS); do echo "== run $$t =="; $(CAGE) $$t; done
 
-$(BUILD_DIR)/test_secure_fetch: $(TEST_DIR)/test_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_secure_fetch: $(TEST_DIR)/test_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/cert_status.o $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_request_flow: $(TEST_DIR)/test_request_flow.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_request_flow: $(TEST_DIR)/test_request_flow.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/cert_status.o $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_html_parse: $(TEST_DIR)/test_html_parse.c $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/csp.o | $(BUILD_DIR)
@@ -483,7 +483,7 @@ $(BUILD_DIR)/test_js_sandbox: $(TEST_DIR)/test_js_sandbox.c $(BUILD_DIR)/js_sand
 $(BUILD_DIR)/test_dom: $(TEST_DIR)/test_dom.c $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/csp.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_page_view: $(TEST_DIR)/test_page_view.c $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/svg_render.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/csp.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_page_view: $(TEST_DIR)/test_page_view.c $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/svg_render.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/csp.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_js_dom: $(TEST_DIR)/test_js_dom.c $(BUILD_DIR)/fb_panes.o $(BUILD_DIR)/fb_cmdline.o $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/js_named.o $(BUILD_DIR)/js_cookie.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/css_computed.o $(BUILD_DIR)/css_computed_more.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_repl.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_text.o $(BUILD_DIR)/text_codec.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_console.o $(BUILD_DIR)/js_dynscript.o $(BUILD_DIR)/sri.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/js_blob.o $(JWB_OBJ) $(BUILD_DIR)/js_doc_write.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_sandbox.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/csp.o $(BUILD_DIR)/url.o $(BUILD_DIR)/freebug.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(QJS_OBJ) | $(BUILD_DIR)
@@ -595,8 +595,8 @@ $(BUILD_DIR)/test_prefetch: $(TEST_DIR)/test_prefetch.c $(BUILD_DIR)/prefetch.o 
 
 # Pure user-profile model (Hito 10): preferences + bookmarks + history and the
 # versioned fail-closed text codec. Links zoom.o (zm_clamp owns the ladder bounds).
-$(BUILD_DIR)/test_prefs: $(TEST_DIR)/test_prefs.c $(BUILD_DIR)/prefs.o $(BUILD_DIR)/zoom.o | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+$(BUILD_DIR)/test_prefs: $(TEST_DIR)/test_prefs.c $(BUILD_DIR)/prefs.o $(BUILD_DIR)/idle_lock.o $(BUILD_DIR)/zoom.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(LS_LIBS) $(CMOCKA_LIBS)
 
 # Bookmarks: the tree, and the files of other browsers (spec/bookmarks.md). Pure.
 $(BUILD_DIR)/test_bookmarks: $(TEST_DIR)/test_bookmarks.c $(BUILD_DIR)/bookmarks.o | $(BUILD_DIR)
@@ -604,7 +604,7 @@ $(BUILD_DIR)/test_bookmarks: $(TEST_DIR)/test_bookmarks.c $(BUILD_DIR)/bookmarks
 
 $(BUILD_DIR)/test_bookmark_io: $(TEST_DIR)/test_bookmark_io.c $(BUILD_DIR)/bookmark_io.o $(BUILD_DIR)/bookmarks.o \
                                $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
 # The bookmarks manager and the star panel: layout (spec/bookmarks.md 4, 5). Pure.
 $(BUILD_DIR)/test_bookmark_page: $(TEST_DIR)/test_bookmark_page.c $(BUILD_DIR)/bookmark_page.o $(BUILD_DIR)/bookmarks.o \
@@ -614,7 +614,7 @@ $(BUILD_DIR)/test_bookmark_page: $(TEST_DIR)/test_bookmark_page.c $(BUILD_DIR)/b
 # Encrypted persistence orchestrator (Hito 10): per-device key (Argon2id) over
 # disk_store/local_store; exercised on a real temporary directory.
 $(BUILD_DIR)/test_profile: $(TEST_DIR)/test_profile.c $(BUILD_DIR)/profile.o \
-                           $(BUILD_DIR)/prefs.o $(BUILD_DIR)/zoom.o \
+                           $(BUILD_DIR)/prefs.o $(BUILD_DIR)/idle_lock.o $(BUILD_DIR)/zoom.o \
                            $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(LS_LIBS) $(CMOCKA_LIBS)
 
@@ -742,7 +742,7 @@ $(BUILD_DIR)/webfont_load.o: $(SRC_DIR)/webfont_load.c include/webfont_load.h | 
 $(BUILD_DIR)/test_webfont_load: $(TEST_DIR)/test_webfont_load.c $(BUILD_DIR)/webfont_load.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/webfont.o $(BUILD_DIR)/url.o $(BUILD_DIR)/data_url.o $(BUILD_DIR)/text_shape.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TSH_CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(TSH_LIBS) $(CMOCKA_LIBS) -lm
 
-$(BUILD_DIR)/test_ws_hub: $(TEST_DIR)/test_ws_hub.c $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_ws_hub: $(TEST_DIR)/test_ws_hub.c $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/cert_status.o $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
 
 # Pure author-CSS parser + simple cascade. Reuses css_color for color tokens.
@@ -773,6 +773,10 @@ $(BUILD_DIR)/test_csp: $(TEST_DIR)/test_csp.c $(BUILD_DIR)/csp.o | $(BUILD_DIR)
 $(BUILD_DIR)/test_csp_match: $(TEST_DIR)/test_csp_match.c $(BUILD_DIR)/csp_match.o $(BUILD_DIR)/sri.o $(BUILD_DIR)/sha2.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
+# Whether the asker's policies admit a request and where it is redirected (spec/csp.md). Pure.
+$(BUILD_DIR)/test_csp_request: $(TEST_DIR)/test_csp_request.c $(BUILD_DIR)/csp_request.o $(BUILD_DIR)/csp_match.o $(BUILD_DIR)/sri.o $(BUILD_DIR)/sha2.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/psl_data.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
 # What a server says about its own resource (spec/resource_gate.md). Pure.
 $(BUILD_DIR)/test_resource_gate: $(TEST_DIR)/test_resource_gate.c $(BUILD_DIR)/resource_gate.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
@@ -784,6 +788,21 @@ $(BUILD_DIR)/test_url_clean: $(TEST_DIR)/test_url_clean.c $(BUILD_DIR)/url_clean
 # Who may embed a document and what a sandboxed frame keeps (spec/frame_policy.md). Pure.
 $(BUILD_DIR)/test_frame_policy: $(TEST_DIR)/test_frame_policy.c $(BUILD_DIR)/frame_policy.o $(BUILD_DIR)/csp_match.o $(BUILD_DIR)/sri.o $(BUILD_DIR)/sha2.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+# Stapled OCSP responses (spec/cert_status.md): OpenSSL only, no network.
+$(BUILD_DIR)/test_cert_status: $(TEST_DIR)/test_cert_status.c $(BUILD_DIR)/cert_status.o $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lssl -lcrypto $(CMOCKA_LIBS)
+
+# Receipts of public logs (spec/cert_log.md): OpenSSL only, no network.
+$(BUILD_DIR)/test_cert_log: $(TEST_DIR)/test_cert_log.c $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lcrypto $(CMOCKA_LIBS)
+
+# Renews the compiled list: make cert-logs LOGS=<CTKnownLogs.h> [ROOTS=<dir of .crt>].
+ROOTS ?= /usr/share/ca-certificates/mozilla
+cert-logs:
+	@test -f "$(LOGS)" || { echo "usage: make cert-logs LOGS=<CTKnownLogs.h> [ROOTS=<dir>]"; exit 2; }
+	python3 tools/cert_logs.py "$(LOGS)" "$(ROOTS)" > $(SRC_DIR)/cert_log_known.c.new
+	mv $(SRC_DIR)/cert_log_known.c.new $(SRC_DIR)/cert_log_known.c
 
 # Subresource Integrity (spec/sri.md). Pure.
 $(BUILD_DIR)/test_sri: $(TEST_DIR)/test_sri.c $(BUILD_DIR)/sri.o $(BUILD_DIR)/sha2.o | $(BUILD_DIR)
@@ -838,7 +857,7 @@ $(BUILD_DIR)/test_blur_cache: $(TEST_DIR)/test_blur_cache.c $(BUILD_DIR)/blur_ca
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
 # Which video a click plays (spec/video_pick.md). Pure.
-$(BUILD_DIR)/test_video_pick: $(TEST_DIR)/test_video_pick.c $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_scan.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/csp.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_video_pick: $(TEST_DIR)/test_video_pick.c $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_scan.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/csp.o $(BUILD_DIR)/dom.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS)
 
 # Indicated part of a document: #fragment -> element -> offset (spec/anchor.md). Pure.
@@ -989,7 +1008,7 @@ $(BUILD_DIR)/test_box_tree: $(TEST_DIR)/test_box_tree.c $(BUILD_DIR)/box_tree.o 
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS) -lm
 
 # Pure /etc/hosts-format host filter (blocklist + allowlist). No I/O deps.
-$(BUILD_DIR)/test_subreq_batch: $(TEST_DIR)/test_subreq_batch.c $(BUILD_DIR)/subreq_batch.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_subreq_batch: $(TEST_DIR)/test_subreq_batch.c $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/psl_data.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lpthread $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_hostblock: $(TEST_DIR)/test_hostblock.c $(BUILD_DIR)/hostblock.o | $(BUILD_DIR)
@@ -1058,6 +1077,16 @@ $(BUILD_DIR)/test_gl_wire: $(TEST_DIR)/test_gl_wire.c $(BUILD_DIR)/gl_wire.o | $
 
 $(BUILD_DIR)/test_gpu_proc: $(TEST_DIR)/test_gpu_proc.c $(BUILD_DIR)/gpu_proc.o $(BUILD_DIR)/gpu_exec.o $(BUILD_DIR)/gl_wire.o $(BUILD_DIR)/os_sandbox.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(GPU_LIBS) $(CMOCKA_LIBS)
+
+# When an unused window locks itself (spec/profile.md 7).
+$(BUILD_DIR)/test_idle_lock: $(TEST_DIR)/test_idle_lock.c $(BUILD_DIR)/idle_lock.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+# Where the user's site lists live (spec/site_lists.md).
+$(BUILD_DIR)/test_site_lists: $(TEST_DIR)/test_site_lists.c $(BUILD_DIR)/site_lists.o $(BUILD_DIR)/hostblock.o \
+                              $(BUILD_DIR)/hostedit.o $(BUILD_DIR)/profile.o $(BUILD_DIR)/prefs.o $(BUILD_DIR)/idle_lock.o $(BUILD_DIR)/zoom.o \
+                              $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lcrypto $(CMOCKA_LIBS)
 
 # The single host-list loader (block.conf / allow.conf / js.conf search path).
 $(BUILD_DIR)/test_host_conf: $(TEST_DIR)/test_host_conf.c $(BUILD_DIR)/host_conf.o $(BUILD_DIR)/hostblock.o | $(BUILD_DIR)
@@ -1163,7 +1192,7 @@ $(BUILD_DIR)/test_http_cache: $(TEST_DIR)/test_http_cache.c $(BUILD_DIR)/http_ca
 
 $(BUILD_DIR)/test_cached_fetch: $(TEST_DIR)/test_cached_fetch.c $(BUILD_DIR)/cached_fetch.o $(BUILD_DIR)/http_cache.o \
                                 $(BUILD_DIR)/pq_seal.o $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o \
-                                $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+                                $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/cert_status.o $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS) $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_wl_guard: $(TEST_DIR)/test_wl_guard.c $(BUILD_DIR)/wl_guard.o | $(BUILD_DIR)
@@ -1322,7 +1351,7 @@ FREEDOM_GUI_OBJ = $(GUI_DIR)/browser_ui.c \
                   $(GUI_DIR)/bui_freebug.c $(GUI_DIR)/bui_debug.c \
                   $(GUI_DIR)/bui_keys.c \
                   $(GUI_DIR)/bui_ext.c \
-                  $(GUI_DIR)/bui_popup.c $(GUI_DIR)/bui_measure.c $(GUI_DIR)/bui_action.c $(GUI_DIR)/bui_select.c $(GUI_DIR)/bui_picker.c $(GUI_DIR)/bui_files.c $(GUI_DIR)/bui_fullscreen.c $(GUI_DIR)/bui_pagemenu.c $(GUI_DIR)/bui_textsel.c \
+                  $(GUI_DIR)/bui_popup.c $(GUI_DIR)/bui_measure.c $(GUI_DIR)/bui_action.c $(GUI_DIR)/bui_select.c $(GUI_DIR)/bui_picker.c $(GUI_DIR)/bui_unlock.c $(GUI_DIR)/bui_sites.c $(GUI_DIR)/bui_files.c $(GUI_DIR)/bui_fullscreen.c $(GUI_DIR)/bui_pagemenu.c $(GUI_DIR)/bui_textsel.c \
                   $(GUI_DIR)/bui_pane.c \
                   $(GUI_DIR)/bui_webreq.c \
                   $(GUI_DIR)/bui_settings.c $(GUI_DIR)/bui_panel.c $(GUI_DIR)/bui_bookmarks.c $(GUI_DIR)/bui_addons.c \
@@ -1334,14 +1363,14 @@ $(BUILD_DIR)/freedom: $(SRC_DIR)/freedom.c $(TAB_OBJ) $(BUILD_DIR)/input_queue.o
                       $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/js_named.o $(BUILD_DIR)/sel_syntax.o $(BUILD_DIR)/js_cssom.o $(BUILD_DIR)/js_webauthn.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_repl.o $(BUILD_DIR)/js_reflect.o $(BUILD_DIR)/js_url.o $(BUILD_DIR)/js_text.o $(BUILD_DIR)/text_codec.o $(BUILD_DIR)/js_inner_text.o $(BUILD_DIR)/js_range.o $(BUILD_DIR)/js_adopt.o $(BUILD_DIR)/js_console.o $(BUILD_DIR)/js_dynscript.o $(BUILD_DIR)/sri.o $(BUILD_DIR)/js_blob.o $(JWB_OBJ) $(BUILD_DIR)/js_doc_write.o $(BUILD_DIR)/js_cssrule.o $(BUILD_DIR)/js_collection.o $(BUILD_DIR)/js_doc_all.o $(BUILD_DIR)/js_event_model.o $(BUILD_DIR)/js_event_target.o $(BUILD_DIR)/js_idl.o $(BUILD_DIR)/url_whatwg.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/video_scan.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/js_crypto.o $(BUILD_DIR)/webcrypto.o $(BUILD_DIR)/webcrypto_rsa.o $(BUILD_DIR)/sha2.o \
                       $(BUILD_DIR)/anti_fp.o $(PV_OBJ) $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pv_links.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(QJS_OBJ) \
-                      $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/page_menu.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/chrome_layout.o $(BUILD_DIR)/text_select.o $(BUILD_DIR)/about_page.o $(BUILD_DIR)/app_menu.o $(BUILD_DIR)/settings_page.o $(BUILD_DIR)/site_panel.o $(BUILD_DIR)/link_preview.o $(BUILD_DIR)/doc_title.o $(BUILD_DIR)/smooth_scroll.o $(BUILD_DIR)/inner_scroll.o $(BUILD_DIR)/group_index.o $(BUILD_DIR)/nav_token.o $(BUILD_DIR)/load_status.o $(BUILD_DIR)/ext_prompt.o $(BUILD_DIR)/ext_pin.o $(BUILD_DIR)/web_store.o $(BUILD_DIR)/find_text.o $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_controls.o $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/popup_link.o $(BUILD_DIR)/box_hit.o $(BUILD_DIR)/img_memo.o $(BUILD_DIR)/page_load.o $(BUILD_DIR)/image_loader.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/canvas_text.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/url.o \
+                      $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/page_menu.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/cert_status.o $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/chrome_layout.o $(BUILD_DIR)/text_select.o $(BUILD_DIR)/about_page.o $(BUILD_DIR)/app_menu.o $(BUILD_DIR)/settings_page.o $(BUILD_DIR)/site_panel.o $(BUILD_DIR)/link_preview.o $(BUILD_DIR)/doc_title.o $(BUILD_DIR)/smooth_scroll.o $(BUILD_DIR)/inner_scroll.o $(BUILD_DIR)/group_index.o $(BUILD_DIR)/nav_token.o $(BUILD_DIR)/load_status.o $(BUILD_DIR)/ext_prompt.o $(BUILD_DIR)/ext_pin.o $(BUILD_DIR)/web_store.o $(BUILD_DIR)/find_text.o $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_controls.o $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/popup_link.o $(BUILD_DIR)/box_hit.o $(BUILD_DIR)/img_memo.o $(BUILD_DIR)/page_load.o $(BUILD_DIR)/image_loader.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/canvas_text.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/url.o \
                       $(BUILD_DIR)/link_nav.o $(BUILD_DIR)/css_color.o \
                       $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_has.o $(BUILD_DIR)/css_index.o \
                       $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o \
                       $(BUILD_DIR)/render_doc.o $(BUILD_DIR)/render_policy.o \
                       $(BUILD_DIR)/box_style.o $(BUILD_DIR)/block_flow.o $(BUILD_DIR)/table_layout.o $(BUILD_DIR)/grid_tracks.o $(BUILD_DIR)/box_tree.o \
                       $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/hostblock.o $(BUILD_DIR)/host_conf.o \
-                      $(BUILD_DIR)/hostedit.o \
+                      $(BUILD_DIR)/hostedit.o $(BUILD_DIR)/site_lists.o $(BUILD_DIR)/idle_lock.o \
                       $(BUILD_DIR)/net_realm.o \
                       $(BUILD_DIR)/textfield.o $(BUILD_DIR)/form.o \
                       $(BUILD_DIR)/js_policy.o $(BUILD_DIR)/webcaps.o \
@@ -1386,7 +1415,7 @@ $(BUILD_DIR)/test_freedom: $(TEST_DIR)/test_freedom.c $(BUILD_DIR)/freedom $(BUI
 itest: $(BUILD_DIR)/itest_secure_fetch
 	@echo "== run $< (network-dependent) =="; $<
 
-$(BUILD_DIR)/itest_secure_fetch: $(TEST_DIR)/itest_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
+$(BUILD_DIR)/itest_secure_fetch: $(TEST_DIR)/itest_secure_fetch.c $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/cookie_jar.o $(BUILD_DIR)/url_clean.o $(BUILD_DIR)/cookie.o $(BUILD_DIR)/header_ops.o $(BUILD_DIR)/wire_tls.o $(BUILD_DIR)/cert_status.o $(BUILD_DIR)/cert_log.o $(BUILD_DIR)/cert_log_known.o $(BUILD_DIR)/wire_h2.o $(BUILD_DIR)/wire_identity.o $(BUILD_DIR)/xfer_loop.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(BUILD_DIR)/psl_data.o $(BUILD_DIR)/url.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SF_LIBS)
 
 # Same suites under AddressSanitizer + UBSan (FORTIFY/PIE relaxed for the sanitizers).
@@ -1649,7 +1678,7 @@ fuzz-pv: | $(BUILD_DIR)
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
   $(FUZZ_DIR)/fuzz_page_view.c $(PV_SRC) $(SRC_DIR)/pv_canvas.c $(SRC_DIR)/pv_links.c $(SRC_DIR)/pres_hints.c $(SRC_DIR)/sheet_cache.c $(SRC_DIR)/css_chain.c $(CSS_SRC) $(SRC_DIR)/css_text.c $(SRC_DIR)/css_box.c $(SRC_DIR)/css_gradient.c $(SRC_DIR)/css_mask.c $(SRC_DIR)/css_values.c $(SRC_DIR)/css_vars.c $(SRC_DIR)/css_atrule.c $(SRC_DIR)/css_mq.c $(SRC_DIR)/flex_layout.c $(SRC_DIR)/css_length.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c $(SRC_DIR)/css_select.c $(SRC_DIR)/css_has.c $(SRC_DIR)/css_index.c \
   $(SRC_DIR)/css_color.c \
-  $(SRC_DIR)/box_style.c $(SRC_DIR)/html_parse.c $(SRC_DIR)/csp.c \
+  $(SRC_DIR)/box_style.c $(SRC_DIR)/html_parse.c $(SRC_DIR)/csp.c $(SRC_DIR)/req_meta.c $(SRC_DIR)/request_policy.c $(BUILD_DIR)/psl_data.c \
   -o $(BUILD_DIR)/fuzz_page_view $(HP_LIBS)
 	./$(BUILD_DIR)/fuzz_page_view -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/in
 
@@ -1768,8 +1797,8 @@ fuzz-pf: $(BUILD_DIR)/psl_data.c | $(BUILD_DIR)
 fuzz-prefs: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude \
 	  -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_prefs.c $(SRC_DIR)/prefs.c $(SRC_DIR)/zoom.c \
-	  -o $(BUILD_DIR)/fuzz_prefs
+	  $(FUZZ_DIR)/fuzz_prefs.c $(SRC_DIR)/prefs.c $(SRC_DIR)/idle_lock.c $(SRC_DIR)/zoom.c \
+	  -o $(BUILD_DIR)/fuzz_prefs -lcrypto
 	./$(BUILD_DIR)/fuzz_prefs -max_total_time=30 -rss_limit_mb=2048
 
 # Bookmark files of other browsers, their codec and the tree under random edits (spec/bookmarks.md).
@@ -2163,7 +2192,7 @@ fuzz-sri: | $(BUILD_DIR)
 
 fuzz-rqm: $(BUILD_DIR)/psl_data.c | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_req_meta.c $(SRC_DIR)/req_meta.c $(SRC_DIR)/request_policy.c $(SRC_DIR)/url.c \
+	  $(FUZZ_DIR)/fuzz_req_meta.c $(SRC_DIR)/req_meta.c $(SRC_DIR)/csp_request.c $(SRC_DIR)/csp_match.c $(SRC_DIR)/sri.c $(SRC_DIR)/sha2.c $(SRC_DIR)/request_policy.c $(SRC_DIR)/url.c \
 	  $(BUILD_DIR)/psl_data.c -o $(BUILD_DIR)/fuzz_req_meta
 	mkdir -p $(BUILD_DIR)/corpus_rqm
 	./$(BUILD_DIR)/fuzz_req_meta -max_total_time=60 -rss_limit_mb=2048 $(BUILD_DIR)/corpus_rqm $(FUZZ_DIR)/seeds/rqm
@@ -2209,6 +2238,27 @@ fuzz-xpr: | $(BUILD_DIR)
 	  $(FUZZ_DIR)/fuzz_ext_prompt.c $(SRC_DIR)/ext_prompt.c $(SRC_DIR)/addon_api.c $(SRC_DIR)/load_status.c $(SRC_DIR)/ext_pin.c \
 	  -o $(BUILD_DIR)/fuzz_ext_prompt -lm
 	./$(BUILD_DIR)/fuzz_ext_prompt -max_total_time=30 -rss_limit_mb=2048
+
+# A stapled OCSP answer (spec/cert_status.md).
+fuzz-cst: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_cert_status.c $(SRC_DIR)/cert_status.c $(SRC_DIR)/cert_log.c $(SRC_DIR)/cert_log_known.c \
+	  -o $(BUILD_DIR)/fuzz_cert_status -lssl -lcrypto
+	./$(BUILD_DIR)/fuzz_cert_status -max_total_time=60 -rss_limit_mb=2048 -max_len=2048
+
+# The sealed site lists (spec/site_lists.md): any bytes parse whole or not at all, and round-trip.
+fuzz-slt: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_site_lists.c $(SRC_DIR)/site_lists.c $(SRC_DIR)/hostblock.c $(SRC_DIR)/hostedit.c \
+	  $(SRC_DIR)/profile.c $(SRC_DIR)/prefs.c $(SRC_DIR)/idle_lock.c $(SRC_DIR)/zoom.c $(SRC_DIR)/disk_store.c $(SRC_DIR)/local_store.c \
+	  -o $(BUILD_DIR)/fuzz_site_lists -lcrypto -lm
+	./$(BUILD_DIR)/fuzz_site_lists -max_total_time=45 -rss_limit_mb=2048
+
+# Receipts of public logs (spec/cert_log.md): hostile receipts inside a certificate.
+fuzz-clg: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_cert_log.c $(SRC_DIR)/cert_log.c $(SRC_DIR)/cert_log_known.c -o $(BUILD_DIR)/fuzz_cert_log -lcrypto
+	./$(BUILD_DIR)/fuzz_cert_log -max_total_time=60 -rss_limit_mb=2048 -max_len=2048
 
 # Cookies (spec/cookie.md): hostile Set-Cookie, document.cookie and jar lines.
 fuzz-ck: | $(BUILD_DIR)
@@ -2888,6 +2938,7 @@ drift:
 	@grep -q "int32_t a\[TAB_WIRE_A_N\]\|int32_t a\[40\]" $(TAB_SRC) src/tab_internal.h || (echo "drift: A array drift"; exit 1)
 	@grep -q "int32_t b\[TAB_WIRE_B_N\]\|int32_t b\[70\]" $(TAB_SRC) src/tab_internal.h || (echo "drift: B array drift"; exit 1)
 	@grep -q "int32_t f\[TAB_WIRE_BOX_F_N\]\|int32_t f\[263\]" $(TAB_SRC) src/tab_internal.h || (echo "drift: box array drift"; exit 1)
+	@e=$$(sed -n 's/.* \([0-9]\{10\}\)LL$$/\1/p' $(SRC_DIR)/cert_log_known.c); d=$$(( (e - $$(date +%s)) / 86400 )); test $$d -gt 45 || echo "drift: WARNING the certificate log list expires in $$d days: make cert-logs LOGS=... before the next release"
 	@python3 tools/wirecheck.py || (echo "drift: box wire slots"; exit 1)
 	@grep -q "FC_UI_FONT_SIZE\|FC_FONT_FALLBACK_PX" include/freedom_config.h || (echo "drift: FC font const missing"; exit 1)
 	@! grep -rn "cairo_set_font_size.*16\.0" gui/ --include="*.c" | grep -v FC_ || (echo "drift: raw 16.0 literal in gui"; exit 1)

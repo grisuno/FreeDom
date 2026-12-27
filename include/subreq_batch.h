@@ -11,15 +11,15 @@
 
 #include <stddef.h>
 
+#include "req_meta.h"
+
 #define SQB_MAX_JOBS 64
 
 typedef struct sqb_req {
     const char *method, *url, *body;
     size_t      body_len;
     const char *headers;            /* already sanitized by the caller; may be "" */
-    int         dest;               /* rqm_dest: what the request is for */
-    const char *initiator;          /* URL of the document that asks; NULL = unknown */
-    int         rpolicy;            /* its Referrer Policy (rqm_rpolicy); 0 = default */
+    rqm_ask     ask;                /* what it is for, who asks and under which policies */
 } sqb_req;
 
 /* Filled by the run callback; every pointer malloc'd and owned by the batch afterwards. */

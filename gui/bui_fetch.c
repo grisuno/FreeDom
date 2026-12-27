@@ -14,7 +14,7 @@ static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fet
                                               pf_pool *pool, int pooled,
                                               cairo_surface_t **out_surface,
                                               int *out_w, int *out_h);
-static void frame_image_ask(browser_window *w, const char *href);
+static void frame_image_ask(browser_window *w, const rd_doc *doc, const char *href);
 void gui_load_free(gui_load *g);
 
 
@@ -150,6 +150,7 @@ static void *fetch_thread(void *arg) {
         j->html_len = resp.body_len;
         j->http_code = resp.http_code;
         j->location = (resp.location != NULL) ? strdup(resp.location) : NULL;
+        j->rpolicy = (int)rqm_rp_from_headers(resp.headers);
         j->inline_ok = csp_headers_inline_attr_ok(resp.headers);
         j->coop = rsg_coop(resp.headers);
         storage_forget_note(&j->forget, resp.final_url, resp.headers);
@@ -203,6 +204,18 @@ void nav_supersede(browser_window *w) {
     nt_unref(&w->nav);
 }
 
+/* The Referrer Policy of the document at url: this tab's, one of its frames' or another tab's. */
+static int doc_rpolicy(const browser_window *w, const char *url) {
+    if (url == NULL || (w->cur_top != NULL && strcmp(url, w->cur_top) == 0)) return w->cur_rpolicy;
+    tab *t = NULL;
+    if (fh_frame_view(w->live.frames, url, &t) != NULL && t != NULL) return tab_referrer_policy(t);
+    for (int i = 0; i < w->tab_count; ++i) {
+        const tab_ctx *c = &w->tab_slots[i];
+        if (i != w->active_tab && c->cur_top != NULL && strcmp(url, c->cur_top) == 0) return c->cur_rpolicy;
+    }
+    return RQM_RP_UNSET;
+}
+
 /* Spawns a detached worker to fetch url under cfg (already gated by prepare_fetch).
  * The caller has bumped w->net_gen for this navigation; the job snapshots it. Returns
  * nonzero on success. On failure nothing is launched and the caller shows an error. */
@@ -245,7 +258,7 @@ static int launch(browser_window *w, const char *url, const sf_config *cfg,
         const char *from = (w->nav_opener != NULL) ? w->nav_opener : w->cur_top;
         j->nav_from = strdup(from != NULL ? from : "about:blank");   /* unknown is not the user */
         j->share_referrer = (w->nav_opener != NULL) ? w->nav_opener_trusted : page_trusted(w);
-        j->referrer_policy = (w->nav_opener != NULL) ? RQM_RP_UNSET : w->cur_rpolicy;
+        j->referrer_policy = (w->nav_rpolicy != RQM_RP_UNSET) ? w->nav_rpolicy : doc_rpolicy(w, from);
         j->nav_scripted = (w->nav_why == NAV_SCRIPT);
     }
     if (is_post) {
@@ -332,7 +345,7 @@ static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_f
         }
     }
     if (w->painter != NULL) {              /* a frame is painted on the window's thread: never wait */
-        frame_image_ask(w->painter, href);
+        frame_image_ask(w->painter, w->doc, href);
         return IMG_FAIL_FETCH;
     }
     img_fail_reason r = fetch_decode_image_now(w, t, img_fetch, fetch_ctx, href, pool, pooled,
@@ -376,7 +389,13 @@ static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fet
         char *bd = NULL, *ct = NULL;
         size_t bl = 0;
         if (!(pooled && pool != NULL && pf_pool_take(pool, href, &rc, &st, &bd, &bl, &ct)))
+        {
+            rqm_ask who = rqm_get_ask();
+            who.own_rp = rd_image_rpolicy(w->doc, href);
+            rqm_ask outer = rqm_set_ask(who);
             rc = img_fetch(fetch_ctx, "GET", href, NULL, 0, &st, &bd, &bl, &ct);
+            (void)rqm_set_ask(outer);
+        }
         free(ct);
         if (rc != 0 || bd == NULL) { free(bd); return IMG_FAIL_FETCH; }
         bytes = (uint8_t *)bd;
@@ -435,14 +454,24 @@ static il_loader *page_images(browser_window *w) {
     return w->live.imgs;
 }
 
+/* Asks the page's loader under the image's own Referrer Policy, when doc gives it one. */
+static int loader_ask(browser_window *w, const rd_doc *doc, const char *href, const char *data) {
+    rqm_ask who = rqm_get_ask();
+    who.own_rp = rd_image_rpolicy(doc, href);
+    rqm_ask outer = rqm_set_ask(who);
+    int r = il_request(page_images(w), href, data);
+    (void)rqm_set_ask(outer);
+    return r;
+}
+
 /* An image inside an iframe of this page: asked for once; the frame repaints when it lands. */
-static void frame_image_ask(browser_window *w, const char *href) {
+static void frame_image_ask(browser_window *w, const rd_doc *doc, const char *href) {
     page_live *l = &w->live;
     for (size_t i = 0; i < l->frame_wantn; ++i) if (strcmp(l->frame_want[i], href) == 0) return;
     if (l->frame_wantn >= sizeof l->frame_want / sizeof l->frame_want[0]) return;
     char *own = strdup(href);
     if (own == NULL) return;
-    if (il_request(page_images(w), href, NULL) != 0) { free(own); return; }
+    if (loader_ask(w, doc, href, NULL) != 0) { free(own); return; }
     l->frame_want[l->frame_wantn++] = own;
     l->imgs_pending++;
 }
@@ -455,7 +484,7 @@ void image_ask(browser_window *w, const char *href, int *state) {
     for (size_t i = 0; i < w->bg_image_count; ++i)
         if (w->bg_images[i].deferred == IMG_ASKED && strcmp(w->bg_images[i].url, href) == 0) { *state = IMG_ASKED; return; }
     const char *src = rd_image_url(w->doc, href);
-    if (src != NULL && il_request(page_images(w), href, src != href ? src : NULL) == 0) {
+    if (src != NULL && loader_ask(w, w->doc, href, src != href ? src : NULL) == 0) {
         *state = IMG_ASKED;
         w->live.imgs_pending++;
     } else {
@@ -494,13 +523,13 @@ void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_
              * could perform. */
             if (b->kind == RD_IMAGE && b->img_decision == RDP_IMG_ALLOW
                 && b->href != NULL && !du_is_data_url(b->href) && !is_frame_href(b->href)
-                && !is_canvas_href(b->href)
+                && !is_canvas_href(b->href) && b->img_rp == 0      /* the pool asks for all under one policy */
                 && !image_is_deferred(w, b, defer))
                 purls[np++] = b->href;
         }
     }
     pf_pool imgpool;
-    int pooled = np > 1 && !defer
+    int pooled = np > 1 && !defer && w->painter == NULL   /* a frame in the window: its loader asks */
                  && pf_pool_start(&imgpool, purls, np, img_fetch, fetch_ctx) == 0;
 
     size_t k = 0;
@@ -830,7 +859,7 @@ void gui_load_free(gui_load *g) {
 
 /* Spawns and configures the worker for `html` as the document of `top`. html stays the caller's
  * until the load ran. NULL when no worker could be had. */
-static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top, int inline_ok, const char *csp) {
+static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const char *top, int inline_ok, const char *csp, int rpolicy) {
     gui_load *g = (gui_load *)calloc(1, sizeof *g);
     if (g == NULL) return NULL;
     if (top != NULL && (g->url = strdup(top)) == NULL) { free(g); return NULL; }
@@ -838,11 +867,14 @@ static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const c
     tab *t = g->l.t;
     if (tab_set_csp(t, csp) != 0) { tab_close(t); free(g->url); free(g); return NULL; }
     /* Every policy question is asked for THIS document, which is not yet the page on screen. */
-    char *shown = w->cur_top, *shown_html = w->cur_html;
+    char *shown = w->cur_top, *shown_html = w->cur_html, *shown_csp = w->cur_csp;
+    const int shown_rpolicy = w->cur_rpolicy;
     size_t shown_len = w->cur_html_len;
     w->cur_top = g->url;
     w->cur_html = html;
     w->cur_html_len = len;
+    w->cur_csp = (char *)(uintptr_t)csp;
+    w->cur_rpolicy = (int)rqm_rp_document((rqm_rpolicy)rpolicy, html, len);
     /* Every subresource, immediate or deferred, runs on a context of its own: a reply may land
      * after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */
     g->nctx = gui_net_ctx_new(w);
@@ -856,6 +888,7 @@ static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const c
     g->wc = page_wc(w);
     tab_set_net_allowed(t, g->wc.net);
     tab_set_inline_handlers(t, inline_ok);
+    tab_set_referrer_policy(t, rpolicy);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, g->wc.css);
     gui_seed_extensions(w, t, w->cur_top, 0);
@@ -871,6 +904,8 @@ static gui_load *gui_load_new(browser_window *w, char *html, size_t len, const c
     w->cur_top = shown;
     w->cur_html = shown_html;
     w->cur_html_len = shown_len;
+    w->cur_csp = shown_csp;
+    w->cur_rpolicy = shown_rpolicy;
 
     g->l.html = html;
     g->l.html_len = len;
@@ -916,7 +951,7 @@ int panel_launch(browser_window *w, nt_token *nav, const char *url, char *html, 
     j->html = html;
     j->html_len = len;
     j->url = strdup(url);
-    if (j->url != NULL) j->load = gui_load_new(w, j->html, len, j->url, j->inline_ok, j->csp);
+    if (j->url != NULL) j->load = gui_load_new(w, j->html, len, j->url, j->inline_ok, j->csp, j->rpolicy);
     if (j->load != NULL && j->load->nctx != NULL) {
         tab *t = j->load->l.t;
         j->load->nctx->uid = 0;              /* a window, never a tab */
@@ -1043,6 +1078,16 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
         gui_load_free(g);
         return;
     }
+    /* What its worker read in the document joined what its headers said (spec/csp.md). */
+    const char *csp = tab_csp(g->l.t);
+    char *own = (csp != NULL) ? strdup(csp) : NULL;
+    if (csp != NULL && own == NULL) {
+        browser_set_page(&w->bs, NULL, "Out of memory.", 1);
+        gui_load_free(g);
+        return;
+    }
+    free(w->cur_csp);
+    w->cur_csp = own;
     wc_caps wc = g->wc;
     tab_page page = g->l.page;
     memset(&g->l.page, 0, sizeof g->l.page);
@@ -1070,10 +1115,13 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
         if (w->js_nav_depth < JS_NAV_MAX) {
             char target[LN_MAX_TARGET];
             snprintf(target, sizeof target, "%s", page.nav_url);
+            const int quiet = page.nav_quiet;
             w->js_nav_depth++;
             tab_page_free(&page);
             gui_load_free(g);
+            w->nav_rpolicy = quiet ? RQM_RP_NO_REFERRER : RQM_RP_UNSET;
             if (gui_navigate(w, target) == BROWSER_OK) do_load_as(w, target, NAV_SCRIPT);
+            w->nav_rpolicy = RQM_RP_UNSET;
             return;
         }
         browser_set_status(&w->bs, "Stopped a JavaScript redirect loop.", now_ms());
@@ -1144,7 +1192,7 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
  * lands before the call returns. */
 void render_current_ex(browser_window *w, int allow_js_nav) {
     if (w->cur_html == NULL) { clear_doc(w); return; }
-    gui_load *g = gui_load_new(w, w->cur_html, w->cur_html_len, w->cur_top, w->cur_inline, w->cur_csp);
+    gui_load *g = gui_load_new(w, w->cur_html, w->cur_html_len, w->cur_top, w->cur_inline, w->cur_csp, w->cur_rpolicy);
     if (g == NULL) {
         clear_doc(w);
         browser_set_page(&w->bs, NULL, "Failed to spawn sandboxed tab.", 1);
@@ -1175,11 +1223,16 @@ static void post_preview(void *ctx, char *title, pv_view *view) {
     j->downgraded = lj->downgraded;
     j->redirected = lj->redirected;
     j->is_post = lj->is_post;
+    /* The document's own terms come with its first paint: its images are asked for now. */
+    const char *csp = tab_csp(lj->load->l.t);
+    j->csp = (csp != NULL) ? strdup(csp) : NULL;
+    j->rpolicy = lj->rpolicy;
+    j->inline_ok = lj->inline_ok;
     j->coop = lj->coop;
     j->coop_via = lj->coop_via;
     memcpy(j->tls, lj->tls, sizeof j->tls);
     memcpy(j->group, lj->group, sizeof j->group);
-    if (j->url == NULL || j->html == NULL || j->nav == NULL
+    if (j->url == NULL || j->html == NULL || j->nav == NULL || (csp != NULL && j->csp == NULL)
         || write(lj->write_fd, &j, sizeof j) != (ssize_t)sizeof j) fetch_job_free(j);
 }
 
@@ -1206,7 +1259,7 @@ int load_launch(browser_window *w, fetch_job *j) {
     if (j->html == NULL || j->nav == NULL) return 0;
     storage_forget(w, j);
     fetch_job *lj = (fetch_job *)calloc(1, sizeof *lj);
-    gui_load *g = (lj != NULL) ? gui_load_new(w, j->html, j->html_len, j->url, j->inline_ok, j->csp) : NULL;
+    gui_load *g = (lj != NULL) ? gui_load_new(w, j->html, j->html_len, j->url, j->inline_ok, j->csp, j->rpolicy) : NULL;
     if (g == NULL) { free(lj); return 0; }
     if (!coop_keeps(w, &j->coop_via, j->coop, j->url)) tab_set_has_opener(g->l.t, 0);
     *lj = *j;
@@ -1238,12 +1291,15 @@ void render_current(browser_window *w) {
         fetch_job j;
         memset(&j, 0, sizeof j);
         j.rerender = 1;
+        j.inline_ok = w->cur_inline;
+        j.rpolicy = w->cur_rpolicy;
+        j.csp = (w->cur_csp != NULL) ? strdup(w->cur_csp) : NULL;
         j.html = (char *)malloc(w->cur_html_len + 1);
         j.url = strdup(w->cur_top);
         nt_token *was = w->nav;
         w->nav = nt_new();
         j.nav = nt_ref(w->nav);
-        if (j.html != NULL && j.url != NULL) {
+        if (j.html != NULL && j.url != NULL && (w->cur_csp == NULL || j.csp != NULL)) {
             memcpy(j.html, w->cur_html, w->cur_html_len);
             j.html[w->cur_html_len] = '\0';
             j.html_len = w->cur_html_len;
@@ -1255,6 +1311,7 @@ void render_current(browser_window *w) {
         }
         free(j.html);
         free(j.url);
+        free(j.csp);
         nt_unref(&j.nav);
         nt_unref(&w->nav);
         w->nav = was;
@@ -1282,7 +1339,11 @@ void show_fetch_error(browser_window *w, const char *url, sf_status ss,
         case SF_ERR_TLS_VERSION:  reason = "TLS version below 1.3"; break;
         case SF_ERR_KEM_NOT_PQ:   reason = "key exchange is not PQ-hybrid"; break;
         case SF_ERR_WEAK_ALGO:    reason = "weak certificate/key algorithm"; break;
-        case SF_ERR_CERT_INVALID: reason = "TLS handshake/cert validation failed (site may not support TLS 1.3)"; break;
+        case SF_ERR_CERT_INVALID: reason = "the site's certificate is not valid"; break;
+        case SF_ERR_HANDSHAKE:    reason = "the site and Freedom have no secure connection both accept"; break;
+        case SF_ERR_CERT_REVOKED: reason = "the site's certificate was revoked by its authority"; break;
+        case SF_ERR_CERT_UNPROVEN: reason = "the site's certificate requires a proof of validity that did not come"; break;
+        case SF_ERR_CERT_HIDDEN: reason = "the site's certificate is missing from the public logs"; break;
         case SF_ERR_CERT_NOT_PQ:  reason = "strict PQ signature missing"; break;
         case SF_ERR_NETWORK:      reason = "network error"; break;
         case SF_ERR_UNREACHABLE:  reason = "host unreachable"; break;
@@ -1292,14 +1353,35 @@ void show_fetch_error(browser_window *w, const char *url, sf_status ss,
     }
     char bypass[768];
     bypass[0] = '\0';
-    if (allowlisted) {
+    if (ss == SF_ERR_CERT_INVALID) {
+        snprintf(bypass, sizeof bypass,
+            "\n\nIt has expired, belongs to another site, or no authority Freedom knows\n"
+            "signed it. Someone between you and the site looks the same, so trusting\n"
+            "the site does not change this. Check this computer's date, or try again on\n"
+            "another network. For a server of your own: freedom --insecure <url>.");
+    } else if (ss == SF_ERR_CERT_REVOKED) {
+        snprintf(bypass, sizeof bypass,
+            "\n\nWhoever holds this certificate's key may not be the site: the authority\n"
+            "withdrew it. No setting overrides this. Try again later, or tell the\n"
+            "site's owner.");
+    } else if (ss == SF_ERR_CERT_UNPROVEN) {
+        snprintf(bypass, sizeof bypass,
+            "\n\nThis certificate says it must come with a fresh proof that it was not\n"
+            "withdrawn, and the server sent none. No setting overrides this. Try again\n"
+            "later, or tell the site's owner.");
+    } else if (ss == SF_ERR_CERT_HIDDEN) {
+        snprintf(bypass, sizeof bypass,
+            "\n\nAn authority signed this certificate, but not enough public logs have\n"
+            "recorded it. That is how a certificate issued by mistake or in secret to\n"
+            "impersonate a site looks. No setting overrides this.");
+    } else if (allowlisted) {
         if (host_from_url(url, host, sizeof host))
             snprintf(bypass, sizeof bypass,
                 "\n\n'%s' is on your allowlist, so Freedom already retried it accepting\n"
-                "TLS 1.2 and weak-but-valid crypto. This failure is real: the certificate\n"
-                "is untrusted/expired, the network failed, or TLS is below 1.2.", host);
+                "TLS 1.2 and weak-but-valid crypto. This failure is real: the network\n"
+                "failed, or the site only offers encryption that is broken.", host);
     } else if (ss == SF_ERR_TLS_VERSION || ss == SF_ERR_WEAK_ALGO
-               || ss == SF_ERR_CERT_INVALID || ss == SF_ERR_CERT_NOT_PQ
+               || ss == SF_ERR_HANDSHAKE || ss == SF_ERR_CERT_NOT_PQ
                || ss == SF_ERR_KEM_NOT_PQ) {
         if (host_from_url(url, host, sizeof host))
             snprintf(bypass, sizeof bypass,
@@ -1308,8 +1390,7 @@ void show_fetch_error(browser_window *w, const char *url, sf_status ss,
                 "TLS 1.2, a classical key exchange, and weak-but-valid certificates\n"
                 "are then accepted for this host (with a warning). The chain is still\n"
                 "authenticated, so you reach the real site, not an impostor.\n"
-                "Ctrl+Shift+E relaxes only a weak certificate for this session. An untrusted\n"
-                "or self-signed certificate needs the operator flag: freedom --insecure <url>.", host);
+                "Ctrl+Shift+E relaxes only a weak certificate for this session.", host);
     }
     char msg[1536];
     snprintf(msg, sizeof msg,

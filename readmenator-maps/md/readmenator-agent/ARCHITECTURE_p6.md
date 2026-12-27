@@ -2,6 +2,16 @@
 Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 
 ## External Imports (continued)
+- `src/js_policy.c` -> string.h
+- `src/js_sandbox.c` -> malloc.h, quickjs.h, stdlib.h, string.h, sys/resource.h, time.h
+- `src/js_text.c` -> stdlib.h, string.h
+- `src/js_trusted.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
+- `src/js_url.c` -> string.h
+- `src/js_wasm.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h, wasm_c_api.h
+- `src/js_web.c` -> stdlib.h, string.h, zlib.h
+- `src/js_webaudio.c` -> math.h, quickjs.h, stdlib.h, string.h
+- `src/js_webauthn.c` -> quickjs.h
+- `src/js_webgl.c` -> stdio.h, stdlib.h, string.h
 - `src/json_lite.c` -> math.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/line_break.c` -> string.h
 - `src/link_nav.c` -> string.h
@@ -35,9 +45,9 @@ Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 - `src/popup_link.c` -> stdio.h, string.h
 - `src/pq_seal.c` -> openssl/core_names.h, openssl/crypto.h, openssl/evp.h, openssl/kdf.h, openssl/x509.h, stdlib.h, string.h
 - `src/prefetch.c` -> stdlib.h, string.h, strings.h
-- `src/prefs.c` -> stdio.h, stdlib.h, string.h
+- `src/prefs.c` -> openssl/crypto.h, stdio.h, stdlib.h, string.h
 - `src/pres_hints.c` -> string.h, strings.h
-- `src/profile.c` -> errno.h, fcntl.h, openssl/crypto.h, openssl/rand.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
+- `src/profile.c` -> errno.h, fcntl.h, openssl/crypto.h, openssl/evp.h, openssl/rand.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
 - `src/pv_canvas.c` -> stdlib.h, string.h
 - `src/pv_clear.c` -> stdlib.h
 - `src/pv_collapse.c` -> stdlib.h, string.h
@@ -49,11 +59,11 @@ Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 - `src/pv_svg_markup.c` -> stdlib.h, string.h
 - `src/render_doc.c` -> stdlib.h, string.h
 - `src/renderer.c` -> errno.h, stdint.h, stdlib.h, string.h, sys/wait.h, unistd.h
-- `src/req_meta.c` -> stdio.h, string.h, strings.h
+- `src/req_meta.c` -> stdint.h, stdio.h, stdlib.h, string.h, strings.h
 - `src/request_policy.c` -> stdlib.h, string.h
 - `src/resource_gate.c` -> string.h, strings.h
 - `src/scroll_req.c` -> math.h, string.h
-- `src/secure_fetch.c` -> curl/curl.h, inttypes.h, netinet/in.h, openssl/objects.h, openssl/ssl.h, openssl/x509.h, pthread.h, stdio.h, stdlib.h, string.h, strings.h, sys/random.h, sys/socket.h, time.h
+- `src/secure_fetch.c` -> curl/curl.h, inttypes.h, malloc.h, netinet/in.h, openssl/objects.h, openssl/ssl.h, openssl/x509.h, pthread.h, stdio.h, stdlib.h, string.h, strings.h, sys/random.h, sys/socket.h, time.h
 - `src/sel_syntax.c` -> stdbool.h
 - `src/select_menu.c` -> math.h, stdlib.h, string.h
 - `src/settings_page.c` -> math.h, stdio.h, string.h
@@ -105,8 +115,9 @@ Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 - `src/wl_display.c` -> dirent.h, stdlib.h, string.h
 - `src/wl_guard.c` -> poll.h, pthread.h, stdatomic.h, stdlib.h, unistd.h, wayland-client.h
 - `src/ws_hub.c` -> curl/curl.h, errno.h, fcntl.h, pthread.h, stdint.h, stdlib.h, string.h, sys/socket.h, unistd.h
-- `src/xfer_loop.c` -> poll.h, pthread.h, signal.h, stddef.h, stdint.h, stdlib.h, string.h, sys/eventfd.h, time.h, unistd.h
+- `src/xfer_loop.c` -> poll.h, pthread.h, signal.h, stdatomic.h, stddef.h, stdint.h, stdlib.h, string.h, sys/eventfd.h, time.h, unistd.h
 - `src/zip_read.c` -> stdlib.h, string.h, zlib.h
+- `tests/ct_fixture.h` -> openssl/evp.h, openssl/sha.h, openssl/x509v3.h, stdint.h, stdlib.h, string.h
 - `tests/itest_secure_fetch.c` -> stdio.h, string.h
 - `tests/test_about_page.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_anchor.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
@@ -126,12 +137,15 @@ Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 - `tests/test_cached_fetch.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h
 - `tests/test_canvas2d.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h, unistd.h
 - `tests/test_canvas_text.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
+- `tests/test_cert_log.c` -> cmocka.h, openssl/evp.h, openssl/sha.h, openssl/x509v3.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
+- `tests/test_cert_status.c` -> cmocka.h, openssl/bio.h, openssl/evp.h, openssl/ocsp.h, openssl/sha.h, openssl/ssl.h, openssl/x509v3.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_chrome_layout.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_clip_shape.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_compositor.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h
 - `tests/test_cookie.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_csp.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_csp_match.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
+- `tests/test_csp_request.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_css.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_css_atrule.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_css_box.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h
@@ -198,6 +212,7 @@ Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 - `tests/test_html_parse.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_http_cache.c` -> cmocka.h, dirent.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
 - `tests/test_identity.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_idle_lock.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_image_decode.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_img_memo.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_import_map.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, string.h
@@ -266,6 +281,7 @@ Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 - `tests/test_sha2.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_sheet_cache.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_shm_slots.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h
+- `tests/test_site_lists.c` -> cmocka.h, setjmp.h, site_lists.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
 - `tests/test_site_panel.c` -> cmocka.h, math.h, setjmp.h, site_panel.h, stdarg.h, stddef.h, string.h
 - `tests/test_smooth_scroll.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_sri.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
@@ -307,6 +323,7 @@ Previous: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 - `tests/test_zip_read.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h, zlib.h
 - `tests/test_zoom.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tools/apigaps.py` -> argparse, os, subprocess, sys, tempfile
+- `tools/cert_logs.py` -> hashlib, pathlib, re, subprocess, sys
 - `tools/changelog.py` -> re, subprocess, sys
 - `tools/csplit.py` -> json, re, sys
 - `tools/css_props.py` -> re, sys

@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "freedom_config.h"
+#include "req_meta.h"
 
 void pv_links_clear(pv_links *l) {
     if (l == NULL) return;
@@ -21,6 +22,7 @@ void pv_links_clear(pv_links *l) {
     free(l->href);
     free(l->entry);
     free(l->blank);
+    free(l->policy);
     memset(l, 0, sizeof *l);
 }
 
@@ -60,23 +62,49 @@ const char *pv_links_find(const pv_links *l, dom_node_id node) {
     return NULL;
 }
 
-int pv_links_blank_add(pv_links *l, int32_t href) {
-    if (l == NULL || href < 0 || (size_t)href >= l->nhref || l->nblank >= FC_LINKS_MAX) return -1;
-    if (l->nblank == l->capblank) {
-        size_t cap = l->capblank != 0 ? l->capblank * 2 : 16;
-        int32_t *g = (int32_t *)realloc(l->blank, cap * sizeof *g);
+/* Appends to one of the table's lists. */
+static int list_add(int32_t **list, size_t *n, size_t *cap, int32_t v) {
+    if (*n >= FC_LINKS_MAX) return -1;
+    if (*n == *cap) {
+        size_t more = *cap != 0 ? *cap * 2 : 16;
+        int32_t *g = (int32_t *)realloc(*list, more * sizeof *g);
         if (g == NULL) return -1;
-        l->blank = g;
-        l->capblank = cap;
+        *list = g;
+        *cap = more;
     }
-    l->blank[l->nblank++] = href;
+    (*list)[(*n)++] = v;
     return 0;
 }
 
-int pv_links_is_blank(const pv_links *l, const char *href) {
-    for (size_t i = 0; l != NULL && href != NULL && i < l->nblank; ++i)
-        if (strcmp(l->href[l->blank[i]], href) == 0) return 1;
+static int list_has(const pv_links *l, const int32_t *list, size_t n, const char *href) {
+    for (size_t i = 0; href != NULL && i < n; ++i)
+        if (strcmp(l->href[list[i]], href) == 0) return 1;
     return 0;
+}
+
+int pv_links_blank_add(pv_links *l, int32_t href) {
+    return l != NULL && href >= 0 && (size_t)href < l->nhref ? list_add(&l->blank, &l->nblank, &l->capblank, href) : -1;
+}
+
+int pv_links_is_blank(const pv_links *l, const char *href) {
+    return l != NULL && list_has(l, l->blank, l->nblank, href);
+}
+
+int pv_links_policy_add(pv_links *l, int32_t word) {
+    const int rp = word % 16;
+    if (l == NULL || word < 0 || rp <= RQM_RP_UNSET || rp >= RQM_RP_COUNT || (size_t)(word / 32) >= l->nhref) return -1;
+    return list_add(&l->policy, &l->npolicy, &l->cappolicy, word);
+}
+
+int pv_links_policy(const pv_links *l, int image, const char *href) {
+    int rp = RQM_RP_UNSET;
+    for (size_t i = 0; l != NULL && href != NULL && i < l->npolicy; ++i) {
+        const int32_t w = l->policy[i];
+        if ((w / 16) % 2 != (image != 0) || strcmp(l->href[w / 32], href) != 0) continue;
+        if (w % 16 == RQM_RP_NO_REFERRER) return RQM_RP_NO_REFERRER;
+        if (rp == RQM_RP_UNSET) rp = w % 16;
+    }
+    return rp;
 }
 
 int pv_links_copy(pv_links *dst, const pv_links *src) {
@@ -86,6 +114,8 @@ int pv_links_copy(pv_links *dst, const pv_links *src) {
         if (pv_links_add(dst, src->entry[i].node, src->entry[i].href) != 0) return -1;
     for (size_t i = 0; i < src->nblank; ++i)
         if (pv_links_blank_add(dst, src->blank[i]) != 0) return -1;
+    for (size_t i = 0; i < src->npolicy; ++i)
+        if (pv_links_policy_add(dst, src->policy[i]) != 0) return -1;
     return 0;
 }
 

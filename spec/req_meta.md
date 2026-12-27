@@ -64,5 +64,32 @@ Fuera de alcance: `Referrer-Policy` de la página, `TE: trailers`, orden de `Coo
   comentarios excluidos, palabras legadas `never`/`always`/`default`/`origin-when-crossorigin`) y `rqm_rp_parse`
   (cabecera: último token conocido). La política viaja con quien pide: `rqm_ask.rpolicy` (cada pestaña e iframe la
   suya, `tab.page_rpolicy`), `sf_config.referrer_policy`, `fetch_job` para la navegación que sale de la página.
-- **Abierto:** la cabecera `Referrer-Policy` de la respuesta (hoy solo `<meta>`), `referrerpolicy` por elemento y
-  `fetch(…, {referrerPolicy})`.
+- **La cabecera `Referrer-Policy`** (tanda 169, `rqm_rp_from_headers`; el `<meta>` del documento gana, `rqm_rp_document`)
+  rige lo que piden la pestaña, sus iframes (cada uno la suya, `tab_set_referrer_policy`) y el modo headless. Hasta
+  entonces una página que mandaba `no-referrer` por cabecera seguía contando su dirección completa a su propio
+  servidor y su origen a los demás.
+- **Dado** un enlace abierto en otra pestaña, una ventana de script o el salto de un `POST`, **entonces** vale la
+  política del documento que lo pidió (`doc_rpolicy`, `nav_again`); antes se olvidaba.
+- **Dado** un enlace `rel=noreferrer` o `referrerpolicy=no-referrer`, **entonces** la navegación no lleva `Referer`
+  (`pv_links.quiet`, `rd_link_quiet`); dos enlaces a la misma dirección, uno de ellos así: gana el que calla.
+- **Las imágenes de un iframe las pide el iframe**, no la página de arriba: `Referer`, `Sec-Fetch-Site`, `SameSite` y
+  CORP se juzgan contra su documento. `image_loader` y el *pool* de `prefetch` heredan el `rqm_ask` del hilo que encarga.
+- **La política del elemento** (tanda 174, HTML §2.5.3): `referrerpolicy` de `<img>`, `<script>`, `<link>`, `<iframe>`
+  y `<a>`, y `referrerPolicy`/`referrer: ''` de `fetch`, mandan sobre la del documento para ESA petición y sus saltos.
+  La doctrina acota igual (`unsafe-url` nunca cruza de origen sin `share` ni baja a http). Viaja en `rqm_ask.own_rp`:
+  - lo que pide el worker, en la línea de destino: `:script+~4=NONCE` (`~` y el dígito de `rqm_rpolicy`);
+  - `<img>` y `<a>`, en la tabla de enlaces de la vista (`pv_links_policy_add`; dos elementos a la misma dirección:
+    `no-referrer` gana, si no el primero); un iframe, en su `FRAME_OPEN` (`url\r4\tSANDBOX`);
+  - la precarga lee el atributo (`pf_ref.rp`); una imagen con política propia no va al *pool*.
+- **Dado** `<img referrerpolicy=no-referrer>` en una página sin política, **cuando** se carga, **entonces** no lleva
+  `Referer`; la imagen de al lado sí. Igual para los demás elementos y para `fetch`.
+- **Dado** un valor desconocido o vacío, **entonces** vale la del documento.
+- **Dado** `window.open(u, '_blank', 'noreferrer')`, o `el.click()` sobre un enlace `noreferrer` que abre otra ventana,
+  **entonces** la petición sale sin `Referer` (token `-1` en el bloque de aperturas, `spec/tab.md`).
+- **Dado** un salto cuya respuesta trae `Referrer-Policy`, **entonces** esa política rige los saltos siguientes (Fetch 4.4, «set
+  request's referrer policy on redirect»); una vacía o desconocida no cambia nada. Ningún salto
+  dice más que el anterior: lo que se calló o se recortó no vuelve (tanda 175).
+- **Dado** `el.click()` de un script sobre un enlace `noreferrer` (o `referrerpolicy=no-referrer`) de la misma ventana o marco,
+  **entonces** esa navegación sale sin `Referer` (bit 2 de `nav_replace` en el cable, `tab_page.nav_quiet`; tanda 176).
+- **Abierto:** otra política que `no-referrer` en ese clic de script (rige la del documento);
+  un `referrer` propio en `fetch` (se manda el del documento) y la política de la hoja para sus `url()`.

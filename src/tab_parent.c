@@ -31,7 +31,7 @@ tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_ur
 static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out) {
     const tab_net_fn *nf = (const tab_net_fn *)vn;
     int status = 0; char *rbody = NULL; size_t rlen = 0; char *rctype = NULL, *rhdrs = NULL;
-    int ok = tab_fetch_with(nf->fn, nf->ctx, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator, rq->rpolicy }, rq->method, rq->url, rq->body, rq->body_len,
+    int ok = tab_fetch_with(nf->fn, nf->ctx, rq->ask, rq->method, rq->url, rq->body, rq->body_len,
                             rq->headers, &status, &rbody, &rlen, &rctype, &rhdrs);
     return tab_batch_fill(ok, status, rbody, rlen, rctype, rhdrs, out);
 }
@@ -39,7 +39,7 @@ static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out) {
 static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out) {
     tab *t = (tab *)vt;
     int status = 0; char *rbody = NULL; size_t rlen = 0; char *rctype = NULL, *rhdrs = NULL;
-    int ok = tab_fetch_one(t, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator, rq->rpolicy }, rq->method, rq->url, rq->body, rq->body_len, rq->headers,
+    int ok = tab_fetch_one(t, rq->ask, rq->method, rq->url, rq->body, rq->body_len, rq->headers,
                            &status, &rbody, &rlen, &rctype, &rhdrs);
     return tab_batch_fill(ok, status, rbody, rlen, rctype, rhdrs, out);
 }
@@ -82,10 +82,10 @@ static int tab_submit_async(tab *t, int net_granted, int css_granted) {
                       || t->fetcher == NULL || url[0] == '\0' || hlen > RP_HDR_MAX_BYTES;
         char hdrs[RP_HDR_MAX_BYTES + 1];
         hdrs[0] = '\0';
-        rqm_dest dest;
-        const char *lines = rqm_take_dest(rawh, &dest);
+        rqm_ask ask = { .initiator = t->page_url, .rpolicy = t->page_rpolicy, .csp = tab_csp(t), .opaque = t->opaque, .apart = t->apart };
+        const char *lines = rqm_take_ask(rawh, &ask);
         if (!refused && lines != NULL) (void)rp_sanitize_request_headers(lines, hdrs, sizeof hdrs);
-        sqb_req rq = { method, url, body, blen, hdrs, (int)dest, t->page_url, t->page_rpolicy };
+        sqb_req rq = { method, url, body, blen, hdrs, ask };
         rc = sqb_submit(t->batch, refused, &rq);
     }
     free(method); free(url); free(body); free(rawh);
@@ -317,12 +317,31 @@ static int tab_take_preview(tab *t) {
     return 0;
 }
 
+/* TAG_POLICY [len][list]: the document's own <meta> policies, before it asks for anything. They only add to
+ * what its headers said (spec/csp.md). One that cannot be kept ends the tab. */
+static int tab_take_policy(tab *t) {
+    char *metas = NULL;
+    size_t n = 0;
+    if (read_field_max(t->resp_fd, &metas, &n, CSPM_LIST_MAX) != 0) return -1;
+    const size_t had = t->csp != NULL ? strlen(t->csp) : 0;
+    char *all = (char *)calloc(had + n + 2, 1);
+    if (all != NULL) {
+        if (had > 0) { memcpy(all, t->csp, had); all[had] = ','; }
+        if (n > 0) memcpy(all + strlen(all), metas, strnlen(metas, n));
+        free(t->page_csp);
+        t->page_csp = all;
+    }
+    free(metas);
+    return all != NULL ? 0 : -1;
+}
+
 /* Serves the frame kinds the worker may send while it runs: 1 = served, 0 = not a subrequest
  * tag, -1 = pipe/protocol error. */
 static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) {
     if (tag == TAG_SUBREQ)       return tab_serve_subreq(t, net_granted, css_granted) == 0 ? 1 : -1;
     if (tag == TAG_SUBREQ_ASYNC) return tab_submit_async(t, net_granted, css_granted) == 0 ? 1 : -1;
     if (tag == TAG_NETWAIT)      return tab_serve_netwait(t) == 0 ? 1 : -1;
+    if (tag == TAG_POLICY)       return tab_take_policy(t) == 0 ? 1 : -1;
     if (tag == TAG_PREVIEW)      return tab_take_preview(t) == 0 ? 1 : -1;
     if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted, 0) == 0 ? 1 : -1;
     if (tag == TAG_PAUSE)        return tab_serve_pause(t) == 0 ? 1 : -1;
@@ -449,6 +468,8 @@ static tab_status read_opens(tab *t, const char *page_url, int gesture,
         if (e < n) o[e] = '\0';   /* read_field already NUL-terminates o[n] */
         long tok = -1;
         size_t u = i;
+        const int quiet = e - i > 2 && memcmp(o + i, "-1\t", 3) == 0;     /* noreferrer: noopener, and says nothing */
+        if (quiet) { tok = 0; u += 2; }
         if (u < e && o[u] >= '0' && o[u] <= '9') {
             tok = 0;
             while (u < e && o[u] >= '0' && o[u] <= '9' && tok <= 65535) tok = tok * 10 + (o[u++] - '0');
@@ -463,7 +484,7 @@ static tab_status read_opens(tab *t, const char *page_url, int gesture,
                 free(gfrag);
                 if (oom || (e == u && g == NULL)) { open_urls_free(out, k); free(o); return TAB_ERR_OOM; }
             }
-            if (g != NULL) { tokens[k] = (int)tok; out[k++] = g; }
+            if (g != NULL) { tokens[k] = quiet ? -1 : (int)tok; out[k++] = g; }
             else if (tok > 0) dropped[(*ndropped)++] = (int)tok;
         }
         i = e + 1;
@@ -683,7 +704,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
                               | ((nflag && t->has_opener) ? TAB_FRAME_OPENER_BIT : 0));
     int32_t vpw = (int32_t)t->viewport_w;
     size_t idlen = strlen(t->identity);
-    size_t cslen = (nflag && t->csp != NULL) ? strlen(t->csp) : 0;
+    size_t cslen = ((nflag || cflag) && t->csp != NULL) ? strlen(t->csp) : 0;
     size_t fnlen = (nflag && t->frame_names != NULL) ? strlen(t->frame_names) : 0;
     if (tab_write_full(t->req_fd, &op, 1) != 0
      || tab_write_full(t->req_fd, &jflag, 1) != 0
@@ -715,9 +736,11 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     tab_set_extensions(t, NULL, 0);   /* one load only: never reaches another document */
 
     t->last_net_granted = nflag & 1u;
+    free(t->page_csp);
+    t->page_csp = NULL;                /* the last document's */
     free(t->page_url);
     t->page_url = (ulen != 0) ? strdup(page_url) : NULL;
-    t->page_rpolicy = (int)rqm_rp_from_html(html, len);
+    t->page_rpolicy = (int)rqm_rp_document((rqm_rpolicy)t->header_rpolicy, html, len);
 
     /* While the worker runs the page's scripts it may issue subresource (XHR/fetch)
      * requests, each a TAG_SUBREQ frame the trusted parent services in policy. Loop
@@ -839,7 +862,8 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     out->view  = view;
     out->nav_url = nav_url;
     out->nav_fragment = nav_frag;
-    out->nav_replace = (nav_url != NULL || nav_frag != NULL) ? (nav_replace ? 1 : 0) : 0;
+    out->nav_replace = (nav_url != NULL || nav_frag != NULL) ? (nav_replace & 1) : 0;
+    out->nav_quiet = nav_url != NULL && (nav_replace & 2) != 0;
     out->console = console; /* ownership moves to the caller (tab_page_free) */
     out->next_timer_ms = (next_ms >= 0) ? (int)next_ms : -1;
     out->hist = hist; out->nhist = nhist; out->hist_go = hist_go;
@@ -1164,7 +1188,8 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     out->unchanged = unchanged;
     out->nav_url = nav_url;
     out->nav_fragment = nav_frag;
-    out->nav_replace = (nav_url != NULL || nav_frag != NULL) ? (nav_replace ? 1 : 0) : 0;
+    out->nav_replace = (nav_url != NULL || nav_frag != NULL) ? (nav_replace & 1) : 0;
+    out->nav_quiet = nav_url != NULL && (nav_replace & 2) != 0;
     out->default_prevented = (default_prevented == 1 || default_prevented == 2) ? default_prevented : 0;
     out->console = console;
     out->next_timer_ms = (next_ms >= 0) ? (int)next_ms : -1;
@@ -1317,6 +1342,7 @@ void tab_close(tab *t) {
     free(t->gpu_exe);
     free(t->frame_names);
     free(t->csp);
+    free(t->page_csp);
     free(t->cookie_top);
     free(t->page_url);
     stored_free(t->storage_in);

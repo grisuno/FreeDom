@@ -9,6 +9,19 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `CLIP_MP4_H` (macro, line 4) `#define CLIP_MP4_H`
 - Imported by: `tests/test_mp4_remux.c`
 
+## tests/ct_fixture.h
+- Doc: Receipts of invented public logs for the tests of cert_log and cert_status.
+- Layer: testing
+- Language: h
+- Symbols:
+  - `ct_key_id` (function, line 12) `static void ct_key_id(X509 *c, unsigned char out[32])`
+  - `ct_put` (function, line 19) `static size_t ct_put(unsigned char *p, uint64_t v, int bytes)`
+  - `ct_receipt` (function, line 25) `static SCT *ct_receipt(EVP_PKEY *key, const unsigned char id[32], X509 *leaf, X509 *issuer, int e...`
+  - `ct_embed` (function, line 57) `static void ct_embed(X509 *leaf, EVP_PKEY *issuer, STACK_OF(SCT) *l)`
+  - `FREEDOM_CT_FIXTURE_H` (macro, line 2) `#define FREEDOM_CT_FIXTURE_H`
+- Depends on: `include/cert_log.h`
+- Imported by: `tests/test_cert_log.c`, `tests/test_cert_status.c`
+
 ## tests/itest_secure_fetch.c
 - Layer: testing
 - Language: c
@@ -421,7 +434,9 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_pending_guards_push_state` (function, line 551) `static void test_pending_guards_push_state(void **state)`
   - `test_entry_scroll` (function, line 580) `static void test_entry_scroll(void **state)`
   - `test_url_bar_whole_characters` (function, line 615) `static void test_url_bar_whole_characters(void **state)`
-  - `main` (function, line 635) `int main(void)`
+  - `shift_by_one` (function, line 636) `static char *shift_by_one(const char *t, int seal, void *ctx)`
+  - `test_locked_history` (function, line 643) `static void test_locked_history(void **state)`
+  - `main` (function, line 698) `int main(void)`
   - `entry` (function, line 542) `* returns to the COMMITTED entry (c), with its whole history intact. */ assert_int_equal(browser_back(&bs), BROWSER_OK);`
   - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
 - Depends on: `include/browser.h`
@@ -473,20 +488,6 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `main` (function, line 402) `int main(void)`
   - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
 - Depends on: `include/canvas2d.h`
-
-## tests/test_canvas_text.c
-- Doc: test_canvas_text -- outlines for canvas text (spec/canvas_text.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `lay` (function, line 14) `static int lay(const char *fam, const char *s, double px, int bold, double ls, cvt_metrics *m, fl...`
-  - `test_metrics` (function, line 20) `static void test_metrics(void **state)`
-  - `test_edges` (function, line 40) `static void test_edges(void **state)`
-  - `test_many_fallbacks` (function, line 57) `static void test_many_fallbacks(void **state)`
-  - `test_bidi` (function, line 73) `static void test_bidi(void **state)`
-  - `test_check` (function, line 88) `static void test_check(void **state)`
-  - `main` (function, line 101) `int main(void)`
-- Depends on: `include/canvas_text.h`
 
 
 Next: [KB_tests_p2.md](KB_tests_p2.md)

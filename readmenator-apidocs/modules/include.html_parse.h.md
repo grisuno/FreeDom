@@ -63,7 +63,7 @@ Inline: text is a NUL-terminated buffer of `len` bytes (the NUL is not counted i
 
 ### `hp_stylesheet`
 
-`struct` | [include/html_parse.h:134](../../include/html_parse.h#L134)
+`struct` | [include/html_parse.h:135](../../include/html_parse.h#L135)
 
 ```c
 typedef struct hp_stylesheet
@@ -275,7 +275,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len);
 
 ### `hp_line_of`
 
-`function` | [include/html_parse.h:97](../../include/html_parse.h#L97)
+`function` | [include/html_parse.h:98](../../include/html_parse.h#L98)
 
 ```c
 size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);
@@ -303,7 +303,7 @@ Line (1-based) of the first occurrence of `needle` in `html` at or after byte *f
 
 ### `src`
 
-`function` | [include/html_parse.h:101](../../include/html_parse.h#L101)
+`function` | [include/html_parse.h:102](../../include/html_parse.h#L102)
 
 ```c
 * carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present the content is ignored). A script executes * only when its type is absent/empty or a
@@ -323,7 +323,7 @@ Line (1-based) of the first occurrence of `needle` in `html` at or after byte *f
 
 ### `modules`
 
-`function` | [include/html_parse.h:105](../../include/html_parse.h#L105)
+`function` | [include/html_parse.h:106](../../include/html_parse.h#L106)
 
 ```c
 * ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html, text/template), whose markup would throw a * SyntaxError if evaluated as JS. Each ent
@@ -343,7 +343,7 @@ Line (1-based) of the first occurrence of `needle` in `html` at or after byte *f
 
 ### `hp_free_scripts`
 
-`function` | [include/html_parse.h:122](../../include/html_parse.h#L122)
+`function` | [include/html_parse.h:123](../../include/html_parse.h#L123)
 
 ```c
 void hp_free_scripts(hp_script *scripts, size_t count);
@@ -366,7 +366,7 @@ Idempotent on NULL.
 
 ### `hp_meta_csp`
 
-`function` | [include/html_parse.h:126](../../include/html_parse.h#L126)
+`function` | [include/html_parse.h:127](../../include/html_parse.h#L127)
 
 ```c
 char *hp_meta_csp(const hp_document *doc, int *bad);
@@ -391,7 +391,7 @@ NULL: none, or no memory (*bad = 1).
 
 ### `NULL`
 
-`function` | [include/html_parse.h:144](../../include/html_parse.h#L144)
+`function` | [include/html_parse.h:145](../../include/html_parse.h#L145)
 
 ```c
 * NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count);
@@ -411,7 +411,7 @@ NULL: none, or no memory (*bad = 1).
 
 ### `hp_free_stylesheets`
 
-`function` | [include/html_parse.h:149](../../include/html_parse.h#L149)
+`function` | [include/html_parse.h:150](../../include/html_parse.h#L150)
 
 ```c
 void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);
@@ -434,7 +434,7 @@ Idempotent on NULL.
 
 ### `hp_free`
 
-`function` | [include/html_parse.h:152](../../include/html_parse.h#L152)
+`function` | [include/html_parse.h:153](../../include/html_parse.h#L153)
 
 ```c
 void hp_free(char *buf);
@@ -456,7 +456,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 
 ### `hp_document_free`
 
-`function` | [include/html_parse.h:155](../../include/html_parse.h#L155)
+`function` | [include/html_parse.h:156](../../include/html_parse.h#L156)
 
 ```c
 void hp_document_free(hp_document *doc);
@@ -478,7 +478,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `hp_document_root`
 
-`function` `const` | [include/html_parse.h:161](../../include/html_parse.h#L161)
+`function` `const` | [include/html_parse.h:162](../../include/html_parse.h#L162)
 
 ```c
 const void *hp_document_root(const hp_document *doc);
@@ -534,7 +534,7 @@ A real page has a handful; the cap is a fail-closed, anti-DoS limit so a hostile
 
 ### `HP_MAX_STYLESHEETS`
 
-`macro` | [include/html_parse.h:130](../../include/html_parse.h#L130)
+`macro` | [include/html_parse.h:131](../../include/html_parse.h#L131)
 
 ```c
 #define HP_MAX_STYLESHEETS

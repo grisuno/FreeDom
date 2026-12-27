@@ -340,6 +340,10 @@ static void test_fallback_ladder_is_shared_and_ordered(void **state) {
     /* A host never reached over TCP has no crypto to relax (spec 6septies); a handshake
      * that stalled after TCP connected is exactly what the ladder exists for. */
     assert_int_equal(sf_fallback_policy(SF_ERR_UNREACHABLE, SF_POLICY_PQ_HYBRID_KE, 1, &n), 0);
+    /* Revoked is authenticity: the allowlist does not relax it. */
+    assert_int_equal(sf_fallback_policy(SF_ERR_CERT_REVOKED, SF_POLICY_PQ_HYBRID_KE, 1, &n), 0);
+    assert_int_equal(sf_fallback_policy(SF_ERR_CERT_UNPROVEN, SF_POLICY_PQ_HYBRID_KE, 1, &n), 0);
+    assert_int_equal(sf_fallback_policy(SF_ERR_CERT_HIDDEN, SF_POLICY_PQ_HYBRID_KE, 1, &n), 0);
     assert_int_equal(sf_fallback_policy(SF_ERR_UNREACHABLE, SF_POLICY_ALLOW_CLASSICAL_KE, 1, &n), 0);
     assert_int_equal(sf_fallback_policy(SF_ERR_NETWORK, SF_POLICY_PQ_HYBRID_KE, 1, &n), 1);
     assert_int_equal(n, SF_POLICY_ALLOWLISTED_INSECURE);
@@ -869,9 +873,52 @@ static void test_post_sent_is_not_retried_by_the_ladder(void **state) {
     assert_int_equal(sf_may_resend(0, 1), 0);
 }
 
+/* What failed is what is said: encryption nobody agrees on is not a bad certificate. */
+static sf_status refused_as(int max_version, int allowlisted) {
+    sf_global_init();
+    drop_srv d = { -1, drop_ctx(), 0 };
+    assert_non_null(d.ctx);
+    SSL_CTX_set_security_level(d.ctx, 0);
+    SSL_CTX_set_min_proto_version(d.ctx, 0);
+    SSL_CTX_set_max_proto_version(d.ctx, max_version);
+    d.lfd = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    socklen_t al = sizeof a;
+    assert_int_equal(bind(d.lfd, (struct sockaddr *)&a, sizeof a), 0);
+    assert_int_equal(listen(d.lfd, 4), 0);
+    assert_int_equal(getsockname(d.lfd, (struct sockaddr *)&a, &al), 0);
+    pthread_t th;
+    assert_int_equal(pthread_create(&th, NULL, drop_run, &d), 0);
+    char url[64];
+    snprintf(url, sizeof url, "https://localhost:%u/", (unsigned)ntohs(a.sin_port));
+    sf_config cfg = sf_config_default();
+    cfg.timeout_ms = 3000;
+    if (allowlisted) cfg.policy = SF_POLICY_ALLOWLISTED_INSECURE;
+    sf_response out;
+    memset(&out, 0, sizeof out);
+    sf_status s = sf_get(url, &cfg, &out);
+    sf_response_free(&out);
+    pthread_join(th, NULL);
+    close(d.lfd);
+    SSL_CTX_free(d.ctx);
+    return s;
+}
+
+static void test_broken_encryption_is_not_a_bad_certificate(void **state) {
+    (void)state;
+    assert_int_equal(refused_as(TLS1_1_VERSION, 0), SF_ERR_HANDSHAKE);
+    assert_int_equal(refused_as(TLS1_1_VERSION, 1), SF_ERR_HANDSHAKE);
+    assert_int_equal(refused_as(TLS1_3_VERSION, 0), SF_ERR_CERT_INVALID);   /* self-signed */
+    assert_int_equal(refused_as(TLS1_3_VERSION, 1), SF_ERR_CERT_INVALID);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_config_default_is_secure),
+        cmocka_unit_test(test_broken_encryption_is_not_a_bad_certificate),
         cmocka_unit_test(test_post_sent_is_not_retried_by_the_ladder),
         cmocka_unit_test(test_default_groups_offer_p384),
         cmocka_unit_test(test_config_blend_fields_default_null),

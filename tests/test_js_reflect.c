@@ -215,6 +215,8 @@ static void test_reflection(void **state) {
         { "($('d').tabIndex=3,[$('d').tabIndex,$('d').getAttribute('tabindex')])", "3,3" },
         { "[$('d').lang,document.documentElement.lang,$('d').dir]", ",es," },
         { "($('d').dir='RTL',$('d').dir)", "rtl" },
+        { "[String($('a')).slice(-6),'x'+document.createElement('area'),String($('d'))]", "/p?q#h,x,[object HTMLDivElement]" },
+        { "[$('d').title,($('d').title='t',$('d').getAttribute('title')),document.createElement('i').title]", ",t," },
         { "($('d').dir='zz',$('d').dir)", "" },
         { "[$('d').ariaLabel,($('d').ariaLabel='q',$('d').getAttribute('aria-label')),($('d').ariaLabel=null,$('d').hasAttribute('aria-label'))]", ",q,false" },
         { "[$('i1').required,$('i1').maxLength,$('i1').minLength,$('i1').placeholder]", "true,7,-1," },

@@ -1,14 +1,14 @@
 # src: page_view_internal
 
-*Community 2 | 100 files | cohesion 0.54*
+*Community 2 | 98 files | cohesion 0.53*
 
 ## Definition
 
-This community groups 100 file(s) rooted at `src` with dominant language c (cohesion 0.54). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BREAK`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`. Core file: `tests/test_page_view.c` (306 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 98 file(s) rooted at `src` with dominant language c (cohesion 0.53). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BREAK`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`. Core file: `tests/test_page_view.c` (307 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `src` (37 files)
+### `src` (36 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -46,14 +46,9 @@ This community groups 100 file(s) rooted at `src` with dominant language c (cohe
 | `fuzz/fuzz_css_import.c` | c | utility | 4 | yes |
 | `fuzz/fuzz_data_refs.c` | c | data_access | 1 | yes |
 | `fuzz/fuzz_dom_debug.c` | c | utility | 1 | no |
+| `fuzz/fuzz_grid_minmax.c` | c | utility | 3 | yes |
 
-### `gui` (1 files)
-
-| File | Language | Layer | Symbols | Doc |
-|------|----------|-------|---------|-----|
-| `gui/browser_ui.c` | c | presentation | 53 | no |
-
-*... and 80 more files in this community.*
+*... and 78 more files in this community.*
 
 
 ## Key Symbols
@@ -91,14 +86,14 @@ This community groups 100 file(s) rooted at `src` with dominant language c (cohe
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 145
-- Cross-boundary resolved imports (EXTRACTED): 122
+- Internal resolved imports (EXTRACTED): 143
+- Cross-boundary resolved imports (EXTRACTED): 127
 
 ## Connections
 
 - [EXTRACTED] depends_on community 3 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
 - [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom.c imports fuzz/lexbor_quarantine.h.
-- [EXTRACTED] depends_on community 2 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/dom_debug.h.
 - [EXTRACTED] depends_on community 12 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
 
 ## Risks
@@ -121,9 +116,9 @@ This community groups 100 file(s) rooted at `src` with dominant language c (cohe
 
 ## Open Questions
 
-- Why do 77 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
+- Why do 75 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
 - What would break if the most connected file in src: page_view_internal changed?
-- Should src: page_view_internal be split, given cohesion 0.54?
+- Should src: page_view_internal be split, given cohesion 0.53?
 
 ## Sources
 
@@ -141,10 +136,10 @@ This community groups 100 file(s) rooted at `src` with dominant language c (cohe
 - `fuzz/fuzz_tls_impersonate.c`
 - `fuzz/fuzz_view_wire.c`
 - `fuzz/lexbor_quarantine.h`
-- `gui/browser_ui.c`
 - `include/box_style.h`
 - `include/box_tree.h`
 - `include/css_import.h`
 - `include/css_motion.h`
 - `include/data_refs.h`
-- *... and 80 more*
+- `include/dom_debug.h`
+- *... and 78 more*

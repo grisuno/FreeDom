@@ -1,13 +1,13 @@
 # `include/http_cache.h`
 
-> Source: [include/http_cache.h:1](../../include/http_cache.h#L1) | language `h` | coverage 21.1% | [API index](../index.md)
+> Source: [include/http_cache.h:1](../../include/http_cache.h#L1) | language `h` | coverage 25.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hc_meta`](#hc_meta)
 - **Enums:** [`hc_status`](#hc_status), [`hc_class`](#hc_class)
 - **Type Aliases:** [`final_url`](#final_url), [`hc_store`](#hc_store)
-- **Functions:** [`hc_parse_http_date`](#hc_parse_http_date), [`by`](#by), [`hc_lifetime`](#hc_lifetime), [`hc_close`](#hc_close), [`hc_body_free`](#hc_body_free), [`hc_clear`](#hc_clear)
+- **Functions:** [`hc_parse_http_date`](#hc_parse_http_date), [`by`](#by), [`hc_lifetime`](#hc_lifetime), [`hc_close`](#hc_close), [`hc_suspend`](#hc_suspend), [`hc_body_free`](#hc_body_free), [`hc_clear`](#hc_clear)
 - **Macros:** [`HC_VAL_MAX`](#hc_val_max), [`HC_URL_MAX`](#hc_url_max), [`HC_TYPE_MAX`](#hc_type_max), [`HC_MAX_ENTRY`](#hc_max_entry), [`HC_MAX_TOTAL`](#hc_max_total), [`HC_REDIRECT_TTL`](#hc_redirect_ttl), [`HC_HEURISTIC_CAP`](#hc_heuristic_cap)
 
 ## Type Diagram
@@ -188,11 +188,31 @@ void hc_close(hc_store *s);
 
 ---
 
+<a id="hc_suspend"></a>
+
+### `hc_suspend`
+
+`function` | [include/http_cache.h:75](../../include/http_cache.h#L75)
+
+```c
+void hc_suspend(hc_store *s);
+```
+
+A locked window (spec/profile.md 7). suspend wipes every key: each get is a miss, each put is dropped, and no entry is touched. resume brings them back, with the key hc_open had.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `hc_store *` |  |  |
+
+---
+
 <a id="hc_body_free"></a>
 
 ### `hc_body_free`
 
-`function` | [include/http_cache.h:78](../../include/http_cache.h#L78)
+`function` | [include/http_cache.h:82](../../include/http_cache.h#L82)
 
 ```c
 void hc_body_free(uint8_t *body, size_t len);
@@ -211,7 +231,7 @@ void hc_body_free(uint8_t *body, size_t len);
 
 ### `hc_clear`
 
-`function` | [include/http_cache.h:84](../../include/http_cache.h#L84)
+`function` | [include/http_cache.h:88](../../include/http_cache.h#L88)
 
 ```c
 void hc_clear(hc_store *s);

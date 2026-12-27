@@ -381,6 +381,16 @@ padre lo gatea como una navegación (`gate_js_nav`) y lo honra **solo en un gest
 timer, `focus` o `mousemove` nunca abren ventanas. Cada destino abre una pestaña nueva. Un host
 no confiable no tiene `open` (candado `test_eval_no_network_or_cross_origin_api`).
 
+### 7e.2 `<meta http-equiv=refresh>`
+
+En una página con JS (`src/shims/refresh.js`; sin JS no hay navegación automática):
+
+- **Dado** un `<meta http-equiv=refresh content="N; url=X">`, **cuando** el documento ha cargado y pasan N segundos, **entonces** la
+  página va a X (contra su `<base>`) como `location.replace`: el mismo filtro del padre, el mismo iniciador y las mismas cookies que un
+  enlace por script. En un iframe pide el iframe, no quien lo contiene.
+- **Dado** que no hay dirección, o es la propia, **entonces** se recarga.
+- `javascript:`, `http:` y lo que hay dentro de `<noscript>` se ignoran; manda el primer `<meta>` legible. Uno insertado tras la carga no cuenta.
+
 ## 7f. `WebSocket` (B5, solo allow∩js, 2026-09-30)
 
 `jd_enable_ws` instala `WebSocket` **solo** para un host allow∩js; un host no confiable no lo

@@ -81,16 +81,16 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `am_count` (function, line 37) `int am_count(void)`
-  - `am_item_at` (function, line 39) `const am_item *am_item_at(int row)`
-  - `am_row_of` (function, line 43) `int am_row_of(am_action a)`
-  - `finite_or_zero` (function, line 49) `static double finite_or_zero(double v)`
-  - `natural_h` (function, line 51) `static double natural_h(am_action a)`
-  - `am_compute` (function, line 57) `void am_compute(double right, double top, double max_h, am_layout *out)`
-  - `inside` (function, line 108) `static int inside(am_rect r, double x, double y)`
-  - `am_hit` (function, line 112) `int am_hit(const am_layout *l, double x, double y, am_part *part)`
-  - `am_step` (function, line 133) `int am_step(int row, int dir)`
-  - `AM_N` (macro, line 34) `#define AM_N`
+  - `am_count` (function, line 38) `int am_count(void)`
+  - `am_item_at` (function, line 40) `const am_item *am_item_at(int row)`
+  - `am_row_of` (function, line 44) `int am_row_of(am_action a)`
+  - `finite_or_zero` (function, line 50) `static double finite_or_zero(double v)`
+  - `natural_h` (function, line 52) `static double natural_h(am_action a)`
+  - `am_compute` (function, line 58) `void am_compute(double right, double top, double max_h, am_layout *out)`
+  - `inside` (function, line 109) `static int inside(am_rect r, double x, double y)`
+  - `am_hit` (function, line 113) `int am_hit(const am_layout *l, double x, double y, am_part *part)`
+  - `am_step` (function, line 134) `int am_step(int row, int dir)`
+  - `AM_N` (macro, line 35) `#define AM_N`
 - Depends on: `include/app_menu.h`
 
 ## src/audio_sink.c
@@ -231,54 +231,56 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `node` (struct, line 22)
-  - `bm_tree` (struct, line 30)
-  - `sort_key` (struct, line 316)
-  - `sink` (struct, line 415)
-  - `bm_url_ok` (function, line 40) `int bm_url_ok(const char *url)`
-  - `clean_title` (function, line 55) `static char *clean_title(const char *src)`
-  - `low` (function, line 77) `static char low(char c)`
-  - `hash` (function, line 81) `static uint32_t hash(const char *s, bm_id seed)`
-  - `key_of` (function, line 87) `static const char *key_of(const node *x)`
-  - `index_add` (function, line 89) `static void index_add(bm_tree *t, bm_id id)`
-  - `index_drop` (function, line 100) `static void index_drop(bm_tree *t, bm_id id)`
-  - `child_with` (function, line 110) `static bm_id child_with(const bm_tree *t, bm_id folder, const char *key, int is_folder)`
-  - `at` (function, line 120) `static node *at(const bm_tree *t, bm_id id)`
-  - `folder_at` (function, line 124) `static node *folder_at(const bm_tree *t, bm_id id)`
-  - `bm_new` (function, line 129) `bm_tree *bm_new(void)`
-  - `bm_free` (function, line 142) `void bm_free(bm_tree *t)`
-  - `bm_clone` (function, line 153) `bm_tree *bm_clone(const bm_tree *t)`
-  - `bm_count` (function, line 173) `void bm_count(const bm_tree *t, size_t *links, size_t *folders)`
-  - `bm_get` (function, line 178) `int bm_get(const bm_tree *t, bm_id id, bm_info *out)`
-  - `bm_first` (function, line 185) `bm_id bm_first(const bm_tree *t, bm_id folder)`
-  - `bm_next` (function, line 186) `bm_id bm_next(const bm_tree *t, bm_id id)`
-  - `bm_prev` (function, line 187) `bm_id bm_prev(const bm_tree *t, bm_id id)`
-  - `link_in` (function, line 189) `static void link_in(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
-  - `link_out` (function, line 198) `static void link_out(bm_tree *t, bm_id id)`
-  - `depth_of` (function, line 205) `static int depth_of(const bm_tree *t, bm_id id)`
-  - `walk` (function, line 213) `static bm_id walk(const bm_tree *t, bm_id top, bm_id id, int *d)`
-  - `take_slot` (function, line 223) `static bm_id take_slot(bm_tree *t)`
-  - `bm_add` (function, line 240) `bm_status bm_add(bm_tree *t, bm_id folder, const char *title, const char *url, int64_t added, bm_...`
-  - `bm_set` (function, line 262) `bm_status bm_set(bm_tree *t, bm_id id, const char *title, const char *url)`
-  - `drop_one` (function, line 275) `static void drop_one(bm_tree *t, bm_id id)`
-  - `bm_remove` (function, line 286) `bm_status bm_remove(bm_tree *t, bm_id id)`
-  - `bm_move` (function, line 297) `bm_status bm_move(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
-  - `by_title` (function, line 318) `static int by_title(const void *pa, const void *pb)`
-  - `bm_sort` (function, line 327) `bm_status bm_sort(bm_tree *t, bm_id folder)`
-  - `bm_find_url` (function, line 346) `bm_id bm_find_url(const bm_tree *t, const char *url)`
-  - `holds` (function, line 353) `static int holds(const char *s, const char *word, size_t n)`
-  - `bm_search` (function, line 362) `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap)`
-  - `bm_merge` (function, line 381) `bm_status bm_merge(bm_tree *dst, bm_id folder, const bm_tree *src, bm_merged *what)`
-  - `put` (function, line 417) `static void put(sink *s, const char *p, size_t n)`
-  - `put_node` (function, line 422) `static void put_node(sink *s, const node *x)`
-  - `put_tree` (function, line 432) `static void put_tree(sink *s, const bm_tree *t)`
-  - `bm_format` (function, line 445) `char *bm_format(const bm_tree *t, size_t *len)`
-  - `stamp` (function, line 461) `static int64_t stamp(char *s, char **rest)`
-  - `bm_parse` (function, line 469) `bm_tree *bm_parse(const char *text, size_t len, bm_status *st)`
-  - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
-  - `BM_MAGIC` (macro, line 18) `#define BM_MAGIC`
-  - `BM_VERSION` (macro, line 19) `#define BM_VERSION`
-  - `BUCKETS` (macro, line 20) `#define BUCKETS`
+  - `node` (struct, line 23)
+  - `bm_tree` (struct, line 31)
+  - `sort_key` (struct, line 322)
+  - `sink` (struct, line 421)
+  - `bm_url_ok` (function, line 41) `int bm_url_ok(const char *url)`
+  - `clean_title` (function, line 56) `static char *clean_title(const char *src)`
+  - `low` (function, line 78) `static char low(char c)`
+  - `hash` (function, line 82) `static uint32_t hash(const char *s, bm_id seed)`
+  - `key_of` (function, line 88) `static const char *key_of(const node *x)`
+  - `index_add` (function, line 90) `static void index_add(bm_tree *t, bm_id id)`
+  - `index_drop` (function, line 101) `static void index_drop(bm_tree *t, bm_id id)`
+  - `child_with` (function, line 111) `static bm_id child_with(const bm_tree *t, bm_id folder, const char *key, int is_folder)`
+  - `at` (function, line 121) `static node *at(const bm_tree *t, bm_id id)`
+  - `folder_at` (function, line 125) `static node *folder_at(const bm_tree *t, bm_id id)`
+  - `bm_new` (function, line 130) `bm_tree *bm_new(void)`
+  - `wiped` (function, line 143) `static void wiped(char *s)`
+  - `bm_free` (function, line 148) `void bm_free(bm_tree *t)`
+  - `bm_clone` (function, line 159) `bm_tree *bm_clone(const bm_tree *t)`
+  - `bm_count` (function, line 179) `void bm_count(const bm_tree *t, size_t *links, size_t *folders)`
+  - `bm_get` (function, line 184) `int bm_get(const bm_tree *t, bm_id id, bm_info *out)`
+  - `bm_first` (function, line 191) `bm_id bm_first(const bm_tree *t, bm_id folder)`
+  - `bm_next` (function, line 192) `bm_id bm_next(const bm_tree *t, bm_id id)`
+  - `bm_prev` (function, line 193) `bm_id bm_prev(const bm_tree *t, bm_id id)`
+  - `link_in` (function, line 195) `static void link_in(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
+  - `link_out` (function, line 204) `static void link_out(bm_tree *t, bm_id id)`
+  - `depth_of` (function, line 211) `static int depth_of(const bm_tree *t, bm_id id)`
+  - `walk` (function, line 219) `static bm_id walk(const bm_tree *t, bm_id top, bm_id id, int *d)`
+  - `take_slot` (function, line 229) `static bm_id take_slot(bm_tree *t)`
+  - `bm_add` (function, line 246) `bm_status bm_add(bm_tree *t, bm_id folder, const char *title, const char *url, int64_t added, bm_...`
+  - `bm_set` (function, line 268) `bm_status bm_set(bm_tree *t, bm_id id, const char *title, const char *url)`
+  - `drop_one` (function, line 281) `static void drop_one(bm_tree *t, bm_id id)`
+  - `bm_remove` (function, line 292) `bm_status bm_remove(bm_tree *t, bm_id id)`
+  - `bm_move` (function, line 303) `bm_status bm_move(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
+  - `by_title` (function, line 324) `static int by_title(const void *pa, const void *pb)`
+  - `bm_sort` (function, line 333) `bm_status bm_sort(bm_tree *t, bm_id folder)`
+  - `bm_find_url` (function, line 352) `bm_id bm_find_url(const bm_tree *t, const char *url)`
+  - `holds` (function, line 359) `static int holds(const char *s, const char *word, size_t n)`
+  - `bm_search` (function, line 368) `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap)`
+  - `bm_merge` (function, line 387) `bm_status bm_merge(bm_tree *dst, bm_id folder, const bm_tree *src, bm_merged *what)`
+  - `put` (function, line 423) `static void put(sink *s, const char *p, size_t n)`
+  - `put_node` (function, line 428) `static void put_node(sink *s, const node *x)`
+  - `put_tree` (function, line 438) `static void put_tree(sink *s, const bm_tree *t)`
+  - `bm_format` (function, line 451) `char *bm_format(const bm_tree *t, size_t *len)`
+  - `stamp` (function, line 467) `static int64_t stamp(char *s, char **rest)`
+  - `bm_parse` (function, line 475) `bm_tree *bm_parse(const char *text, size_t len, bm_status *st)`
+  - `_DEFAULT_SOURCE` (macro, line 7) `#define _DEFAULT_SOURCE`
+  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
+  - `BM_MAGIC` (macro, line 19) `#define BM_MAGIC`
+  - `BM_VERSION` (macro, line 20) `#define BM_VERSION`
+  - `BUCKETS` (macro, line 21) `#define BUCKETS`
 - Depends on: `include/bookmarks.h`, `include/utf8_step.h`
 
 ## src/border_collapse.c

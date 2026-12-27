@@ -54,7 +54,7 @@ he_status he_make_line(const char *host, char *out, size_t cap)
 
 **Returns:** `he_status`
 
-*Called by:* [`host_list_edit`](gui.bui_load.c.md#host_list_edit), [`page_listable_host`](gui.bui_load.c.md#page_listable_host), [`he_rewrite`](#he_rewrite)
+*Called by:* [`host_list_edit`](gui.bui_sites.c.md#host_list_edit), [`page_listable_host`](gui.bui_sites.c.md#page_listable_host), [`he_rewrite`](#he_rewrite)
 
 ---
 

@@ -1,14 +1,14 @@
 # src: tab_internal
 
-*Community 0 | 139 files | cohesion 0.71*
+*Community 0 | 143 files | cohesion 0.71*
 
 ## Definition
 
-This community groups 139 file(s) rooted at `src` with dominant language c (cohesion 0.71). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AROUND`, `AbortController`, `BASE_SCAN_MAX`, `Blob`, `CB_DEPTH`, `CB_SIBLINGS`. Core file: `tests/test_js_dom.c` (364 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 143 file(s) rooted at `src` with dominant language c (cohesion 0.71). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `AROUND`, `AbortController`, `BASE_SCAN_MAX`, `Blob`, `CB_DEPTH`, `CB_SIBLINGS`. Core file: `tests/test_js_dom.c` (364 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
-### `src` (67 files)
+### `src` (69 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -18,17 +18,17 @@ This community groups 139 file(s) rooted at `src` with dominant language c (cohe
 | `src/js_addons.c` | c | utility | 1 | no |
 | `src/js_adopt.c` | c | utility | 2 | no |
 
-### `include` (47 files)
+### `include` (48 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/anchor.h` | h | utility | 9 | no |
-| `include/dom.h` | h | utility | 48 | no |
+| `include/dom.h` | h | utility | 50 | no |
 | `include/freebug.h` | h | utility | 18 | no |
 | `include/html_parse.h` | h | utility | 27 | no |
 | `include/js_addons.h` | h | utility | 2 | yes |
 
-### `tests` (16 files)
+### `tests` (17 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -48,7 +48,7 @@ This community groups 139 file(s) rooted at `src` with dominant language c (cohe
 | `fuzz/fuzz_js_dom.c` | c | utility | 14 | no |
 | `fuzz/fuzz_js_geom.c` | c | utility | 4 | no |
 
-*... and 119 more files in this community.*
+*... and 123 more files in this community.*
 
 
 ## Key Symbols
@@ -86,7 +86,7 @@ This community groups 139 file(s) rooted at `src` with dominant language c (cohe
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 325
+- Internal resolved imports (EXTRACTED): 332
 - Cross-boundary resolved imports (EXTRACTED): 135
 
 ## Connections
@@ -97,15 +97,15 @@ This community groups 139 file(s) rooted at `src` with dominant language c (cohe
 ## Risks
 
 - [taint medium] `include/tab.h` -> `include/web_storage.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 
 ## Open Questions
 
-- Why do 108 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
+- Why do 111 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
 - Can the cycle `include/js_dom.h` -> `include/js_location.h` be broken with an interface?
 - What would break if the most connected file in src: tab_internal changed?
 - Should src: tab_internal be split, given cohesion 0.71?
@@ -132,4 +132,4 @@ This community groups 139 file(s) rooted at `src` with dominant language c (cohe
 - `include/js_collection.h`
 - `include/js_console.h`
 - `include/js_cookie.h`
-- *... and 119 more*
+- *... and 123 more*

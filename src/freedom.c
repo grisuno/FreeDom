@@ -18,6 +18,7 @@
 #include "html_parse.h"
 #include "csp.h"
 #include "csp_match.h"
+#include "csp_request.h"
 #include "freebug.h"
 #include "fb_panes.h"
 #include "hostblock.h"
@@ -278,6 +279,7 @@ static void headless_load_hosts(void) {
     hcf_search_dirs_from_env(&dirs);
     g_hosts = hcf_load_filter(&dirs);
     g_js_hosts = hcf_load_allowlist(&dirs, "js.conf");
+    if (g_as_gui && g_as_host == NULL) ui_persisted_sites(g_hosts, g_js_hosts);
     g_webext = wxs_load_dirs(&dirs);
     /* The GUI initialises libcurl's shared state (keep-alive connections, session jar) once at
      * startup; --as-gui must fetch the same way or it measures a browser nobody runs. */
@@ -486,13 +488,14 @@ static void print_dom_css(const rd_doc *doc) {
 
 /* sf_config.hop_cb without a window: a redirect to a blocked host, or one an extension's rules stop or
  * send elsewhere, is not followed. */
-typedef struct headless_hop { const wxs_hdr_ask *a; int page_trusted; /* -1: a document */ } headless_hop;
+typedef struct headless_hop { const wxs_hdr_ask *a; int page_trusted; /* -1: a document */ const rqm_ask *ask; } headless_hop;
 
 static int headless_hop_ends(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers) {
     const headless_hop *h = (const headless_hop *)ctx;
     char host[512], away[SF_MAX_URL];
     (void)code; (void)headers;
-    int no = rp_host_of(to, host, sizeof host) != 0
+    int no = (h->ask != NULL && !cspr_admits(h->ask, to, 1))
+          || rp_host_of(to, host, sizeof host) != 0
           || (g_hosts != NULL && h->page_trusted >= 0 && hb_check_subresource(g_hosts, host, h->page_trusted) == HB_BLOCK)
           || wxs_net_route(h->a->s, to, h->a->initiator, h->a->dest, method, away, sizeof away).verdict != DNR_PASS;
     if (no && getenv("FREEDOM_TRACE_FETCH") != NULL) fprintf(stderr, "fetch[headless] %s -> redirect refused: %s\n", from, to);
@@ -525,7 +528,12 @@ static int headless_fetch_hop(void *ctx, const char *method, const char *url,
         return -1; /* no base to resolve against: absolute https only */
     }
 
-    rqm_ask ask = rqm_get_ask();
+    rqm_ask ask = rqm_get_ask(), judged = ask;
+    if (ask.initiator == NULL) {                          /* the page itself */
+        judged.initiator = base;
+        judged.csp = g_headless_csp;
+    }
+    if (!cspr_admits(&judged, url, 0)) return PF_REFUSED;
     /* The extensions' declarativeNetRequest rules (spec/dnr.md), as in the window. */
     {
         char to[SF_MAX_URL];
@@ -553,9 +561,11 @@ static int headless_fetch_hop(void *ctx, const char *method, const char *url,
     cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
     cfg.dest = ask.dest;
     cfg.referrer_url = (ask.initiator != NULL) ? ask.initiator : base;
+    cfg.opaque = ask.initiator != NULL && ask.opaque;
+    cfg.apart = ask.initiator != NULL && ask.apart;
     cfg.top_url = base;
     cfg.share_referrer = g_headless_js;   /* --js=on is this mode's trust signal */
-    if (ask.initiator == NULL) cfg.referrer_policy = g_headless_rpolicy;
+    cfg.referrer_policy = rqm_ask_rpolicy(&ask, ask.initiator == NULL ? g_headless_rpolicy : ask.rpolicy);
     apply_identity(&cfg);
     int page_trusted = 0;
     if (g_hosts != NULL) {
@@ -600,7 +610,7 @@ static int headless_fetch_hop(void *ctx, const char *method, const char *url,
     }
     int relaxed = host_allowed || page_allowed || g_headless_js;
     wxs_hdr_ask hq = { g_webext, cfg.referrer_url, (int)ask.dest };
-    headless_hop hh = { &hq, page_trusted };
+    headless_hop hh = { &hq, page_trusted, &judged };
     cfg.hop_cb = headless_hop_ends;
     cfg.hop_ctx = &hh;
     if (g_webext != NULL) { cfg.hdr_cb = wxs_request_headers; cfg.hdr_ctx = &hq; }
@@ -815,6 +825,7 @@ static int render_page(const char *html, size_t len, const char *top_url,
     wc.ext_styles = wxs_styles(g_webext, top_url, 0);   /* the user's styles: presentation only */
     tab_set_net_allowed(t, wc.net);
     tab_set_inline_handlers(t, g_headless_inline);
+    tab_set_referrer_policy(t, g_headless_rpolicy);
     if (tab_set_csp(t, g_headless_csp) != 0) wc.net = 0;
     (void)tab_set_webgl(t, 1, "/proc/self/exe");   /* served only on allow∩js loads (spec/webgl.md) */
     tab_set_identity(t, g_identity_ser);
@@ -854,8 +865,14 @@ static int render_page(const char *html, size_t len, const char *top_url,
     uint64_t ipc_t0 = now_us();
     hl_layout lay = { wc, top_url };
     tab_set_layout(t, hl_measure, &lay);
+    tab_set_live_frames(t, wc.net);              /* hframes runs them below */
     ts = tab_load_full(t, html, len, top_url, wc.js, 0, 0, &page);
     tab_set_layout(t, NULL, NULL);
+    if (tab_csp(t) != NULL) {            /* with what the document itself says: its images are asked for below */
+        char *own = strdup(tab_csp(t));
+        if (own == NULL) wc.images = false;
+        else { free(g_headless_csp); g_headless_csp = own; }
+    }
     if (timings_enabled()) {
         static const pt_stage stage_of[TAB_PH_N] = { PT_PARSE, PT_STYLE, PT_SCRIPT, PT_VIEW };
         uint64_t left = pt_elapsed_us(ipc_t0, now_us()), waited = 0, us[TAB_PH_N];
@@ -905,7 +922,7 @@ static int render_page(const char *html, size_t len, const char *top_url,
     if (wc.net && top_url != NULL) {
         hframes.host = fh_new(top_url, headless_fetch, (void *)(uintptr_t)top_url,
                               hl_frame_top_msg, &hframes);
-        if (hframes.host != NULL) fh_apply_top(hframes.host, &page);
+        if (hframes.host != NULL && fh_set_policy(hframes.host, g_headless_csp, g_headless_rpolicy) == 0) fh_apply_top(hframes.host, &page);
     }
 
     /* Real async timers (2026-07-11): pump up to HL_TICK_MAX virtual ticks so a
@@ -1089,6 +1106,10 @@ static const char *sf_reason(sf_status ss) {
         case SF_ERR_KEM_NOT_PQ:   return "key exchange is not PQ-hybrid";
         case SF_ERR_WEAK_ALGO:    return "weak certificate/key algorithm (RSA < 3072 / SHA-1)";
         case SF_ERR_CERT_INVALID: return "certificate validation failed";
+        case SF_ERR_HANDSHAKE:    return "no secure connection both sides accept";
+        case SF_ERR_CERT_REVOKED: return "certificate revoked by its authority";
+        case SF_ERR_CERT_UNPROVEN: return "certificate without the proof of validity it requires";
+        case SF_ERR_CERT_HIDDEN: return "certificate missing from the public logs";
         case SF_ERR_CERT_NOT_PQ:  return "strict PQ signature missing";
         case SF_ERR_NETWORK:      return "network error";
         case SF_ERR_UNREACHABLE:  return "host unreachable";
@@ -1167,7 +1188,7 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
     timings_ensure_init();
     uint64_t fetch_t0 = now_us();
     wxs_hdr_ask hq = { g_webext, NULL, RQM_DOCUMENT };
-    headless_hop hh = { &hq, -1 };
+    headless_hop hh = { &hq, -1, NULL };
     cfg.hop_cb = headless_hop_ends;
     cfg.hop_ctx = &hh;
     if (g_webext != NULL) { cfg.hdr_cb = wxs_request_headers; cfg.hdr_ctx = &hq; }
@@ -1185,7 +1206,7 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
         sf_response_free(&resp);
         return EXIT_ERROR;
     }
-    g_headless_rpolicy = (int)rqm_rp_from_html((const char *)resp.body, resp.body_len);
+    g_headless_rpolicy = (int)rqm_rp_document(rqm_rp_from_headers(resp.headers), (const char *)resp.body, resp.body_len);
     g_headless_inline = csp_headers_inline_attr_ok(resp.headers);
     int no_mem = 0;
     free(g_headless_csp);
@@ -1313,19 +1334,7 @@ static int build_fetch_config(const char *url, sf_config *cfg,
  * on success with resp populated. */
 static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
                                             int allowlisted, sf_response *resp) {
-    sf_status s = sf_get_follow(url, cfg, resp, SF_DEFAULT_MAX_REDIRECTS);
-    if (s == SF_ERR_KEM_NOT_PQ) {
-        sf_response_free(resp);
-        cfg->policy = SF_POLICY_ALLOW_CLASSICAL_KE;
-        s = sf_get_follow(url, cfg, resp, SF_DEFAULT_MAX_REDIRECTS);
-    }
-    if (s != SF_OK && allowlisted) {
-        /* Sovereignty override: strength relaxed, certificate still verified. */
-        sf_response_free(resp);
-        cfg->policy = SF_POLICY_ALLOWLISTED_INSECURE;
-        s = sf_get_follow(url, cfg, resp, SF_DEFAULT_MAX_REDIRECTS);
-    }
-    return s;
+    return sf_get_follow_navigable(url, cfg, resp, NULL, allowlisted);
 }
 
 /* Fetches a video URL and writes the raw stream to `out_fp`. For HLS (.m3u8),

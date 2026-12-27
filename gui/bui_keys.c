@@ -344,6 +344,7 @@ void clipboard_copy(browser_window *w) {
     if (w->fip_open && w->fip_focused) {
         text = tf_text(&w->fip_field);
     } else if (panel_field(w) != NULL) {
+        if (panel_field(w)->secret) return;      /* a password never leaves its field */
         text = tf_text(panel_field(w));
     } else if (field_focused(w) != NULL && !w->url_bar_focused) {
         char *t = field_selected(w);
@@ -782,10 +783,12 @@ static void focus_next_field(browser_window *w, int dir) {
  * recomputes sym/utf8/modifiers from the live xkb_state each time). */
 static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,
                              int n, int ctrl, int shift) {
+    if (w->unlock != NULL) { unlock_key(w, sym, utf8, n, ctrl); return; }
     /* F12 opens / closes the Freebug developer console (second window). Works from the
      * main window regardless of which field is focused; closing it from inside is handled
      * in freebug_handle_key. */
     if (sym == XKB_KEY_F12) { freebug_toggle(w); return; }
+    if (ctrl && shift && (sym == XKB_KEY_l || sym == XKB_KEY_L)) { lock_now(w); return; }
     if (debug_key(w, sym, shift)) return;
     if (sym == XKB_KEY_Escape && w->insp_picking) { inspect_pick_mode(w, 0); return; }
     if (ctrl && shift && (sym == XKB_KEY_C || sym == XKB_KEY_c)) { inspect_pick_mode(w, !w->insp_picking); return; }
@@ -1245,7 +1248,7 @@ static void key_repeat_arm(browser_window *w, uint32_t key) {
 }
 
 /* Disarms repeat (key released, or a non-repeatable key was pressed). */
-static void key_repeat_stop(browser_window *w) {
+void key_repeat_stop(browser_window *w) {
     w->repeat_key = 0;
     if (w->repeat_timer_fd < 0) return;
     struct itimerspec off;
@@ -1284,6 +1287,7 @@ static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
         key_released(w, key);
         return;
     }
+    if (lock_used(w)) return;
     w->key_now = key;
 
     xkb_keysym_t sym = xkb_state_key_get_one_sym(w->xkb_state, key + 8);

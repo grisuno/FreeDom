@@ -93,6 +93,17 @@ static void test_state_is_shown(void **state) {
     assert_int_equal(item(STP_ACT_OPT, STP_OPT_IMAGES)->on, 1);
     assert_int_equal(item(STP_ACT_OPT, STP_OPT_CSS)->on, 0);
     assert_string_equal(item(STP_ACT_ZOOM, 0)->label, "110%");
+    static const stp_cat SAID[] = { STP_CAT_PRIVACY, STP_CAT_ABOUT };
+    for (size_t c = 0; c < 2; ++c) {
+        s.cat = SAID[c];
+        s.build = "abc";
+        s.logs_note = NULL;
+        stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+        const int before = (int)L.n;
+        s.logs_note = "old";
+        stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
+        assert_int_equal(L.n, before + 1);
+    }
     s.cat = STP_CAT_EXTENSIONS;
     stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
     assert_int_equal(item(STP_ACT_EXT, 0)->on, 1);
@@ -183,6 +194,86 @@ static void test_sites(void **state) {
     stp_build(&s, 1000.0, 0.0, measure, NULL, &L);
     assert_int_equal(stp_find(&L, STP_ACT_HOST_DEL, STP_MAX_HOSTS), -1);
     assert_true(stp_find(&L, STP_ACT_OPT, STP_OPT_AA_RES) >= 0);  /* what follows still fits */
+}
+
+/* The master password: what can be typed and pressed follows whether there is one (spec/profile.md 6). */
+static void test_master_password(void **state) {
+    (void)state;
+    stp_state s = base(STP_CAT_PRIVACY);
+    s.pw_note = "note";
+    for (double w = 300.0; w <= 1600.0; w += 100.0) {
+        for (int k = STP_LOCK_NONE; k <= STP_LOCK_NA; ++k) {
+            s.lock = (stp_lock)k;
+            stp_build(&s, w, 0.0, measure, NULL, &L);
+            check_geometry(w);
+            assert_int_equal(stp_find(&L, STP_ACT_FIELD, STP_F_PW) >= 0, k == STP_LOCK_SET);
+            assert_int_equal(stp_find(&L, STP_ACT_PW_REMOVE, 0) >= 0, k == STP_LOCK_SET);
+            assert_int_equal(stp_find(&L, STP_ACT_PW_SAVE, 0) >= 0, k != STP_LOCK_NA);
+            assert_int_equal(stp_find(&L, STP_ACT_FIELD, STP_F_PW_NEW) >= 0, k != STP_LOCK_NA);
+            assert_int_equal(stp_find(&L, STP_ACT_FIELD, STP_F_PW_AGAIN) >= 0, k != STP_LOCK_NA);
+            assert_true(has_label("note"));
+            for (int i = 0; i < L.n; ++i)
+                assert_int_equal(L.it[i].secret, L.it[i].act == STP_ACT_FIELD && L.it[i].arg >= STP_F_PW && L.it[i].arg <= STP_F_PW_AGAIN);
+        }
+    }
+}
+
+static void test_where_the_lists_are_kept(void **state) {
+    (void)state;
+    static const stp_cat CAT[] = { STP_CAT_SITES, STP_CAT_PRIVACY };
+    for (int c = 0; c < 2; ++c)
+        for (int home = STP_LISTS_FILES; home <= STP_LISTS_SESSION; ++home)
+            for (int files = 0; files < 2; ++files) {
+                stp_state s = base(CAT[c]);
+                s.lists_home = (stp_lists)home;
+                s.lists_files = files;
+                s.lists_note = "moved";
+                stp_build(&s, 700.0, 0.0, measure, NULL, &L);
+                check_geometry(700.0);
+                int plain = home == STP_LISTS_FILES || (home == STP_LISTS_SEALED && files);
+                assert_int_equal(stp_find(&L, STP_ACT_LISTS_SEAL, 0) >= 0, plain);
+                assert_int_equal(stp_find(&L, STP_ACT_LISTS_FILES, 0) >= 0, c == 0 && home == STP_LISTS_SEALED && !files);
+                assert_true(has_label("moved"));
+            }
+}
+
+static void test_locking_a_running_window(void **state) {
+    (void)state;
+    static const int MIN[] = { 0, 1, 5, 15, 60 };
+    stp_state s = base(STP_CAT_PRIVACY);
+    for (int set = 0; set < 2; ++set) {
+        s.lock = set ? STP_LOCK_SET : STP_LOCK_NONE;
+        s.lock_minutes = 5;
+        stp_build(&s, 700.0, 0.0, measure, NULL, &L);
+        check_geometry(700.0);
+        assert_int_equal(stp_find(&L, STP_ACT_OPT, STP_OPT_LOCK_DROP) >= 0, set);
+        for (size_t i = 0; i < sizeof MIN / sizeof MIN[0]; ++i) {
+            int at = stp_find(&L, STP_ACT_LOCK_AFTER, MIN[i]);
+            assert_int_equal(at >= 0, set);
+            if (set) assert_int_equal(L.it[at].on != 0, MIN[i] == 5);
+        }
+    }
+    /* there is no way round it: only the password, or closing Freedom */
+    stp_build_unlock(NULL, 1, 800.0, 600.0, measure, NULL, &L);
+    assert_true(stp_find(&L, STP_ACT_UNLOCK, 0) >= 0 && stp_find(&L, STP_ACT_QUIT, 0) >= 0);
+    assert_int_equal(stp_find(&L, STP_ACT_UNLOCK_SKIP, 0), -1);
+}
+
+static void test_unlock_screen(void **state) {
+    (void)state;
+    for (double w = 260.0; w <= 1900.0; w += 164.0)
+        for (double h = 100.0; h <= 1100.0; h += 200.0) {
+            stp_build_unlock(h > 400.0 ? "That is not the password." : NULL, 0, w, h, measure, NULL, &L);
+            assert_true(L.side_w == 0.0);
+            check_geometry(w);
+            assert_true(item(STP_ACT_FIELD, STP_F_PW)->secret);
+            (void)item(STP_ACT_UNLOCK, 0); (void)item(STP_ACT_UNLOCK_SKIP, 0); (void)item(STP_ACT_QUIT, 0);
+            assert_int_equal(has_label("That is not the password."), h > 400.0);
+            assert_true(L.it[0].r.y >= 0.0);
+            if (L.total_h <= h) assert_true(fabs(L.it[0].r.y - (h - L.it[0].r.y - L.it[0].r.h)) < 1.0);
+        }
+    stp_build_unlock(NULL, 0, 800.0, 600.0, NULL, NULL, &L);
+    assert_int_equal(L.n, 0);
 }
 
 static void test_search_spans_categories(void **state) {
@@ -281,6 +372,10 @@ int main(void) {
         cmocka_unit_test(test_extension_remove),
         cmocka_unit_test(test_extension_sources),
         cmocka_unit_test(test_sites),
+        cmocka_unit_test(test_master_password),
+        cmocka_unit_test(test_where_the_lists_are_kept),
+        cmocka_unit_test(test_locking_a_running_window),
+        cmocka_unit_test(test_unlock_screen),
         cmocka_unit_test(test_search_spans_categories),
         cmocka_unit_test(test_scroll_moves_content_not_sidebar),
         cmocka_unit_test(test_keyboard_focus),

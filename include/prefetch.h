@@ -6,6 +6,8 @@
 #endif
 
 #include <stddef.h>
+
+#include "req_meta.h"
 #include <pthread.h>
 
 /*
@@ -43,6 +45,8 @@ typedef enum pf_kind {
 typedef struct pf_ref {
     pf_kind kind;
     char   *url;   /* owned by the pf_list */
+    char    nonce[RQM_NONCE_MAX];   /* the element's, "" = none */
+    int     rp;                     /* its referrerpolicy (rqm_rpolicy), 0 = the document's */
 } pf_ref;
 
 #define PF_MAX_REFS    64   /* anti-DoS cap for the scanner and the pool */
@@ -82,6 +86,8 @@ typedef struct pf_job {
     char        *url;    /* owned by the pool */
     pf_job_state state;
     int          dest;   /* rqm_dest: what the request says it is for */
+    int          rp;                     /* its element's referrerpolicy; a module's graph keeps it */
+    char         nonce[RQM_NONCE_MAX];   /* of its element, "" = none; a module's graph keeps it */
     int          rc;     /* the fetch callback's return value */
     int          status; /* HTTP status when rc == 0 */
     char        *body;   /* owned until taken or finish() */
@@ -102,6 +108,7 @@ typedef struct pf_pool {
     int             started;
     int             closing; /* pf_pool_finish: idle threads exit */
     struct im_map  *imap;    /* the page's import map (owned), NULL = none */
+    rqm_ask         ask;     /* owned: who asks, as the starting thread published it */
     char           *page_url;/* owned; keys are absolute against it (NULL = raw keys) */
     pthread_cond_t  work_cv; /* signalled when a job is added or the pool closes */
 } pf_pool;
@@ -158,6 +165,10 @@ void pf_pool_finish(pf_pool *p);
  * failure -- never refetched); everything else (POST, miss, pool == NULL) goes
  * straight to the inner policy-gated fetcher. The pf_gated_fetch must outlive
  * the tab_load_full call; reset the tab's fetcher to the inner one afterwards. */
+/* What a pf_fetch_fn returns when the asker's own policy refused the request: the pool did not know
+ * the element, so whoever takes it asks again (spec/csp.md). */
+#define PF_REFUSED (-2)
+
 typedef struct pf_gated_fetch {
     pf_fetch_fn inner;
     void       *inner_ctx;

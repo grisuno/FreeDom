@@ -915,7 +915,7 @@ static const char JC_SHIM[] =
     "      if(/^blob:/i.test(abs)){ var b=g.__objectUrl&&g.__objectUrl(abs);"
     "        Promise.resolve().then(function(){ done(b&&b.__b?N.decode(b.__b):null); }); return; }"
     "      if(!/^https?:/i.test(abs)){ Promise.resolve().then(function(){ done(null); }); return; }"
-    "      g.__netGet('image',abs,function(r){"
+    "      g.__netGet('image'+(g.__rpCode?g.__rpCode(el.getAttribute('referrerpolicy')):''),abs,function(r){"
     "        done(r&&r.status>=200&&r.status<300&&r.bodyRaw?N.decode(new Uint8Array(r.bodyRaw)):null); }); }"
     "    function kick(el){ var s=ist(el); if(s.st==='idle'&&s.gen===0){ var u=el.getAttribute('src'); if(u!==null&&u!=='') start(el); } }"
     "    g.__imgWire=function(el,h){ var sa=el.setAttribute;"

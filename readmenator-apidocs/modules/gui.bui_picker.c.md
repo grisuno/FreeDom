@@ -175,7 +175,7 @@ who NULL: the window itself
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`picker_cancel`](#picker_cancel) (gui/bui_shared.h:1225).
+> **Inherited:** Documentation from [`picker_cancel`](#picker_cancel) (gui/bui_shared.h:1250).
 
 *Calls:* [`Animation.finish`](src.shims.waapi.js.md#animation-finish)
 
@@ -259,7 +259,7 @@ int picker_hover(browser_window *w, double x, double y)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`picker_hover`](#picker_hover) (gui/bui_shared.h:1229).
+> **Inherited:** Documentation from [`picker_hover`](#picker_hover) (gui/bui_shared.h:1254).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw), [`fpk_hit`](src.file_picker.c.md#fpk_hit)
 
@@ -286,7 +286,7 @@ css_cursor, -1 none open
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`picker_wheel`](#picker_wheel) (gui/bui_shared.h:1230).
+> **Inherited:** Documentation from [`picker_wheel`](#picker_wheel) (gui/bui_shared.h:1255).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw)
 

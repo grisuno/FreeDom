@@ -1,5 +1,45 @@
-# Subsystem: include (page 4 of 12)
+# Subsystem: include (page 4 of 13)
 Previous: [KB_include_p3.md](KB_include_p3.md)
+
+## include/dnr.h
+- Doc: dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `dnr_request` (struct, line 37)
+  - `dnr_result` (struct, line 48)
+  - `dnr_engine` (type_alias, line 31) `typedef struct dnr_engine dnr_engine;`
+  - `verdict` (type_alias, line 47) `typedef struct dnr_result { dnr_verdict verdict;`
+  - `dnr_new` (function, line 55) `dnr_engine *dnr_new(void);`
+  - `exceeded` (function, line 60) `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
+  - `dnr_finish` (function, line 64) `int dnr_finish(dnr_engine *e);`
+  - `dnr_rule_count` (function, line 66) `size_t dnr_rule_count(const dnr_engine *e);`
+  - `dnr_header_ops` (function, line 75) `size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char...`
+  - `dnr_header_ops_slow` (function, line 77) `size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx...`
+  - `dnr_redirect_paths` (function, line 82) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);`
+  - `dnr_url_filter_match` (function, line 88) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);`
+  - `dnr_type_from_name` (function, line 91) `int dnr_type_from_name(const char *name);`
+  - `dnr_free` (function, line 93) `void dnr_free(dnr_engine *e);`
+  - `FREEDOM_DNR_H` (macro, line 2) `#define FREEDOM_DNR_H`
+  - `DNR_MAX_RULES` (macro, line 18) `#define DNR_MAX_RULES`
+  - `DNR_MAX_FILTER` (macro, line 19) `#define DNR_MAX_FILTER`
+  - `DNR_MAX_DOMAIN_ENTRIES` (macro, line 20) `#define DNR_MAX_DOMAIN_ENTRIES`
+  - `DNR_MAX_EXT_PATH` (macro, line 21) `#define DNR_MAX_EXT_PATH`
+- Depends on: `include/dnr_redirect.h`
+- Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
+
+## include/dnr_redirect.h
+- Doc: drd_parse: Compiles the action.redirect object `node` into a NUL-terminated plan (never holding...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `drd_parse` (function, line 27) `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap);`
+  - `drd_apply` (function, line 31) `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t cap);`
+  - `FREEDOM_DNR_REDIRECT_H` (macro, line 2) `#define FREEDOM_DNR_REDIRECT_H`
+  - `DRD_MAX_URL` (macro, line 19) `#define DRD_MAX_URL`
+  - `DRD_MAX_PLAN` (macro, line 20) `#define DRD_MAX_PLAN`
+- Depends on: `include/dnr_regex.h`, `include/json_lite.h`
+- Imported by: `include/dnr.h`, `src/dnr_redirect.c`
 
 ## include/dnr_regex.h
 - Doc: drx_groups: DRX_OK = 0, DRX_ERR_SYNTAX,   /* outside the accepted subset (isRegexSupported...
@@ -39,7 +79,7 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Symbols:
   - `dom_status` (enum, line 26)
   - `dom_ns` (enum, line 148)
-  - `dom_place` (enum, line 248)
+  - `dom_place` (enum, line 255)
   - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
   - `dom_index` (type_alias, line 42) `typedef struct dom_index dom_index;`
   - `dom_free` (function, line 50) `void dom_free(dom_index *idx);`
@@ -65,26 +105,28 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `DOM` (function, line 190) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
   - `dom_set_sheet_off` (function, line 195) `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);`
   - `dom_sheet_off` (function, line 196) `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
-  - `dom_set_focus` (function, line 200) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
-  - `dom_set_shadow_top` (function, line 204) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
-  - `dom_is_shadow_top` (function, line 205) `int dom_is_shadow_top(const dom_index *idx, dom_node_id node);`
-  - `cycle` (function, line 230) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 257) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 282) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `dom_tree_child_count` (function, line 297) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
-  - `dom_tree_text_content` (function, line 299) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
-  - `index` (function, line 308) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 333) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 340) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 345) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `apply` (function, line 199) `* apply (spec/csp.md): one refused is left empty. NULL: every one may. */ typedef int (*dom_style_ok_fn)(void *ctx...`
+  - `dom_set_style_gate` (function, line 201) `void dom_set_style_gate(dom_index *idx, dom_style_ok_fn ok, void *ctx);`
+  - `dom_set_focus` (function, line 207) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);`
+  - `dom_set_shadow_top` (function, line 211) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);`
+  - `dom_is_shadow_top` (function, line 212) `int dom_is_shadow_top(const dom_index *idx, dom_node_id node);`
+  - `cycle` (function, line 237) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+  - `parent` (function, line 264) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `dom_node_kind` (function, line 289) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
+  - `dom_tree_child_count` (function, line 304) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
+  - `dom_tree_text_content` (function, line 306) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);`
+  - `index` (function, line 315) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 340) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 347) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 352) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
   - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
   - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
   - `DOM_NODE_PAGE` (macro, line 39) `#define DOM_NODE_PAGE`
-  - `DOM_KIND_NONE` (macro, line 273) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 274) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 275) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 276) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 279) `#define DOM_MAX_HANDLES`
+  - `DOM_KIND_NONE` (macro, line 280) `#define DOM_KIND_NONE`
+  - `DOM_KIND_ELEMENT` (macro, line 281) `#define DOM_KIND_ELEMENT`
+  - `DOM_KIND_TEXT` (macro, line 282) `#define DOM_KIND_TEXT`
+  - `DOM_KIND_COMMENT` (macro, line 283) `#define DOM_KIND_COMMENT`
+  - `DOM_MAX_HANDLES` (macro, line 286) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
 - Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/hit_stack.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_named.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
@@ -439,31 +481,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `XPR_ARM_MS` (macro, line 23) `#define XPR_ARM_MS`
 - Depends on: `include/chrome_layout.h`
 - Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_addons.c`, `src/ext_prompt.c`, `tests/test_ext_prompt.c`
-
-## include/fb_cmdline.h
-- Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fbc_history` (struct, line 20)
-  - `fbc_filter` (enum, line 54)
-  - `fbc_history_init` (function, line 27) `void fbc_history_init(fbc_history *h);`
-  - `fbc_history_free` (function, line 28) `void fbc_history_free(fbc_history *h);`
-  - `fbc_history_push` (function, line 31) `int fbc_history_push(fbc_history *h, const char *text, size_t len);`
-  - `fbc_history_prev` (function, line 35) `const char *fbc_history_prev(fbc_history *h, const char *cur, size_t curlen);`
-  - `fbc_history_next` (function, line 38) `const char *fbc_history_next(fbc_history *h);`
-  - `fbc_complete_split` (function, line 42) `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off);`
-  - `fbc_names_expr` (function, line 46) `size_t fbc_names_expr(const char *base, char *out, size_t cap);`
-  - `fbc_complete_pick` (function, line 51) `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen, char *ins, size_t ins_cap, char *list...`
-  - `fbc_filter_passes` (function, line 62) `int fbc_filter_passes(int filter, int level);`
-  - `fbc_filter_next` (function, line 63) `int fbc_filter_next(int filter);`
-  - `fbc_filter_label` (function, line 64) `const char *fbc_filter_label(int filter);`
-  - `FREEDOM_FB_CMDLINE_H` (macro, line 2) `#define FREEDOM_FB_CMDLINE_H`
-  - `FBC_HIST_MAX` (macro, line 15) `#define FBC_HIST_MAX`
-  - `FBC_ENTRY_MAX` (macro, line 16) `#define FBC_ENTRY_MAX`
-  - `FBC_BASE_MAX` (macro, line 17) `#define FBC_BASE_MAX`
-  - `FBC_LIST_NAMES` (macro, line 18) `#define FBC_LIST_NAMES`
-- Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/bui_window.h`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

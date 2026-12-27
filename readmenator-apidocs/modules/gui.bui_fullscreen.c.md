@@ -91,7 +91,7 @@ bui_fullscreen.c (spec/fullscreen.md)
 | `w` | `browser_window *` |  |  |
 | `video` | `int` |  |  |
 
-> **Inherited:** Documentation from [`toggle_fullscreen`](#toggle_fullscreen) (gui/bui_shared.h:153).
+> **Inherited:** Documentation from [`toggle_fullscreen`](#toggle_fullscreen) (gui/bui_shared.h:169).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -142,7 +142,7 @@ void fullscreen_from_page(browser_window *w, uint32_t uid, const char *url, cons
 | `url` | `char *` |  |  |
 | `page` | `tab_page *` |  |  |
 
-> **Inherited:** Documentation from [`fullscreen_from_page`](#fullscreen_from_page) (gui/bui_shared.h:155).
+> **Inherited:** Documentation from [`fullscreen_from_page`](#fullscreen_from_page) (gui/bui_shared.h:171).
 
 *Calls:* [`now_ms`](gui.bui_shared.h.md#now_ms), [`redraw`](gui.bui_shared.h.md#redraw), [`win_enqueue`](gui.bui_shared.h.md#win_enqueue), [`browser_set_status`](src.browser.c.md#browser_set_status)
 
@@ -211,7 +211,7 @@ ms until it wants to run again, -1 = no
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`viewport_step`](#viewport_step) (gui/bui_shared.h:158).
+> **Inherited:** Documentation from [`viewport_step`](#viewport_step) (gui/bui_shared.h:174).
 
 *Calls:* [`gui_viewport_h`](gui.bui_shared.h.md#gui_viewport_h), [`gui_viewport_w`](gui.bui_shared.h.md#gui_viewport_w), [`now_ms`](gui.bui_shared.h.md#now_ms), [`schedule_js_tick`](gui.bui_shared.h.md#schedule_js_tick), [`tab_resize`](src.tab_parent.c.md#tab_resize)
 
@@ -235,7 +235,7 @@ tells the page its window's size; same answer
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`fullscreen_pointer`](#fullscreen_pointer) (gui/bui_shared.h:159).
+> **Inherited:** Documentation from [`fullscreen_pointer`](#fullscreen_pointer) (gui/bui_shared.h:175).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw)
 

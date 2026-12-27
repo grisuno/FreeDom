@@ -1,8 +1,32 @@
-# Symbols (page 3 of 41)
+# Symbols (page 3 of 42)
 Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `field_paste` | function | `gui/bui_field.c:374` | `int field_paste(browser_window *w, const char *text, size_t len)` |
+| `field_press` | function | `gui/bui_field.c:519` | `void field_press(browser_window *w, double x, double y, int shift)` |
+| `field_release` | function | `gui/bui_field.c:557` | `void field_release(browser_window *w)` |
+| `field_select_all` | function | `gui/bui_field.c:401` | `void field_select_all(browser_window *w)` |
+| `field_selected` | function | `gui/bui_field.c:383` | `char *field_selected(const browser_window *w)` |
+| `field_state_free` | function | `gui/bui_field.c:23` | `void field_state_free(ui_input_state *st)` |
+| `field_states_free` | function | `gui/bui_field.c:31` | `void field_states_free(ui_input_state *st, size_t n)` |
+| `field_wheel` | function | `gui/bui_field.c:563` | `int field_wheel(browser_window *w, double x, double y, double dy)` |
+| `fit` | function | `gui/bui_field.c:43` | `static size_t fit(cairo_t *cr, const char *t, size_t n, double maxw)` |
+| `in_view` | function | `gui/bui_field.c:204` | `static double in_view(double scroll, double at, double size, double view, double total)` |
+| `mask_of` | function | `gui/bui_field.c:146` | `static char *mask_of(const char *t, size_t len)` |
+| `mask_pos` | function | `gui/bui_field.c:156` | `static size_t mask_pos(const char *t, size_t len, size_t pos)` |
+| `next_row` | function | `gui/bui_field.c:66` | `static size_t next_row(cairo_t *cr, const char *t, size_t len, size_t off, double maxw)` |
+| `paint_area` | function | `gui/bui_field.c:211` | `static void paint_area(cairo_t *cr, browser_window *w, const rd_block *b, ui_input_state *st, int...` |
+| `paint_caret` | function | `gui/bui_field.c:196` | `static void paint_caret(cairo_t *cr, const browser_window *w, const rd_block *b, double x, double...` |
+| `paint_line` | function | `gui/bui_field.c:248` | `static void paint_line(cairo_t *cr, browser_window *w, const rd_block *b, ui_input_state *st, int...` |
+| `paint_placeholder` | function | `gui/bui_field.c:275` | `static void paint_placeholder(cairo_t *cr, const browser_window *w, const rd_block *b, int author...` |
+| `paint_selection` | function | `gui/bui_field.c:189` | `static void paint_selection(cairo_t *cr, const browser_window *w, double x0, double x1, double y,...` |
+| `pick` | function | `gui/bui_field.c:500` | `static void pick(tf_field *f, int unit, size_t pos)` |
+| `pos_under` | function | `gui/bui_field.c:321` | `static size_t pos_under(browser_window *w, ui_input_state *st, double x, double y)` |
+| `row_edge` | function | `gui/bui_field.c:431` | `static void row_edge(ui_input_state *st, int dir, int extend)` |
+| `row_end` | function | `gui/bui_field.c:128` | `static size_t row_end(const ui_input_state *st, size_t i)` |
+| `row_of` | function | `gui/bui_field.c:117` | `static size_t row_of(const ui_input_state *st, size_t pos)` |
+| `rows_ready` | function | `gui/bui_field.c:106` | `static int rows_ready(cairo_t *cr, ui_input_state *st, double maxw)` |
 | `set_placeholder_color` | function | `gui/bui_field.c:182` | `static void set_placeholder_color(cairo_t *cr, const browser_window *w, const rd_block *b, int au...` |
 | `set_text_color` | function | `gui/bui_field.c:176` | `static void set_text_color(cairo_t *cr, const browser_window *w, const rd_block *b, int author_face)` |
 | `tell` | function | `gui/bui_field.c:357` | `static void tell(browser_window *w, const ui_input_state *st, const char *key, int code, int edited)` |
@@ -128,41 +152,41 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `fbw_toplevel_close` | function | `gui/bui_freebug.c:487` | `static void fbw_toplevel_close(void *data, struct xdg_toplevel *t)` |
 | `fbw_toplevel_configure` | function | `gui/bui_freebug.c:478` | `static void fbw_toplevel_configure(void *data, struct xdg_toplevel *t,                           ...` |
 | `fbw_xdg_surface_configure` | function | `gui/bui_freebug.c:470` | `static void fbw_xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
-| `freebug_complete` | function | `gui/bui_freebug.c:931` | `static void freebug_complete(browser_window *w)` |
-| `freebug_css_apply` | function | `gui/bui_freebug.c:718` | `static void freebug_css_apply(browser_window *w, long line, int toggle)` |
-| `freebug_css_cancel` | function | `gui/bui_freebug.c:700` | `static void freebug_css_cancel(freebug_window *fb)` |
-| `freebug_css_press` | function | `gui/bui_freebug.c:756` | `static void freebug_css_press(browser_window *w, long line, double col)` |
-| `freebug_css_reload` | function | `gui/bui_freebug.c:710` | `static void freebug_css_reload(browser_window *w)` |
-| `freebug_debug_changed` | function | `gui/bui_freebug.c:826` | `void freebug_debug_changed(browser_window *w, int was_stopped)` |
+| `freebug_complete` | function | `gui/bui_freebug.c:932` | `static void freebug_complete(browser_window *w)` |
+| `freebug_css_apply` | function | `gui/bui_freebug.c:719` | `static void freebug_css_apply(browser_window *w, long line, int toggle)` |
+| `freebug_css_cancel` | function | `gui/bui_freebug.c:701` | `static void freebug_css_cancel(freebug_window *fb)` |
+| `freebug_css_press` | function | `gui/bui_freebug.c:757` | `static void freebug_css_press(browser_window *w, long line, double col)` |
+| `freebug_css_reload` | function | `gui/bui_freebug.c:711` | `static void freebug_css_reload(browser_window *w)` |
+| `freebug_debug_changed` | function | `gui/bui_freebug.c:827` | `void freebug_debug_changed(browser_window *w, int was_stopped)` |
 | `freebug_destroy` | function | `gui/bui_freebug.c:535` | `void freebug_destroy(browser_window *w)` |
 | `freebug_ensure_buffer` | function | `gui/bui_freebug.c:21` | `static int freebug_ensure_buffer(freebug_window *fb)` |
-| `freebug_eval` | function | `gui/bui_freebug.c:879` | `static void freebug_eval(browser_window *w)` |
-| `freebug_geometry_sent` | function | `gui/bui_freebug.c:744` | `void freebug_geometry_sent(browser_window *w)` |
-| `freebug_handle_key` | function | `gui/bui_freebug.c:961` | `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,                                const...` |
+| `freebug_eval` | function | `gui/bui_freebug.c:880` | `static void freebug_eval(browser_window *w)` |
+| `freebug_geometry_sent` | function | `gui/bui_freebug.c:745` | `void freebug_geometry_sent(browser_window *w)` |
+| `freebug_handle_key` | function | `gui/bui_freebug.c:962` | `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,                                const...` |
 | `freebug_hide` | function | `gui/bui_freebug.c:452` | `static void freebug_hide(browser_window *w)` |
-| `freebug_idle` | function | `gui/bui_freebug.c:748` | `void freebug_idle(browser_window *w)` |
-| `freebug_inspect` | function | `gui/bui_freebug.c:845` | `void freebug_inspect(browser_window *w, dom_node_id node, double x, double y)` |
+| `freebug_idle` | function | `gui/bui_freebug.c:749` | `void freebug_idle(browser_window *w)` |
+| `freebug_inspect` | function | `gui/bui_freebug.c:846` | `void freebug_inspect(browser_window *w, dom_node_id node, double x, double y)` |
 | `freebug_is_open` | function | `gui/bui_freebug.c:550` | `int freebug_is_open(const browser_window *w)` |
 | `freebug_owns_surface` | function | `gui/bui_freebug.c:546` | `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)` |
 | `freebug_paint` | function | `gui/bui_freebug.c:219` | `static void freebug_paint(freebug_window *fb)` |
-| `freebug_pane_refresh` | function | `gui/bui_freebug.c:611` | `static void freebug_pane_refresh(browser_window *w)` |
-| `freebug_panes_invalidate` | function | `gui/bui_freebug.c:814` | `void freebug_panes_invalidate(browser_window *w)` |
-| `freebug_peek` | function | `gui/bui_freebug.c:840` | `int freebug_peek(browser_window *w, dom_node_id node, double x, double y)` |
-| `freebug_pick` | function | `gui/bui_freebug.c:678` | `static int freebug_pick(browser_window *w, fbp_pick what, long n, double px, double py)` |
-| `freebug_pick_eval` | function | `gui/bui_freebug.c:660` | `static char *freebug_pick_eval(browser_window *w, fbp_pick what, long n, double px, double py)` |
-| `freebug_pointer_axis` | function | `gui/bui_freebug.c:1075` | `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)` |
-| `freebug_pointer_button` | function | `gui/bui_freebug.c:1018` | `void freebug_pointer_button(browser_window *w, uint32_t serial,                                  ...` |
-| `freebug_pointer_motion` | function | `gui/bui_freebug.c:1053` | `void freebug_pointer_motion(browser_window *w)` |
-| `freebug_press_line` | function | `gui/bui_freebug.c:859` | `static void freebug_press_line(browser_window *w)` |
+| `freebug_pane_refresh` | function | `gui/bui_freebug.c:612` | `static void freebug_pane_refresh(browser_window *w)` |
+| `freebug_panes_invalidate` | function | `gui/bui_freebug.c:815` | `void freebug_panes_invalidate(browser_window *w)` |
+| `freebug_peek` | function | `gui/bui_freebug.c:841` | `int freebug_peek(browser_window *w, dom_node_id node, double x, double y)` |
+| `freebug_pick` | function | `gui/bui_freebug.c:679` | `static int freebug_pick(browser_window *w, fbp_pick what, long n, double px, double py)` |
+| `freebug_pick_eval` | function | `gui/bui_freebug.c:661` | `static char *freebug_pick_eval(browser_window *w, fbp_pick what, long n, double px, double py)` |
+| `freebug_pointer_axis` | function | `gui/bui_freebug.c:1076` | `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)` |
+| `freebug_pointer_button` | function | `gui/bui_freebug.c:1019` | `void freebug_pointer_button(browser_window *w, uint32_t serial,                                  ...` |
+| `freebug_pointer_motion` | function | `gui/bui_freebug.c:1054` | `void freebug_pointer_motion(browser_window *w)` |
+| `freebug_press_line` | function | `gui/bui_freebug.c:860` | `static void freebug_press_line(browser_window *w)` |
 | `freebug_redraw` | function | `gui/bui_freebug.c:448` | `void freebug_redraw(browser_window *w)` |
 | `freebug_redraw_fb` | function | `gui/bui_freebug.c:439` | `static void freebug_redraw_fb(freebug_window *fb)` |
 | `freebug_repl_worker` | function | `gui/bui_freebug.c:557` | `static tab *freebug_repl_worker(browser_window *w)` |
-| `freebug_script_press` | function | `gui/bui_freebug.c:773` | `static void freebug_script_press(browser_window *w, long line)` |
-| `freebug_set_editor` | function | `gui/bui_freebug.c:654` | `static void freebug_set_editor(freebug_window *fb, const char *s)` |
-| `freebug_set_tab` | function | `gui/bui_freebug.c:795` | `static void freebug_set_tab(browser_window *w, int which)` |
+| `freebug_script_press` | function | `gui/bui_freebug.c:774` | `static void freebug_script_press(browser_window *w, long line)` |
+| `freebug_set_editor` | function | `gui/bui_freebug.c:655` | `static void freebug_set_editor(freebug_window *fb, const char *s)` |
+| `freebug_set_tab` | function | `gui/bui_freebug.c:796` | `static void freebug_set_tab(browser_window *w, int which)` |
 | `freebug_show` | function | `gui/bui_freebug.c:497` | `void freebug_show(browser_window *w)` |
 | `freebug_toggle` | function | `gui/bui_freebug.c:530` | `void freebug_toggle(browser_window *w)` |
-| `freebug_touch_page` | function | `gui/bui_freebug.c:598` | `void freebug_touch_page(browser_window *w)` |
+| `freebug_touch_page` | function | `gui/bui_freebug.c:599` | `void freebug_touch_page(browser_window *w)` |
 | `sees` | function | `gui/bui_freebug.c:565` | `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);` |
 | `answer_page` | function | `gui/bui_fullscreen.c:33` | `static void answer_page(browser_window *w, int ok)` |
 | `chrome_hidden` | function | `gui/bui_fullscreen.c:13` | `int chrome_hidden(const browser_window *w)` |
@@ -373,10 +397,10 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `COPY_PNG` | macro | `gui/bui_keys.c:14` | `#define COPY_PNG` |
 | `_GNU_SOURCE` | macro | `gui/bui_keys.c:6` | `#define _GNU_SOURCE` |
 | `clipboard_copy` | function | `gui/bui_keys.c:341` | `void clipboard_copy(browser_window *w)` |
-| `clipboard_cut` | function | `gui/bui_keys.c:412` | `void clipboard_cut(browser_window *w)` |
-| `clipboard_from_page` | function | `gui/bui_keys.c:402` | `void clipboard_from_page(browser_window *w, const tab_page *page)` |
-| `clipboard_set` | function | `gui/bui_keys.c:371` | `void clipboard_set(browser_window *w, const char *text)` |
-| `clipboard_set_image` | function | `gui/bui_keys.c:383` | `void clipboard_set_image(browser_window *w, cairo_surface_t *img)` |
+| `clipboard_cut` | function | `gui/bui_keys.c:413` | `void clipboard_cut(browser_window *w)` |
+| `clipboard_from_page` | function | `gui/bui_keys.c:403` | `void clipboard_from_page(browser_window *w, const tab_page *page)` |
+| `clipboard_set` | function | `gui/bui_keys.c:372` | `void clipboard_set(browser_window *w, const char *text)` |
+| `clipboard_set_image` | function | `gui/bui_keys.c:384` | `void clipboard_set_image(browser_window *w, cairo_surface_t *img)` |
 | `control` | function | `gui/bui_keys.c:3` | `* bar control (spec/find_text.md). */ #define _GNU_SOURCE #include "bui_shared.h" static void...` |
 | `data_device_data_offer` | function | `gui/bui_keys.c:48` | `static void data_device_data_offer(void *data, struct wl_data_device *dev,                       ...` |
 | `data_device_drop` | function | `gui/bui_keys.c:89` | `static void data_device_drop(void *d, struct wl_data_device *dev)` |
@@ -389,43 +413,43 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `data_source_cancelled` | function | `gui/bui_keys.c:100` | `static void data_source_cancelled(void *data, struct wl_data_source *src)` |
 | `data_source_send` | function | `gui/bui_keys.c:122` | `static void data_source_send(void *data, struct wl_data_source *src,                             ...` |
 | `data_source_target` | function | `gui/bui_keys.c:139` | `static void data_source_target(void *d, struct wl_data_source *s, const char *m)` |
-| `dispatch_js_event` | function | `gui/bui_keys.c:514` | `void dispatch_js_event(browser_window *w, dom_node_id node_id,                               cons...` |
-| `dispatch_key` | function | `gui/bui_keys.c:751` | `void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *...` |
-| `dispatch_mouse_release` | function | `gui/bui_keys.c:555` | `void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y)` |
+| `dispatch_js_event` | function | `gui/bui_keys.c:515` | `void dispatch_js_event(browser_window *w, dom_node_id node_id,                               cons...` |
+| `dispatch_key` | function | `gui/bui_keys.c:752` | `void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *...` |
+| `dispatch_mouse_release` | function | `gui/bui_keys.c:556` | `void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y)` |
 | `drop_copied_image` | function | `gui/bui_keys.c:148` | `static void drop_copied_image(browser_window *w)` |
 | `fd` | type_alias | `gui/bui_keys.c:105` | `typedef struct paste_job { int fd;` |
-| `fip_click` | function | `gui/bui_keys.c:655` | `int fip_click(browser_window *w, double x, double y)` |
-| `fip_close_bar` | function | `gui/bui_keys.c:585` | `void fip_close_bar(browser_window *w)` |
-| `fip_edited` | function | `gui/bui_keys.c:605` | `static void fip_edited(browser_window *w)` |
-| `fip_focus` | function | `gui/bui_keys.c:565` | `static void fip_focus(browser_window *w)` |
-| `fip_hot_at` | function | `gui/bui_keys.c:670` | `chl_find_part fip_hot_at(const browser_window *w, double x, double y)` |
-| `fip_key` | function | `gui/bui_keys.c:622` | `static int fip_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl,       ...` |
-| `fip_open_bar` | function | `gui/bui_keys.c:574` | `void fip_open_bar(browser_window *w)` |
-| `fip_step` | function | `gui/bui_keys.c:596` | `static void fip_step(browser_window *w, int dir)` |
-| `fip_type` | function | `gui/bui_keys.c:611` | `static void fip_type(browser_window *w, const char *s, size_t n)` |
-| `focus_next_field` | function | `gui/bui_keys.c:765` | `static void focus_next_field(browser_window *w, int dir)` |
+| `fip_click` | function | `gui/bui_keys.c:656` | `int fip_click(browser_window *w, double x, double y)` |
+| `fip_close_bar` | function | `gui/bui_keys.c:586` | `void fip_close_bar(browser_window *w)` |
+| `fip_edited` | function | `gui/bui_keys.c:606` | `static void fip_edited(browser_window *w)` |
+| `fip_focus` | function | `gui/bui_keys.c:566` | `static void fip_focus(browser_window *w)` |
+| `fip_hot_at` | function | `gui/bui_keys.c:671` | `chl_find_part fip_hot_at(const browser_window *w, double x, double y)` |
+| `fip_key` | function | `gui/bui_keys.c:623` | `static int fip_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl,       ...` |
+| `fip_open_bar` | function | `gui/bui_keys.c:575` | `void fip_open_bar(browser_window *w)` |
+| `fip_step` | function | `gui/bui_keys.c:597` | `static void fip_step(browser_window *w, int dir)` |
+| `fip_type` | function | `gui/bui_keys.c:612` | `static void fip_type(browser_window *w, const char *s, size_t n)` |
+| `focus_next_field` | function | `gui/bui_keys.c:766` | `static void focus_next_field(browser_window *w, int dir)` |
 | `freebug_copy_console` | function | `gui/bui_keys.c:171` | `void freebug_copy_console(browser_window *w)` |
-| `handle_key_press` | function | `gui/bui_keys.c:783` | `static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,              ...` |
+| `handle_key_press` | function | `gui/bui_keys.c:784` | `static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,              ...` |
 | `insert_pasted_text` | function | `gui/bui_keys.c:243` | `static void insert_pasted_text(browser_window *w, const char *text, size_t len)` |
-| `key_is_repeatable` | function | `gui/bui_keys.c:1219` | `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)` |
-| `key_mark_sent` | function | `gui/bui_keys.c:722` | `static void key_mark_sent(browser_window *w)` |
-| `key_released` | function | `gui/bui_keys.c:726` | `static void key_released(browser_window *w, uint32_t key)` |
-| `key_repeat_arm` | function | `gui/bui_keys.c:1235` | `static void key_repeat_arm(browser_window *w, uint32_t key)` |
-| `key_repeat_fire` | function | `gui/bui_keys.c:1259` | `void key_repeat_fire(browser_window *w)` |
-| `key_repeat_stop` | function | `gui/bui_keys.c:1248` | `static void key_repeat_stop(browser_window *w)` |
-| `key_sym_to_js_key` | function | `gui/bui_keys.c:457` | `const char *key_sym_to_js_key(xkb_keysym_t sym)` |
-| `key_sym_to_keycode` | function | `gui/bui_keys.c:484` | `int key_sym_to_keycode(xkb_keysym_t sym)` |
-| `keyboard_enter` | function | `gui/bui_keys.c:442` | `static void keyboard_enter(void *d, struct wl_keyboard *kbd, uint32_t s,                         ...` |
-| `keyboard_key` | function | `gui/bui_keys.c:1273` | `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,                   ...` |
-| `keyboard_keymap` | function | `gui/bui_keys.c:421` | `static void keyboard_keymap(void *data, struct wl_keyboard *kbd,                             uint...` |
-| `keyboard_leave` | function | `gui/bui_keys.c:449` | `static void keyboard_leave(void *d, struct wl_keyboard *kbd, uint32_t s, struct wl_surface *sf)` |
-| `keyboard_modifiers` | function | `gui/bui_keys.c:1315` | `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,                  ...` |
-| `keyboard_repeat_info` | function | `gui/bui_keys.c:1324` | `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)` |
+| `key_is_repeatable` | function | `gui/bui_keys.c:1222` | `static int key_is_repeatable(xkb_keysym_t sym, int n, int ctrl)` |
+| `key_mark_sent` | function | `gui/bui_keys.c:723` | `static void key_mark_sent(browser_window *w)` |
+| `key_released` | function | `gui/bui_keys.c:727` | `static void key_released(browser_window *w, uint32_t key)` |
+| `key_repeat_arm` | function | `gui/bui_keys.c:1238` | `static void key_repeat_arm(browser_window *w, uint32_t key)` |
+| `key_repeat_fire` | function | `gui/bui_keys.c:1262` | `void key_repeat_fire(browser_window *w)` |
+| `key_repeat_stop` | function | `gui/bui_keys.c:1251` | `void key_repeat_stop(browser_window *w)` |
+| `key_sym_to_js_key` | function | `gui/bui_keys.c:458` | `const char *key_sym_to_js_key(xkb_keysym_t sym)` |
+| `key_sym_to_keycode` | function | `gui/bui_keys.c:485` | `int key_sym_to_keycode(xkb_keysym_t sym)` |
+| `keyboard_enter` | function | `gui/bui_keys.c:443` | `static void keyboard_enter(void *d, struct wl_keyboard *kbd, uint32_t s,                         ...` |
+| `keyboard_key` | function | `gui/bui_keys.c:1276` | `static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,                   ...` |
+| `keyboard_keymap` | function | `gui/bui_keys.c:422` | `static void keyboard_keymap(void *data, struct wl_keyboard *kbd,                             uint...` |
+| `keyboard_leave` | function | `gui/bui_keys.c:450` | `static void keyboard_leave(void *d, struct wl_keyboard *kbd, uint32_t s, struct wl_surface *sf)` |
+| `keyboard_modifiers` | function | `gui/bui_keys.c:1319` | `static void keyboard_modifiers(void *data, struct wl_keyboard *kbd, uint32_t s,                  ...` |
+| `keyboard_repeat_info` | function | `gui/bui_keys.c:1328` | `static void keyboard_repeat_info(void *d, struct wl_keyboard *kbd, int32_t rate, int32_t delay)` |
 | `loop` | function | `gui/bui_keys.c:226` | `* we return to the event loop (without this, the clipboard offer stays queued * and a paste that follows immediately...` |
 | `mime_is_text` | function | `gui/bui_keys.c:17` | `static int mime_is_text(const char *mime)` |
-| `mouse_item` | function | `gui/bui_keys.c:531` | `static void mouse_item(browser_window *w, iq_item *it, dom_node_id node_id, const char *event_typ...` |
+| `mouse_item` | function | `gui/bui_keys.c:532` | `static void mouse_item(browser_window *w, iq_item *it, dom_node_id node_id, const char *event_typ...` |
 | `offer_copy` | function | `gui/bui_keys.c:155` | `static void offer_copy(browser_window *w)` |
-| `page_key_default` | function | `gui/bui_keys.c:678` | `void page_key_default(browser_window *w, xkb_keysym_t sym)` |
+| `page_key_default` | function | `gui/bui_keys.c:679` | `void page_key_default(browser_window *w, xkb_keysym_t sym)` |
 | `paste_job` | struct | `gui/bui_keys.c:105` | `` |
 | `paste_write` | function | `gui/bui_keys.c:107` | `static void *paste_write(void *arg)` |
 | `BALANCE_MAX_LINES` | macro | `gui/bui_layout.h:652` | `#define BALANCE_MAX_LINES` |
@@ -472,29 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `RC_OOF_PENDING` | macro | `gui/bui_layout.h:681` | `#define RC_OOF_PENDING` |
 | `RC_TABLE_SOLVED_N` | macro | `gui/bui_layout.h:224` | `#define RC_TABLE_SOLVED_N` |
 | `ROW_PAINT_ALL` | macro | `gui/bui_layout.h:739` | `#define ROW_PAINT_ALL` |
-| `ROW_PAINT_BAND` | macro | `gui/bui_layout.h:740` | `#define ROW_PAINT_BAND` |
-| `ROW_PAINT_CONTENT` | macro | `gui/bui_layout.h:741` | `#define ROW_PAINT_CONTENT` |
-| `TIMING_QUIET_MS` | macro | `gui/bui_layout.h:896` | `#define TIMING_QUIET_MS` |
-| `block_id` | type_alias | `gui/bui_layout.h:341` | `typedef struct rc_open_box { int block_id;` |
-| `bui_mask_ctx` | struct | `gui/bui_layout.h:754` | `` |
-| `bullet` | type_alias | `gui/bui_layout.h:24` | `typedef struct rc_frag { int bullet;` |
-| `cid` | type_alias | `gui/bui_layout.h:216` | `typedef struct rc_table_ctx { int cid;` |
-| `col` | type_alias | `gui/bui_layout.h:704` | `typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];` |
-| `col_founder_box` | type_alias | `gui/bui_layout.h:463` | `typedef struct rc_state { /* Inside a float band column whose width was SHRUNK TO FIT: the float * founder's own box...` |
-| `cont_id` | type_alias | `gui/bui_layout.h:239` | `typedef struct rc_grow_cont { int cont_id;` |
-| `family` | type_alias | `gui/bui_layout.h:589` | `typedef struct rc_ext { int family;` |
-| `frag_hit` | struct | `gui/bui_layout.h:822` | `` |
-| `frame_tgt` | struct | `gui/bui_layout.h:831` | `` |
-| `freebug_window` | struct | `gui/bui_layout.h:860` | `` |
-| `h` | type_alias | `gui/bui_layout.h:135` | `typedef struct rc_box { double x, top, w, h;` |
-| `it` | function | `gui/bui_layout.h:656` | `* precedes it (CSS 2.1 9.2.2: inline-level wherever it sits);` |
-| `item_sides` | struct | `gui/bui_layout.h:632` | `` |
-| `key` | type_alias | `gui/bui_layout.h:697` | `typedef struct rc_defer_col { int key;` |
-| `kind` | type_alias | `gui/bui_layout.h:102` | `typedef struct rc_row { rc_rowkind kind;` |
-| `mr` | type_alias | `gui/bui_layout.h:632` | `typedef struct item_sides { double ml, mr;` |
-| `node` | type_alias | `gui/bui_layout.h:821` | `typedef struct frag_hit { dom_node_id node;` |
-| `noof` | type_alias | `gui/bui_layout.h:227` | `typedef struct rc_grow_item { size_t row0, nrow, box0, nbox, oof0, noof;` |
-| `on` | type_alias | `gui/bui_layout.h:101` | `typedef struct rc_view { int on;` |
-| `png_flow_ctx` | struct | `gui/bui_layout.h:807` | `` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

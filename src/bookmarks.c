@@ -4,6 +4,7 @@
  * Nodes live in one array and an id is an index into it; a removed slot goes to a free list. Two
  * hash indexes answer "is this address bookmarked" and "does this folder have it" without a walk.
  */
+#define _DEFAULT_SOURCE
 
 #define _POSIX_C_SOURCE 200809L   /* strdup */
 
@@ -139,12 +140,17 @@ bm_tree *bm_new(void) {
     return t;
 }
 
+static void wiped(char *s) {
+    if (s != NULL) explicit_bzero(s, strlen(s));
+    free(s);
+}
+
 void bm_free(bm_tree *t) {
     if (t == NULL) return;
     for (size_t i = 0; i < t->len; ++i) {
         if (!t->n[i].used) continue;
-        free(t->n[i].title);
-        free(t->n[i].url);
+        wiped(t->n[i].title);
+        wiped(t->n[i].url);
     }
     free(t->n);
     free(t);

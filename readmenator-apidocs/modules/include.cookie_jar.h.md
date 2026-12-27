@@ -1,10 +1,10 @@
 # `include/cookie_jar.h`
 
-> Source: [include/cookie_jar.h:1](../../include/cookie_jar.h#L1) | language `h` | coverage 55.6% | [API index](../index.md)
+> Source: [include/cookie_jar.h:1](../../include/cookie_jar.h#L1) | language `h` | coverage 60.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`cj_site`](#cj_site), [`cj_url_parts`](#cj_url_parts), [`subresource`](#subresource), [`cj_attach`](#cj_attach), [`cj_take`](#cj_take), [`cj_forget`](#cj_forget), [`cj_cookies`](#cj_cookies)
+- **Functions:** [`cj_site`](#cj_site), [`cj_url_parts`](#cj_url_parts), [`subresource`](#subresource), [`cj_foreign`](#cj_foreign), [`cj_attach`](#cj_attach), [`cj_take`](#cj_take), [`cj_forget`](#cj_forget), [`cj_cookies`](#cj_cookies)
 - **Macros:** [`CJ_SITE_MAX`](#cj_site_max)
 
 ## Functions
@@ -75,11 +75,40 @@ Host and path ("/" when empty) of an absolute url.
 
 ---
 
+<a id="cj_foreign"></a>
+
+### `cj_foreign`
+
+`function` | [include/cookie_jar.h:31](../../include/cookie_jar.h#L31)
+
+```c
+int cj_foreign(const char *url, const char *top, const char *asker, int alone);
+```
+
+Nonzero: asker, inside the page top, is not of its site (or alone: opaque, or framed by a stranger) and wants something of that site.
+
+It gets no cookie at all, for it can read the answer. Pure.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `char *` |  |  |
+| `top` | `char *` |  |  |
+| `asker` | `char *` |  |  |
+| `alone` | `int` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`sf_ws_open`](src.secure_fetch.c.md#sf_ws_open)
+
+---
+
 <a id="cj_attach"></a>
 
 ### `cj_attach`
 
-`function` | [include/cookie_jar.h:32](../../include/cookie_jar.h#L32)
+`function` | [include/cookie_jar.h:36](../../include/cookie_jar.h#L36)
 
 ```c
 int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may);
@@ -104,7 +133,7 @@ int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may);
 
 ### `cj_take`
 
-`function` | [include/cookie_jar.h:35](../../include/cookie_jar.h#L35)
+`function` | [include/cookie_jar.h:39](../../include/cookie_jar.h#L39)
 
 ```c
 void cj_take(const char *jar, const char *url, const char *set_cookies, int how);
@@ -129,7 +158,7 @@ After the answer: its Set-Cookie values, one per line.
 
 ### `cj_forget`
 
-`function` | [include/cookie_jar.h:38](../../include/cookie_jar.h#L38)
+`function` | [include/cookie_jar.h:42](../../include/cookie_jar.h#L42)
 
 ```c
 void cj_forget(const char *jar, const char *url);
@@ -150,7 +179,7 @@ Every cookie of url's site in one jar goes.
 
 ### `cj_cookies`
 
-`function` | [include/cookie_jar.h:41](../../include/cookie_jar.h#L41)
+`function` | [include/cookie_jar.h:45](../../include/cookie_jar.h#L45)
 
 ```c
 char *cj_cookies(const char *jar, const char *url, int http_only, ck_samesite may);

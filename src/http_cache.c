@@ -227,16 +227,9 @@ static uint8_t *read_file(const char *path, size_t max, size_t *len) {
     return buf;
 }
 
-hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN]) {
-    if (out == NULL || dir == NULL || wrap == NULL) return HC_ERR_ARG;
-    *out = NULL;
-    if (dir[0] == '\0' || strlen(dir) >= sizeof ((hc_store *)0)->dir - 64) return HC_ERR_ARG;
-    if (mkdir(dir, 0700) != 0 && errno != EEXIST) return HC_ERR_IO;
-    hc_store *s = (hc_store *)calloc(1, sizeof *s);
-    if (s == NULL) return HC_ERR_OOM;
-    memcpy(s->dir, dir, strlen(dir) + 1);
-    memcpy(s->wrap, wrap, LS_KEY_LEN);
-    pthread_mutex_init(&s->lock, NULL);
+/* The keys of a store from the profile's. fresh: a key file that does not open is made anew, over an
+ * emptied directory; it is only a cache, and nobody could open those blobs. */
+static hc_status keys_load(hc_store *s, const uint8_t wrap[LS_KEY_LEN], int fresh) {
     /* The name key is its own derivation, so the file names never expose the wrap key itself. */
     static const char label[] = "freedom-hc-name-v1";
     EVP_MD_CTX *md = EVP_MD_CTX_new();
@@ -246,10 +239,11 @@ hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN
           && EVP_DigestUpdate(md, wrap, LS_KEY_LEN) == 1
           && EVP_DigestFinal_ex(md, s->name_key, &dl) == 1;
     EVP_MD_CTX_free(md);
-    if (!ok) { free(s); return HC_ERR_CRYPTO; }
+    if (!ok) return HC_ERR_CRYPTO;
+    memcpy(s->wrap, wrap, LS_KEY_LEN);
 
     char kp[1100];
-    snprintf(kp, sizeof kp, "%s/%s", dir, HC_KEY_FILE);
+    snprintf(kp, sizeof kp, "%s/%s", s->dir, HC_KEY_FILE);
     uint8_t *der = NULL;
     size_t dlen = 0;
     if (ds_read(kp, wrap, &der, &dlen) == DS_OK) {
@@ -257,23 +251,53 @@ hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN
         ds_free(der, dlen);
         if (ps != PQS_OK) s->keys = NULL;
     }
-    if (s->keys == NULL) {
-        /* No usable key (first run, or the profile key changed): it is only a cache, so
-         * start clean instead of keeping blobs nobody can open. */
-        remove_entries(dir);
-        if (pqs_generate(&s->keys) != PQS_OK) { free(s); return HC_ERR_CRYPTO; }
-        uint8_t *nd = NULL;
-        size_t nl = 0;
-        if (pqs_export(s->keys, &nd, &nl) != PQS_OK
-            || ds_write(kp, wrap, LS_AEAD_CHACHA20_POLY1305, nd, nl) != DS_OK) {
-            pqs_buf_free(nd, nl);
-            pqs_free(s->keys); free(s);
-            return HC_ERR_IO;
-        }
-        pqs_buf_free(nd, nl);
-    }
+    if (s->keys != NULL) return HC_OK;
+    if (!fresh) return HC_ERR_CRYPTO;
+    remove_entries(s->dir);
+    if (pqs_generate(&s->keys) != PQS_OK) { s->keys = NULL; return HC_ERR_CRYPTO; }
+    uint8_t *nd = NULL;
+    size_t nl = 0;
+    ok = pqs_export(s->keys, &nd, &nl) == PQS_OK && ds_write(kp, wrap, LS_AEAD_CHACHA20_POLY1305, nd, nl) == DS_OK;
+    pqs_buf_free(nd, nl);
+    return ok ? HC_OK : HC_ERR_IO;
+}
+
+static void keys_wipe(hc_store *s) {
+    pqs_free(s->keys);
+    s->keys = NULL;
+    OPENSSL_cleanse(s->wrap, sizeof s->wrap);
+    OPENSSL_cleanse(s->name_key, sizeof s->name_key);
+}
+
+hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN]) {
+    if (out == NULL || dir == NULL || wrap == NULL) return HC_ERR_ARG;
+    *out = NULL;
+    if (dir[0] == '\0' || strlen(dir) >= sizeof ((hc_store *)0)->dir - 64) return HC_ERR_ARG;
+    if (mkdir(dir, 0700) != 0 && errno != EEXIST) return HC_ERR_IO;
+    hc_store *s = (hc_store *)calloc(1, sizeof *s);
+    if (s == NULL) return HC_ERR_OOM;
+    memcpy(s->dir, dir, strlen(dir) + 1);
+    pthread_mutex_init(&s->lock, NULL);
+    hc_status st = keys_load(s, wrap, 1);
+    if (st != HC_OK) { hc_close(s); return st; }
     *out = s;
     return HC_OK;
+}
+
+void hc_suspend(hc_store *s) {
+    if (s == NULL) return;
+    pthread_mutex_lock(&s->lock);
+    keys_wipe(s);
+    pthread_mutex_unlock(&s->lock);
+}
+
+hc_status hc_resume(hc_store *s, const uint8_t wrap[LS_KEY_LEN]) {
+    if (s == NULL || wrap == NULL) return HC_ERR_ARG;
+    pthread_mutex_lock(&s->lock);
+    hc_status st = s->keys != NULL ? HC_OK : keys_load(s, wrap, 0);
+    if (st != HC_OK) keys_wipe(s);
+    pthread_mutex_unlock(&s->lock);
+    return st;
 }
 
 void hc_close(hc_store *s) {
@@ -301,6 +325,7 @@ static int meta_ok(const hc_meta *m) {
 /* Serializes meta + body, seals it, writes it atomically. */
 static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
                              const uint8_t *body, size_t body_len) {
+    if (s->keys == NULL) return HC_MISS;             /* suspended */
     char head[HC_URL_MAX + HC_TYPE_MAX + 5 * HC_VAL_MAX + 128];
     int hn = snprintf(head, sizeof head, HC_MAGIC "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%lld\n\n",
                       m->final_url, m->content_type, m->etag, m->last_modified,
@@ -326,6 +351,7 @@ static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
 /* Reads and opens an entry; a file that does not open is removed (a miss, never data). */
 static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,
                             size_t *body_len) {
+    if (s->keys == NULL) return HC_MISS;             /* suspended: not a file that fails to open */
     size_t fl = 0;
     uint8_t *file = read_file(path, HC_MAX_ENTRY + 16384u, &fl);
     if (file == NULL) return HC_MISS;

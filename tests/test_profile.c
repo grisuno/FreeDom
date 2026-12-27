@@ -275,6 +275,182 @@ static void test_null_and_not_ready(void **state) {
     profile_close(&ctx);
 }
 
+/* --- master password (spec 6) --------------------------------------------------- */
+
+static size_t slurp(const char *path, uint8_t *b, size_t cap) {
+    FILE *fp = fopen(path, "rb");
+    assert_non_null(fp);
+    size_t n = fread(b, 1, cap, fp);
+    fclose(fp);
+    return n;
+}
+
+static void saved_theme(const fixture *f, int theme) {
+    profile_ctx c;
+    prefs_state p;
+    prefs_init(&p);
+    p.theme_mode = theme;
+    assert_int_equal(profile_open(&c, f->dir), PROFILE_OK);
+    assert_int_equal(profile_save(&c, &p), PROFILE_OK);
+    profile_close(&c);
+    prefs_free(&p);
+}
+
+static void assert_opens_with(const fixture *f, const char *pw, int theme) {
+    profile_ctx c;
+    prefs_state p;
+    prefs_init(&p);
+    assert_int_equal(profile_unlock(&c, f->dir, pw, strlen(pw)), PROFILE_OK);
+    assert_int_equal(profile_load(&c, &p), PROFILE_OK);
+    assert_int_equal(p.theme_mode, theme);
+    profile_close(&c);
+    prefs_free(&p);
+}
+
+static void test_password_locks_the_profile(void **state) {
+    fixture *f = (fixture *)*state;
+    static const char PW[] = "correct horse";
+    uint8_t plain[256], sealed[256];
+    char kp[512];
+    path_of(f, PROFILE_KEY_FILE, kp, sizeof kp);
+    assert_int_equal(profile_has_password(f->dir), 0);
+    saved_theme(f, 2);
+    size_t np = slurp(kp, plain, sizeof plain);
+    int old = open(kp, O_RDONLY);                       /* who holds the file that was replaced */
+    assert_int_equal(profile_has_password(f->dir), 0);
+    assert_int_equal(profile_set_password(f->dir, NULL, 0, PW, strlen(PW)), PROFILE_OK);
+    assert_int_equal(profile_has_password(f->dir), 1);
+
+    size_t ns = slurp(kp, sealed, sizeof sealed);
+    assert_null(memmem(sealed, ns, plain + LS_SALT_LEN, 8));
+    struct stat st;
+    assert_int_equal(stat(kp, &st), 0);
+    assert_int_equal(st.st_mode & 0777, 0600);
+    uint8_t left[64];
+    ssize_t nl = read(old, left, sizeof left);
+    close(old);
+    for (ssize_t i = 0; i < nl; ++i) assert_int_equal(left[i], 0);
+    assert_int_equal(np, LS_SALT_LEN + LS_KEY_LEN);
+
+    profile_ctx c;
+    memset(&c, 0xAA, sizeof c);
+    assert_int_equal(profile_open(&c, f->dir), PROFILE_ERR_LOCKED);
+    assert_false(c.ready);
+    assert_int_equal(profile_unlock(&c, f->dir, "correct horsf", 13), PROFILE_ERR_AUTH);
+    assert_false(c.ready);
+    assert_int_equal(profile_unlock(&c, f->dir, "", 0), PROFILE_ERR_AUTH);
+    uint8_t again[256];
+    assert_int_equal(slurp(kp, again, sizeof again), ns);
+    assert_memory_equal(again, sealed, ns);
+    assert_opens_with(f, PW, 2);
+}
+
+static void test_password_changes_only_with_the_current_one(void **state) {
+    fixture *f = (fixture *)*state;
+    static const char A[] = "first password", B[] = "second password";
+    uint8_t one[256], two[256];
+    char kp[512];
+    path_of(f, PROFILE_KEY_FILE, kp, sizeof kp);
+    saved_theme(f, 1);
+    assert_int_equal(profile_set_password(f->dir, "ignored", 7, A, strlen(A)), PROFILE_OK);
+    size_t n = slurp(kp, one, sizeof one);
+    assert_int_equal(profile_set_password(f->dir, B, strlen(B), B, strlen(B)), PROFILE_ERR_AUTH);
+    assert_int_equal(profile_set_password(f->dir, NULL, 0, "", 0), PROFILE_ERR_AUTH);
+    assert_int_equal(profile_set_password(f->dir, A, strlen(A), "short", 5), PROFILE_ERR_PASSWORD);
+    char big[PROFILE_PW_MAX + 1];
+    memset(big, 'x', sizeof big);
+    assert_int_equal(profile_set_password(f->dir, A, strlen(A), big, sizeof big), PROFILE_ERR_PASSWORD);
+    assert_int_equal(slurp(kp, two, sizeof two), n);
+    assert_memory_equal(one, two, n);
+
+    assert_int_equal(profile_set_password(f->dir, A, strlen(A), B, strlen(B)), PROFILE_OK);
+    profile_ctx c;
+    assert_int_equal(profile_unlock(&c, f->dir, A, strlen(A)), PROFILE_ERR_AUTH);
+    assert_opens_with(f, B, 1);
+    assert_int_equal(profile_set_password(f->dir, B, strlen(B), "", 0), PROFILE_OK);
+    assert_int_equal(profile_has_password(f->dir), 0);
+    saved_theme(f, 2);                                   /* opens without one again */
+}
+
+static void test_password_of_a_damaged_keyfile(void **state) {
+    fixture *f = (fixture *)*state;
+    static const char PW[] = "correct horse";
+    profile_ctx c;
+    char kp[512];
+    uint8_t b[256];
+    path_of(f, PROFILE_KEY_FILE, kp, sizeof kp);
+    saved_theme(f, 1);
+    assert_int_equal(profile_set_password(f->dir, NULL, 0, PW, strlen(PW)), PROFILE_OK);
+    size_t n = slurp(kp, b, sizeof b);
+    for (int cut = 0; cut < 2; ++cut) {
+        b[0] ^= (uint8_t)(cut ? 0 : 0xFF);
+        FILE *fp = fopen(kp, "wb");
+        assert_non_null(fp);
+        assert_int_equal(fwrite(b, 1, n - (size_t)cut, fp), n - (size_t)cut);
+        fclose(fp);
+        b[0] ^= (uint8_t)(cut ? 0 : 0xFF);
+        assert_int_equal(profile_unlock(&c, f->dir, PW, strlen(PW)), PROFILE_ERR_KEY);
+        assert_int_equal(profile_set_password(f->dir, PW, strlen(PW), PW, strlen(PW)), PROFILE_ERR_KEY);
+        assert_false(c.ready);
+    }
+    assert_int_equal(profile_unlock(NULL, f->dir, PW, 1), PROFILE_ERR_NULL_ARG);
+    assert_int_equal(profile_unlock(&c, f->dir, NULL, 1), PROFILE_ERR_NULL_ARG);
+    assert_int_equal(profile_set_password(NULL, NULL, 0, PW, strlen(PW)), PROFILE_ERR_NULL_ARG);
+}
+
+/* spec 7: a locked window keeps no key, and only its own password brings it back. */
+static void test_suspend_keeps_no_key(void **state) {
+    fixture *f = (fixture *)*state;
+    static const char PW[] = "correct horse", OTHER[] = "another horse";
+    static const uint8_t zero[LS_KEY_LEN];
+    uint8_t was[LS_KEY_LEN], sealed[256], *b = NULL;
+    char kp[512];
+    size_t n = 0;
+    path_of(f, PROFILE_KEY_FILE, kp, sizeof kp);
+    profile_ctx c;
+    assert_int_equal(profile_open(&c, f->dir), PROFILE_OK);
+    assert_int_equal(profile_suspend(&c), -1);           /* nothing could bring it back */
+    assert_true(c.ready);
+    assert_int_equal(profile_write(&c, "x.bin", "data", 4), PROFILE_OK);
+    assert_int_equal(profile_set_password(f->dir, NULL, 0, PW, strlen(PW)), PROFILE_OK);
+    memcpy(was, c.key, sizeof was);
+    assert_int_equal(profile_resume(&c, PW, strlen(PW)), PROFILE_ERR_NULL_ARG);   /* it is open */
+    assert_int_equal(profile_suspend(&c), 0);
+    assert_memory_equal(c.key, zero, sizeof zero);
+    for (size_t i = 0; i + 8 <= sizeof c; ++i) assert_int_not_equal(memcmp((const uint8_t *)&c + i, was, 8), 0);
+    assert_int_equal(profile_suspend(&c), -1);
+    assert_int_not_equal(profile_read(&c, "x.bin", &b, &n), PROFILE_OK);
+    assert_int_not_equal(profile_write(&c, "x.bin", "lost", 4), PROFILE_OK);
+
+    assert_int_equal(profile_resume(&c, OTHER, strlen(OTHER)), PROFILE_ERR_AUTH);
+    assert_false(c.ready);
+    /* No keyfile, a bare one, and another profile's under a password somebody else knows. */
+    size_t len = slurp(kp, sealed, sizeof sealed);
+    assert_int_equal(unlink(kp), 0);
+    assert_int_equal(profile_resume(&c, OTHER, strlen(OTHER)), PROFILE_ERR_KEY);
+    assert_int_equal(access(kp, F_OK), -1);
+    profile_ctx d;
+    assert_int_equal(profile_open(&d, f->dir), PROFILE_OK);
+    assert_int_equal(profile_resume(&c, OTHER, strlen(OTHER)), PROFILE_ERR_KEY);
+    assert_int_equal(profile_set_password(f->dir, NULL, 0, OTHER, strlen(OTHER)), PROFILE_OK);
+    assert_int_equal(profile_resume(&c, OTHER, strlen(OTHER)), PROFILE_ERR_KEY);
+    assert_false(c.ready);
+    assert_memory_equal(c.key, zero, sizeof zero);
+    FILE *fp = fopen(kp, "wb");
+    assert_non_null(fp);
+    assert_int_equal(fwrite(sealed, 1, len, fp), len);
+    fclose(fp);
+
+    assert_int_equal(profile_resume(&c, PW, strlen(PW)), PROFILE_OK);
+    assert_memory_equal(c.key, was, sizeof was);
+    assert_int_equal(profile_read(&c, "x.bin", &b, &n), PROFILE_OK);
+    assert_int_equal(n, 4);
+    assert_memory_equal(b, "data", 4);
+    ls_free(b, n);
+    assert_int_equal(profile_suspend(NULL), -1);
+    assert_int_equal(profile_resume(NULL, PW, 1), PROFILE_ERR_NULL_ARG);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup_teardown(test_open_creates_keyfile, setup, teardown),
@@ -286,6 +462,10 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_tampered_blob_auth_fails, setup, teardown),
         cmocka_unit_test_setup_teardown(test_foreign_key_auth_fails, setup, teardown),
         cmocka_unit_test_setup_teardown(test_null_and_not_ready, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_password_locks_the_profile, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_password_changes_only_with_the_current_one, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_password_of_a_damaged_keyfile, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_suspend_keeps_no_key, setup, teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

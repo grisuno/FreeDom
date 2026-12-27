@@ -1,12 +1,12 @@
 # `src/settings_page.c`
 
-> Source: [src/settings_page.c:1](../../src/settings_page.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [src/settings_page.c:1](../../src/settings_page.c#L1) | language `c` | coverage 53.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cat_info`](#cat_info), [`builder`](#builder), [`flow`](#flow)
-- **Functions:** [`stp_cat_name`](#stp_cat_name), [`stp_cat_title`](#stp_cat_title), [`stp_list_file`](#stp_list_file), [`stp_cat_from_query`](#stp_cat_from_query), [`stp_line_h`](#stp_line_h), [`stp_wrap`](#stp_wrap), [`stp_store_url`](#stp_store_url), [`stp_build`](#stp_build), [`stp_hit`](#stp_hit), [`stp_step`](#stp_step), [`stp_find`](#stp_find)
-- **Macros:** [`PAD_PAGE`](#pad_page), [`PAD_CARD`](#pad_card), [`PAD_CARD_Y`](#pad_card_y), [`GAP_CARD`](#gap_card), [`ROW_PAD`](#row_pad), [`SWITCH_W`](#switch_w), [`RADIO_IND`](#radio_ind), [`CTL_GAP`](#ctl_gap), [`CTL_PAD`](#ctl_pad), [`NAV_PAD`](#nav_pad), [`SEARCH_TOP`](#search_top), [`MAX_SIZE`](#max_size)
+- **Functions:** [`stp_cat_name`](#stp_cat_name), [`stp_cat_title`](#stp_cat_title), [`stp_list_file`](#stp_list_file), [`stp_cat_from_query`](#stp_cat_from_query), [`stp_line_h`](#stp_line_h), [`stp_wrap`](#stp_wrap), [`stp_store_url`](#stp_store_url), [`stp_build`](#stp_build), [`stp_build_unlock`](#stp_build_unlock), [`stp_hit`](#stp_hit), [`stp_step`](#stp_step), [`stp_find`](#stp_find)
+- **Macros:** [`PAD_PAGE`](#pad_page), [`PAD_CARD`](#pad_card), [`PAD_CARD_Y`](#pad_card_y), [`GAP_CARD`](#gap_card), [`ROW_PAD`](#row_pad), [`SWITCH_W`](#switch_w), [`RADIO_IND`](#radio_ind), [`CTL_GAP`](#ctl_gap), [`CTL_PAD`](#ctl_pad), [`NAV_PAD`](#nav_pad), [`SEARCH_TOP`](#search_top), [`UNLOCK_W`](#unlock_w), [`MAX_SIZE`](#max_size)
 
 ## Type Diagram
 
@@ -33,8 +33,11 @@ flowchart LR
     n_src_settings_page_c__stp_line_h(["stp_line_h"])
     n_src_settings_page_c__stp_wrap(["stp_wrap"])
     n_include_utf8_step_h__u8_next["utf8_step.u8_next"]
+    n_src_settings_page_c__stp_build_unlock(["stp_build_unlock"])
+    n_include_js_named_h__field["js_named.field"]
     n_src_settings_page_c__stp_build --> n_src_settings_page_c__stp_line_h
     n_src_settings_page_c__stp_wrap -.-> n_include_utf8_step_h__u8_next
+    n_src_settings_page_c__stp_build_unlock -.-> n_include_js_named_h__field
 ```
 
 ## Structs
@@ -43,7 +46,7 @@ flowchart LR
 
 ### `cat_info`
 
-`struct` `const` | [src/settings_page.c:31](../../src/settings_page.c#L31)
+`struct` `const` | [src/settings_page.c:32](../../src/settings_page.c#L32)
 
 ```c
 typedef struct cat_info { const char *name, *title; } cat_info;
@@ -55,7 +58,7 @@ typedef struct cat_info { const char *name, *title; } cat_info;
 
 ### `builder`
 
-`struct` | [src/settings_page.c:98](../../src/settings_page.c#L98)
+`struct` | [src/settings_page.c:99](../../src/settings_page.c#L99)
 
 ```c
 typedef struct builder
@@ -67,7 +70,7 @@ typedef struct builder
 
 ### `flow`
 
-`struct` | [src/settings_page.c:228](../../src/settings_page.c#L228)
+`struct` | [src/settings_page.c:229](../../src/settings_page.c#L229)
 
 ```c
 typedef struct flow { double x; } flow;
@@ -85,7 +88,7 @@ Controls of one line, left to right, wrapping when the line is full.
 
 #### `flow.x`
 
-`type_alias` | [src/settings_page.c:228](../../src/settings_page.c#L228)
+`type_alias` | [src/settings_page.c:229](../../src/settings_page.c#L229)
 
 ```c
 typedef struct flow { double x;
@@ -101,7 +104,7 @@ Controls of one line, left to right, wrapping when the line is full.
 
 ### `stp_cat_name`
 
-`function` `const` | [src/settings_page.c:45](../../src/settings_page.c#L45)
+`function` `const` | [src/settings_page.c:46](../../src/settings_page.c#L46)
 
 ```c
 const char *stp_cat_name(stp_cat c)
@@ -117,7 +120,7 @@ The name of a category ("general"), never NULL, and its title.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:208).
+> **Inherited:** Documentation from [`stp_cat_name`](#stp_cat_name) (include/settings_page.h:238).
 
 ---
 
@@ -125,7 +128,7 @@ The name of a category ("general"), never NULL, and its title.
 
 ### `stp_cat_title`
 
-`function` `const` | [src/settings_page.c:49](../../src/settings_page.c#L49)
+`function` `const` | [src/settings_page.c:50](../../src/settings_page.c#L50)
 
 ```c
 const char *stp_cat_title(stp_cat c)
@@ -145,7 +148,7 @@ const char *stp_cat_title(stp_cat c)
 
 ### `stp_list_file`
 
-`function` `const` | [src/settings_page.c:53](../../src/settings_page.c#L53)
+`function` `const` | [src/settings_page.c:54](../../src/settings_page.c#L54)
 
 ```c
 const char *stp_list_file(stp_list l)
@@ -161,7 +164,7 @@ The file behind a list ("allow.conf"), never NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:212).
+> **Inherited:** Documentation from [`stp_list_file`](#stp_list_file) (include/settings_page.h:242).
 
 ---
 
@@ -169,7 +172,7 @@ The file behind a list ("allow.conf"), never NULL.
 
 ### `stp_cat_from_query`
 
-`function` | [src/settings_page.c:57](../../src/settings_page.c#L57)
+`function` | [src/settings_page.c:58](../../src/settings_page.c#L58)
 
 ```c
 stp_cat stp_cat_from_query(const char *query)
@@ -191,7 +194,7 @@ stp_cat stp_cat_from_query(const char *query)
 
 ### `stp_line_h`
 
-`function` | [src/settings_page.c:69](../../src/settings_page.c#L69)
+`function` | [src/settings_page.c:70](../../src/settings_page.c#L70)
 
 ```c
 double stp_line_h(stp_font f)
@@ -207,7 +210,7 @@ Line height of a font, px.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:202).
+> **Inherited:** Documentation from [`stp_line_h`](#stp_line_h) (include/settings_page.h:232).
 
 *Called by:* [`stp_build`](#stp_build)
 
@@ -217,7 +220,7 @@ Line height of a font, px.
 
 ### `stp_wrap`
 
-`function` | [src/settings_page.c:78](../../src/settings_page.c#L78)
+`function` | [src/settings_page.c:79](../../src/settings_page.c#L79)
 
 ```c
 size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len)
@@ -240,7 +243,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:199).
+> **Inherited:** Documentation from [`stp_wrap`](#stp_wrap) (include/settings_page.h:229).
 
 *Calls:* [`u8_next`](include.utf8_step.h.md#u8_next)
 
@@ -250,7 +253,7 @@ Breaks at spaces; a word wider than w is cut at a character. 0 only for "".
 
 ### `stp_store_url`
 
-`function` `const` | [src/settings_page.c:426](../../src/settings_page.c#L426)
+`function` `const` | [src/settings_page.c:498](../../src/settings_page.c#L498)
 
 ```c
 const char *stp_store_url(int store)
@@ -270,7 +273,7 @@ const char *stp_store_url(int store)
 
 ### `stp_build`
 
-`function` | [src/settings_page.c:520](../../src/settings_page.c#L520)
+`function` | [src/settings_page.c:593](../../src/settings_page.c#L593)
 
 ```c
 void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout *out)
@@ -291,9 +294,41 @@ NULL s, m or out: out is empty.
 | `ctx` | `void *` |  |  |
 | `out` | `stp_layout *` |  |  |
 
-> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:184).
+> **Inherited:** Documentation from [`stp_build`](#stp_build) (include/settings_page.h:210).
 
 *Calls:* [`stp_line_h`](#stp_line_h)
+
+---
+
+<a id="stp_build_unlock"></a>
+
+### `stp_build_unlock`
+
+`function` | [src/settings_page.c:641](../../src/settings_page.c#L641)
+
+```c
+void stp_build_unlock(const char *note, int midway, double w, double h, stp_measure m, void *ctx, stp_layout *out)
+```
+
+The screen that asks for the master password before anything loads, centred in w x h. note: why the last try did not open the profile, or NULL.
+
+The sidebar is empty.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `note` | `char *` |  |  |
+| `midway` | `int` |  |  |
+| `w` | `double` |  |  |
+| `h` | `double` |  |  |
+| `m` | `stp_measure` |  |  |
+| `ctx` | `void *` |  |  |
+| `out` | `stp_layout *` |  |  |
+
+> **Inherited:** Documentation from [`stp_build_unlock`](#stp_build_unlock) (include/settings_page.h:215).
+
+*Calls:* [`field`](include.js_named.h.md#field)
 
 ---
 
@@ -301,7 +336,7 @@ NULL s, m or out: out is empty.
 
 ### `stp_hit`
 
-`function` `const` | [src/settings_page.c:568](../../src/settings_page.c#L568)
+`function` `const` | [src/settings_page.c:672](../../src/settings_page.c#L672)
 
 ```c
 const stp_item *stp_hit(const stp_layout *l, double x, double y)
@@ -321,7 +356,7 @@ The sidebar covers what scrolls under it.
 
 **Returns:** `stp_item *`
 
-> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:188).
+> **Inherited:** Documentation from [`stp_hit`](#stp_hit) (include/settings_page.h:218).
 
 ---
 
@@ -329,7 +364,7 @@ The sidebar covers what scrolls under it.
 
 ### `stp_step`
 
-`function` | [src/settings_page.c:579](../../src/settings_page.c#L579)
+`function` | [src/settings_page.c:683](../../src/settings_page.c#L683)
 
 ```c
 int stp_step(const stp_layout *l, int from, int dir)
@@ -347,7 +382,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:192).
+> **Inherited:** Documentation from [`stp_step`](#stp_step) (include/settings_page.h:222).
 
 ---
 
@@ -355,7 +390,7 @@ Keyboard focus: the next interactive item after index from in direction dir, wra
 
 ### `stp_find`
 
-`function` | [src/settings_page.c:590](../../src/settings_page.c#L590)
+`function` | [src/settings_page.c:694](../../src/settings_page.c#L694)
 
 ```c
 int stp_find(const stp_layout *l, int act, int arg)
@@ -373,7 +408,7 @@ The item that does (act, arg), or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:195).
+> **Inherited:** Documentation from [`stp_find`](#stp_find) (include/settings_page.h:225).
 
 ---
 
@@ -519,14 +554,28 @@ fields, buttons and segments
 
 ---
 
-<a id="max_size"></a>
+<a id="unlock_w"></a>
 
-### `MAX_SIZE`
+### `UNLOCK_W`
 
 `macro` | [src/settings_page.c:29](../../src/settings_page.c#L29)
 
 ```c
+#define UNLOCK_W
+```
+
+---
+
+<a id="max_size"></a>
+
+### `MAX_SIZE`
+
+`macro` | [src/settings_page.c:30](../../src/settings_page.c#L30)
+
+```c
 #define MAX_SIZE
 ```
+
+the card of the unlock screen
 
 ---

@@ -133,7 +133,7 @@ static size_t undo_amp(char *u, size_t n) {
     return o;
 }
 
-static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen) {
+static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen, const attr_span *nonce, const attr_span *rp) {
     if (out->count >= PF_MAX_REFS || val == NULL || vlen == 0 || vlen >= PF_MAX_URL)
         return;
     if (vlen == (size_t)-1) return;
@@ -143,6 +143,8 @@ static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen) {
     u[undo_amp(u, vlen)] = '\0';
     out->refs[out->count].kind = kind;
     out->refs[out->count].url = u;
+    if (nonce->val != NULL && nonce->vlen < RQM_NONCE_MAX) memcpy(out->refs[out->count].nonce, nonce->val, nonce->vlen);
+    out->refs[out->count].rp = (int)rqm_rp_attr(rp->val, rp->vlen);
     out->count++;
 }
 
@@ -168,6 +170,7 @@ int pf_scan(const char *html, size_t len, pf_list *out) {
             attr_span a;
             const char *src = NULL; size_t srclen = 0;
             int is_async = 0, is_module = 0;
+            attr_span nonce = { 0 }, rp = { 0 };
             while (next_attr(&cur, end, &a)) {
                 if (a.val != NULL && ci_eq_span(a.name, a.nlen, "src")) {
                     src = a.val; srclen = a.vlen;
@@ -175,10 +178,14 @@ int pf_scan(const char *html, size_t len, pf_list *out) {
                     is_async = 1;
                 } else if (a.val != NULL && ci_eq_span(a.name, a.nlen, "type")) {
                     is_module = ci_eq_span(a.val, a.vlen, "module");
+                } else if (ci_eq_span(a.name, a.nlen, "nonce")) {
+                    nonce = a;
+                } else if (ci_eq_span(a.name, a.nlen, "referrerpolicy")) {
+                    rp = a;
                 }
             }
             /* A classic async script takes the worker's deferred path, never the pool. */
-            if (src != NULL && !(is_async && !is_module)) emit(out, is_module ? PF_MODULE : PF_SCRIPT, src, srclen);
+            if (src != NULL && !(is_async && !is_module)) emit(out, is_module ? PF_MODULE : PF_SCRIPT, src, srclen, &nonce, &rp);
             /* Raw-text element: the content (inline JS) is opaque. A missing
              * closer skips the rest -- fewer prefetches, never a wrong one. */
             const char *closer = ci_find(cur, end, "</script");
@@ -199,13 +206,16 @@ int pf_scan(const char *html, size_t len, pf_list *out) {
             attr_span a;
             const char *href = NULL, *rel = NULL;
             size_t hlen = 0, rlen = 0;
+            attr_span nonce = { 0 }, rp = { 0 };
             while (next_attr(&cur, end, &a)) {
                 if (a.val == NULL) continue;
                 if (ci_eq_span(a.name, a.nlen, "href")) { href = a.val; hlen = a.vlen; }
                 else if (ci_eq_span(a.name, a.nlen, "rel")) { rel = a.val; rlen = a.vlen; }
+                else if (ci_eq_span(a.name, a.nlen, "nonce")) nonce = a;
+                else if (ci_eq_span(a.name, a.nlen, "referrerpolicy")) rp = a;
             }
             if (href != NULL && rel != NULL && rel_has_stylesheet(rel, rlen))
-                emit(out, PF_STYLESHEET, href, hlen);
+                emit(out, PF_STYLESHEET, href, hlen, &nonce, &rp);
             p = cur;
             continue;
         }
@@ -307,7 +317,7 @@ size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], siz
     return k;
 }
 
-int pf_pool_add(pf_pool *p, const char *url) {
+static int pool_add(pf_pool *p, const char *url, const char *nonce, int rp) {
     if (p == NULL || url == NULL || url[0] == '\0') return 0;
     pthread_mutex_lock(&p->lock);
     int added = 0;
@@ -321,6 +331,8 @@ int pf_pool_add(pf_pool *p, const char *url) {
                 p->jobs[p->count].url = u;
                 p->jobs[p->count].state = PF_JOB_PENDING;
                 p->jobs[p->count].dest = RQM_MODULE;   /* only a module's imports are added later */
+                memcpy(p->jobs[p->count].nonce, nonce, strlen(nonce) + 1);
+                p->jobs[p->count].rp = rp;
                 p->count++;
                 pthread_cond_signal(&p->work_cv);
                 added = 1;
@@ -330,6 +342,8 @@ int pf_pool_add(pf_pool *p, const char *url) {
     pthread_mutex_unlock(&p->lock);
     return added;
 }
+
+int pf_pool_add(pf_pool *p, const char *url) { return pool_add(p, url, "", 0); }
 
 static int pf_is_js(const char *url, const char *ctype) {
     if (ctype != NULL && strstr(ctype, "javascript") != NULL) return 1;
@@ -353,7 +367,7 @@ static int pf_url_shaped(const char *sp) {
  * loader resolves them: through the page's import map (which also covers bare
  * specifiers), else as a URL against the module's own. imap is immutable once the
  * pool started, so reading it from any thread needs no lock. */
-static void pf_follow_imports(pf_pool *p, const char *base, const char *body, size_t len) {
+static void pf_follow_imports(pf_pool *p, const char *base, const pf_job *from, const char *body, size_t len) {
     char (*specs)[PF_SPEC_MAX] = calloc(PF_MAX_IMPORTS, sizeof *specs);
     if (specs == NULL) return;
     size_t n = pf_scan_imports(body, len, specs, PF_MAX_IMPORTS);
@@ -364,7 +378,7 @@ static void pf_follow_imports(pf_pool *p, const char *base, const char *body, si
             ok = im_resolve(p->imap, base, specs[k], pf_url_cb, NULL, abs, sizeof abs);
         if (ok != 0 && pf_url_shaped(specs[k]))
             ok = pf_url_cb(NULL, base, specs[k], abs, sizeof abs);
-        if (ok == 0) (void)pf_pool_add(p, abs);
+        if (ok == 0) (void)pool_add(p, abs, from->nonce, from->rp);
     }
     free(specs);
 }
@@ -387,13 +401,17 @@ static void *pf_worker(void *arg) {
 
         pf_job *j = &p->jobs[i];
         int st = 0; char *b = NULL; size_t l = 0; char *ct = NULL;
-        rqm_ask outer = rqm_set_ask((rqm_ask){ (rqm_dest)j->dest, NULL, 0 });
+        rqm_ask ask = p->ask;
+        ask.dest = (rqm_dest)j->dest;
+        memcpy(ask.nonce, j->nonce, sizeof ask.nonce);
+        if (j->rp != 0) ask.own_rp = j->rp;
+        rqm_ask outer = rqm_set_ask(ask);
         int rc = p->fetch(p->ctx, "GET", j->url, NULL, 0, &st, &b, &l, &ct);
         (void)rqm_set_ask(outer);
         /* Queue this module's imports BEFORE publishing it: the worker that takes
          * it requests them next, and must find them already in the pool. */
         if (rc == 0 && b != NULL && st >= 200 && st < 300 && pf_is_js(j->url, ct))
-            pf_follow_imports(p, j->url, b, l);
+            pf_follow_imports(p, j->url, j, b, l);
 
         pthread_mutex_lock(&p->lock);
         j->rc = rc; j->status = st; j->body = b; j->len = l; j->ctype = ct;
@@ -404,24 +422,25 @@ static void *pf_worker(void *arg) {
     return NULL;
 }
 
-static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,
+static int pool_start(pf_pool *p, const char *const *urls, const int *dests, const pf_ref *refs, size_t nurls,
                       pf_fetch_fn fetch, void *ctx, struct im_map *map,
                       const char *page_url);
 static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz);
 
 int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,
                   pf_fetch_fn fetch, void *ctx) {
-    return pool_start(p, urls, NULL, nurls, fetch, ctx, NULL, NULL);
+    return pool_start(p, urls, NULL, NULL, nurls, fetch, ctx, NULL, NULL);
 }
 
 /* map (owned on success) is set BEFORE the threads start: they read it after a
  * fetch, unlocked, and it never changes afterwards. */
-static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,
+static int pool_start(pf_pool *p, const char *const *urls, const int *dests, const pf_ref *refs, size_t nurls,
                       pf_fetch_fn fetch, void *ctx, struct im_map *map,
                       const char *page_url) {
     if (p == NULL) return -1;
     memset(p, 0, sizeof *p);
     if (urls == NULL || nurls == 0 || fetch == NULL) return -1;
+    const rqm_ask who = rqm_get_ask();
 
     for (size_t i = 0; i < nurls && p->count < PF_MAX_JOBS; ++i) {
         if (urls[i] == NULL || urls[i][0] == '\0') continue;
@@ -433,10 +452,19 @@ static int pool_start(pf_pool *p, const char *const *urls, const int *dests, siz
         if (u == NULL) continue;
         p->jobs[p->count].url = u;
         p->jobs[p->count].state = PF_JOB_PENDING;
-        p->jobs[p->count].dest = (dests != NULL) ? dests[i] : RQM_FETCH;
+        p->jobs[p->count].dest = (dests != NULL) ? dests[i] : (int)who.dest;
+        if (refs != NULL) {
+            memcpy(p->jobs[p->count].nonce, refs[i].nonce, sizeof refs[i].nonce);
+            p->jobs[p->count].rp = refs[i].rp;
+        }
         p->count++;
     }
     if (p->count == 0) return -1;
+    if (rqm_ask_own(&p->ask, &who) != 0) {   /* never in another's name */
+        for (size_t i = 0; i < p->count; ++i) free(p->jobs[i].url);
+        memset(p, 0, sizeof *p);
+        return -1;
+    }
 
     pthread_mutex_init(&p->lock, NULL);
     pthread_cond_init(&p->done_cv, NULL);
@@ -461,6 +489,7 @@ static int pool_start(pf_pool *p, const char *const *urls, const int *dests, siz
         pthread_cond_destroy(&p->done_cv);
         pthread_cond_destroy(&p->work_cv);
         free(p->page_url);
+        rqm_ask_free(&p->ask);
         memset(p, 0, sizeof *p);   /* map stays the caller's on failure */
         return -1;
     }
@@ -532,6 +561,8 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
     if (p == NULL) return -1;
     memset(p, 0, sizeof *p);
     if (!(css_grant || js_grant)) return -1;
+    /* A policy the document itself carries is known once the worker has parsed it (spec/csp.md). */
+    if (html != NULL && ci_find(html, html + len, "content-security-policy") != NULL) return -1;
     pf_list scanned;
     scanned.count = 0;
     if (pf_scan(html, len, &scanned) != 0) return -1;
@@ -540,6 +571,7 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
      * normalizes the request the same way). */
     const char *urls[PF_MAX_REFS];
     int dests[PF_MAX_REFS];
+    pf_ref refs[PF_MAX_REFS];                /* parallel to urls */
     char (*absu)[PF_SPEC_MAX * 2] = calloc(PF_MAX_REFS, sizeof *absu);
     if (absu == NULL) { pf_list_free(&scanned); return -1; }
     size_t nurl = 0;
@@ -553,13 +585,14 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
             urls[nurl] = scanned.refs[i].url;
         dests[nurl] = (scanned.refs[i].kind == PF_STYLESHEET) ? RQM_STYLE
                     : (scanned.refs[i].kind == PF_MODULE) ? RQM_MODULE : RQM_SCRIPT;
+        refs[nurl] = scanned.refs[i];
         ++nurl;
     }
     struct im_map *map = NULL;
     size_t ms = 0, mn = 0;
     if (js_grant && page_url != NULL && pf_find_importmap(html, len, &ms, &mn))
         map = im_parse(html + ms, mn, page_url, pf_url_cb, NULL);
-    int rc = (nurl > 0) ? pool_start(p, urls, dests, nurl, fetch, ctx, map, page_url) : -1;
+    int rc = (nurl > 0) ? pool_start(p, urls, dests, refs, nurl, fetch, ctx, map, page_url) : -1;
     free(absu);
     pf_list_free(&scanned);
     if (rc != 0) { im_free(map); return -1; }
@@ -581,6 +614,7 @@ void pf_pool_finish(pf_pool *p) {
     }
     im_free(p->imap);
     free(p->page_url);
+    rqm_ask_free(&p->ask);
     pthread_mutex_destroy(&p->lock);
     pthread_cond_destroy(&p->done_cv);
     pthread_cond_destroy(&p->work_cv);
@@ -603,7 +637,7 @@ int pf_pooled_fetch(void *vctx, const char *method, const char *url,
             pf_url_cb(NULL, g->pool->page_url, url, key, sizeof key) == 0)
             k = key;
         if (pf_pool_take(g->pool, k, &rc, out_status, out_body, out_len,
-                         out_ctype) == 1)
+                         out_ctype) == 1 && rc != PF_REFUSED)
             return rc;
     }
     return g->inner(g->inner_ctx, method, url, body, body_len,

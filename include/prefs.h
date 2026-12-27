@@ -61,6 +61,8 @@ typedef struct prefs_state {
     int impersonate;       /* browser-like TLS handshake on trusted hosts (default 0) */
     int refuse_google;     /* the veto on every Google host (hb_refuse_google; default 0) */
     int doh;               /* names looked up over https (sf_config.doh; default 0) */
+    int lock_minutes;      /* idle_lock: the window locks after this long unused (default 15) */
+    int lock_drop;         /* locking also closes every page; each one loads again afterwards (default 0) */
     int search_engine;     /* url_search_engine; out of range on parse => 0 (DuckDuckGo) */
     char identity[1024];   /* idn_serialize text ("" = no override); validated by idn_parse */
     prefs_entry *bookmarks; size_t bookmarks_len;  /* insertion order */
@@ -97,6 +99,11 @@ prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,
  * to the front is a no-op), FIFO eviction past PREFS_MAX_HISTORY. Invalid URL
  * => PREFS_ERR_INVALID. */
 prefs_status prefs_history_add(prefs_state *p, const char *url);
+
+/* A locked window (spec/profile.md 7). forget wipes the visits from memory; join puts those of saved after
+ * the ones made since, as far as they fit. */
+void prefs_history_forget(prefs_state *p);
+prefs_status prefs_history_join(prefs_state *p, const prefs_state *saved);
 
 /* Forgets one visit. An index that is not there does nothing. */
 void prefs_history_remove(prefs_state *p, size_t i);

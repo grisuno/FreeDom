@@ -9,6 +9,16 @@
   - `freedom` (function, line 26) `def freedom(url)`
   - `main` (function, line 36) `def main()`
 
+## tools/cert_logs.py
+- Doc: Generate src/cert_log_known.c: cert_logs.py CTKnownLogs.h ROOTS_DIR > out (spec/cert_log.md).
+- Layer: utility
+- Language: py
+- Symbols:
+  - `c_bytes` (function, line 6) `def c_bytes(raw, pad)`
+  - `logs` (function, line 11) `def logs(text)`
+  - `roots` (function, line 30) `def roots(folder)`
+  - `main` (function, line 42) `def main()`
+
 ## tools/changelog.py
 - Doc: Release notes from git: what was committed between each tag and the one before it (make changelog).
 - Layer: utility

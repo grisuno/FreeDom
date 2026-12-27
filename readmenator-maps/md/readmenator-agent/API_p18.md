@@ -1,5 +1,45 @@
-# API (page 18 of 32)
+# API (page 18 of 33)
 Previous: [API_p17.md](API_p17.md)
+
+## src/css_import.c
+Depends on: `include/css_import.h`
+- `is_ws` (function) `src/css_import.c:8` `static int is_ws(char c)`
+- `lower` (function) `src/css_import.c:10` `static char lower(char c)`
+- `kw_at` (function) `src/css_import.c:13` `static int kw_at(const char *s, size_t i, size_t e, const char *kw)` -- css_import -- @import prelude reader (spec/css_import.md).
+- `is_ident_char` (function) `src/css_import.c:21` `static int is_ident_char(char c)`
+- `skip_ws` (function) `src/css_import.c:27` `static size_t skip_ws(const char *s, size_t i, size_t e)` -- static int kw_at(const char *s, size_t i, size_t e, const char *kw) { size_t n = strlen(kw); if (e - i < n) return...
+- `copy_trim` (function) `src/css_import.c:53` `static int copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)` -- Past the string that opens at s[i] (a quote), or (size_t)-1 when it does not * terminate before e or a newline (a...
+- `read_string` (function) `src/css_import.c:64` `static size_t read_string(const char *s, size_t a, size_t e, char *dst, size_t cap)` -- Copies the body of the string opening at s[a] (quotes stripped, escapes kept * verbatim except an escaped quote).
+- `match_paren` (function) `src/css_import.c:79` `static size_t match_paren(const char *s, size_t i, size_t e)` -- size_t end = skip_string(s, a, e); if (end == (size_t)-1) return end; size_t n = 0; for (size_t j = a + 1; j + 1 <...
+- `parse_prelude` (function) `src/css_import.c:97` `static int parse_prelude(const char *s, size_t a, size_t b, ci_import *im)` -- Parses one import prelude s[a, b) (after "@import", before ';') into im. * Returns 0, or -1 when the import is...
+- `ci_scan` (function) `src/css_import.c:156` `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap)`
+- `ci_wrap` (function) `src/css_import.c:194` `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap)`
+- `ci_link_media` (function) `src/css_import.c:220` `int ci_link_media(const char *m, size_t len, char *out, size_t cap)`
+- `ci_balanced` (function) `src/css_import.c:251` `int ci_balanced(const char *css, size_t len)`
+- `ci_repair_braces` (function) `src/css_import.c:274` `int ci_repair_braces(char *css, size_t len, size_t *missing)`
+- `is_ident_ch` (function) `src/css_import.c:299` `static int is_ident_ch(char c)`
+- `has_scheme` (function) `src/css_import.c:306` `static int has_scheme(const char *r)` -- else --depth; } } missing = depth; return 0; } static int is_ident_ch(char c) { unsigned char u = (unsigned char)c...
+- `url_arg` (function) `src/css_import.c:322` `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` -- Reads the argument of the url( whose '(' ends at s[a-1]: the raw reference into ref and the index past ')' into...
+- `abs_ok` (function) `src/css_import.c:353` `static int abs_ok(const char *u)`
+- `ci_rebase_urls` (function) `src/css_import.c:359` `int ci_rebase_urls(const char *css, size_t len, const char *base,
+                   ci_resolve_f...`
+
+## src/css_index.c
+Depends on: `include/css_index.h`
+- `key_of` (function) `src/css_index.c:11` `static uint64_t key_of(int kind, const char *s, size_t n, int lower)` -- FNV-1a over the kind byte then the name; the tag is hashed lowercased because * compound_matches compares it with...
+- `key_of_token` (function) `src/css_index.c:26` `static uint64_t key_of_token(int kind, const char *tok)` -- An element token in the canonical form csel_ident_eq compares against: as-is * when it fits CSS_TOK_MAX, folded...
+- `entry_cmp` (function) `src/css_index.c:34` `static int entry_cmp(const void *a, const void *b)`
+- `cix_free` (function) `src/css_index.c:40` `void cix_free(cix_index *idx)`
+- `build` (function) `src/css_index.c:47` `static void build(const css_sel *arr, css_sel *const *ptrs, size_t n, cix_index *idx)`
+- `lower_bound` (function) `src/css_index.c:84` `static size_t lower_bound(const cix_index *idx, uint64_t k)` -- e.key = key_of(KEY_TAG, c->tag, strlen(c->tag), 1); else { uni[nu++] = e; continue; } keyed[nk++] = e; }...
+- `rejected` (function) `src/css_index.c:102` `static int rejected(const cix_entry *e, const css_element *el)` -- One sorted run of entries: the universal list, or the bucket of one key (entries with equal * keys are stored in...
+- `skip_rejected` (function) `src/css_index.c:108` `static void skip_rejected(cix_run *r, const css_element *el)`
+- `add_bucket` (function) `src/css_index.c:112` `static void add_bucket(const cix_index *idx, uint64_t k, cix_run *runs, size_t *nr)`
+- `push` (function) `src/css_index.c:120` `static int push(uint32_t **buf, size_t *cap, size_t *n, uint32_t v)`
+- `cix_candidates` (function) `src/css_index.c:135` `size_t cix_candidates(const cix_index *idx, const css_element *el,
+                      uint32_t...` -- Candidates in ascending selector order without duplicates: a k-way merge of the (already * sorted) universal list...
+- `cix_build` (function) `src/css_index.c:174` `void cix_build(const css_sel *sels, size_t n, cix_index *idx)`
+- `cix_build_ptrs` (function) `src/css_index.c:176` `void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx)`
 
 ## src/css_internal.h
 Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_gradient.h`, `include/css_index.h`, `include/css_length.h`, `include/css_mask.h`, `include/css_mq.h`, `include/css_nest.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`, `include/css_vars.h`, `include/flex_layout.h`, `include/webfont.h`
@@ -381,114 +421,6 @@ Depends on: `src/css_internal.h`
 - `css_ua_heading_em` (function) `src/css_rebase.c:1047` `double css_ua_heading_em(int level)`
 - `css_computed_font_size_for_tag` (function) `src/css_rebase.c:1052` `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
 - `computed_font_size` (function) `src/css_rebase.c:1060` `double computed_font_size(const css_style *o, const css_element *el)`
-
-## src/css_select.c
-Depends on: `include/css_select.h`
-- `csel_hex_val` (function) `src/css_select.c:23` `int csel_hex_val(char c)` -- CSS Syntax 4.3.7 escape consumption (moved from css.c; shared by quoted content values and selector identifiers).
-- `csel_emit_utf8` (function) `src/css_select.c:30` `size_t csel_emit_utf8(unsigned int cp, char *out)`
-- `csel_unescape` (function) `src/css_select.c:52` `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)`
-- `csel_escape_len` (function) `src/css_select.c:91` `size_t csel_escape_len(const char *s, size_t i, size_t b)`
-- `csel_decl_end` (function) `src/css_select.c:104` `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace)`
-- `ident_hash` (function) `src/css_select.c:121` `static unsigned long long ident_hash(const char *s, size_t n)` -- 64-bit FNV-1a of the whole identifier: what makes a folded long name exact up to * a hash collision -- and a...
-- `csel_ident_fold` (function) `src/css_select.c:127` `void csel_ident_fold(const char *src, size_t len, char *dst)`
-- `csel_ident_eq` (function) `src/css_select.c:142` `int csel_ident_eq(const char *stored, const char *tok, size_t tlen)`
-- `csel_read_ident` (function) `src/css_select.c:150` `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower)`
-- `parse_attr_sel` (function) `src/css_select.c:184` `static int parse_attr_sel(const char *s, size_t *ip, size_t b, css_attr_match *am)` -- Parses one attribute selector starting at s[*ip] == '[' (within s[.,b)) into *am.
-- `parse_nth_arg` (function) `src/css_select.c:241` `static int parse_nth_arg(const char *s, size_t a, size_t b, int *A, int *B)` -- Parses the An+B argument of the nth-child family, s[a,b) (surrounding space trimmed here).
-- `take_sub_arg` (function) `src/css_select.c:294` `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int rel);`
-- `parse_pseudo` (function) `src/css_select.c:329` `static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *pm,
-              ...`
-- `between` (function) `src/css_select.c:415` `* between ( and ) is split on commas (not inside [] or ());`
-- `simple_pseudo_kind` (function) `src/css_select.c:481` `static int simple_pseudo_kind(const char *nm)` -- The PSEUDO_* kind of an argument-less pseudo-class usable inside a * sub-selector, or -1.
-- `csel_sub_class` (function) `src/css_select.c:504` `int csel_sub_class(const css_sub_sel *sub, int k, char *out)` -- Parses one SIMPLE sub-selector span s[a,b) for :not()/:is()/:where(): only tag name, .class, #id, or [attr] (no...
-- `sub_add_class` (function) `src/css_select.c:515` `static int sub_add_class(css_sub_sel *sub, const char *name)` -- tag name, .class, #id, or [attr] (no pseudo-classes, no combinators).
-- `parse_sub_compound` (function) `src/css_select.c:524` `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub, sub_fn *fn)`
-- `take_nested_list` (function) `src/css_select.c:592` `static int take_nested_list(const char *s, const sub_fn *fn, css_sel *sel)` -- Reads the argument list of the functional pseudo-class of slot fn->slot into the free slots. * Returns 0 when the...
-- `last_arg_compound` (function) `src/css_select.c:619` `static size_t last_arg_compound(const char *s, size_t a, size_t b, int *comb, size_t *left_end)` -- The start of the LAST compound of s[a,b) (trimmed). *comb is the combinator on its left and * *left_end where what...
-- `strict` (function) `src/css_select.c:648` `* Returns 0 only when strict (the :not() list) and the argument is unreadable or
- * the storage i...`
-- `parse_compound` (function) `src/css_select.c:692` `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,
-                  ...` -- Parses one COMPOUND selector span s[a,b) (no combinators, no surrounding space) into *cp. sel holds the sub-selector...
-- `selector` (function) `src/css_select.c:734` `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is
- * dropped. Whitespa...`
-- `attr_bits` (function) `src/css_select.c:755` `static unsigned long long attr_bits(const char *name)` -- char folded[CSS_TOK_MAX]; if (len >= CSS_TOK_MAX) {            /* the same fold csel_ident_eq applies to long names...
-- `csel_element_feature_bits` (function) `src/css_select.c:763` `unsigned long long csel_element_feature_bits(const css_element *e)`
-- `csel_element_attr_bits` (function) `src/css_select.c:774` `unsigned long long csel_element_attr_bits(const css_element *e)`
-- `sub_req` (function) `src/css_select.c:782` `static csel_req sub_req(const css_sub_sel *u)` -- for (size_t i = 0; i < e->nclasses; ++i) if (e->classes[i] != NULL && e->classes[i][0] != '\0') b |=...
-- `compound_req` (function) `src/css_select.c:798` `static csel_req compound_req(const css_sel *sel, const css_compound *c)` -- What a compound requires of whatever element it is tested against: its tag, id, classes and attribute names; :root...
-- `sub_slot_spec` (function) `src/css_select.c:844` `static int sub_slot_spec(const css_sub_sel *u)`
-- `nested_spec` (function) `src/css_select.c:850` `static int nested_spec(const css_sel *sel, const css_sub_sel *u)` -- sel->attr_req = r.attr; } else if (above) { sel->anc_req |= r.feat; } above = above && (sel->comb[j] ==...
-- `csel_parse_core` (function) `src/css_select.c:861` `static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel)`
-- `seven` (function) `src/css_select.c:867` `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));`
-- `csel_compact_size` (function) `src/css_select.c:953` `size_t csel_compact_size(int nparts)`
-- `csel_compact_dup` (function) `src/css_select.c:959` `css_sel *csel_compact_dup(const css_sel *sel)`
-- `csel_parse` (function) `src/css_select.c:968` `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel)`
-- `el_attr_value` (function) `src/css_select.c:977` `static const char *el_attr_value(const css_element *el, const char *name)` -- The value of element attribute `name` (case-insensitive name), or NULL if absent. * A present attribute with no...
-- `ends_with` (function) `src/css_select.c:987` `static int ends_with(const char *v, const char *suf, int ci)` -- The value of element attribute `name` (case-insensitive name), or NULL if absent. * A present attribute with no...
-- `has_word` (function) `src/css_select.c:995` `static int has_word(const char *v, const char *w, int ci)` -- True if `v` is a whitespace-separated list containing the word `w` (non-empty), * case-folded when ci (the `~=`...
-- `attr_matches` (function) `src/css_select.c:1010` `static int attr_matches(const css_attr_match *am, const css_element *el)` -- size_t wl = strlen(w); if (wl == 0) return 0; const char *p = v; while (*p != '\0') { while (*p == ' ' || *p == '\t'...
-- `csel_attr_value_ok` (function) `src/css_select.c:1014` `int csel_attr_value_ok(const css_attr_match *am, const char *v)`
-- `nth_matches` (function) `src/css_select.c:1033` `static int nth_matches(int A, int B, int idx)` -- True if the 1-based index idx satisfies idx = A*m + B for some integer m >= 0. * idx <= 0 means "unknown sibling...
-- `is_form_control` (function) `src/css_select.c:1042` `static int is_form_control(const char *tag)` -- True if the 1-based index idx satisfies idx = A*m + B for some integer m >= 0. * idx <= 0 means "unknown sibling...
-- `pseudo_matches` (function) `src/css_select.c:1051` `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...` -- if (A > 0) return d >= 0 && d % A == 0; return d <= 0 && (-d) % (long)(-A) == 0; } /* Form controls for :enabled...
-- `sub_sel_matches` (function) `src/css_select.c:1055` `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)`
-- `sub_arg_matches` (function) `src/css_select.c:1081` `static int sub_arg_matches(const css_sel *sel, int idx, const css_element *el)` -- True if the argument whose subject is sel->subs[idx] matches el, its left compounds against * the ancestors.
-- `compound_matches` (function) `src/css_select.c:1202` `static int compound_matches(const css_compound *c, const css_element *el,
-                       ...` -- True if one compound matches one element (no ancestor context).
-- `built` (function) `src/css_select.c:1237` `* chains the caller built (an element without parent/prev links never matches
- * through that com...`
-- `pseudo_is_local` (function) `src/css_select.c:1283` `static int pseudo_is_local(int kind)` -- el = css_prev_element(el); return el != NULL && complex_matches(sel, k - 1, el, target_id, allow_pseudo_el, pk)...
-- `csel_needs_structure` (function) `src/css_select.c:1296` `int csel_needs_structure(const css_sel *sel)`
-- `csel_is_shadow_scoped` (function) `src/css_select.c:1319` `int csel_is_shadow_scoped(const css_sel *sel)`
-- `csel_in_shadow` (function) `src/css_select.c:1327` `int csel_in_shadow(const css_element *el)`
-- `pseudo_state` (function) `src/css_select.c:1333` `static unsigned pseudo_state(int kind)`
-- `csel_state_hit` (function) `src/css_select.c:1357` `int csel_state_hit(const css_sel *sel, unsigned bits, const css_element *el)`
-- `csel_matches` (function) `src/css_select.c:1377` `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
-              ...`
-- `is_sel_ws` (function) `src/css_select.c:1387` `static int is_sel_ws(char c)`
-- `compound_end` (function) `src/css_select.c:1391` `static size_t compound_end(const char *s, size_t i, size_t b)` -- End of the compound starting at i: the first whitespace or combinator at bracket and paren * depth 0, or b.
-- `close_paren` (function) `src/css_select.c:1408` `static size_t close_paren(const char *s, size_t i, size_t b)` -- size_t esc = csel_escape_len(s, i, b); if (esc > 0) { i += esc; continue; } char c = s[i]; if (c == '[') ++br; else...
-- `trim_span` (function) `src/css_select.c:1438` `static void trim_span(const char *s, size_t *x, size_t *y)`
-- `type_len` (function) `src/css_select.c:1444` `static size_t type_len(const char *t, size_t n)` -- if (e >= y) break; i = e; while (i < y && (is_sel_ws(s[i]) || s[i] == '>' || s[i] == '+' || s[i] == '~')) ++i; q =...
-- `sb_put` (function) `src/css_select.c:1462` `static void sb_put(sel_buf *w, const char *t, size_t n)`
-- `arg_is_complex` (function) `src/css_select.c:1478` `static int arg_is_complex(const char *s, size_t x, size_t y)`
-- `find_is_site` (function) `src/css_select.c:1487` `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)` -- Finds, in the first compound of the trimmed s[a,b), an :is()/:where() with at least one * complex argument.
-- `site_spec` (function) `src/css_select.c:1551` `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` -- The specificity of the original selector: everything but the pseudo, plus (for :is) its * most specific argument.
-- `text_spec` (function) `src/css_select.c:1592` `static int text_spec(const char *t, size_t n, int depth)` -- Specificity of a selector text as csel_parse sees it, or through its own :is() rewrite; * -1 when it is not a...
-- `complex_alt` (function) `src/css_select.c:1612` `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
-          ...` -- } else if (depth < 3) { csel_is_alt *alts = (csel_is_alt *)malloc(CSEL_IS_MAX_ALT * sizeof *alts); if (alts != NULL)...
-- `push_alt` (function) `src/css_select.c:1638` `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
-         ...`
-- `expand_is_depth` (function) `src/css_select.c:1663` `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
-     ...`
-- `csel_expand_is` (function) `src/css_select.c:1743` `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
-             ...`
-
-## src/css_text.c
-Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`
-- `ct_family_of` (function) `src/css_text.c:18` `static int ct_family_of(const char *name)` -- Maps one font-family name (a generic keyword or a common family) to a generic css_font_family bucket; -1 if...
-- `ct_interp_fontfamily` (function) `src/css_text.c:47` `int ct_interp_fontfamily(const char *v)` -- font-family: the first recognised name in the comma-separated stack wins (its * generic bucket).
-- `ct_interp_texttransform` (function) `src/css_text.c:69` `int ct_interp_texttransform(const char *v)`
-- `ct_interp_valign` (function) `src/css_text.c:91` `int ct_interp_valign(const char *v)`
-- `ct_expand_valign` (function) `src/css_text.c:122` `int ct_expand_valign(const char *val, css_decl *dst, int cap)` -- vertical-align (CSS 2.1 section 10.8.1) has two productions: a keyword, and a <length-percentage> baseline SHIFT...
-- `ct_interp_whitespace` (function) `src/css_text.c:137` `int ct_interp_whitespace(const char *v)`
-- `ct_interp_tabsize` (function) `src/css_text.c:150` `int ct_interp_tabsize(const char *v)` -- break-spaces preserves whitespace and wraps; this engine only models the * wrap/keep distinction, so it collapses to...
-- `ct_interp_textdeco_style` (function) `src/css_text.c:161` `int ct_interp_textdeco_style(const char *v)` -- } /* tab-size: a non-negative integer (number of spaces). -1 if unsupported. int ct_interp_tabsize(const char *v) {...
-- `ct_interp_textdeco_thickness` (function) `src/css_text.c:172` `int ct_interp_textdeco_thickness(const char *v)` -- text-decoration-thickness: `from-font` (keyword -> 0), or a non-negative length * (px -> px, em/rem x16). -1 if...
-- `ct_interp_aspect_ratio` (function) `src/css_text.c:184` `int ct_interp_aspect_ratio(const char *v, int *num, int *den)` -- aspect-ratio: `auto`, a `<ratio>` such as `16/9` or `1.5`, or `auto <ratio>` (auto fallback).
-- `ct_interp_direction` (function) `src/css_text.c:226` `int ct_interp_direction(const char *v)` -- Both halves share ONE scale, so the ratio keeps its shape: clamping each half to * CSS_LEN_MAX on its own turned...
-- `ct_liststyle_kw` (function) `src/css_text.c:232` `static int ct_liststyle_kw(const char *t)`
-- `ct_liststyle_unknown_name` (function) `src/css_text.c:253` `static int ct_liststyle_unknown_name(const char *t)` -- A <counter-style> name this engine has no glyph set for.
-- `ct_interp_liststyle` (function) `src/css_text.c:264` `int ct_interp_liststyle(const char *v)` -- list-style-type, or the type token of the list-style shorthand: the first * recognised keyword wins. url() (a...
-- `ct_emit_spacing` (function) `src/css_text.c:298` `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)`
-- `ct_expand_shadow` (function) `src/css_text.c:314` `int ct_expand_shadow(const char *val, css_decl *dst, int cap)` -- text-shadow (single layer): collects up to three lengths (dx, dy, blur — blur is ignored) and an optional color, in...
-
-## src/css_transform.c
-Depends on: `src/css_internal.h`
-- `individual_slot` (function) `src/css_transform.c:13` `static int individual_slot(int slot)` -- css_transform -- `transform` as ONE property, and the individual `translate`, `rotate` and `scale` (CSS Transforms 1...
-- `expand_transform` (function) `src/css_transform.c:29` `int expand_transform(const char *val, css_decl *dst, int cap)` -- `transform` replaces the whole transform of a weaker rule: every slot is claimed, the ones the value does not name...
-- `or_identity` (function) `src/css_transform.c:106` `static int or_identity(int v, int identity)`
-- `other` (function) `src/css_transform.c:111` `* other (they measure different sides), so a turn that is not a half one keeps only its own share...`
 
 
 Next: [API_p19.md](API_p19.md)

@@ -88,6 +88,18 @@ puede llevar una petición:
 - **Dado** `https://evil` que abre `bank` en una ventana y luego la navega (`popup.location=…`), o cuyo `POST` se
   redirige allí, **entonces** quien pide es `evil`: cada acción entre ventanas lleva su origen (`win_act.from`,
   `nav_by`). Un origen desconocido es `about:blank`, nunca el usuario.
+- **Dado** un iframe de `evil` que se navega a sí mismo hacia la página que lo contiene (`location`, enlace o `POST`),
+  **entonces** quien pide es el iframe (`load_frame`; tanda 176): antes salía con las cookies `Strict` y el `Origin` de la
+  víctima. Uno con `sandbox` sin `allow-same-origin` pide como un
+  desconocido. `frame-src` sigue siendo el de quien incrusta.
+- **Dado** un documento que no es del sitio de la barra (un anuncio en un iframe), o uno opaco (`sandbox` sin
+  `allow-same-origin`, `rqm_ask.opaque`), **cuando** pide algo a ese sitio, **entonces** va sin ninguna cookie, ni las guarda, y no
+  comparte su caché (`cj_foreign`; tanda 177): Freedom no aplica CORS, así que con ellas leía las páginas con sesión del sitio
+  que lo contiene. El documento de un marco sí lleva las que no tienen `SameSite`, como en Firefox.
+- **Dado** un marco con un extraño entre él y la barra (`a` dentro de `b` dentro de `a`), **entonces** ni su documento, ni lo que
+  pide, ni `document.cookie` usan la sesión de `a` (`rqm_ask.apart`, `frame_apart`), como en Firefox.
+- **Dado** un documento opaco, **entonces** sus peticiones dicen `Sec-Fetch-Site: cross-site`, `Origin: null` y ningún
+  `Referer`; la guarda de red privada sigue mirando su dirección real.
 - **Dado** más de 2048 cookies con `SameSite` en un tarro, **entonces** se olvida el modo de la más antigua.
 
 Pruebas: `test_same_site` (`test_request_flow.c`), `make fuzz-ck`.

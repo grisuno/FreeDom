@@ -255,7 +255,7 @@ int freebug_is_open(const browser_window *w)
 
 ### `freebug_touch_page`
 
-`function` | [gui/bui_freebug.c:598](../../gui/bui_freebug.c#L598)
+`function` | [gui/bui_freebug.c:599](../../gui/bui_freebug.c#L599)
 
 ```c
 void freebug_touch_page(browser_window *w)
@@ -277,7 +277,7 @@ What the tools ran may have changed the page, set a timer or asked to navigate: 
 
 ### `freebug_geometry_sent`
 
-`function` | [gui/bui_freebug.c:744](../../gui/bui_freebug.c#L744)
+`function` | [gui/bui_freebug.c:745](../../gui/bui_freebug.c#L745)
 
 ```c
 void freebug_geometry_sent(browser_window *w)
@@ -295,7 +295,7 @@ void freebug_geometry_sent(browser_window *w)
 
 ### `freebug_idle`
 
-`function` | [gui/bui_freebug.c:748](../../gui/bui_freebug.c#L748)
+`function` | [gui/bui_freebug.c:749](../../gui/bui_freebug.c#L749)
 
 ```c
 void freebug_idle(browser_window *w)
@@ -313,7 +313,7 @@ void freebug_idle(browser_window *w)
 
 ### `freebug_panes_invalidate`
 
-`function` | [gui/bui_freebug.c:814](../../gui/bui_freebug.c#L814)
+`function` | [gui/bui_freebug.c:815](../../gui/bui_freebug.c#L815)
 
 ```c
 void freebug_panes_invalidate(browser_window *w)
@@ -335,7 +335,7 @@ A new page (or a dropped worker) makes every fetched panel stale: forget them an
 
 ### `freebug_debug_changed`
 
-`function` | [gui/bui_freebug.c:826](../../gui/bui_freebug.c#L826)
+`function` | [gui/bui_freebug.c:827](../../gui/bui_freebug.c#L827)
 
 ```c
 void freebug_debug_changed(browser_window *w, int was_stopped)
@@ -358,7 +358,7 @@ A script stopped, shows something else, or went on.
 
 ### `freebug_peek`
 
-`function` | [gui/bui_freebug.c:840](../../gui/bui_freebug.c#L840)
+`function` | [gui/bui_freebug.c:841](../../gui/bui_freebug.c#L841)
 
 ```c
 int freebug_peek(browser_window *w, dom_node_id node, double x, double y)
@@ -379,7 +379,7 @@ The element at (x, y) without picking it.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`freebug_peek`](#freebug_peek) (gui/bui_shared.h:1161).
+> **Inherited:** Documentation from [`freebug_peek`](#freebug_peek) (gui/bui_shared.h:1186).
 
 ---
 
@@ -387,7 +387,7 @@ The element at (x, y) without picking it.
 
 ### `freebug_inspect`
 
-`function` | [gui/bui_freebug.c:845](../../gui/bui_freebug.c#L845)
+`function` | [gui/bui_freebug.c:846](../../gui/bui_freebug.c#L846)
 
 ```c
 void freebug_inspect(browser_window *w, dom_node_id node, double x, double y)
@@ -404,7 +404,7 @@ Opens the HTML panel on the element of a page handle and outlines it.
 | `x` | `double` |  |  |
 | `y` | `double` |  |  |
 
-> **Inherited:** Documentation from [`freebug_inspect`](#freebug_inspect) (gui/bui_shared.h:1159).
+> **Inherited:** Documentation from [`freebug_inspect`](#freebug_inspect) (gui/bui_shared.h:1184).
 
 *Calls:* [`freebug_show`](#freebug_show)
 
@@ -414,7 +414,7 @@ Opens the HTML panel on the element of a page handle and outlines it.
 
 ### `freebug_handle_key`
 
-`function` | [gui/bui_freebug.c:961](../../gui/bui_freebug.c#L961)
+`function` | [gui/bui_freebug.c:962](../../gui/bui_freebug.c#L962)
 
 ```c
 void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)
@@ -439,7 +439,7 @@ void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, i
 
 ### `freebug_pointer_button`
 
-`function` | [gui/bui_freebug.c:1018](../../gui/bui_freebug.c#L1018)
+`function` | [gui/bui_freebug.c:1019](../../gui/bui_freebug.c#L1019)
 
 ```c
 void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state)
@@ -462,7 +462,7 @@ void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button,
 
 ### `freebug_pointer_motion`
 
-`function` | [gui/bui_freebug.c:1053](../../gui/bui_freebug.c#L1053)
+`function` | [gui/bui_freebug.c:1054](../../gui/bui_freebug.c#L1054)
 
 ```c
 void freebug_pointer_motion(browser_window *w)
@@ -480,7 +480,7 @@ void freebug_pointer_motion(browser_window *w)
 
 ### `freebug_pointer_axis`
 
-`function` | [gui/bui_freebug.c:1075](../../gui/bui_freebug.c#L1075)
+`function` | [gui/bui_freebug.c:1076](../../gui/bui_freebug.c#L1076)
 
 ```c
 void freebug_pointer_axis(browser_window *w, wl_fixed_t value)

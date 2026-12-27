@@ -49,6 +49,9 @@ Sin I/O ni estado global. Falla cerrado: sin memoria o sin sitio, `TF_ERR_FULL` 
 estaba. Invariantes tras toda operación: `cursor, anchor <= len < TF_MAX` y texto terminado en NUL
 (`fuzz-tf`, con un modelo de referencia).
 
+**Un campo `secret`** (lo marca su dueño; contraseña maestra, `spec/profile.md` §6): cabe `TF_SECRET_MAX` bytes en una
+reserva que nunca se muda, no guarda historial, y `tf_clear`/`tf_free` y lo que se borra dejan ceros donde había texto.
+
 ## 4. En la ventana (`gui/bui_field.c`)
 
 Un clic pone el cursor donde se pulsa, arrastrar selecciona, doble clic toma la palabra y triple la línea

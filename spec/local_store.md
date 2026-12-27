@@ -32,8 +32,9 @@ Se apoya en **OpenSSL 3.6+ nativo** (verificado en este host: `ARGON2ID`, `id-ae
   la sal en el contenedor.
 - **Nonce aleatorio por sellado** (`RAND_bytes`): nunca se reutiliza un par (clave, nonce).
 - **Parámetros Argon2id fijados en v1** (mínimos interactivos recomendados por OWASP): memoria
-  19456 KiB (19 MiB), `t = 2` pasadas, `p = 1` lane. Documentados; elevables en una versión futura
-  del contenedor.
+  19456 KiB (19 MiB), `t = 2` pasadas, `p = 1` lane: los de `ls_derive_key`, cuya entrada en este navegador es un secreto aleatorio.
+- **Una contraseña humana merece más coste** (tanda 169): `ls_seal_passphrase` sella con `kdf_id = 2`, 64 MiB y `t = 3`
+  (RFC 9106 §4, segunda recomendación, con un solo hilo); `ls_open_passphrase` abre los dos. El id va autenticado.
 - **Borrado seguro.** `ls_free` hace `OPENSSL_cleanse` antes de `free`; las claves derivadas y
   buffers temporales se limpian siempre.
 - Sin estado global; reentrante. Cada salida tiene un único dueño y un único liberador (`ls_free`).
@@ -45,7 +46,7 @@ offset  tam  campo
 0       4    magic = "FRZS"            (Freedom Zero-knowledge Store)
 4       1    version = 1
 5       1    aead_id  (1=AES-256-GCM, 2=ChaCha20-Poly1305)
-6       1    kdf_id   (0=ninguno/clave cruda, 1=Argon2id)
+6       1    kdf_id   (0=ninguno/clave cruda, 1=Argon2id 19 MiB t=2, 2=Argon2id 64 MiB t=3)
 7       1    reserved = 0
 8       16   salt                       (cero si kdf_id==0)
 24      12   nonce

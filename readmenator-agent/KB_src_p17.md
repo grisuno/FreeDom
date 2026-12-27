@@ -1,43 +1,124 @@
 # Subsystem: src (page 17 of 22)
 Previous: [KB_src_p16.md](KB_src_p16.md)
 
+## src/render_doc.c
+- Doc: rd_push: Appends one block, taking owned copies of text (required) and href (optional). *...
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `utf8_sanitized_dup` (function, line 29) `static char *utf8_sanitized_dup(const char *s)`
+  - `rd_push` (function, line 61) `static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
+                 ...`
+  - `rd_copy_font` (function, line 228) `static int rd_copy_font(rd_block *lb, const pv_run *r)`
+  - `copy_structure` (function, line 244) `static void copy_structure(rd_block *lb, const pv_run *r)`
+  - `rd_push_input` (function, line 299) `static int rd_push_input(rd_doc *d, int block_break, const pv_run *r)`
+  - `resolve_image_decision` (function, line 337) `static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_level_url,
+        ...`
+  - `too` (function, line 375) `* that would not fit is cleared too (never truncated-and-fetched). */
+static void gate_box_image_...`
+  - `ua_box_keep` (function, line 393) `static void ua_box_keep(pv_input_type type, const pv_view *view, size_t i, int *map, pv_box_def *...`
+  - `ua_controls` (function, line 402) `static int ua_controls(rd_doc *d, const pv_view *view)`
+  - `rd_build` (function, line 501) `rd_status rd_build(const pv_view *view, rdp_caps caps,
+                   const char *top_level_u...`
+  - `rd_free` (function, line 915) `void rd_free(rd_doc *d)`
+  - `rd_image_url` (function, line 933) `const char *rd_image_url(const rd_doc *d, const char *url)`
+  - `rd_image_rpolicy` (function, line 937) `int rd_image_rpolicy(const rd_doc *d, const char *url)`
+  - `rd_canvas_find` (function, line 947) `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)`
+  - `rd_link_of` (function, line 952) `const char *rd_link_of(const rd_doc *d, dom_node_id node)`
+  - `rd_link_blank` (function, line 956) `int rd_link_blank(const rd_doc *d, const char *href)`
+  - `rd_link_rpolicy` (function, line 960) `int rd_link_rpolicy(const rd_doc *d, const char *href)`
+  - `rd_count` (function, line 964) `size_t rd_count(const rd_doc *d)`
+  - `rd_at` (function, line 968) `const rd_block *rd_at(const rd_doc *d, size_t i)`
+  - `rd_box_count` (function, line 973) `size_t rd_box_count(const rd_doc *d)`
+  - `rd_box_at` (function, line 977) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
+  - `rd_motion` (function, line 982) `const cmo_table *rd_motion(const rd_doc *d)`
+  - `rd_motion_show` (function, line 986) `void rd_motion_show(rd_doc *d, const mo_state *s)`
+  - `rd_cont_count` (function, line 992) `size_t rd_cont_count(const rd_doc *d)`
+  - `rd_cont_at` (function, line 996) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
+  - `rd_kind_name` (function, line 1001) `const char *rd_kind_name(rd_kind k)`
+  - `rd_block_heading_level` (function, line 1015) `int rd_block_heading_level(const rd_block *b)`
+  - `rd_block_tag` (function, line 1026) `const char *rd_block_tag(const rd_block *b)`
+  - `rd_input_label` (function, line 1056) `const char *rd_input_label(int input_type)`
+  - `rd_input_invisible` (function, line 1077) `int rd_input_invisible(int input_type)`
+  - `rd_image_label` (function, line 1081) `const char *rd_image_label(rdp_img_decision d)`
+  - `rd_image_fail_label` (function, line 1092) `const char *rd_image_fail_label(img_fail_reason reason)`
+  - `place` (function, line 327) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
+  - `unset` (function, line 875) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
+  - `UA_BOX` (macro, line 460) `#define UA_BOX(id)`
+- Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `include/render_doc.h`, `include/req_meta.h`, `include/url.h`, `include/util.h`
+
+## src/render_policy.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `rdp_caps_safe` (function, line 17) `rdp_caps rdp_caps_safe(void)`
+  - `rdp_is_tracking_pixel` (function, line 22) `int rdp_is_tracking_pixel(int w, int h)`
+  - `rdp_image_decision` (function, line 28) `rdp_img_decision rdp_image_decision(rdp_caps caps,
+                                    const char...`
+  - `rdp_img_reason` (function, line 60) `const char *rdp_img_reason(rdp_img_decision d)`
+  - `rdp_images_warning` (function, line 71) `const char *rdp_images_warning(void)`
+- Depends on: `include/data_url.h`, `include/render_policy.h`, `include/request_policy.h`
+
+## src/renderer.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `child_render` (function, line 25) `static void child_render(int wfd, const char *html, size_t len)`
+  - `read_field` (function, line 53) `static int read_field(int fd, char **out, size_t *out_len)`
+  - `rd_render_html` (function, line 70) `rd_status rd_render_html(const char *html, size_t len, rd_result *out)`
+  - `rd_result_free` (function, line 120) `void rd_result_free(rd_result *out)`
+  - `write_full` (function, line 40) `&& write_full(wfd, &tl, sizeof tl) == 0 && (tl == 0 || write_full(wfd, title, tl) == 0) && write_full(wfd, &xl...`
+  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
+- Depends on: `include/html_parse.h`, `include/os_sandbox.h`, `include/renderer.h`, `include/util.h`
+
 ## src/req_meta.c
 - Doc: req_meta -- see include/req_meta.h and spec/req_meta.md.
 - Layer: utility
 - Language: c
 - Symbols:
-  - `dest_row` (struct, line 14)
-  - `rqm_accept` (function, line 36) `const char *rqm_accept(rqm_dest d)`
-  - `rqm_dest_token` (function, line 37) `const char *rqm_dest_token(rqm_dest d)`
-  - `rqm_mode` (function, line 38) `const char *rqm_mode(rqm_dest d)`
-  - `rqm_priority` (function, line 39) `const char *rqm_priority(rqm_dest d)`
-  - `rqm_dest_line` (function, line 40) `const char *rqm_dest_line(rqm_dest d)`
-  - `rqm_is_navigation` (function, line 41) `int rqm_is_navigation(rqm_dest d)`
-  - `authority_of` (function, line 44) `static int authority_of(const char *url, const char **scheme, const char **a, const char **b)`
-  - `rqm_origin_of` (function, line 61) `int rqm_origin_of(const char *url, char *out, size_t cap)`
-  - `rqm_site_of` (function, line 86) `rqm_site rqm_site_of(const char *initiator, const char *target)`
-  - `rqm_site_token` (function, line 97) `const char *rqm_site_token(rqm_site s)`
-  - `origin_is_overlay` (function, line 108) `static int origin_is_overlay(const char *origin)`
-  - `origin_only` (function, line 117) `static int origin_only(const char *oi, char *out, size_t cap)`
-  - `full_url` (function, line 127) `static int full_url(const char *initiator, const char *oi, char *out, size_t cap)`
-  - `rqm_referer_policy` (function, line 143) `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
+  - `dest_row` (struct, line 17)
+  - `rqm_accept` (function, line 39) `const char *rqm_accept(rqm_dest d)`
+  - `rqm_dest_token` (function, line 40) `const char *rqm_dest_token(rqm_dest d)`
+  - `rqm_mode` (function, line 41) `const char *rqm_mode(rqm_dest d)`
+  - `rqm_priority` (function, line 42) `const char *rqm_priority(rqm_dest d)`
+  - `rqm_dest_line` (function, line 43) `const char *rqm_dest_line(rqm_dest d)`
+  - `rqm_is_navigation` (function, line 44) `int rqm_is_navigation(rqm_dest d)`
+  - `authority_of` (function, line 47) `static int authority_of(const char *url, const char **scheme, const char **a, const char **b)`
+  - `rqm_origin_of` (function, line 64) `int rqm_origin_of(const char *url, char *out, size_t cap)`
+  - `rqm_site_of` (function, line 89) `rqm_site rqm_site_of(const char *initiator, const char *target)`
+  - `rqm_site_token` (function, line 100) `const char *rqm_site_token(rqm_site s)`
+  - `origin_is_overlay` (function, line 111) `static int origin_is_overlay(const char *origin)`
+  - `origin_only` (function, line 120) `static int origin_only(const char *oi, char *out, size_t cap)`
+  - `full_url` (function, line 130) `static int full_url(const char *initiator, const char *oi, char *out, size_t cap)`
+  - `rqm_referer_policy` (function, line 146) `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
      ...`
-  - `rqm_referer` (function, line 170) `int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap)`
-  - `ws_char` (function, line 179) `static int ws_char(char c)`
-  - `rp_token` (function, line 182) `static rqm_rpolicy rp_token(const char *s, size_t n)`
-  - `rqm_rp_parse` (function, line 190) `rqm_rpolicy rqm_rp_parse(const char *s, size_t n)`
-  - `rqm_rp_meta` (function, line 204) `rqm_rpolicy rqm_rp_meta(const char *s, size_t n)`
-  - `attr_of` (function, line 220) `static int attr_of(const char *p, const char *e, const char *name, const char **v, size_t *vn)`
-  - `rqm_rp_from_html` (function, line 251) `rqm_rpolicy rqm_rp_from_html(const char *html, size_t n)`
-  - `rqm_origin` (function, line 282) `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
+  - `rqm_referer` (function, line 173) `int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap)`
+  - `ws_char` (function, line 182) `static int ws_char(char c)`
+  - `rp_token` (function, line 185) `static rqm_rpolicy rp_token(const char *s, size_t n)`
+  - `rqm_rp_parse` (function, line 193) `rqm_rpolicy rqm_rp_parse(const char *s, size_t n)`
+  - `rqm_rp_meta` (function, line 207) `rqm_rpolicy rqm_rp_meta(const char *s, size_t n)`
+  - `attr_of` (function, line 223) `static int attr_of(const char *p, const char *e, const char *name, const char **v, size_t *vn)`
+  - `rqm_rp_from_html` (function, line 254) `rqm_rpolicy rqm_rp_from_html(const char *html, size_t n)`
+  - `rqm_rp_from_headers` (function, line 285) `rqm_rpolicy rqm_rp_from_headers(const char *lines)`
+  - `rqm_rp_document` (function, line 299) `rqm_rpolicy rqm_rp_document(rqm_rpolicy header, const char *html, size_t n)`
+  - `rqm_origin` (function, line 304) `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
        ...`
-  - `rqm_take_dest` (function, line 302) `const char *rqm_take_dest(const char *block, rqm_dest *d)`
-  - `rqm_set_ask` (function, line 316) `rqm_ask rqm_set_ask(rqm_ask a)`
-  - `rqm_get_ask` (function, line 317) `rqm_ask rqm_get_ask(void)`
-  - `ACCEPT_DOC` (macro, line 9) `#define ACCEPT_DOC`
-  - `ACCEPT_IMAGE` (macro, line 10) `#define ACCEPT_IMAGE`
-  - `ACCEPT_FONT` (macro, line 11) `#define ACCEPT_FONT`
-  - `ACCEPT_MEDIA` (macro, line 12) `#define ACCEPT_MEDIA`
+  - `nonce_ch` (function, line 324) `static int nonce_ch(char c)`
+  - `rqm_take_ask` (function, line 326) `const char *rqm_take_ask(const char *block, rqm_ask *a)`
+  - `rqm_take_dest` (function, line 352) `const char *rqm_take_dest(const char *block, rqm_dest *d)`
+  - `rqm_ask_line` (function, line 359) `const char *rqm_ask_line(rqm_dest d, const char *nonce, int inserted, int own_rp, char out[RQM_NO...`
+  - `rqm_after_redirect` (function, line 377) `int rqm_after_redirect(const char *initiator, const char *asked, int share, const char *headers, ...`
+  - `rqm_ask_rpolicy` (function, line 388) `int rqm_ask_rpolicy(const rqm_ask *a, int document)`
+  - `rqm_rp_attr` (function, line 390) `rqm_rpolicy rqm_rp_attr(const char *s, size_t n)`
+  - `rqm_ask_own` (function, line 392) `int rqm_ask_own(rqm_ask *out, const rqm_ask *a)`
+  - `rqm_ask_free` (function, line 403) `void rqm_ask_free(rqm_ask *a)`
+  - `rqm_set_ask` (function, line 412) `rqm_ask rqm_set_ask(rqm_ask a)`
+  - `rqm_get_ask` (function, line 413) `rqm_ask rqm_get_ask(void)`
+  - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
+  - `ACCEPT_DOC` (macro, line 12) `#define ACCEPT_DOC`
+  - `ACCEPT_IMAGE` (macro, line 13) `#define ACCEPT_IMAGE`
+  - `ACCEPT_FONT` (macro, line 14) `#define ACCEPT_FONT`
+  - `ACCEPT_MEDIA` (macro, line 15) `#define ACCEPT_MEDIA`
 - Depends on: `include/req_meta.h`, `include/request_policy.h`
 
 ## src/request_policy.c
@@ -108,127 +189,133 @@ Previous: [KB_src_p16.md](KB_src_p16.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `body_sink` (struct, line 369)
-  - `tls_capture` (struct, line 382)
-  - `fetch_ctx` (struct, line 394)
-  - `sf_hop` (struct, line 1446)
-  - `sf_ws` (struct, line 1581)
-  - `sf_rcache_entry` (struct, line 1357)
-  - `sink` (type_alias, line 393) `typedef struct fetch_ctx { body_sink sink;`
-  - `cfg` (type_alias, line 1446) `typedef struct sf_hop { sf_config cfg;`
-  - `ci_starts_with` (function, line 55) `static int ci_starts_with(const char *haystack, const char *prefix)`
-  - `ci_index` (function, line 67) `static long ci_index(const char *haystack, const char *needle)`
-  - `sf_global_init` (function, line 76) `void sf_global_init(void)`
-  - `top_of` (function, line 84) `static const char *top_of(const sf_config *c)`
-  - `circuit_make` (function, line 89) `static void circuit_make(void)`
-  - `circuit_secret` (function, line 94) `static const char *circuit_secret(void)`
-  - `sf_config_default` (function, line 99) `sf_config sf_config_default(void)`
-  - `header_value_clean` (function, line 133) `static int header_value_clean(const char *s)`
-  - `sf_user_agent_or_default` (function, line 139) `const char *sf_user_agent_or_default(const char *ua)`
-  - `sf_accept_language_or_default` (function, line 143) `const char *sf_accept_language_or_default(const char *lang)`
-  - `sf_impersonate_kex_groups` (function, line 147) `const char *sf_impersonate_kex_groups(void)`
-  - `sf_impersonate_tls13_ciphers` (function, line 148) `const char *sf_impersonate_tls13_ciphers(void)`
-  - `sf_validate_url` (function, line 152) `sf_status sf_validate_url(const char *url)`
-  - `sf_url_is_http` (function, line 160) `static int sf_url_is_http(const char *url)`
-  - `sf_check_tls_version` (function, line 172) `sf_status sf_check_tls_version(const char *negotiated_version)`
-  - `sf_check_group_is_pq` (function, line 177) `sf_status sf_check_group_is_pq(const char *negotiated_group)`
-  - `sf_check_chain_policy` (function, line 186) `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
-  - `sf_enforce_policy` (function, line 196) `sf_status sf_enforce_policy(const char *tls_version, const char *group,
+  - `body_sink` (struct, line 389)
+  - `tls_capture` (struct, line 402)
+  - `fetch_ctx` (struct, line 414)
+  - `sf_hop` (struct, line 1487)
+  - `sf_ws` (struct, line 1633)
+  - `sf_rcache_entry` (struct, line 1398)
+  - `sink` (type_alias, line 413) `typedef struct fetch_ctx { body_sink sink;`
+  - `cfg` (type_alias, line 1487) `typedef struct sf_hop { sf_config cfg;`
+  - `ci_starts_with` (function, line 57) `static int ci_starts_with(const char *haystack, const char *prefix)`
+  - `wiped_free` (function, line 70) `static void wiped_free(void *p)`
+  - `wiped_realloc` (function, line 75) `static void *wiped_realloc(void *p, size_t n)`
+  - `ci_index` (function, line 86) `static long ci_index(const char *haystack, const char *needle)`
+  - `sf_global_init` (function, line 95) `void sf_global_init(void)`
+  - `top_of` (function, line 103) `static const char *top_of(const sf_config *c)`
+  - `circuit_make` (function, line 108) `static void circuit_make(void)`
+  - `circuit_secret` (function, line 113) `static const char *circuit_secret(void)`
+  - `sf_config_default` (function, line 118) `sf_config sf_config_default(void)`
+  - `header_value_clean` (function, line 153) `static int header_value_clean(const char *s)`
+  - `sf_user_agent_or_default` (function, line 159) `const char *sf_user_agent_or_default(const char *ua)`
+  - `sf_accept_language_or_default` (function, line 163) `const char *sf_accept_language_or_default(const char *lang)`
+  - `sf_impersonate_kex_groups` (function, line 167) `const char *sf_impersonate_kex_groups(void)`
+  - `sf_impersonate_tls13_ciphers` (function, line 168) `const char *sf_impersonate_tls13_ciphers(void)`
+  - `sf_validate_url` (function, line 172) `sf_status sf_validate_url(const char *url)`
+  - `sf_url_is_http` (function, line 180) `static int sf_url_is_http(const char *url)`
+  - `sf_check_tls_version` (function, line 192) `sf_status sf_check_tls_version(const char *negotiated_version)`
+  - `sf_check_group_is_pq` (function, line 197) `sf_status sf_check_group_is_pq(const char *negotiated_group)`
+  - `sf_check_chain_policy` (function, line 206) `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
+  - `sf_enforce_policy` (function, line 216) `sf_status sf_enforce_policy(const char *tls_version, const char *group,
                          ...`
-  - `copy_checked` (function, line 227) `static int copy_checked(char *dst, size_t dstsz, const char *src)`
-  - `sf_is_redirect_code` (function, line 236) `int sf_is_redirect_code(long http_code)`
-  - `sf_document_url` (function, line 243) `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
-  - `sf_header_value` (function, line 247) `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
-  - `sf_parse_location_header` (function, line 269) `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
-  - `sf_resolve_redirect` (function, line 287) `sf_status sf_resolve_redirect(const char *base_url, const char *location,
+  - `copy_checked` (function, line 247) `static int copy_checked(char *dst, size_t dstsz, const char *src)`
+  - `sf_is_redirect_code` (function, line 256) `int sf_is_redirect_code(long http_code)`
+  - `sf_document_url` (function, line 263) `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
+  - `sf_header_value` (function, line 267) `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
+  - `sf_parse_location_header` (function, line 289) `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
+  - `sf_resolve_redirect` (function, line 307) `sf_status sf_resolve_redirect(const char *base_url, const char *location,
                        ...`
-  - `sf_ci_prefix` (function, line 299) `static int sf_ci_prefix(const char *s, const char *p)`
-  - `sf_response_free` (function, line 339) `void sf_response_free(sf_response *resp)`
-  - `copy_bounded` (function, line 433) `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
-  - `get_negotiated_group_name` (function, line 444) `static const char *get_negotiated_group_name(SSL *ssl)`
-  - `tls_capture_try` (function, line 477) `static void tls_capture_try(tls_capture *cap)`
-  - `tls_capture_from_ssl` (function, line 487) `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)`
-  - `keep_set_cookie` (function, line 513) `static void keep_set_cookie(fetch_ctx *ctx, const char *line, size_t n)`
-  - `header_cb` (function, line 527) `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)`
-  - `write_cb` (function, line 586) `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
-  - `name_is_pq_sig` (function, line 618) `static int name_is_pq_sig(int pknid)`
-  - `inspect_chain` (function, line 628) `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)`
-  - `refused` (function, line 686) `* a private peer is then refused (fail closed). */
+  - `sf_ci_prefix` (function, line 319) `static int sf_ci_prefix(const char *s, const char *p)`
+  - `sf_response_free` (function, line 359) `void sf_response_free(sf_response *resp)`
+  - `copy_bounded` (function, line 454) `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
+  - `get_negotiated_group_name` (function, line 465) `static const char *get_negotiated_group_name(SSL *ssl)`
+  - `tls_capture_try` (function, line 498) `static void tls_capture_try(tls_capture *cap)`
+  - `tls_capture_from_ssl` (function, line 508) `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)`
+  - `keep_set_cookie` (function, line 534) `static void keep_set_cookie(fetch_ctx *ctx, const char *line, size_t n)`
+  - `header_cb` (function, line 548) `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)`
+  - `write_cb` (function, line 607) `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
+  - `name_is_pq_sig` (function, line 639) `static int name_is_pq_sig(int pknid)`
+  - `inspect_chain` (function, line 649) `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)`
+  - `refused` (function, line 707) `* a private peer is then refused (fail closed). */
 static void sf_guard_init(fetch_ctx *ctx, cons...`
-  - `sf_guard_opensocket` (function, line 713) `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
+  - `sf_guard_opensocket` (function, line 734) `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
                    ...`
-  - `sf_guard_prereq` (function, line 740) `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
+  - `sf_guard_prereq` (function, line 761) `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
            ...`
-  - `add_header` (function, line 816) `static int add_header(struct curl_slist **h, const char *line)`
-  - `sf_accept_encoding` (function, line 824) `static const char *sf_accept_encoding(void)`
-  - `add_header_kv` (function, line 830) `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
-  - `sf_add_request_meta` (function, line 839) `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...`
-  - `sf_trace_headers` (function, line 866) `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)`
-  - `sf_ssl_ctx_cb` (function, line 878) `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)`
-  - `sf_setup_handle` (function, line 896) `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
+  - `add_header` (function, line 838) `static int add_header(struct curl_slist **h, const char *line)`
+  - `sf_accept_encoding` (function, line 846) `static const char *sf_accept_encoding(void)`
+  - `add_header_kv` (function, line 852) `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
+  - `sf_cookies_for` (function, line 862) `static ck_samesite sf_cookies_for(const char *url, const sf_config *local, const char *method)`
+  - `sf_add_request_meta` (function, line 869) `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...`
+  - `sf_trace_headers` (function, line 897) `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)`
+  - `cert_refusal_status` (function, line 907) `static sf_status cert_refusal_status(cst_refusal why)`
+  - `sf_ssl_ctx_cb` (function, line 914) `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)`
+  - `sf_setup_handle` (function, line 934) `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
            ...`
-  - `redirect` (function, line 991) `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
+  - `redirect` (function, line 1029) `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
      * different orig...`
-  - `lines_put` (function, line 1044) `static void lines_put(char *out, size_t cap, size_t *n, const char *name, const char *value)`
-  - `sf_header_lines` (function, line 1051) `static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local,...`
-  - `sf_perform_once` (function, line 1104) `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
+  - `lines_put` (function, line 1082) `static void lines_put(char *out, size_t cap, size_t *n, const char *name, const char *value)`
+  - `sf_header_lines` (function, line 1089) `static char *sf_header_lines(const struct curl_slist *h, const char *url, const sf_config *local,...`
+  - `sf_perform_once` (function, line 1142) `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
        ...`
-  - `strcmp` (function, line 1169) `&& strcmp(method, "PATCH") != 0)`
-  - `sf_perform` (function, line 1325) `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
+  - `strcmp` (function, line 1209) `&& strcmp(method, "PATCH") != 0)`
+  - `sf_perform` (function, line 1366) `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
             ...`
-  - `sf_get` (function, line 1334) `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
-  - `sf_post` (function, line 1338) `sf_status sf_post(const char *url, const sf_config *cfg,
+  - `sf_get` (function, line 1375) `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
+  - `sf_post` (function, line 1379) `sf_status sf_post(const char *url, const sf_config *cfg,
                   const void *body, size...`
-  - `sf_rcache_clear` (function, line 1368) `void sf_rcache_clear(void)`
-  - `sf_rcache_set_backing` (function, line 1379) `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
-  - `rcache_put_ram` (function, line 1387) `static int rcache_put_ram(const char *from, const char *to, time_t now)`
-  - `sf_rcache_put` (function, line 1406) `int sf_rcache_put(const char *from, const char *to, time_t now)`
-  - `sf_rcache_get` (function, line 1416) `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
-  - `hop_drop_header` (function, line 1452) `static int hop_drop_header(sf_hop *h, const char *name)`
-  - `hop_to` (function, line 1466) `static sf_status hop_to(sf_hop *h, const char *from, const char *to, const char *method, const sf...`
-  - `sf_get_follow` (function, line 1481) `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
+  - `sf_rcache_clear` (function, line 1409) `void sf_rcache_clear(void)`
+  - `sf_rcache_set_backing` (function, line 1420) `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
+  - `rcache_put_ram` (function, line 1428) `static int rcache_put_ram(const char *from, const char *to, time_t now)`
+  - `sf_rcache_put` (function, line 1447) `int sf_rcache_put(const char *from, const char *to, time_t now)`
+  - `sf_rcache_get` (function, line 1457) `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
+  - `hop_drop_header` (function, line 1494) `static int hop_drop_header(sf_hop *h, const char *name)`
+  - `hop_referrer` (function, line 1506) `static void hop_referrer(sf_hop *h, const char *from, const sf_response *r)`
+  - `hop_to` (function, line 1517) `static sf_status hop_to(sf_hop *h, const char *from, const char *to, const char *method, const sf...`
+  - `sf_get_follow` (function, line 1533) `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
                 ...`
-  - `redirect_key` (function, line 1493) `static void redirect_key(const char *url, const sf_config *cfg, char out[SF_MAX_URL])`
-  - `get_follow` (function, line 1500) `static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects)`
-  - `ws_ssl_info_cb` (function, line 1573) `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)`
-  - `sf_ws_url_check` (function, line 1588) `sf_status sf_ws_url_check(const char *url)`
-  - `ws_free` (function, line 1600) `static void ws_free(sf_ws *ws)`
-  - `sf_ws_open` (function, line 1609) `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
-  - `sf_ws_send` (function, line 1672) `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
-  - `sf_ws_recv` (function, line 1695) `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
-  - `sf_ws_fd` (function, line 1717) `int sf_ws_fd(const sf_ws *ws)`
-  - `sf_ws_close` (function, line 1724) `void sf_ws_close(sf_ws *ws)`
-  - `sf_may_resend` (function, line 1735) `int sf_may_resend(int idempotent, int request_sent)`
-  - `sf_fallback_policy` (function, line 1739) `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
-  - `sf_downgrade_of` (function, line 1760) `static int sf_downgrade_of(sf_policy p)`
-  - `sf_attempt_get` (function, line 1769) `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
+  - `redirect_key` (function, line 1545) `static void redirect_key(const char *url, const sf_config *cfg, char out[SF_MAX_URL])`
+  - `get_follow` (function, line 1552) `static sf_status get_follow(sf_hop *hop, const char *url, sf_response *out, int max_redirects)`
+  - `ws_ssl_info_cb` (function, line 1625) `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)`
+  - `sf_ws_url_check` (function, line 1640) `sf_status sf_ws_url_check(const char *url)`
+  - `ws_free` (function, line 1652) `static void ws_free(sf_ws *ws)`
+  - `sf_ws_open` (function, line 1661) `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
+  - `sf_ws_send` (function, line 1726) `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
+  - `sf_ws_recv` (function, line 1749) `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
+  - `sf_ws_fd` (function, line 1771) `int sf_ws_fd(const sf_ws *ws)`
+  - `sf_ws_close` (function, line 1778) `void sf_ws_close(sf_ws *ws)`
+  - `sf_may_resend` (function, line 1789) `int sf_may_resend(int idempotent, int request_sent)`
+  - `sf_fallback_policy` (function, line 1793) `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
+  - `sf_downgrade_of` (function, line 1816) `static int sf_downgrade_of(sf_policy p)`
+  - `sf_attempt_get` (function, line 1825) `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
         ...`
-  - `sf_attempt_post` (function, line 1775) `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
+  - `sf_attempt_post` (function, line 1831) `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
        ...`
-  - `sf_navigable` (function, line 1780) `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
+  - `sf_navigable` (function, line 1836) `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
            ...`
-  - `sf_get_follow_navigable` (function, line 1802) `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
+  - `sf_get_follow_navigable` (function, line 1858) `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
             ...`
-  - `sf_post_navigable` (function, line 1807) `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
+  - `sf_post_navigable` (function, line 1863) `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
                   ...`
-  - `hop_becomes_get` (function, line 1815) `static int hop_becomes_get(sf_hop *h)`
-  - `request_follow` (function, line 1826) `static sf_status request_follow(sf_hop *h, const char *url, const char *method, const void *body,...`
-  - `sf_request_navigable` (function, line 1856) `sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *method,
+  - `hop_becomes_get` (function, line 1871) `static int hop_becomes_get(sf_hop *h)`
+  - `request_follow` (function, line 1882) `static sf_status request_follow(sf_hop *h, const char *url, const char *method, const void *body,...`
+  - `sf_request_navigable` (function, line 1912) `sf_status sf_request_navigable(const char *url, sf_config *cfg, const char *method,
              ...`
-  - `module` (function, line 292) `* pure url module (DRY);`
-  - `progress` (function, line 378) `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
-  - `database` (function, line 448) `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
-  - `group` (function, line 462) `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
-  - `this` (function, line 494) `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
-  - `list` (function, line 942) `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
-  - `configuration` (function, line 1223) `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
+  - `module` (function, line 312) `* pure url module (DRY);`
+  - `progress` (function, line 398) `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
+  - `database` (function, line 469) `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
+  - `group` (function, line 483) `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
+  - `this` (function, line 515) `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
+  - `list` (function, line 980) `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
+  - `configuration` (function, line 1263) `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
   - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
-  - `SF_COOKIE_HEADER_MAX` (macro, line 82) `#define SF_COOKIE_HEADER_MAX`
-  - `SF_GUARD_HOST_MAX` (macro, line 392) `#define SF_GUARD_HOST_MAX`
-  - `SF_SET_COOKIES_MAX` (macro, line 511) `#define SF_SET_COOKIES_MAX`
-  - `SF_RCACHE_SLOTS` (macro, line 1354) `#define SF_RCACHE_SLOTS`
-  - `SF_RCACHE_TTL_S` (macro, line 1355) `#define SF_RCACHE_TTL_S`
-- Depends on: `include/anti_fp.h`, `include/cookie_jar.h`, `include/header_ops.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/url_clean.h`, `include/wire_tls.h`, `include/xfer_loop.h`
+  - `SF_COOKIE_HEADER_MAX` (macro, line 101) `#define SF_COOKIE_HEADER_MAX`
+  - `SF_GUARD_HOST_MAX` (macro, line 412) `#define SF_GUARD_HOST_MAX`
+  - `SF_SET_COOKIES_MAX` (macro, line 532) `#define SF_SET_COOKIES_MAX`
+  - `OPAQUE_ASKER` (macro, line 860) `#define OPAQUE_ASKER`
+  - `SF_RCACHE_SLOTS` (macro, line 1395) `#define SF_RCACHE_SLOTS`
+  - `SF_RCACHE_TTL_S` (macro, line 1396) `#define SF_RCACHE_TTL_S`
+- Depends on: `include/anti_fp.h`, `include/cert_status.h`, `include/cookie_jar.h`, `include/header_ops.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/url_clean.h`, `include/wire_tls.h`, `include/xfer_loop.h`
 
 ## src/sel_syntax.c
 - Doc: sel_syntax (sx_) -- is a selectors string well formed?
@@ -285,46 +372,49 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
 - Layer: presentation
 - Language: c
 - Symbols:
-  - `cat_info` (struct, line 31)
-  - `builder` (struct, line 98)
-  - `flow` (struct, line 228)
-  - `x` (type_alias, line 228) `typedef struct flow { double x;`
-  - `stp_cat_name` (function, line 45) `const char *stp_cat_name(stp_cat c)`
-  - `stp_cat_title` (function, line 49) `const char *stp_cat_title(stp_cat c)`
-  - `stp_list_file` (function, line 53) `const char *stp_list_file(stp_list l)`
-  - `stp_cat_from_query` (function, line 57) `stp_cat stp_cat_from_query(const char *query)`
-  - `stp_line_h` (function, line 69) `double stp_line_h(stp_font f)`
-  - `stp_wrap` (function, line 78) `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len)`
-  - `add` (function, line 114) `static stp_item *add(builder *b, stp_kind k, stp_act act, int arg, stp_rect r)`
-  - `fold` (function, line 128) `static char fold(char c)`
-  - `match` (function, line 130) `static void match(builder *b, const char *text)`
-  - `height_of` (function, line 139) `static double height_of(const builder *b, const char *s, double w, stp_font f)`
-  - `text_row` (function, line 149) `static void text_row(builder *b, stp_kind k, stp_font f, const char *text)`
-  - `open_group` (function, line 159) `static void open_group(builder *b, const char *title, const char *hint)`
-  - `close_group` (function, line 178) `static void close_group(builder *b)`
-  - `choice` (function, line 194) `static void choice(builder *b, stp_kind k, stp_act act, int arg, int on, const char *label, const...`
-  - `opt` (function, line 205) `static void opt(builder *b, stp_opt o, const char *label, const char *sub)`
-  - `fact` (function, line 209) `static void fact(builder *b, const char *text)`
-  - `shortcut` (function, line 218) `static void shortcut(builder *b, const char *keys, const char *what)`
-  - `flow_open` (function, line 230) `static flow flow_open(builder *b)`
-  - `flow_put` (function, line 235) `static stp_item *flow_put(builder *b, flow *f, stp_kind k, stp_act act, int arg, double w, const ...`
-  - `flow_close` (function, line 246) `static void flow_close(builder *b)`
-  - `button` (function, line 248) `static stp_item *button(builder *b, flow *f, stp_act act, int arg, const char *label)`
-  - `field` (function, line 253) `static void field(builder *b, stp_field id, const char *label, const char *placeholder)`
-  - `cat_general` (function, line 264) `static void cat_general(builder *b)`
-  - `cat_sites` (function, line 299) `static void cat_sites(builder *b)`
-  - `cat_privacy` (function, line 349) `static void cat_privacy(builder *b)`
-  - `cat_network` (function, line 384) `static void cat_network(builder *b)`
-  - `cat_identity` (function, line 403) `static void cat_identity(builder *b)`
-  - `stp_store_url` (function, line 426) `const char *stp_store_url(int store)`
-  - `cat_extensions` (function, line 434) `static void cat_extensions(builder *b)`
-  - `cat_about` (function, line 472) `static void cat_about(builder *b)`
-  - `build_cat` (function, line 504) `static void build_cat(builder *b, stp_cat c)`
-  - `sane` (function, line 518) `static double sane(double v)`
-  - `stp_build` (function, line 520) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
-  - `stp_hit` (function, line 568) `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
-  - `stp_step` (function, line 579) `int stp_step(const stp_layout *l, int from, int dir)`
-  - `stp_find` (function, line 590) `int stp_find(const stp_layout *l, int act, int arg)`
+  - `cat_info` (struct, line 32)
+  - `builder` (struct, line 99)
+  - `flow` (struct, line 229)
+  - `x` (type_alias, line 229) `typedef struct flow { double x;`
+  - `stp_cat_name` (function, line 46) `const char *stp_cat_name(stp_cat c)`
+  - `stp_cat_title` (function, line 50) `const char *stp_cat_title(stp_cat c)`
+  - `stp_list_file` (function, line 54) `const char *stp_list_file(stp_list l)`
+  - `stp_cat_from_query` (function, line 58) `stp_cat stp_cat_from_query(const char *query)`
+  - `stp_line_h` (function, line 70) `double stp_line_h(stp_font f)`
+  - `stp_wrap` (function, line 79) `size_t stp_wrap(const char *s, double w, stp_font f, stp_measure m, void *ctx, size_t *len)`
+  - `add` (function, line 115) `static stp_item *add(builder *b, stp_kind k, stp_act act, int arg, stp_rect r)`
+  - `fold` (function, line 129) `static char fold(char c)`
+  - `match` (function, line 131) `static void match(builder *b, const char *text)`
+  - `height_of` (function, line 140) `static double height_of(const builder *b, const char *s, double w, stp_font f)`
+  - `text_row` (function, line 150) `static void text_row(builder *b, stp_kind k, stp_font f, const char *text)`
+  - `open_group` (function, line 160) `static void open_group(builder *b, const char *title, const char *hint)`
+  - `close_group` (function, line 179) `static void close_group(builder *b)`
+  - `choice` (function, line 195) `static void choice(builder *b, stp_kind k, stp_act act, int arg, int on, const char *label, const...`
+  - `opt` (function, line 206) `static void opt(builder *b, stp_opt o, const char *label, const char *sub)`
+  - `fact` (function, line 210) `static void fact(builder *b, const char *text)`
+  - `shortcut` (function, line 219) `static void shortcut(builder *b, const char *keys, const char *what)`
+  - `flow_open` (function, line 231) `static flow flow_open(builder *b)`
+  - `flow_put` (function, line 236) `static stp_item *flow_put(builder *b, flow *f, stp_kind k, stp_act act, int arg, double w, const ...`
+  - `flow_close` (function, line 247) `static void flow_close(builder *b)`
+  - `button` (function, line 249) `static stp_item *button(builder *b, flow *f, stp_act act, int arg, const char *label)`
+  - `field` (function, line 254) `static void field(builder *b, stp_field id, const char *label, const char *placeholder)`
+  - `cat_general` (function, line 265) `static void cat_general(builder *b)`
+  - `group_lists_home` (function, line 301) `static void group_lists_home(builder *b)`
+  - `cat_sites` (function, line 324) `static void cat_sites(builder *b)`
+  - `group_password` (function, line 375) `static void group_password(builder *b)`
+  - `cat_privacy` (function, line 418) `static void cat_privacy(builder *b)`
+  - `cat_network` (function, line 456) `static void cat_network(builder *b)`
+  - `cat_identity` (function, line 475) `static void cat_identity(builder *b)`
+  - `stp_store_url` (function, line 498) `const char *stp_store_url(int store)`
+  - `cat_extensions` (function, line 506) `static void cat_extensions(builder *b)`
+  - `cat_about` (function, line 544) `static void cat_about(builder *b)`
+  - `build_cat` (function, line 577) `static void build_cat(builder *b, stp_cat c)`
+  - `sane` (function, line 591) `static double sane(double v)`
+  - `stp_build` (function, line 593) `void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void *ctx, stp_layout ...`
+  - `stp_build_unlock` (function, line 641) `void stp_build_unlock(const char *note, int midway, double w, double h, stp_measure m, void *ctx,...`
+  - `stp_hit` (function, line 672) `const stp_item *stp_hit(const stp_layout *l, double x, double y)`
+  - `stp_step` (function, line 683) `int stp_step(const stp_layout *l, int from, int dir)`
+  - `stp_find` (function, line 694) `int stp_find(const stp_layout *l, int act, int arg)`
   - `PAD_PAGE` (macro, line 15) `#define PAD_PAGE`
   - `PAD_CARD` (macro, line 16) `#define PAD_CARD`
   - `PAD_CARD_Y` (macro, line 17) `#define PAD_CARD_Y`
@@ -339,7 +429,8 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
   - `NAV_H` (macro, line 26) `#define NAV_H`
   - `NAV_PAD` (macro, line 27) `#define NAV_PAD`
   - `SEARCH_TOP` (macro, line 28) `#define SEARCH_TOP`
-  - `MAX_SIZE` (macro, line 29) `#define MAX_SIZE`
+  - `UNLOCK_W` (macro, line 29) `#define UNLOCK_W`
+  - `MAX_SIZE` (macro, line 30) `#define MAX_SIZE`
 - Depends on: `include/settings_page.h`, `include/utf8_step.h`
 
 ## src/sha2.c
@@ -403,93 +494,6 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
   - `sms_goal` (function, line 59) `double sms_goal(const sms_state *s)`
   - `sms_active` (function, line 64) `int sms_active(const sms_state *s)`
 - Depends on: `include/smooth_scroll.h`
-
-## src/sri.c
-- Doc: alg_of: sri -- see include/sri.h and spec/sri.md.  #include "sri.h" #include <stdint.h> #include...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `alg_of` (function, line 15) `static sha_alg alg_of(span t)`
-  - `b64` (function, line 20) `static int b64(char c)`
-  - `sri_hash_ok` (function, line 27) `int sri_hash_ok(const char *tok, size_t n, const void *data, size_t len)`
-  - `sri_ok` (function, line 50) `int sri_ok(const char *integrity, const void *data, size_t len)`
-  - `PREFIX` (macro, line 12) `#define PREFIX`
-- Depends on: `include/sha2.h`, `include/sri.h`, `src/csp_internal.h`
-
-## src/style_set.c
-- Doc: has_layer: #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fnv1a` (function, line 7) `static uint64_t fnv1a(const char *s, size_t n)`
-  - `lower_ascii` (function, line 13) `static int lower_ascii(int c)`
-  - `has_layer` (function, line 18) `static int has_layer(const char *s, size_t n)`
-  - `sts_keep_mask` (function, line 30) `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)`
-- Depends on: `include/style_set.h`
-
-## src/subreq_batch.c
-- Doc: subreq_batch -- see include/subreq_batch.h and spec/subreq_async.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sqb_job` (struct, line 11)
-  - `sqb` (struct, line 24)
-  - `dup_n` (function, line 38) `static char *dup_n(const char *s, size_t n)`
-  - `res_clear` (function, line 47) `static void res_clear(sqb_res *r)`
-  - `job_free` (function, line 52) `static void job_free(sqb_job *j)`
-  - `batch_destroy` (function, line 59) `static void batch_destroy(sqb *b)`
-  - `job_main` (function, line 66) `static void *job_main(void *arg)`
-  - `sqb_new` (function, line 99) `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)`
-  - `sqb_new_owned` (function, line 103) `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *))`
-  - `sqb_submit` (function, line 129) `int sqb_submit(sqb *b, int refused, const sqb_req *req)`
-  - `sqb_count` (function, line 160) `size_t sqb_count(const sqb *b)`
-  - `sqb_wait_all` (function, line 162) `void sqb_wait_all(sqb *b)`
-  - `all_done_locked` (function, line 170) `static int all_done_locked(const sqb *b)`
-  - `sqb_wait_ready` (function, line 175) `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)`
-  - `sqb_remove` (function, line 197) `void sqb_remove(sqb *b, const size_t *idx, size_t k)`
-  - `sqb_result` (function, line 219) `const sqb_res *sqb_result(const sqb *b, size_t i)`
-  - `sqb_reset` (function, line 223) `void sqb_reset(sqb *b)`
-  - `sqb_abandon` (function, line 230) `void sqb_abandon(sqb *b)`
-  - `sqb_free` (function, line 253) `void sqb_free(sqb *b)`
-  - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
-- Depends on: `include/subreq_batch.h`
-
-## src/svg_paint.c
-- Doc: svg_paint — Cairo back end for the shapes svg_render extracted.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `svp_alpha` (function, line 31) `static double svp_alpha(int opacity, int paint_opacity)`
-  - `svp_rect_path` (function, line 38) `static void svp_rect_path(cairo_t *cr, const sv_shape *sh)`
-  - `svp_shape_path` (function, line 73) `static void svp_shape_path(cairo_t *cr, const sv_image *img, const sv_shape *sh)`
-  - `svp_draw_text` (function, line 126) `static void svp_draw_text(cairo_t *cr, const sv_shape *sh, int current_rgb)`
-  - `svp_draw` (function, line 139) `void svp_draw(cairo_t *cr, const sv_image *img,
-              double x, double y, double w, doubl...`
-  - `svp_draw_ex` (function, line 144) `void svp_draw_ex(cairo_t *cr, const sv_image *img,
-                 double x, double y, double w,...`
-  - `svp_set_dash` (function, line 152) `static void svp_set_dash(cairo_t *cr, const sv_shape *sh)`
-  - `svp_clip` (function, line 164) `static void svp_clip(cairo_t *cr, const sv_image *img, int k)`
-  - `svp_set_gradient` (function, line 187) `static int svp_set_gradient(cairo_t *cr, const sv_grad *g, int current_rgb, double alpha)`
-  - `svp_set_paint` (function, line 216) `static int svp_set_paint(cairo_t *cr, const sv_image *img, int grad, int packed, int current_rgb,...`
-  - `svp_draw_image` (function, line 227) `static void svp_draw_image(cairo_t *cr, const sv_shape *sh, svp_image_fn image, void *ctx)`
-  - `svp_draw_images` (function, line 242) `void svp_draw_images(cairo_t *cr, const sv_image *img, double x, double y, double w, double h,
-  ...`
-  - `SVP_MAX_DASHES` (macro, line 151) `#define SVP_MAX_DASHES`
-- Depends on: `include/css_color.h`, `include/freedom_config.h`, `include/svg_paint.h`
-
-## src/svg_raster.c
-- Doc: svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sr_images` (struct, line 53)
-  - `sr_ws` (function, line 15) `static int sr_ws(uint8_t c)`
-  - `sr_skip_past` (function, line 19) `static size_t sr_skip_past(const uint8_t *b, size_t i, size_t n, const char *end)`
-  - `sr_sniff` (function, line 26) `int sr_sniff(const uint8_t *bytes, size_t len)`
-  - `sr_image_drop` (function, line 61) `static void sr_image_drop(sr_images *c)`
-  - `sr_image` (function, line 67) `static cairo_surface_t *sr_image(void *vctx, const sv_shape *sh)`
-  - `sr_rasterize` (function, line 93) `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
-- Depends on: `include/data_url.h`, `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
 
 
 Next: [KB_src_p18.md](KB_src_p18.md)

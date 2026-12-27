@@ -1,5 +1,54 @@
-# Subsystem: include (page 6 of 12)
+# Subsystem: include (page 6 of 13)
 Previous: [KB_include_p5.md](KB_include_p5.md)
+
+## include/gl_wire.h
+- Doc: glw_reply: /* Bytes of d such images one after another; 0 also past GLW_MAX_DEPTH or...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `glw_cmd` (struct, line 184)
+  - `glw_hdr` (struct, line 200)
+  - `glw_reply` (struct, line 237)
+  - `glw_status` (enum, line 38)
+  - `glw_op` (enum, line 50)
+  - `glw_ukind` (enum, line 175)
+  - `op` (type_alias, line 183) `typedef struct glw_cmd { uint16_t op;`
+  - `flags` (type_alias, line 199) `typedef struct glw_hdr { uint32_t ctx, w, h, flags;`
+  - `seq` (type_alias, line 237) `typedef struct glw_reply { uint32_t seq;`
+  - `glw_write_hdr` (function, line 205) `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h);`
+  - `glw_next` (function, line 209) `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out);`
+  - `glw_image_bytes` (function, line 222) `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type);`
+  - `glw_volume_bytes` (function, line 225) `size_t glw_volume_bytes(uint32_t w, uint32_t h, uint32_t d, uint32_t format, uint32_t type);`
+  - `glw_sized_format` (function, line 228) `int glw_sized_format(uint32_t ifmt, uint32_t *format, uint32_t *type);`
+  - `glw_uniform_comps` (function, line 231) `uint32_t glw_uniform_comps(uint32_t kind);`
+  - `glw_is_query` (function, line 234) `int glw_is_query(uint16_t op);`
+  - `glw_reply_next` (function, line 238) `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out);`
+  - `FREEDOM_GL_WIRE_H` (macro, line 2) `#define FREEDOM_GL_WIRE_H`
+  - `GLW_MAX_STREAM` (macro, line 19) `#define GLW_MAX_STREAM`
+  - `GLW_MAX_ARGS` (macro, line 20) `#define GLW_MAX_ARGS`
+  - `GLW_MAX_OBJECTS` (macro, line 21) `#define GLW_MAX_OBJECTS`
+  - `GLW_MAX_DIM` (macro, line 22) `#define GLW_MAX_DIM`
+  - `GLW_MAX_SHADER` (macro, line 23) `#define GLW_MAX_SHADER`
+  - `GLW_MAX_NAME` (macro, line 24) `#define GLW_MAX_NAME`
+  - `GLW_MAX_BUFFER` (macro, line 25) `#define GLW_MAX_BUFFER`
+  - `GLW_MAX_ATTRIBS` (macro, line 26) `#define GLW_MAX_ATTRIBS`
+  - `GLW_MAX_UNITS` (macro, line 27) `#define GLW_MAX_UNITS`
+  - `GLW_MAX_UNIFORM` (macro, line 28) `#define GLW_MAX_UNIFORM`
+  - `GLW_MAX_DEPTH` (macro, line 29) `#define GLW_MAX_DEPTH`
+  - `GLW_MAX_TEXELS` (macro, line 30) `#define GLW_MAX_TEXELS`
+  - `GLW_MAX_LEVELS` (macro, line 31) `#define GLW_MAX_LEVELS`
+  - `GLW_MAX_SAMPLES` (macro, line 32) `#define GLW_MAX_SAMPLES`
+  - `GLW_MAX_BINDINGS` (macro, line 33) `#define GLW_MAX_BINDINGS`
+  - `GLW_MAX_VARYINGS` (macro, line 34) `#define GLW_MAX_VARYINGS`
+  - `GLW_MAX_DRAW` (macro, line 35) `#define GLW_MAX_DRAW`
+  - `GLW_MAX_REPLY` (macro, line 36) `#define GLW_MAX_REPLY`
+  - `GLW_HDR_BYTES` (macro, line 193) `#define GLW_HDR_BYTES`
+  - `GLW_FLAG_WEBGL2` (macro, line 194) `#define GLW_FLAG_WEBGL2`
+  - `GLW_FLAG_ALPHA` (macro, line 195) `#define GLW_FLAG_ALPHA`
+  - `GLW_FLAG_DEPTH` (macro, line 196) `#define GLW_FLAG_DEPTH`
+  - `GLW_FLAG_STENCIL` (macro, line 197) `#define GLW_FLAG_STENCIL`
+  - `GLW_MAX_CONTEXTS` (macro, line 198) `#define GLW_MAX_CONTEXTS`
+- Imported by: `fuzz/fuzz_gl_wire.c`, `fuzz/fuzz_gpu_exec.c`, `src/gl_wire.c`, `src/gpu_exec.c`, `src/gpu_proc.c`, `src/js_webgl.c`, `src/tab_child.c`, `src/tab_parent.c`, `tests/test_gl_wire.c`, `tests/test_gpu_proc.c`
 
 ## include/gpu_proc.h
 - Doc: gpu_status: Parent side: gpu_client spawns the process lazily (fork + exec of this binary with...
@@ -159,7 +208,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
 - Symbols:
   - `hp_config` (struct, line 32)
   - `hp_script` (struct, line 80)
-  - `hp_stylesheet` (struct, line 134)
+  - `hp_stylesheet` (struct, line 135)
   - `hp_status` (enum, line 22)
   - `max_bytes` (type_alias, line 31) `typedef struct hp_config { size_t max_bytes;`
   - `hp_document` (type_alias, line 43) `typedef struct hp_document hp_document;`
@@ -170,20 +219,20 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `hp_event_handler_count` (function, line 69) `size_t hp_event_handler_count(const hp_document *doc);`
   - `hp_extract_text` (function, line 73) `char *hp_extract_text(const hp_document *doc, size_t *out_len);`
   - `hp_get_title` (function, line 74) `char *hp_get_title(const hp_document *doc, size_t *out_len);`
-  - `hp_line_of` (function, line 97) `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);`
-  - `src` (function, line 101) `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...`
-  - `modules` (function, line 105) `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...`
-  - `hp_free_scripts` (function, line 122) `void hp_free_scripts(hp_script *scripts, size_t count);`
-  - `hp_meta_csp` (function, line 126) `char *hp_meta_csp(const hp_document *doc, int *bad);`
-  - `NULL` (function, line 144) `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...`
-  - `hp_free_stylesheets` (function, line 149) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);`
-  - `hp_free` (function, line 152) `void hp_free(char *buf);`
-  - `hp_document_free` (function, line 155) `void hp_document_free(hp_document *doc);`
-  - `hp_document_root` (function, line 161) `const void *hp_document_root(const hp_document *doc);`
+  - `hp_line_of` (function, line 98) `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);`
+  - `src` (function, line 102) `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...`
+  - `modules` (function, line 106) `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...`
+  - `hp_free_scripts` (function, line 123) `void hp_free_scripts(hp_script *scripts, size_t count);`
+  - `hp_meta_csp` (function, line 127) `char *hp_meta_csp(const hp_document *doc, int *bad);`
+  - `NULL` (function, line 145) `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...`
+  - `hp_free_stylesheets` (function, line 150) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);`
+  - `hp_free` (function, line 153) `void hp_free(char *buf);`
+  - `hp_document_free` (function, line 156) `void hp_document_free(hp_document *doc);`
+  - `hp_document_root` (function, line 162) `const void *hp_document_root(const hp_document *doc);`
   - `FREEDOM_HTML_PARSE_H` (macro, line 2) `#define FREEDOM_HTML_PARSE_H`
   - `HP_DEFAULT_MAX_BYTES` (macro, line 45) `#define HP_DEFAULT_MAX_BYTES`
   - `HP_MAX_SCRIPTS` (macro, line 52) `#define HP_MAX_SCRIPTS`
-  - `HP_MAX_STYLESHEETS` (macro, line 130) `#define HP_MAX_STYLESHEETS`
+  - `HP_MAX_STYLESHEETS` (macro, line 131) `#define HP_MAX_STYLESHEETS`
 - Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_html_parse.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_page_view.c`, `gui/freedom_view.c`, `include/dom.h`, `include/page_view.h`, `src/dom.c`, `src/freedom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_html_parse.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
 ## include/http_cache.h
@@ -200,8 +249,9 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `by` (function, line 59) `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...`
   - `hc_lifetime` (function, line 63) `long hc_lifetime(const hc_meta *m);`
   - `hc_close` (function, line 72) `void hc_close(hc_store *s);`
-  - `hc_body_free` (function, line 78) `void hc_body_free(uint8_t *body, size_t len);`
-  - `hc_clear` (function, line 84) `void hc_clear(hc_store *s);`
+  - `hc_suspend` (function, line 75) `void hc_suspend(hc_store *s);`
+  - `hc_body_free` (function, line 82) `void hc_body_free(uint8_t *body, size_t len);`
+  - `hc_clear` (function, line 88) `void hc_clear(hc_store *s);`
   - `FREEDOM_HTTP_CACHE_H` (macro, line 2) `#define FREEDOM_HTTP_CACHE_H`
   - `HC_VAL_MAX` (macro, line 20) `#define HC_VAL_MAX`
   - `HC_URL_MAX` (macro, line 21) `#define HC_URL_MAX`
@@ -242,6 +292,17 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `IDN_GEO_ACC_MAX` (macro, line 22) `#define IDN_GEO_ACC_MAX`
 - Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `src/freedom.c`, `src/identity.c`, `src/tab_internal.h`, `tests/test_identity.c`
 
+## include/idle_lock.h
+- Doc: idle_lock (ilk_) -- when an unused window locks itself (spec/profile.md 7).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ilk_minutes` (function, line 12) `int ilk_minutes(long asked);`
+  - `ilk_wait_ms` (function, line 16) `int ilk_wait_ms(uint64_t now, uint64_t used, int minutes);`
+  - `FREEDOM_IDLE_LOCK_H` (macro, line 2) `#define FREEDOM_IDLE_LOCK_H`
+  - `ILK_DEFAULT_MIN` (macro, line 9) `#define ILK_DEFAULT_MIN`
+- Imported by: `gui/bui_unlock.c`, `src/idle_lock.c`, `src/prefs.c`, `tests/test_idle_lock.c`
+
 ## include/image_decode.h
 - Doc: img_pixels: A decoded bitmap that owns its pixel buffer.
 - Layer: utility
@@ -272,10 +333,10 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `il_loader` (type_alias, line 18) `typedef struct il_loader il_loader;`
   - `uid` (type_alias, line 22) `typedef struct il_result { uint64_t uid;`
   - `il_new` (function, line 30) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);`
-  - `il_request` (function, line 33) `int il_request(il_loader *l, const char *href, const char *data);`
-  - `il_uid` (function, line 34) `uint64_t il_uid(const il_loader *l);`
-  - `il_close` (function, line 37) `void il_close(il_loader *l);`
-  - `il_result_free` (function, line 38) `void il_result_free(il_result *r);`
+  - `il_request` (function, line 34) `int il_request(il_loader *l, const char *href, const char *data);`
+  - `il_uid` (function, line 35) `uint64_t il_uid(const il_loader *l);`
+  - `il_close` (function, line 38) `void il_close(il_loader *l);`
+  - `il_result_free` (function, line 39) `void il_result_free(il_result *r);`
   - `FREEDOM_IMAGE_LOADER_H` (macro, line 6) `#define FREEDOM_IMAGE_LOADER_H`
   - `IL_MAX_PENDING` (macro, line 17) `#define IL_MAX_PENDING`
 - Depends on: `include/tab.h`
@@ -433,62 +494,6 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `FREEDOM_JS_COLLECTION_H` (macro, line 3) `#define FREEDOM_JS_COLLECTION_H`
 - Depends on: `include/js_sandbox.h`
 - Imported by: `src/js_collection.c`, `src/js_dom.c`
-
-## include/js_console.h
-- Doc: jcn_page_frame: js_console -- the page's `console` (Console Standard) writing into Freebug.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `code` (function, line 13) `* * What a page logs is formatted without running its code (no getter, no toString, no proxy trap) and stored with *...`
-  - `jcn_page_frame` (function, line 22) `int jcn_page_frame(const char *stack, char *file, size_t cap, int *line, int *col);`
-  - `FREEDOM_JS_CONSOLE_H` (macro, line 2) `#define FREEDOM_JS_CONSOLE_H`
-- Imported by: `src/js_console.c`, `src/js_dom.c`
-
-## include/js_cookie.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `FREEDOM_JS_COOKIE_H` (macro, line 2) `#define FREEDOM_JS_COOKIE_H`
-- Depends on: `include/js_dom.h`
-- Imported by: `src/js_cookie.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
-
-## include/js_crypto.h
-- Doc: js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `digest` (function, line 10) `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
-  - `FREEDOM_JS_CRYPTO_H` (macro, line 3) `#define FREEDOM_JS_CRYPTO_H`
-- Imported by: `src/js_crypto.c`, `src/js_env.c`
-
-## include/js_csp.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `js_csp` (function, line 11) `* js_csp (jcsp_) -- a page's Content-Security-Policy where its own script asks (spec/csp.md): eval and Function, *...`
-  - `FREEDOM_JS_CSP_H` (macro, line 2) `#define FREEDOM_JS_CSP_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_csp.c`, `src/tab_child_csp.c`
-
-## include/js_cssom.h
-- Doc: js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jcso_install` (function, line 14) `int jcso_install(js_context *ctx);`
-  - `FREEDOM_JS_CSSOM_H` (macro, line 3) `#define FREEDOM_JS_CSSOM_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_cssom.c`, `src/js_dom.c`
-
-## include/js_cssrule.h
-- Doc: jcu_install: js_cssrule -- the CSSOM rule tree behind every sheet script can read...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jcu_install` (function, line 15) `int jcu_install(js_context *ctx);`
-  - `FREEDOM_JS_CSSRULE_H` (macro, line 10) `#define FREEDOM_JS_CSSRULE_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_cssrule.c`, `src/js_dom.c`
 
 
 Next: [KB_include_p7.md](KB_include_p7.md)

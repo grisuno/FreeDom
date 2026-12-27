@@ -79,7 +79,7 @@ Idempotent. 0, or -1.
 
 ### `task`
 
-`function` | [src/js_fetch.c:422](../../src/js_fetch.c#L422)
+`function` | [src/js_fetch.c:429](../../src/js_fetch.c#L429)
 
 ```c
 * current task (the page never waits on it);
@@ -99,7 +99,7 @@ Idempotent. 0, or -1.
 
 ### `jd_install_xhr`
 
-`function` | [src/js_fetch.c:446](../../src/js_fetch.c#L446)
+`function` | [src/js_fetch.c:453](../../src/js_fetch.c#L453)
 
 ```c
 jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)
@@ -123,7 +123,7 @@ jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)
 
 ### `jd_net_deliver`
 
-`function` | [src/js_fetch.c:450](../../src/js_fetch.c#L450)
+`function` | [src/js_fetch.c:457](../../src/js_fetch.c#L457)
 
 ```c
 jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t len, const char *ctype, const char *hdrs, int ms)
@@ -155,7 +155,7 @@ jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const cha
 
 ### `jd_install_xhr_ex`
 
-`function` | [src/js_fetch.c:473](../../src/js_fetch.c#L473)
+`function` | [src/js_fetch.c:480](../../src/js_fetch.c#L480)
 
 ```c
 jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx, jd_fetch_async_fn afn, void *afetch_ctx)

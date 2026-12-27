@@ -1,24 +1,11 @@
 # `src/local_store.c`
 
-> Source: [src/local_store.c:1](../../src/local_store.c#L1) | language `c` | coverage 19.2% | [API index](../index.md)
+> Source: [src/local_store.c:1](../../src/local_store.c#L1) | language `c` | coverage 17.2% | [API index](../index.md)
 
 ## Contents
 
 - **Functions:** [`ls_derive_key`](#ls_derive_key), [`ls_seal`](#ls_seal), [`ls_open`](#ls_open), [`ls_seal_passphrase`](#ls_seal_passphrase), [`ls_open_passphrase`](#ls_open_passphrase), [`ls_free`](#ls_free)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`OSSL_KDF_PARAM_ARGON2_LANES`](#ossl_kdf_param_argon2_lanes), [`OSSL_KDF_PARAM_ARGON2_MEMCOST`](#ossl_kdf_param_argon2_memcost), [`OSSL_KDF_PARAM_THREADS`](#ossl_kdf_param_threads), [`OSSL_KDF_PARAM_ARGON2_LANES`](#ossl_kdf_param_argon2_lanes), [`OSSL_KDF_PARAM_ARGON2_MEMCOST`](#ossl_kdf_param_argon2_memcost), [`OSSL_KDF_PARAM_THREADS`](#ossl_kdf_param_threads), [`LS_VERSION`](#ls_version), [`LS_KDF_NONE`](#ls_kdf_none), [`LS_KDF_ARGON2ID`](#ls_kdf_argon2id), [`LS_ARGON2_T`](#ls_argon2_t), [`LS_ARGON2_M_KIB`](#ls_argon2_m_kib), [`LS_ARGON2_P`](#ls_argon2_p), [`OFF_MAGIC`](#off_magic), [`OFF_VERSION`](#off_version), [`OFF_AEAD`](#off_aead), [`OFF_KDF`](#off_kdf), [`OFF_SALT`](#off_salt), [`OFF_NONCE`](#off_nonce)
-
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_src_local_store_c__ls_seal_passphrase(["ls_seal_passphrase"])
-    n_src_local_store_c__ls_derive_key(["ls_derive_key"])
-    n_src_local_store_c__ls_open_passphrase(["ls_open_passphrase"])
-    n_src_local_store_c__ls_seal_passphrase --> n_src_local_store_c__ls_derive_key
-    n_src_local_store_c__ls_open_passphrase --> n_src_local_store_c__ls_derive_key
-```
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`OSSL_KDF_PARAM_ARGON2_LANES`](#ossl_kdf_param_argon2_lanes), [`OSSL_KDF_PARAM_ARGON2_MEMCOST`](#ossl_kdf_param_argon2_memcost), [`OSSL_KDF_PARAM_THREADS`](#ossl_kdf_param_threads), [`OSSL_KDF_PARAM_ARGON2_LANES`](#ossl_kdf_param_argon2_lanes), [`OSSL_KDF_PARAM_ARGON2_MEMCOST`](#ossl_kdf_param_argon2_memcost), [`OSSL_KDF_PARAM_THREADS`](#ossl_kdf_param_threads), [`LS_VERSION`](#ls_version), [`LS_KDF_NONE`](#ls_kdf_none), [`LS_KDF_ARGON2ID`](#ls_kdf_argon2id), [`LS_KDF_ARGON2ID_PW`](#ls_kdf_argon2id_pw), [`LS_ARGON2_T`](#ls_argon2_t), [`LS_ARGON2_M_KIB`](#ls_argon2_m_kib), [`LS_ARGON2_PW_T`](#ls_argon2_pw_t), [`LS_ARGON2_PW_M_KIB`](#ls_argon2_pw_m_kib), [`LS_ARGON2_P`](#ls_argon2_p), [`OFF_MAGIC`](#off_magic), [`OFF_VERSION`](#off_version), [`OFF_AEAD`](#off_aead), [`OFF_KDF`](#off_kdf), [`OFF_SALT`](#off_salt), [`OFF_NONCE`](#off_nonce)
 
 ## Functions
 
@@ -26,7 +13,7 @@ flowchart LR
 
 ### `ls_derive_key`
 
-`function` | [src/local_store.c:108](../../src/local_store.c#L108)
+`function` | [src/local_store.c:112](../../src/local_store.c#L112)
 
 ```c
 ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len, const uint8_t *salt, size_t salt_len, uint8_t out_key[LS_KEY_LEN])
@@ -44,15 +31,13 @@ ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len, const uint8_
 
 **Returns:** `ls_status`
 
-*Called by:* [`ls_open_passphrase`](#ls_open_passphrase), [`ls_seal_passphrase`](#ls_seal_passphrase), [`profile_open`](src.profile.c.md#profile_open)
-
 ---
 
 <a id="ls_seal"></a>
 
 ### `ls_seal`
 
-`function` | [src/local_store.c:239](../../src/local_store.c#L239)
+`function` | [src/local_store.c:243](../../src/local_store.c#L243)
 
 ```c
 ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead, const uint8_t *plaintext, size_t pt_len, uint8_t **out, size_t *out_len)
@@ -79,7 +64,7 @@ ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead, const uint8_t *pl
 
 ### `ls_open`
 
-`function` | [src/local_store.c:252](../../src/local_store.c#L252)
+`function` | [src/local_store.c:256](../../src/local_store.c#L256)
 
 ```c
 ls_status ls_open(const uint8_t key[LS_KEY_LEN], const uint8_t *blob, size_t blob_len, uint8_t **out, size_t *out_len)
@@ -105,7 +90,7 @@ ls_status ls_open(const uint8_t key[LS_KEY_LEN], const uint8_t *blob, size_t blo
 
 ### `ls_seal_passphrase`
 
-`function` | [src/local_store.c:263](../../src/local_store.c#L263)
+`function` | [src/local_store.c:267](../../src/local_store.c#L267)
 
 ```c
 ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead aead, const uint8_t *plaintext, size_t pt_len, uint8_t **out, size_t *out_len)
@@ -125,7 +110,7 @@ ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead
 
 **Returns:** `ls_status`
 
-*Calls:* [`ls_derive_key`](#ls_derive_key)
+*Called by:* [`profile_set_password`](src.profile.c.md#profile_set_password)
 
 ---
 
@@ -133,7 +118,7 @@ ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead
 
 ### `ls_open_passphrase`
 
-`function` | [src/local_store.c:284](../../src/local_store.c#L284)
+`function` | [src/local_store.c:288](../../src/local_store.c#L288)
 
 ```c
 ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len, const uint8_t *blob, size_t blob_len, uint8_t **out, size_t *out_len)
@@ -152,15 +137,13 @@ ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len, const u
 
 **Returns:** `ls_status`
 
-*Calls:* [`ls_derive_key`](#ls_derive_key)
-
 ---
 
 <a id="ls_free"></a>
 
 ### `ls_free`
 
-`function` | [src/local_store.c:304](../../src/local_store.c#L304)
+`function` | [src/local_store.c:308](../../src/local_store.c#L308)
 
 ```c
 void ls_free(uint8_t *buf, size_t len)
@@ -303,11 +286,23 @@ Safe on NULL.
 
 ---
 
+<a id="ls_kdf_argon2id_pw"></a>
+
+### `LS_KDF_ARGON2ID_PW`
+
+`macro` | [src/local_store.c:51](../../src/local_store.c#L51)
+
+```c
+#define LS_KDF_ARGON2ID_PW
+```
+
+---
+
 <a id="ls_argon2_t"></a>
 
 ### `LS_ARGON2_T`
 
-`macro` | [src/local_store.c:53](../../src/local_store.c#L53)
+`macro` | [src/local_store.c:54](../../src/local_store.c#L54)
 
 ```c
 #define LS_ARGON2_T
@@ -321,7 +316,7 @@ Argon2id v1 parameters (OWASP interactive minimums).
 
 ### `LS_ARGON2_M_KIB`
 
-`macro` | [src/local_store.c:54](../../src/local_store.c#L54)
+`macro` | [src/local_store.c:55](../../src/local_store.c#L55)
 
 ```c
 #define LS_ARGON2_M_KIB
@@ -331,17 +326,41 @@ passes (t_cost)
 
 ---
 
+<a id="ls_argon2_pw_t"></a>
+
+### `LS_ARGON2_PW_T`
+
+`macro` | [src/local_store.c:56](../../src/local_store.c#L56)
+
+```c
+#define LS_ARGON2_PW_T
+```
+
+memory cost in KiB (19 MiB)
+
+---
+
+<a id="ls_argon2_pw_m_kib"></a>
+
+### `LS_ARGON2_PW_M_KIB`
+
+`macro` | [src/local_store.c:57](../../src/local_store.c#L57)
+
+```c
+#define LS_ARGON2_PW_M_KIB
+```
+
+---
+
 <a id="ls_argon2_p"></a>
 
 ### `LS_ARGON2_P`
 
-`macro` | [src/local_store.c:55](../../src/local_store.c#L55)
+`macro` | [src/local_store.c:58](../../src/local_store.c#L58)
 
 ```c
 #define LS_ARGON2_P
 ```
-
-memory cost in KiB (19 MiB)
 
 ---
 
@@ -349,7 +368,7 @@ memory cost in KiB (19 MiB)
 
 ### `OFF_MAGIC`
 
-`macro` | [src/local_store.c:58](../../src/local_store.c#L58)
+`macro` | [src/local_store.c:61](../../src/local_store.c#L61)
 
 ```c
 #define OFF_MAGIC
@@ -363,7 +382,7 @@ Container field offsets.
 
 ### `OFF_VERSION`
 
-`macro` | [src/local_store.c:59](../../src/local_store.c#L59)
+`macro` | [src/local_store.c:62](../../src/local_store.c#L62)
 
 ```c
 #define OFF_VERSION
@@ -375,7 +394,7 @@ Container field offsets.
 
 ### `OFF_AEAD`
 
-`macro` | [src/local_store.c:60](../../src/local_store.c#L60)
+`macro` | [src/local_store.c:63](../../src/local_store.c#L63)
 
 ```c
 #define OFF_AEAD
@@ -387,7 +406,7 @@ Container field offsets.
 
 ### `OFF_KDF`
 
-`macro` | [src/local_store.c:61](../../src/local_store.c#L61)
+`macro` | [src/local_store.c:64](../../src/local_store.c#L64)
 
 ```c
 #define OFF_KDF
@@ -399,7 +418,7 @@ Container field offsets.
 
 ### `OFF_SALT`
 
-`macro` | [src/local_store.c:62](../../src/local_store.c#L62)
+`macro` | [src/local_store.c:65](../../src/local_store.c#L65)
 
 ```c
 #define OFF_SALT
@@ -411,7 +430,7 @@ Container field offsets.
 
 ### `OFF_NONCE`
 
-`macro` | [src/local_store.c:63](../../src/local_store.c#L63)
+`macro` | [src/local_store.c:66](../../src/local_store.c#L66)
 
 ```c
 #define OFF_NONCE

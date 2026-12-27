@@ -1,5 +1,5 @@
-# API (page 1 of 32)
-Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md), [API_p21.md](API_p21.md), [API_p22.md](API_p22.md), [API_p23.md](API_p23.md), [API_p24.md](API_p24.md), [API_p25.md](API_p25.md), [API_p26.md](API_p26.md), [API_p27.md](API_p27.md), [API_p28.md](API_p28.md), [API_p29.md](API_p29.md), [API_p30.md](API_p30.md), [API_p31.md](API_p31.md), [API_p32.md](API_p32.md)
+# API (page 1 of 33)
+Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md), [API_p21.md](API_p21.md), [API_p22.md](API_p22.md), [API_p23.md](API_p23.md), [API_p24.md](API_p24.md), [API_p25.md](API_p25.md), [API_p26.md](API_p26.md), [API_p27.md](API_p27.md), [API_p28.md](API_p28.md), [API_p29.md](API_p29.md), [API_p30.md](API_p30.md), [API_p31.md](API_p31.md), [API_p32.md](API_p32.md), [API_p33.md](API_p33.md)
 
 ## app.py
 - `read_fuzz_stats` (function) `app.py:30` `def read_fuzz_stats()` -- Reads the current status of the active AFL++ fuzzing session.
@@ -54,7 +54,9 @@ Depends on: `include/browser.h`
 - `snap_take` (function) `fuzz/fuzz_browser.c:30` `static void snap_take(snap *s, const browser_state *bs)`
 - `snap_check` (function) `fuzz/fuzz_browser.c:41` `static void snap_check(const snap *s, const browser_state *bs)`
 - `invariants` (function) `fuzz/fuzz_browser.c:48` `static void invariants(const browser_state *bs)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_browser.c:53` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `flip` (function) `fuzz/fuzz_browser.c:54` `static char *flip(const char *t, int seal, void *ctx)` -- static void snap_check(const snap *s, const browser_state *bs) { if (bs->history_len != s->n || bs->history_pos !=...
+- `lock_check` (function) `fuzz/fuzz_browser.c:63` `static void lock_check(browser_state *bs)` -- if (bs->history_len > 0 && bs->history_pos >= bs->history_len) abort(); if (bs->url_bar_len >= BROWSER_URL_MAX ||...
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_browser.c:74` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_canvas2d.c
 Depends on: `include/canvas2d.h`
@@ -65,6 +67,22 @@ Depends on: `include/canvas2d.h`
 Depends on: `include/canvas_text.h`
 - `slow_check` (function) `fuzz/fuzz_canvas_text.c:16` `static int slow_check(const float *p, size_t n)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_canvas_text.c:31` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
+## fuzz/fuzz_cert_log.c
+Depends on: `include/cert_log.h`
+- `LLVMFuzzerMutate` (function) `fuzz/fuzz_cert_log.c:12` `size_t LLVMFuzzerMutate(uint8_t *data, size_t size, size_t max);`
+- `cert` (function) `fuzz/fuzz_cert_log.c:14` `static X509 *cert(void)`
+- `LLVMFuzzerInitialize` (function) `fuzz/fuzz_cert_log.c:25` `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+- `LLVMFuzzerCustomMutator` (function) `fuzz/fuzz_cert_log.c:33` `size_t LLVMFuzzerCustomMutator(uint8_t *data, size_t size, size_t max, unsigned int seed)` -- X509_gmtime_adj(X509_getm_notAfter(c), 86400); X509_set_pubkey(c, g_key); X509_sign(c, g_key, EVP_sha256()); return...
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_cert_log.c:51` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_cert_status.c
+Depends on: `include/cert_status.h`
+- `LLVMFuzzerMutate` (function) `fuzz/fuzz_cert_status.c:15` `size_t LLVMFuzzerMutate(uint8_t *data, size_t size, size_t max);`
+- `cert` (function) `fuzz/fuzz_cert_status.c:17` `static X509 *cert(const char *cn, long serial, X509 *issuer, EVP_PKEY *key, EVP_PKEY *signer)`
+- `LLVMFuzzerInitialize` (function) `fuzz/fuzz_cert_status.c:38` `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+- `LLVMFuzzerCustomMutator` (function) `fuzz/fuzz_cert_status.c:62` `size_t LLVMFuzzerCustomMutator(uint8_t *data, size_t size, size_t max, unsigned int seed)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_cert_status.c:67` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_chrome_layout.c
 Depends on: `include/chrome_layout.h`
@@ -394,9 +412,9 @@ Depends on: `include/prefs.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_prefs.c:21` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_req_meta.c
-Depends on: `include/req_meta.h`
-- `check_value` (function) `fuzz/fuzz_req_meta.c:10` `static void check_value(const char *v)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_req_meta.c:19` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+Depends on: `include/csp_request.h`, `include/req_meta.h`
+- `check_value` (function) `fuzz/fuzz_req_meta.c:11` `static void check_value(const char *v)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_req_meta.c:20` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_resource_gate.c
 Depends on: `include/cookie.h`, `include/resource_gate.h`
@@ -419,6 +437,9 @@ Depends on: `include/about_page.h`, `include/settings_page.h`
 - `measure` (function) `fuzz/fuzz_settings_page.c:17` `static double measure(void *ctx, const char *s, size_t n, stp_font f)`
 - `check_wrap` (function) `fuzz/fuzz_settings_page.c:22` `static void check_wrap(const char *q, double w)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_settings_page.c:31` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_site_lists.c
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_site_lists.c:6` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_site_panel.c
 - `take_double` (function) `fuzz/fuzz_site_panel.c:14` `static double take_double(const uint8_t **p, size_t *n)`
@@ -471,30 +492,6 @@ Depends on: `include/text_shape.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_text_shape.c:25` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `glyph` (function) `fuzz/fuzz_text_shape.c:54` `* one lacks a glyph (spec/text_shape.md 8);`
 - `ASCII` (function) `fuzz/fuzz_text_shape.c:56` `* printable ASCII (one run, the requested face) the two must agree. */ double m = tsh_measure(&f, px, text, len);`
-
-## fuzz/fuzz_textfield.c
-Depends on: `include/textfield.h`
-- `check` (function) `fuzz/fuzz_textfield.c:14` `static void check(const tf_field *f)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_textfield.c:19` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-
-## fuzz/fuzz_url.c
-Depends on: `include/link_nav.h`, `include/url.h`
-- `check_split` (function) `fuzz/fuzz_url.c:31` `static void check_split(const char *url)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_url.c:59` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-
-## fuzz/fuzz_url_clean.c
-Depends on: `include/url_clean.h`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_url_clean.c:9` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-
-## fuzz/fuzz_url_whatwg.c
-Depends on: `include/url_whatwg.h`
-- `stable` (function) `fuzz/fuzz_url_whatwg.c:9` `static void stable(const uw_url *u)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_url_whatwg.c:21` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-
-## fuzz/fuzz_video_controls.c
-Depends on: `include/video_controls.h`
-- `take` (function) `fuzz/fuzz_video_controls.c:8` `static double take(const uint8_t **p, size_t *n)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_video_controls.c:14` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 
 Next: [API_p2.md](API_p2.md)

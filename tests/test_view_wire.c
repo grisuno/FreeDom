@@ -128,7 +128,7 @@ static int compare(const char *page, const pv_view *a, const pv_view *b) {
           a->html_center == b->html_center && memcmp(a->root_m, b->root_m, sizeof a->root_m) == 0 &&
           a->scroll_smooth == b->scroll_smooth && a->scroll_pad_top == b->scroll_pad_top &&
           a->scroll_pad_bottom == b->scroll_pad_bottom && a->data.n == b->data.n && a->links.n == b->links.n &&
-          a->links.nhref == b->links.nhref && a->links.nblank == b->links.nblank;
+          a->links.nhref == b->links.nhref && a->links.nblank == b->links.nblank && a->links.npolicy == b->links.npolicy;
     return ok;
 }
 

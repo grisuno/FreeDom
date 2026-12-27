@@ -48,9 +48,29 @@ double panel_measure(void *ctx, const char *s, size_t n, stp_font f) {
 
 /* --- fields and pointer --- */
 
+#define DOT "\xE2\x80\xA2"             /* what a secret field shows for each character */
+
+/* Width of the first n bytes of f's text, as it is shown. */
+static double field_advance(cairo_t *cr, const tf_field *f, size_t n) {
+    if (!f->secret) return advance(cr, tf_text(f), n);
+    size_t chars = 0;
+    for (size_t i = 0; i < n; ++i) chars += !u8_cont(tf_text(f)[i]);
+    return (double)chars * advance(cr, DOT, sizeof DOT - 1);
+}
+
+static void show_field_text(cairo_t *cr, const tf_field *f) {
+    if (!f->secret) { cairo_show_text(cr, tf_text(f)); return; }
+    char dots[TF_SECRET_MAX * (sizeof DOT - 1) + 1];
+    size_t k = 0;
+    for (size_t i = 0; i < tf_len(f) && i < TF_SECRET_MAX; ++i)
+        if (!u8_cont(tf_text(f)[i])) { memcpy(dots + k, DOT, sizeof DOT - 1); k += sizeof DOT - 1; }
+    dots[k] = '\0';
+    cairo_show_text(cr, dots);
+}
+
 /* Offset of field f's text so that its caret is inside room px. */
 static double field_shift(cairo_t *cr, const tf_field *f, double room) {
-    double at = advance(cr, tf_text(f), tf_cursor(f));
+    double at = field_advance(cr, f, tf_cursor(f));
     return at > room ? at - room : 0.0;
 }
 
@@ -69,12 +89,12 @@ void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x) {
     size_t len = tf_len(f), at = 0;
     while (at < len) {
         size_t nx = u8_next(tf_text(f), len, at);
-        double mid = (advance(cr, tf_text(f), at) + advance(cr, tf_text(f), nx)) / 2.0;
+        double mid = (field_advance(cr, f, at) + field_advance(cr, f, nx)) / 2.0;
         if (px < mid) break;
         at = nx;
     }
     cairo_destroy(cr);
-    f->cursor = at;
+    f->cursor = f->anchor = at;
     panel_focus(p, it->act, it->arg, 0);
 }
 
@@ -270,12 +290,12 @@ static void paint_field(cairo_t *cr, const browser_window *w, const panel_ui *p,
         cairo_clip(cr);
         set_rgb(cr, th->input_text);
         cairo_move_to(cr, in.x - shift, in.y + (in.h + fe.ascent - fe.descent) / 2.0);
-        cairo_show_text(cr, tf_text(f));
+        show_field_text(cr, f);
         cairo_restore(cr);
     }
     if (focused) {
         set_rgb(cr, th->input_text);
-        cairo_rectangle(cr, in.x + advance(cr, tf_text(f), tf_cursor(f)) - shift, in.y + 7.0, SET_CARET_W, in.h - 14.0);
+        cairo_rectangle(cr, in.x + field_advance(cr, f, tf_cursor(f)) - shift, in.y + 7.0, SET_CARET_W, in.h - 14.0);
         cairo_fill(cr);
     }
 }
@@ -476,6 +496,7 @@ void panel_focus_search(browser_window *w) {
 }
 
 tf_field *panel_field(browser_window *w) {
+    if (w->unlock != NULL) return unlock_field(w);
     if (w->url_bar_focused) return NULL;
     if (star_shown(w)) return star_field(w);
     if (!panel_shown(w)) return NULL;
@@ -483,6 +504,7 @@ tf_field *panel_field(browser_window *w) {
 }
 
 void panel_field_changed(browser_window *w) {
+    if (w->unlock != NULL) return;
     if (star_shown(w)) star_field_changed(w);
     else if (w->config_page == PANEL_BOOKMARKS) bookmarks_field_changed(w);
     else settings_field_changed(w);

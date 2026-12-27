@@ -1,8 +1,126 @@
-# Symbols (page 12 of 41)
+# Symbols (page 12 of 42)
 Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `poisoned` | function | `include/js_env.h:49` | `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...` |
+| `FREEDOM_JS_EVENT_MODEL_H` | macro | `include/js_event_model.h:3` | `#define FREEDOM_JS_EVENT_MODEL_H` |
+| `jev_install` | function | `include/js_event_model.h:10` | `int jev_install(js_context *ctx);` |
+| `AbortController` | function | `include/js_event_target.h:10` | `* AbortController (spec/js_event_target.md). */ #include "js_sandbox.h" /* After jev_install, before the DOM shims...` |
+| `FREEDOM_JS_EVENT_TARGET_H` | macro | `include/js_event_target.h:2` | `#define FREEDOM_JS_EVENT_TARGET_H` |
+| `FREEDOM_JS_EXT_H` | macro | `include/js_ext.h:2` | `#define FREEDOM_JS_EXT_H` |
+| `JX_MAX_DELIVER` | macro | `include/js_ext.h:22` | `#define JX_MAX_DELIVER` |
+| `JX_MAX_LISTEN` | macro | `include/js_ext.h:24` | `#define JX_MAX_LISTEN` |
+| `JX_MAX_MSG` | macro | `include/js_ext.h:25` | `#define JX_MAX_MSG` |
+| `JX_MAX_PENDING` | macro | `include/js_ext.h:21` | `#define JX_MAX_PENDING` |
+| `JX_MAX_PENDING_BYTES` | macro | `include/js_ext.h:23` | `#define JX_MAX_PENDING_BYTES` |
+| `JX_MAX_QUEUE` | macro | `include/js_ext.h:19` | `#define JX_MAX_QUEUE` |
+| `JX_MAX_QUEUE_BYTES` | macro | `include/js_ext.h:20` | `#define JX_MAX_QUEUE_BYTES` |
+| `JX_NAME_LEN` | macro | `include/js_ext.h:18` | `#define JX_NAME_LEN` |
+| `ch` | function | `include/js_ext.h:47` | `* ch(string) queues one message (false past the bounds);` |
+| `ext` | type_alias | `include/js_ext.h:28` | `typedef struct jx_msg { uint16_t ext;` |
+| `jx_msg` | struct | `include/js_ext.h:29` | `` |
+| `jx_msgs_free` | function | `include/js_ext.h:59` | `void jx_msgs_free(jx_msg *m, size_t n);` |
+| `jx_port` | type_alias | `include/js_ext.h:26` | `typedef struct jx_port jx_port;` |
+| `jx_port_deliver` | function | `include/js_ext.h:63` | `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` |
+| `jx_port_free` | function | `include/js_ext.h:42` | `void jx_port_free(jx_port *p);` |
+| `jx_port_new` | function | `include/js_ext.h:36` | `jx_port *jx_port_new(js_context *ctx);` |
+| `jx_port_push` | function | `include/js_ext.h:54` | `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` |
+| `jx_port_seq` | function | `include/js_ext.h:40` | `int32_t jx_port_seq(const jx_port *p);` |
+| `jx_port_set_seq` | function | `include/js_ext.h:41` | `void jx_port_set_seq(jx_port *p, int32_t seq);` |
+| `jx_port_take` | function | `include/js_ext.h:58` | `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` |
+| `FREEDOM_JS_GEOM_H` | macro | `include/js_geom.h:2` | `#define FREEDOM_JS_GEOM_H` |
+| `JG_BOX` | macro | `include/js_geom.h:32` | `#define JG_BOX` |
+| `JG_COORD_MAX` | macro | `include/js_geom.h:26` | `#define JG_COORD_MAX` |
+| `JG_HEADER_N` | macro | `include/js_geom.h:27` | `#define JG_HEADER_N` |
+| `JG_MAX_DEPTH` | macro | `include/js_geom.h:25` | `#define JG_MAX_DEPTH` |
+| `JG_MAX_RECTS` | macro | `include/js_geom.h:24` | `#define JG_MAX_RECTS` |
+| `JG_MOVED` | macro | `include/js_geom.h:34` | `#define JG_MOVED` |
+| `JG_MOVED_N` | macro | `include/js_geom.h:29` | `#define JG_MOVED_N` |
+| `JG_OOF` | macro | `include/js_geom.h:33` | `#define JG_OOF` |
+| `JG_RECT_N` | macro | `include/js_geom.h:28` | `#define JG_RECT_N` |
+| `JG_SCROLL` | macro | `include/js_geom.h:36` | `#define JG_SCROLL` |
+| `JG_SETTLED` | macro | `include/js_geom.h:35` | `#define JG_SETTLED` |
+| `JG_SUB` | macro | `include/js_geom.h:30` | `#define JG_SUB` |
+| `jg_add` | function | `include/js_geom.h:66` | `int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);` |
+| `jg_add_box` | function | `include/js_geom.h:69` | `int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);` |
+| `jg_aggregate` | function | `include/js_geom.h:97` | `int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);` |
+| `jg_decode` | function | `include/js_geom.h:109` | `int jg_decode(const int32_t *in, size_t n, jg_table *out);` |
+| `jg_encode` | function | `include/js_geom.h:103` | `int jg_encode(const jg_table *t, int32_t *out, size_t cap);` |
+| `jg_find` | function | `include/js_geom.h:89` | `const jg_rect *jg_find(const jg_table *t, dom_node_id node);` |
+| `jg_finish` | function | `include/js_geom.h:86` | `int jg_finish(jg_table *t);` |
+| `jg_free` | function | `include/js_geom.h:61` | `void jg_free(jg_table *t);` |
+| `jg_hash` | function | `include/js_geom.h:112` | `uint64_t jg_hash(const jg_table *t);` |
+| `jg_init` | function | `include/js_geom.h:58` | `void jg_init(jg_table *t);` |
+| `jg_local` | function | `include/js_geom.h:82` | `int jg_local(const jg_rect *r, double px, double py, double *lx, double *ly);` |
+| `jg_rect` | struct | `include/js_geom.h:38` | `` |
+| `jg_scroller` | function | `include/js_geom.h:73` | `void jg_scroller(jg_table *t, size_t i, double top, double max);` |
+| `jg_table` | struct | `include/js_geom.h:49` | `` |
+| `jg_wire_len` | function | `include/js_geom.h:100` | `size_t jg_wire_len(const jg_table *t);` |
+| `node` | type_alias | `include/js_geom.h:37` | `typedef struct jg_rect { dom_node_id node;` |
+| `transform` | function | `include/js_geom.h:76` | `* transform (== m for what lies inside the transformed box): transforms do not move the flow, so a boxless *...` |
+| `FREEDOM_JS_IDL_H` | macro | `include/js_idl.h:3` | `#define FREEDOM_JS_IDL_H` |
+| `jid_finish` | function | `include/js_idl.h:13` | `int jid_finish(js_context *ctx);` |
+| `jid_install` | function | `include/js_idl.h:9` | `int jid_install(js_context *ctx);` |
+| `FREEDOM_JS_INNER_TEXT_H` | macro | `include/js_inner_text.h:3` | `#define FREEDOM_JS_INNER_TEXT_H` |
+| `jit_install` | function | `include/js_inner_text.h:8` | `int jit_install(js_context *ctx);` |
+| `FREEDOM_JS_INTL_H` | macro | `include/js_intl.h:6` | `#define FREEDOM_JS_INTL_H` |
+| `ji_install` | function | `include/js_intl.h:16` | `int ji_install(js_context *ctx);` |
+| `FREEDOM_JS_LINK_H` | macro | `include/js_link.h:2` | `#define FREEDOM_JS_LINK_H` |
+| `accepted` | function | `include/js_link.h:20` | `* resource was accepted (load), 0 when refused (error), -1 when the link is gone (no event). */ typedef int...` |
+| `jl_fire` | function | `include/js_link.h:32` | `int jl_fire(js_context *ctx, dom_node_id h, int ok);` |
+| `jl_start` | function | `include/js_link.h:29` | `int jl_start(js_context *ctx, uint32_t id, dom_node_id h, const char *url, const char *dest);` |
+| `FREEDOM_JS_LOCATION_H` | macro | `include/js_location.h:2` | `#define FREEDOM_JS_LOCATION_H` |
+| `JD_HIST_MAX` | macro | `include/js_location.h:31` | `#define JD_HIST_MAX` |
+| `JD_INNER_MAX` | macro | `include/js_location.h:54` | `#define JD_INNER_MAX` |
+| `JD_SCROLL_N` | macro | `include/js_location.h:51` | `#define JD_SCROLL_N` |
+| `acting` | function | `include/js_location.h:73` | `* The caller MUST gate the raw target with ln_resolve before acting (Zero Trust). */ int...` |
+| `jd_pop_state` | function | `include/js_location.h:44` | `int jd_pop_state(js_context *ctx, int index);` |
+| `jd_take_history` | function | `include/js_location.h:38` | `char *jd_take_history(js_context *ctx, int *go);` |
+| `jd_take_inner_scroll` | function | `include/js_location.h:59` | `size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap);` |
+| `kind` | function | `include/js_location.h:48` | `* kind (srq_kind), y, behavior (srq_behavior), block (srq_block), element handle. Returns * 1 when one was pending...` |
+| `reads` | function | `include/js_location.h:25` | `* reads (NULL => only href is known, the rest fall back to stub defaults). Call after * jd_install, on the page's...` |
+| `url` | function | `include/js_location.h:62` | `* pushes url (resolved by the page's own same-origin check, dom.histTarget) as a new * entry of the page's history...` |
+| `FREEDOM_JS_MEDIA_H` | macro | `include/js_media.h:2` | `#define FREEDOM_JS_MEDIA_H` |
+| `NULL` | function | `include/js_media.h:25` | `* be NULL (drawImage(video) then draws nothing). Call before jn_seal. */ jd_status jm_install(js_context *ctx...` |
+| `jm_touch` | function | `include/js_media.h:30` | `void jm_touch(js_context *ctx, dom_node_id node);` |
+| `FREEDOM_JS_MSE_H` | macro | `include/js_mse.h:2` | `#define FREEDOM_JS_MSE_H` |
+| `here` | function | `include/js_mse.h:10` | `* into segments here (fmp4) and stored, timed and played by the parent. js_media drives a <video> * whose source is...` |
+| `jme_state` | type_alias | `include/js_mse.h:21` | `typedef struct jme_state jme_state;` |
+| `jme_state_free` | function | `include/js_mse.h:23` | `void jme_state_free(jme_state *s);` |
+| `jme_state_new` | function | `include/js_mse.h:22` | `jme_state *jme_state_new(jme_request_fn fn, void *ctx);` |
+| `FREEDOM_JS_NAMED_H` | macro | `include/js_named.h:9` | `#define FREEDOM_JS_NAMED_H` |
+| `field` | function | `include/js_named.h:17` | `* field (HTML 3.1.7, 4.10.3). Names resolve once jnm_install ran. 0, or -1. */ int jnm_prepare(js_context *ctx);` |
+| `jnm_install` | function | `include/js_named.h:14` | `int jnm_install(js_context *ctx);` |
+| `FREEDOM_JS_NATIVE_H` | macro | `include/js_native.h:12` | `#define FREEDOM_JS_NATIVE_H` |
+| `failure` | function | `include/js_native.h:22` | `* engine failure (the page then simply runs with the unsealed surface). */ int jn_seal(js_context *ctx);` |
+| `FREEDOM_JS_NAVIGATION_H` | macro | `include/js_navigation.h:2` | `#define FREEDOM_JS_NAVIGATION_H` |
+| `jnv_install` | function | `include/js_navigation.h:16` | `int jnv_install(js_context *js);` |
+| `FREEDOM_JS_POLICY_H` | macro | `include/js_policy.h:2` | `#define FREEDOM_JS_POLICY_H` |
+| `allowlist` | function | `include/js_policy.h:34` | `* allowlist (e.g. hb_is_allowlisted over js.conf). Fails closed: an unknown mode * yields false. */ bool...` |
+| `jsp_mode` | enum | `include/js_policy.h:27` | `` |
+| `jsp_mode_str` | function | `include/js_policy.h:64` | `const char *jsp_mode_str(jsp_mode mode);` |
+| `jsp_present_trusted` | function | `include/js_policy.h:54` | `bool jsp_present_trusted(int host_allowlisted);` |
+| `jsp_trusted` | function | `include/js_policy.h:45` | `bool jsp_trusted(bool js_enabled, int host_allowlisted);` |
+| `membership` | function | `include/js_policy.h:16` | `* membership (the allowlist itself is matched by the hostblock module, which * already covers subdomains). No I/O...` |
+| `FREEDOM_JS_RANGE_H` | macro | `include/js_range.h:3` | `#define FREEDOM_JS_RANGE_H` |
+| `jrg_install` | function | `include/js_range.h:13` | `int jrg_install(js_context *ctx);` |
+| `FREEDOM_JS_REFLECT_H` | macro | `include/js_reflect.h:2` | `#define FREEDOM_JS_REFLECT_H` |
+| `jrf_install` | function | `include/js_reflect.h:13` | `int jrf_install(js_context *ctx);` |
+| `jrf_install_navigator` | function | `include/js_reflect.h:17` | `int jrf_install_navigator(js_context *ctx);` |
+| `FREEDOM_JS_SANDBOX_H` | macro | `include/js_sandbox.h:2` | `#define FREEDOM_JS_SANDBOX_H` |
+| `JS_DEFAULT_MAX_SOURCE` | macro | `include/js_sandbox.h:66` | `#define JS_DEFAULT_MAX_SOURCE` |
+| `JS_DEFAULT_MEM_LIMIT` | macro | `include/js_sandbox.h:67` | `#define JS_DEFAULT_MEM_LIMIT` |
+| `JS_DEFAULT_STACK_LIMIT` | macro | `include/js_sandbox.h:70` | `#define JS_DEFAULT_STACK_LIMIT` |
+| `JS_DEFAULT_TIME_BUDGET` | macro | `include/js_sandbox.h:71` | `#define JS_DEFAULT_TIME_BUDGET` |
+| `JS_LOC_FILE_MAX` | macro | `include/js_sandbox.h:64` | `#define JS_LOC_FILE_MAX` |
+| `JS_MAX_STACK_LIMIT` | macro | `include/js_sandbox.h:69` | `#define JS_MAX_STACK_LIMIT` |
+| `JS_MIN_STACK_LIMIT` | macro | `include/js_sandbox.h:68` | `#define JS_MIN_STACK_LIMIT` |
+| `JS_MODULE_BYTES_MAX` | macro | `include/js_sandbox.h:126` | `#define JS_MODULE_BYTES_MAX` |
+| `JS_MODULE_MAX` | macro | `include/js_sandbox.h:125` | `#define JS_MODULE_MAX` |
+| `JS_PROFILE_PERIOD_MS` | macro | `include/js_sandbox.h:191` | `#define JS_PROFILE_PERIOD_MS` |
+| `JS_REALM_MAX` | macro | `include/js_sandbox.h:241` | `#define JS_REALM_MAX` |
+| `JS_REJECT_MAX` | macro | `include/js_sandbox.h:263` | `#define JS_REJECT_MAX` |
 | `JS_THROW_SLOTS` | macro | `include/js_sandbox.h:200` | `#define JS_THROW_SLOTS` |
 | `JS_WORLD_MAX` | macro | `include/js_sandbox.h:253` | `#define JS_WORLD_MAX` |
 | `global` | function | `include/js_sandbox.h:207` | `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...` |
@@ -378,123 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `os_namespace_flags` | function | `include/os_sandbox.h:104` | `int os_namespace_flags(void);` |
 | `os_policy_size` | function | `include/os_sandbox.h:44` | `size_t os_policy_size(void);` |
 | `os_prot_allowed` | function | `include/os_sandbox.h:53` | `int os_prot_allowed(long syscall_nr, unsigned long prot);` |
-| `os_status` | enum | `include/os_sandbox.h:21` | `` |
-| `os_violation` | enum | `include/os_sandbox.h:31` | `` |
-| `rights` | function | `include/os_sandbox.h:142` | `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...` |
-| `FREEDOM_PAGE_LOAD_H` | macro | `include/page_load.h:6` | `#define FREEDOM_PAGE_LOAD_H` |
-| `caller` | type_alias | `include/page_load.h:26` | `typedef struct pgl_load { /* In. t is configured (grants, identity, cookies, viewport) by the caller;` |
-| `new` | function | `include/page_load.h:60` | `* asks for nothing new (or on OOM). prev is untouched. */ pgl_fonts *pgl_fonts_more(const pgl_fonts *prev, const...` |
-| `pgl_css` | struct | `include/page_load.h:17` | `` |
-| `pgl_css_free` | function | `include/page_load.h:25` | `void pgl_css_free(pgl_css *c);` |
-| `pgl_fonts` | type_alias | `include/page_load.h:52` | `typedef struct pgl_fonts pgl_fonts;` |
-| `pgl_fonts_apply` | function | `include/page_load.h:64` | `int pgl_fonts_apply(pgl_fonts *f);` |
-| `pgl_fonts_free` | function | `include/page_load.h:66` | `void pgl_fonts_free(pgl_fonts *f);` |
-| `pgl_fonts_run` | function | `include/page_load.h:63` | `void pgl_fonts_run(pgl_fonts *f);` |
-| `pgl_fonts_url` | function | `include/page_load.h:65` | `const char *pgl_fonts_url(const pgl_fonts *f);` |
-| `pgl_load` | struct | `include/page_load.h:27` | `` |
-| `pgl_run` | function | `include/page_load.h:49` | `void pgl_run(pgl_load *l);` |
-| `scan` | function | `include/page_load.h:55` | `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...` |
-| `FREEDOM_PAGE_MENU_H` | macro | `include/page_menu.h:6` | `#define FREEDOM_PAGE_MENU_H` |
-| `PM_MAX_ROWS` | macro | `include/page_menu.h:12` | `#define PM_MAX_ROWS` |
-| `PM_PAD` | macro | `include/page_menu.h:16` | `#define PM_PAD` |
-| `PM_ROW_H` | macro | `include/page_menu.h:13` | `#define PM_ROW_H` |
-| `PM_ROW_MIN_H` | macro | `include/page_menu.h:14` | `#define PM_ROW_MIN_H` |
-| `PM_SEP_H` | macro | `include/page_menu.h:15` | `#define PM_SEP_H` |
-| `action` | type_alias | `include/page_menu.h:40` | `typedef struct pm_row { pm_action action;` |
-| `ext` | type_alias | `include/page_menu.h:39` | `typedef struct pm_ext { int ext;` |
-| `image_fetchable` | type_alias | `include/page_menu.h:28` | `typedef struct pm_ctx { int link, link_fetchable, image, image_fetchable;` |
-| `pm_action` | enum | `include/page_menu.h:18` | `` |
-| `pm_box` | struct | `include/page_menu.h:50` | `` |
-| `pm_build` | function | `include/page_menu.h:53` | `size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap);` |
-| `pm_ctx` | struct | `include/page_menu.h:28` | `` |
-| `pm_ext` | struct | `include/page_menu.h:39` | `` |
-| `pm_place` | function | `include/page_menu.h:56` | `void pm_place(double px, double py, double w, const pm_row *rows, size_t n, double bx, double by, double bw, double...` |
-| `pm_row` | struct | `include/page_menu.h:41` | `` |
-| `pm_row_at` | function | `include/page_menu.h:61` | `int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y);` |
-| `pm_row_y` | function | `include/page_menu.h:60` | `double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i);` |
-| `pm_step` | function | `include/page_menu.h:63` | `int pm_step(const pm_row *rows, size_t n, int from, int dir);` |
-| `pm_takes` | function | `include/page_menu.h:62` | `int pm_takes(const pm_row *r);` |
-| `row_h` | type_alias | `include/page_menu.h:49` | `typedef struct pm_box { double x, y, w, h, row_h;` |
-| `CSS_LEN_UNSET` | function | `include/page_view.h:674` | `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...` |
-| `FREEDOM_PAGE_VIEW_H` | macro | `include/page_view.h:2` | `#define FREEDOM_PAGE_VIEW_H` |
-| `PV_ADOPTED_MARK` | macro | `include/page_view.h:15` | `#define PV_ADOPTED_MARK` |
-| `PV_BG_URL_MAX` | macro | `include/page_view.h:119` | `#define PV_BG_URL_MAX` |
-| `PV_BR_ATOM_SPACE` | macro | `include/page_view.h:1433` | `#define PV_BR_ATOM_SPACE` |
-| `PV_BR_CONT` | macro | `include/page_view.h:1427` | `#define PV_BR_CONT` |
-| `PV_BR_EMPTY` | macro | `include/page_view.h:1426` | `#define PV_BR_EMPTY` |
-| `PV_BR_FLOAT` | macro | `include/page_view.h:1429` | `#define PV_BR_FLOAT` |
-| `PV_BSHADOW_LAYERS` | macro | `include/page_view.h:50` | `#define PV_BSHADOW_LAYERS` |
-| `PV_CANVAS_DEF_H` | macro | `include/page_view.h:1534` | `#define PV_CANVAS_DEF_H` |
-| `PV_CANVAS_DEF_W` | macro | `include/page_view.h:1533` | `#define PV_CANVAS_DEF_W` |
-| `PV_CANVAS_SCHEME` | macro | `include/page_view.h:1532` | `#define PV_CANVAS_SCHEME` |
-| `PV_CAPTION_BOTTOM` | macro | `include/page_view.h:62` | `#define PV_CAPTION_BOTTOM` |
-| `PV_CAPTION_TOP` | macro | `include/page_view.h:61` | `#define PV_CAPTION_TOP` |
-| `PV_CONT_DEPTH` | macro | `include/page_view.h:113` | `#define PV_CONT_DEPTH` |
-| `PV_CQ_MAX` | macro | `include/page_view.h:1071` | `#define PV_CQ_MAX` |
-| `PV_CTL_MAX` | macro | `include/page_view.h:518` | `#define PV_CTL_MAX` |
-| `PV_FRAME_DEF_H` | macro | `include/page_view.h:1510` | `#define PV_FRAME_DEF_H` |
-| `PV_FRAME_DEF_W` | macro | `include/page_view.h:1509` | `#define PV_FRAME_DEF_W` |
-| `PV_FRAME_SCHEME` | macro | `include/page_view.h:1498` | `#define PV_FRAME_SCHEME` |
-| `PV_GAP_WORD_SPACE` | macro | `include/page_view.h:889` | `#define PV_GAP_WORD_SPACE` |
-| `PV_GRID_TRACKS` | macro | `include/page_view.h:99` | `#define PV_GRID_TRACKS` |
-| `PV_IS_RAISE` | macro | `include/page_view.h:79` | `#define PV_IS_RAISE(v)` |
-| `PV_ITEM_VA` | macro | `include/page_view.h:84` | `#define PV_ITEM_VA(kw)` |
-| `PV_ITEM_VA_BASE` | macro | `include/page_view.h:83` | `#define PV_ITEM_VA_BASE` |
-| `PV_ITEM_VA_OF` | macro | `include/page_view.h:85` | `#define PV_ITEM_VA_OF(a)` |
-| `PV_LEN_AUTO` | macro | `include/page_view.h:95` | `#define PV_LEN_AUTO` |
-| `PV_LEN_END` | macro | `include/page_view.h:96` | `#define PV_LEN_END` |
-| `PV_LEN_UNSET` | macro | `include/page_view.h:94` | `#define PV_LEN_UNSET` |
-| `PV_MASK_GEO_N` | macro | `include/page_view.h:120` | `#define PV_MASK_GEO_N` |
-| `PV_MAUTO_BOTTOM` | macro | `include/page_view.h:90` | `#define PV_MAUTO_BOTTOM` |
-| `PV_MAUTO_LEFT` | macro | `include/page_view.h:64` | `#define PV_MAUTO_LEFT` |
-| `PV_MAUTO_RIGHT` | macro | `include/page_view.h:65` | `#define PV_MAUTO_RIGHT` |
-| `PV_MAUTO_TOP` | macro | `include/page_view.h:89` | `#define PV_MAUTO_TOP` |
-| `PV_MAX_CONTAINERS` | macro | `include/page_view.h:106` | `#define PV_MAX_CONTAINERS` |
-| `PV_MAX_FLOATS` | macro | `include/page_view.h:108` | `#define PV_MAX_FLOATS` |
-| `PV_MEDIA_AUDIO` | macro | `include/page_view.h:191` | `#define PV_MEDIA_AUDIO` |
-| `PV_MEDIA_CONTROLS` | macro | `include/page_view.h:190` | `#define PV_MEDIA_CONTROLS` |
-| `PV_MINW_MAX_CONTENT` | macro | `include/page_view.h:549` | `#define PV_MINW_MAX_CONTENT` |
-| `PV_MINW_MIN_CONTENT` | macro | `include/page_view.h:548` | `#define PV_MINW_MIN_CONTENT` |
-| `PV_PH_HIDDEN` | macro | `include/page_view.h:1464` | `#define PV_PH_HIDDEN` |
-| `PV_PH_THEME` | macro | `include/page_view.h:1463` | `#define PV_PH_THEME` |
-| `PV_RAISE` | macro | `include/page_view.h:78` | `#define PV_RAISE(tenths)` |
-| `PV_RAISE_BASE` | macro | `include/page_view.h:76` | `#define PV_RAISE_BASE` |
-| `PV_RAISE_MAX` | macro | `include/page_view.h:77` | `#define PV_RAISE_MAX` |
-| `PV_RAISE_PX` | macro | `include/page_view.h:80` | `#define PV_RAISE_PX(v)` |
-| `PV_STRUT_BLOCK` | macro | `include/page_view.h:192` | `#define PV_STRUT_BLOCK` |
-| `PV_STRUT_OWN_FONT` | macro | `include/page_view.h:373` | `#define PV_STRUT_OWN_FONT` |
-| `PV_SVG_H_IS_PCT` | macro | `include/page_view.h:1505` | `#define PV_SVG_H_IS_PCT(h)` |
-| `PV_SVG_H_PCT_BASE` | macro | `include/page_view.h:1503` | `#define PV_SVG_H_PCT_BASE` |
-| `PV_SVG_H_PCT_MAX` | macro | `include/page_view.h:1504` | `#define PV_SVG_H_PCT_MAX` |
-| `PV_SVG_H_PCT_OF` | macro | `include/page_view.h:1506` | `#define PV_SVG_H_PCT_OF(h)` |
-| `PV_TABLE_AUTO` | macro | `include/page_view.h:891` | `#define PV_TABLE_AUTO` |
-| `PV_TABLE_FIXED` | macro | `include/page_view.h:892` | `#define PV_TABLE_FIXED` |
-| `PV_UA_BODY_MARGIN` | macro | `include/page_view.h:999` | `#define PV_UA_BODY_MARGIN` |
-| `PV_UA_FIELD_BG` | macro | `include/page_view.h:1001` | `#define PV_UA_FIELD_BG` |
-| `PV_UA_FLOW_ALL` | macro | `include/page_view.h:58` | `#define PV_UA_FLOW_ALL` |
-| `PV_UA_FLOW_EM` | macro | `include/page_view.h:57` | `#define PV_UA_FLOW_EM` |
-| `PV_UA_FLOW_LEFT` | macro | `include/page_view.h:55` | `#define PV_UA_FLOW_LEFT` |
-| `PV_UA_FLOW_PAD` | macro | `include/page_view.h:54` | `#define PV_UA_FLOW_PAD` |
-| `PV_UA_FLOW_RIGHT` | macro | `include/page_view.h:56` | `#define PV_UA_FLOW_RIGHT` |
-| `PV_VALIGN_IS_LEN` | macro | `include/page_view.h:70` | `#define PV_VALIGN_IS_LEN(v)` |
-| `PV_VALIGN_LEN` | macro | `include/page_view.h:69` | `#define PV_VALIGN_LEN(px)` |
-| `PV_VALIGN_LEN_BASE` | macro | `include/page_view.h:67` | `#define PV_VALIGN_LEN_BASE` |
-| `PV_VALIGN_LEN_MAX` | macro | `include/page_view.h:68` | `#define PV_VALIGN_LEN_MAX` |
-| `PV_VALIGN_LINE_BOTTOM` | macro | `include/page_view.h:88` | `#define PV_VALIGN_LINE_BOTTOM` |
-| `PV_VALIGN_LINE_TOP` | macro | `include/page_view.h:87` | `#define PV_VALIGN_LINE_TOP` |
-| `PV_VALIGN_PX` | macro | `include/page_view.h:72` | `#define PV_VALIGN_PX(v)` |
-| `PV_VIEWPORT` | macro | `include/page_view.h:1041` | `#define PV_VIEWPORT(w, h)` |
-| `PV_VIEWPORT_H` | macro | `include/page_view.h:1044` | `#define PV_VIEWPORT_H(v)` |
-| `PV_VIEWPORT_MAX` | macro | `include/page_view.h:1040` | `#define PV_VIEWPORT_MAX` |
-| `PV_VIEWPORT_W` | macro | `include/page_view.h:1043` | `#define PV_VIEWPORT_W(v)` |
-| `PV_W_MIN_CONTENT` | macro | `include/page_view.h:550` | `#define PV_W_MIN_CONTENT` |
-| `ancestors` | function | `include/page_view.h:1302` | `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...` |
-| `box` | function | `include/page_view.h:570` | `* middle of this box (HTML 15.3.13);` |
-| `bx_display` | function | `include/page_view.h:296` | `* bx_display (flex/grid);` |
-| `cause` | function | `include/page_view.h:1139` | `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...` |
-| `container` | function | `include/page_view.h:295` | `* cont_id groups runs of one container (-1 = none);` |
-| `declare` | function | `include/page_view.h:1004` | `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...` |
-| `default` | function | `include/page_view.h:1207` | `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);` |
-| `form` | function | `include/page_view.h:1170` | `* form (-1 if none);` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

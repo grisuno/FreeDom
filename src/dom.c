@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include <lexbor/dom/dom.h>
 #include <lexbor/html/html.h>
@@ -231,6 +232,8 @@ struct dom_index {
     uint64_t              mutations; /* dom_mutation_count: moved by every tree-changing call */
     lxb_char_t           *text_scratch;     /* last dom_text_content copy, in its doc's pool */
     lxb_dom_document_t   *text_scratch_doc; /* the pool it lives in (the node's owner document) */
+    dom_style_ok_fn       style_ok;         /* dom_set_style_gate */
+    void                 *style_ctx;
 };
 
 /* Iterative pre-order successor within the subtree rooted at root. */
@@ -1088,6 +1091,32 @@ static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub) {
     return DOM_OK;
 }
 
+void dom_set_style_gate(dom_index *idx, dom_style_ok_fn ok, void *ctx) {
+    if (idx == NULL) return;
+    idx->style_ok = ok;
+    idx->style_ctx = ctx;
+}
+
+dom_status dom_write_attribute(dom_index *idx, dom_node_id node, const char *name, const char *value) {
+    if (idx != NULL && idx->style_ok != NULL && name != NULL && value != NULL && strcasecmp(name, "style") == 0
+        && !idx->style_ok(idx->style_ctx, value, strlen(value))) value = "";
+    return dom_set_attribute(idx, node, name, value);
+}
+
+/* The style attributes of a parsed fragment, before it is part of the document. */
+static int gate_styles(const dom_index *idx, lxb_dom_node_t *root) {
+    if (idx->style_ok == NULL) return 0;
+    for (lxb_dom_node_t *n = root; n != NULL; n = node_next(n, root)) {
+        if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        size_t len = 0;
+        const lxb_char_t *s = lxb_dom_element_get_attribute(lxb_dom_interface_element(n), (const lxb_char_t *)"style", 5, &len);
+        if (s == NULL || len == 0 || idx->style_ok(idx->style_ctx, (const char *)s, len)) continue;
+        if (lxb_dom_element_set_attribute(lxb_dom_interface_element(n), (const lxb_char_t *)"style", 5,
+                                          (const lxb_char_t *)"", 0) == NULL) return -1;
+    }
+    return 0;
+}
+
 dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
                               const char *html, size_t len) {
     if (idx != NULL) idx->mutations++;
@@ -1100,7 +1129,7 @@ dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
                                          lxb_dom_interface_element(el),
                                          (const lxb_char_t *)(html != NULL ? html : ""),
                                          len);
-    if (frag == NULL) return DOM_ERR_OOM;
+    if (frag == NULL || gate_styles(idx, frag) != 0) return DOM_ERR_OOM;
 
     /* Detach (not destroy) the current children: any index handle into them stays valid. */
     lxb_dom_node_t *c = el->first_child;

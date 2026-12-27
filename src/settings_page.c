@@ -26,6 +26,7 @@
 #define NAV_H       38.0
 #define NAV_PAD     8.0
 #define SEARCH_TOP  14.0
+#define UNLOCK_W    460.0  /* the card of the unlock screen */
 #define MAX_SIZE    100000.0
 
 typedef struct cat_info { const char *name, *title; } cat_info;
@@ -255,7 +256,7 @@ static void field(builder *b, stp_field id, const char *label, const char *place
     text_row(b, STP_K_TEXT, STP_FONT_BODY, label);
     stp_item *it = add(b, STP_K_FIELD, STP_ACT_FIELD, (int)id,
                        (stp_rect){ b->x + PAD_CARD, b->y + 3.0, b->w - 2.0 * PAD_CARD, CTL_H });
-    if (it != NULL) it->sub = placeholder;
+    if (it != NULL) { it->sub = placeholder; it->secret = id >= STP_F_PW && id <= STP_F_PW_AGAIN; }
     b->y += CTL_H + 9.0;
 }
 
@@ -293,6 +294,30 @@ static void cat_general(builder *b) {
     (void)button(b, &f, STP_ACT_ZOOM, 0, s->zoom != NULL ? s->zoom : "100%");
     (void)button(b, &f, STP_ACT_ZOOM, 1, "+");
     flow_close(b);
+    close_group(b);
+}
+
+/* Where the lists are kept: they say which sites the user trusts (spec/site_lists.md). */
+static void group_lists_home(builder *b) {
+    const stp_state *s = b->s;
+    open_group(b, "Where these lists are kept",
+               s->lists_home == STP_LISTS_SESSION ? "Nowhere: this session is not saving anything. What you change lasts until you close Freedom."
+             : s->lists_home == STP_LISTS_SEALED && !s->lists_files
+                   ? "Encrypted, with the rest of your profile. As text files you can edit them by hand, and anyone who sees "
+                     "this disk can read which sites you trust."
+                   : "In text files you can edit by hand (allow.conf, js.conf, block.conf). Anyone who sees this disk can read "
+                     "which sites you trust. Encrypting them moves them into your profile and deletes the files.");
+    text_row(b, STP_K_TEXT, STP_FONT_BODY, s->lists_note);
+    if (s->lists_home != STP_LISTS_SESSION) {
+        flow f = flow_open(b);
+        if (s->lists_home == STP_LISTS_FILES || s->lists_files) {
+            stp_item *it = button(b, &f, STP_ACT_LISTS_SEAL, 0, "Encrypt these lists");
+            if (it != NULL) it->on = 1;
+        } else {
+            (void)button(b, &f, STP_ACT_LISTS_FILES, 0, "Keep them as text files");
+        }
+        flow_close(b);
+    }
     close_group(b);
 }
 
@@ -344,6 +369,50 @@ static void cat_sites(builder *b) {
     opt(b, STP_OPT_AA_JS, "Scripts", NULL);
     opt(b, STP_OPT_AA_RES, "Images, fonts, media and data", NULL);
     close_group(b);
+    group_lists_home(b);
+}
+
+static void group_password(builder *b) {
+    const stp_state *s = b->s;
+    const int has = s->lock == STP_LOCK_SET;
+    open_group(b, "Master password",
+               has ? "Freedom asks for it when it starts. Without it nobody reads your history, bookmarks, settings or "
+                     "cache, not even with a copy of this disk. It cannot be recovered: if you forget it, they are lost."
+                   : "What Freedom saves is encrypted, but the key is saved next to it: whoever copies the whole folder can "
+                     "read it. A master password locks that key. It cannot be recovered: if you forget it, your history, "
+                     "bookmarks and settings are lost.");
+    text_row(b, STP_K_TEXT, STP_FONT_BODY, s->pw_note);   /* above the fields: they come and go */
+    if (s->lock == STP_LOCK_NA) {
+        text_row(b, STP_K_TEXT, STP_FONT_BODY, "Not available: this session is not saving anything.");
+    } else {
+        text_row(b, STP_K_TEXT, STP_FONT_BODY, s->lists_note);
+        if (s->lists_home != STP_LISTS_SESSION && (s->lists_home == STP_LISTS_FILES || s->lists_files)) {
+            text_row(b, STP_K_TEXT, STP_FONT_BODY, "Your site lists are still in text files, which no password protects.");
+            flow g = flow_open(b);
+            (void)button(b, &g, STP_ACT_LISTS_SEAL, 0, "Encrypt these lists");
+            flow_close(b);
+        }
+        if (has) field(b, STP_F_PW, "Current password", NULL);
+        field(b, STP_F_PW_NEW, has ? "New password" : "Password", "At least 8 characters; several words are better");
+        field(b, STP_F_PW_AGAIN, "The same one again", NULL);
+        flow f = flow_open(b);
+        stp_item *it = button(b, &f, STP_ACT_PW_SAVE, 0, has ? "Change password" : "Set password");
+        if (it != NULL) it->on = 1;
+        if (has) (void)button(b, &f, STP_ACT_PW_REMOVE, 0, "Remove password");
+        flow_close(b);
+    }
+    close_group(b);
+    if (!has) return;
+    open_group(b, "Lock Freedom when it is not used",
+               "The window is covered until you type the master password. Your pages stay open behind it. Watching "
+               "a video in full screen counts as use. Ctrl+Shift+L locks it at once.");
+    static const struct { int min; const char *label; } AFTER[] = {
+        { 1, "After 1 minute" }, { 5, "After 5 minutes" }, { 15, "After 15 minutes" }, { 60, "After 1 hour" }, { 0, "Never" } };
+    for (size_t i = 0; i < sizeof AFTER / sizeof AFTER[0]; ++i)
+        choice(b, STP_K_RADIO, STP_ACT_LOCK_AFTER, AFTER[i].min, s->lock_minutes == AFTER[i].min, AFTER[i].label, NULL);
+    opt(b, STP_OPT_LOCK_DROP, "Close the pages while it is locked",
+        "Nothing of them stays in memory. Each one loads again when you come back: what you were typing in it is lost.");
+    close_group(b);
 }
 
 static void cat_privacy(builder *b) {
@@ -365,6 +434,8 @@ static void cat_privacy(builder *b) {
     flow_close(b);
     close_group(b);
 
+    group_password(b);
+
     open_group(b, "Google", NULL);
     opt(b, STP_OPT_NO_GOOGLE, "Refuse every Google server",
         "Search, YouTube, fonts, reCAPTCHA, analytics, the Chrome Web Store: nothing connects to them, not even from "
@@ -374,6 +445,7 @@ static void cat_privacy(builder *b) {
     open_group(b, "Always on", "Guarantees that no setting turns off.");
     fact(b, "TLS 1.3 with hybrid post-quantum key exchange preferred; older encryption only on trusted sites.");
     fact(b, "Certificates are always verified, also on trusted sites.");
+    text_row(b, STP_K_TEXT, STP_FONT_BODY, b->s->logs_note);
     fact(b, "Third-party trackers are blocked, and a web page never reaches your local network.");
     fact(b, "Every page runs in its own sandboxed process, with no access to the network or your files.");
     fact(b, "WebRTC is off: your IP address does not leak.");
@@ -481,6 +553,7 @@ static void cat_about(builder *b) {
         open_group(b, "Version", "The commit this program was built from. An older one than the source tree means it was "
                                  "not installed again.");
         text_row(b, STP_K_TEXT, STP_FONT_BODY, b->s->build);
+        text_row(b, STP_K_TEXT, STP_FONT_BODY, b->s->logs_note);
         close_group(b);
     }
     open_group(b, "Keyboard shortcuts", NULL);
@@ -563,6 +636,37 @@ void stp_build(const stp_state *s, double w, double scroll, stp_measure m, void 
         b.y += stp_line_h(STP_FONT_BODY);
     }
     out->total_h = b.y + PAD_PAGE;
+}
+
+void stp_build_unlock(const char *note, int midway, double w, double h, stp_measure m, void *ctx, stp_layout *out) {
+    if (out == NULL) return;
+    out->n = 0;
+    out->side_w = out->total_h = 0.0;
+    if (m == NULL) return;
+    static const stp_state NONE;
+    w = sane(w);
+    h = sane(h);
+    builder b = { .s = &NONE, .m = m, .ctx = ctx, .o = out, .titled = 1 };
+    b.w = w - PAD_PAGE;
+    if (b.w > UNLOCK_W) b.w = UNLOCK_W;
+    if (b.w < 2.0 * PAD_CARD + 120.0) b.w = 2.0 * PAD_CARD + 120.0;
+    b.x = w > b.w ? (w - b.w) / 2.0 : 0.0;
+    open_group(&b, "Freedom is locked", midway == 2 ? "Your pages were closed. They load again when you type your master password."
+                                       : midway ? "Your pages are still open. Type your master password to go back to them."
+                                                 : "Your history, bookmarks and settings are encrypted with your master password.");
+    field(&b, STP_F_PW, "Master password", NULL);
+    text_row(&b, STP_K_TEXT, STP_FONT_BODY, note);
+    flow f = flow_open(&b);
+    stp_item *it = button(&b, &f, STP_ACT_UNLOCK, 0, "Unlock");
+    if (it != NULL) it->on = 1;
+    if (!midway) (void)button(&b, &f, STP_ACT_UNLOCK_SKIP, 0, "Continue without my profile");
+    (void)button(&b, &f, STP_ACT_QUIT, 0, "Quit");
+    flow_close(&b);
+    if (!midway) text_row(&b, STP_K_HINT, STP_FONT_SMALL, "Without your profile Freedom starts with its default settings and saves nothing.");
+    close_group(&b);
+    out->total_h = b.y - GAP_CARD;
+    double dy = h > out->total_h ? (h - out->total_h) / 2.0 : 0.0;
+    for (int i = 0; i < out->n; ++i) out->it[i].r.y += dy;
 }
 
 const stp_item *stp_hit(const stp_layout *l, double x, double y) {

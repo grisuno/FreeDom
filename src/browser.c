@@ -4,7 +4,7 @@
  * No I/O, no GUI toolkit. See spec/browser.md and include/browser.h.
  */
 
-#define _POSIX_C_SOURCE 200809L
+#define _DEFAULT_SOURCE   /* strdup, explicit_bzero */
 
 #include "browser.h"
 
@@ -376,10 +376,13 @@ int browser_doc_index(const browser_state *bs) {
     return (int)(bs->history_pos - start);
 }
 
+#define SEALED '\x01'   /* first byte of a sealed entry: no address starts with it */
+
 browser_status browser_back(browser_state *bs) {
     if (bs == NULL) return BROWSER_ERR_NULL;
     if (bs->pending == PENDING_NEW) (void)browser_abort_pending(bs);
     if (bs->history_pos == 0 || bs->history_len == 0) return BROWSER_ERR_NO_BACK;
+    if (bs->history[bs->history_pos - 1][0] == SEALED) return BROWSER_ERR_NO_BACK;
     if (bs->pending == PENDING_NONE) begin_pending(bs, PENDING_MOVE);
     else free_page(bs);
     bs->history_pos--;
@@ -393,6 +396,7 @@ browser_status browser_forward(browser_state *bs) {
     if (bs == NULL) return BROWSER_ERR_NULL;
     if (bs->pending == PENDING_NEW) (void)browser_abort_pending(bs);
     if (bs->history_pos + 1 >= bs->history_len) return BROWSER_ERR_NO_FORWARD;
+    if (bs->history[bs->history_pos + 1][0] == SEALED) return BROWSER_ERR_NO_FORWARD;
     if (bs->pending == PENDING_NONE) begin_pending(bs, PENDING_MOVE);
     else free_page(bs);
     bs->history_pos++;
@@ -664,4 +668,61 @@ int browser_abort_pending(browser_state *bs) {
 
 int browser_has_pending(const browser_state *bs) {
     return (bs != NULL && bs->pending != PENDING_NONE);
+}
+
+/* The other form of s with its mark put or taken, or NULL when it has nothing to change. */
+static char *recoded(const char *s, int seal, browser_recode recode, void *ctx) {
+    if (s == NULL || (s[0] == SEALED) == (seal != 0)) return NULL;
+    char *got = recode(seal ? s : s + 1, seal, ctx);
+    if (got == NULL || !seal) return got;
+    const size_t n = strlen(got);
+    char *out = n < (size_t)-2 ? (char *)malloc(n + 2) : NULL;
+    if (out != NULL) {
+        out[0] = SEALED;
+        memcpy(out + 1, got, n + 1);
+    }
+    free(got);
+    return out;
+}
+
+static void swap_entry(char **e, int seal, browser_recode recode, void *ctx) {
+    char *other = recoded(*e, seal, recode, ctx);
+    if (other == NULL) return;
+    explicit_bzero(*e, strlen(*e));
+    free(*e);
+    *e = other;
+}
+
+void browser_seal(browser_state *bs, int seal, browser_recode recode, void *ctx) {
+    if (bs == NULL || recode == NULL) return;
+    const int open = browser_entry_doc(bs, bs->history_pos);
+    const int back = bs->pending != PENDING_NONE ? browser_entry_doc(bs, bs->pending_pos) : open;
+    for (size_t i = 0; i < bs->history_len; ++i) {
+        if (seal && (bs->history_doc[i] == open || bs->history_doc[i] == back)) continue;
+        swap_entry(&bs->history[i], seal, recode, ctx);
+    }
+    for (size_t i = 0; i < bs->stash_len; ++i) {
+        if (seal && (bs->stash_doc[i] == open || bs->stash_doc[i] == back)) continue;
+        swap_entry(&bs->stash[i], seal, recode, ctx);
+    }
+}
+
+void browser_closed_seal(browser_closed *c, int seal, browser_recode recode, void *ctx) {
+    if (c == NULL || recode == NULL) return;
+    if (c->n > BROWSER_CLOSED_MAX) c->n = BROWSER_CLOSED_MAX;
+    size_t kept = 0;
+    for (size_t i = 0; i < c->n; ++i) {
+        char *other = recoded(c->url[i], seal, recode, ctx);
+        const size_t n = other != NULL ? strlen(other) : 0;
+        const int same = (c->url[i][0] == SEALED) == (seal != 0);
+        if (same) memmove(c->url[kept++], c->url[i], sizeof c->url[0]);
+        else if (n > 0 && n < sizeof c->url[0]) {
+            explicit_bzero(c->url[kept], sizeof c->url[0]);
+            memcpy(c->url[kept++], other, n + 1);
+        }
+        if (other != NULL) explicit_bzero(other, n);
+        free(other);
+    }
+    c->n = kept;
+    explicit_bzero(c->url[kept], (BROWSER_CLOSED_MAX - kept) * sizeof c->url[0]);   /* what was taken stays there */
 }

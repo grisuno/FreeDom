@@ -1,6 +1,35 @@
 # Subsystem: fuzz (page 2 of 3)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_hit_stack.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t size)`
+  - `MAXE` (macro, line 12) `#define MAXE`
+- Depends on: `include/hit_stack.h`
+
+## fuzz/fuzz_hls.c
+- Doc: libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/hls.h`, `include/request_policy.h`
+
+## fuzz/fuzz_html_parse.c
+- Layer: utility
+- Language: c
+- Depends on: `fuzz/lexbor_quarantine.h`, `include/css_import.h`, `include/html_parse.h`
+
+## fuzz/fuzz_identity.c
+- Doc: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/hostedit.h`, `include/identity.h`
+
 ## fuzz/fuzz_image_decode.c
 - Doc: poke_and_free: Touch every claimed pixel corner so the sanitizer flags an out-of-bounds extent...
 - Layer: utility
@@ -245,9 +274,9 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `check_value` (function, line 10) `static void check_value(const char *v)`
-  - `LLVMFuzzerTestOneInput` (function, line 19) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/req_meta.h`
+  - `check_value` (function, line 11) `static void check_value(const char *v)`
+  - `LLVMFuzzerTestOneInput` (function, line 20) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/csp_request.h`, `include/req_meta.h`
 
 ## fuzz/fuzz_request_headers.c
 - Layer: utility
@@ -296,6 +325,13 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `check_wrap` (function, line 22) `static void check_wrap(const char *q, double w)`
   - `LLVMFuzzerTestOneInput` (function, line 31) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/about_page.h`, `include/settings_page.h`
+
+## fuzz/fuzz_site_lists.c
+- Doc: The sealed site lists (spec/site_lists.md): parsed whole or not at all, and byte-identical back.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 6) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_site_panel.c
 - Doc: libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text
@@ -456,40 +492,6 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/freedom_config.h`, `include/wamr_glue.h`
-
-## fuzz/fuzz_web_audio.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `in` (struct, line 16)
-  - `u8` (function, line 17) `static unsigned u8(in *s)`
-  - `number` (function, line 18) `static double number(in *s)`
-  - `at` (function, line 24) `static double at(in *s)`
-  - `run` (function, line 26) `static uint64_t run(const uint8_t *d, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 81) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `src/web_audio_internal.h`
-
-## fuzz/fuzz_web_request.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `cut` (function, line 17) `static char *cut(const uint8_t **p, size_t *n, uint8_t sep)`
-  - `LLVMFuzzerTestOneInput` (function, line 30) `int LLVMFuzzerTestOneInput(const uint8_t *p, size_t n)`
-  - `CHECK` (macro, line 15) `#define CHECK(c)`
-- Depends on: `include/json_lite.h`, `include/web_request.h`
-
-## fuzz/fuzz_web_storage.c
-- Layer: data_access
-- Language: c
-- Depends on: `include/web_storage.h`
-
-## fuzz/fuzz_web_store.c
-- Layer: data_access
-- Language: c
-- Symbols:
-  - `check` (function, line 12) `static void check(const char *id, int ok)`
-  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/web_store.h`
 
 
 Next: [KB_fuzz_p3.md](KB_fuzz_p3.md)

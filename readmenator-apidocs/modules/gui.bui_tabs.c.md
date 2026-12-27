@@ -1,10 +1,10 @@
 # `gui/bui_tabs.c`
 
-> Source: [gui/bui_tabs.c:1](../../gui/bui_tabs.c#L1) | language `c` | coverage 60.7% | [API index](../index.md)
+> Source: [gui/bui_tabs.c:1](../../gui/bui_tabs.c#L1) | language `c` | coverage 63.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`arrives`](#arrives), [`strcmp`](#strcmp), [`resolve`](#resolve), [`tab_save`](#tab_save), [`tab_restore`](#tab_restore), [`tab_ctx_release`](#tab_ctx_release), [`tab_switch`](#tab_switch), [`tab_new_as`](#tab_new_as), [`uitab_close`](#uitab_close), [`chrome_of`](#chrome_of), [`tab_move`](#tab_move), [`tab_title`](#tab_title), [`toolbar_top`](#toolbar_top), [`content_geometry`](#content_geometry), [`content_margin_x`](#content_margin_x), [`root_cap`](#root_cap), [`content_width`](#content_width), [`html_center_offset`](#html_center_offset), [`content_left`](#content_left), [`scrollbar_metrics`](#scrollbar_metrics), [`scrollbar_drag_to`](#scrollbar_drag_to), [`scrollbar_hot`](#scrollbar_hot), [`draw_scrollbar`](#draw_scrollbar), [`chrome_hot_at`](#chrome_hot_at), [`hot_actionable`](#hot_actionable), [`menu_layout_of`](#menu_layout_of)
+- **Functions:** [`arrives`](#arrives), [`strcmp`](#strcmp), [`resolve`](#resolve), [`tab_save`](#tab_save), [`tab_restore`](#tab_restore), [`tabs_sleep`](#tabs_sleep), [`tab_wake`](#tab_wake), [`tab_ctx_release`](#tab_ctx_release), [`tab_switch`](#tab_switch), [`tab_new_as`](#tab_new_as), [`uitab_close`](#uitab_close), [`chrome_of`](#chrome_of), [`tab_move`](#tab_move), [`tab_title`](#tab_title), [`toolbar_top`](#toolbar_top), [`content_geometry`](#content_geometry), [`content_margin_x`](#content_margin_x), [`root_cap`](#root_cap), [`content_width`](#content_width), [`html_center_offset`](#html_center_offset), [`content_left`](#content_left), [`scrollbar_metrics`](#scrollbar_metrics), [`scrollbar_drag_to`](#scrollbar_drag_to), [`scrollbar_hot`](#scrollbar_hot), [`draw_scrollbar`](#draw_scrollbar), [`chrome_hot_at`](#chrome_hot_at), [`hot_actionable`](#hot_actionable), [`menu_layout_of`](#menu_layout_of)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -13,9 +13,11 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_gui_bui_tabs_c__tab_switch(["tab_switch"])
+    n_gui_bui_tabs_c__tabs_sleep(["tabs_sleep"])
     n_gui_bui_tabs_c__tab_restore(["tab_restore"])
     n_gui_bui_tabs_c__tab_save(["tab_save"])
+    n_gui_bui_tabs_c__tab_switch(["tab_switch"])
+    n_gui_bui_tabs_c__tab_wake(["tab_wake"])
     n_gui_bui_tabs_c__tab_new_as(["tab_new_as"])
     n_gui_bui_tabs_c__uitab_close(["uitab_close"])
     n_gui_bui_tabs_c__tab_ctx_release(["tab_ctx_release"])
@@ -35,17 +37,16 @@ flowchart LR
     n_gui_bui_tabs_c__menu_layout_of(["menu_layout_of"])
     n_gui_bui_tabs_c___GNU_SOURCE(["_GNU_SOURCE"])
     n_gui_bui_shared_h__clear_doc["bui_shared.clear_doc"]
-    n_gui_bui_shared_h__set_cache["bui_shared.set_cache"]
-    n_gui_bui_shared_h__settings_open["bui_shared.settings_open"]
-    n_src_browser_c__browser_set_url_bar["browser.browser_set_url_bar"]
-    n_gui_bui_tabs_c__arrives(["arrives"])
-    n_gui_bui_shared_h__addons_offer_file["bui_shared.addons_offer_file"]
+    n_gui_bui_tabs_c__tabs_sleep --> n_gui_bui_tabs_c__tab_restore
+    n_gui_bui_tabs_c__tabs_sleep --> n_gui_bui_tabs_c__tab_save
     n_gui_bui_tabs_c__tab_switch --> n_gui_bui_tabs_c__tab_restore
     n_gui_bui_tabs_c__tab_switch --> n_gui_bui_tabs_c__tab_save
+    n_gui_bui_tabs_c__tab_switch --> n_gui_bui_tabs_c__tab_wake
     n_gui_bui_tabs_c__tab_new_as --> n_gui_bui_tabs_c__tab_save
     n_gui_bui_tabs_c__uitab_close --> n_gui_bui_tabs_c__tab_ctx_release
     n_gui_bui_tabs_c__uitab_close --> n_gui_bui_tabs_c__tab_restore
     n_gui_bui_tabs_c__uitab_close --> n_gui_bui_tabs_c__tab_switch
+    n_gui_bui_tabs_c__uitab_close --> n_gui_bui_tabs_c__tab_wake
     n_gui_bui_tabs_c__content_geometry --> n_gui_bui_tabs_c__toolbar_top
     n_gui_bui_tabs_c__content_width --> n_gui_bui_tabs_c__root_cap
     n_gui_bui_tabs_c__html_center_offset --> n_gui_bui_tabs_c__root_cap
@@ -60,10 +61,6 @@ flowchart LR
     n_gui_bui_tabs_c__chrome_hot_at --> n_gui_bui_tabs_c__chrome_of
     n_gui_bui_tabs_c__menu_layout_of --> n_gui_bui_tabs_c__chrome_of
     n_gui_bui_tabs_c___GNU_SOURCE -.-> n_gui_bui_shared_h__clear_doc
-    n_gui_bui_tabs_c___GNU_SOURCE -.-> n_gui_bui_shared_h__set_cache
-    n_gui_bui_tabs_c___GNU_SOURCE -.-> n_gui_bui_shared_h__settings_open
-    n_gui_bui_tabs_c___GNU_SOURCE -.-> n_src_browser_c__browser_set_url_bar
-    n_gui_bui_tabs_c__arrives -.-> n_gui_bui_shared_h__addons_offer_file
 ```
 
 ## Functions
@@ -94,7 +91,7 @@ flowchart LR
 
 ### `strcmp`
 
-`function` | [gui/bui_tabs.c:111](../../gui/bui_tabs.c#L111)
+`function` | [gui/bui_tabs.c:112](../../gui/bui_tabs.c#L112)
 
 ```c
 && strcmp(auth_host_buf, w->auth_host) != 0)
@@ -114,7 +111,7 @@ flowchart LR
 
 ### `resolve`
 
-`function` | [gui/bui_tabs.c:192](../../gui/bui_tabs.c#L192)
+`function` | [gui/bui_tabs.c:193](../../gui/bui_tabs.c#L193)
 
 ```c
 * origin so its relative references and local images resolve (confined to the * document's directory) -- a local page "acts like https" for resolution. */ clear_doc(w);
@@ -134,7 +131,7 @@ flowchart LR
 
 ### `tab_save`
 
-`function` | [gui/bui_tabs.c:241](../../gui/bui_tabs.c#L241)
+`function` | [gui/bui_tabs.c:242](../../gui/bui_tabs.c#L242)
 
 ```c
 void tab_save(browser_window *w)
@@ -150,7 +147,7 @@ Parks the active tab's live state into its slot (a shallow move: the slot and th
 
 *Calls:* [`debug_on_screen`](gui.bui_shared.h.md#debug_on_screen), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`tab_new_as`](#tab_new_as), [`tab_switch`](#tab_switch)
+*Called by:* [`tab_new_as`](#tab_new_as), [`tab_switch`](#tab_switch), [`tabs_sleep`](#tabs_sleep)
 
 ---
 
@@ -158,7 +155,7 @@ Parks the active tab's live state into its slot (a shallow move: the slot and th
 
 ### `tab_restore`
 
-`function` | [gui/bui_tabs.c:274](../../gui/bui_tabs.c#L274)
+`function` | [gui/bui_tabs.c:276](../../gui/bui_tabs.c#L276)
 
 ```c
 void tab_restore(browser_window *w)
@@ -174,6 +171,52 @@ Loads the active tab's slot into the live fields (the inverse move).
 
 *Calls:* [`debug_on_screen`](gui.bui_shared.h.md#debug_on_screen), [`set_doc`](gui.bui_shared.h.md#set_doc), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`tab_switch`](#tab_switch), [`tabs_sleep`](#tabs_sleep), [`uitab_close`](#uitab_close)
+
+---
+
+<a id="tabs_sleep"></a>
+
+### `tabs_sleep`
+
+`function` | [gui/bui_tabs.c:330](../../gui/bui_tabs.c#L330)
+
+```c
+void tabs_sleep(browser_window *w)
+```
+
+Every page, for a window that is being locked (spec/profile.md 7).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+
+*Calls:* [`tab_restore`](#tab_restore), [`tab_save`](#tab_save)
+
+---
+
+<a id="tab_wake"></a>
+
+### `tab_wake`
+
+`function` | [gui/bui_tabs.c:348](../../gui/bui_tabs.c#L348)
+
+```c
+void tab_wake(browser_window *w)
+```
+
+The tab in front loads again the page the lock closed.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+
+*Calls:* [`do_load`](gui.bui_shared.h.md#do_load)
+
 *Called by:* [`tab_switch`](#tab_switch), [`uitab_close`](#uitab_close)
 
 ---
@@ -182,7 +225,7 @@ Loads the active tab's slot into the live fields (the inverse move).
 
 ### `tab_ctx_release`
 
-`function` | [gui/bui_tabs.c:317](../../gui/bui_tabs.c#L317)
+`function` | [gui/bui_tabs.c:369](../../gui/bui_tabs.c#L369)
 
 ```c
 void tab_ctx_release(tab_ctx *c)
@@ -206,7 +249,7 @@ Frees a parked (inactive) tab's owned state.
 
 ### `tab_switch`
 
-`function` | [gui/bui_tabs.c:356](../../gui/bui_tabs.c#L356)
+`function` | [gui/bui_tabs.c:408](../../gui/bui_tabs.c#L408)
 
 ```c
 void tab_switch(browser_window *w, int idx)
@@ -221,7 +264,7 @@ Brings tab idx to the foreground (no network: the cached doc is restored).
 | `w` | `browser_window *` |  |  |
 | `idx` | `int` |  |  |
 
-*Calls:* [`ext_panel_close`](gui.bui_shared.h.md#ext_panel_close), [`fip_close_bar`](gui.bui_shared.h.md#fip_close_bar), [`freebug_panes_invalidate`](gui.bui_shared.h.md#freebug_panes_invalidate), [`freebug_redraw`](gui.bui_shared.h.md#freebug_redraw), [`picker_cancel`](gui.bui_shared.h.md#picker_cancel), [`redraw`](gui.bui_shared.h.md#redraw), [`star_close`](gui.bui_shared.h.md#star_close), [`tab_restore`](#tab_restore), [`tab_save`](#tab_save), [`browser_set_url_bar`](src.browser.c.md#browser_set_url_bar)
+*Calls:* [`ext_panel_close`](gui.bui_shared.h.md#ext_panel_close), [`fip_close_bar`](gui.bui_shared.h.md#fip_close_bar), [`freebug_panes_invalidate`](gui.bui_shared.h.md#freebug_panes_invalidate), [`freebug_redraw`](gui.bui_shared.h.md#freebug_redraw), [`picker_cancel`](gui.bui_shared.h.md#picker_cancel), [`redraw`](gui.bui_shared.h.md#redraw), [`star_close`](gui.bui_shared.h.md#star_close), [`tab_restore`](#tab_restore), [`tab_save`](#tab_save), [`tab_wake`](#tab_wake), [`browser_set_url_bar`](src.browser.c.md#browser_set_url_bar)
 
 *Called by:* [`uitab_close`](#uitab_close)
 
@@ -231,7 +274,7 @@ Brings tab idx to the foreground (no network: the cached doc is restored).
 
 ### `tab_new_as`
 
-`function` | [gui/bui_tabs.c:384](../../gui/bui_tabs.c#L384)
+`function` | [gui/bui_tabs.c:437](../../gui/bui_tabs.c#L437)
 
 ```c
 void tab_new_as(browser_window *w, const char *url, uint32_t uid)
@@ -247,7 +290,7 @@ tab_new with the window id promised for it (0: the next one).
 | `url` | `char *` |  |  |
 | `uid` | `uint32_t` |  |  |
 
-> **Inherited:** Documentation from [`tab_new_as`](#tab_new_as) (gui/bui_shared.h:348).
+> **Inherited:** Documentation from [`tab_new_as`](#tab_new_as) (gui/bui_shared.h:367).
 
 *Calls:* [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load`](gui.bui_shared.h.md#do_load), [`drop_repl_worker`](gui.bui_shared.h.md#drop_repl_worker), [`fip_close_bar`](gui.bui_shared.h.md#fip_close_bar), [`now_ms`](gui.bui_shared.h.md#now_ms), [`picker_cancel`](gui.bui_shared.h.md#picker_cancel), [`redraw`](gui.bui_shared.h.md#redraw), [`set_doc`](gui.bui_shared.h.md#set_doc), [`star_close`](gui.bui_shared.h.md#star_close), [`tab_save`](#tab_save), [`browser_init`](src.browser.c.md#browser_init), [`browser_set_status`](src.browser.c.md#browser_set_status) and 2 more
 
@@ -257,7 +300,7 @@ tab_new with the window id promised for it (0: the next one).
 
 ### `uitab_close`
 
-`function` | [gui/bui_tabs.c:430](../../gui/bui_tabs.c#L430)
+`function` | [gui/bui_tabs.c:484](../../gui/bui_tabs.c#L484)
 
 ```c
 void uitab_close(browser_window *w, int idx)
@@ -270,7 +313,7 @@ void uitab_close(browser_window *w, int idx)
 | `w` | `browser_window *` |  |  |
 | `idx` | `int` |  |  |
 
-*Calls:* [`drop_repl_worker`](gui.bui_shared.h.md#drop_repl_worker), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`fip_close_bar`](gui.bui_shared.h.md#fip_close_bar), [`live_release`](gui.bui_shared.h.md#live_release), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_index_of_uid`](gui.bui_shared.h.md#tab_index_of_uid), [`win_enqueue`](gui.bui_shared.h.md#win_enqueue), [`tab_ctx_release`](#tab_ctx_release), [`tab_restore`](#tab_restore), [`tab_switch`](#tab_switch), [`browser_closed_push`](src.browser.c.md#browser_closed_push), [`browser_set_url_bar`](src.browser.c.md#browser_set_url_bar)
+*Calls:* [`drop_repl_worker`](gui.bui_shared.h.md#drop_repl_worker), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`fip_close_bar`](gui.bui_shared.h.md#fip_close_bar), [`live_release`](gui.bui_shared.h.md#live_release), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_index_of_uid`](gui.bui_shared.h.md#tab_index_of_uid), [`win_enqueue`](gui.bui_shared.h.md#win_enqueue), [`tab_ctx_release`](#tab_ctx_release), [`tab_restore`](#tab_restore), [`tab_switch`](#tab_switch), [`tab_wake`](#tab_wake), [`browser_closed_push`](src.browser.c.md#browser_closed_push) and 1 more
 
 ---
 
@@ -278,7 +321,7 @@ void uitab_close(browser_window *w, int idx)
 
 ### `chrome_of`
 
-`function` | [gui/bui_tabs.c:488](../../gui/bui_tabs.c#L488)
+`function` | [gui/bui_tabs.c:543](../../gui/bui_tabs.c#L543)
 
 ```c
 chl_layout chrome_of(const browser_window *w)
@@ -304,7 +347,7 @@ The chrome geometry for the window as it is now (spec/chrome_layout.md).
 
 ### `tab_move`
 
-`function` | [gui/bui_tabs.c:502](../../gui/bui_tabs.c#L502)
+`function` | [gui/bui_tabs.c:557](../../gui/bui_tabs.c#L557)
 
 ```c
 void tab_move(browser_window *w, int from, int to)
@@ -328,7 +371,7 @@ The live tab's fields stay in the window: only the parked slots and the active i
 
 ### `tab_title`
 
-`function` `const` | [gui/bui_tabs.c:529](../../gui/bui_tabs.c#L529)
+`function` `const` | [gui/bui_tabs.c:584](../../gui/bui_tabs.c#L584)
 
 ```c
 const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)
@@ -353,7 +396,7 @@ Title shown on a tab: the page title, else the URL, else a placeholder.
 
 ### `toolbar_top`
 
-`function` | [gui/bui_tabs.c:556](../../gui/bui_tabs.c#L556)
+`function` | [gui/bui_tabs.c:611](../../gui/bui_tabs.c#L611)
 
 ```c
 double toolbar_top(const browser_window *w)
@@ -381,7 +424,7 @@ The whole content area derives from this, so adding the strip reflows everything
 
 ### `content_geometry`
 
-`function` | [gui/bui_tabs.c:561](../../gui/bui_tabs.c#L561)
+`function` | [gui/bui_tabs.c:616](../../gui/bui_tabs.c#L616)
 
 ```c
 void content_geometry(const browser_window *w, double *top, double *height)
@@ -405,7 +448,7 @@ void content_geometry(const browser_window *w, double *top, double *height)
 
 ### `content_margin_x`
 
-`function` | [gui/bui_tabs.c:595](../../gui/bui_tabs.c#L595)
+`function` | [gui/bui_tabs.c:650](../../gui/bui_tabs.c#L650)
 
 ```c
 double content_margin_x(const browser_window *w)
@@ -427,7 +470,7 @@ double content_margin_x(const browser_window *w)
 
 ### `root_cap`
 
-`function` | [gui/bui_tabs.c:611](../../gui/bui_tabs.c#L611)
+`function` | [gui/bui_tabs.c:666](../../gui/bui_tabs.c#L666)
 
 ```c
 double root_cap(const rd_doc *doc)
@@ -445,7 +488,7 @@ Only meaningful with doc->html_max_width > 0.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`root_cap`](#root_cap) (gui/bui_shared.h:385).
+> **Inherited:** Documentation from [`root_cap`](#root_cap) (gui/bui_shared.h:404).
 
 *Called by:* [`content_width`](#content_width), [`html_center_offset`](#html_center_offset)
 
@@ -455,7 +498,7 @@ Only meaningful with doc->html_max_width > 0.
 
 ### `content_width`
 
-`function` | [gui/bui_tabs.c:616](../../gui/bui_tabs.c#L616)
+`function` | [gui/bui_tabs.c:671](../../gui/bui_tabs.c#L671)
 
 ```c
 double content_width(const browser_window *w)
@@ -477,7 +520,7 @@ double content_width(const browser_window *w)
 
 ### `html_center_offset`
 
-`function` | [gui/bui_tabs.c:626](../../gui/bui_tabs.c#L626)
+`function` | [gui/bui_tabs.c:681](../../gui/bui_tabs.c#L681)
 
 ```c
 double html_center_offset(const browser_window *w)
@@ -501,7 +544,7 @@ double html_center_offset(const browser_window *w)
 
 ### `content_left`
 
-`function` | [gui/bui_tabs.c:636](../../gui/bui_tabs.c#L636)
+`function` | [gui/bui_tabs.c:691](../../gui/bui_tabs.c#L691)
 
 ```c
 double content_left(const browser_window *w)
@@ -523,7 +566,7 @@ double content_left(const browser_window *w)
 
 ### `scrollbar_metrics`
 
-`function` | [gui/bui_tabs.c:644](../../gui/bui_tabs.c#L644)
+`function` | [gui/bui_tabs.c:699](../../gui/bui_tabs.c#L699)
 
 ```c
 int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y, double *track_h, double *thumb_y, double *thumb_h)
@@ -556,7 +599,7 @@ Returns 0 (and leaves outputs untouched) when the content fits and no scrollbar 
 
 ### `scrollbar_drag_to`
 
-`function` | [gui/bui_tabs.c:672](../../gui/bui_tabs.c#L672)
+`function` | [gui/bui_tabs.c:727](../../gui/bui_tabs.c#L727)
 
 ```c
 void scrollbar_drag_to(browser_window *w)
@@ -580,7 +623,7 @@ No-op when there is no scrollbar.
 
 ### `scrollbar_hot`
 
-`function` | [gui/bui_tabs.c:688](../../gui/bui_tabs.c#L688)
+`function` | [gui/bui_tabs.c:743](../../gui/bui_tabs.c#L743)
 
 ```c
 int scrollbar_hot(const browser_window *w)
@@ -606,7 +649,7 @@ The pointer is on the strip the scrollbar takes when it opens.
 
 ### `draw_scrollbar`
 
-`function` | [gui/bui_tabs.c:696](../../gui/bui_tabs.c#L696)
+`function` | [gui/bui_tabs.c:751](../../gui/bui_tabs.c#L751)
 
 ```c
 void draw_scrollbar(cairo_t *cr, browser_window *w)
@@ -629,7 +672,7 @@ Over the page, taking no width from it (as Firefox does here): a thin mark of wh
 
 ### `chrome_hot_at`
 
-`function` | [gui/bui_tabs.c:739](../../gui/bui_tabs.c#L739)
+`function` | [gui/bui_tabs.c:794](../../gui/bui_tabs.c#L794)
 
 ```c
 ui_hot chrome_hot_at(const browser_window *w, double px, double py)
@@ -657,7 +700,7 @@ Shared by the hover highlight and the cursor shape so they cannot drift from the
 
 ### `hot_actionable`
 
-`function` | [gui/bui_tabs.c:751](../../gui/bui_tabs.c#L751)
+`function` | [gui/bui_tabs.c:806](../../gui/bui_tabs.c#L806)
 
 ```c
 int hot_actionable(const browser_window *w, ui_hot hot)
@@ -682,7 +725,7 @@ A hovered chrome part is "actionable" (gets the hand cursor) when clicking it wo
 
 ### `menu_layout_of`
 
-`function` | [gui/bui_tabs.c:763](../../gui/bui_tabs.c#L763)
+`function` | [gui/bui_tabs.c:818](../../gui/bui_tabs.c#L818)
 
 ```c
 am_layout menu_layout_of(const browser_window *w)

@@ -1723,6 +1723,12 @@ char *collapse_ws(const char *s, size_t n) {
     return out;
 }
 
+int pv_frame_srcdoc(const lxb_dom_node_t *n) {
+    size_t l = 0;
+    return n != NULL && n->local_name == LXB_TAG_IFRAME
+           && lxb_dom_element_get_attribute(lxb_dom_interface_element((lxb_dom_node_t *)n), (const lxb_char_t *)"srcdoc", 6, &l) != NULL && l > 0;
+}
+
 int pv_frame_marked(const lxb_dom_node_t *n) {
     if (n == NULL || n->local_name != LXB_TAG_IFRAME) return 0;
     lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)n);
@@ -1730,7 +1736,8 @@ int pv_frame_marked(const lxb_dom_node_t *n) {
     const lxb_char_t *f = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"data-fzf", 8, &fl);
     const lxb_char_t *src = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"src", 3, &sl);
     /* A blank frame is an empty box of its size, not a link to follow. */
-    if (src == NULL || sl == 0 || (sl >= 11 && strncasecmp((const char *)src, "about:blank", 11) == 0)) return 1;
+    if (f == NULL && pv_frame_srcdoc(n)) return 1;
+    if (!pv_frame_srcdoc(n) && (src == NULL || sl == 0 || (sl >= 11 && strncasecmp((const char *)src, "about:blank", 11) == 0))) return 1;
     return f != NULL && fl > 0;
 }
 

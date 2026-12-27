@@ -1,6 +1,26 @@
 # Subsystem: src (page 14 of 22)
 Previous: [KB_src_p13.md](KB_src_p13.md)
 
+## src/mse_store.c
+- Doc: free_init_slot: if (s == NULL) return; for (uint32_t i = 0; i < s->ninit; ++i)...
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `mst_open` (function, line 9) `void mst_open(mst_store *s, size_t max_bytes)`
+  - `mst_close` (function, line 15) `void mst_close(mst_store *s)`
+  - `copy` (function, line 23) `static uint8_t *copy(const uint8_t *d, size_t len)`
+  - `free_init_slot` (function, line 30) `static long free_init_slot(const mst_store *s)`
+  - `mst_set_init` (function, line 40) `mst_status mst_set_init(mst_store *s, const uint8_t *d, size_t len)`
+  - `drop` (function, line 55) `static void drop(mst_store *s, size_t from, size_t to)`
+  - `lower` (function, line 63) `static size_t lower(const mst_store *s, int64_t t)`
+  - `mst_add` (function, line 72) `mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offset_us,
+           ...`
+  - `mst_set_file` (function, line 98) `mst_status mst_set_file(mst_store *s, int64_t end_us, const uint8_t *d, size_t len)`
+  - `mst_remove` (function, line 114) `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us)`
+  - `mst_find` (function, line 121) `long mst_find(const mst_store *s, int64_t t_us)`
+  - `mst_ranges` (function, line 130) `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max)`
+- Depends on: `include/mse_store.h`
+
 ## src/mse_wire.c
 - Layer: utility
 - Language: c

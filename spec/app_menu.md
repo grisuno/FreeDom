@@ -36,6 +36,7 @@ Filas en orden (separadores incluidos):
 | — | | |
 | Extensions (`about:addons`) | `AM_EXTENSIONS` | |
 | Settings | `AM_SETTINGS` | |
+| Lock Freedom | `AM_LOCK` | Ctrl+Shift+L |
 | Quit | `AM_QUIT` | Ctrl+Q |
 
 La fila de zoom tiene tres partes: `AM_PART_ZOOM_OUT`, `AM_PART_ZOOM_RESET` (la etiqueta del

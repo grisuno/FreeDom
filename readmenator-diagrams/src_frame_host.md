@@ -1,6 +1,6 @@
 # src: frame_host
 
-src: frame_host groups 30 files (c, h) around FREEDOM_CSP_H, csp_inline_attr_ok, csp_headers_inline_attr_ok, FREEDOM_SRI_H, SRI_REFUSED. csp: no crash; a policy added to a list never turns a refusal into a grant, and one...
+src: frame_host groups 31 files (c, h) around FREEDOM_CSP_MATCH_H, cspm_kind, CSPM_LIST_MAX, cspm_asker, cspm_url_ok. csp: no crash; a policy added to a list never turns a refusal into a grant, and one...
 
 ```mermaid
 graph LR
@@ -10,7 +10,7 @@ graph LR
     src["src"]
     tests["tests"]
     fuzz -- "calls into" --> include
-    gui -- "depends on" --> include
+    gui -- "calls into" --> include
     gui -- "calls into" --> src
     include -- "calls into" --> src
     src -- "calls into" --> include
@@ -24,11 +24,11 @@ fuzz groups 3 files (c) around LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, L
 
 ## gui (10.2)
 
-gui groups 1 files (c) around records, _GNU_SOURCE, fetch_job_free, fetch_job_cancelled, fetch_job_phase. fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was...
+gui groups 2 files (c) around records, _GNU_SOURCE, fetch_job_free, fetch_job_cancelled, fetch_job_phase. fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was...
 
 ## include (10.3)
 
-include groups 8 files (h) around FREEDOM_CSP_H, csp_inline_attr_ok, csp_headers_inline_attr_ok, FREEDOM_SRI_H, SRI_REFUSED. csp_inline_attr_ok: csp -- whether a document's Content-Security-Policy lets its...
+include groups 8 files (h) around FREEDOM_CSP_MATCH_H, cspm_kind, CSPM_LIST_MAX, cspm_asker, cspm_url_ok. csp_inline_attr_ok: csp -- whether a document's Content-Security-Policy lets its...
 
 ## src (10.4)
 
@@ -44,6 +44,7 @@ tests groups 7 files (c) around ok, test_directive_choice, test_what_cancels_uns
 - fuzz/fuzz_frame_policy.c
 - fuzz/fuzz_sri.c
 - gui/bui_fetch.c
+- gui/bui_media.c
 - include/csp.h
 - include/csp_match.h
 - include/frame_policy.h

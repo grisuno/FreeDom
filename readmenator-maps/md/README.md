@@ -61,8 +61,27 @@ trusted.
   in Firefox's Total Cookie Protection: the same third party sees a different visitor on each. Remembered
   redirects, cached files and open connections are kept apart the same way, and cookies are never written to disk.
   Over Tor, each site gets its own circuit.
+- **Your profile can be locked.** *Settings → Privacy* sets a master password: Freedom asks for it before it loads
+  anything, and a copy of the profile folder is unreadable without it (Argon2id, 64 MiB). There is no recovery. The
+  sites you trust are sealed with it. If you keep them in text files (`allow.conf`, `js.conf`, `block.conf`), *Settings →
+  Sites* encrypts them, or gives them back as files. With a password set, a window left unused locks itself after 15
+  minutes (adjustable), or at once with `Ctrl+Shift+L`; your pages stay open behind it.
+- **A page's own Content-Security-Policy is enforced** on every request, redirect, image, font, video,
+  form and inline style, also those a script writes.
+- **Revoked certificates are refused**, also on trusted sites, when the server presents the proof (OCSP stapling).
+  Freedom never asks the certificate authority: that would tell it what you visit. A revocation the server hides is
+  not noticed.
+- **Certificates issued in secret are refused**: a public authority's certificate must carry receipts from public logs
+  (Certificate Transparency, Firefox's policy). Nothing is asked over the network.
+- **Locking takes the key with it.** While the window is locked, the key of your profile is not in memory either: only
+  your password brings it back. The pages you left open are still there, so quit Freedom if you need those gone too. Your saved
+  history, your bookmarks and where each tab has been leave memory too, and come back when you unlock.
+- **Sites decide what their links reveal, and it is honoured.** `Referrer-Policy` and `rel=noreferrer` hold for
+  links, new tabs, frames and images, and so does the `referrerpolicy` of a single element.
 - **Another page cannot act as you.** `SameSite` cookies stay home when a different site submits a form to, frames or
-  navigates a site where you are signed in.
+  navigates a site where you are signed in. The same holds for a
+  frame that sends itself to the site around it. And what an embedded third party, or a
+  sandboxed frame, fetches from the site around it carries no cookies, so it cannot read your signed-in pages.
 - **Bookmarks you can take with you.** `about:bookmarks` (`Ctrl+Shift+O`) has folders, search, move, sort,
   undo and the history. It imports the HTML file every browser exports, Firefox backups (`.json`,
   `.jsonlz4`) and the `Bookmarks` file of Chrome, Brave, Edge, Vivaldi and Opera, straight from the browsers
@@ -103,7 +122,7 @@ trusted.
   and opens its popup as a panel. See `spec/webext.md` and `spec/ext_background.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
-- **Tested and fuzzed.** 183 CMocka suites, ASan/UBSan, 109 libFuzzer targets, and
+- **Tested and fuzzed.** 202 CMocka suites, ASan/UBSan, 116 libFuzzer targets, and
   measured parity against Firefox (`make parity`, `make wpt`). The score and the corpus size are
   published in [docs/PARITY.md](docs/PARITY.md), and `make parity-gate` fails when a page gets worse.
 - **Extension provenance.** Installing a package shows its SHA-256 and the host it came from. The hash

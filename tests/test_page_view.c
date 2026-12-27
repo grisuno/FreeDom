@@ -17,6 +17,7 @@
 #include <string.h>
 #include <cmocka.h>
 
+#include "req_meta.h"
 #include "box_style.h"
 #include "css.h"
 #include "dom.h"
@@ -557,6 +558,41 @@ static void test_build_table_cellspacing_cellpadding(void **state) {
  * are WALKED (links survive as PV_LINK runs, one block per <tr>), not flattened
  * into grid runs. This is the Hacker News case: every story title and subtext
  * link lives inside a <td>, and collection was destroying all of them. */
+/* rel=noreferrer (a token of rel) and referrerpolicy=no-referrer survive the wire's table and its copy. */
+static void test_links_that_hide_their_source(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><a href='https://s.example/r' rel='nofollow NoReferrer'>r</a><a href='https://s.example/p' referrerpolicy=no-referrer target=_blank>p</a>"
+                             "<a href='https://s.example/o' rel=noopener>o</a><a href='https://s.example/x' rel=noreferrerx referrerpolicy=origin>x</a><a href='https://s.example/n'>n</a>"
+                             "<img src='https://s.example/i' referrerpolicy=no-referrer width=9 height=9><img srcset='https://s.example/s 1x' referrerpolicy=Origin width=9 height=9>"
+                             "<img src='https://s.example/r' width=9 height=9><img src='https://s.example/b' referrerpolicy=bogus width=9 height=9></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    pv_links two;
+    memset(&two, 0, sizeof two);
+    assert_int_equal(pv_links_copy(&two, &v->links), 0);
+    const pv_links *all[] = { &v->links, &two };
+    for (size_t i = 0; i < 2; ++i) {
+        assert_int_equal(pv_links_policy(all[i], 0, "https://s.example/r"), RQM_RP_NO_REFERRER);
+        assert_int_equal(pv_links_policy(all[i], 1, "https://s.example/r"), 0);        /* a picture is not its link */
+        assert_int_equal(pv_links_policy(all[i], 1, "https://s.example/i"), RQM_RP_NO_REFERRER);
+        assert_int_equal(pv_links_policy(all[i], 1, "https://s.example/s"), RQM_RP_ORIGIN);
+        assert_int_equal(pv_links_policy(all[i], 1, "https://s.example/b"), 0);
+        assert_int_equal(pv_links_policy(all[i], 0, "https://s.example/p"), RQM_RP_NO_REFERRER);
+        assert_int_equal(pv_links_is_blank(all[i], "https://s.example/p"), 1);
+        assert_int_equal(pv_links_is_blank(all[i], "https://s.example/r"), 0);
+        assert_int_equal(pv_links_policy(all[i], 0, "https://s.example/o"), 0);
+        assert_int_equal(pv_links_policy(all[i], 0, "https://s.example/x"), RQM_RP_ORIGIN);
+        assert_int_equal(pv_links_policy(all[i], 0, "https://s.example/n"), 0);
+    }
+    assert_int_equal(pv_links_policy_add(&two, PV_LINK_POLICY((int)two.nhref, 0, 1)), -1);
+    assert_int_equal(pv_links_policy_add(&two, PV_LINK_POLICY(0, 0, 0)), -1);
+    assert_int_equal(pv_links_policy_add(&two, PV_LINK_POLICY(0, 0, RQM_RP_COUNT)), -1);
+    assert_int_equal(pv_links_policy_add(&two, -1), -1);
+    pv_links_clear(&two);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* Which links ask for a new window: their target is _blank or a name of no frame here. */
 static void test_links_to_a_new_window(void **state) {
     (void)state;
@@ -7969,6 +8005,7 @@ int main(void) {
         cmocka_unit_test(test_build_table_cell_keeps_its_runs),
         cmocka_unit_test(test_build_collected_text_skips_style_and_script),
         cmocka_unit_test(test_links_to_a_new_window),
+        cmocka_unit_test(test_links_that_hide_their_source),
         cmocka_unit_test(test_build_multilink_table_flows_links),
         cmocka_unit_test(test_build_table_cellspacing_cellpadding),
         cmocka_unit_test(test_build_single_link_cell_collected_as_link),

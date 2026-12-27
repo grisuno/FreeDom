@@ -16,6 +16,8 @@
 #define TF_MAX      ((size_t)4u * 1024u * 1024u)   /* bytes a field may hold, its NUL included */
 #define TF_UNDO_MAX 64u                            /* steps the history keeps */
 
+#define TF_SECRET_MAX 255u                         /* bytes a secret field holds */
+
 struct tf_history;
 
 /* {0} is an empty field. Owns its text: tf_free releases it, tf_take moves it; never assign one. */
@@ -27,6 +29,7 @@ typedef struct tf_field {
     size_t             anchor;     /* the other end of the selection; == cursor when there is none */
     unsigned           gen;        /* changes whenever the text does */
     int                multiline;  /* set by the owner: newlines are text */
+    int                secret;     /* set by the owner: no history, and its text is wiped when it goes */
     struct tf_history *hist;
 } tf_field;
 

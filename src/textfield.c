@@ -19,6 +19,11 @@ struct tf_history {
     size_t    at;          /* where that left the caret: a run goes on only from there */
 };
 
+/* Zeros the compiler may not leave out. */
+static void wipe(char *p, size_t n) {
+    for (volatile char *v = p; n > 0; --n) *v++ = 0;
+}
+
 static void stack_drop_oldest(stack *k) {
     if (k->n == 0) return;
     k->bytes -= k->v[0].len;
@@ -46,6 +51,7 @@ static void history_free(struct tf_history *h) {
 
 /* Before a change: the present becomes a step, unless the change goes on with a run. */
 static void remember(tf_field *f, edit_kind kind) {
+    if (f->secret) return;
     if (f->hist == NULL && (f->hist = (struct tf_history *)calloc(1, sizeof *f->hist)) == NULL) return;
     struct tf_history *h = f->hist;
     int run = kind != ED_OTHER && kind == h->last && h->at == f->cursor && f->anchor == f->cursor;
@@ -63,6 +69,7 @@ void tf_init(tf_field *f) { if (f != NULL) memset(f, 0, sizeof *f); }
 
 void tf_free(tf_field *f) {
     if (f == NULL) return;
+    if (f->secret && f->buf != NULL) wipe(f->buf, f->cap);
     free(f->buf);
     history_free(f->hist);
     memset(f, 0, sizeof *f);
@@ -82,7 +89,8 @@ void tf_take(tf_field *dst, tf_field *src) {
 static int reserve(tf_field *f, size_t len) {
     if (len >= TF_MAX) return -1;
     if (len < f->cap) return 0;
-    size_t cap = f->cap == 0 ? 64u : f->cap;
+    if (f->secret && (len > TF_SECRET_MAX || f->cap != 0)) return -1;      /* its text never moves */
+    size_t cap = f->secret ? TF_SECRET_MAX + 1u : f->cap == 0 ? 64u : f->cap;
     while (cap <= len) cap *= 2u;                         /* < 2 * TF_MAX */
     char *b = (char *)realloc(f->buf, cap);
     if (b == NULL) return -1;
@@ -97,6 +105,7 @@ tf_status tf_set(tf_field *f, const char *s) {
     if (reserve(f, n) != 0) return TF_ERR_FULL;
     memmove(f->buf, s, n);
     f->buf[n] = '\0';
+    if (f->secret) wipe(f->buf + n, f->cap - n);
     f->len = f->cursor = f->anchor = n;
     history_free(f->hist);
     f->hist = NULL;
@@ -123,6 +132,7 @@ static tf_status splice(tf_field *f, size_t from, size_t to, const char *s, size
     if (n > 0) memcpy(f->buf + from, s, n);
     f->len = rest + n;
     f->buf[f->len] = '\0';
+    if (f->secret) wipe(f->buf + f->len, f->cap - f->len);
     f->cursor = f->anchor = from + n;
     changed(f);
     return TF_OK;
@@ -154,6 +164,7 @@ tf_status tf_insert_text(tf_field *f, const char *s, size_t n) {
     size_t a = f->cursor, b = f->cursor;
     (void)tf_selection(f, &a, &b);
     tf_status r = (k == 0) ? TF_OK : splice(f, a, b, t, k, ED_OTHER);
+    if (f->secret) wipe(t, n + 1);      /* k <= n, and n only shrank */
     free(t);
     return r;
 }

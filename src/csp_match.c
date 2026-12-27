@@ -217,6 +217,26 @@ int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const
     return every_policy(list, CHAIN[k], judge_inline, &a);
 }
 
+static const char *const STYLE_ATTR[] = { "style-src-attr", "style-src", "default-src", NULL };
+
+static int judge_style_attr(span sources, const void *vask) {
+    const inline_ask *a = (const inline_ask *)vask;
+    const int hashes = has_token(sources, "'unsafe-hashes'");
+    int all = 0, strict = 0;
+    span t;
+    while (next_token(&sources, &t)) {
+        if (hashes && hash_ok(t, a->s, a->n)) return 1;
+        if (is(t, "'unsafe-inline'")) all = 1;
+        else if (is_hash(t) || starts(t, "'nonce-")) strict = 1;
+    }
+    return all && !strict;
+}
+
+int cspm_style_attr_ok(const char *list, const char *s, size_t n) {
+    const inline_ask a = { CSPM_STYLE, s, n, NULL };
+    return every_policy(list, STYLE_ATTR, judge_style_attr, &a);
+}
+
 static int judge_eval(span sources, const void *wasm) {
     return has_token(sources, "'unsafe-eval'") || (wasm != NULL && has_token(sources, "'wasm-unsafe-eval'"));
 }

@@ -31,35 +31,40 @@ Previous: [KB_src.md](KB_src.md)
   - `browser_entry_scroll` (function, line 361) `double browser_entry_scroll(const browser_state *bs)`
   - `browser_entry_doc` (function, line 366) `int browser_entry_doc(const browser_state *bs, size_t pos)`
   - `browser_doc_index` (function, line 371) `int browser_doc_index(const browser_state *bs)`
-  - `browser_back` (function, line 379) `browser_status browser_back(browser_state *bs)`
-  - `browser_forward` (function, line 392) `browser_status browser_forward(browser_state *bs)`
-  - `browser_can_back` (function, line 405) `int browser_can_back(const browser_state *bs)`
-  - `browser_can_forward` (function, line 409) `int browser_can_forward(const browser_state *bs)`
-  - `browser_current_url` (function, line 413) `const char *browser_current_url(const browser_state *bs)`
-  - `browser_url_bar_selection` (function, line 418) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
-  - `browser_url_bar_delete_selection` (function, line 429) `int browser_url_bar_delete_selection(browser_state *bs)`
-  - `browser_url_bar_insert` (function, line 439) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
-  - `browser_url_bar_backspace` (function, line 454) `browser_status browser_url_bar_backspace(browser_state *bs)`
-  - `browser_url_bar_delete` (function, line 467) `browser_status browser_url_bar_delete(browser_state *bs)`
-  - `step_cursor` (function, line 478) `static void step_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_move_cursor` (function, line 485) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_extend_cursor` (function, line 492) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
-  - `browser_url_bar_set_cursor` (function, line 498) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
-  - `browser_url_bar_select_all` (function, line 506) `browser_status browser_url_bar_select_all(browser_state *bs)`
-  - `browser_url_bar_clear` (function, line 513) `browser_status browser_url_bar_clear(browser_state *bs)`
-  - `browser_set_page` (function, line 522) `browser_status browser_set_page(browser_state *bs, const char *title,
+  - `browser_back` (function, line 381) `browser_status browser_back(browser_state *bs)`
+  - `browser_forward` (function, line 395) `browser_status browser_forward(browser_state *bs)`
+  - `browser_can_back` (function, line 409) `int browser_can_back(const browser_state *bs)`
+  - `browser_can_forward` (function, line 413) `int browser_can_forward(const browser_state *bs)`
+  - `browser_current_url` (function, line 417) `const char *browser_current_url(const browser_state *bs)`
+  - `browser_url_bar_selection` (function, line 422) `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
+  - `browser_url_bar_delete_selection` (function, line 433) `int browser_url_bar_delete_selection(browser_state *bs)`
+  - `browser_url_bar_insert` (function, line 443) `browser_status browser_url_bar_insert(browser_state *bs, char c)`
+  - `browser_url_bar_backspace` (function, line 458) `browser_status browser_url_bar_backspace(browser_state *bs)`
+  - `browser_url_bar_delete` (function, line 471) `browser_status browser_url_bar_delete(browser_state *bs)`
+  - `step_cursor` (function, line 482) `static void step_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_move_cursor` (function, line 489) `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_extend_cursor` (function, line 496) `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
+  - `browser_url_bar_set_cursor` (function, line 502) `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
+  - `browser_url_bar_select_all` (function, line 510) `browser_status browser_url_bar_select_all(browser_state *bs)`
+  - `browser_url_bar_clear` (function, line 517) `browser_status browser_url_bar_clear(browser_state *bs)`
+  - `browser_set_page` (function, line 526) `browser_status browser_set_page(browser_state *bs, const char *title,
                            ...`
-  - `browser_set_status` (function, line 544) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
-  - `browser_status_text` (function, line 558) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
-  - `host_equal` (function, line 566) `static int host_equal(const char *a, const char *b)`
-  - `browser_is_exception` (function, line 577) `int browser_is_exception(const browser_state *bs, const char *host)`
-  - `browser_add_exception` (function, line 585) `browser_status browser_add_exception(browser_state *bs, const char *host)`
-  - `browser_closed_push` (function, line 603) `browser_status browser_closed_push(browser_closed *c, const char *url)`
-  - `browser_closed_pop` (function, line 618) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
-  - `browser_commit_pending` (function, line 630) `void browser_commit_pending(browser_state *bs)`
-  - `browser_abort_pending` (function, line 635) `int browser_abort_pending(browser_state *bs)`
-  - `browser_has_pending` (function, line 665) `int browser_has_pending(const browser_state *bs)`
-  - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
+  - `browser_set_status` (function, line 548) `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
+  - `browser_status_text` (function, line 562) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
+  - `host_equal` (function, line 570) `static int host_equal(const char *a, const char *b)`
+  - `browser_is_exception` (function, line 581) `int browser_is_exception(const browser_state *bs, const char *host)`
+  - `browser_add_exception` (function, line 589) `browser_status browser_add_exception(browser_state *bs, const char *host)`
+  - `browser_closed_push` (function, line 607) `browser_status browser_closed_push(browser_closed *c, const char *url)`
+  - `browser_closed_pop` (function, line 622) `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
+  - `browser_commit_pending` (function, line 634) `void browser_commit_pending(browser_state *bs)`
+  - `browser_abort_pending` (function, line 639) `int browser_abort_pending(browser_state *bs)`
+  - `browser_has_pending` (function, line 669) `int browser_has_pending(const browser_state *bs)`
+  - `recoded` (function, line 674) `static char *recoded(const char *s, int seal, browser_recode recode, void *ctx)`
+  - `swap_entry` (function, line 688) `static void swap_entry(char **e, int seal, browser_recode recode, void *ctx)`
+  - `browser_seal` (function, line 696) `void browser_seal(browser_state *bs, int seal, browser_recode recode, void *ctx)`
+  - `browser_closed_seal` (function, line 710) `void browser_closed_seal(browser_closed *c, int seal, browser_recode recode, void *ctx)`
+  - `_DEFAULT_SOURCE` (macro, line 7) `#define _DEFAULT_SOURCE`
+  - `SEALED` (macro, line 379) `#define SEALED`
 - Depends on: `include/about_page.h`, `include/browser.h`, `include/url.h`, `include/utf8_step.h`, `include/util.h`
 
 ## src/cached_fetch.c
@@ -225,6 +230,66 @@ Previous: [KB_src.md](KB_src.md)
   - `cvt_check` (function, line 11) `int cvt_check(const float *p, size_t n)`
 - Depends on: `include/canvas_text.h`
 
+## src/cert_log.c
+- Doc: cert_log -- see include/cert_log.h and spec/cert_log.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `log_of` (function, line 17) `static const clg_log *log_of(const clg_list *list, const unsigned char *id)`
+  - `key_hash` (function, line 24) `static int key_hash(const X509 *c, unsigned char out[SHA256_DIGEST_LENGTH])`
+  - `is_public_root` (function, line 32) `static int is_public_root(const X509 *root, const clg_list *list)`
+  - `precert_tbs` (function, line 41) `static int precert_tbs(const X509 *leaf, unsigned char **der)`
+  - `feed` (function, line 55) `static int feed(EVP_MD_CTX *c, uint64_t v, unsigned bytes)`
+  - `signature_holds` (function, line 62) `static int signature_holds(const SCT *sct, const clg_log *log, const X509 *leaf, const X509 *issu...`
+  - `names_leaf` (function, line 84) `static int names_leaf(const SCT *sct)`
+  - `clg_check` (function, line 97) `int clg_check(const SCT *sct, X509 *leaf, X509 *issuer, const clg_list *list, time_t now,
+       ...`
+  - `made_at` (function, line 115) `static int64_t made_at(const clg_receipt *r, size_t n)`
+  - `counts` (function, line 122) `static int counts(const clg_receipt *r, int embedded, int64_t made)`
+  - `enough` (function, line 129) `static int enough(const clg_receipt *r, size_t n, int embedded, size_t want)`
+  - `clg_policy` (function, line 146) `int clg_policy(const clg_receipt *r, size_t n, int64_t lifetime_s)`
+  - `lifetime` (function, line 152) `static int64_t lifetime(const X509 *c)`
+  - `clg_judge` (function, line 159) `clg_verdict clg_judge(X509 *leaf, X509 *issuer, X509 *root, const STACK_OF(SCT) *scts,
+          ...`
+  - `clg_days_left` (function, line 171) `int clg_days_left(const clg_list *list, time_t now)`
+  - `CLG_SKEW_MS` (macro, line 10) `#define CLG_SKEW_MS`
+  - `CLG_SHORT_S` (macro, line 11) `#define CLG_SHORT_S`
+  - `CLG_ENTRY_X509` (macro, line 12) `#define CLG_ENTRY_X509`
+  - `CLG_ENTRY_PRE` (macro, line 13) `#define CLG_ENTRY_PRE`
+  - `CLG_EXT_LEAF` (macro, line 14) `#define CLG_EXT_LEAF`
+  - `CLG_EXT_LEAF_LEN` (macro, line 15) `#define CLG_EXT_LEAF_LEN`
+- Depends on: `include/cert_log.h`
+
+## src/cert_log_known.c
+- Doc: Generated by `make cert-logs` from Firefox's CTKnownLogs.h (MPL 2.0) and the public roots.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `clg_known` (function, line 1122) `const clg_list *clg_known(void)`
+- Depends on: `include/cert_log.h`
+
+## src/cert_status.c
+- Doc: cert_status -- see include/cert_status.h and spec/cert_status.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `about_leaf` (function, line 14) `static int about_leaf(OCSP_SINGLERESP *one, const X509 *leaf, const X509 *issuer)`
+  - `judge_one` (function, line 27) `static cst_verdict judge_one(OCSP_SINGLERESP *one, time_t now)`
+  - `judge_basic` (function, line 38) `static cst_verdict judge_basic(OCSP_BASICRESP *bs, const X509 *leaf, const X509 *issuer, time_t now)`
+  - `cst_judge` (function, line 50) `cst_verdict cst_judge(const unsigned char *der, size_t n, X509 *leaf, STACK_OF(X509) *chain,
+    ...`
+  - `cst_must_staple` (function, line 73) `int cst_must_staple(const X509 *leaf)`
+  - `cst_refuses` (function, line 83) `int cst_refuses(cst_verdict v, int must_staple)`
+  - `make_slot` (function, line 89) `static void make_slot(void)`
+  - `list_slot` (function, line 90) `static int list_slot(void)`
+  - `STACK_OF` (function, line 97) `static const STACK_OF(SCT) *receipts(SSL *ssl)`
+  - `hidden` (function, line 106) `static int hidden(SSL *ssl, X509 *leaf, STACK_OF(X509) *chain)`
+  - `on_status` (function, line 116) `static int on_status(SSL *ssl, void *arg)`
+  - `cst_install` (function, line 131) `void cst_install(SSL_CTX *ctx, const clg_list *logs, cst_refusal *refused)`
+  - `CST_SKEW_S` (macro, line 10) `#define CST_SKEW_S`
+  - `CST_FEATURE_STATUS` (macro, line 11) `#define CST_FEATURE_STATUS`
+- Depends on: `include/cert_status.h`
+
 ## src/chrome_layout.c
 - Doc: chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md
 - Layer: presentation
@@ -371,12 +436,13 @@ sta...`
   - `sf_cookie_store` (function, line 217) `int sf_cookie_store(const char *line)`
   - `jar_lines_for` (function, line 227) `static char **jar_lines_for(const char *site, ck_samesite may, size_t *n, int *held)`
   - `cj_may_send` (function, line 242) `ck_samesite cj_may_send(const char *url, const char *top, const char *asker, const char *nav_from...`
-  - `cj_attach` (function, line 256) `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)`
-  - `cj_take` (function, line 269) `void cj_take(const char *jar, const char *url, const char *set_cookies, int how)`
-  - `cj_forget` (function, line 282) `void cj_forget(const char *jar, const char *url)`
-  - `cj_cookies` (function, line 299) `char *cj_cookies(const char *site, const char *url, int http_only, ck_samesite may)`
-  - `sf_cookie_sent_for` (function, line 309) `size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz)`
-  - `sf_document_cookie` (function, line 323) `char *sf_document_cookie(const char *url, const char *top, const char *set)`
+  - `cj_foreign` (function, line 256) `int cj_foreign(const char *url, const char *top, const char *asker, int alone)`
+  - `cj_attach` (function, line 267) `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)`
+  - `cj_take` (function, line 280) `void cj_take(const char *jar, const char *url, const char *set_cookies, int how)`
+  - `cj_forget` (function, line 293) `void cj_forget(const char *jar, const char *url)`
+  - `cj_cookies` (function, line 310) `char *cj_cookies(const char *site, const char *url, int http_only, ck_samesite may)`
+  - `sf_cookie_sent_for` (function, line 320) `size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz)`
+  - `sf_document_cookie` (function, line 334) `char *sf_document_cookie(const char *url, const char *top, const char *set)`
   - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
   - `CJ_JARS_MAX` (macro, line 20) `#define CJ_JARS_MAX`
   - `CJ_MARKS_MAX` (macro, line 21) `#define CJ_MARKS_MAX`
@@ -407,50 +473,6 @@ sta...`
   - `find_directive` (function, line 44) `static inline int find_directive(span policy, const char *const *names, span *out)`
   - `FREEDOM_CSP_INTERNAL_H` (macro, line 2) `#define FREEDOM_CSP_INTERNAL_H`
 - Imported by: `src/csp.c`, `src/csp_match.c`, `src/frame_policy.c`, `src/sri.c`
-
-## src/csp_match.c
-- Doc: split_host: for (size_t i = 0; i < a.n; ++i) if (lower(a.p[i]) != lower(b.p[i])) return 0...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `url_parts` (struct, line 11)
-  - `url_ask` (struct, line 170)
-  - `inline_ask` (struct, line 196)
-  - `path` (type_alias, line 10) `typedef struct url_parts { span scheme, host, port, path;`
-  - `k` (type_alias, line 169) `typedef struct url_ask { cspm_kind k;`
-  - `k` (type_alias, line 195) `typedef struct inline_ask { cspm_kind k;`
-  - `same_ci` (function, line 23) `static int same_ci(span a, span b)`
-  - `find_char` (function, line 30) `static size_t find_char(span s, char c)`
-  - `cut` (function, line 36) `static span cut(span s, size_t from, size_t to)`
-  - `split_host` (function, line 39) `static void split_host(span a, span *host, span *port)`
-  - `split_url` (function, line 46) `static int split_url(const char *u, url_parts *o)`
-  - `scheme_ok` (function, line 69) `static int scheme_ok(span want, span have)`
-  - `default_port` (function, line 76) `static const char *default_port(span scheme)`
-  - `port_ok` (function, line 80) `static int port_ok(span want, const url_parts *u)`
-  - `host_ok` (function, line 87) `static int host_ok(span want, span have)`
-  - `hex` (function, line 96) `static int hex(char c)`
-  - `path_byte` (function, line 99) `static int path_byte(span s, size_t *i)`
-  - `path_ok` (function, line 108) `static int path_ok(span want, span have)`
-  - `self_ok` (function, line 116) `static int self_ok(const url_parts *self, const url_parts *u)`
-  - `source_ok` (function, line 123) `static int source_ok(span t, const url_parts *u, const url_parts *self, int redirected)`
-  - `nonce_ok` (function, line 139) `static int nonce_ok(span t, const cspm_asker *who)`
-  - `is_hash` (function, line 145) `static int is_hash(span t)`
-  - `hash_ok` (function, line 147) `static int hash_ok(span t, const char *s, size_t n)`
-  - `every_policy` (function, line 154) `static int every_policy(const char *list, const char *const *chain, judge_fn judge, const void *ctx)`
-  - `has_token` (function, line 163) `static int has_token(span sources, const char *want)`
-  - `judge_url` (function, line 172) `static int judge_url(span sources, const void *vask)`
-  - `cspm_url_ok` (function, line 187) `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_aske...`
-  - `judge_inline` (function, line 198) `static int judge_inline(span sources, const void *vask)`
-  - `cspm_inline_ok` (function, line 214) `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who)`
-  - `judge_eval` (function, line 220) `static int judge_eval(span sources, const void *wasm)`
-  - `cspm_eval_ok` (function, line 224) `int cspm_eval_ok(const char *list)`
-  - `cspm_wasm_ok` (function, line 225) `int cspm_wasm_ok(const char *list)`
-  - `judge_never` (function, line 229) `static int judge_never(span sources, const void *ctx)`
-  - `cspm_has_ancestors` (function, line 231) `int cspm_has_ancestors(const char *list)`
-  - `cspm_ancestor_ok` (function, line 233) `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)`
-  - `cspm_directive` (function, line 240) `const char *cspm_directive(cspm_kind k)`
-  - `cspm_from_headers` (function, line 242) `char *cspm_from_headers(const char *lines, int *bad)`
-- Depends on: `include/csp_match.h`, `include/sri.h`, `src/csp_internal.h`
 
 
 Next: [KB_src_p3.md](KB_src_p3.md)

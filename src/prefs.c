@@ -11,12 +11,15 @@
 #define _POSIX_C_SOURCE 200809L  /* strdup */
 
 #include "prefs.h"
+#include "idle_lock.h"
 #include "url.h"
 #include "zoom.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include <openssl/crypto.h>
 
 #define PREFS_MAGIC "freedom-prefs"
 
@@ -72,6 +75,7 @@ void prefs_init(prefs_state *p) {
     p->remember_history = 1;
     p->smooth = 1;
     p->disk_cache = 1;
+    p->lock_minutes = ILK_DEFAULT_MIN;
 }
 
 void prefs_free(prefs_state *p) {
@@ -177,6 +181,26 @@ prefs_status prefs_history_add(prefs_state *p, const char *url) {
     return PREFS_OK;
 }
 
+void prefs_history_forget(prefs_state *p) {
+    if (p == NULL) return;
+    for (size_t i = 0; i < p->history_len; ++i) {
+        OPENSSL_cleanse(p->history[i], strlen(p->history[i]));
+        free(p->history[i]);
+    }
+    free(p->history);
+    p->history = NULL;
+    p->history_len = 0;
+}
+
+prefs_status prefs_history_join(prefs_state *p, const prefs_state *saved) {
+    if (p == NULL || saved == NULL) return PREFS_ERR_NULL_ARG;
+    for (size_t i = 0; i < saved->history_len; ++i) {
+        prefs_status st = history_push_back(p, saved->history[i]);
+        if (st != PREFS_OK) return st;
+    }
+    return PREFS_OK;
+}
+
 /* --- serialization ---------------------------------------------------------------- */
 
 prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len) {
@@ -197,11 +221,12 @@ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len) {
         PREFS_MAGIC " %u\n"
         "theme=%d\nforce=%d\nimages=%d\ncss=%d\nreader=%d\njs=%d\n"
         "tor=%d\ni2p=%d\ntorify=%d\nzoom=%d\nremhist=%d\n"
-        "smooth=%d\ncache=%d\nimpersonate=%d\nsearch=%d\nnogoogle=%d\ndoh=%d\n",
+        "smooth=%d\ncache=%d\nimpersonate=%d\nsearch=%d\nnogoogle=%d\ndoh=%d\nlock=%d\nlockdrop=%d\n",
         PREFS_VERSION,
         p->theme_mode, p->force_theme, p->images, p->css, p->reader, p->js_mode,
         p->tor, p->i2p, p->torify, p->zoom_pct, p->remember_history,
-        p->smooth, p->disk_cache, p->impersonate, p->search_engine, p->refuse_google, p->doh);
+        p->smooth, p->disk_cache, p->impersonate, p->search_engine, p->refuse_google, p->doh, p->lock_minutes,
+        p->lock_drop);
     if (hr < 0 || (size_t)hr >= cap) { free(buf); return PREFS_ERR_FORMAT; }
     size_t n = (size_t)hr;
     if (p->identity[0] != '\0') {
@@ -250,6 +275,8 @@ static void apply_kv(prefs_state *out, const char *key, long val) {
     else if (strcmp(key, "search") == 0)  out->search_engine = (val >= 0 && val < (long)URL_SE_COUNT) ? (int)val : 0;
     else if (strcmp(key, "nogoogle") == 0) out->refuse_google = b;
     else if (strcmp(key, "doh") == 0)     out->doh = b;
+    else if (strcmp(key, "lockdrop") == 0) out->lock_drop = b;
+    else if (strcmp(key, "lock") == 0)    out->lock_minutes = ilk_minutes(val);
     /* unknown key: ignored (forward compatibility) */
 }
 

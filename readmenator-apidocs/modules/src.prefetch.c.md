@@ -25,6 +25,7 @@ flowchart LR
     n_include_import_map_h__im_free["import_map.im_free"]
     n_src_import_map_c__im_parse["import_map.im_parse"]
     n_src_prefetch_c__pf_pool_finish(["pf_pool_finish"])
+    n_include_req_meta_h__rqm_ask_free["req_meta.rqm_ask_free"]
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_find_importmap
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_list_free
     n_src_prefetch_c__pf_pool_start_page --> n_src_prefetch_c__pf_scan
@@ -33,6 +34,7 @@ flowchart LR
     n_src_prefetch_c__pf_pool_start_page -.-> n_include_import_map_h__im_free
     n_src_prefetch_c__pf_pool_start_page -.-> n_src_import_map_c__im_parse
     n_src_prefetch_c__pf_pool_finish -.-> n_include_import_map_h__im_free
+    n_src_prefetch_c__pf_pool_finish -.-> n_include_req_meta_h__rqm_ask_free
 ```
 
 ## Structs
@@ -55,7 +57,7 @@ typedef struct attr_span
 
 ### `pf_scan`
 
-`function` | [src/prefetch.c:149](../../src/prefetch.c#L149)
+`function` | [src/prefetch.c:151](../../src/prefetch.c#L151)
 
 ```c
 int pf_scan(const char *html, size_t len, pf_list *out)
@@ -75,7 +77,7 @@ Fills out (owns the URLs; free with pf_list_free). Comment, <script> and <style>
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_scan`](#pf_scan) (include/prefetch.h:63).
+> **Inherited:** Documentation from [`pf_scan`](#pf_scan) (include/prefetch.h:67).
 
 *Called by:* [`pf_pool_start_page`](#pf_pool_start_page)
 
@@ -85,7 +87,7 @@ Fills out (owns the URLs; free with pf_list_free). Comment, <script> and <style>
 
 ### `pf_list_free`
 
-`function` | [src/prefetch.c:218](../../src/prefetch.c#L218)
+`function` | [src/prefetch.c:228](../../src/prefetch.c#L228)
 
 ```c
 void pf_list_free(pf_list *l)
@@ -105,7 +107,7 @@ void pf_list_free(pf_list *l)
 
 ### `pf_scan_imports`
 
-`function` | [src/prefetch.c:263](../../src/prefetch.c#L263)
+`function` | [src/prefetch.c:273](../../src/prefetch.c#L273)
 
 ```c
 size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)
@@ -130,7 +132,7 @@ size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], siz
 
 ### `pf_pool_add`
 
-`function` | [src/prefetch.c:310](../../src/prefetch.c#L310)
+`function` | [src/prefetch.c:346](../../src/prefetch.c#L346)
 
 ```c
 int pf_pool_add(pf_pool *p, const char *url)
@@ -149,7 +151,7 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_pool_add`](#pf_pool_add) (include/prefetch.h:129).
+> **Inherited:** Documentation from [`pf_pool_add`](#pf_pool_add) (include/prefetch.h:136).
 
 ---
 
@@ -157,7 +159,7 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 ### `pf_pool_start`
 
-`function` | [src/prefetch.c:412](../../src/prefetch.c#L412)
+`function` | [src/prefetch.c:430](../../src/prefetch.c#L430)
 
 ```c
 int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls, pf_fetch_fn fetch, void *ctx)
@@ -183,7 +185,7 @@ int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls, pf_fetch_fn
 
 ### `pf_pool_take`
 
-`function` | [src/prefetch.c:470](../../src/prefetch.c#L470)
+`function` | [src/prefetch.c:499](../../src/prefetch.c#L499)
 
 ```c
 int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype)
@@ -207,7 +209,7 @@ On a hit (url matches an unconsumed job) WAITS for that job and MOVES the result
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_pool_take`](#pf_pool_take) (include/prefetch.h:147).
+> **Inherited:** Documentation from [`pf_pool_take`](#pf_pool_take) (include/prefetch.h:154).
 
 *Called by:* [`pf_pooled_fetch`](#pf_pooled_fetch)
 
@@ -217,7 +219,7 @@ On a hit (url matches an unconsumed job) WAITS for that job and MOVES the result
 
 ### `pf_find_importmap`
 
-`function` | [src/prefetch.c:509](../../src/prefetch.c#L509)
+`function` | [src/prefetch.c:538](../../src/prefetch.c#L538)
 
 ```c
 int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)
@@ -236,7 +238,7 @@ Span of the first <script type=importmap> body in html (pure, bounded): 1 with [
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_find_importmap`](#pf_find_importmap) (include/prefetch.h:117).
+> **Inherited:** Documentation from [`pf_find_importmap`](#pf_find_importmap) (include/prefetch.h:124).
 
 *Called by:* [`pf_pool_start_page`](#pf_pool_start_page)
 
@@ -246,7 +248,7 @@ Span of the first <script type=importmap> body in html (pure, bounded): 1 with [
 
 ### `pf_pool_start_page`
 
-`function` | [src/prefetch.c:530](../../src/prefetch.c#L530)
+`function` | [src/prefetch.c:559](../../src/prefetch.c#L559)
 
 ```c
 int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url, int css_grant, int js_grant, pf_fetch_fn fetch, void *ctx)
@@ -277,7 +279,7 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
 
 ### `pf_pool_finish`
 
-`function` | [src/prefetch.c:569](../../src/prefetch.c#L569)
+`function` | [src/prefetch.c:602](../../src/prefetch.c#L602)
 
 ```c
 void pf_pool_finish(pf_pool *p)
@@ -293,9 +295,9 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 |---|---|---|---|
 | `p` | `pf_pool *` |  |  |
 
-> **Inherited:** Documentation from [`pf_pool_finish`](#pf_pool_finish) (include/prefetch.h:153).
+> **Inherited:** Documentation from [`pf_pool_finish`](#pf_pool_finish) (include/prefetch.h:160).
 
-*Calls:* [`im_free`](include.import_map.h.md#im_free)
+*Calls:* [`im_free`](include.import_map.h.md#im_free), [`rqm_ask_free`](include.req_meta.h.md#rqm_ask_free)
 
 ---
 
@@ -303,7 +305,7 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 
 ### `pf_pooled_fetch`
 
-`function` | [src/prefetch.c:590](../../src/prefetch.c#L590)
+`function` | [src/prefetch.c:624](../../src/prefetch.c#L624)
 
 ```c
 int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)

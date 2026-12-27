@@ -111,7 +111,7 @@ static const char JCSO_SHIM[] =
     "    var a=f(v); return a&&a.length===lh.length?a:null; }\n"
     /* Inline declarations: the element's style attribute, parsed on every read (it is live). */
     "  function read(s){ if(s.src) return s.src.get(); try{ return D.getAttribute(s.h,'style'); }catch(e){ return null; } }\n"
-    "  function write(s,t){ if(s.src) s.src.set(t); else try{ D.setAttribute(s.h,'style',t); }catch(e){} }\n"
+    "  function write(s,t){ if(s.src) s.src.set(t); else try{ D.setAttribute(s.h,'style',t,true); }catch(e){} }\n"
     "  function seen(st){ var t=read(st); if(st.L===undefined||st.t!==t){ st.L=scan(t); st.t=t; st.lh=undefined; } return st.L; }\n"
     "  function parse(st){ return scan(read(st)); }\n"
     "  function scan(s){ var L=[]; if(!s) return L; tables();\n"

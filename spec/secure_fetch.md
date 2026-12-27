@@ -190,11 +190,15 @@ sobre una struct inicializada a cero o liberada dos veces.
 | `SF_ERR_TLS_VERSION` | Protocolo negociado por debajo de TLS 1.3. |
 | `SF_ERR_KEM_NOT_PQ` | Grupo KE negociado no es PQ-híbrido (clásico puro **o** PQ puro). |
 | `SF_ERR_WEAK_ALGO` | Certificado de sitio (leaf) con RSA < 3072, **o** algún certificado de la cadena firmado con SHA-1. |
-| `SF_ERR_CERT_INVALID` | La verificación de la cadena de certificados falló. |
+| `SF_ERR_CERT_INVALID` | La verificación de la cadena de certificados falló: caducado, de otro nombre o de una autoridad desconocida. El mensaje no ofrece `allow.conf`, que no lo relaja. |
+| `SF_ERR_HANDSHAKE` | No se llegó a acordar una conexión cifrada (versión o cifrado sin nada en común, o el servidor cortó). No dice nada del certificado. Añadido al final del enum. |
 | `SF_ERR_CERT_NOT_PQ` | Política `STRICT_PQ`: ningún certificado de la cadena usa firma PQ. |
 | `SF_ERR_TOO_LARGE` | Cuerpo de respuesta superó `max_body_bytes`. |
 | `SF_ERR_NETWORK` | Fallo de transporte con el TCP ya establecido (lectura / escritura / timeout tras conectar). |
 | `SF_ERR_UNREACHABLE` | No hubo transporte: el nombre no resolvió, la conexión se rehusó o el TCP no llegó a establecerse antes del timeout (§6septies). |
+| `SF_ERR_CERT_REVOKED` | El propio servidor grapa la prueba de que su certificado está revocado (`spec/cert_status.md`). Nunca se relaja ni se reintenta, como los dos siguientes. |
+| `SF_ERR_CERT_UNPROVEN` | El certificado exige una prueba grapada y no llegó una válida (`spec/cert_status.md`). |
+| `SF_ERR_CERT_HIDDEN` | Una autoridad pública firmó el certificado y los registros públicos no lo avalan (`spec/cert_log.md`). |
 | `SF_ERR_OOM` | Fallo de asignación de memoria. |
 | `SF_ERR_TOO_MANY_REDIRECTS` | `sf_get_follow` superó `max_redirects` saltos. |
 | `SF_ERR_INTERNAL` | El transporte devolvió un estado inesperado. |

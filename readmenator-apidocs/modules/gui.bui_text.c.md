@@ -718,7 +718,7 @@ The strut of the line an EMPTY inline-block (b, its placeholder run) stands on: 
 | `th` | `ui_theme *` |  |  |
 | `b` | `rd_block *` |  |  |
 
-> **Inherited:** Documentation from [`line_note_strut`](#line_note_strut) (gui/bui_shared.h:426).
+> **Inherited:** Documentation from [`line_note_strut`](#line_note_strut) (gui/bui_shared.h:445).
 
 *Calls:* [`content_font_ex`](#content_font_ex), [`line_note_box`](#line_note_box)
 
@@ -813,7 +813,7 @@ flush_line at a soft wrap: the inline boxes still open go on in the line it open
 | `s` | `rc_state *` |  |  |
 | `th` | `ui_theme *` |  |  |
 
-> **Inherited:** Documentation from [`break_line`](#break_line) (gui/bui_shared.h:414).
+> **Inherited:** Documentation from [`break_line`](#break_line) (gui/bui_shared.h:433).
 
 *Calls:* [`flush_line`](#flush_line), [`open_line`](#open_line)
 
@@ -843,7 +843,7 @@ Ends the open line where run b, which carries a break, begins: after a <br> an i
 | `doc` | `rd_doc *` |  |  |
 | `b` | `rd_block *` |  |  |
 
-> **Inherited:** Documentation from [`end_line_before`](#end_line_before) (gui/bui_shared.h:417).
+> **Inherited:** Documentation from [`end_line_before`](#end_line_before) (gui/bui_shared.h:436).
 
 *Calls:* [`break_line`](#break_line), [`flush_line`](#flush_line), [`leave_inline_box`](#leave_inline_box)
 

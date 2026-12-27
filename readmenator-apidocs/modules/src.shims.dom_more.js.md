@@ -322,7 +322,7 @@ const list = (e, sel) => e.querySelectorAll(sel);
 function read()
 ```
 
-*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`debug_wake`](gui.bui_debug.c.md#debug_wake), [`drain_fetch_results`](gui.bui_events.c.md#drain_fetch_results), [`images_land`](gui.bui_export.c.md#images_land), [`read_full`](include.util.h.md#read_full), [`xh_group_take`](src.ext_host.c.md#xh_group_take), [`os_is_helper_image`](src.os_sandbox.c.md#os_is_helper_image), [`profile_open`](src.profile.c.md#profile_open), [`SVGAngle.unitType`](src.shims.svg_attrs.js.md#svgangle-unittype), [`SVGAngle.value`](src.shims.svg_attrs.js.md#svgangle-value), [`SVGAngle.valueAsString`](src.shims.svg_attrs.js.md#svgangle-valueasstring), [`SVGAngle.valueInSpecifiedUnits`](src.shims.svg_attrs.js.md#svgangle-valueinspecifiedunits) and 21 more
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`debug_wake`](gui.bui_debug.c.md#debug_wake), [`drain_fetch_results`](gui.bui_events.c.md#drain_fetch_results), [`images_land`](gui.bui_export.c.md#images_land), [`unlock_run`](gui.bui_unlock.c.md#unlock_run), [`read_full`](include.util.h.md#read_full), [`xh_group_take`](src.ext_host.c.md#xh_group_take), [`os_is_helper_image`](src.os_sandbox.c.md#os_is_helper_image), [`SVGAngle.unitType`](src.shims.svg_attrs.js.md#svgangle-unittype), [`SVGAngle.value`](src.shims.svg_attrs.js.md#svgangle-value), [`SVGAngle.valueAsString`](src.shims.svg_attrs.js.md#svgangle-valueasstring), [`SVGAngle.valueInSpecifiedUnits`](src.shims.svg_attrs.js.md#svgangle-valueinspecifiedunits) and 21 more
 
 ---
 

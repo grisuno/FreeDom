@@ -29,7 +29,7 @@ flowchart LR
 
 ### `write_view`
 
-`function` | [src/tab_view_out.c:34](../../src/tab_view_out.c#L34)
+`function` | [src/tab_view_out.c:36](../../src/tab_view_out.c#L36)
 
 ```c
 int write_view(int wfd, const pv_view *v)

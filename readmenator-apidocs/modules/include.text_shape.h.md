@@ -1,13 +1,13 @@
 # `include/text_shape.h`
 
-> Source: [include/text_shape.h:1](../../include/text_shape.h#L1) | language `h` | coverage 74.2% | [API index](../index.md)
+> Source: [include/text_shape.h:1](../../include/text_shape.h#L1) | language `h` | coverage 75.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`tsh_font`](#tsh_font), [`tsh_run`](#tsh_run)
 - **Enums:** [`tsh_status`](#tsh_status)
 - **Type Aliases:** [`family`](#family), [`tsh_webset`](#tsh_webset), [`end`](#end)
-- **Functions:** [`content`](#content), [`tsh_family_is_generic`](#tsh_family_is_generic), [`wins`](#wins), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`origin`](#origin), [`tsh_measure`](#tsh_measure), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_webfont_register_weight`](#tsh_webfont_register_weight), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_new`](#tsh_webset_new), [`tsh_webset_use`](#tsh_webset_use), [`tsh_webset_free`](#tsh_webset_free), [`tsh_face`](#tsh_face), [`form`](#form), [`tsh_shutdown`](#tsh_shutdown)
+- **Functions:** [`content`](#content), [`tsh_family_is_generic`](#tsh_family_is_generic), [`wins`](#wins), [`tsh_pick_family`](#tsh_pick_family), [`tsh_local_handle`](#tsh_local_handle), [`tsh_ready`](#tsh_ready), [`origin`](#origin), [`tsh_measure`](#tsh_measure), [`tsh_webfont_register`](#tsh_webfont_register), [`tsh_webfont_register_weight`](#tsh_webfont_register_weight), [`tsh_face_generation`](#tsh_face_generation), [`tsh_webfont_clear`](#tsh_webfont_clear), [`tsh_webset_new`](#tsh_webset_new), [`tsh_webset_use`](#tsh_webset_use), [`tsh_webset_free`](#tsh_webset_free), [`tsh_face`](#tsh_face), [`form`](#form), [`tsh_forget_text`](#tsh_forget_text), [`tsh_shutdown`](#tsh_shutdown)
 - **Macros:** [`TSH_LOCAL_LISTS`](#tsh_local_lists), [`TSH_LOCAL_FAMILIES`](#tsh_local_families), [`TSH_FAMILY_MAX`](#tsh_family_max), [`TSH_MAX_GLYPHS`](#tsh_max_glyphs), [`TSH_MAX_TEXT`](#tsh_max_text), [`TSH_COVER_EMOJI`](#tsh_cover_emoji)
 
 ## Type Diagram
@@ -508,11 +508,25 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 ---
 
+<a id="tsh_forget_text"></a>
+
+### `tsh_forget_text`
+
+`function` | [include/text_shape.h:164](../../include/text_shape.h#L164)
+
+```c
+void tsh_forget_text(void);
+```
+
+Wipes the texts measured so far: they are words of the pages read.
+
+---
+
 <a id="tsh_shutdown"></a>
 
 ### `tsh_shutdown`
 
-`function` | [include/text_shape.h:164](../../include/text_shape.h#L164)
+`function` | [include/text_shape.h:167](../../include/text_shape.h#L167)
 
 ```c
 void tsh_shutdown(void);

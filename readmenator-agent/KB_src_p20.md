@@ -6,119 +6,121 @@ Previous: [KB_src_p19.md](KB_src_p19.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `tsh_entry` (struct, line 43)
-  - `ft_lib` (struct, line 118)
-  - `ft_owned` (struct, line 166)
-  - `tsh_web` (struct, line 353)
-  - `tsh_webset` (struct, line 362)
-  - `tsh_lfam` (struct, line 787)
-  - `tsh_llist` (struct, line 793)
-  - `tsh_fb` (struct, line 1016)
-  - `tsh_cover_ctx` (struct, line 1197)
-  - `tsh_fb_cp` (struct, line 1033)
-  - `tsh_measure_slot` (struct, line 1352)
-  - `loaded` (type_alias, line 42) `typedef struct tsh_entry { int loaded;`
-  - `ft` (type_alias, line 118) `typedef struct ft_lib { FT_Library ft;`
-  - `face` (type_alias, line 165) `typedef struct ft_owned { FT_Face face;`
-  - `used` (type_alias, line 352) `typedef struct tsh_web { int used;`
-  - `name` (type_alias, line 786) `typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];`
-  - `file` (type_alias, line 1015) `typedef struct tsh_fb { char file[512];`
-  - `entry_opsz_for` (function, line 68) `static int entry_opsz_for(const tsh_entry *e, double px)`
-  - `entry_apply_size` (function, line 77) `static void entry_apply_size(tsh_entry *e, double px)`
-  - `generic_name` (function, line 104) `static const char *generic_name(int family)`
-  - `lib_unref` (function, line 124) `static void lib_unref(ft_lib *l)`
-  - `backend_init` (function, line 130) `static int backend_init(void)`
-  - `read_font_file` (function, line 150) `static unsigned char *read_font_file(const char *path, long *out_n)`
-  - `ft_owned_free` (function, line 172) `static void ft_owned_free(void *p)`
-  - `cairo_owning` (function, line 181) `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)`
-  - `instance_weight` (function, line 202) `static int instance_weight(FT_Face ft)`
-  - `entry_describe` (function, line 216) `static void entry_describe(tsh_entry *e)`
-  - `entry_synth` (function, line 226) `static int entry_synth(const tsh_entry *e, int bold, int italic)`
-  - `synth_bold_advance` (function, line 232) `static double synth_bold_advance(double px)`
-  - `synth_base_free` (function, line 234) `static void synth_base_free(void *p)`
-  - `entry_face` (function, line 238) `static cairo_font_face_t *entry_face(tsh_entry *e, int faux)`
-  - `set_run_font` (function, line 259) `static void set_run_font(cairo_t *cr, tsh_entry *e, int how, double px)`
-  - `load_entry_named` (function, line 271) `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)`
-  - `load_entry_file` (function, line 301) `static int load_entry_file(tsh_entry *e, const char *path, int index)`
-  - `load_entry` (function, line 331) `static int load_entry(tsh_entry *e, int family, int bold, int italic)`
-  - `get_entry` (function, line 335) `static tsh_entry *get_entry(int family, int bold, int italic)`
-  - `next_gen` (function, line 372) `static unsigned next_gen(void)`
-  - `web_entry_free` (function, line 378) `static void web_entry_free(tsh_web *w)`
-  - `web_magic_ok` (function, line 389) `static int web_magic_ok(const unsigned char *b, size_t n)`
-  - `web_make_entry` (function, line 446) `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, double weight,...`
-  - `key_weight` (function, line 499) `static double key_weight(int bold)`
-  - `tsh_face_generation` (function, line 502) `unsigned tsh_face_generation(void)`
-  - `tsh_webfont_register` (function, line 506) `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, i...`
-  - `tsh_webfont_register_weight` (function, line 510) `int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes,
+  - `tsh_entry` (struct, line 44)
+  - `ft_lib` (struct, line 119)
+  - `ft_owned` (struct, line 167)
+  - `tsh_web` (struct, line 354)
+  - `tsh_webset` (struct, line 363)
+  - `tsh_lfam` (struct, line 788)
+  - `tsh_llist` (struct, line 794)
+  - `tsh_fb` (struct, line 1017)
+  - `tsh_cover_ctx` (struct, line 1198)
+  - `tsh_fb_cp` (struct, line 1034)
+  - `tsh_measure_slot` (struct, line 1353)
+  - `loaded` (type_alias, line 43) `typedef struct tsh_entry { int loaded;`
+  - `ft` (type_alias, line 119) `typedef struct ft_lib { FT_Library ft;`
+  - `face` (type_alias, line 166) `typedef struct ft_owned { FT_Face face;`
+  - `used` (type_alias, line 353) `typedef struct tsh_web { int used;`
+  - `name` (type_alias, line 787) `typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];`
+  - `file` (type_alias, line 1016) `typedef struct tsh_fb { char file[512];`
+  - `entry_opsz_for` (function, line 69) `static int entry_opsz_for(const tsh_entry *e, double px)`
+  - `entry_apply_size` (function, line 78) `static void entry_apply_size(tsh_entry *e, double px)`
+  - `generic_name` (function, line 105) `static const char *generic_name(int family)`
+  - `lib_unref` (function, line 125) `static void lib_unref(ft_lib *l)`
+  - `backend_init` (function, line 131) `static int backend_init(void)`
+  - `read_font_file` (function, line 151) `static unsigned char *read_font_file(const char *path, long *out_n)`
+  - `ft_owned_free` (function, line 173) `static void ft_owned_free(void *p)`
+  - `cairo_owning` (function, line 182) `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)`
+  - `instance_weight` (function, line 203) `static int instance_weight(FT_Face ft)`
+  - `entry_describe` (function, line 217) `static void entry_describe(tsh_entry *e)`
+  - `entry_synth` (function, line 227) `static int entry_synth(const tsh_entry *e, int bold, int italic)`
+  - `synth_bold_advance` (function, line 233) `static double synth_bold_advance(double px)`
+  - `synth_base_free` (function, line 235) `static void synth_base_free(void *p)`
+  - `entry_face` (function, line 239) `static cairo_font_face_t *entry_face(tsh_entry *e, int faux)`
+  - `set_run_font` (function, line 260) `static void set_run_font(cairo_t *cr, tsh_entry *e, int how, double px)`
+  - `load_entry_named` (function, line 272) `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)`
+  - `load_entry_file` (function, line 302) `static int load_entry_file(tsh_entry *e, const char *path, int index)`
+  - `load_entry` (function, line 332) `static int load_entry(tsh_entry *e, int family, int bold, int italic)`
+  - `get_entry` (function, line 336) `static tsh_entry *get_entry(int family, int bold, int italic)`
+  - `next_gen` (function, line 373) `static unsigned next_gen(void)`
+  - `web_entry_free` (function, line 379) `static void web_entry_free(tsh_web *w)`
+  - `web_magic_ok` (function, line 390) `static int web_magic_ok(const unsigned char *b, size_t n)`
+  - `web_make_entry` (function, line 447) `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, double weight,...`
+  - `key_weight` (function, line 500) `static double key_weight(int bold)`
+  - `tsh_face_generation` (function, line 503) `unsigned tsh_face_generation(void)`
+  - `tsh_webfont_register` (function, line 507) `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, i...`
+  - `tsh_webfont_register_weight` (function, line 511) `int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes,
     ...`
-  - `tsh_webfont_clear` (function, line 570) `void tsh_webfont_clear(void)`
-  - `tsh_webset_new` (function, line 576) `tsh_webset *tsh_webset_new(void)`
-  - `tsh_webset_use` (function, line 582) `tsh_webset *tsh_webset_use(tsh_webset *s)`
-  - `tsh_webset_free` (function, line 588) `void tsh_webset_free(tsh_webset *s)`
-  - `web_slot` (function, line 596) `static tsh_entry *web_slot(unsigned h, int bold, int italic)`
-  - `web_weighted` (function, line 610) `static tsh_entry *web_weighted(unsigned face, int bold, int italic)`
-  - `web_find` (function, line 639) `static tsh_entry *web_find(unsigned h, int bold, int italic)`
-  - `entry_free` (function, line 648) `static void entry_free(tsh_entry *e)`
-  - `ascii_ieq` (function, line 660) `static int ascii_ieq(const char *a, const char *b)`
-  - `tsh_family_is_generic` (function, line 669) `int tsh_family_is_generic(const char *name)`
-  - `tsh_pick_from_list` (function, line 681) `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,
+  - `tsh_webfont_clear` (function, line 571) `void tsh_webfont_clear(void)`
+  - `tsh_webset_new` (function, line 577) `tsh_webset *tsh_webset_new(void)`
+  - `tsh_webset_use` (function, line 583) `tsh_webset *tsh_webset_use(tsh_webset *s)`
+  - `tsh_webset_free` (function, line 589) `void tsh_webset_free(tsh_webset *s)`
+  - `web_slot` (function, line 597) `static tsh_entry *web_slot(unsigned h, int bold, int italic)`
+  - `web_weighted` (function, line 611) `static tsh_entry *web_weighted(unsigned face, int bold, int italic)`
+  - `web_find` (function, line 640) `static tsh_entry *web_find(unsigned h, int bold, int italic)`
+  - `entry_free` (function, line 649) `static void entry_free(tsh_entry *e)`
+  - `ascii_ieq` (function, line 661) `static int ascii_ieq(const char *a, const char *b)`
+  - `tsh_family_is_generic` (function, line 670) `int tsh_family_is_generic(const char *name)`
+  - `tsh_pick_from_list` (function, line 682) `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,
                   ...`
-  - `tsh_pick_family` (function, line 702) `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,
+  - `tsh_pick_family` (function, line 703) `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,
         ...`
-  - `fc_installed` (function, line 715) `static int fc_installed(const char *name, void *ctx)`
-  - `fc_resolve` (function, line 758) `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)`
-  - `local_clear` (function, line 803) `static void local_clear(void)`
-  - `lfam_index` (function, line 814) `static int lfam_index(const char *fam)`
-  - `tsh_local_handle` (function, line 822) `int tsh_local_handle(const char *list)`
-  - `local_entry` (function, line 841) `static tsh_entry *local_entry(int handle, int bold, int italic)`
-  - `get_entry_ex` (function, line 861) `static tsh_entry *get_entry_ex(const tsh_font *f)`
-  - `tsh_ready` (function, line 873) `int tsh_ready(void)`
-  - `tsh_shape` (function, line 878) `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,
+  - `fc_installed` (function, line 716) `static int fc_installed(const char *name, void *ctx)`
+  - `fc_resolve` (function, line 759) `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)`
+  - `local_clear` (function, line 804) `static void local_clear(void)`
+  - `lfam_index` (function, line 815) `static int lfam_index(const char *fam)`
+  - `tsh_local_handle` (function, line 823) `int tsh_local_handle(const char *list)`
+  - `local_entry` (function, line 842) `static tsh_entry *local_entry(int handle, int bold, int italic)`
+  - `get_entry_ex` (function, line 862) `static tsh_entry *get_entry_ex(const tsh_font *f)`
+  - `tsh_ready` (function, line 874) `int tsh_ready(void)`
+  - `tsh_shape` (function, line 879) `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,
                 ...`
-  - `utf8_next` (function, line 928) `static unsigned utf8_next(const char *s, size_t n, size_t *len)`
-  - `is_private_use` (function, line 947) `static int is_private_use(unsigned cp)`
-  - `rides_previous` (function, line 952) `static int rides_previous(unsigned cp)`
-  - `emoji_by_default` (function, line 961) `static int emoji_by_default(unsigned cp)`
-  - `tsh_segment` (function, line 976) `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
+  - `utf8_next` (function, line 929) `static unsigned utf8_next(const char *s, size_t n, size_t *len)`
+  - `is_private_use` (function, line 948) `static int is_private_use(unsigned cp)`
+  - `rides_previous` (function, line 953) `static int rides_previous(unsigned cp)`
+  - `emoji_by_default` (function, line 962) `static int emoji_by_default(unsigned cp)`
+  - `tsh_segment` (function, line 977) `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
                 tsh_...`
-  - `fb_clear` (function, line 1041) `static void fb_clear(void)`
-  - `fb_match_covering` (function, line 1061) `static FcPattern *fb_match_covering(FcPattern *pat, unsigned cp)`
-  - `fb_entry` (function, line 1085) `static tsh_entry *fb_entry(unsigned cp, int bold)`
-  - `cjk_family` (function, line 1104) `static const char *cjk_family(unsigned cp)`
-  - `fb_load` (function, line 1114) `static size_t fb_load(FcPattern *match, int bold)`
-  - `fb_entry_uncached` (function, line 1136) `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)`
-  - `emoji_entry` (function, line 1176) `static tsh_entry *emoji_entry(void)`
-  - `entry_has` (function, line 1204) `static int entry_has(tsh_entry *e, unsigned cp)`
-  - `cover_cp` (function, line 1217) `static int cover_cp(unsigned cp, void *vctx)`
-  - `shape_entry` (function, line 1238) `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,
+  - `fb_clear` (function, line 1042) `static void fb_clear(void)`
+  - `fb_match_covering` (function, line 1062) `static FcPattern *fb_match_covering(FcPattern *pat, unsigned cp)`
+  - `fb_entry` (function, line 1086) `static tsh_entry *fb_entry(unsigned cp, int bold)`
+  - `cjk_family` (function, line 1105) `static const char *cjk_family(unsigned cp)`
+  - `fb_load` (function, line 1115) `static size_t fb_load(FcPattern *match, int bold)`
+  - `fb_entry_uncached` (function, line 1137) `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)`
+  - `emoji_entry` (function, line 1177) `static tsh_entry *emoji_entry(void)`
+  - `entry_has` (function, line 1205) `static int entry_has(tsh_entry *e, unsigned cp)`
+  - `cover_cp` (function, line 1218) `static int cover_cp(unsigned cp, void *vctx)`
+  - `shape_entry` (function, line 1239) `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,
             ...`
-  - `shape_runs` (function, line 1275) `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,
+  - `shape_runs` (function, line 1276) `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,
                ...`
-  - `tsh_measure` (function, line 1362) `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)`
-  - `tsh_draw` (function, line 1402) `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,
+  - `tsh_measure` (function, line 1363) `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)`
+  - `tsh_draw` (function, line 1403) `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,
                     double x, doub...`
-  - `tsh_face` (function, line 1409) `cairo_font_face_t *tsh_face(const tsh_font *f)`
-  - `tsh_shutdown` (function, line 1415) `void tsh_shutdown(void)`
-  - `characters` (function, line 268) `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...`
-  - `slice` (function, line 388) `* woff2 slice (spec/webfont.md);`
-  - `blob` (function, line 465) `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...`
+  - `tsh_face` (function, line 1410) `cairo_font_face_t *tsh_face(const tsh_font *f)`
+  - `tsh_forget_text` (function, line 1416) `void tsh_forget_text(void)`
+  - `tsh_shutdown` (function, line 1418) `void tsh_shutdown(void)`
+  - `characters` (function, line 269) `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...`
+  - `slice` (function, line 389) `* woff2 slice (spec/webfont.md);`
+  - `blob` (function, line 466) `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...`
   - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
-  - `TSH_MAX_FONT_BYTES` (macro, line 34) `#define TSH_MAX_FONT_BYTES`
-  - `TSH_CACHE_SLOTS` (macro, line 38) `#define TSH_CACHE_SLOTS`
-  - `TSH_WGHT_SEMIBOLD` (macro, line 41) `#define TSH_WGHT_SEMIBOLD`
-  - `TSH_OBLIQUE_SKEW` (macro, line 257) `#define TSH_OBLIQUE_SKEW`
-  - `TSH_WEB_SLOTS` (macro, line 351) `#define TSH_WEB_SLOTS`
-  - `TSH_WGHT_REGULAR` (macro, line 404) `#define TSH_WGHT_REGULAR`
-  - `TSH_WGHT_BOLD` (macro, line 405) `#define TSH_WGHT_BOLD`
-  - `TSH_VAR_AXES_MAX` (macro, line 406) `#define TSH_VAR_AXES_MAX`
-  - `TSH_SUBS_MAX` (macro, line 729) `#define TSH_SUBS_MAX`
-  - `TSH_BLANK_GLYPH` (macro, line 944) `#define TSH_BLANK_GLYPH`
-  - `TSH_FB_SLOTS` (macro, line 1013) `#define TSH_FB_SLOTS`
-  - `TSH_FB_BLOCKS` (macro, line 1014) `#define TSH_FB_BLOCKS`
-  - `TSH_FB_CP_SLOTS` (macro, line 1032) `#define TSH_FB_CP_SLOTS`
-  - `TSH_MAX_RUNS` (macro, line 1271) `#define TSH_MAX_RUNS`
-  - `TSH_MEASURE_SLOTS` (macro, line 1350) `#define TSH_MEASURE_SLOTS`
-  - `TSH_MEASURE_TEXT_MAX` (macro, line 1351) `#define TSH_MEASURE_TEXT_MAX`
+  - `_DEFAULT_SOURCE` (macro, line 14) `#define _DEFAULT_SOURCE`
+  - `TSH_MAX_FONT_BYTES` (macro, line 35) `#define TSH_MAX_FONT_BYTES`
+  - `TSH_CACHE_SLOTS` (macro, line 39) `#define TSH_CACHE_SLOTS`
+  - `TSH_WGHT_SEMIBOLD` (macro, line 42) `#define TSH_WGHT_SEMIBOLD`
+  - `TSH_OBLIQUE_SKEW` (macro, line 258) `#define TSH_OBLIQUE_SKEW`
+  - `TSH_WEB_SLOTS` (macro, line 352) `#define TSH_WEB_SLOTS`
+  - `TSH_WGHT_REGULAR` (macro, line 405) `#define TSH_WGHT_REGULAR`
+  - `TSH_WGHT_BOLD` (macro, line 406) `#define TSH_WGHT_BOLD`
+  - `TSH_VAR_AXES_MAX` (macro, line 407) `#define TSH_VAR_AXES_MAX`
+  - `TSH_SUBS_MAX` (macro, line 730) `#define TSH_SUBS_MAX`
+  - `TSH_BLANK_GLYPH` (macro, line 945) `#define TSH_BLANK_GLYPH`
+  - `TSH_FB_SLOTS` (macro, line 1014) `#define TSH_FB_SLOTS`
+  - `TSH_FB_BLOCKS` (macro, line 1015) `#define TSH_FB_BLOCKS`
+  - `TSH_FB_CP_SLOTS` (macro, line 1033) `#define TSH_FB_CP_SLOTS`
+  - `TSH_MAX_RUNS` (macro, line 1272) `#define TSH_MAX_RUNS`
+  - `TSH_MEASURE_SLOTS` (macro, line 1351) `#define TSH_MEASURE_SLOTS`
+  - `TSH_MEASURE_TEXT_MAX` (macro, line 1352) `#define TSH_MEASURE_TEXT_MAX`
 - Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`, `src/emoji_pres.inc`
 
 ## src/textfield.c
@@ -130,44 +132,45 @@ Previous: [KB_src_p19.md](KB_src_p19.md)
   - `stack` (struct, line 12)
   - `tf_history` (struct, line 16)
   - `edit_kind` (enum, line 14)
-  - `char_class` (enum, line 192)
+  - `char_class` (enum, line 203)
   - `v` (type_alias, line 12) `typedef struct stack { snap v[TF_UNDO_MAX];`
-  - `stack_drop_oldest` (function, line 22) `static void stack_drop_oldest(stack *k)`
-  - `stack_clear` (function, line 29) `static void stack_clear(stack *k)`
-  - `stack_push` (function, line 31) `static void stack_push(stack *k, const tf_field *f)`
-  - `history_free` (function, line 40) `static void history_free(struct tf_history *h)`
-  - `remember` (function, line 48) `static void remember(tf_field *f, edit_kind kind)`
-  - `changed` (function, line 57) `static void changed(tf_field *f)`
-  - `tf_init` (function, line 62) `void tf_init(tf_field *f)`
-  - `tf_free` (function, line 64) `void tf_free(tf_field *f)`
-  - `tf_take` (function, line 71) `void tf_take(tf_field *dst, tf_field *src)`
-  - `reserve` (function, line 82) `static int reserve(tf_field *f, size_t len)`
-  - `tf_set` (function, line 94) `tf_status tf_set(tf_field *f, const char *s)`
-  - `tf_clear` (function, line 107) `void tf_clear(tf_field *f)`
-  - `tf_selection` (function, line 109) `int tf_selection(const tf_field *f, size_t *a, size_t *b)`
-  - `splice` (function, line 117) `static tf_status splice(tf_field *f, size_t from, size_t to, const char *s, size_t n, edit_kind k...`
-  - `tf_insert` (function, line 131) `tf_status tf_insert(tf_field *f, char c)`
-  - `tf_insert_text` (function, line 138) `tf_status tf_insert_text(tf_field *f, const char *s, size_t n)`
-  - `erase` (function, line 161) `static void erase(tf_field *f, int dir)`
-  - `tf_backspace` (function, line 170) `void tf_backspace(tf_field *f)`
-  - `tf_delete` (function, line 171) `void tf_delete(tf_field *f)`
-  - `place` (function, line 173) `static void place(tf_field *f, size_t pos, int extend)`
-  - `tf_step` (function, line 178) `void tf_step(tf_field *f, long delta, int extend)`
-  - `tf_move` (function, line 190) `void tf_move(tf_field *f, long delta)`
-  - `class_of` (function, line 194) `static char_class class_of(char ch)`
-  - `tf_word` (function, line 201) `void tf_word(tf_field *f, int dir, int extend)`
-  - `tf_edge` (function, line 215) `void tf_edge(tf_field *f, int dir, int extend)`
-  - `tf_to` (function, line 224) `void tf_to(tf_field *f, size_t pos, int extend)`
-  - `tf_home` (function, line 231) `void tf_home(tf_field *f)`
-  - `tf_end` (function, line 232) `void tf_end(tf_field *f)`
-  - `tf_select_all` (function, line 234) `void tf_select_all(tf_field *f)`
-  - `tf_pick_word` (function, line 240) `void tf_pick_word(tf_field *f, size_t pos)`
-  - `travel` (function, line 253) `static int travel(tf_field *f, stack *from, stack *to)`
-  - `tf_undo` (function, line 270) `int tf_undo(tf_field *f)`
-  - `tf_redo` (function, line 271) `int tf_redo(tf_field *f)`
-  - `tf_text` (function, line 273) `const char *tf_text(const tf_field *f)`
-  - `tf_len` (function, line 274) `size_t tf_len(const tf_field *f)`
-  - `tf_cursor` (function, line 275) `size_t tf_cursor(const tf_field *f)`
+  - `wipe` (function, line 23) `static void wipe(char *p, size_t n)`
+  - `stack_drop_oldest` (function, line 27) `static void stack_drop_oldest(stack *k)`
+  - `stack_clear` (function, line 34) `static void stack_clear(stack *k)`
+  - `stack_push` (function, line 36) `static void stack_push(stack *k, const tf_field *f)`
+  - `history_free` (function, line 45) `static void history_free(struct tf_history *h)`
+  - `remember` (function, line 53) `static void remember(tf_field *f, edit_kind kind)`
+  - `changed` (function, line 63) `static void changed(tf_field *f)`
+  - `tf_init` (function, line 68) `void tf_init(tf_field *f)`
+  - `tf_free` (function, line 70) `void tf_free(tf_field *f)`
+  - `tf_take` (function, line 78) `void tf_take(tf_field *dst, tf_field *src)`
+  - `reserve` (function, line 89) `static int reserve(tf_field *f, size_t len)`
+  - `tf_set` (function, line 102) `tf_status tf_set(tf_field *f, const char *s)`
+  - `tf_clear` (function, line 116) `void tf_clear(tf_field *f)`
+  - `tf_selection` (function, line 118) `int tf_selection(const tf_field *f, size_t *a, size_t *b)`
+  - `splice` (function, line 126) `static tf_status splice(tf_field *f, size_t from, size_t to, const char *s, size_t n, edit_kind k...`
+  - `tf_insert` (function, line 141) `tf_status tf_insert(tf_field *f, char c)`
+  - `tf_insert_text` (function, line 148) `tf_status tf_insert_text(tf_field *f, const char *s, size_t n)`
+  - `erase` (function, line 172) `static void erase(tf_field *f, int dir)`
+  - `tf_backspace` (function, line 181) `void tf_backspace(tf_field *f)`
+  - `tf_delete` (function, line 182) `void tf_delete(tf_field *f)`
+  - `place` (function, line 184) `static void place(tf_field *f, size_t pos, int extend)`
+  - `tf_step` (function, line 189) `void tf_step(tf_field *f, long delta, int extend)`
+  - `tf_move` (function, line 201) `void tf_move(tf_field *f, long delta)`
+  - `class_of` (function, line 205) `static char_class class_of(char ch)`
+  - `tf_word` (function, line 212) `void tf_word(tf_field *f, int dir, int extend)`
+  - `tf_edge` (function, line 226) `void tf_edge(tf_field *f, int dir, int extend)`
+  - `tf_to` (function, line 235) `void tf_to(tf_field *f, size_t pos, int extend)`
+  - `tf_home` (function, line 242) `void tf_home(tf_field *f)`
+  - `tf_end` (function, line 243) `void tf_end(tf_field *f)`
+  - `tf_select_all` (function, line 245) `void tf_select_all(tf_field *f)`
+  - `tf_pick_word` (function, line 251) `void tf_pick_word(tf_field *f, size_t pos)`
+  - `travel` (function, line 264) `static int travel(tf_field *f, stack *from, stack *to)`
+  - `tf_undo` (function, line 281) `int tf_undo(tf_field *f)`
+  - `tf_redo` (function, line 282) `int tf_redo(tf_field *f)`
+  - `tf_text` (function, line 284) `const char *tf_text(const tf_field *f)`
+  - `tf_len` (function, line 285) `size_t tf_len(const tf_field *f)`
+  - `tf_cursor` (function, line 286) `size_t tf_cursor(const tf_field *f)`
 - Depends on: `include/textfield.h`, `include/utf8_step.h`
 
 ## src/tls_impersonate.c

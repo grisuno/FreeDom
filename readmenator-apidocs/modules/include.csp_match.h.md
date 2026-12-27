@@ -1,12 +1,12 @@
 # `include/csp_match.h`
 
-> Source: [include/csp_match.h:1](../../include/csp_match.h#L1) | language `h` | coverage 41.7% | [API index](../index.md)
+> Source: [include/csp_match.h:1](../../include/csp_match.h#L1) | language `h` | coverage 46.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cspm_asker`](#cspm_asker)
 - **Enums:** [`cspm_kind`](#cspm_kind)
-- **Functions:** [`cspm_url_ok`](#cspm_url_ok), [`cspm_inline_ok`](#cspm_inline_ok), [`cspm_eval_ok`](#cspm_eval_ok), [`cspm_wasm_ok`](#cspm_wasm_ok), [`ancestor`](#ancestor), [`cspm_ancestor_ok`](#cspm_ancestor_ok), [`cspm_directive`](#cspm_directive), [`memory`](#memory)
+- **Functions:** [`cspm_url_ok`](#cspm_url_ok), [`cspm_inline_ok`](#cspm_inline_ok), [`cspm_style_attr_ok`](#cspm_style_attr_ok), [`cspm_eval_ok`](#cspm_eval_ok), [`cspm_wasm_ok`](#cspm_wasm_ok), [`ancestor`](#ancestor), [`cspm_ancestor_ok`](#cspm_ancestor_ok), [`cspm_directive`](#cspm_directive), [`memory`](#memory)
 - **Macros:** [`CSPM_LIST_MAX`](#cspm_list_max)
 
 ## Type Diagram
@@ -105,11 +105,35 @@ An inline <script> or <style> (kind CSPM_SCRIPT or CSPM_STYLE) whose text is s[0
 
 ---
 
+<a id="cspm_style_attr_ok"></a>
+
+### `cspm_style_attr_ok`
+
+`function` | [include/csp_match.h:34](../../include/csp_match.h#L34)
+
+```c
+int cspm_style_attr_ok(const char *list, const char *s, size_t n);
+```
+
+The style="..." of an element, s[0..n).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `list` | `char *` |  |  |
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="cspm_eval_ok"></a>
 
 ### `cspm_eval_ok`
 
-`function` | [include/csp_match.h:34](../../include/csp_match.h#L34)
+`function` | [include/csp_match.h:37](../../include/csp_match.h#L37)
 
 ```c
 int cspm_eval_ok(const char *list);
@@ -133,7 +157,7 @@ eval, new Function, a timer given a string. / WebAssembly compilation.
 
 ### `cspm_wasm_ok`
 
-`function` | [include/csp_match.h:35](../../include/csp_match.h#L35)
+`function` | [include/csp_match.h:38](../../include/csp_match.h#L38)
 
 ```c
 int cspm_wasm_ok(const char *list);
@@ -155,7 +179,7 @@ int cspm_wasm_ok(const char *list);
 
 ### `ancestor`
 
-`function` | [include/csp_match.h:38](../../include/csp_match.h#L38)
+`function` | [include/csp_match.h:41](../../include/csp_match.h#L41)
 
 ```c
 * origin is ancestor ("null" = opaque: only a list that declares none) above the document at self. */ int cspm_has_ancestors(const char *list);
@@ -175,7 +199,7 @@ int cspm_wasm_ok(const char *list);
 
 ### `cspm_ancestor_ok`
 
-`function` | [include/csp_match.h:40](../../include/csp_match.h#L40)
+`function` | [include/csp_match.h:43](../../include/csp_match.h#L43)
 
 ```c
 int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self);
@@ -199,7 +223,7 @@ int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self);
 
 ### `cspm_directive`
 
-`function` `const` | [include/csp_match.h:43](../../include/csp_match.h#L43)
+`function` `const` | [include/csp_match.h:46](../../include/csp_match.h#L46)
 
 ```c
 const char *cspm_directive(cspm_kind k);
@@ -221,7 +245,7 @@ The directive that refuses k in list, for a message: "script-src", ...
 
 ### `memory`
 
-`function` | [include/csp_match.h:46](../../include/csp_match.h#L46)
+`function` | [include/csp_match.h:49](../../include/csp_match.h#L49)
 
 ```c
 * memory (*bad = 1). A set longer than CSPM_LIST_MAX becomes one that shuts everything. */ char *cspm_from_headers(const char *lines, int *bad);

@@ -217,8 +217,41 @@ static void test_clear_removes_every_entry(void **state) {
     hc_close(s);
 }
 
+/* spec/profile.md 7: without its keys the store knows nothing and loses nothing. */
+static void test_suspend_and_resume(void **state) {
+    (void)state;
+    char where[] = "/tmp/hc-susp-XXXXXX";
+    assert_non_null(mkdtemp(where));
+    static const uint8_t other[LS_KEY_LEN] = { 9 };
+    hc_store *s = NULL;
+    hc_meta m = meta_of("max-age=60", "\"abc\"", NULL, NULL, NULL), got;
+    uint8_t *b = NULL;
+    size_t n = 0;
+    char to[64];
+    assert_int_equal(hc_open(&s, where, WRAP), HC_OK);
+    assert_int_equal(hc_put(s, "p", "https://a.test/x", &m, (const uint8_t *)"body", 4), HC_OK);
+    assert_int_equal(hc_redirect_put(s, "https://a.test/r", "https://a.test/s", NOW), HC_OK);
+    hc_suspend(s);
+    hc_suspend(s);
+    assert_int_equal(hc_get(s, "p", "https://a.test/x", &got, &b, &n), HC_MISS);
+    assert_int_equal(hc_redirect_get(s, "https://a.test/r", NOW, to, sizeof to), HC_MISS);
+    assert_int_not_equal(hc_put(s, "p", "https://a.test/y", &m, (const uint8_t *)"body", 4), HC_OK);
+    assert_int_not_equal(hc_resume(s, other), HC_OK);
+    assert_int_equal(hc_get(s, "p", "https://a.test/x", &got, &b, &n), HC_MISS);
+    assert_int_equal(hc_resume(s, WRAP), HC_OK);
+    assert_int_equal(hc_get(s, "p", "https://a.test/x", &got, &b, &n), HC_OK);
+    assert_int_equal(n, 4);
+    hc_body_free(b, n);
+    assert_int_equal(hc_redirect_get(s, "https://a.test/r", NOW, to, sizeof to), HC_OK);
+    assert_int_equal(hc_get(s, "p", "https://a.test/y", &got, &b, &n), HC_MISS);
+    hc_suspend(s);
+    hc_close(s);                                     /* closed from the lock screen */
+    hc_suspend(NULL);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_suspend_and_resume),
         cmocka_unit_test(test_http_date_parses_imf_fixdate),
         cmocka_unit_test(test_lifetime_rules_in_order),
         cmocka_unit_test(test_classify_fresh_revalidate_unusable),

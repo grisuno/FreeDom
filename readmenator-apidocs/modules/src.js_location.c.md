@@ -131,7 +131,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `numbers`
 
-`function` | [src/js_location.c:254](../../src/js_location.c#L254)
+`function` | [src/js_location.c:256](../../src/js_location.c#L256)
 
 ```c
 * numbers (never as source);
@@ -151,7 +151,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `jd_take_scroll`
 
-`function` | [src/js_location.c:258](../../src/js_location.c#L258)
+`function` | [src/js_location.c:260](../../src/js_location.c#L260)
 
 ```c
 int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
@@ -176,7 +176,7 @@ int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
 
 ### `jd_take_inner_scroll`
 
-`function` | [src/js_location.c:287](../../src/js_location.c#L287)
+`function` | [src/js_location.c:289](../../src/js_location.c#L289)
 
 ```c
 size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap)
@@ -206,7 +206,7 @@ Returns how many numbers were written: even, <= cap.
 
 ### `jd_take_history`
 
-`function` | [src/js_location.c:318](../../src/js_location.c#L318)
+`function` | [src/js_location.c:320](../../src/js_location.c#L320)
 
 ```c
 char *jd_take_history(js_context *ctx, int *go)
@@ -233,7 +233,7 @@ Drains the history operations page JS performed since the last call: an owned st
 
 ### `jd_frag_push`
 
-`function` | [src/js_location.c:349](../../src/js_location.c#L349)
+`function` | [src/js_location.c:351](../../src/js_location.c#L351)
 
 ```c
 int jd_frag_push(js_context *ctx, const char *url, int replace)
@@ -259,7 +259,7 @@ int jd_frag_push(js_context *ctx, const char *url, int replace)
 
 ### `jd_pop_state`
 
-`function` | [src/js_location.c:373](../../src/js_location.c#L373)
+`function` | [src/js_location.c:375](../../src/js_location.c#L375)
 
 ```c
 int jd_pop_state(js_context *ctx, int index)

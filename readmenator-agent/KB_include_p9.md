@@ -1,5 +1,46 @@
-# Subsystem: include (page 9 of 12)
+# Subsystem: include (page 9 of 13)
 Previous: [KB_include_p8.md](KB_include_p8.md)
+
+## include/net_realm.h
+- Doc: nr_realm_allows_http: 1 iff plain http:// is acceptable for this realm.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `nr_config` (struct, line 42)
+  - `nr_realm` (enum, line 29)
+  - `nr_route` (enum, line 35)
+  - `tor_enabled` (type_alias, line 41) `typedef struct nr_config { int tor_enabled;`
+  - `NR_ROUTE_BLOCKED` (function, line 57) `* NR_ROUTE_BLOCKED (fail closed: never route what cannot be classified). A realm * whose proxy is not enabled =>...`
+  - `address` (function, line 62) `* and encrypts by its address (the I2P destination / onion key), so http over it is * not a downgrade. Currently...`
+  - `nr_realm_allows_http` (function, line 66) `int nr_realm_allows_http(nr_realm r);`
+  - `nr_realm_name` (function, line 69) `const char *nr_realm_name(nr_realm r);`
+  - `nr_route_name` (function, line 70) `const char *nr_route_name(nr_route r);`
+  - `FREEDOM_NET_REALM_H` (macro, line 2) `#define FREEDOM_NET_REALM_H`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/net_realm.c`, `tests/test_net_realm.c`
+
+## include/os_sandbox.h
+- Doc: os_violation: See spec/os_sandbox.md for the full contract.  typedef enum os_status { OS_OK = 0...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `os_fs_rule` (struct, line 131)
+  - `os_status` (enum, line 21)
+  - `os_violation` (enum, line 31)
+  - `os_fs_access` (enum, line 125)
+  - `flags` (function, line 40) `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
+  - `os_policy_size` (function, line 44) `size_t os_policy_size(void);`
+  - `os_prot_allowed` (function, line 53) `int os_prot_allowed(long syscall_nr, unsigned long prot);`
+  - `denied` (function, line 60) `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
+  - `os_decoder_soft_denies` (function, line 69) `int os_decoder_soft_denies(long syscall_nr);`
+  - `os_helper_denies` (function, line 92) `int os_helper_denies(long syscall_nr);`
+  - `namespace` (function, line 98) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
+  - `os_namespace_flags` (function, line 104) `int os_namespace_flags(void);`
+  - `os_landlock_abi` (function, line 137) `int os_landlock_abi(void);`
+  - `rights` (function, line 142) `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
+  - `os_cmdline_is_helper` (function, line 152) `int os_cmdline_is_helper(const char *cmdline, size_t n);`
+  - `os_is_helper_image` (function, line 156) `int os_is_helper_image(void);`
+  - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
+- Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
 
 ## include/page_load.h
 - Doc: pgl_css: Contract: spec/page_load.md.
@@ -61,12 +102,12 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `pv_cont_def` (struct, line 893)
   - `pv_link_entry` (struct, line 948)
   - `pv_links` (struct, line 952)
-  - `pv_view` (struct, line 961)
-  - `shc_cache` (struct, line 1061)
-  - `pv_cq_src` (struct, line 1072)
-  - `pv_node_ids` (struct, line 1092)
-  - `pv_text_ext` (struct, line 1242)
-  - `pv_canvas` (struct, line 1537)
+  - `pv_view` (struct, line 963)
+  - `shc_cache` (struct, line 1063)
+  - `pv_cq_src` (struct, line 1074)
+  - `pv_node_ids` (struct, line 1094)
+  - `pv_text_ext` (struct, line 1244)
+  - `pv_canvas` (struct, line 1544)
   - `pv_status` (enum, line 40)
   - `pv_kind` (enum, line 122)
   - `pv_input_type` (enum, line 138)
@@ -75,9 +116,9 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `parent_id` (type_alias, line 551) `typedef struct pv_box_def { int parent_id;`
   - `parent_id` (type_alias, line 893) `typedef struct pv_cont_def { int parent_id;`
   - `node` (type_alias, line 948) `typedef struct pv_link_entry { dom_node_id node;`
-  - `pv_computed` (type_alias, line 1108) `typedef struct pv_computed pv_computed;`
-  - `word_spacing` (type_alias, line 1242) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
-  - `node` (type_alias, line 1537) `typedef struct pv_canvas { int32_t node;`
+  - `pv_computed` (type_alias, line 1110) `typedef struct pv_computed pv_computed;`
+  - `word_spacing` (type_alias, line 1244) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
+  - `node` (type_alias, line 1544) `typedef struct pv_canvas { int32_t node;`
   - `container` (function, line 295) `* cont_id groups runs of one container (-1 = none);`
   - `bx_display` (function, line 296) `* bx_display (flex/grid);`
   - `order` (function, line 360) `* groups the runs of ONE floated element in document order (-1 = not in a float);`
@@ -86,79 +127,81 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `CSS_LEN_UNSET` (function, line 674) `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...`
   - `scale` (function, line 749) `* scale(1)) and rotate in whole degrees (transform_rotate);`
   - `tree` (function, line 797) `* box tree (a mask covers its whole subtree);`
-  - `declare` (function, line 1004) `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
-  - `nonzero` (function, line 1016) `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
-  - `resolved` (function, line 1023) `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
-  - `policy` (function, line 1031) `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
-  - `pv_computed_new` (function, line 1109) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
-  - `pv_computed_new_cached` (function, line 1112) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...`
-  - `pv_computed_get` (function, line 1120) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color...`
-  - `pv_computed_var` (function, line 1125) `int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap);`
-  - `pv_computed_pseudo` (function, line 1129) `int pv_computed_pseudo(pv_computed *pc, const void *native_el, int which, css_style *st, double *font_px, int...`
-  - `pv_computed_stamp` (function, line 1133) `void pv_computed_stamp(pv_computed *pc, uint64_t stamp);`
-  - `pv_computed_free` (function, line 1135) `void pv_computed_free(pv_computed *pc);`
-  - `cause` (function, line 1139) `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
-  - `pv_new` (function, line 1151) `pv_view *pv_new(void);`
-  - `form` (function, line 1170) `* form (-1 if none);`
-  - `pv_set_emphasis` (function, line 1202) `void pv_set_emphasis(pv_view *v, int bold, int italic);`
-  - `default` (function, line 1207) `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
-  - `pv_set_color` (function, line 1210) `void pv_set_color(pv_view *v, int fg_rgb);`
-  - `pv_set_bgcolor` (function, line 1217) `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
-  - `pv_set_text_style` (function, line 1226) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
-  - `pv_text_ext_reset` (function, line 1297) `void pv_text_ext_reset(pv_text_ext *e);`
-  - `ancestors` (function, line 1302) `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
-  - `pv_set_text_ext` (function, line 1312) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
-  - `pv_set_grad_text` (function, line 1318) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);`
-  - `run` (function, line 1321) `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
-  - `pv_set_row_span` (function, line 1334) `void pv_set_row_span(pv_view *v, int row_span);`
-  - `pv_set_grid_area` (function, line 1338) `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
-  - `pv_set_grid_rows` (function, line 1339) `void pv_set_grid_rows(pv_view *v, int grid_rows);`
-  - `pv_set_ua_tag` (function, line 1344) `void pv_set_ua_tag(pv_view *v, int ua_tag);`
-  - `pv_set_cont_box` (function, line 1348) `void pv_set_cont_box(pv_view *v, int cont_box_id);`
-  - `pv_set_grid` (function, line 1349) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
-  - `pv_set_flex` (function, line 1357) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
-  - `pv_set_flex_mauto` (function, line 1360) `void pv_set_flex_mauto(pv_view *v, int mauto);`
-  - `pv_set_cont_item` (function, line 1364) `void pv_set_cont_item(pv_view *v, int cont_item);`
-  - `pv_set_float_w` (function, line 1375) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
-  - `pv_set_float` (function, line 1378) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
-  - `pv_set_box` (function, line 1388) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
-  - `pv_set_box_pct` (function, line 1394) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
-  - `pv_set_box_maxw` (function, line 1399) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
-  - `pv_set_node_id` (function, line 1404) `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
-  - `pv_set_block_id` (function, line 1409) `void pv_set_block_id(pv_view *v, int block_id);`
-  - `pv_set_own_box` (function, line 1413) `void pv_set_own_box(pv_view *v, int box_id);`
-  - `pv_set_oof` (function, line 1417) `void pv_set_oof(pv_view *v, int oof);`
-  - `pv_set_justify_self` (function, line 1420) `void pv_set_justify_self(pv_view *v, int justify_self);`
-  - `pv_set_block_node` (function, line 1423) `void pv_set_block_node(pv_view *v, dom_node_id id);`
-  - `pv_set_br_line` (function, line 1437) `void pv_set_br_line(pv_view *v, int br_line);`
-  - `pv_ua_control_def` (function, line 1447) `void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out);`
-  - `pv_ua_flow_def` (function, line 1449) `void pv_ua_flow_def(int flow, dom_node_id node, pv_box_def *out);`
-  - `pv_cont_count` (function, line 1457) `size_t pv_cont_count(const pv_view *v);`
-  - `pv_cont_at` (function, line 1458) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
-  - `pv_set_input_checked` (function, line 1462) `void pv_set_input_checked(pv_view *v, int checked);`
-  - `pv_set_input_extent` (function, line 1466) `void pv_set_input_extent(pv_view *v, int cols, int rows);`
-  - `pv_set_input_placeholder` (function, line 1467) `void pv_set_input_placeholder(pv_view *v, int ph_color);`
-  - `pv_svg_append_root_attrs` (function, line 1473) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
-  - `pv_placeholder_color` (function, line 1476) `int pv_placeholder_color(const css_style *ph);`
-  - `pv_set_input_select_opts` (function, line 1480) `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
-  - `pv_free` (function, line 1483) `void pv_free(pv_view *v);`
-  - `pv_count` (function, line 1486) `size_t pv_count(const pv_view *v);`
-  - `pv_at` (function, line 1487) `const pv_run *pv_at(const pv_view *v, size_t i);`
-  - `pv_box_count` (function, line 1491) `size_t pv_box_count(const pv_view *v);`
-  - `pv_box_at` (function, line 1492) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
-  - `img_h` (function, line 1502) `* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define...`
-  - `pv_links_add` (function, line 1515) `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);`
-  - `pv_links_find` (function, line 1517) `const char *pv_links_find(const pv_links *l, dom_node_id node);`
-  - `pv_links_blank_add` (function, line 1519) `int pv_links_blank_add(pv_links *l, int32_t href);`
-  - `pv_links_is_blank` (function, line 1520) `int pv_links_is_blank(const pv_links *l, const char *href);`
-  - `pv_links_copy` (function, line 1521) `int pv_links_copy(pv_links *dst, const pv_links *src);`
-  - `pv_links_clear` (function, line 1522) `void pv_links_clear(pv_links *l);`
-  - `pv_rebase` (function, line 1528) `void pv_rebase(pv_view *v, const char *base, pv_resolve_fn resolve, void *ctx);`
-  - `pv_canvas_find` (function, line 1546) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
-  - `pv_canvas_count` (function, line 1547) `size_t pv_canvas_count(const pv_view *v);`
-  - `pv_canvas_at` (function, line 1548) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
-  - `pv_canvas_clear` (function, line 1549) `void pv_canvas_clear(pv_view *v);`
-  - `pv_canvas_src_node` (function, line 1551) `int32_t pv_canvas_src_node(const char *src);`
+  - `declare` (function, line 1006) `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
+  - `nonzero` (function, line 1018) `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
+  - `resolved` (function, line 1025) `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
+  - `policy` (function, line 1033) `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
+  - `pv_computed_new` (function, line 1111) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
+  - `pv_computed_new_cached` (function, line 1114) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...`
+  - `pv_computed_get` (function, line 1122) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color...`
+  - `pv_computed_var` (function, line 1127) `int pv_computed_var(pv_computed *pc, const void *native_el, const char *name, char *out, size_t cap);`
+  - `pv_computed_pseudo` (function, line 1131) `int pv_computed_pseudo(pv_computed *pc, const void *native_el, int which, css_style *st, double *font_px, int...`
+  - `pv_computed_stamp` (function, line 1135) `void pv_computed_stamp(pv_computed *pc, uint64_t stamp);`
+  - `pv_computed_free` (function, line 1137) `void pv_computed_free(pv_computed *pc);`
+  - `cause` (function, line 1141) `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
+  - `pv_new` (function, line 1153) `pv_view *pv_new(void);`
+  - `form` (function, line 1172) `* form (-1 if none);`
+  - `pv_set_emphasis` (function, line 1204) `void pv_set_emphasis(pv_view *v, int bold, int italic);`
+  - `default` (function, line 1209) `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
+  - `pv_set_color` (function, line 1212) `void pv_set_color(pv_view *v, int fg_rgb);`
+  - `pv_set_bgcolor` (function, line 1219) `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
+  - `pv_set_text_style` (function, line 1228) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
+  - `pv_text_ext_reset` (function, line 1299) `void pv_text_ext_reset(pv_text_ext *e);`
+  - `ancestors` (function, line 1304) `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
+  - `pv_set_text_ext` (function, line 1314) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
+  - `pv_set_grad_text` (function, line 1320) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);`
+  - `run` (function, line 1323) `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
+  - `pv_set_row_span` (function, line 1336) `void pv_set_row_span(pv_view *v, int row_span);`
+  - `pv_set_grid_area` (function, line 1340) `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
+  - `pv_set_grid_rows` (function, line 1341) `void pv_set_grid_rows(pv_view *v, int grid_rows);`
+  - `pv_set_ua_tag` (function, line 1346) `void pv_set_ua_tag(pv_view *v, int ua_tag);`
+  - `pv_set_cont_box` (function, line 1350) `void pv_set_cont_box(pv_view *v, int cont_box_id);`
+  - `pv_set_grid` (function, line 1351) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
+  - `pv_set_flex` (function, line 1359) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
+  - `pv_set_flex_mauto` (function, line 1362) `void pv_set_flex_mauto(pv_view *v, int mauto);`
+  - `pv_set_cont_item` (function, line 1366) `void pv_set_cont_item(pv_view *v, int cont_item);`
+  - `pv_set_float_w` (function, line 1377) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
+  - `pv_set_float` (function, line 1380) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
+  - `pv_set_box` (function, line 1390) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
+  - `pv_set_box_pct` (function, line 1396) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
+  - `pv_set_box_maxw` (function, line 1401) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
+  - `pv_set_node_id` (function, line 1406) `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
+  - `pv_set_block_id` (function, line 1411) `void pv_set_block_id(pv_view *v, int block_id);`
+  - `pv_set_own_box` (function, line 1415) `void pv_set_own_box(pv_view *v, int box_id);`
+  - `pv_set_oof` (function, line 1419) `void pv_set_oof(pv_view *v, int oof);`
+  - `pv_set_justify_self` (function, line 1422) `void pv_set_justify_self(pv_view *v, int justify_self);`
+  - `pv_set_block_node` (function, line 1425) `void pv_set_block_node(pv_view *v, dom_node_id id);`
+  - `pv_set_br_line` (function, line 1439) `void pv_set_br_line(pv_view *v, int br_line);`
+  - `pv_ua_control_def` (function, line 1449) `void pv_ua_control_def(pv_input_type type, dom_node_id node, pv_box_def *out);`
+  - `pv_ua_flow_def` (function, line 1451) `void pv_ua_flow_def(int flow, dom_node_id node, pv_box_def *out);`
+  - `pv_cont_count` (function, line 1459) `size_t pv_cont_count(const pv_view *v);`
+  - `pv_cont_at` (function, line 1460) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
+  - `pv_set_input_checked` (function, line 1464) `void pv_set_input_checked(pv_view *v, int checked);`
+  - `pv_set_input_extent` (function, line 1468) `void pv_set_input_extent(pv_view *v, int cols, int rows);`
+  - `pv_set_input_placeholder` (function, line 1469) `void pv_set_input_placeholder(pv_view *v, int ph_color);`
+  - `pv_svg_append_root_attrs` (function, line 1475) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
+  - `pv_placeholder_color` (function, line 1478) `int pv_placeholder_color(const css_style *ph);`
+  - `pv_set_input_select_opts` (function, line 1482) `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
+  - `pv_free` (function, line 1485) `void pv_free(pv_view *v);`
+  - `pv_count` (function, line 1488) `size_t pv_count(const pv_view *v);`
+  - `pv_at` (function, line 1489) `const pv_run *pv_at(const pv_view *v, size_t i);`
+  - `pv_box_count` (function, line 1493) `size_t pv_box_count(const pv_view *v);`
+  - `pv_box_at` (function, line 1494) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
+  - `img_h` (function, line 1504) `* img_h (a px height, or -1 unset) is above the base. */ #define PV_SVG_H_PCT_BASE (-1000000) #define...`
+  - `pv_links_add` (function, line 1517) `int pv_links_add(pv_links *l, dom_node_id node, int32_t href);`
+  - `pv_links_find` (function, line 1519) `const char *pv_links_find(const pv_links *l, dom_node_id node);`
+  - `pv_links_blank_add` (function, line 1521) `int pv_links_blank_add(pv_links *l, int32_t href);`
+  - `pv_links_is_blank` (function, line 1522) `int pv_links_is_blank(const pv_links *l, const char *href);`
+  - `pv_links_policy_add` (function, line 1526) `int pv_links_policy_add(pv_links *l, int32_t word);`
+  - `pv_links_policy` (function, line 1527) `int pv_links_policy(const pv_links *l, int image, const char *href);`
+  - `pv_links_copy` (function, line 1528) `int pv_links_copy(pv_links *dst, const pv_links *src);`
+  - `pv_links_clear` (function, line 1529) `void pv_links_clear(pv_links *l);`
+  - `pv_rebase` (function, line 1535) `void pv_rebase(pv_view *v, const char *base, pv_resolve_fn resolve, void *ctx);`
+  - `pv_canvas_find` (function, line 1553) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
+  - `pv_canvas_count` (function, line 1554) `size_t pv_canvas_count(const pv_view *v);`
+  - `pv_canvas_at` (function, line 1555) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
+  - `pv_canvas_clear` (function, line 1556) `void pv_canvas_clear(pv_view *v);`
+  - `pv_canvas_src_node` (function, line 1558) `int32_t pv_canvas_src_node(const char *src);`
   - `FREEDOM_PAGE_VIEW_H` (macro, line 2) `#define FREEDOM_PAGE_VIEW_H`
   - `PV_ADOPTED_MARK` (macro, line 15) `#define PV_ADOPTED_MARK`
   - `PV_BSHADOW_LAYERS` (macro, line 50) `#define PV_BSHADOW_LAYERS`
@@ -208,30 +251,31 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `PV_GAP_WORD_SPACE` (macro, line 889) `#define PV_GAP_WORD_SPACE`
   - `PV_TABLE_AUTO` (macro, line 891) `#define PV_TABLE_AUTO`
   - `PV_TABLE_FIXED` (macro, line 892) `#define PV_TABLE_FIXED`
-  - `pv_motion_key` (macro, line 996) `#define pv_motion_key(node, after)`
-  - `PV_UA_BODY_MARGIN` (macro, line 999) `#define PV_UA_BODY_MARGIN`
-  - `PV_UA_FIELD_BG` (macro, line 1001) `#define PV_UA_FIELD_BG`
-  - `PV_VIEWPORT_MAX` (macro, line 1040) `#define PV_VIEWPORT_MAX`
-  - `PV_VIEWPORT` (macro, line 1041) `#define PV_VIEWPORT(w, h)`
-  - `PV_VIEWPORT_W` (macro, line 1043) `#define PV_VIEWPORT_W(v)`
-  - `PV_VIEWPORT_H` (macro, line 1044) `#define PV_VIEWPORT_H(v)`
-  - `PV_CQ_MAX` (macro, line 1071) `#define PV_CQ_MAX`
-  - `PV_BR_EMPTY` (macro, line 1426) `#define PV_BR_EMPTY`
-  - `PV_BR_CONT` (macro, line 1427) `#define PV_BR_CONT`
-  - `PV_BR_FLOAT` (macro, line 1429) `#define PV_BR_FLOAT`
-  - `PV_BR_ATOM_SPACE` (macro, line 1433) `#define PV_BR_ATOM_SPACE`
-  - `PV_PH_THEME` (macro, line 1463) `#define PV_PH_THEME`
-  - `PV_PH_HIDDEN` (macro, line 1464) `#define PV_PH_HIDDEN`
-  - `PV_FRAME_SCHEME` (macro, line 1498) `#define PV_FRAME_SCHEME`
-  - `PV_SVG_H_PCT_BASE` (macro, line 1503) `#define PV_SVG_H_PCT_BASE`
-  - `PV_SVG_H_PCT_MAX` (macro, line 1504) `#define PV_SVG_H_PCT_MAX`
-  - `PV_SVG_H_IS_PCT` (macro, line 1505) `#define PV_SVG_H_IS_PCT(h)`
-  - `PV_SVG_H_PCT_OF` (macro, line 1506) `#define PV_SVG_H_PCT_OF(h)`
-  - `PV_FRAME_DEF_W` (macro, line 1509) `#define PV_FRAME_DEF_W`
-  - `PV_FRAME_DEF_H` (macro, line 1510) `#define PV_FRAME_DEF_H`
-  - `PV_CANVAS_SCHEME` (macro, line 1532) `#define PV_CANVAS_SCHEME`
-  - `PV_CANVAS_DEF_W` (macro, line 1533) `#define PV_CANVAS_DEF_W`
-  - `PV_CANVAS_DEF_H` (macro, line 1534) `#define PV_CANVAS_DEF_H`
+  - `pv_motion_key` (macro, line 998) `#define pv_motion_key(node, after)`
+  - `PV_UA_BODY_MARGIN` (macro, line 1001) `#define PV_UA_BODY_MARGIN`
+  - `PV_UA_FIELD_BG` (macro, line 1003) `#define PV_UA_FIELD_BG`
+  - `PV_VIEWPORT_MAX` (macro, line 1042) `#define PV_VIEWPORT_MAX`
+  - `PV_VIEWPORT` (macro, line 1043) `#define PV_VIEWPORT(w, h)`
+  - `PV_VIEWPORT_W` (macro, line 1045) `#define PV_VIEWPORT_W(v)`
+  - `PV_VIEWPORT_H` (macro, line 1046) `#define PV_VIEWPORT_H(v)`
+  - `PV_CQ_MAX` (macro, line 1073) `#define PV_CQ_MAX`
+  - `PV_BR_EMPTY` (macro, line 1428) `#define PV_BR_EMPTY`
+  - `PV_BR_CONT` (macro, line 1429) `#define PV_BR_CONT`
+  - `PV_BR_FLOAT` (macro, line 1431) `#define PV_BR_FLOAT`
+  - `PV_BR_ATOM_SPACE` (macro, line 1435) `#define PV_BR_ATOM_SPACE`
+  - `PV_PH_THEME` (macro, line 1465) `#define PV_PH_THEME`
+  - `PV_PH_HIDDEN` (macro, line 1466) `#define PV_PH_HIDDEN`
+  - `PV_FRAME_SCHEME` (macro, line 1500) `#define PV_FRAME_SCHEME`
+  - `PV_SVG_H_PCT_BASE` (macro, line 1505) `#define PV_SVG_H_PCT_BASE`
+  - `PV_SVG_H_PCT_MAX` (macro, line 1506) `#define PV_SVG_H_PCT_MAX`
+  - `PV_SVG_H_IS_PCT` (macro, line 1507) `#define PV_SVG_H_IS_PCT(h)`
+  - `PV_SVG_H_PCT_OF` (macro, line 1508) `#define PV_SVG_H_PCT_OF(h)`
+  - `PV_FRAME_DEF_W` (macro, line 1511) `#define PV_FRAME_DEF_W`
+  - `PV_FRAME_DEF_H` (macro, line 1512) `#define PV_FRAME_DEF_H`
+  - `PV_LINK_POLICY` (macro, line 1525) `#define PV_LINK_POLICY(href, image, rp)`
+  - `PV_CANVAS_SCHEME` (macro, line 1539) `#define PV_CANVAS_SCHEME`
+  - `PV_CANVAS_DEF_W` (macro, line 1540) `#define PV_CANVAS_DEF_W`
+  - `PV_CANVAS_DEF_H` (macro, line 1541) `#define PV_CANVAS_DEF_H`
 - Depends on: `include/css.h`, `include/css_motion.h`, `include/data_refs.h`, `include/dom.h`, `include/html_parse.h`
 - Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `gui/bui_files.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `include/view_check.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/pv_links.c`, `src/tab_internal.h`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_js_adopt.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
@@ -320,34 +364,36 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `pf_ref` (struct, line 43)
-  - `pf_list` (struct, line 54)
-  - `pf_job` (struct, line 81)
-  - `pf_pool` (struct, line 92)
-  - `pf_gated_fetch` (struct, line 161)
-  - `pf_kind` (enum, line 35)
-  - `pf_job_state` (enum, line 74)
-  - `kind` (type_alias, line 43) `typedef struct pf_ref { pf_kind kind;`
-  - `refs` (type_alias, line 53) `typedef struct pf_list { pf_ref refs[PF_MAX_REFS];`
-  - `jobs` (type_alias, line 91) `typedef struct pf_pool { pf_job jobs[PF_MAX_JOBS];`
-  - `inner` (type_alias, line 161) `typedef struct pf_gated_fetch { pf_fetch_fn inner;`
-  - `pf_scan` (function, line 63) `int pf_scan(const char *html, size_t len, pf_list *out);`
-  - `pf_list_free` (function, line 64) `void pf_list_free(pf_list *l);`
-  - `specifiers` (function, line 112) `* specifiers (each < PF_SPEC_MAX) into out[k] and returns how many. Pure. */ size_t pf_scan_imports(const char *js...`
-  - `pf_find_importmap` (function, line 117) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n);`
-  - `started` (function, line 123) `* to fetch or no thread started (the caller fetches serially). */ int pf_pool_start_page(pf_pool *p, const char...`
-  - `pf_pool_add` (function, line 129) `int pf_pool_add(pf_pool *p, const char *url);`
-  - `fetch` (function, line 134) `* claiming jobs and running fetch(ctx, "GET", url, ...). Returns 0 on success or * -1 when no thread could start...`
-  - `pf_pool_take` (function, line 147) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype);`
-  - `pf_pool_finish` (function, line 153) `void pf_pool_finish(pf_pool *p);`
-  - `pool` (function, line 157) `* whose URL is pooled is served from the pool (a failed prefetch propagates the * failure -- never refetched);`
-  - `pf_pooled_fetch` (function, line 167) `int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+  - `pf_ref` (struct, line 45)
+  - `pf_list` (struct, line 58)
+  - `pf_job` (struct, line 85)
+  - `pf_pool` (struct, line 98)
+  - `pf_gated_fetch` (struct, line 172)
+  - `pf_kind` (enum, line 37)
+  - `pf_job_state` (enum, line 78)
+  - `kind` (type_alias, line 45) `typedef struct pf_ref { pf_kind kind;`
+  - `refs` (type_alias, line 57) `typedef struct pf_list { pf_ref refs[PF_MAX_REFS];`
+  - `jobs` (type_alias, line 97) `typedef struct pf_pool { pf_job jobs[PF_MAX_JOBS];`
+  - `inner` (type_alias, line 171) `typedef struct pf_gated_fetch { pf_fetch_fn inner;`
+  - `pf_scan` (function, line 67) `int pf_scan(const char *html, size_t len, pf_list *out);`
+  - `pf_list_free` (function, line 68) `void pf_list_free(pf_list *l);`
+  - `specifiers` (function, line 119) `* specifiers (each < PF_SPEC_MAX) into out[k] and returns how many. Pure. */ size_t pf_scan_imports(const char *js...`
+  - `pf_find_importmap` (function, line 124) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n);`
+  - `started` (function, line 130) `* to fetch or no thread started (the caller fetches serially). */ int pf_pool_start_page(pf_pool *p, const char...`
+  - `pf_pool_add` (function, line 136) `int pf_pool_add(pf_pool *p, const char *url);`
+  - `fetch` (function, line 141) `* claiming jobs and running fetch(ctx, "GET", url, ...). Returns 0 on success or * -1 when no thread could start...`
+  - `pf_pool_take` (function, line 154) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype);`
+  - `pf_pool_finish` (function, line 160) `void pf_pool_finish(pf_pool *p);`
+  - `pool` (function, line 164) `* whose URL is pooled is served from the pool (a failed prefetch propagates the * failure -- never refetched);`
+  - `pf_pooled_fetch` (function, line 178) `int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
   - `FREEDOM_PREFETCH_H` (macro, line 2) `#define FREEDOM_PREFETCH_H`
-  - `PF_MAX_REFS` (macro, line 48) `#define PF_MAX_REFS`
-  - `PF_MAX_THREADS` (macro, line 49) `#define PF_MAX_THREADS`
-  - `PF_MAX_JOBS` (macro, line 50) `#define PF_MAX_JOBS`
-  - `PF_MAX_IMPORTS` (macro, line 51) `#define PF_MAX_IMPORTS`
-  - `PF_SPEC_MAX` (macro, line 52) `#define PF_SPEC_MAX`
+  - `PF_MAX_REFS` (macro, line 52) `#define PF_MAX_REFS`
+  - `PF_MAX_THREADS` (macro, line 53) `#define PF_MAX_THREADS`
+  - `PF_MAX_JOBS` (macro, line 54) `#define PF_MAX_JOBS`
+  - `PF_MAX_IMPORTS` (macro, line 55) `#define PF_MAX_IMPORTS`
+  - `PF_SPEC_MAX` (macro, line 56) `#define PF_SPEC_MAX`
+  - `PF_REFUSED` (macro, line 170) `#define PF_REFUSED`
+- Depends on: `include/req_meta.h`
 - Imported by: `fuzz/fuzz_prefetch.c`, `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
 
 ## include/prefs.h
@@ -359,13 +405,14 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `prefs_state` (struct, line 50)
   - `prefs_status` (enum, line 36)
   - `theme_mode` (type_alias, line 49) `typedef struct prefs_state { int theme_mode;`
-  - `prefs_init` (function, line 72) `void prefs_init(prefs_state *p);`
-  - `prefs_free` (function, line 75) `void prefs_free(prefs_state *p);`
-  - `free` (function, line 78) `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
-  - `prefs_bookmark_index` (function, line 88) `int prefs_bookmark_index(const prefs_state *p, const char *url);`
-  - `prefs_history_remove` (function, line 102) `void prefs_history_remove(prefs_state *p, size_t i);`
-  - `prefs_bookmarks_clear` (function, line 105) `void prefs_bookmarks_clear(prefs_state *p);`
-  - `prefs_suggest` (function, line 113) `int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query, char *out...`
+  - `prefs_init` (function, line 74) `void prefs_init(prefs_state *p);`
+  - `prefs_free` (function, line 77) `void prefs_free(prefs_state *p);`
+  - `free` (function, line 80) `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
+  - `prefs_bookmark_index` (function, line 90) `int prefs_bookmark_index(const prefs_state *p, const char *url);`
+  - `prefs_history_forget` (function, line 105) `void prefs_history_forget(prefs_state *p);`
+  - `prefs_history_remove` (function, line 109) `void prefs_history_remove(prefs_state *p, size_t i);`
+  - `prefs_bookmarks_clear` (function, line 112) `void prefs_bookmarks_clear(prefs_state *p);`
+  - `prefs_suggest` (function, line 120) `int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query, char *out...`
   - `FREEDOM_PREFS_H` (macro, line 2) `#define FREEDOM_PREFS_H`
   - `PREFS_VERSION` (macro, line 26) `#define PREFS_VERSION`
   - `PREFS_MAX_URL` (macro, line 27) `#define PREFS_MAX_URL`
@@ -402,19 +449,23 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
 - Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `tests/test_pres_hints.c`
 
 ## include/profile.h
-- Doc: profile_close: Another sealed file of the profile, by a name of its own (no '/').
+- Doc: profile_has_password: The master password (spec 6).
 - Layer: utility
 - Language: h
 - Symbols:
-  - `profile_ctx` (struct, line 46)
-  - `profile_status` (enum, line 35)
-  - `dir` (type_alias, line 45) `typedef struct profile_ctx { char dir[1024];`
-  - `absent` (function, line 53) `* the keyfile when absent (0600, atomic write);`
-  - `closed` (function, line 54) `* wrong size fails closed (PROFILE_ERR_KEY, never overwritten). Derives the * AEAD key (Argon2id, per-device salt)...`
-  - `profile_close` (function, line 72) `void profile_close(profile_ctx *ctx);`
+  - `profile_ctx` (struct, line 50)
+  - `profile_status` (enum, line 37)
+  - `dir` (type_alias, line 49) `typedef struct profile_ctx { char dir[1024];`
+  - `absent` (function, line 58) `* the keyfile when absent (0600, atomic write);`
+  - `closed` (function, line 59) `* wrong size fails closed (PROFILE_ERR_KEY, never overwritten). Derives the * AEAD key (Argon2id, per-device salt)...`
+  - `profile_has_password` (function, line 65) `int profile_has_password(const char *dir);`
+  - `profile_suspend` (function, line 73) `int profile_suspend(profile_ctx *ctx);`
+  - `profile_close` (function, line 95) `void profile_close(profile_ctx *ctx);`
   - `FREEDOM_PROFILE_H` (macro, line 2) `#define FREEDOM_PROFILE_H`
   - `PROFILE_KEY_FILE` (macro, line 32) `#define PROFILE_KEY_FILE`
-  - `PROFILE_PREFS_FILE` (macro, line 33) `#define PROFILE_PREFS_FILE`
+  - `PROFILE_PW_MIN` (macro, line 33) `#define PROFILE_PW_MIN`
+  - `PROFILE_PW_MAX` (macro, line 34) `#define PROFILE_PW_MAX`
+  - `PROFILE_PREFS_FILE` (macro, line 35) `#define PROFILE_PREFS_FILE`
 - Depends on: `include/local_store.h`, `include/prefs.h`
 - Imported by: `gui/bui_window.h`, `src/profile.c`, `tests/test_profile.c`
 
@@ -430,65 +481,6 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `psl_exceptions_n` (variable, line 26) `extern const size_t psl_exceptions_n;`
   - `FREEDOM_PSL_DATA_H` (macro, line 2) `#define FREEDOM_PSL_DATA_H`
 - Imported by: `src/request_policy.c`
-
-## include/render_doc.h
-- Doc: img_fail_reason: Reason an ALLOWed image could not be loaded (post-decision failure).
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `rd_block` (struct, line 69)
-  - `rd_doc` (struct, line 284)
-  - `img_fail_reason` (enum, line 35)
-  - `rd_kind` (enum, line 43)
-  - `rd_status` (enum, line 324)
-  - `kind` (type_alias, line 68) `typedef struct rd_block { rd_kind kind;`
-  - `list` (function, line 19) `* inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides...`
-  - `RD_IMAGE` (function, line 60) `* RD_IMAGE (image src) and RD_INPUT (the owning form's action);`
-  - `form` (function, line 64) `* form (-1 = none);`
-  - `default` (function, line 165) `* default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer...`
-  - `to` (function, line 270) `* belongs to (-1 = none);`
-  - `rdp_images_warning` (function, line 333) `* rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose...`
-  - `rd_free` (function, line 343) `void rd_free(rd_doc *d);`
-  - `rd_count` (function, line 346) `size_t rd_count(const rd_doc *d);`
-  - `rd_at` (function, line 347) `const rd_block *rd_at(const rd_doc *d, size_t i);`
-  - `rd_link_of` (function, line 352) `const char *rd_link_of(const rd_doc *d, dom_node_id node);`
-  - `rd_link_blank` (function, line 354) `int rd_link_blank(const rd_doc *d, const char *href);`
-  - `rd_image_url` (function, line 358) `const char *rd_image_url(const rd_doc *d, const char *url);`
-  - `rd_canvas_find` (function, line 359) `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);`
-  - `rd_box_count` (function, line 360) `size_t rd_box_count(const rd_doc *d);`
-  - `rd_box_at` (function, line 361) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i);`
-  - `rd_motion` (function, line 363) `const cmo_table *rd_motion(const rd_doc *d);`
-  - `rd_motion_show` (function, line 366) `void rd_motion_show(rd_doc *d, const mo_state *s);`
-  - `rd_cont_count` (function, line 370) `size_t rd_cont_count(const rd_doc *d);`
-  - `rd_cont_at` (function, line 371) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);`
-  - `rd_kind_name` (function, line 375) `const char *rd_kind_name(rd_kind k);`
-  - `rd_block_tag` (function, line 383) `const char *rd_block_tag(const rd_block *b);`
-  - `rd_block_heading_level` (function, line 390) `int rd_block_heading_level(const rd_block *b);`
-  - `decision` (function, line 393) `* decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char...`
-  - `IMG_FAIL_OK` (function, line 399) `* IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);`
-  - `rd_input_label` (function, line 404) `const char *rd_input_label(int input_type);`
-  - `rd_input_invisible` (function, line 409) `int rd_input_invisible(int input_type);`
-  - `FREEDOM_RENDER_DOC_H` (macro, line 2) `#define FREEDOM_RENDER_DOC_H`
-  - `RD_UA_CONTROL_FONT` (macro, line 66) `#define RD_UA_CONTROL_FONT`
-  - `RD_UA_CONTROL_INK` (macro, line 67) `#define RD_UA_CONTROL_INK`
-- Depends on: `include/motion.h`, `include/page_view.h`, `include/render_policy.h`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_view_wire.c`, `gui/bui_window.h`, `include/dom_debug.h`, `src/freedom.c`, `src/render_doc.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`
-
-## include/render_policy.h
-- Doc: rdp_caps: Render capabilities for a page.
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `rdp_caps` (struct, line 32)
-  - `rdp_img_decision` (enum, line 39)
-  - `images` (type_alias, line 32) `typedef struct rdp_caps { bool images;`
-  - `rdp_is_tracking_pixel` (function, line 53) `int rdp_is_tracking_pixel(int w, int h);`
-  - `size` (function, line 56) `* announced size (e.g. <img width height>);`
-  - `rdp_img_reason` (function, line 66) `const char *rdp_img_reason(rdp_img_decision d);`
-  - `rdp_images_warning` (function, line 69) `const char *rdp_images_warning(void);`
-  - `FREEDOM_RENDER_POLICY_H` (macro, line 2) `#define FREEDOM_RENDER_POLICY_H`
-  - `RDP_TRACKER_MAX_DIM` (macro, line 27) `#define RDP_TRACKER_MAX_DIM`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/render_doc.h`, `include/webcaps.h`, `src/freedom.c`, `src/render_policy.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`, `tests/test_render_policy.c`
 
 
 Next: [KB_include_p10.md](KB_include_p10.md)

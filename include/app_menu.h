@@ -39,6 +39,7 @@ typedef enum am_action {
     AM_FREEBUG,
     AM_EXTENSIONS,
     AM_SETTINGS,
+    AM_LOCK,
     AM_QUIT
 } am_action;
 

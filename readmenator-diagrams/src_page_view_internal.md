@@ -1,22 +1,17 @@
 # src: page_view_internal
 
-src: page_view_internal groups 100 files (c, h) around FREEDOM_FLEX_LAYOUT_H, FX_MAX_ITEMS, fx_abspos_static, fx_justify, basis. Hostile box trees (any parent graph, cycles included) through the positioned paint
+src: page_view_internal groups 98 files (c, h) around FREEDOM_FLEX_LAYOUT_H, FX_MAX_ITEMS, fx_abspos_static, fx_justify, basis. Hostile box trees (any parent graph, cycles included) through the positioned paint
 
 ```mermaid
 graph LR
     fuzz["fuzz"]
-    gui["gui"]
     include["include"]
     src["src"]
     tests["tests"]
     fuzz -- "calls into" --> include
     fuzz -- "calls into" --> src
-    gui -- "calls into" --> include
-    gui -- "calls into" --> src
-    include -- "calls into" --> gui
     include -- "calls into" --> src
     include -- "calls into" --> tests
-    src -- "calls into" --> gui
     src -- "calls into" --> include
     tests -- "calls into" --> include
     tests -- "calls into" --> src
@@ -26,19 +21,15 @@ graph LR
 
 fuzz groups 14 files (c, h) around FREEDOM_FUZZ_LEXBOR_QUARANTINE_H, __attribute__, __attribute__, FB_MAX, order. Hostile box trees (any parent graph, cycles included) through the positioned paint
 
-## gui (3.2)
-
-gui groups 1 files (c) around _GNU_SOURCE, now_ms, apply_theme, apply_zoom, buffer_release. now_ms: seat/registry wiring and the public API (include/ui.h).
-
-## include (3.3)
+## include (3.2)
 
 include groups 25 files (h) around FREEDOM_FLEX_LAYOUT_H, FX_MAX_ITEMS, fx_abspos_static, fx_justify, basis. bx_edges: anything longer fails closed instead of truncating into a wrong match....
 
-## src (3.4)
+## src (3.3)
 
-src groups 37 files (c, h) around FREEDOM_PAGE_VIEW_INTERNAL_H, PV_MAX_DIM, PV_FONT_REL_MIN, PV_FONT_REL_MAX, PV_FONT_CHAIN_MAX. tag_row: One row of the user-agent sheet.
+src groups 36 files (c, h) around FREEDOM_PAGE_VIEW_INTERNAL_H, PV_MAX_DIM, PV_FONT_REL_MIN, PV_FONT_REL_MAX, PV_FONT_CHAIN_MAX. tag_row: One row of the user-agent sheet.
 
-## tests (3.5)
+## tests (3.4)
 
 tests groups 23 files (c) around dbl_eq, assert_edges, test_body_has_no_margin, test_paragraph, test_heading_ladder. dbl_eq: #include <setjmp.h> #include <stdarg.h> #include <stddef.h> #include...
 
@@ -58,7 +49,6 @@ tests groups 23 files (c) around dbl_eq, assert_edges, test_body_has_no_margin, 
 - fuzz/fuzz_tls_impersonate.c
 - fuzz/fuzz_view_wire.c
 - fuzz/lexbor_quarantine.h
-- gui/browser_ui.c
 - include/box_style.h
 - include/box_tree.h
 - include/css_import.h
@@ -102,7 +92,6 @@ tests groups 23 files (c) around dbl_eq, assert_edges, test_body_has_no_margin, 
 - src/pv_canvas.c
 - src/pv_clear.c
 - src/pv_cols.c
-- src/pv_container.c
 - src/pv_counters.c
 - src/pv_generated.c
 - src/pv_inline.c

@@ -32,6 +32,67 @@ int child_csp_metas(child_state *cs) {
     free(metas);
     free(cs->csp);
     cs->csp = all;
+    /* The parent judges the redirects and the images: it is told before anything is asked for. */
+    const char *own = all + had;
+    const size_t len = strlen(own);
+    const uint8_t tag = TAG_POLICY;
+    return tab_write_full(cs->wfd, &tag, 1) == 0 && tab_write_full(cs->wfd, &len, sizeof len) == 0
+           && tab_write_full(cs->wfd, own, len) == 0 ? 0 : -1;
+}
+
+int child_csp_styles(child_state *cs) {
+    if (cs->csp == NULL || cs->idx == NULL || cspm_inline_ok(cs->csp, CSPM_STYLE, "", 0, NULL)) return 0;
+    const uint64_t gen = dom_mutation_count(cs->idx);
+    if (cs->style_seen != NULL && gen == cs->style_gen) return 0;
+    const size_t want = dom_node_count(cs->idx);
+    if (want > cs->style_seen_n || cs->style_seen == NULL) {
+        uint8_t *g = want < SIZE_MAX / 2 ? (uint8_t *)realloc(cs->style_seen, want * 2 + 1) : NULL;
+        if (g == NULL) return -1;
+        memset(g + cs->style_seen_n, 0, want * 2 + 1 - cs->style_seen_n);
+        cs->style_seen = g;
+        cs->style_seen_n = want * 2 + 1;
+    }
+    size_t n = dom_get_by_tag(cs->idx, "style", NULL, 0);
+    dom_node_id *ids = n > 0 ? (dom_node_id *)calloc(n, sizeof *ids) : NULL;
+    if (n > 0 && ids == NULL) return -1;
+    if (n > 0) n = dom_get_by_tag(cs->idx, "style", ids, n);
+    for (size_t i = 0; i < n; ++i) {
+        if (ids[i] >= cs->style_seen_n) continue;
+        uint8_t *seen = &cs->style_seen[ids[i]];
+        size_t len = 0;
+        const char *text = *seen == 0 ? dom_text_content(cs->idx, ids[i], &len) : NULL;
+        if (*seen == 0 && text != NULL && len > 0) {
+            const cspm_asker who = { dom_get_attribute(cs->idx, ids[i], "nonce", NULL), 0 };
+            *seen = cspm_inline_ok(cs->csp, CSPM_STYLE, text, len, &who) ? 1 : 2;
+            if (*seen == 2) refused(cs, "an inline style", CSPM_STYLE, NULL);
+        }
+        if (*seen == 2) dom_set_sheet_off(cs->idx, ids[i], 1);
+    }
+    free(ids);
+    cs->style_gen = dom_mutation_count(cs->idx);
+    return 0;
+}
+
+static int style_attr_ok(void *ctx, const char *text, size_t len) {
+    child_state *cs = (child_state *)ctx;
+    if (cs->csp == NULL || cspm_style_attr_ok(cs->csp, text, len)) return 1;
+    if (len > 0 && !cs->style_told) { cs->style_told = 1; refused(cs, "a style attribute that a script wrote", CSPM_STYLE, NULL); }
+    return 0;
+}
+
+int child_csp_style_attrs(child_state *cs) {
+    cs->style_told = 0;
+    dom_set_style_gate(cs->idx, NULL, NULL);
+    if (cs->csp == NULL || cs->idx == NULL || cspm_style_attr_ok(cs->csp, "", 0)) return 0;
+    dom_set_style_gate(cs->idx, style_attr_ok, cs);
+    const size_t n = dom_node_count(cs->idx);
+    int told = 0;
+    for (size_t i = 0; i < n; ++i) {
+        const char *s = dom_get_attribute(cs->idx, (dom_node_id)i, "style", NULL);
+        if (s == NULL || cspm_style_attr_ok(cs->csp, s, strlen(s))) continue;
+        if (!told++) refused(cs, "the style attribute of an element", CSPM_STYLE, NULL);
+        if (dom_remove_attribute(cs->idx, (dom_node_id)i, "style") != DOM_OK) return -1;
+    }
     return 0;
 }
 
@@ -52,23 +113,12 @@ int child_csp_script_ok(child_state *cs, const hp_script *s) {
     return 0;
 }
 
-int child_csp_request_ok(child_state *cs, const char *url, const char *req_headers) {
-    if (cs->csp == NULL) return 1;
-    rqm_dest d = RQM_FETCH;
-    (void)rqm_take_dest(req_headers, &d);
-    cspm_kind k = CSPM_CONNECT;
-    cspm_asker who = cs->csp_who;
-    switch (d) {
-        case RQM_SCRIPT: return 1;                       /* judged with its element: child_csp_script_ok, js_dynscript */
-        case RQM_MODULE: k = CSPM_SCRIPT; who.inserted = 1; break;      /* the graph of a script already admitted */
-        case RQM_STYLE:  k = CSPM_STYLE; break;
-        case RQM_IMAGE:  k = CSPM_IMG; break;
-        case RQM_FONT:   k = CSPM_FONT; break;
-        case RQM_MEDIA:  k = CSPM_MEDIA; break;
-        case RQM_WORKER: k = CSPM_WORKER; break;
-        default: break;
-    }
-    if (cspm_url_ok(cs->csp, k, url, cs->page_url, &who, 0)) return 1;
-    refused(cs, "the loading of a resource", k, url);
+int child_csp_request_ok(child_state *cs, const char *url, const rqm_ask *ask) {
+    if (cs->csp == NULL || ask->dest == RQM_SCRIPT) return 1;   /* judged with its element: child_csp_script_ok, js_dynscript */
+    rqm_ask a = *ask;
+    a.csp = cs->csp;
+    a.initiator = cs->page_url;
+    if (cspr_admits(&a, url, 0)) return 1;
+    refused(cs, "the loading of a resource", (cspm_kind)cspr_kind(a.dest), url);
     return 0;
 }

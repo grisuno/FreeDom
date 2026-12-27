@@ -70,6 +70,10 @@ typedef struct hc_store hc_store;
  * ML-KEM keys and empties the directory when the sealed key cannot be opened. */
 hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN]);
 void hc_close(hc_store *s);
+/* A locked window (spec/profile.md 7). suspend wipes every key: each get is a miss, each put is
+ * dropped, and no entry is touched. resume brings them back, with the key hc_open had. */
+void hc_suspend(hc_store *s);
+hc_status hc_resume(hc_store *s, const uint8_t wrap[LS_KEY_LEN]);
 
 hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,
                  uint8_t **body, size_t *body_len);

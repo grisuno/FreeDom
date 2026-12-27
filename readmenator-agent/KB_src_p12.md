@@ -27,12 +27,12 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
   - `jl_m_hist_target` (function, line 38) `JSValue jl_m_hist_target(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
   - `jd_set_location` (function, line 181) `jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *parts)`
   - `jd_take_nav_request` (function, line 215) `int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)`
-  - `jd_take_scroll` (function, line 258) `int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])`
-  - `jd_take_inner_scroll` (function, line 287) `size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap)`
-  - `jd_take_history` (function, line 318) `char *jd_take_history(js_context *ctx, int *go)`
-  - `jd_frag_push` (function, line 349) `int jd_frag_push(js_context *ctx, const char *url, int replace)`
-  - `jd_pop_state` (function, line 373) `int jd_pop_state(js_context *ctx, int index)`
-  - `numbers` (function, line 254) `* numbers (never as source);`
+  - `jd_take_scroll` (function, line 260) `int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])`
+  - `jd_take_inner_scroll` (function, line 289) `size_t jd_take_inner_scroll(js_context *ctx, int32_t *out, size_t cap)`
+  - `jd_take_history` (function, line 320) `char *jd_take_history(js_context *ctx, int *go)`
+  - `jd_frag_push` (function, line 351) `int jd_frag_push(js_context *ctx, const char *url, int replace)`
+  - `jd_pop_state` (function, line 375) `int jd_pop_state(js_context *ctx, int index)`
+  - `numbers` (function, line 256) `* numbers (never as source);`
 - Depends on: `include/js_dom.h`, `include/scroll_req.h`, `include/url.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
 
 ## src/js_location_internal.h
@@ -166,9 +166,9 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `run` (function, line 438) `static int run(js_context *jc, const char *src, size_t len, const char *name)`
-  - `jrf_install` (function, line 448) `int jrf_install(js_context *ctx)`
-  - `jrf_install_navigator` (function, line 453) `int jrf_install_navigator(js_context *ctx)`
+  - `run` (function, line 439) `static int run(js_context *jc, const char *src, size_t len, const char *name)`
+  - `jrf_install` (function, line 449) `int jrf_install(js_context *ctx)`
+  - `jrf_install_navigator` (function, line 454) `int jrf_install_navigator(js_context *ctx)`
 - Depends on: `include/js_reflect.h`, `src/js_native_internal.h`
 
 ## src/js_repl.c
@@ -305,7 +305,7 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jt_seed_ctx` (struct, line 700)
+  - `jt_seed_ctx` (struct, line 707)
   - `jt_enable_open` (function, line 48) `jd_status jt_enable_open(js_context *ctx)`
   - `jt_enable_observers` (function, line 157) `jd_status jt_enable_observers(js_context *ctx)`
   - `jt_viewport_hint` (function, line 170) `jd_status jt_viewport_hint(js_context *ctx, int width, int height)`
@@ -319,12 +319,12 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
   - `jt_scan_frames` (function, line 401) `void jt_scan_frames(js_context *ctx)`
   - `jt_take_ws` (function, line 414) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
   - `jt_ws_event` (function, line 469) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
-  - `jt_enable_frames` (function, line 671) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
-  - `jt_seed_pair` (function, line 702) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
-  - `jt_enable_storage` (function, line 712) `jd_status jt_enable_storage(js_context *ctx)`
-  - `jt_seed_storage` (function, line 723) `jd_status jt_seed_storage(js_context *ctx, wst_area area, const char *blob, size_t len)`
-  - `jt_take_storage` (function, line 738) `int jt_take_storage(js_context *ctx, wst_area area, char **out, size_t *len)`
-  - `jt_enable_worker` (function, line 785) `jd_status jt_enable_worker(js_context *ctx)`
+  - `jt_enable_frames` (function, line 678) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
+  - `jt_seed_pair` (function, line 709) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
+  - `jt_enable_storage` (function, line 719) `jd_status jt_enable_storage(js_context *ctx)`
+  - `jt_seed_storage` (function, line 730) `jd_status jt_seed_storage(js_context *ctx, wst_area area, const char *blob, size_t len)`
+  - `jt_take_storage` (function, line 745) `int jt_take_storage(js_context *ctx, wst_area area, char **out, size_t *len)`
+  - `jt_enable_worker` (function, line 792) `jd_status jt_enable_worker(js_context *ctx)`
   - `JT_IO_MAX_STR` (macro, line 61) `#define JT_IO_MAX_STR`
 - Depends on: `include/js_trusted.h`, `include/js_web.h`, `include/web_storage.h`, `src/js_native_internal.h`
 

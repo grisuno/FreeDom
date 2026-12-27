@@ -2,20 +2,20 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 996 files at commit `8ba8dedcb873`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 1018 files at commit `129ca6ffc4f9`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (528), `null` (494), `spec` (455), `const` (435), `size` (431), `its` (409), `max` (390), `not` (385), `include` (376), `out` (374), `char` (346), `void` (334), `static` (334), `free` (330), `text` (319)
-- Subsystem `src: tab_internal`: 139 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
-- Subsystem `include: bui_window`: 118 files, core `gui/bui_window.h`: field_box: Live editable state for one form text control, aliasing a block of the current rd_doc...
-- Subsystem `src: page_view_internal`: 100 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
+- Domain vocabulary (term, files): `one` (544), `null` (508), `spec` (479), `const` (450), `size` (443), `its` (423), `max` (398), `not` (396), `include` (386), `out` (382), `char` (364), `static` (346), `void` (343), `free` (341), `text` (324)
+- Subsystem `src: tab_internal`: 143 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
+- Subsystem `include: tab`: 125 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
+- Subsystem `src: page_view_internal`: 98 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
 - Subsystem `src: css_internal`: 96 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
-- Subsystem `include: ext_api`: 89 files, core `src/ext_api.c`: sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1...
-- Subsystem `gui: bui_shared`: 75 files, core `gui/bui_shared.h`: ext_entry: void textsel_all(browser_window *w); void textsel_press(browser_window *w, double x...
-- Subsystem `src: secure_fetch`: 60 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
-- Subsystem `include: http_cache`: 32 files, core `src/http_cache.c`: days_from_civil: #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY...
+- Subsystem `gui: bui_shared`: 86 files, core `gui/bui_shared.h`: ext_entry: void textsel_all(browser_window *w); void textsel_press(browser_window *w, double x...
+- Subsystem `include: ext_api`: 74 files, core `src/ext_api.c`: sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1...
+- Subsystem `src: secure_fetch`: 65 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
+- Subsystem `src: text_shape`: 42 files, core `src/text_shape.c`: ft_lib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo...
 - Business rules that the code cannot show live in section 7: record them there.
 
 ## 2. Workflow
@@ -27,12 +27,12 @@ Detected commands:
 - `make install` (Makefile)
 - `make test` (Makefile)
 - `make line-breaks` (Makefile)
+- `make cert-logs` (Makefile)
 - `make fuzz-mkc` (Makefile)
 - `make fuzz-bb` (Makefile)
 - `make fuzz-ek` (Makefile)
 - `make itest` (Makefile)
 - `make asan-browser` (Makefile)
-- `make asan` (Makefile)
 
 Session protocol:
 1. Start: read this file, then `readmenator . fresh` (exit 1 means run `readmenator . --rebuild`).
@@ -68,11 +68,11 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 669 files, 13365 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (4%); median file 177 lines, max 8247.
-- h: 266 files, 5637 symbols; docstrings on 33% of symbols; functions snake_case (99%); types PascalCase (0%); median file 55 lines, max 1553.
-- py: 27 files, 100 symbols; docstrings on 15% of symbols; functions snake_case (100%); median file 87 lines, max 345.
-- js: 25 files, 763 symbols; docstrings on 9% of symbols; functions snake_case (62%); types PascalCase (96%); median file 106 lines, max 367.
-- Tests: 202 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
+- c: 684 files, 13692 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (4%); median file 180 lines, max 8284.
+- h: 271 files, 5726 symbols; docstrings on 33% of symbols; functions snake_case (99%); types PascalCase (0%); median file 55 lines, max 1560.
+- py: 28 files, 104 symbols; docstrings on 14% of symbols; functions snake_case (100%); median file 87 lines, max 345.
+- js: 26 files, 764 symbols; docstrings on 9% of symbols; functions snake_case (62%); types PascalCase (96%); median file 106 lines, max 367.
+- Tests: 208 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
 ## 5. Minimum deliverables
 
@@ -81,7 +81,7 @@ Declared:
 
 Measured baseline:
 - Tests pass: `python -m pytest -q`.
-- Docstring coverage stays at or above 28%.
+- Docstring coverage stays at or above 29%.
 - No new security findings at medium or above (current: 0).
 - No new dependency cycles (current: 4).
 - Files stay under 300 lines where possible (`readmenator . lint`).

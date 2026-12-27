@@ -1,5 +1,134 @@
-# API (page 22 of 32)
+# API (page 22 of 33)
 Previous: [API_p21.md](API_p21.md)
+
+## src/hostedit.c
+Depends on: `include/hostedit.h`
+- `he_lower` (function) `src/hostedit.c:12` `static char he_lower(char c)`
+- `is_label_char` (function) `src/hostedit.c:16` `static int is_label_char(char c)`
+- `valid_host` (function) `src/hostedit.c:22` `static int valid_host(const char *host, size_t n)` -- #include "hostedit.h" #include <string.h> static char he_lower(char c) { return (c >= 'A' && c <= 'Z') ?
+- `he_make_line` (function) `src/hostedit.c:41` `he_status he_make_line(const char *host, char *out, size_t cap)`
+- `is_ip_token` (function) `src/hostedit.c:67` `static int is_ip_token(const char *ts, const char *te)` -- True if the token looks like an IPv4 dotted-quad / contains only digits and dots * (matches hostblock's is_ip_token...
+- `he_scan` (function) `src/hostedit.c:80` `static int he_scan(const char *text, int (*fn)(const char *, size_t, void *), void *ctx)` -- Visits each domain token (non-comment, non-IP) of a hosts-format text in document order, calling fn(ts, tl, ctx).
+- `has_host_cb` (function) `src/hostedit.c:106` `static int has_host_cb(const char *ts, size_t tl, void *ctx)`
+- `he_text_has_host` (function) `src/hostedit.c:110` `int he_text_has_host(const char *text, const char *host)`
+- `emit` (function) `src/hostedit.c:116` `static int emit(char *out, size_t cap, size_t *n, const char *s, size_t l)` -- } return 0; } static int has_host_cb(const char *ts, size_t tl, void *ctx) { return token_eq_host(ts, ts + tl...
+- `is_blank` (function) `src/hostedit.c:124` `static int is_blank(char c)`
+- `he_rewrite` (function) `src/hostedit.c:126` `he_status he_rewrite(const char *text, const char *host, he_edit op, char *out, size_t cap)`
+- `contains_ci` (function) `src/hostedit.c:170` `static int contains_ci(const char *hs, size_t hl, const char *needle)` -- n = start; out[n] = '\0'; } else if (emit(out, cap, &n, p + from, end - from) != 0) { return HE_ERR_RANGE; } p +=...
+- `starts_with_ci` (function) `src/hostedit.c:183` `static int starts_with_ci(const char *hs, size_t hl, const char *pfx)`
+- `suggest_cb` (function) `src/hostedit.c:199` `static int suggest_cb(const char *ts, size_t tl, void *vctx)`
+- `he_suggest` (function) `src/hostedit.c:219` `int he_suggest(const char *text, const char *query,
+               char results[][HE_MAX_HOST + 1...`
+- `he_cdn_kind` (function) `src/hostedit.c:228` `he_cdn_kind_t he_cdn_kind(const char *url)`
+
+## src/html_parse.c
+Depends on: `include/csp.h`, `include/dom.h`, `include/html_parse.h`, `include/util.h`
+- `dup_bytes` (function) `src/html_parse.c:29` `static char *dup_bytes(const lxb_char_t *src, size_t len)`
+- `node_next` (function) `src/html_parse.c:39` `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` -- }; /* --- helpers --- static char *dup_bytes(const lxb_char_t *src, size_t len) { if (len == (size_t)-1) return...
+- `attr_is_event_handler` (function) `src/html_parse.c:49` `static int attr_is_event_handler(const lxb_dom_attr_t *attr)`
+- `node_is_script` (function) `src/html_parse.c:56` `static int node_is_script(const lxb_dom_node_t *node)`
+- `strip_scripts` (function) `src/html_parse.c:62` `static void strip_scripts(lxb_html_document_t *document)`
+- `type_is` (function) `src/html_parse.c:102` `static int type_is(const lxb_char_t *t, size_t len, const char *word)` -- HTML "the script element": type="module" (ASCII case-insensitive, whitespace * stripped) is an ES module; nothing...
+- `type_is_module` (function) `src/html_parse.c:119` `static int type_is_module(const lxb_char_t *t, size_t len)`
+- `type_is_javascript` (function) `src/html_parse.c:126` `static int type_is_javascript(const lxb_char_t *t, size_t len)` -- HTML "JavaScript MIME type essence match": the type's essence (parameters dropped, as Gecko does) is one of the...
+- `script_classify` (function) `src/html_parse.c:141` `static int script_classify(const lxb_dom_node_t *n,
+                           const lxb_char_t *...`
+- `hp_extract_script_list` (function) `src/html_parse.c:182` `hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)` -- Collects each executable <script> as its own entry, in document order: inline source for classic inline scripts, the...
+- `lxb_dom_element_has_attribute` (function) `src/html_parse.c:264` `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
+- `hp_free_scripts` (function) `src/html_parse.c:272` `void hp_free_scripts(hp_script *scripts, size_t count)`
+- `attr_has_token_ci` (function) `src/html_parse.c:288` `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)` -- Whitespace-separated token test over a length-delimited attribute value, ASCII case-insensitive: rel="preload...
+- `link_is_stylesheet` (function) `src/html_parse.c:309` `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
+     ...` -- A stylesheet <link>: rel token "stylesheet" and not "alternate"; a non-empty href.
+- `hp_extract_stylesheets` (function) `src/html_parse.c:328` `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
+- `hp_free_stylesheets` (function) `src/html_parse.c:357` `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
+- `next_meta_csp` (function) `src/html_parse.c:364` `static const lxb_char_t *next_meta_csp(lxb_html_document_t *document, lxb_dom_node_t **at, size_t...` -- +count; } if (count == 0) { free(list); return NULL; } if (out_count != NULL) *out_count = count; return list; }...
+- `metas_admit_handlers` (function) `src/html_parse.c:381` `static int metas_admit_handlers(lxb_html_document_t *document)` -- for (lxb_dom_node_t *n = *at != NULL ? node_next(*at, root) : root; n != NULL; n = node_next(n, root)) { if (n->type...
+- `hp_meta_csp` (function) `src/html_parse.c:389` `char *hp_meta_csp(const hp_document *doc, int *bad)`
+- `strip_event_handlers` (function) `src/html_parse.c:407` `static void strip_event_handlers(lxb_html_document_t *document)`
+- `hp_config_default` (function) `src/html_parse.c:430` `hp_config hp_config_default(void)`
+- `hp_validate_input` (function) `src/html_parse.c:439` `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
+- `hp_parse` (function) `src/html_parse.c:449` `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
+- `hp_element_count` (function) `src/html_parse.c:485` `size_t hp_element_count(const hp_document *doc)`
+- `hp_script_count` (function) `src/html_parse.c:495` `size_t hp_script_count(const hp_document *doc)`
+- `hp_event_handler_count` (function) `src/html_parse.c:505` `size_t hp_event_handler_count(const hp_document *doc)`
+- `hp_extract_text` (function) `src/html_parse.c:521` `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
+- `hp_get_title` (function) `src/html_parse.c:540` `char *hp_get_title(const hp_document *doc, size_t *out_len)`
+- `hp_free` (function) `src/html_parse.c:555` `void hp_free(char *buf)`
+- `hp_document_free` (function) `src/html_parse.c:559` `void hp_document_free(hp_document *doc)`
+- `hp_document_root` (function) `src/html_parse.c:565` `const void *hp_document_root(const hp_document *doc)`
+- `hp_line_of` (function) `src/html_parse.c:570` `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
+
+## src/http_cache.c
+Depends on: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`
+- `days_in_month` (function) `src/http_cache.c:39` `static int days_in_month(int y, int m)`
+- `days_from_civil` (function) `src/http_cache.c:46` `static long days_from_civil(int y, int m, int d)` -- #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY 16u #define HC_MAX_AGE_CAP 31536000L...
+- `hc_parse_http_date` (function) `src/http_cache.c:55` `time_t hc_parse_http_date(const char *s)`
+- `cc_find` (function) `src/http_cache.c:74` `static int cc_find(const char *cc, const char *name, const char **val)` -- char mon[4] = ""; if (sscanf(c + 1, " %d %3s %d %d:%d:%d GMT", &d, mon, &y, &hh, &mm, &ss) != 6) return (time_t)-1...
+- `cc_max_age` (function) `src/http_cache.c:92` `static int cc_max_age(const char *cc, long *out)` -- while (*p == ',' || *p == ' ' || *p == '\t') ++p; const char *e = p; while (*e != '\0' && *e != ',' && *e != '=' &&...
+- `hc_storable` (function) `src/http_cache.c:107` `int hc_storable(long http_code, const hc_meta *m, size_t body_len)`
+- `hc_lifetime` (function) `src/http_cache.c:115` `long hc_lifetime(const hc_meta *m)`
+- `hc_classify` (function) `src/http_cache.c:136` `hc_class hc_classify(const hc_meta *m, time_t now)`
+- `hex_of` (function) `src/http_cache.c:155` `static void hex_of(const uint8_t *b, size_t n, char *out)`
+- `entry_path` (function) `src/http_cache.c:162` `static int entry_path(const hc_store *s, char kind, const char *partition, const char *url,
+     ...` -- uint8_t    wrap[LS_KEY_LEN]; uint8_t    name_key[LS_KEY_LEN]; pqs_keys  *keys; unsigned   puts; pthread_mutex_t...
+- `remove_entries` (function) `src/http_cache.c:180` `static void remove_entries(const char *dir)`
+- `write_atomic` (function) `src/http_cache.c:192` `static int write_atomic(const char *path, const uint8_t *data, size_t len)`
+- `read_file` (function) `src/http_cache.c:208` `static uint8_t *read_file(const char *path, size_t max, size_t *len)`
+- `keys_load` (function) `src/http_cache.c:232` `static hc_status keys_load(hc_store *s, const uint8_t wrap[LS_KEY_LEN], int fresh)` -- The keys of a store from the profile's. fresh: a key file that does not open is made anew, over an * emptied...
+- `keys_wipe` (function) `src/http_cache.c:265` `static void keys_wipe(hc_store *s)`
+- `hc_open` (function) `src/http_cache.c:272` `hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])`
+- `hc_suspend` (function) `src/http_cache.c:287` `void hc_suspend(hc_store *s)`
+- `hc_resume` (function) `src/http_cache.c:294` `hc_status hc_resume(hc_store *s, const uint8_t wrap[LS_KEY_LEN])`
+- `hc_close` (function) `src/http_cache.c:303` `void hc_close(hc_store *s)`
+- `hc_body_free` (function) `src/http_cache.c:311` `void hc_body_free(uint8_t *body, size_t len)`
+- `has_nl` (function) `src/http_cache.c:317` `static int has_nl(const char *s)`
+- `meta_ok` (function) `src/http_cache.c:319` `static int meta_ok(const hc_meta *m)`
+- `store_entry` (function) `src/http_cache.c:326` `static hc_status store_entry(hc_store *s, const char *path, const hc_meta *m,
+                   ...` -- if (body == NULL) return; OPENSSL_cleanse(body, len); free(body); } static int has_nl(const char *s) { return...
+- `load_entry` (function) `src/http_cache.c:352` `static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,
+          ...` -- memcpy(pt, head, (size_t)hn); if (body_len != 0) memcpy(pt + hn, body, body_len); uint8_t *blob = NULL; size_t bl =...
+- `get_locked` (function) `src/http_cache.c:411` `static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta,
+ ...`
+- `evict` (function) `src/http_cache.c:422` `static void evict(hc_store *s)` -- return rc; } static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta, uint8_t...
+- `put_locked` (function) `src/http_cache.c:460` `static hc_status put_locked(hc_store *s, const char *partition, const char *url, const hc_meta *m...`
+- `redirect_put_locked` (function) `src/http_cache.c:472` `static hc_status redirect_put_locked(hc_store *s, const char *from, const char *to, time_t now)`
+- `redirect_get_locked` (function) `src/http_cache.c:485` `static hc_status redirect_get_locked(hc_store *s, const char *from, time_t now, char *out, size_t...`
+- `hc_clear` (function) `src/http_cache.c:499` `void hc_clear(hc_store *s)`
+- `hc_get` (function) `src/http_cache.c:506` `hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,
+            ...`
+- `hc_put` (function) `src/http_cache.c:515` `hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta,
+      ...`
+- `hc_redirect_put` (function) `src/http_cache.c:524` `hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)`
+- `hc_redirect_get` (function) `src/http_cache.c:532` `hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)`
+
+## src/identity.c
+Depends on: `include/anti_fp.h`, `include/identity.h`
+- `is_alpha` (function) `src/identity.c:20` `static int is_alpha(char c)`
+- `is_alnum` (function) `src/identity.c:21` `static int is_alnum(char c)`
+- `idn_defaults` (function) `src/identity.c:23` `void idn_defaults(idn_config *c)`
+- `idn_is_default` (function) `src/identity.c:29` `int idn_is_default(const idn_config *c)`
+- `idn_set_user_agent` (function) `src/identity.c:35` `int idn_set_user_agent(idn_config *c, const char *ua)`
+- `tag_valid` (function) `src/identity.c:51` `static int tag_valid(const char *s, size_t n)` -- size_t n = strlen(ua); if (n >= IDN_UA_MAX) return -1; int printable = 0; for (size_t i = 0; i < n; ++i) { unsigned...
+- `idn_set_languages` (function) `src/identity.c:64` `int idn_set_languages(idn_config *c, const char *list)`
+- `idn_set_geo` (function) `src/identity.c:92` `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m)`
+- `idn_clear_geo` (function) `src/identity.c:104` `void idn_clear_geo(idn_config *c)`
+- `idn_user_agent` (function) `src/identity.c:110` `const char *idn_user_agent(const idn_config *c)`
+- `idn_accept_language` (function) `src/identity.c:114` `size_t idn_accept_language(const idn_config *c, char *out, size_t cap)`
+- `idn_primary_language` (function) `src/identity.c:144` `size_t idn_primary_language(const idn_config *c, char *out, size_t cap)`
+- `hexval` (function) `src/identity.c:158` `static int hexval(int ch)`
+- `pct_decode` (function) `src/identity.c:167` `static long pct_decode(const char *s, size_t n, char *out, size_t cap, int plus)` -- Decodes %XX (and '+' when plus) from [s, s+n) into out.
+- `append` (function) `src/identity.c:187` `static int append(char *buf, size_t *n, size_t cap, const char *fmt, ...)`
+- `append_pct` (function) `src/identity.c:198` `static int append_pct(char *buf, size_t *n, size_t cap, const char *s)`
+- `idn_serialize` (function) `src/identity.c:207` `size_t idn_serialize(const idn_config *c, char *out, size_t cap)`
+- `parse_geo` (function) `src/identity.c:228` `static int parse_geo(const char *s, double *lat, double *lon, double *acc)` -- || append(out, &n, cap, "|geo=") != 0) { out[0] = '\0'; return 0; } if (c->geo_mode == IDN_GEO_FIXED && append(out...
+- `idn_parse` (function) `src/identity.c:241` `void idn_parse(idn_config *c, const char *text)`
+- `parse_number` (function) `src/identity.c:275` `static int parse_number(const char *s, double *out)`
+- `idn_apply_query` (function) `src/identity.c:282` `unsigned idn_apply_query(idn_config *c, const char *query)`
+
+## src/idle_lock.c
+Depends on: `include/idle_lock.h`
+- `ilk_minutes` (function) `src/idle_lock.c:8` `int ilk_minutes(long asked)`
+- `ilk_wait_ms` (function) `src/idle_lock.c:15` `int ilk_wait_ms(uint64_t now, uint64_t used, int minutes)`
 
 ## src/image_decode.c
 Depends on: `include/image_decode.h`
@@ -30,16 +159,17 @@ Depends on: `include/image_decode.h`
 - `img_format_name` (function) `src/image_decode.c:576` `const char *img_format_name(img_format f)`
 
 ## src/image_loader.c
-Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`
-- `il_result_free` (function) `src/image_loader.c:39` `void il_result_free(il_result *r)`
-- `il_uid` (function) `src/image_loader.c:46` `uint64_t il_uid(const il_loader *l)`
-- `il_new` (function) `src/image_loader.c:48` `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
-- `destroy` (function) `src/image_loader.c:65` `static void destroy(il_loader *l)` -- if (free_ctx != NULL) free_ctx(fetch_ctx); return NULL; } (void)pthread_mutex_init(&l->mu, NULL)...
-- `decode` (function) `src/image_loader.c:73` `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
-- `serve` (function) `src/image_loader.c:88` `static void serve(il_loader *l, char *href, char *data)`
-- `thread_main` (function) `src/image_loader.c:108` `static void *thread_main(void *arg)`
-- `il_request` (function) `src/image_loader.c:128` `int il_request(il_loader *l, const char *href, const char *data)`
-- `il_close` (function) `src/image_loader.c:157` `void il_close(il_loader *l)`
+Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`, `include/req_meta.h`
+- `req_free` (function) `src/image_loader.c:25` `static void req_free(il_req *q)`
+- `il_result_free` (function) `src/image_loader.c:49` `void il_result_free(il_result *r)`
+- `il_uid` (function) `src/image_loader.c:56` `uint64_t il_uid(const il_loader *l)`
+- `il_new` (function) `src/image_loader.c:58` `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
+- `destroy` (function) `src/image_loader.c:75` `static void destroy(il_loader *l)` -- if (free_ctx != NULL) free_ctx(fetch_ctx); return NULL; } (void)pthread_mutex_init(&l->mu, NULL)...
+- `decode` (function) `src/image_loader.c:83` `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
+- `serve` (function) `src/image_loader.c:98` `static void serve(il_loader *l, char *href, char *data)`
+- `thread_main` (function) `src/image_loader.c:118` `static void *thread_main(void *arg)`
+- `il_request` (function) `src/image_loader.c:141` `int il_request(il_loader *l, const char *href, const char *data)`
+- `il_close` (function) `src/image_loader.c:173` `void il_close(il_loader *l)`
 
 ## src/img_memo.c
 Depends on: `include/img_memo.h`
@@ -278,221 +408,6 @@ Depends on: `include/js_doc_all.h`, `src/js_native_internal.h`
 ## src/js_doc_write.c
 Depends on: `include/js_doc_write.h`, `src/js_native_internal.h`
 - `jdw_install` (function) `src/js_doc_write.c:71` `int jdw_install(js_context *jc)`
-
-## src/js_dom.c
-Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_adopt.h`, `include/js_blob.h`, `include/js_collection.h`, `include/js_console.h`, `include/js_cssom.h`, `include/js_cssrule.h`, `include/js_doc_all.h`, `include/js_doc_write.h`, `include/js_dom.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_named.h`, `include/js_range.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_text.h`, `include/js_url.h`, `include/js_web.h`, `include/sel_syntax.h`, `include/web_storage.h`, `src/js_custom_elements.h`, `src/js_dom_ext.h`, `src/js_dom_internal.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
-- `jd_opaque_get` (function) `src/js_dom.c:30` `jd_opaque *jd_opaque_get(JSContext *ctx)`
-- `jd_idx` (function) `src/js_dom.c:34` `dom_index *jd_idx(JSContext *ctx)`
-- `jd_handle` (function) `src/js_dom.c:43` `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)` -- Coerces a JS argument to a node handle.
-- `jd_handle_or_null` (function) `src/js_dom.c:50` `JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)`
-- `m_node_count` (function) `src/js_dom.c:56` `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,
-                            in...`
-- `m_get_element_by_id` (function) `src/js_dom.c:62` `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,
-                       ...`
-- `jd_query_list` (function) `src/js_dom.c:73` `static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class)` -- return JS_NewInt64(ctx, (int64_t)dom_node_count(jd_idx(ctx))); } static JSValue m_get_element_by_id(JSContext *ctx...
-- `m_get_by_tag` (function) `src/js_dom.c:105` `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,
-                            in...`
-- `m_get_by_class` (function) `src/js_dom.c:111` `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_tag_name` (function) `src/js_dom.c:117` `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-- `m_ns_of` (function) `src/js_dom.c:127` `static JSValue m_ns_of(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `m_get_attribute` (function) `src/js_dom.c:134` `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-- `m_parent` (function) `src/js_dom.c:147` `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,
-                        int argc, ...`
-- `m_first_child` (function) `src/js_dom.c:155` `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,
-                             ...`
-- `m_node_kind` (function) `src/js_dom.c:164` `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- dom_node_id h; if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION; return jd_handle_or_null(ctx...
-- `m_child_node` (function) `src/js_dom.c:171` `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `m_child_count` (function) `src/js_dom.c:179` `static JSValue m_child_count(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- (void)this_val; (void)argc; dom_node_id h; if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION; return...
-- `m_sibling_node` (function) `src/js_dom.c:186` `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `m_create_char` (function) `src/js_dom.c:194` `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- (void)this_val; (void)argc; dom_node_id h; if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION; return...
-- `m_next_sibling` (function) `src/js_dom.c:208` `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_precedes` (function) `src/js_dom.c:216` `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-- `m_text_content` (function) `src/js_dom.c:227` `static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_set_text` (function) `src/js_dom.c:237` `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-- `m_get_title` (function) `src/js_dom.c:251` `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-- `m_set_title` (function) `src/js_dom.c:259` `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-- `m_create_element` (function) `src/js_dom.c:272` `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,
-                          ...`
-- `m_append_child` (function) `src/js_dom.c:287` `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_move_children` (function) `src/js_dom.c:298` `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.moveChildren(src, parent, where, ref|null): every child node of src (text * included) into parent at where (0...
-- `m_take_template` (function) `src/js_dom.c:312` `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {...
-- `m_set_defined` (function) `src/js_dom.c:321` `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- if (where < DOM_AT_END || where > DOM_AFTER_REF) return JS_FALSE; return JS_NewBool(ctx...
-- `m_clone_node` (function) `src/js_dom.c:329` `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- if (argc < 2 || jd_handle(ctx, argv[0], &t) < 0 || jd_handle(ctx, argv[1], &h) < 0) return JS_EXCEPTION; return...
-- `m_insert_before` (function) `src/js_dom.c:339` `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
-                           ...` -- return JS_NewBool(ctx, dom_set_custom_defined(jd_idx(ctx), h) == DOM_OK); } /* __dom.cloneNode(h, deep): a detached...
-- `m_remove_child` (function) `src/js_dom.c:351` `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_set_attribute` (function) `src/js_dom.c:360` `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-- `m_remove_attribute` (function) `src/js_dom.c:376` `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
-                        ...`
-- `m_set_inner_html` (function) `src/js_dom.c:388` `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...`
-- `m_get_inner_html` (function) `src/js_dom.c:404` `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...` -- innerHTML getter (2026-07-11): serializes the node's children (bounded in dom.c; * over-cap or invalid handle yields...
-- `m_quirks` (function) `src/js_dom.c:456` `static JSValue m_quirks(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.rect(h): [x, y, w, h, scrollWidth, scrollHeight, scrollTop, scrollTopMax, clientWidth, clientHeight...
-- `m_rect` (function) `src/js_dom.c:462` `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `m_computed` (function) `src/js_dom.c:496` `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.computed(h, prop): the cascade's computed value of `prop` (kebab-case) for h as a string, "" for an unknown...
-- `m_at` (function) `src/js_dom.c:518` `static JSValue m_at(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- prop = JS_ToCString(ctx, argv[1]); if (prop == NULL) return JS_EXCEPTION; } char buf[JD_COMPUTED_VALUE_MAX]; buf[0]...
-- `m_sheet_off` (function) `src/js_dom.c:534` `static JSValue m_sheet_off(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- double x = 0, y = 0; if (argc < 2 || JS_ToFloat64(ctx, &x, argv[0]) != 0 || JS_ToFloat64(ctx, &y, argv[1]) != 0)...
-- `m_link_sheet` (function) `src/js_dom.c:544` `static JSValue m_link_sheet(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.linkSheet(h, op, text): op 0 = the state (JD_LS_*), 1 = the author's text or null, 2 = text * replaces it.
-- `m_focused` (function) `src/js_dom.c:561` `static JSValue m_focused(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- int32_t op = 0; if (argc < 2 || jd_handle(ctx, argv[0], &h) < 0 || JS_ToInt32(ctx, &op, argv[1]) != 0) return...
-- `m_mutations` (function) `src/js_dom.c:579` `static JSValue m_mutations(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `m_scrollers` (function) `src/js_dom.c:600` `static JSValue m_scrollers(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- static JSValue m_viewport(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) { (void)this_val...
-- `m_query_selector` (function) `src/js_dom.c:625` `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
-                          ...` -- return a; } /* --- install --- typedef struct jd_method { const char *name; JSCFunction *fn; int          nargs; }...
-- `m_sel_ok` (function) `src/js_dom.c:639` `static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.selOk(sel): sel is a well-formed selectors string (spec/sel_syntax.md); the page-facing * wrappers throw...
-- `query_all` (function) `src/js_dom.c:654` `static JSValue query_all(JSContext *ctx, JSValueConst *argv, int deep)` -- __dom.querySelectorAll(root, sel) -> array of handles, in root's own tree (a page query); __dom.queryAllDeep pierces...
-- `m_query_selector_all` (function) `src/js_dom.c:688` `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
-                      ...`
-- `m_query_all_deep` (function) `src/js_dom.c:694` `static JSValue m_query_all_deep(JSContext *ctx, JSValueConst this_val,
-                          ...`
-- `m_matches` (function) `src/js_dom.c:700` `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-- `m_closest` (function) `src/js_dom.c:712` `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-- `m_attr_names` (function) `src/js_dom.c:724` `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
-                            in...`
-- `jd_is_mutator` (function) `src/js_dom.c:805` `static int jd_is_mutator(const char *name)`
-- `jd_freeze_mutators` (function) `src/js_dom.c:811` `static int jd_freeze_mutators(JSContext *jsctx)`
-- `table` (function) `src/js_dom.c:850` `* a table (__dom.viewport() non-null);`
-- `access` (function) `src/js_dom.c:943` `* Named access (attrs['onsubmit']) and indexed access (attrs[0]) both return * the element's Attr (getAttributeNode);`
-- `attrNames` (function) `src/js_dom.c:945` `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
-     * a missing '...`
-- `scripts` (function) `src/js_dom.c:1159` `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-- `context` (function) `src/js_dom.c:1199` `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
-- `line` (function) `src/js_dom.c:1235` `* Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */ " var NLN=new WeakMap(), NC=new...`
-- `enough` (function) `src/js_dom.c:1326` `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-- `ms` (function) `src/js_dom.c:1479` `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-- `cancels` (function) `src/js_dom.c:1718` `* cancels (HTML 4.10.5.4 legacy pre-activation);`
-- `empty` (function) `src/js_dom.c:1739` `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-- `geometry` (function) `src/js_dom.c:1741` `* constant geometry (zero real leak);`
-- `size` (function) `src/js_dom.c:1744` `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
-- `js_env` (function) `src/js_dom.c:1747` `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
- * document shim (uses...`
-- `jd_install` (function) `src/js_dom.c:2155` `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-- `jd_rebind` (function) `src/js_dom.c:2248` `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-- `jd_flush_custom_elements` (function) `src/js_dom.c:2258` `void jd_flush_custom_elements(js_context *ctx)`
-- `jd_install_console` (function) `src/js_dom.c:2276` `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-- `jd_set_computed` (function) `src/js_dom.c:2285` `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-- `jd_set_rect` (function) `src/js_dom.c:2296` `jd_status jd_set_rect(js_context *ctx, jd_rect_fn fn, void *fn_ctx)`
-- `jd_set_layout` (function) `src/js_dom.c:2306` `jd_status jd_set_layout(js_context *ctx, jd_layout_fn fn, void *fn_ctx)`
-- `jd_set_link_sheet` (function) `src/js_dom.c:2316` `jd_status jd_set_link_sheet(js_context *ctx, jd_link_sheet_fn fn, void *fn_ctx)`
-- `jd_set_point` (function) `src/js_dom.c:2326` `jd_status jd_set_point(js_context *ctx, jd_point_fn fn, void *fn_ctx)`
-- `jd_set_geometry` (function) `src/js_dom.c:2336` `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
-
-## src/js_dom_ext.c
-Depends on: `include/js_dom.h`, `include/js_dynscript.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
-- `identity` (function) `src/js_dom_ext.c:110` `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
-- `one` (function) `src/js_dom_ext.c:276` `* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var...`
-- `id` (function) `src/js_dom_ext.c:297` `* reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */
-    "  g.__shRoots=function()`
-- `registration` (function) `src/js_dom_ext.c:546` `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
- * observer...`
-- `cancels` (function) `src/js_dom_ext.c:1002` `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
-- `run` (function) `src/js_dom_ext.c:1356` `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
-- `focus` (function) `src/js_dom_ext.c:1368` `* focus() did nothing and activeElement was always <body>. */
-static const char JDX_FOCUS_SHIM[] ...`
-- `jdx_install` (function) `src/js_dom_ext.c:1493` `int jdx_install(JSContext *ctx)`
-- `jd_install_geolocation` (function) `src/js_dom_ext.c:1503` `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
-- `jd_install_indexeddb` (function) `src/js_dom_ext.c:1520` `jd_status jd_install_indexeddb(js_context *ctx)`
-- `jd_parser_script` (function) `src/js_dom_ext.c:1527` `void jd_parser_script(js_context *ctx, const char *src, int ok)`
-
-## src/js_dom_ext.h
-Imported by: `src/js_dom.c`, `src/js_dom_ext.c`
-- `jdx_install` (function) `src/js_dom_ext.h:10` `int jdx_install(JSContext *ctx);`
-
-## src/js_dom_internal.h
-Depends on: `include/dom.h`, `include/js_dom.h`
-Imported by: `src/js_dom.c`, `src/js_dynscript.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_repl.c`
-- `jd_opaque_get` (function) `src/js_dom_internal.h:11` `jd_opaque *jd_opaque_get(JSContext *ctx);`
-- `jd_idx` (function) `src/js_dom_internal.h:12` `dom_index *jd_idx(JSContext *ctx);`
-- `jd_handle` (function) `src/js_dom_internal.h:14` `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out);` -- Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): * the context accessors every native...
-- `jd_install_intact` (function) `src/js_dom_internal.h:19` `int jd_install_intact(JSContext *ctx);` -- The host key __intact(integrity, bytes or text, url) -> may it be used (spec/sri.md); a refusal is a console * error.
-
-## src/js_dynscript.c
-Depends on: `include/js_dynscript.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
-- `order` (function) `src/js_dynscript.c:21` `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
- * possib...`
-- `eval_as` (function) `src/js_dynscript.c:113` `static JSValue eval_as(JSContext *ctx, int argc, JSValueConst *argv, int flags)`
-- `m_run` (function) `src/js_dynscript.c:142` `static JSValue m_run(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)` -- memcpy(base, name, n); base[n] = '\0'; JSValue meta = JS_GetImportMeta(ctx, (JSModuleDef *)JS_VALUE_GET_PTR(r)); if...
-- `m_module` (function) `src/js_dynscript.c:151` `static JSValue m_module(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)` -- JS_FreeCString(ctx, code); return r; } /* run(code, name): a classic script, a program of its own. static JSValue...
-- `m_checkpoint` (function) `src/js_dynscript.c:156` `static JSValue m_checkpoint(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
-- `jds_parser_done` (function) `src/js_dynscript.c:173` `void jds_parser_done(JSContext *ctx, const char *src, int ok)`
-- `jds_install` (function) `src/js_dynscript.c:186` `int jds_install(JSContext *ctx)`
-
-## src/js_embed.c
-Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `include/video_scan.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
-- `try_create_iframe_from_script` (function) `src/js_embed.c:88` `static int try_create_iframe_from_script(dom_index *idx,
-                                        ...` -- Scans an inline script body for `video[N]` or `video_data` assignment and extracts the first usable iframe src.
-- `jd_video_from_scripts` (function) `src/js_embed.c:205` `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts,
-                   ...`
-- `jd_inject_video_shim` (function) `src/js_embed.c:244` `jd_status jd_inject_video_shim(js_context *ctx)`
-- `jd_process_iframes` (function) `src/js_embed.c:255` `void jd_process_iframes(js_context *ctx, dom_index *idx,
-                        jd_fetch_fn fn, ...`
-
-## src/js_env.c
-Depends on: `include/anti_fp.h`, `include/js_crypto.h`, `include/js_env.h`, `include/js_sandbox.h`, `include/sha2.h`, `src/js_native_internal.h`
-- `primitives` (function) `src/js_env.c:6` `* the pure anti_fp primitives (one audited source of normalized constants);`
-- `wall_clock_ms` (function) `src/js_env.c:38` `static uint64_t wall_clock_ms(void)`
-- `monotonic_ms` (function) `src/js_env.c:44` `static double monotonic_ms(void)`
-- `m_date_now` (function) `src/js_env.c:52` `static JSValue m_date_now(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-- `m_perf_now` (function) `src/js_env.c:60` `static JSValue m_perf_now(JSContext *ctx, JSValueConst this_val,
-                          int ar...` -- performance.now: coarsened elapsed since the origin bound at install time, so * it never leaks the host uptime.
-- `m_date_now_exact` (function) `src/js_env.c:74` `static JSValue m_date_now_exact(JSContext *ctx, JSValueConst this_val,
-                          ...` -- Trusted-host clocks (owner decision 2026-10-26): 1 ms like a stock Firefox, no coarse grid, and *...
-- `m_perf_now_exact` (function) `src/js_env.c:80` `static JSValue m_perf_now_exact(JSContext *ctx, JSValueConst this_val,
-                          ...`
-- `m_noop` (function) `src/js_env.c:91` `static JSValue m_noop(JSContext *ctx, JSValueConst this_val,
-                      int argc, JSVa...`
-- `m_get_random_values` (function) `src/js_env.c:109` `static JSValue m_get_random_values(JSContext *ctx, JSValueConst this_val,
-                       ...`
-- `m_random_uuid` (function) `src/js_env.c:139` `static JSValue m_random_uuid(JSContext *ctx, JSValueConst this_val,
-                             ...`
-- `reject_named` (function) `src/js_env.c:158` `static JSValue reject_named(JSContext *ctx, const char *name, const char *msg)` -- Rejected promise carrying an Error of the given name (WebCrypto reports through DOMException * names; the engine has...
-- `m_subtle_digest` (function) `src/js_env.c:175` `static JSValue m_subtle_digest(JSContext *ctx, JSValueConst this_val,
-                           ...` -- crypto.subtle.digest(algorithm, data): a Promise of the ArrayBuffer digest.
-- `def_val` (function) `src/js_env.c:228` `static int def_val(JSContext *ctx, JSValueConst obj, const char *name, JSValue v)` -- Always takes ownership of v: JS_DefinePropertyValueStr consumes it (freeing it even when the define fails).
-- `def_str` (function) `src/js_env.c:234` `static int def_str(JSContext *ctx, JSValueConst obj, const char *name, const char *s)`
-- `def_int` (function) `src/js_env.c:238` `static int def_int(JSContext *ctx, JSValueConst obj, const char *name, int32_t n)`
-- `def_fn` (function) `src/js_env.c:242` `static int def_fn(JSContext *ctx, JSValueConst obj, const char *name,
-                  JSCFuncti...`
-- `build_languages` (function) `src/js_env.c:249` `static JSValue build_languages(JSContext *ctx, const char *langs)` -- navigator.languages: a sealed array built by splitting fp_accept_language() * (e.g. "en-US,en") on commas.
-- `m_branded` (function) `src/js_env.c:273` `static JSValue m_branded(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,
-   ...` -- if (JS_DefinePropertyValueUint32(ctx, arr, idx++, tok, JS_PROP_ENUMERABLE) < 0) { JS_FreeValue(ctx, arr); return...
-- `iface_obj` (function) `src/js_env.c:289` `static JSValue iface_obj(JSContext *ctx, JSValue members, const char *iface)` -- Turns `members` (taken) into a singleton of the interface: an empty object whose own private prototype holds them...
-- `build_navigator` (function) `src/js_env.c:325` `static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_override,
-        ...`
-- `build_screen` (function) `src/js_env.c:411` `static int build_screen(JSContext *ctx, JSValueConst global, int w, int h)`
-- `build_crypto` (function) `src/js_env.c:457` `static int build_crypto(JSContext *ctx, JSValueConst global)`
-- `build_perf_timing` (function) `src/js_env.c:472` `static int build_perf_timing(JSContext *ctx, JSValueConst perf)`
-- `build_perf_navigation` (function) `src/js_env.c:487` `static int build_perf_navigation(JSContext *ctx, JSValueConst perf)`
-- `build_performance` (function) `src/js_env.c:499` `static int build_performance(JSContext *ctx, JSValueConst global, int exact)`
-- `override_date_now` (function) `src/js_env.c:524` `static int override_date_now(JSContext *ctx, JSValueConst global, int exact)` -- Replaces the built-in Date.now with the coarsened version, non-writable and * non-configurable so a script cannot...
-- `make_readback` (function) `src/js_env.c:568` `static JSValue make_readback(JSContext *ctx, uint64_t key)`
-- `build_readback_obj` (function) `src/js_env.c:576` `static int build_readback_obj(JSContext *ctx, JSValueConst global,
-                              ...`
-- `je_install` (function) `src/js_env.c:589` `je_status je_install(js_context *ctx, int screen_w, int screen_h)`
-- `je_install_identity` (function) `src/js_env.c:593` `je_status je_install_identity(js_context *ctx, int screen_w, int screen_h,
-                      ...`
-- `je_install_identity_trusted` (function) `src/js_env.c:598` `je_status je_install_identity_trusted(js_context *ctx, int screen_w, int screen_h,
-              ...`
-- `je_install_canvas` (function) `src/js_env.c:619` `je_status je_install_canvas(js_context *ctx, uint64_t readback_key)`
-
-## src/js_event_model.c
-Depends on: `include/js_event_model.h`, `src/js_native_internal.h`
-- `jev_install` (function) `src/js_event_model.c:168` `int jev_install(js_context *jc)`
 
 
 Next: [API_p23.md](API_p23.md)

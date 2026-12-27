@@ -146,28 +146,28 @@ Previous: [KB_src_p12.md](KB_src_p12.md)
 - Layer: data_access
 - Language: c
 - Symbols:
-  - `cipher_for` (function, line 69) `static const EVP_CIPHER *cipher_for(ls_aead aead)`
-  - `argon2id_derive` (function, line 79) `static ls_status argon2id_derive(const uint8_t *pass, size_t pass_len,
-                          ...`
-  - `ls_derive_key` (function, line 108) `ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len,
-                        const...`
-  - `aead_encrypt` (function, line 117) `static ls_status aead_encrypt(const EVP_CIPHER *cipher, const uint8_t *key,
-                     ...`
-  - `aead_decrypt` (function, line 143) `static ls_status aead_decrypt(const EVP_CIPHER *cipher, const uint8_t *key,
-                     ...`
-  - `seal_core` (function, line 171) `static ls_status seal_core(const uint8_t *key, ls_aead aead, uint8_t kdf_id,
-                    ...`
-  - `decrypt_blob` (function, line 208) `static ls_status decrypt_blob(const uint8_t *key, const uint8_t *blob, size_t blob_len,
-         ...`
-  - `ls_seal` (function, line 239) `ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead,
-                  const uint8_t *p...`
-  - `ls_open` (function, line 252) `ls_status ls_open(const uint8_t key[LS_KEY_LEN],
-                  const uint8_t *blob, size_t bl...`
-  - `ls_seal_passphrase` (function, line 263) `ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead aead,
+  - `cipher_for` (function, line 72) `static const EVP_CIPHER *cipher_for(ls_aead aead)`
+  - `argon2id_derive` (function, line 82) `static ls_status argon2id_derive(uint8_t kdf_id, const uint8_t *pass, size_t pass_len,
           ...`
-  - `ls_open_passphrase` (function, line 284) `ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len,
+  - `ls_derive_key` (function, line 112) `ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len,
+                        const...`
+  - `aead_encrypt` (function, line 121) `static ls_status aead_encrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+  - `aead_decrypt` (function, line 147) `static ls_status aead_decrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+  - `seal_core` (function, line 175) `static ls_status seal_core(const uint8_t *key, ls_aead aead, uint8_t kdf_id,
+                    ...`
+  - `decrypt_blob` (function, line 212) `static ls_status decrypt_blob(const uint8_t *key, const uint8_t *blob, size_t blob_len,
+         ...`
+  - `ls_seal` (function, line 243) `ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead,
+                  const uint8_t *p...`
+  - `ls_open` (function, line 256) `ls_status ls_open(const uint8_t key[LS_KEY_LEN],
+                  const uint8_t *blob, size_t bl...`
+  - `ls_seal_passphrase` (function, line 267) `ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead aead,
+          ...`
+  - `ls_open_passphrase` (function, line 288) `ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len,
                         ...`
-  - `ls_free` (function, line 304) `void ls_free(uint8_t *buf, size_t len)`
+  - `ls_free` (function, line 308) `void ls_free(uint8_t *buf, size_t len)`
   - `_GNU_SOURCE` (macro, line 13) `#define _GNU_SOURCE`
   - `OSSL_KDF_PARAM_ARGON2_LANES` (macro, line 25) `#define OSSL_KDF_PARAM_ARGON2_LANES`
   - `OSSL_KDF_PARAM_ARGON2_MEMCOST` (macro, line 28) `#define OSSL_KDF_PARAM_ARGON2_MEMCOST`
@@ -178,15 +178,18 @@ Previous: [KB_src_p12.md](KB_src_p12.md)
   - `LS_VERSION` (macro, line 48) `#define LS_VERSION`
   - `LS_KDF_NONE` (macro, line 49) `#define LS_KDF_NONE`
   - `LS_KDF_ARGON2ID` (macro, line 50) `#define LS_KDF_ARGON2ID`
-  - `LS_ARGON2_T` (macro, line 53) `#define LS_ARGON2_T`
-  - `LS_ARGON2_M_KIB` (macro, line 54) `#define LS_ARGON2_M_KIB`
-  - `LS_ARGON2_P` (macro, line 55) `#define LS_ARGON2_P`
-  - `OFF_MAGIC` (macro, line 58) `#define OFF_MAGIC`
-  - `OFF_VERSION` (macro, line 59) `#define OFF_VERSION`
-  - `OFF_AEAD` (macro, line 60) `#define OFF_AEAD`
-  - `OFF_KDF` (macro, line 61) `#define OFF_KDF`
-  - `OFF_SALT` (macro, line 62) `#define OFF_SALT`
-  - `OFF_NONCE` (macro, line 63) `#define OFF_NONCE`
+  - `LS_KDF_ARGON2ID_PW` (macro, line 51) `#define LS_KDF_ARGON2ID_PW`
+  - `LS_ARGON2_T` (macro, line 54) `#define LS_ARGON2_T`
+  - `LS_ARGON2_M_KIB` (macro, line 55) `#define LS_ARGON2_M_KIB`
+  - `LS_ARGON2_PW_T` (macro, line 56) `#define LS_ARGON2_PW_T`
+  - `LS_ARGON2_PW_M_KIB` (macro, line 57) `#define LS_ARGON2_PW_M_KIB`
+  - `LS_ARGON2_P` (macro, line 58) `#define LS_ARGON2_P`
+  - `OFF_MAGIC` (macro, line 61) `#define OFF_MAGIC`
+  - `OFF_VERSION` (macro, line 62) `#define OFF_VERSION`
+  - `OFF_AEAD` (macro, line 63) `#define OFF_AEAD`
+  - `OFF_KDF` (macro, line 64) `#define OFF_KDF`
+  - `OFF_SALT` (macro, line 65) `#define OFF_SALT`
+  - `OFF_NONCE` (macro, line 66) `#define OFF_NONCE`
 - Depends on: `include/local_store.h`
 
 ## src/mask_cache.c
@@ -473,26 +476,6 @@ Previous: [KB_src_p12.md](KB_src_p12.md)
   - `MAX_PIC_BYTES` (macro, line 29) `#define MAX_PIC_BYTES`
   - `GET` (macro, line 300) `#define GET(v)`
 - Depends on: `include/audio_sink.h`, `include/media_decoder.h`, `include/mse_player.h`, `include/util.h`
-
-## src/mse_store.c
-- Doc: free_init_slot: if (s == NULL) return; for (uint32_t i = 0; i < s->ninit; ++i)...
-- Layer: data_access
-- Language: c
-- Symbols:
-  - `mst_open` (function, line 9) `void mst_open(mst_store *s, size_t max_bytes)`
-  - `mst_close` (function, line 15) `void mst_close(mst_store *s)`
-  - `copy` (function, line 23) `static uint8_t *copy(const uint8_t *d, size_t len)`
-  - `free_init_slot` (function, line 30) `static long free_init_slot(const mst_store *s)`
-  - `mst_set_init` (function, line 40) `mst_status mst_set_init(mst_store *s, const uint8_t *d, size_t len)`
-  - `drop` (function, line 55) `static void drop(mst_store *s, size_t from, size_t to)`
-  - `lower` (function, line 63) `static size_t lower(const mst_store *s, int64_t t)`
-  - `mst_add` (function, line 72) `mst_status mst_add(mst_store *s, int64_t start_us, int64_t end_us, int64_t offset_us,
-           ...`
-  - `mst_set_file` (function, line 98) `mst_status mst_set_file(mst_store *s, int64_t end_us, const uint8_t *d, size_t len)`
-  - `mst_remove` (function, line 114) `void mst_remove(mst_store *s, int64_t a_us, int64_t b_us)`
-  - `mst_find` (function, line 121) `long mst_find(const mst_store *s, int64_t t_us)`
-  - `mst_ranges` (function, line 130) `size_t mst_ranges(const mst_store *s, mst_range *out, size_t max)`
-- Depends on: `include/mse_store.h`
 
 
 Next: [KB_src_p14.md](KB_src_p14.md)

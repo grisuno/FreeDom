@@ -69,7 +69,7 @@ int jd_frag_push(js_context *ctx, const char *url, int replace);
 
 /* Reads and CLEARS the navigation the page's JS requested (globalThis.__navReq). Returns
  * 1 and copies the raw (unresolved) target into buf (bounded, NUL-terminated) with
- * *replace set from location.replace; returns 0 when no (non-empty) request is pending.
+ * *replace: bit 0 from location.replace, bit 1 when a script clicked a noreferrer link; returns 0 when no (non-empty) request is pending.
  * The caller MUST gate the raw target with ln_resolve before acting (Zero Trust). */
 int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace);
 

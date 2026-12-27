@@ -166,11 +166,24 @@ static void test_each_site_has_its_connections(void **state) {
     assert_true(atomic_load(&g_open) <= 16);
 }
 
+static void test_forget_closes_what_is_idle(void **state) {
+    (void)state;
+    long code;
+    sink k = { .n = 0 }, again = { .n = 0 };
+    assert_int_equal(get(g_port, "/f", &k, &code), CURLE_OK);
+    assert_true(atomic_load(&g_open) > 0);
+    xl_forget();
+    for (int i = 0; i < 100 && atomic_load(&g_open) != 0; ++i) usleep(20000);
+    assert_int_equal(atomic_load(&g_open), 0);
+    assert_int_equal(get(g_port, "/f", &again, &code), CURLE_OK);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_concurrent_callers_share_connections),
         cmocka_unit_test(test_errors_reach_the_caller),
         cmocka_unit_test(test_each_site_has_its_connections),
+        cmocka_unit_test(test_forget_closes_what_is_idle),
     };
     return cmocka_run_group_tests(tests, setup, NULL);
 }

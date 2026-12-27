@@ -50,6 +50,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`b`](modules/include.css_color.h.md#b) type_alias in `include/css_color.h`
 - [`b`](modules/src.css_select.c.md#b) type_alias in `src/css_select.c`
 - [`b`](modules/src.ext_api.c.md#b) type_alias in `src/ext_api.c`
+- [`b`](modules/src.profile.c.md#b) type_alias in `src/profile.c`
 - [`bar`](modules/include.video_controls.h.md#bar) type_alias in `include/video_controls.h`
 - [`basis`](modules/include.flex_layout.h.md#basis) type_alias in `include/flex_layout.h`
 - [`bbc_cache`](modules/include.blur_cache.h.md#bbc_cache) type_alias in `include/blur_cache.h`
@@ -177,6 +178,9 @@ Project types nested under the project types they derive from. External bases ar
 - [`cl_ctx`](modules/include.css_length.h.md#cl_ctx) struct in `include/css_length.h`
 - [`cl_lp`](modules/include.css_length.h.md#cl_lp) struct in `include/css_length.h`
 - [`cl_status`](modules/include.css_length.h.md#cl_status) enum in `include/css_length.h`
+- [`clg_list`](modules/include.cert_log.h.md#clg_list) struct in `include/cert_log.h`
+- [`clg_log`](modules/include.cert_log.h.md#clg_log) struct in `include/cert_log.h`
+- [`clg_receipt`](modules/include.cert_log.h.md#clg_receipt) struct in `include/cert_log.h`
 - [`close`](modules/include.chrome_layout.h.md#close) type_alias in `include/chrome_layout.h`
 - [`cls`](modules/src.dnr_regex.c.md#cls) struct in `src/dnr_regex.c`
 - [`cm_clip`](modules/include.css_mask.h.md#cm_clip) enum in `include/css_mask.h`
@@ -463,6 +467,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`fg_file`](modules/src.file_grant.c.md#fg_file) struct in `src/file_grant.c`
 - [`fg_set`](modules/include.file_grant.h.md#fg_set) type_alias in `include/file_grant.h`
 - [`fg_set`](modules/src.file_grant.c.md#fg_set) struct in `src/file_grant.c`
+- [`fh_doc`](modules/src.frame_host.c.md#fh_doc) struct in `src/frame_host.c`
 - [`fh_host`](modules/include.frame_host.h.md#fh_host) type_alias in `include/frame_host.h`
 - [`fh_host`](modules/include.ui.h.md#fh_host) struct in `include/ui.h`
 - [`fh_host`](modules/src.frame_host.c.md#fh_host) struct in `src/frame_host.c`
@@ -578,6 +583,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`hb_decision`](modules/include.hostblock.h.md#hb_decision) enum in `include/hostblock.h`
 - [`hb_list`](modules/include.hostblock.h.md#hb_list) enum in `include/hostblock.h`
 - [`hb_set`](modules/include.hostblock.h.md#hb_set) type_alias in `include/hostblock.h`
+- [`hb_set`](modules/include.ui.h.md#hb_set) struct in `include/ui.h`
 - [`hb_set`](modules/src.hostblock.c.md#hb_set) struct in `src/hostblock.c`
 - [`hb_status`](modules/include.hostblock.h.md#hb_status) enum in `include/hostblock.h`
 - [`hb_table`](modules/src.hostblock.c.md#hb_table) struct in `src/hostblock.c`
@@ -740,6 +746,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`key`](modules/include.data_refs.h.md#key) type_alias in `include/data_refs.h`
 - [`key`](modules/src.mask_cache.c.md#key) type_alias in `src/mask_cache.c`
 - [`key_ref`](modules/src.web_storage.c.md#key_ref) struct in `src/web_storage.c`
+- [`keyfile`](modules/src.profile.c.md#keyfile) struct in `src/profile.c`
 - [`kind`](modules/gui.bui_layout.h.md#kind) type_alias in `gui/bui_layout.h`
 - [`cm_layer.kind`](modules/include.css_mask.h.md#cm_layer-kind) type_alias in `include/css_mask.h`
 - [`css_pseudo_match.kind`](modules/include.css_select.h.md#css_pseudo_match-kind) type_alias in `include/css_select.h`
@@ -871,6 +878,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`css_attr_match.name`](modules/include.css_select.h.md#css_attr_match-name) type_alias in `include/css_select.h`
 - [`name`](modules/src.text_shape.c.md#name) type_alias in `src/text_shape.c`
 - [`name`](modules/src.zip_read.c.md#name) type_alias in `src/zip_read.c`
+- [`names`](modules/gui.bui_sites.c.md#names) struct in `gui/bui_sites.c`
 - [`cmq_container.names`](modules/include.css_mq.h.md#cmq_container-names) type_alias in `include/css_mq.h`
 - [`bx_bg_layer.nat_h`](modules/include.box_style.h.md#bx_bg_layer-nat_h) type_alias in `include/box_style.h`
 - [`lds_state.nav`](modules/include.load_status.h.md#lds_state-nav) type_alias in `include/load_status.h`
@@ -1214,6 +1222,8 @@ Project types nested under the project types they derive from. External bases ar
 - [`stp_kind`](modules/include.settings_page.h.md#stp_kind) enum in `include/settings_page.h`
 - [`stp_layout`](modules/include.settings_page.h.md#stp_layout) struct in `include/settings_page.h`
 - [`stp_list`](modules/include.settings_page.h.md#stp_list) enum in `include/settings_page.h`
+- [`stp_lists`](modules/include.settings_page.h.md#stp_lists) enum in `include/settings_page.h`
+- [`stp_lock`](modules/include.settings_page.h.md#stp_lock) enum in `include/settings_page.h`
 - [`stp_opt`](modules/include.settings_page.h.md#stp_opt) enum in `include/settings_page.h`
 - [`stp_rect`](modules/include.settings_page.h.md#stp_rect) struct in `include/settings_page.h`
 - [`stp_state`](modules/include.settings_page.h.md#stp_state) struct in `include/settings_page.h`
@@ -1353,6 +1363,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`uid`](modules/include.ext_msg.h.md#uid) type_alias in `include/ext_msg.h`
 - [`il_result.uid`](modules/include.image_loader.h.md#il_result-uid) type_alias in `include/image_loader.h`
 - [`ulocation`](modules/src.gpu_exec.c.md#ulocation) struct in `src/gpu_exec.c`
+- [`unlock_ui`](modules/gui.bui_unlock.c.md#unlock_ui) struct in `gui/bui_unlock.c`
 - [`url`](modules/include.css_import.h.md#url) type_alias in `include/css_import.h`
 - [`URL`](modules/src.js_url.c.md#url) class in `src/js_url.c`
 - [`url_ask`](modules/src.csp_match.c.md#url_ask) struct in `src/csp_match.c`

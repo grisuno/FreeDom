@@ -35,6 +35,9 @@ fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
  * (spec/frame_broker.md section 4); the window turns it on, the headless export keeps loads
  * synchronous. Set before the first fh_apply_top. */
 void fh_set_async(fh_host *h, int on);
+/* The page's own policies and Referrer Policy, copied: they rule the frames it embeds. 0, or -1 (no memory: no
+ * frame loads). */
+int fh_set_policy(fh_host *h, const char *csp, int rpolicy);
 
 /* The jar behind each frame's document.cookie (sf_document_cookie); NULL = none. */
 void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);
@@ -106,6 +109,8 @@ const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);
 
 /* The stream the markup of the frame loaded from `url` names (spec/video_pick.md), NULL = none. */
 const char *fh_frame_video(const fh_host *h, const char *url);
+/* The policies of that frame's document (csp_match.h), NULL = none. */
+const char *fh_frame_csp(const fh_host *h, const char *url);
 
 /* --- frames as windows (spec/frame_broker.md section 6) --- */
 

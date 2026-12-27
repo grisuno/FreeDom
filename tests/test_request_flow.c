@@ -120,6 +120,7 @@ static int (*g_hop_cb)(void *, const char *, const char *, const char *, long, c
 
 static rqm_dest g_dest = RQM_FETCH;
 static const char *g_from, *g_top, *g_nav;   /* who asks, the page in the address bar, the page left */
+static int g_opaque, g_apart;
 
 static sf_status ask(const char *method, const char *path, const char *body, const char *headers, long *code) {
     char url[256];
@@ -130,6 +131,8 @@ static sf_status ask(const char *method, const char *path, const char *body, con
     cfg.dest = g_dest;
     cfg.referrer_url = g_from;
     cfg.top_url = g_top;
+    cfg.opaque = g_opaque;
+    cfg.apart = g_apart;
     cfg.nav_from = g_nav;
     cfg.extra_headers = headers;
     cfg.hdr_cb = g_hdr_cb;
@@ -421,6 +424,47 @@ static void test_tor_circuit_of_each_site(void **state) {
 }
 
 /* SameSite: a page of another site cannot act with the user's session (spec/cookie.md 5). */
+/* A stranger inside the page can read what it fetches: it never gets the session of the page's site. */
+static void test_a_stranger_in_the_page_gets_no_session(void **state) {
+    (void)state;
+    static const char OWN[] = "https://127.0.0.1/page", EVIL[] = "https://localhost/ad";
+    static const struct { const char *from, *top; int opaque; rqm_dest dest; int open, strict, kept, apart; } T[] = {
+        { OWN,  OWN,   0, RQM_FETCH,  1, 1, 1, 0 },
+        { EVIL, OWN,   0, RQM_FETCH,  0, 0, 0, 0 },
+        { EVIL, OWN,   0, RQM_IMAGE,  0, 0, 0, 0 },
+        { OWN,  OWN,   1, RQM_FETCH,  0, 0, 0, 0 },       /* a sandboxed frame of the site itself */
+        { EVIL, OWN,   0, RQM_IFRAME, 1, 0, 1, 0 },       /* a document nobody there can read */
+        { OWN,  OWN,   1, RQM_IFRAME, 1, 0, 1, 0 },
+        { OWN,  OWN,   0, RQM_FETCH,  0, 0, 0, 1 },    /* the site framed by a stranger the site frames */
+        { EVIL, OWN,   0, RQM_IFRAME, 0, 0, 0, 1 },
+        { EVIL, EVIL, 0, RQM_FETCH, 1, 0, 1, 0 },       /* a third party in its own jar */
+        { EVIL, EVIL, 1, RQM_FETCH, 1, 0, 1, 0 },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof T[0]; ++i) {
+        g_top = T[i].top;
+        g_from = T[i].top;
+        g_dest = RQM_IFRAME;
+        S.extra = "Set-Cookie: sid=1; Path=/\r\nSet-Cookie: sidst=1; Path=/; SameSite=Strict\r\nSet-Cookie: put=; Path=/; Max-Age=0\r\n";
+        assert_int_equal(ask("GET", "/login", NULL, NULL, NULL), SF_OK);
+        g_from = T[i].from;
+        g_opaque = T[i].opaque;
+        g_apart = T[i].apart;
+        g_dest = T[i].dest;
+        S.extra = "Set-Cookie: put=1; Path=/\r\n";
+        assert_int_equal(ask("GET", "/secret", NULL, NULL, NULL), SF_OK);
+        assert_int_equal(has(0, "sid=1"), T[i].open);
+        assert_int_equal(has(0, "sidst=1"), T[i].strict);
+        if (T[i].opaque) assert_true(has(0, "Sec-Fetch-Site: cross-site") && !has(0, "Referer:"));
+        S.extra = "";
+        g_opaque = g_apart = 0;
+        g_from = T[i].top;
+        assert_int_equal(ask("GET", "/z", NULL, NULL, NULL), SF_OK);
+        assert_int_equal(has(0, "put=1"), T[i].kept);
+    }
+    g_top = g_from = NULL;
+    g_dest = RQM_FETCH;
+}
+
 static void test_same_site(void **state) {
     (void)state;
     static const char OWN[] = "https://127.0.0.1/page", EVIL[] = "https://localhost/";
@@ -433,10 +477,10 @@ static void test_same_site(void **state) {
         { NULL, EVIL, OWN,  "GET",  0, 0 },       /* a frame of a third party inside the site */
         { NULL, OWN,  EVIL, "GET",  0, 0 },       /* the site framed by another */
     };
-    g_dest = RQM_DOCUMENT;
     for (size_t i = 0; i < sizeof T / sizeof T[0]; ++i) {
         g_nav = g_from = NULL;
         g_top = T[i].top;
+        g_dest = g_top != NULL ? RQM_IFRAME : RQM_DOCUMENT;
         S.extra = "Set-Cookie: st=1; Path=/; HttpOnly; SameSite=Strict\r\nSet-Cookie: lx=1; Path=/; samesite=lax\r\n"
                   "Set-Cookie: open=1; Path=/\r\nSet-Cookie: dir=1; Path=/x/; SameSite=Strict\r\n";
         if (g_top != NULL) g_from = OWN;
@@ -506,6 +550,7 @@ int main(void) {
         cmocka_unit_test(test_clear_site_data),
         cmocka_unit_test(test_a_third_party_is_a_stranger_on_each_site),
         cmocka_unit_test(test_same_site),
+        cmocka_unit_test(test_a_stranger_in_the_page_gets_no_session),
         cmocka_unit_test(test_tor_circuit_of_each_site),
         cmocka_unit_test(test_redirect_memory_is_of_each_site),
         cmocka_unit_test(test_pure_rules),

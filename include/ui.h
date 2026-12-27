@@ -161,4 +161,9 @@ int ui_render_viewport_w(void);
  * when the profile is absent or unreadable. Never writes prefs. */
 int ui_persisted_prefs(prefs_state *out);
 
+/* The site lists the profile keeps sealed (spec/site_lists.md), added to those already read from
+ * files. Nothing without a profile or with a locked one. Never writes. */
+struct hb_set;
+void ui_persisted_sites(struct hb_set *hosts, struct hb_set *js_hosts);
+
 #endif /* FREEDOM_UI_H */

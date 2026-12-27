@@ -59,7 +59,7 @@ This community groups 8 file(s) rooted at `include` with dominant language c (co
 
 ## Connections
 
-- [EXTRACTED] depends_on community 17 <-> 5 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dbg_core.c imports include/dbg_core.h.
+- [EXTRACTED] depends_on community 17 <-> 4 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dbg_core.c imports include/dbg_core.h.
 
 ## Risks
 

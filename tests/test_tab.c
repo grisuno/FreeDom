@@ -2103,6 +2103,38 @@ static void test_js_navigation_relative_resolved(void **state) {
     tab_close(t);
 }
 
+/* <meta http-equiv=refresh>: where a page that has just loaded goes, or "" (spec/js_dom.md 7e.2). */
+static void refresh_goes(const char *head, const char *want) {
+    char h[768];
+    snprintf(h, sizeof h, "<html><head>%s</head><body>x<script>1</script></body></html>", head);
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, h, strlen(h), "https://example.com/a/b", 1, 0, 0, &p), TAB_OK);
+    assert_string_equal(p.nav_url != NULL ? p.nav_url : "", want);
+    if (want[0] != '\0') assert_int_equal(p.nav_replace, 1);
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+static void test_meta_refresh(void **state) {
+    (void)state;
+#define REFRESH(c) "<meta http-equiv=\"Refresh\" content=\"" c "\">"
+    refresh_goes(REFRESH("0;url=/c"), "https://example.com/c");
+    refresh_goes(REFRESH("0; URL = '/c?x=1' junk"), "https://example.com/c?x=1");
+    refresh_goes(REFRESH(" 0 https://example.org/d"), "https://example.org/d");
+    refresh_goes(REFRESH(".5,c"), "https://example.com/a/c");
+    refresh_goes("<base href='https://example.org/z/'>" REFRESH("0;url=c"), "https://example.org/z/c");
+    refresh_goes(REFRESH("nothing") REFRESH("0;url=/first") REFRESH("0;url=/second"), "https://example.com/first");
+    refresh_goes(REFRESH("30;url=/later"), "");
+    refresh_goes(REFRESH("0x;url=/c"), "");
+    refresh_goes(REFRESH("0;url=javascript:location='/js'"), "");
+    refresh_goes(REFRESH("0;url=http://example.com/plain"), "");
+    refresh_goes("<noscript>" REFRESH("0;url=/noscript") "</noscript>", "");
+    refresh_goes("<meta name=refresh content='0;url=/c'>", "");
+#undef REFRESH
+}
+
 /* Fail-closed gate: the parent rejects a downgrade / foreign-scheme nav (a fragment is
  * reported as a same-document fragment, spec/anchor.md 3b),
  * so a hostile or compromised worker cannot drive the browser off-policy. */
@@ -3959,6 +3991,7 @@ static const char OPEN_PAGE[] =
     "  var w = window.open('/popup?x=1','_blank');"
     "  window.open('javascript:alert(1)');"
     "  var n = window.open('/np','_blank','noopener');"
+    "  window.open('/nr','_blank','noreferrer');"
     "  document.getElementById('o').textContent = 'ret ' + String(w) + ' ' + r0 + ' ' + String(n)"
     "    + ' ' + w.closed + ' ' + typeof w.postMessage; });"
     "</script></body></html>";
@@ -3968,6 +4001,32 @@ static void open_page(int net, tab **t, tab_page *p) {
     tab_set_net_allowed(*t, net);
     assert_int_equal(tab_load_full(*t, OPEN_PAGE, sizeof OPEN_PAGE - 1,
                                    "https://site.test/dir/", 1, 0, 0, p), TAB_OK);
+}
+
+/* spec/req_meta.md: a script's click on a noreferrer link of this window. */
+static void test_a_quiet_link_clicked_by_a_script(void **state) {
+    (void)state;
+    static const char LINKS[] = "<body><a id=q rel='x NoReferrer' href=/q>q</a><a id=p referrerpolicy=no-referrer href=/p>p</a><a id=n href=/n>n</a></body>";
+    static const struct { const char *js, *url; int quiet, replace; } W[] = {
+        { "document.getElementById('q').click()", "https://site.test/q", 1, 0 },
+        { "document.getElementById('n').click()", "https://site.test/n", 0, 0 },
+        { "document.getElementById('p').click()", "https://site.test/p", 1, 0 },
+        { "document.getElementById('q').click();location.replace('/r')", "https://site.test/r", 0, 1 },
+    };
+    for (size_t i = 0; i < sizeof W / sizeof *W; ++i) {
+        char html[1024];
+        tab *t = NULL;
+        tab_page p;
+        assert_int_equal(tab_open(&t), TAB_OK);
+        tab_set_net_allowed(t, 1);
+        int n = snprintf(html, sizeof html, "%s<script>%s</script>", LINKS, W[i].js);
+        assert_int_equal(tab_load_full(t, html, (size_t)n, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+        assert_string_equal(p.nav_url, W[i].url);
+        assert_int_equal(p.nav_quiet, W[i].quiet);
+        assert_int_equal(p.nav_replace, W[i].replace);
+        tab_page_free(&p);
+        tab_close(t);
+    }
 }
 
 static void test_window_open_on_gesture_for_trusted_host(void **state) {
@@ -3989,7 +4048,9 @@ static void test_window_open_on_gesture_for_trusted_host(void **state) {
     assert_int_equal(c.nopen, 0);                       /* no gesture in a timer */
     tab_page_free(&c);
     assert_int_equal(tab_click(t, nid, &c), TAB_OK);
-    assert_int_equal(c.nopen, 2);                       /* javascript: dropped */
+    assert_int_equal(c.nopen, 3);                       /* javascript: dropped */
+    assert_string_equal(c.open_urls[2], "https://site.test/nr");
+    assert_int_equal(c.open_tokens[2], -1);             /* noreferrer: no proxy, no Referer */
     assert_string_equal(c.open_urls[0], "https://site.test/popup?x=1");
     assert_int_equal(c.open_tokens[0], 3);
     assert_string_equal(c.open_urls[1], "https://site.test/np");
@@ -4273,6 +4334,11 @@ static void test_blank_iframe_window_has_location(void **state) {
                    "false|true|/inner|true");
     expect_eval(t, "var c=document.createElement('iframe'); c.src='https://other.test/x'; document.body.appendChild(c);"
                    " (function(){ try{ return c.contentWindow.location.href; }catch(e){ return e.name; } })()+'|'+typeof c.contentWindow.eval", "SecurityError|undefined");
+    expect_eval(t, "var d=document.createElement('iframe'); d.srcdoc='<p id=q>hola</p>'; document.body.appendChild(d);"
+                   " [d.contentWindow.location.href, d.contentDocument.getElementById('q').textContent, d.contentWindow.eval('1+1')].join('|')",
+                "about:srcdoc|hola|2");
+    expect_eval(t, "var e=document.createElement('iframe'); e.setAttribute('sandbox','allow-scripts'); e.srcdoc='<p>x</p>'; document.body.appendChild(e);"
+                   " (function(){ try{ return e.contentWindow.location.href; }catch(x){ return x.name; } })()+'|'+e.contentDocument", "SecurityError|null");
     tab_close(t);
 }
 
@@ -6904,6 +6970,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_js_navigation_absolute),
         cmocka_unit_test(test_js_navigation_relative_resolved),
         cmocka_unit_test(test_js_navigation_unsafe_is_blocked),
+        cmocka_unit_test(test_meta_refresh),
         cmocka_unit_test(test_no_js_no_navigation),
         cmocka_unit_test(test_load_null_and_too_large),
         cmocka_unit_test_setup_teardown(test_repl_gets_command_line_api, setup_loaded, teardown),
@@ -6964,6 +7031,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_timer_navigation_reaches_parent),
         cmocka_unit_test(test_event_navigation_is_policy_gated),
         cmocka_unit_test(test_history_ops_reach_parent_and_popstate_returns),
+        cmocka_unit_test(test_a_quiet_link_clicked_by_a_script),
         cmocka_unit_test(test_window_open_on_gesture_for_trusted_host),
         cmocka_unit_test(test_window_open_absent_for_untrusted_host),
         cmocka_unit_test(test_window_proxy_messages_and_close),

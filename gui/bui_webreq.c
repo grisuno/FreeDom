@@ -137,6 +137,10 @@ int ext_hop(void *ctx, const char *from, const char *to, const char *method, lon
         r.redirect = to;
         (void)xh_gate_request(&g_gate, WR_BEFORE_REDIRECT, &r, 0, NULL, none, sizeof none);
     }
+    if (h->ask != NULL && !cspr_admits(h->ask, to, 1)) {
+        if (getenv("FREEDOM_TRACE_FETCH") != NULL) fprintf(stderr, "fetch[gui] %s -> redirect the page's policy refuses: %s\n", from, to);
+        return 1;
+    }
     if (net_host_refused(h->w, h->alive, to, h->page_trusted)) {
         if (getenv("FREEDOM_TRACE_FETCH") != NULL) fprintf(stderr, "fetch[gui] %s -> redirect to a blocked host: %s\n", from, to);
         /* A document goes there as a navigation of its own: refused, with the reason on the page. */

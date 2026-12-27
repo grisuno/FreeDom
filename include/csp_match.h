@@ -30,6 +30,9 @@ int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self
 /* An inline <script> or <style> (kind CSPM_SCRIPT or CSPM_STYLE) whose text is s[0..n). */
 int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who);
 
+/* The style="..." of an element, s[0..n). */
+int cspm_style_attr_ok(const char *list, const char *s, size_t n);
+
 /* eval, new Function, a timer given a string. / WebAssembly compilation. */
 int cspm_eval_ok(const char *list);
 int cspm_wasm_ok(const char *list);

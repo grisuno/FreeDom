@@ -1,11 +1,11 @@
 # `gui/bui_settings.c`
 
-> Source: [gui/bui_settings.c:1](../../gui/bui_settings.c#L1) | language `c` | coverage 18.8% | [API index](../index.md)
+> Source: [gui/bui_settings.c:1](../../gui/bui_settings.c#L1) | language `c` | coverage 17.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`settings_panel`](#settings_panel), [`host_pick`](#host_pick)
-- **Functions:** [`settings_page`](#settings_page), [`settings_exts_changed`](#settings_exts_changed), [`settings_free`](#settings_free), [`settings_open`](#settings_open), [`settings_field`](#settings_field), [`settings_field_changed`](#settings_field_changed), [`settings_press`](#settings_press), [`settings_hover`](#settings_hover), [`settings_focus_search`](#settings_focus_search), [`settings_key`](#settings_key), [`settings_paint`](#settings_paint)
+- **Functions:** [`settings_page`](#settings_page), [`settings_exts_changed`](#settings_exts_changed), [`logs_note`](#logs_note), [`settings_free`](#settings_free), [`settings_open`](#settings_open), [`settings_field`](#settings_field), [`settings_field_changed`](#settings_field_changed), [`settings_press`](#settings_press), [`settings_hover`](#settings_hover), [`settings_focus_search`](#settings_focus_search), [`settings_key`](#settings_key), [`settings_paint`](#settings_paint)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`SET_NOTE_MAX`](#set_note_max)
 
 ## Type Diagram
@@ -28,6 +28,9 @@ flowchart LR
     n_gui_bui_settings_c__settings_key(["settings_key"])
     n_gui_bui_settings_c__settings_field(["settings_field"])
     n_gui_bui_settings_c__settings_field_changed(["settings_field_changed"])
+    n_gui_bui_settings_c__logs_note(["logs_note"])
+    n_include_cert_log_h__clg_days_left["cert_log.clg_days_left"]
+    n_include_cert_log_h__clg_known["cert_log.clg_known"]
     n_gui_bui_settings_c__settings_open(["settings_open"])
     n_gui_bui_shared_h__panel_focus["bui_shared.panel_focus"]
     n_src_settings_page_c__stp_cat_from_query["settings_page.stp_cat_from_query"]
@@ -44,6 +47,8 @@ flowchart LR
     n_gui_bui_shared_h__panel_page["bui_shared.panel_page"]
     n_gui_bui_settings_c__settings_key --> n_gui_bui_settings_c__settings_field
     n_gui_bui_settings_c__settings_key --> n_gui_bui_settings_c__settings_field_changed
+    n_gui_bui_settings_c__logs_note -.-> n_include_cert_log_h__clg_days_left
+    n_gui_bui_settings_c__logs_note -.-> n_include_cert_log_h__clg_known
     n_gui_bui_settings_c__settings_open -.-> n_gui_bui_shared_h__panel_focus
     n_gui_bui_settings_c__settings_open -.-> n_src_settings_page_c__stp_cat_from_query
     n_gui_bui_settings_c__settings_press -.-> n_gui_bui_shared_h__content_geometry
@@ -65,7 +70,7 @@ flowchart LR
 
 ### `settings_panel`
 
-`struct` | [gui/bui_settings.c:15](../../gui/bui_settings.c#L15)
+`struct` | [gui/bui_settings.c:16](../../gui/bui_settings.c#L16)
 
 ```c
 struct settings_panel
@@ -77,7 +82,7 @@ struct settings_panel
 
 ### `host_pick`
 
-`struct` `const` | [gui/bui_settings.c:56](../../gui/bui_settings.c#L56)
+`struct` `const` | [gui/bui_settings.c:61](../../gui/bui_settings.c#L61)
 
 ```c
 typedef struct host_pick { const char *want; const char **v; size_t n, cap; } host_pick;
@@ -105,7 +110,7 @@ typedef struct host_pick { const char *want; const char **v; size_t n, cap; } ho
 
 ### `settings_exts_changed`
 
-`function` | [gui/bui_settings.c:105](../../gui/bui_settings.c#L105)
+`function` | [gui/bui_settings.c:110](../../gui/bui_settings.c#L110)
 
 ```c
 void settings_exts_changed(browser_window *w)
@@ -119,11 +124,34 @@ void settings_exts_changed(browser_window *w)
 
 ---
 
+<a id="logs_note"></a>
+
+### `logs_note`
+
+`function` `const` | [gui/bui_settings.c:129](../../gui/bui_settings.c#L129)
+
+```c
+const char *logs_note(char *out, size_t cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `char *`
+
+*Calls:* [`clg_days_left`](include.cert_log.h.md#clg_days_left), [`clg_known`](include.cert_log.h.md#clg_known)
+
+---
+
 <a id="settings_free"></a>
 
 ### `settings_free`
 
-`function` | [gui/bui_settings.c:425](../../gui/bui_settings.c#L425)
+`function` | [gui/bui_settings.c:508](../../gui/bui_settings.c#L508)
 
 ```c
 void settings_free(browser_window *w)
@@ -145,7 +173,7 @@ query names the category; 0 ok
 
 ### `settings_open`
 
-`function` | [gui/bui_settings.c:433](../../gui/bui_settings.c#L433)
+`function` | [gui/bui_settings.c:516](../../gui/bui_settings.c#L516)
 
 ```c
 int settings_open(browser_window *w, const char *query)
@@ -172,7 +200,7 @@ bui_settings.c: the native settings panel (spec/settings_page.md).
 
 ### `settings_field`
 
-`function` | [gui/bui_settings.c:451](../../gui/bui_settings.c#L451)
+`function` | [gui/bui_settings.c:536](../../gui/bui_settings.c#L536)
 
 ```c
 tf_field *settings_field(browser_window *w)
@@ -194,7 +222,7 @@ tf_field *settings_field(browser_window *w)
 
 ### `settings_field_changed`
 
-`function` | [gui/bui_settings.c:456](../../gui/bui_settings.c#L456)
+`function` | [gui/bui_settings.c:541](../../gui/bui_settings.c#L541)
 
 ```c
 void settings_field_changed(browser_window *w)
@@ -214,7 +242,7 @@ void settings_field_changed(browser_window *w)
 
 ### `settings_press`
 
-`function` | [gui/bui_settings.c:463](../../gui/bui_settings.c#L463)
+`function` | [gui/bui_settings.c:548](../../gui/bui_settings.c#L548)
 
 ```c
 void settings_press(browser_window *w, double x, double y)
@@ -236,7 +264,7 @@ void settings_press(browser_window *w, double x, double y)
 
 ### `settings_hover`
 
-`function` | [gui/bui_settings.c:475](../../gui/bui_settings.c#L475)
+`function` | [gui/bui_settings.c:560](../../gui/bui_settings.c#L560)
 
 ```c
 int settings_hover(browser_window *w, double x, double y)
@@ -260,7 +288,7 @@ int settings_hover(browser_window *w, double x, double y)
 
 ### `settings_focus_search`
 
-`function` | [gui/bui_settings.c:482](../../gui/bui_settings.c#L482)
+`function` | [gui/bui_settings.c:567](../../gui/bui_settings.c#L567)
 
 ```c
 void settings_focus_search(browser_window *w)
@@ -280,7 +308,7 @@ void settings_focus_search(browser_window *w)
 
 ### `settings_key`
 
-`function` | [gui/bui_settings.c:489](../../gui/bui_settings.c#L489)
+`function` | [gui/bui_settings.c:574](../../gui/bui_settings.c#L574)
 
 ```c
 int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)
@@ -306,7 +334,7 @@ int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, i
 
 ### `settings_paint`
 
-`function` | [gui/bui_settings.c:520](../../gui/bui_settings.c#L520)
+`function` | [gui/bui_settings.c:606](../../gui/bui_settings.c#L606)
 
 ```c
 void settings_paint(cairo_t *cr, browser_window *w, double top, double h)
@@ -347,7 +375,7 @@ something was installed, removed or switched
 
 ### `SET_NOTE_MAX`
 
-`macro` | [gui/bui_settings.c:13](../../gui/bui_settings.c#L13)
+`macro` | [gui/bui_settings.c:14](../../gui/bui_settings.c#L14)
 
 ```c
 #define SET_NOTE_MAX

@@ -1,8 +1,11 @@
 /* req_meta -- see include/req_meta.h and spec/req_meta.md. */
+#define _GNU_SOURCE
 #include "req_meta.h"
 #include "request_policy.h"
 
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 
@@ -279,6 +282,25 @@ rqm_rpolicy rqm_rp_from_html(const char *html, size_t n) {
     return last;
 }
 
+rqm_rpolicy rqm_rp_from_headers(const char *lines) {
+    static const char name[] = "referrer-policy:";
+    rqm_rpolicy last = RQM_RP_UNSET;
+    while (lines != NULL && *lines != '\0') {
+        const size_t n = strcspn(lines, "\n");
+        if (n >= sizeof name - 1 && strncasecmp(lines, name, sizeof name - 1) == 0) {
+            rqm_rpolicy p = rqm_rp_parse(lines + sizeof name - 1, n - (sizeof name - 1));
+            if (p != RQM_RP_UNSET) last = p;
+        }
+        lines += n + (lines[n] == '\n');
+    }
+    return last;
+}
+
+rqm_rpolicy rqm_rp_document(rqm_rpolicy header, const char *html, size_t n) {
+    rqm_rpolicy own = rqm_rp_from_html(html, n);
+    return own != RQM_RP_UNSET ? own : header;
+}
+
 int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
                int share, char *out, size_t cap) {
     if (out == NULL || cap < sizeof "null") return 0;
@@ -299,19 +321,93 @@ int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char
     return 1;
 }
 
-const char *rqm_take_dest(const char *block, rqm_dest *d) {
-    *d = RQM_FETCH;
+static int nonce_ch(char c) { return c > ' ' && c < 0x7f; }
+
+const char *rqm_take_ask(const char *block, rqm_ask *a) {
+    a->dest = RQM_FETCH;
+    a->inserted = 0;
+    a->own_rp = RQM_RP_UNSET;
+    a->nonce[0] = '\0';
     if (block == NULL || block[0] != ':') return block;
-    const char *eol = strchr(block, '\n');
-    size_t n = (eol != NULL) ? (size_t)(eol - block) + 1 : strlen(block);
+    const size_t n = strcspn(block, "\n"), name = strcspn(block, "+~=\n");
     for (int i = 0; i < RQM_DEST_COUNT; ++i) {
         if (i == RQM_DOCUMENT || i == RQM_IFRAME || i == RQM_WEBSOCKET) continue;
-        if (strlen(ROWS[i].line) == n && memcmp(block, ROWS[i].line, n) == 0) *d = (rqm_dest)i;
+        if (strlen(ROWS[i].line) - 1 == name && memcmp(block, ROWS[i].line, name) == 0) a->dest = (rqm_dest)i;
     }
-    return block + n;
+    size_t at = name;
+    if (at < n && block[at] == '+') { a->inserted = 1; ++at; }
+    if (at + 1 < n && block[at] == '~' && block[at + 1] > '0' && block[at + 1] < '0' + RQM_RP_COUNT) {
+        a->own_rp = block[at + 1] - '0';
+        at += 2;
+    }
+    if (at < n && block[at] == '=' && n - at - 1 < sizeof a->nonce) {
+        memcpy(a->nonce, block + at + 1, n - at - 1);
+        a->nonce[n - at - 1] = '\0';
+        for (const char *c = a->nonce; *c != '\0'; ++c)
+            if (!nonce_ch(*c)) { a->nonce[0] = '\0'; break; }
+    }
+    return block + n + (block[n] == '\n');
 }
 
-static _Thread_local rqm_ask g_ask = { RQM_FETCH, NULL, 0 };
+const char *rqm_take_dest(const char *block, rqm_dest *d) {
+    rqm_ask a = { .dest = RQM_FETCH };
+    const char *rest = rqm_take_ask(block, &a);
+    *d = a.dest;
+    return rest;
+}
+
+const char *rqm_ask_line(rqm_dest d, const char *nonce, int inserted, int own_rp, char out[RQM_NONCE_MAX + 16]) {
+    const char *line = rqm_dest_line(d);
+    size_t at = strlen(line) - 1, n = nonce != NULL ? strlen(nonce) : 0;
+    memcpy(out, line, at);
+    if (inserted) out[at++] = '+';
+    if (own_rp > RQM_RP_UNSET && own_rp < RQM_RP_COUNT) { out[at++] = '~'; out[at++] = (char)('0' + own_rp); }
+    int ok = n > 0 && n < RQM_NONCE_MAX;
+    for (size_t i = 0; ok && i < n; ++i) ok = nonce_ch(nonce[i]);
+    if (ok) {
+        out[at++] = '=';
+        memcpy(out + at, nonce, n);
+        at += n;
+    }
+    out[at++] = '\n';
+    out[at] = '\0';
+    return out;
+}
+
+int rqm_after_redirect(const char *initiator, const char *asked, int share, const char *headers, int *rpolicy,
+                       char said[RQM_REFERER_MAX]) {
+    if (!rqm_referer_policy(initiator, asked, share, (rqm_rpolicy)*rpolicy, said, RQM_REFERER_MAX)) {
+        *rpolicy = RQM_RP_NO_REFERRER;
+        return 0;
+    }
+    const rqm_rpolicy own = headers != NULL ? rqm_rp_from_headers(headers) : RQM_RP_UNSET;
+    if (own != RQM_RP_UNSET) *rpolicy = (int)own;
+    return 1;
+}
+
+int rqm_ask_rpolicy(const rqm_ask *a, int document) { return a->own_rp != RQM_RP_UNSET ? a->own_rp : document; }
+
+rqm_rpolicy rqm_rp_attr(const char *s, size_t n) { return s != NULL ? rp_token(s, n) : RQM_RP_UNSET; }
+
+int rqm_ask_own(rqm_ask *out, const rqm_ask *a) {
+    *out = *a;
+    out->initiator = a->initiator != NULL ? strdup(a->initiator) : NULL;
+    out->csp = a->csp != NULL ? strdup(a->csp) : NULL;
+    out->csp_self = a->csp_self != NULL ? strdup(a->csp_self) : NULL;
+    if ((a->initiator == NULL || out->initiator != NULL) && (a->csp == NULL || out->csp != NULL)
+        && (a->csp_self == NULL || out->csp_self != NULL)) return 0;
+    rqm_ask_free(out);
+    return -1;
+}
+
+void rqm_ask_free(rqm_ask *a) {
+    free((char *)(uintptr_t)a->initiator);
+    free((char *)(uintptr_t)a->csp);
+    free((char *)(uintptr_t)a->csp_self);
+    a->initiator = a->csp = a->csp_self = NULL;
+}
+
+static _Thread_local rqm_ask g_ask = { .dest = RQM_FETCH };
 
 rqm_ask rqm_set_ask(rqm_ask a) { rqm_ask old = g_ask; g_ask = a; return old; }
 rqm_ask rqm_get_ask(void)      { return g_ask; }

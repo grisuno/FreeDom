@@ -35,6 +35,7 @@
 #include "js_addons.h"
 #include "cookie.h"
 #include "csp_match.h"
+#include "csp_request.h"
 #include "js_clipboard.h"
 #include "js_cookie.h"
 #include "js_media.h"
@@ -172,6 +173,7 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
        TAG_MEDIA = 5, TAG_PREVIEW = 6, TAG_GL = 7,
        TAG_MSE = 8,
        TAG_COOKIE = 9,
+       TAG_POLICY = 14,   /* [len][policies]: the document's <meta> ones (spec/csp.md) */
        TAG_PAUSE = 13,    /* [len][state] -> [len][command], blocks until the user decides (spec/debugger.md) */
        TAG_PCM = 12,      /* [len][media bytes] -> mpc_set (spec/web_audio.md) */
        TAG_LAYOUT = 11,   /* [view] -> [words:size_t][int32 x words] (0 = refused), spec/js_geom.md 11 */
@@ -251,7 +253,12 @@ typedef struct child_state {
     jme_state      *mse;               /* SourceBuffer parsers of the page (spec/mse.md) */
     jau_state      *audio;             /* Web Audio contexts of the page (spec/web_audio.md) */
     char           *csp;               /* the page's policies, header and <meta>; NULL = none (spec/csp.md) */
+    int             who_rp;            /* its own referrerpolicy (rqm_rpolicy), 0 = the document's */
     cspm_asker      csp_who;           /* the element behind the subrequest going out */
+    uint8_t        *style_seen;        /* per dom handle: 0 not judged, 1 the policies admit this <style>, 2 they do not */
+    size_t          style_seen_n;
+    int             style_told;        /* the console heard of a refused style attribute */
+    uint64_t        style_gen;         /* dom_mutation_count they were last looked at */
     int             inline_on;         /* last OP_LOAD admitted inline handlers (only with net) */
     int             webgl;             /* last OP_LOAD offered WebGL (only with net) */
     char            frame_names[TAB_MAX_FRAME_NAMES + 8];  /* "null\nn\n\n" + named windows (frame_broker 11) */
@@ -405,6 +412,9 @@ struct tab {
     uint8_t       *ext_in;        /* WebExtension bundle for the next load only (owned, spec/webext.md) */
     size_t         ext_in_len;
     char          *page_url;      /* current page URL (owned): base that gates JS navigation */
+    int            header_rpolicy;  /* the header half of it, for the next load */
+    int            apart;         /* a stranger's page stands between it and the address bar */
+    int            opaque;        /* sandboxed out of its origin: its requests are nobody's */
     int            page_rpolicy;  /* its Referrer Policy (rqm_rpolicy, spec/req_meta.md) */
     tab_cookie_fn  cookie;       /* the jar behind document.cookie (trusted loads) */
     char          *cookie_top;   /* the page of the tab a frame is in, NULL = this is it */
@@ -418,6 +428,7 @@ struct tab {
     tab_media_fn   media_dec;      /* video frames for drawImage(video) (spec/media_frames.md) */
     int            live_frames;    /* the caller runs the iframes (tab_set_live_frames) */
     char          *csp;             /* the document's policies, NULL = none (spec/csp.md) */
+    char          *page_csp;        /* csp plus the document's own <meta> ones, NULL = it has none */
     int            inline_handlers; /* the document's policy admits inline handlers (spec/csp.md) */
     int            webgl;          /* WebGL served for trusted loads (spec/webgl.md) */
     char          *gpu_exe;        /* binary run with --gpu-process; NULL = fork only (tests) */
@@ -481,8 +492,12 @@ void child_base_forget(child_state *cs);
  * and judges a script of the source and a subrequest. */
 int child_csp_metas(child_state *cs);
 int child_csp_install(child_state *cs);
+/* What the policies refuse of the document's own style: a <style> stops counting, now or when a script writes it; a
+ * style="" of the source goes away. Without memory the page keeps none of it (-1). */
+int child_csp_styles(child_state *cs);
+int child_csp_style_attrs(child_state *cs);
 int child_csp_script_ok(child_state *cs, const hp_script *s);
-int child_csp_request_ok(child_state *cs, const char *url, const char *req_headers);
+int child_csp_request_ok(child_state *cs, const char *url, const rqm_ask *ask);
 const char *child_abs(child_state *cs, const char *url, char *out, size_t cap);
 int child_write_view(int wfd, child_state *cs, pv_view *v);
 int child_fetch(void *vctx, const char *method, const char *url,

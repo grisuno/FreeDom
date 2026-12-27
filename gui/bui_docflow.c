@@ -53,10 +53,10 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
     size_t *first = (size_t *)malloc(nbox * sizeof *first);
     size_t *endb = (size_t *)calloc(nbox, sizeof *endb);
     pv_box_def *vboxes = (pv_box_def *)malloc(nbox * sizeof *vboxes);
-    browser_window *vw = (browser_window *)malloc(sizeof *vw);
+    browser_window *vw = window_view(w);
     rc_oof_sub *subs = (rc_oof_sub *)calloc(nbox, sizeof *subs);
     if (first == NULL || endb == NULL || vboxes == NULL || vw == NULL || subs == NULL) {
-        free(first); free(endb); free(vboxes); free(vw); free(subs);
+        free(first); free(endb); free(vboxes); window_view_free(vw); free(subs);
         return;
     }
     for (size_t a = 0; a < nbox; ++a) first[a] = (size_t)-1;
@@ -84,7 +84,6 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
     }
 
     memcpy(vboxes, doc->boxes, nbox * sizeof *vboxes);
-    memcpy(vw, w, sizeof *vw);
     rd_doc vd = *doc;
     vd.boxes = vboxes;
     /* Page-level centring of the root (<html> max-width) is the PAGE's, not the
@@ -338,7 +337,7 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
 
     L->oof_sub = subs;
     L->noof_sub = nbox;
-    free(first); free(endb); free(vboxes); free(vw);
+    free(first); free(endb); free(vboxes); window_view_free(vw);
 }
 
 /* The lower edge of the rect (x, y, bw, bh) seen through m. */

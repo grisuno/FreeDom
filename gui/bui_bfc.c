@@ -180,19 +180,29 @@ int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key) {
     return (box >= 0 && (size_t)box < rd_box_count(doc)) ? box : -1;
 }
 
+browser_window *window_view(const browser_window *w) {
+    browser_window *v = (browser_window *)malloc(sizeof *v);
+    if (v != NULL) memcpy(v, w, sizeof *v);
+    return v;
+}
+
+void window_view_free(browser_window *v) {
+    if (v != NULL) explicit_bzero(v, sizeof *v);
+    free(v);
+}
+
 double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc,
                         size_t start, size_t end, int key, int fbx, double col_w, double top, int valign) {
     size_t n = end - start, nbox = rd_box_count(doc);
     rd_block *blk = (rd_block *)calloc(n, sizeof *blk);
     pv_box_def *boxes = (pv_box_def *)calloc(nbox, sizeof *boxes);
     int *run_of_box = (int *)calloc(nbox, sizeof *run_of_box);
-    browser_window *vw = (browser_window *)malloc(sizeof *vw);
+    browser_window *vw = window_view(w);
     rc_layout *Ls = (rc_layout *)malloc(sizeof *Ls);
     double h = -1.0;
     if (blk != NULL && boxes != NULL && run_of_box != NULL && vw != NULL && Ls != NULL) {
         memcpy(blk, doc->blocks + start, n * sizeof *blk);
         memcpy(boxes, doc->boxes, nbox * sizeof *boxes);
-        memcpy(vw, w, sizeof *vw);
         rd_doc vd = *doc;
         vd.blocks = blk;
         vd.count = n;
@@ -220,7 +230,7 @@ double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_d
         }
         rc_free(Ls);
     }
-    free(blk); free(boxes); free(run_of_box); free(vw); free(Ls);
+    free(blk); free(boxes); free(run_of_box); window_view_free(vw); free(Ls);
     return h;
 }
 

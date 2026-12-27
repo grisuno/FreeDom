@@ -107,7 +107,7 @@ size_t addons_list(browser_window *w, ext_entry *out, size_t cap)
 
 ### `addons_enable`
 
-`function` | [gui/bui_addons.c:235](../../gui/bui_addons.c#L235)
+`function` | [gui/bui_addons.c:236](../../gui/bui_addons.c#L236)
 
 ```c
 int addons_enable(browser_window *w, const ext_entry *e, int on)
@@ -133,7 +133,7 @@ int addons_enable(browser_window *w, const ext_entry *e, int on)
 
 ### `addons_remove`
 
-`function` | [gui/bui_addons.c:248](../../gui/bui_addons.c#L248)
+`function` | [gui/bui_addons.c:249](../../gui/bui_addons.c#L249)
 
 ```c
 addons_removed addons_remove(browser_window *w, const ext_entry *e)
@@ -156,7 +156,7 @@ addons_removed addons_remove(browser_window *w, const ext_entry *e)
 
 ### `addons_free`
 
-`function` | [gui/bui_addons.c:318](../../gui/bui_addons.c#L318)
+`function` | [gui/bui_addons.c:319](../../gui/bui_addons.c#L319)
 
 ```c
 void addons_free(browser_window *w)
@@ -176,7 +176,7 @@ void addons_free(browser_window *w)
 
 ### `addons_offer`
 
-`function` | [gui/bui_addons.c:382](../../gui/bui_addons.c#L382)
+`function` | [gui/bui_addons.c:383](../../gui/bui_addons.c#L383)
 
 ```c
 int addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why)
@@ -206,7 +206,7 @@ Not one: 0, bytes stay the caller's and *why is a fixed sentence.
 
 ### `addons_offer_file`
 
-`function` | [gui/bui_addons.c:386](../../gui/bui_addons.c#L386)
+`function` | [gui/bui_addons.c:387](../../gui/bui_addons.c#L387)
 
 ```c
 int addons_offer_file(browser_window *w, const char *path, const char **why)
@@ -230,7 +230,7 @@ int addons_offer_file(browser_window *w, const char *path, const char **why)
 
 ### `addons_press`
 
-`function` | [gui/bui_addons.c:445](../../gui/bui_addons.c#L445)
+`function` | [gui/bui_addons.c:446](../../gui/bui_addons.c#L446)
 
 ```c
 int addons_press(browser_window *w, double x, double y)
@@ -258,7 +258,7 @@ int addons_press(browser_window *w, double x, double y)
 
 ### `addons_hover`
 
-`function` | [gui/bui_addons.c:457](../../gui/bui_addons.c#L457)
+`function` | [gui/bui_addons.c:458](../../gui/bui_addons.c#L458)
 
 ```c
 int addons_hover(browser_window *w, double x, double y)
@@ -286,7 +286,7 @@ int addons_hover(browser_window *w, double x, double y)
 
 ### `addons_escape`
 
-`function` | [gui/bui_addons.c:465](../../gui/bui_addons.c#L465)
+`function` | [gui/bui_addons.c:466](../../gui/bui_addons.c#L466)
 
 ```c
 int addons_escape(browser_window *w)
@@ -312,7 +312,7 @@ css_cursor, -1 not over the panel
 
 ### `addons_deliver`
 
-`function` | [gui/bui_addons.c:478](../../gui/bui_addons.c#L478)
+`function` | [gui/bui_addons.c:479](../../gui/bui_addons.c#L479)
 
 ```c
 int addons_deliver(browser_window *w, fetch_job *j)
@@ -335,7 +335,7 @@ int addons_deliver(browser_window *w, fetch_job *j)
 
 ### `addons_store_state`
 
-`function` | [gui/bui_addons.c:525](../../gui/bui_addons.c#L525)
+`function` | [gui/bui_addons.c:526](../../gui/bui_addons.c#L526)
 
 ```c
 int addons_store_state(const browser_window *w)
@@ -359,7 +359,7 @@ int addons_store_state(const browser_window *w)
 
 ### `addons_store_click`
 
-`function` | [gui/bui_addons.c:531](../../gui/bui_addons.c#L531)
+`function` | [gui/bui_addons.c:532](../../gui/bui_addons.c#L532)
 
 ```c
 void addons_store_click(browser_window *w)
@@ -383,7 +383,7 @@ store chip: 0 none, 1 add, 2 remove
 
 ### `addons_from_page`
 
-`function` | [gui/bui_addons.c:552](../../gui/bui_addons.c#L552)
+`function` | [gui/bui_addons.c:553](../../gui/bui_addons.c#L553)
 
 ```c
 void addons_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page)
@@ -410,7 +410,7 @@ the same, from the disk
 
 ### `addons_step`
 
-`function` | [gui/bui_addons.c:584](../../gui/bui_addons.c#L584)
+`function` | [gui/bui_addons.c:585](../../gui/bui_addons.c#L585)
 
 ```c
 int addons_step(browser_window *w, uint64_t now)
@@ -437,7 +437,7 @@ int addons_step(browser_window *w, uint64_t now)
 
 ### `addons_paint`
 
-`function` | [gui/bui_addons.c:635](../../gui/bui_addons.c#L635)
+`function` | [gui/bui_addons.c:636](../../gui/bui_addons.c#L636)
 
 ```c
 void addons_paint(cairo_t *cr, browser_window *w)
@@ -458,7 +458,7 @@ void addons_paint(cairo_t *cr, browser_window *w)
 
 ### `addons_arm_wait`
 
-`function` | [gui/bui_addons.c:675](../../gui/bui_addons.c#L675)
+`function` | [gui/bui_addons.c:676](../../gui/bui_addons.c#L676)
 
 ```c
 int addons_arm_wait(const browser_window *w, uint64_t now)

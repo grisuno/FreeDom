@@ -88,7 +88,7 @@
 
 ### `cancels`
 
-`function` | [src/js_dom_ext.c:1002](../../src/js_dom_ext.c#L1002)
+`function` | [src/js_dom_ext.c:1004](../../src/js_dom_ext.c#L1004)
 
 ```c
 * toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);
@@ -108,7 +108,7 @@
 
 ### `focus`
 
-`function` | [src/js_dom_ext.c:1368](../../src/js_dom_ext.c#L1368)
+`function` | [src/js_dom_ext.c:1370](../../src/js_dom_ext.c#L1370)
 
 ```c
 * focus() did nothing and activeElement was always <body>. */ static const char JDX_FOCUS_SHIM[] ...
@@ -122,7 +122,7 @@
 
 ### `jdx_install`
 
-`function` | [src/js_dom_ext.c:1493](../../src/js_dom_ext.c#L1493)
+`function` | [src/js_dom_ext.c:1495](../../src/js_dom_ext.c#L1495)
 
 ```c
 int jdx_install(JSContext *ctx)
@@ -142,7 +142,7 @@ int jdx_install(JSContext *ctx)
 
 ### `jd_install_geolocation`
 
-`function` | [src/js_dom_ext.c:1503](../../src/js_dom_ext.c#L1503)
+`function` | [src/js_dom_ext.c:1505](../../src/js_dom_ext.c#L1505)
 
 ```c
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)
@@ -167,7 +167,7 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 ### `jd_install_indexeddb`
 
-`function` | [src/js_dom_ext.c:1520](../../src/js_dom_ext.c#L1520)
+`function` | [src/js_dom_ext.c:1522](../../src/js_dom_ext.c#L1522)
 
 ```c
 jd_status jd_install_indexeddb(js_context *ctx)
@@ -189,7 +189,7 @@ jd_status jd_install_indexeddb(js_context *ctx)
 
 ### `jd_parser_script`
 
-`function` | [src/js_dom_ext.c:1527](../../src/js_dom_ext.c#L1527)
+`function` | [src/js_dom_ext.c:1529](../../src/js_dom_ext.c#L1529)
 
 ```c
 void jd_parser_script(js_context *ctx, const char *src, int ok)

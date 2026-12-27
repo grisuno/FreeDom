@@ -232,7 +232,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
     if (ok && cs->js != NULL)
         (void)jd_take_nav_request(cs->js, navbuf, sizeof navbuf, &rep);
     size_t navlen = strlen(navbuf);
-    int32_t nav_replace = rep ? 1 : 0;
+    int32_t nav_replace = rep;
     int32_t next_ms = child_next_timer_ms(cs);
     if (tab_write_full(wfd, &rtag, 1) == 0 && tab_write_full(wfd, &k, sizeof k) == 0 && ok) {
         (void)((unchanged
@@ -908,6 +908,9 @@ void tab_worker_run(int rfd, int wfd) {
             size_t cslen = 0;
             free(cs.csp);
             cs.csp = NULL;
+            free(cs.style_seen);                 /* verdicts of the document that goes away */
+            cs.style_seen = NULL;
+            cs.style_seen_n = 0;
             if (tab_read_full(rfd, &cslen, sizeof cslen) != 0 || cslen > CSPM_LIST_MAX) { stored_free(storage); free(url); break; }
             if (cslen != 0) {
                 if ((cs.csp = (char *)calloc(cslen + 1, 1)) == NULL || tab_read_full(rfd, cs.csp, cslen) != 0) {

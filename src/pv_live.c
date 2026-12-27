@@ -841,6 +841,7 @@ static pv_status build_tree(const hp_document *doc, int js_enabled, int reader,
                     size_t tl = 0;
                     const lxb_char_t *tok = lxb_dom_element_get_attribute(el, (const lxb_char_t *)"data-fzf", 8, &tl);
                     int nth = parse_dim(tok, tl);   /* its token tells it from another frame of the same src */
+                    if (pv_frame_srcdoc(n)) { src = (const lxb_char_t *)"#"; sl = 1; }   /* written in the page: its address is the page's */
                     char id[16] = "";
                     if (nth > 0) snprintf(id, sizeof id, "%d:", nth);
                     int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%s%.*s", id,

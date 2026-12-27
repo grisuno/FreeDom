@@ -150,11 +150,23 @@ static void test_headers(void **state) {
     free(l);
 }
 
+static void test_style_attribute(void **state) {
+    (void)state;
+#define A(l) cspm_style_attr_ok(l, "color:red", 9)
+    assert_true(A(NULL) && A("img-src 'none'") && A("style-src 'unsafe-inline'"));
+    assert_false(A("style-src 'self'"));
+    assert_false(A("default-src 'self'"));
+    assert_false(A("style-src 'unsafe-inline' 'nonce-x'"));
+    assert_true(A("style-src 'none'; style-src-attr 'unsafe-inline'"));
+    assert_false(A("style-src 'unsafe-inline', style-src 'self'"));
+#undef A
+}
+
 int main(void) {
     const struct CMUnitTest t[] = {
         cmocka_unit_test(test_no_policy_admits), cmocka_unit_test(test_fallback_chain), cmocka_unit_test(test_sources),
         cmocka_unit_test(test_nonce_and_strict_dynamic), cmocka_unit_test(test_worker_strict_dynamic), cmocka_unit_test(test_inline), cmocka_unit_test(test_eval),
-        cmocka_unit_test(test_headers),
+        cmocka_unit_test(test_headers), cmocka_unit_test(test_style_attribute),
     };
     return cmocka_run_group_tests(t, NULL, NULL);
 }

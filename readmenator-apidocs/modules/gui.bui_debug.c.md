@@ -90,7 +90,7 @@ The debugger (bui_debug.c, spec/debugger.md).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`debug_fd`](#debug_fd) (gui/bui_shared.h:1144).
+> **Inherited:** Documentation from [`debug_fd`](#debug_fd) (gui/bui_shared.h:1169).
 
 ---
 
@@ -114,7 +114,7 @@ Freebug opened or closed: with it closed nothing stops
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`debug_is_on`](#debug_is_on) (gui/bui_shared.h:1149).
+> **Inherited:** Documentation from [`debug_is_on`](#debug_is_on) (gui/bui_shared.h:1174).
 
 *Called by:* [`debug_arm`](#debug_arm)
 
@@ -140,7 +140,7 @@ only this page stops; any other goes on
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`debug_stopped`](#debug_stopped) (gui/bui_shared.h:1152).
+> **Inherited:** Documentation from [`debug_stopped`](#debug_stopped) (gui/bui_shared.h:1177).
 
 *Called by:* [`debug_key`](#debug_key)
 
@@ -164,7 +164,7 @@ poll it, then debug_wake; -1 = none
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`debug_wake`](#debug_wake) (gui/bui_shared.h:1145).
+> **Inherited:** Documentation from [`debug_wake`](#debug_wake) (gui/bui_shared.h:1170).
 
 *Calls:* [`freebug_debug_changed`](gui.bui_shared.h.md#freebug_debug_changed), [`redraw`](gui.bui_shared.h.md#redraw), [`read`](src.shims.dom_more.js.md#read)
 
@@ -188,7 +188,7 @@ once per turn of the loop
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`debug_reload`](#debug_reload) (gui/bui_shared.h:1147).
+> **Inherited:** Documentation from [`debug_reload`](#debug_reload) (gui/bui_shared.h:1172).
 
 *Calls:* [`debug_watch`](#debug_watch), [`load_current`](gui.bui_shared.h.md#load_current)
 
@@ -213,7 +213,7 @@ the page again, stoppable from its first script
 | `w` | `browser_window *` |  |  |
 | `open` | `int` |  |  |
 
-> **Inherited:** Documentation from [`debug_watch`](#debug_watch) (gui/bui_shared.h:1148).
+> **Inherited:** Documentation from [`debug_watch`](#debug_watch) (gui/bui_shared.h:1173).
 
 *Called by:* [`debug_reload`](#debug_reload)
 
@@ -238,7 +238,7 @@ before t loads
 | `w` | `browser_window *` |  |  |
 | `t` | `tab *` |  |  |
 
-> **Inherited:** Documentation from [`debug_on_screen`](#debug_on_screen) (gui/bui_shared.h:1151).
+> **Inherited:** Documentation from [`debug_on_screen`](#debug_on_screen) (gui/bui_shared.h:1176).
 
 *Called by:* [`debug_arm`](#debug_arm)
 
@@ -286,7 +286,7 @@ what a stopped script shows, NULL = none is
 | `text` | `char *` |  |  |
 | `n` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`debug_answer`](#debug_answer) (gui/bui_shared.h:1153).
+> **Inherited:** Documentation from [`debug_answer`](#debug_answer) (gui/bui_shared.h:1178).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -317,7 +317,7 @@ int debug_has_break(const browser_window *w, const char *file, size_t flen, int 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`debug_has_break`](#debug_has_break) (gui/bui_shared.h:1155).
+> **Inherited:** Documentation from [`debug_has_break`](#debug_has_break) (gui/bui_shared.h:1180).
 
 *Calls:* [`dbg_breaks_has`](include.dbg_core.h.md#dbg_breaks_has)
 
@@ -392,7 +392,7 @@ DBG_CMD_*
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`debug_key`](#debug_key) (gui/bui_shared.h:1154).
+> **Inherited:** Documentation from [`debug_key`](#debug_key) (gui/bui_shared.h:1179).
 
 *Calls:* [`debug_answer`](#debug_answer), [`debug_stopped`](#debug_stopped)
 

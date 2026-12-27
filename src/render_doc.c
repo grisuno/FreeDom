@@ -9,6 +9,7 @@
  * prepended whenever the page declares images while the capability is off.
  */
 
+#include "req_meta.h"
 #include "render_doc.h"
 
 #include "box_style.h"
@@ -190,6 +191,7 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->img_h_css = 0;
     b->img_inline = 0;
     b->img_lazy = 0;
+    b->img_rp = 0;
     b->img_strut = 0;
     b->box_mw = 0;
     b->box_mw_pct = 0;
@@ -514,7 +516,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
     d->scroll_pad_top = (view != NULL) ? (double)view->scroll_pad_top : 0.0;
     d->scroll_pad_bottom = (view != NULL) ? (double)view->scroll_pad_bottom : 0.0;
     d->author_css = caps.css ? 1 : 0;
-    if (pv_canvas_count(view) > 0 || (view != NULL && (view->links.n > 0 || view->links.nblank > 0 || view->data.n > 0 || view->motion.nnode > 0))) {
+    if (pv_canvas_count(view) > 0 || (view != NULL && (view->links.n > 0 || view->links.nblank > 0 || view->links.npolicy > 0 || view->data.n > 0 || view->motion.nnode > 0))) {
         d->canv = pv_new();
         if (d->canv != NULL) (void)pv_links_copy(&d->canv->links, &view->links);
         if (d->canv != NULL) (void)cmo_table_copy(&d->canv->motion, &view->motion);
@@ -625,6 +627,8 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                     ib->img_h_css = r->img_h_css;
                     ib->img_inline = r->img_inline;
                     ib->img_lazy = r->img_lazy;
+                    ib->img_rp = pv_links_policy(&view->links, 1, r->src);
+                    d->own_rp |= ib->img_rp != 0;
                 }
                 break;
             }
@@ -930,6 +934,16 @@ const char *rd_image_url(const rd_doc *d, const char *url) {
     return dr_is_ref(url) ? dr_find(d != NULL && d->canv != NULL ? &d->canv->data : NULL, url) : url;
 }
 
+int rd_image_rpolicy(const rd_doc *d, const char *url) {
+    int rp = 0;
+    for (size_t i = 0; d != NULL && d->own_rp && url != NULL && i < d->count; ++i) {
+        const rd_block *b = &d->blocks[i];
+        if (b->kind != RD_IMAGE || b->img_rp == 0 || b->href == NULL || strcmp(b->href, url) != 0) continue;
+        if (rp == 0 || b->img_rp == RQM_RP_NO_REFERRER) rp = b->img_rp;
+    }
+    return rp;
+}
+
 const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href) {
     int32_t node = pv_canvas_src_node(href);
     return (d != NULL && node >= 0) ? pv_canvas_find(d->canv, node) : NULL;
@@ -941,6 +955,10 @@ const char *rd_link_of(const rd_doc *d, dom_node_id node) {
 
 int rd_link_blank(const rd_doc *d, const char *href) {
     return (d != NULL && d->canv != NULL) ? pv_links_is_blank(&d->canv->links, href) : 0;
+}
+
+int rd_link_rpolicy(const rd_doc *d, const char *href) {
+    return (d != NULL && d->canv != NULL) ? pv_links_policy(&d->canv->links, 0, href) : 0;
 }
 
 size_t rd_count(const rd_doc *d) {

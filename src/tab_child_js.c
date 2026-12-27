@@ -455,6 +455,17 @@ void child_ext_inject(child_state *cs, uint16_t ext, const char *data, size_t le
     jsl_free(d);
 }
 
+/* The document of an <iframe> nobody runs, read for its video: frame-src rules it too (spec/csp.md). */
+static int child_frame_fetch(void *ctx, const char *method, const char *url, const char *body, size_t body_len,
+                             const char *req_headers, int *out_status, char **out_body, size_t *out_body_len,
+                             char **out_ctype, char **out_headers) {
+    child_state *cs = (child_state *)ctx;
+    char abs[URL_MAX_LEN];
+    const char *to = child_abs(cs, url, abs, sizeof abs);
+    if (to == NULL || !cspm_url_ok(cs->csp, CSPM_FRAME, to, cs->page_url, NULL, 0)) return -1;
+    return child_fetch(ctx, method, url, body, body_len, req_headers, out_status, out_body, out_body_len, out_ctype, out_headers);
+}
+
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int run_js, int net, int reader, int prefers_dark,
                               int css, int viewport_w, const char *page_url,
@@ -496,7 +507,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     size_t wxn = 0;
     wx_item *wxi = ok ? child_ext_decode(cs, &wxn) : NULL;
     if (ok && !css && cs->ext_css_len > 0) child_ext_css_compose(cs);
-    if (ok && net && run_js) ok = child_csp_metas(cs) == 0;
+    if (ok && ((net && run_js) || css)) ok = child_csp_metas(cs) == 0 && child_csp_styles(cs) == 0 && child_csp_style_attrs(cs) == 0;
     if (ok && css) {
         /* External stylesheets (Hito 27) come before the scripts, as a browser
          * fetches them. Independent of run_js: author CSS needs no JS. The parent
@@ -663,6 +674,8 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                 if (scripts[i].src != NULL) jd_parser_script(cs->js, scripts[i].src, 0);
                 continue;
             }
+            cs->who_rp = (int)rqm_rp_attr(scripts[i].rpolicy, scripts[i].rpolicy != NULL ? strlen(scripts[i].rpolicy) : 0);
+            cs->csp_who.nonce = scripts[i].nonce;        /* its own download, and its graph's */
             /* Module policy by trust (plan B6): a host that can load modules (net)
              * skips the nomodule fallbacks, as a module-capable browser does; one that
              * cannot skips EXTERNAL modules and runs the author's nomodule fallback. */
@@ -814,6 +827,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                 js_result_free(&pr0);
             }
             clock_gettime(CLOCK_MONOTONIC, &pt0);
+            if (!scripts[i].module) { cs->csp_who.nonce = NULL; cs->who_rp = 0; }
             js_status es = scripts[i].module
                 ? js_eval_module(cs->js, code, code_len, sname, &r)
                 : js_eval_named_at(cs->js, code, code_len, sname, sline, &r);
@@ -875,6 +889,8 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             js_result_free(&fr);
             (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS); /* drain deferred promise jobs */
         }
+        cs->who_rp = 0;
+        cs->csp_who.nonce = NULL;                        /* the scripts it pointed into go away */
         child_ext_run(cs, wxi, wxn, WX_RUN_IDLE);
         /* Deferred XHR/fetch: the parent ran them in parallel; settle what arrives in time
          * before the first view, the rest lands on later ticks. */
@@ -912,7 +928,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
          * video URLs (.m3u8), and create <video> elements in the DOM for any
          * found. */
         if (cs->idx != NULL && !cs->live_frames)
-            jd_process_iframes(cs->js, cs->idx, child_fetch, cs);
+            jd_process_iframes(cs->js, cs->idx, child_frame_fetch, cs);
         /* Close the network window: no XHR/fetch outside the load script phase. */
         cs->net_active = 0;
         /* Every later task (timer, handler, REPL) gets its own budget: Firefox's slow-script
@@ -922,7 +938,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
          * reload). Raw and unresolved: the parent gates it (Zero Trust). */
         int rep = 0;
         (void)jd_take_nav_request(cs->js, navbuf, sizeof navbuf, &rep);
-        nav_replace = rep ? 1 : 0;
+        nav_replace = rep;
     } else {
         /* Scripts were extracted for native video extraction but not executed
          * (run_js == 0). Free them explicitly since hp_free_scripts is inside

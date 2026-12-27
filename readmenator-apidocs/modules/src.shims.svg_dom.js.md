@@ -185,8 +185,6 @@ get unitType() { const o = owner.get(this), m = parse(o.e.getAttribute(o.attr) |
 
 **Returns:** `get`
 
-*Calls:* [`parse`](src.shims.tracks.js.md#parse)
-
 <a id="svglength-value"></a>
 
 #### `SVGLength.value`
@@ -235,8 +233,6 @@ get valueInSpecifiedUnits() { const o = owner.get(this), m = parse(o.e.getAttrib
 
 **Returns:** `get`
 
-*Calls:* [`parse`](src.shims.tracks.js.md#parse)
-
 *Called by:* [`SVGLength.valueInSpecifiedUnits`](#svglength-valueinspecifiedunits)
 
 <a id="svglength-valueinspecifiedunits"></a>
@@ -257,7 +253,7 @@ set valueInSpecifiedUnits(v) { const o = owner.get(this), m = parse(o.e.getAttri
 
 **Returns:** `set`
 
-*Calls:* [`SVGLength.valueInSpecifiedUnits`](#svglength-valueinspecifiedunits), [`parse`](src.shims.tracks.js.md#parse)
+*Calls:* [`SVGLength.valueInSpecifiedUnits`](#svglength-valueinspecifiedunits)
 
 <a id="svglength-valueasstring"></a>
 
@@ -974,7 +970,7 @@ function length(e, attr, dim, dflt)
 | `dim` |  |  |  |
 | `dflt` |  |  |  |
 
-*Calls:* [`viewport`](#viewport), [`parse`](src.shims.tracks.js.md#parse)
+*Calls:* [`viewport`](#viewport)
 
 *Called by:* [`L`](#l), [`SVGLength.value`](#svglength-value), [`SVGPointList.numberOfItems`](#svgpointlist-numberofitems), [`SVGStringList.length`](#svgstringlist-length), [`SVGTransformList.numberOfItems`](#svgtransformlist-numberofitems), [`bounds`](#bounds), [`ctm`](#ctm), [`measure`](#measure), [`size`](#size), [`textBox`](#textbox)
 

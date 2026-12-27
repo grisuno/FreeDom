@@ -279,3 +279,17 @@ Reddit al cargar: de 2,5–3,8 s de ventana bloqueada a 0 en tres cargas (`make 
   una línea no recibía ninguno.
 - Un token falsificado por la página solo puede nombrar otro frame de esa misma página: no abre nada.
 - Prueba: `test_same_address_frames_are_told_apart`. Pintado, medida y clic, solo en la ventana real.
+
+## 16. `<iframe srcdoc>`
+
+El worker pide `about:srcdoc` con el texto del atributo (≤ 1 MiB); **el padre pone la dirección**, que es la de quien incrusta: el
+worker no puede elegirla. Gana a `src`, que ni se pide.
+
+- **Dado** un `srcdoc`, **entonces** no se descarga nada: el texto se carga en su propio worker confinado, con el origen, la base,
+  la CSP entera, la política de `Referer` y el `sandbox` (cruzado con el suyo) de quien lo incrusta (`job_written`).
+- **Dada** una CSP que prohíbe scripts en línea, **entonces** tampoco corren dentro: escribir un marco no es una salida.
+- **Dado** `sandbox` sin `allow-same-origin`, **entonces** su origen es opaco: sin cookies, y la página no puede leerlo.
+- **Dado** un marco así que navega a la dirección de quien lo incrusta (`location.reload()`, `<form>` sin `action`), **entonces** no
+  pasa nada: esa dirección no es la suya y cargaría la página dentro de sí misma. A cualquier otra, navega como un marco más.
+- Diferencias con Firefox: dentro, `location.href` es la dirección de quien incrusta y no `about:srcdoc`; `contentDocument` es una copia
+  de lo escrito, no el documento vivo; `reload()` no recarga; los content scripts de extensiones no entran.

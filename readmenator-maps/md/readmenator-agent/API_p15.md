@@ -1,5 +1,125 @@
-# API (page 15 of 32)
+# API (page 15 of 33)
 Previous: [API_p14.md](API_p14.md)
+
+## include/wl_display.h
+Imported by: `src/freedom.c`, `src/wl_display.c`, `tests/test_wl_display.c`
+- `pure` (function) `include/wl_display.h:3` `* wd_pick is pure (no I/O);`
+- `wd_pick` (function) `include/wl_display.h:16` `int wd_pick(const char *const *names, size_t n, char *out, size_t cap);` -- Choose the lowest-numbered "wayland-N" (N = digits only) from names[0..n).
+- `wd_resolve_env` (function) `include/wl_display.h:20` `int wd_resolve_env(void);` -- If WAYLAND_DISPLAY is unset/empty, set it from the sockets found in XDG_RUNTIME_DIR. * Returns WD_OK if the variable...
+
+## include/wl_guard.h
+Imported by: `gui/bui_window.h`, `src/wl_guard.c`, `tests/test_wl_guard.c`
+- `wlg_start` (function) `include/wl_guard.h:25` `wl_guard *wlg_start(struct wl_display *display);` -- wl_guard -- keeps the Wayland connection drained while the GUI thread is busy.
+- `wlg_stop` (function) `include/wl_guard.h:28` `void wlg_stop(wl_guard *g);` -- client that does not read for a few seconds while the pointer moves gets DISCONNECTED ("libwayland: Data too big for...
+
+## include/ws_hub.h
+Depends on: `include/secure_fetch.h`
+Imported by: `gui/bui_window.h`, `src/ws_hub.c`, `tests/test_ws_hub.c`
+- `wh_new` (function) `include/ws_hub.h:34` `wh_hub *wh_new(void);` -- #define WH_MAX 8   /* == JD_WS_MAX: sockets per page /* Event kinds delivered to the page; values match...
+- `wh_free` (function) `include/ws_hub.h:38` `void wh_free(wh_hub *h);` -- Closes every connection and frees the hub.
+- `wh_notify_fd` (function) `include/ws_hub.h:41` `int wh_notify_fd(const wh_hub *h);` -- Closes every connection and frees the hub.
+- `wh_open_async` (function) `include/ws_hub.h:46` `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg);` -- Starts opening url for page socket id on a thread (cfg and all its strings are copied).
+- `generation` (function) `include/ws_hub.h:50` `* previous generation (before wh_close_all) are closed and dropped silently. */ void wh_on_notify(wh_hub *h...`
+- `wh_send` (function) `include/ws_hub.h:54` `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary);` -- Drains finished opens: success => the connection joins the hub and WH_EV_OPEN is emitted; failure => WH_EV_ERROR...
+- `wh_close` (function) `include/ws_hub.h:58` `void wh_close(wh_hub *h, int id);` -- The page closed socket id: sends a close frame and frees it (also cancels a * pending open for that id: its result...
+- `wh_close_all` (function) `include/ws_hub.h:61` `void wh_close_all(wh_hub *h);` -- The page closed socket id: sends a close frame and frees it (also cancels a * pending open for that id: its result...
+- `wh_poll_fds` (function) `include/ws_hub.h:65` `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap);` -- Fills up to cap pollfds (POLLIN) and the matching page ids for the open * connections.
+- `wh_on_readable` (function) `include/ws_hub.h:70` `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx);` -- Reads everything pending on socket id without blocking, emitting each complete message; a close frame emits...
+- `wh_count` (function) `include/ws_hub.h:73` `size_t wh_count(const wh_hub *h);` -- Reads everything pending on socket id without blocking, emitting each complete message; a close frame emits...
+
+## include/xfer_loop.h
+Imported by: `gui/bui_unlock.c`, `src/secure_fetch.c`, `src/xfer_loop.c`, `tests/test_xfer_loop.c`
+- `xl_forget` (function) `include/xfer_loop.h:22` `void xl_forget(void);` -- site picks the pool (NULL is "").
+
+## include/zip_read.h
+Imported by: `fuzz/fuzz_zip_read.c`, `gui/bui_addons.c`, `src/ext_install.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_zip_read.c`
+- `zr_open` (function) `include/zip_read.h:27` `zr_archive *zr_open(const uint8_t *data, size_t len);` -- Parses the central directory of the ZIP in data (borrowed: it must outlive the archive). * NULL when it is not a...
+- `zr_crx_payload` (function) `include/zip_read.h:32` `const uint8_t *zr_crx_payload(const uint8_t *data, size_t len, size_t *zip_len);` -- The ZIP inside a Chrome package: skips a "Cr24" v2 or v3 header and returns the payload (pointing into data) with...
+- `zr_count` (function) `include/zip_read.h:34` `size_t zr_count(const zr_archive *a);`
+- `zr_name` (function) `include/zip_read.h:37` `const char *zr_name(const zr_archive *a, size_t i);` -- The ZIP inside a Chrome package: skips a "Cr24" v2 or v3 header and returns the payload (pointing into data) with...
+- `zr_find` (function) `include/zip_read.h:40` `long zr_find(const zr_archive *a, const char *name);` -- The ZIP inside a Chrome package: skips a "Cr24" v2 or v3 header and returns the payload (pointing into data) with...
+- `out` (function) `include/zip_read.h:43` `* most cap and everything checks out (method, sizes, CRC-32, local header). NULL otherwise. */ uint8_t...`
+- `zr_free` (function) `include/zip_read.h:47` `void zr_free(zr_archive *a);` -- Extracts entry i (malloc'd, NUL-terminated; *len its size) when its uncompressed size is at * most cap and...
+
+## include/zoom.h
+Imported by: `gui/bui_window.h`, `src/prefs.c`, `src/zoom.c`, `tests/test_prefs.c`, `tests/test_zoom.c`
+- `zm_clamp` (function) `include/zoom.h:26` `int zm_clamp(int pct);` -- stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser.
+- `zm_zoom_in` (function) `include/zoom.h:29` `int zm_zoom_in(int pct);` -- never escape the bounds.
+- `zm_zoom_out` (function) `include/zoom.h:32` `int zm_zoom_out(int pct);` -- only calls these.
+- `zm_reset` (function) `include/zoom.h:35` `int zm_reset(void);` -- #define ZM_MIN_PCT     50 #define ZM_MAX_PCT     300 #define ZM_DEFAULT_PCT 100 /* Clamp pct to [ZM_MIN_PCT...
+- `zm_scale` (function) `include/zoom.h:38` `double zm_scale(int pct);` -- /* Clamp pct to [ZM_MIN_PCT, ZM_MAX_PCT]. int zm_clamp(int pct); /* Smallest ladder stop strictly greater than...
+- `zm_apply` (function) `include/zoom.h:42` `double zm_apply(double base_px, int pct);` -- base_px * zm_scale(pct), floored to 1.0 when base_px > 0 so a font can never * scale away to nothing. base_px <= 0...
+
+## src/about_page.c
+Depends on: `include/about_page.h`
+- `lower` (function) `src/about_page.c:27` `static char lower(char c)`
+- `match_ci` (function) `src/about_page.c:31` `static size_t match_ci(const char *s, const char *lit)` -- Length of the case-insensitive match of the literal lit at s, or 0 when s does not * start with it.
+- `ab_classify` (function) `src/about_page.c:38` `ab_page ab_classify(const char *url, const char **query)`
+- `ab_query_len` (function) `src/about_page.c:55` `unsigned long ab_query_len(const char *query)`
+- `ab_canonical` (function) `src/about_page.c:62` `const char *ab_canonical(ab_page p)`
+
+## src/addon_api.c
+Depends on: `include/addon_api.h`
+- `aap_origin_ok` (function) `src/addon_api.c:8` `int aap_origin_ok(const char *url)`
+- `copy_field` (function) `src/addon_api.c:14` `static int copy_field(char *out, size_t cap, const char *s, size_t n)`
+- `hash_field` (function) `src/addon_api.c:21` `static int hash_field(char out[AAP_HASH_HEX + 1], const char *s, size_t n)`
+- `aap_parse` (function) `src/addon_api.c:34` `int aap_parse(const char *data, size_t len, aap_req *out)`
+
+## src/anchor.c
+Depends on: `include/anchor.h`
+- `hex_val` (function) `src/anchor.c:8` `static int hex_val(int c)`
+- `anc_percent_decode` (function) `src/anchor.c:15` `size_t anc_percent_decode(const char *in, char *out, size_t cap)`
+- `first_named_a` (function) `src/anchor.c:35` `static dom_node_id first_named_a(const dom_index *idx, const char *name)` -- unsigned char b = (unsigned char)in[i]; if (b == '%') { int hi = hex_val((unsigned char)in[i + 1]); int lo = (hi >=...
+- `potential_indicated` (function) `src/anchor.c:54` `static dom_node_id potential_indicated(const dom_index *idx, const char *s)` -- size_t n = dom_get_by_tag(idx, "a", ids, total); if (n > total) n = total; dom_node_id best = DOM_NODE_NONE; for...
+- `is_top` (function) `src/anchor.c:59` `static int is_top(const char *s)`
+- `anc_resolve` (function) `src/anchor.c:63` `anc_kind anc_resolve(const dom_index *idx, const char *fragment, dom_node_id *out)`
+- `next_preorder` (function) `src/anchor.c:81` `static dom_node_id next_preorder(const dom_index *idx, dom_node_id cur, dom_node_id root,
+       ...` -- if (len == 0) return ANC_TOP; dom_node_id t = potential_indicated(idx, fragment); if (t != DOM_NODE_NONE) { *out =...
+- `anc_collect` (function) `src/anchor.c:93` `size_t anc_collect(const dom_index *idx, dom_node_id target, dom_node_id *out, size_t cap,
+      ...`
+- `anc_target_box` (function) `src/anchor.c:110` `int anc_target_box(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub,
+              ...`
+- `anc_target_top` (function) `src/anchor.c:134` `int anc_target_top(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub,
+              ...`
+- `anc_scroll_for` (function) `src/anchor.c:142` `double anc_scroll_for(double top, double max_scroll)`
+
+## src/anti_fp.c
+Depends on: `include/anti_fp.h`
+- `fp_coarsen_time_ms` (function) `src/anti_fp.c:17` `uint64_t fp_coarsen_time_ms(uint64_t raw_ms)`
+- `fp_user_agent` (function) `src/anti_fp.c:23` `const char *fp_user_agent(void)`
+- `fp_accept_language` (function) `src/anti_fp.c:27` `const char *fp_accept_language(void)`
+- `fp_accept_language_header` (function) `src/anti_fp.c:31` `const char *fp_accept_language_header(void)`
+- `fp_timezone` (function) `src/anti_fp.c:35` `const char *fp_timezone(void)`
+- `fp_platform` (function) `src/anti_fp.c:39` `const char *fp_platform(void)`
+- `fp_vendor` (function) `src/anti_fp.c:43` `const char *fp_vendor(void)`
+- `fp_hardware_concurrency` (function) `src/anti_fp.c:47` `int fp_hardware_concurrency(void)`
+- `fp_device_memory_gb` (function) `src/anti_fp.c:51` `int fp_device_memory_gb(void)`
+- `fp_app_version` (function) `src/anti_fp.c:57` `const char *fp_app_version(void)`
+- `fp_app_code_name` (function) `src/anti_fp.c:61` `const char *fp_app_code_name(void)`
+- `fp_product` (function) `src/anti_fp.c:65` `const char *fp_product(void)`
+- `fp_app_name` (function) `src/anti_fp.c:69` `const char *fp_app_name(void)`
+- `fp_product_sub` (function) `src/anti_fp.c:73` `const char *fp_product_sub(void)`
+- `fp_oscpu` (function) `src/anti_fp.c:77` `const char *fp_oscpu(void)`
+- `fp_build_id` (function) `src/anti_fp.c:81` `const char *fp_build_id(void)`
+- `fp_max_touch_points` (function) `src/anti_fp.c:85` `int fp_max_touch_points(void)`
+- `fp_on_line` (function) `src/anti_fp.c:89` `int fp_on_line(void)`
+- `fp_cookie_enabled` (function) `src/anti_fp.c:93` `int fp_cookie_enabled(void)`
+- `fp_bucket_screen` (function) `src/anti_fp.c:99` `void fp_bucket_screen(int w, int h, int *out_w, int *out_h)`
+- `splitmix64` (function) `src/anti_fp.c:121` `static uint64_t splitmix64(uint64_t *state)`
+- `fp_perturb` (function) `src/anti_fp.c:128` `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key)`
+- `fp_origin_key` (function) `src/anti_fp.c:139` `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain)`
+
+## src/app_menu.c
+Depends on: `include/app_menu.h`
+- `am_count` (function) `src/app_menu.c:38` `int am_count(void)`
+- `am_item_at` (function) `src/app_menu.c:40` `const am_item *am_item_at(int row)`
+- `am_row_of` (function) `src/app_menu.c:44` `int am_row_of(am_action a)`
+- `finite_or_zero` (function) `src/app_menu.c:50` `static double finite_or_zero(double v)`
+- `natural_h` (function) `src/app_menu.c:52` `static double natural_h(am_action a)`
+- `am_compute` (function) `src/app_menu.c:58` `void am_compute(double right, double top, double max_h, am_layout *out)`
+- `inside` (function) `src/app_menu.c:109` `static int inside(am_rect r, double x, double y)`
+- `am_hit` (function) `src/app_menu.c:113` `int am_hit(const am_layout *l, double x, double y, am_part *part)`
+- `am_step` (function) `src/app_menu.c:134` `int am_step(int row, int dir)`
 
 ## src/audio_sink.c
 Depends on: `include/audio_sink.h`
@@ -87,46 +207,47 @@ Depends on: `include/bookmark_page.h`
 
 ## src/bookmarks.c
 Depends on: `include/bookmarks.h`, `include/utf8_step.h`
-- `bm_url_ok` (function) `src/bookmarks.c:40` `int bm_url_ok(const char *url)`
-- `clean_title` (function) `src/bookmarks.c:55` `static char *clean_title(const char *src)` -- static const char *const SCHEME[] = { "https://", "http://", "file:///" }; if (url == NULL) return 0; size_t n = 0...
-- `low` (function) `src/bookmarks.c:77` `static char low(char c)`
-- `hash` (function) `src/bookmarks.c:81` `static uint32_t hash(const char *s, bm_id seed)`
-- `key_of` (function) `src/bookmarks.c:87` `static const char *key_of(const node *x)`
-- `index_add` (function) `src/bookmarks.c:89` `static void index_add(bm_tree *t, bm_id id)`
-- `index_drop` (function) `src/bookmarks.c:100` `static void index_drop(bm_tree *t, bm_id id)`
-- `child_with` (function) `src/bookmarks.c:110` `static bm_id child_with(const bm_tree *t, bm_id folder, const char *key, int is_folder)` -- x->by_url = *u; u = id; } static void index_drop(bm_tree *t, bm_id id) { node *x = &t->n[id]; for (bm_id *p =...
-- `at` (function) `src/bookmarks.c:120` `static node *at(const bm_tree *t, bm_id id)`
-- `folder_at` (function) `src/bookmarks.c:124` `static node *folder_at(const bm_tree *t, bm_id id)`
-- `bm_new` (function) `src/bookmarks.c:129` `bm_tree *bm_new(void)`
-- `bm_free` (function) `src/bookmarks.c:142` `void bm_free(bm_tree *t)`
-- `bm_clone` (function) `src/bookmarks.c:153` `bm_tree *bm_clone(const bm_tree *t)`
-- `bm_count` (function) `src/bookmarks.c:173` `void bm_count(const bm_tree *t, size_t *links, size_t *folders)`
-- `bm_get` (function) `src/bookmarks.c:178` `int bm_get(const bm_tree *t, bm_id id, bm_info *out)`
-- `bm_first` (function) `src/bookmarks.c:185` `bm_id bm_first(const bm_tree *t, bm_id folder)`
-- `bm_next` (function) `src/bookmarks.c:186` `bm_id bm_next(const bm_tree *t, bm_id id)`
-- `bm_prev` (function) `src/bookmarks.c:187` `bm_id bm_prev(const bm_tree *t, bm_id id)`
-- `link_in` (function) `src/bookmarks.c:189` `static void link_in(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
-- `link_out` (function) `src/bookmarks.c:198` `static void link_out(bm_tree *t, bm_id id)`
-- `depth_of` (function) `src/bookmarks.c:205` `static int depth_of(const bm_tree *t, bm_id id)` -- x->parent = folder; x->next = before; x->prev = before != BM_NONE ? t->n[before].prev : f->last; if (x->prev !=...
-- `walk` (function) `src/bookmarks.c:213` `static bm_id walk(const bm_tree *t, bm_id top, bm_id id, int *d)` -- The next node of the subtree of top after id, parents before children; BM_NONE at the end. *d, * when given, follows...
-- `take_slot` (function) `src/bookmarks.c:223` `static bm_id take_slot(bm_tree *t)`
-- `bm_add` (function) `src/bookmarks.c:240` `bm_status bm_add(bm_tree *t, bm_id folder, const char *title, const char *url, int64_t added, bm_...`
-- `bm_set` (function) `src/bookmarks.c:262` `bm_status bm_set(bm_tree *t, bm_id id, const char *title, const char *url)`
-- `drop_one` (function) `src/bookmarks.c:275` `static void drop_one(bm_tree *t, bm_id id)`
-- `bm_remove` (function) `src/bookmarks.c:286` `bm_status bm_remove(bm_tree *t, bm_id id)`
-- `bm_move` (function) `src/bookmarks.c:297` `bm_status bm_move(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
-- `by_title` (function) `src/bookmarks.c:318` `static int by_title(const void *pa, const void *pb)`
-- `bm_sort` (function) `src/bookmarks.c:327` `bm_status bm_sort(bm_tree *t, bm_id folder)`
-- `bm_find_url` (function) `src/bookmarks.c:346` `bm_id bm_find_url(const bm_tree *t, const char *url)`
-- `holds` (function) `src/bookmarks.c:353` `static int holds(const char *s, const char *word, size_t n)`
-- `bm_search` (function) `src/bookmarks.c:362` `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap)`
-- `bm_merge` (function) `src/bookmarks.c:381` `bm_status bm_merge(bm_tree *dst, bm_id folder, const bm_tree *src, bm_merged *what)`
-- `put` (function) `src/bookmarks.c:417` `static void put(sink *s, const char *p, size_t n)`
-- `put_node` (function) `src/bookmarks.c:422` `static void put_node(sink *s, const node *x)`
-- `put_tree` (function) `src/bookmarks.c:432` `static void put_tree(sink *s, const bm_tree *t)`
-- `bm_format` (function) `src/bookmarks.c:445` `char *bm_format(const bm_tree *t, size_t *len)`
-- `stamp` (function) `src/bookmarks.c:461` `static int64_t stamp(char *s, char **rest)` -- if (t == NULL) return NULL; sink s = { NULL, 0 }; put_tree(&s, t); if (s.n > BM_MAX_TEXT) return NULL; char *buf =...
-- `bm_parse` (function) `src/bookmarks.c:469` `bm_tree *bm_parse(const char *text, size_t len, bm_status *st)`
+- `bm_url_ok` (function) `src/bookmarks.c:41` `int bm_url_ok(const char *url)`
+- `clean_title` (function) `src/bookmarks.c:56` `static char *clean_title(const char *src)` -- static const char *const SCHEME[] = { "https://", "http://", "file:///" }; if (url == NULL) return 0; size_t n = 0...
+- `low` (function) `src/bookmarks.c:78` `static char low(char c)`
+- `hash` (function) `src/bookmarks.c:82` `static uint32_t hash(const char *s, bm_id seed)`
+- `key_of` (function) `src/bookmarks.c:88` `static const char *key_of(const node *x)`
+- `index_add` (function) `src/bookmarks.c:90` `static void index_add(bm_tree *t, bm_id id)`
+- `index_drop` (function) `src/bookmarks.c:101` `static void index_drop(bm_tree *t, bm_id id)`
+- `child_with` (function) `src/bookmarks.c:111` `static bm_id child_with(const bm_tree *t, bm_id folder, const char *key, int is_folder)` -- x->by_url = *u; u = id; } static void index_drop(bm_tree *t, bm_id id) { node *x = &t->n[id]; for (bm_id *p =...
+- `at` (function) `src/bookmarks.c:121` `static node *at(const bm_tree *t, bm_id id)`
+- `folder_at` (function) `src/bookmarks.c:125` `static node *folder_at(const bm_tree *t, bm_id id)`
+- `bm_new` (function) `src/bookmarks.c:130` `bm_tree *bm_new(void)`
+- `wiped` (function) `src/bookmarks.c:143` `static void wiped(char *s)`
+- `bm_free` (function) `src/bookmarks.c:148` `void bm_free(bm_tree *t)`
+- `bm_clone` (function) `src/bookmarks.c:159` `bm_tree *bm_clone(const bm_tree *t)`
+- `bm_count` (function) `src/bookmarks.c:179` `void bm_count(const bm_tree *t, size_t *links, size_t *folders)`
+- `bm_get` (function) `src/bookmarks.c:184` `int bm_get(const bm_tree *t, bm_id id, bm_info *out)`
+- `bm_first` (function) `src/bookmarks.c:191` `bm_id bm_first(const bm_tree *t, bm_id folder)`
+- `bm_next` (function) `src/bookmarks.c:192` `bm_id bm_next(const bm_tree *t, bm_id id)`
+- `bm_prev` (function) `src/bookmarks.c:193` `bm_id bm_prev(const bm_tree *t, bm_id id)`
+- `link_in` (function) `src/bookmarks.c:195` `static void link_in(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
+- `link_out` (function) `src/bookmarks.c:204` `static void link_out(bm_tree *t, bm_id id)`
+- `depth_of` (function) `src/bookmarks.c:211` `static int depth_of(const bm_tree *t, bm_id id)` -- x->parent = folder; x->next = before; x->prev = before != BM_NONE ? t->n[before].prev : f->last; if (x->prev !=...
+- `walk` (function) `src/bookmarks.c:219` `static bm_id walk(const bm_tree *t, bm_id top, bm_id id, int *d)` -- The next node of the subtree of top after id, parents before children; BM_NONE at the end. *d, * when given, follows...
+- `take_slot` (function) `src/bookmarks.c:229` `static bm_id take_slot(bm_tree *t)`
+- `bm_add` (function) `src/bookmarks.c:246` `bm_status bm_add(bm_tree *t, bm_id folder, const char *title, const char *url, int64_t added, bm_...`
+- `bm_set` (function) `src/bookmarks.c:268` `bm_status bm_set(bm_tree *t, bm_id id, const char *title, const char *url)`
+- `drop_one` (function) `src/bookmarks.c:281` `static void drop_one(bm_tree *t, bm_id id)`
+- `bm_remove` (function) `src/bookmarks.c:292` `bm_status bm_remove(bm_tree *t, bm_id id)`
+- `bm_move` (function) `src/bookmarks.c:303` `bm_status bm_move(bm_tree *t, bm_id id, bm_id folder, bm_id before)`
+- `by_title` (function) `src/bookmarks.c:324` `static int by_title(const void *pa, const void *pb)`
+- `bm_sort` (function) `src/bookmarks.c:333` `bm_status bm_sort(bm_tree *t, bm_id folder)`
+- `bm_find_url` (function) `src/bookmarks.c:352` `bm_id bm_find_url(const bm_tree *t, const char *url)`
+- `holds` (function) `src/bookmarks.c:359` `static int holds(const char *s, const char *word, size_t n)`
+- `bm_search` (function) `src/bookmarks.c:368` `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap)`
+- `bm_merge` (function) `src/bookmarks.c:387` `bm_status bm_merge(bm_tree *dst, bm_id folder, const bm_tree *src, bm_merged *what)`
+- `put` (function) `src/bookmarks.c:423` `static void put(sink *s, const char *p, size_t n)`
+- `put_node` (function) `src/bookmarks.c:428` `static void put_node(sink *s, const node *x)`
+- `put_tree` (function) `src/bookmarks.c:438` `static void put_tree(sink *s, const bm_tree *t)`
+- `bm_format` (function) `src/bookmarks.c:451` `char *bm_format(const bm_tree *t, size_t *len)`
+- `stamp` (function) `src/bookmarks.c:467` `static int64_t stamp(char *s, char **rest)` -- if (t == NULL) return NULL; sink s = { NULL, 0 }; put_tree(&s, t); if (s.n > BM_MAX_TEXT) return NULL; char *buf =...
+- `bm_parse` (function) `src/bookmarks.c:475` `bm_tree *bm_parse(const char *text, size_t len, bm_status *st)`
 
 ## src/border_collapse.c
 Depends on: `include/border_collapse.h`, `include/css.h`
@@ -301,34 +422,38 @@ Depends on: `include/about_page.h`, `include/browser.h`, `include/url.h`, `inclu
 - `browser_entry_scroll` (function) `src/browser.c:361` `double browser_entry_scroll(const browser_state *bs)`
 - `browser_entry_doc` (function) `src/browser.c:366` `int browser_entry_doc(const browser_state *bs, size_t pos)`
 - `browser_doc_index` (function) `src/browser.c:371` `int browser_doc_index(const browser_state *bs)`
-- `browser_back` (function) `src/browser.c:379` `browser_status browser_back(browser_state *bs)`
-- `browser_forward` (function) `src/browser.c:392` `browser_status browser_forward(browser_state *bs)`
-- `browser_can_back` (function) `src/browser.c:405` `int browser_can_back(const browser_state *bs)`
-- `browser_can_forward` (function) `src/browser.c:409` `int browser_can_forward(const browser_state *bs)`
-- `browser_current_url` (function) `src/browser.c:413` `const char *browser_current_url(const browser_state *bs)`
-- `browser_url_bar_selection` (function) `src/browser.c:418` `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
-- `browser_url_bar_delete_selection` (function) `src/browser.c:429` `int browser_url_bar_delete_selection(browser_state *bs)`
-- `browser_url_bar_insert` (function) `src/browser.c:439` `browser_status browser_url_bar_insert(browser_state *bs, char c)`
-- `browser_url_bar_backspace` (function) `src/browser.c:454` `browser_status browser_url_bar_backspace(browser_state *bs)`
-- `browser_url_bar_delete` (function) `src/browser.c:467` `browser_status browser_url_bar_delete(browser_state *bs)`
-- `step_cursor` (function) `src/browser.c:478` `static void step_cursor(browser_state *bs, long delta)` -- return BROWSER_OK; } browser_status browser_url_bar_delete(browser_state *bs) { if (bs == NULL) return...
-- `browser_url_bar_move_cursor` (function) `src/browser.c:485` `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
-- `browser_url_bar_extend_cursor` (function) `src/browser.c:492` `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
-- `browser_url_bar_set_cursor` (function) `src/browser.c:498` `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
-- `browser_url_bar_select_all` (function) `src/browser.c:506` `browser_status browser_url_bar_select_all(browser_state *bs)`
-- `browser_url_bar_clear` (function) `src/browser.c:513` `browser_status browser_url_bar_clear(browser_state *bs)`
-- `browser_set_page` (function) `src/browser.c:522` `browser_status browser_set_page(browser_state *bs, const char *title,
+- `browser_back` (function) `src/browser.c:381` `browser_status browser_back(browser_state *bs)`
+- `browser_forward` (function) `src/browser.c:395` `browser_status browser_forward(browser_state *bs)`
+- `browser_can_back` (function) `src/browser.c:409` `int browser_can_back(const browser_state *bs)`
+- `browser_can_forward` (function) `src/browser.c:413` `int browser_can_forward(const browser_state *bs)`
+- `browser_current_url` (function) `src/browser.c:417` `const char *browser_current_url(const browser_state *bs)`
+- `browser_url_bar_selection` (function) `src/browser.c:422` `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
+- `browser_url_bar_delete_selection` (function) `src/browser.c:433` `int browser_url_bar_delete_selection(browser_state *bs)`
+- `browser_url_bar_insert` (function) `src/browser.c:443` `browser_status browser_url_bar_insert(browser_state *bs, char c)`
+- `browser_url_bar_backspace` (function) `src/browser.c:458` `browser_status browser_url_bar_backspace(browser_state *bs)`
+- `browser_url_bar_delete` (function) `src/browser.c:471` `browser_status browser_url_bar_delete(browser_state *bs)`
+- `step_cursor` (function) `src/browser.c:482` `static void step_cursor(browser_state *bs, long delta)` -- return BROWSER_OK; } browser_status browser_url_bar_delete(browser_state *bs) { if (bs == NULL) return...
+- `browser_url_bar_move_cursor` (function) `src/browser.c:489` `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
+- `browser_url_bar_extend_cursor` (function) `src/browser.c:496` `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
+- `browser_url_bar_set_cursor` (function) `src/browser.c:502` `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
+- `browser_url_bar_select_all` (function) `src/browser.c:510` `browser_status browser_url_bar_select_all(browser_state *bs)`
+- `browser_url_bar_clear` (function) `src/browser.c:517` `browser_status browser_url_bar_clear(browser_state *bs)`
+- `browser_set_page` (function) `src/browser.c:526` `browser_status browser_set_page(browser_state *bs, const char *title,
                            ...`
-- `browser_set_status` (function) `src/browser.c:544` `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
-- `browser_status_text` (function) `src/browser.c:558` `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
-- `host_equal` (function) `src/browser.c:566` `static int host_equal(const char *a, const char *b)`
-- `browser_is_exception` (function) `src/browser.c:577` `int browser_is_exception(const browser_state *bs, const char *host)`
-- `browser_add_exception` (function) `src/browser.c:585` `browser_status browser_add_exception(browser_state *bs, const char *host)`
-- `browser_closed_push` (function) `src/browser.c:603` `browser_status browser_closed_push(browser_closed *c, const char *url)`
-- `browser_closed_pop` (function) `src/browser.c:618` `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
-- `browser_commit_pending` (function) `src/browser.c:630` `void browser_commit_pending(browser_state *bs)`
-- `browser_abort_pending` (function) `src/browser.c:635` `int browser_abort_pending(browser_state *bs)`
-- `browser_has_pending` (function) `src/browser.c:665` `int browser_has_pending(const browser_state *bs)`
+- `browser_set_status` (function) `src/browser.c:548` `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
+- `browser_status_text` (function) `src/browser.c:562` `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
+- `host_equal` (function) `src/browser.c:570` `static int host_equal(const char *a, const char *b)`
+- `browser_is_exception` (function) `src/browser.c:581` `int browser_is_exception(const browser_state *bs, const char *host)`
+- `browser_add_exception` (function) `src/browser.c:589` `browser_status browser_add_exception(browser_state *bs, const char *host)`
+- `browser_closed_push` (function) `src/browser.c:607` `browser_status browser_closed_push(browser_closed *c, const char *url)`
+- `browser_closed_pop` (function) `src/browser.c:622` `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
+- `browser_commit_pending` (function) `src/browser.c:634` `void browser_commit_pending(browser_state *bs)`
+- `browser_abort_pending` (function) `src/browser.c:639` `int browser_abort_pending(browser_state *bs)`
+- `browser_has_pending` (function) `src/browser.c:669` `int browser_has_pending(const browser_state *bs)`
+- `recoded` (function) `src/browser.c:674` `static char *recoded(const char *s, int seal, browser_recode recode, void *ctx)` -- bs->loading_error = bs->pending_error; bs->pending_title = NULL; bs->pending_text = NULL; free_pending(bs); const...
+- `swap_entry` (function) `src/browser.c:688` `static void swap_entry(char **e, int seal, browser_recode recode, void *ctx)`
+- `browser_seal` (function) `src/browser.c:696` `void browser_seal(browser_state *bs, int seal, browser_recode recode, void *ctx)`
+- `browser_closed_seal` (function) `src/browser.c:710` `void browser_closed_seal(browser_closed *c, int seal, browser_recode recode, void *ctx)`
 
 ## src/cached_fetch.c
 Depends on: `include/cached_fetch.h`
@@ -347,144 +472,6 @@ Depends on: `include/cached_fetch.h`
 - `redirect_load` (function) `src/cached_fetch.c:140` `static int redirect_load(void *ctx, const char *from, time_t now, char *out, size_t cap)` -- } trace("miss", url); sf_status st = fetch(url, cfg, out, downgraded, allowlisted); if (st == SF_OK) remember(store...
 - `redirect_save` (function) `src/cached_fetch.c:144` `static void redirect_save(void *ctx, const char *from, const char *to, time_t now)`
 - `cf_attach_redirect_memory` (function) `src/cached_fetch.c:148` `void cf_attach_redirect_memory(hc_store *store)`
-
-## src/canvas2d.c
-Depends on: `include/canvas2d.h`, `include/css_color.h`, `include/css_values.h`
-- `fin` (function) `src/canvas2d.c:72` `static int fin(double v)`
-- `clampc` (function) `src/canvas2d.c:73` `static double clampc(double v)`
-- `cur` (function) `src/canvas2d.c:76` `static c2d_state *cur(c2d_canvas *c)`
-- `ccur` (function) `src/canvas2d.c:77` `static const c2d_state *ccur(const c2d_canvas *c)`
-- `style_drop` (function) `src/canvas2d.c:79` `static void style_drop(c2d_style *s)`
-- `style_ref` (function) `src/canvas2d.c:84` `static void style_ref(c2d_style *s)`
-- `state_init` (function) `src/canvas2d.c:88` `static void state_init(c2d_state *s)`
-- `singular` (function) `src/canvas2d.c:100` `static int singular(const cairo_matrix_t *m)` -- Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE, where one CSS * pixel becomes geometry no...
-- `sync_matrix` (function) `src/canvas2d.c:108` `static void sync_matrix(c2d_canvas *c)` -- Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE, where one CSS * pixel becomes geometry no...
-- `destroy_cr` (function) `src/canvas2d.c:114` `static void destroy_cr(c2d_canvas *c)`
-- `heal` (function) `src/canvas2d.c:123` `static void heal(c2d_canvas *c)` -- A Cairo error (overflowing coordinates) is permanent for a cairo_t: start a new one on the * same pixels with the...
-- `reset_state` (function) `src/canvas2d.c:131` `static void reset_state(c2d_canvas *c)`
-- `alloc_surface` (function) `src/canvas2d.c:138` `static c2d_status alloc_surface(c2d_canvas *c, uint32_t w, uint32_t h)`
-- `c2d_new` (function) `src/canvas2d.c:155` `c2d_status c2d_new(uint32_t w, uint32_t h, c2d_canvas **out)`
-- `c2d_free` (function) `src/canvas2d.c:169` `void c2d_free(c2d_canvas *c)`
-- `c2d_resize` (function) `src/canvas2d.c:177` `c2d_status c2d_resize(c2d_canvas *c, uint32_t w, uint32_t h)`
-- `c2d_width` (function) `src/canvas2d.c:187` `uint32_t c2d_width(const c2d_canvas *c)`
-- `c2d_height` (function) `src/canvas2d.c:188` `uint32_t c2d_height(const c2d_canvas *c)`
-- `c2d_save` (function) `src/canvas2d.c:192` `void c2d_save(c2d_canvas *c)`
-- `c2d_restore` (function) `src/canvas2d.c:202` `void c2d_restore(c2d_canvas *c)`
-- `c2d_set_transform` (function) `src/canvas2d.c:212` `void c2d_set_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f)`
-- `c2d_transform` (function) `src/canvas2d.c:218` `void c2d_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f)`
-- `c2d_get_transform` (function) `src/canvas2d.c:229` `void c2d_get_transform(const c2d_canvas *c, double m[6])`
-- `c2d_set_global_alpha` (function) `src/canvas2d.c:236` `void c2d_set_global_alpha(c2d_canvas *c, double a)`
-- `c2d_global_alpha` (function) `src/canvas2d.c:240` `double c2d_global_alpha(const c2d_canvas *c)`
-- `c2d_set_composite` (function) `src/canvas2d.c:242` `c2d_status c2d_set_composite(c2d_canvas *c, const char *op)`
-- `c2d_composite` (function) `src/canvas2d.c:248` `const char *c2d_composite(const c2d_canvas *c)`
-- `c2d_set_line_width` (function) `src/canvas2d.c:250` `void c2d_set_line_width(c2d_canvas *c, double w)`
-- `c2d_set_line_cap` (function) `src/canvas2d.c:254` `void c2d_set_line_cap(c2d_canvas *c, c2d_cap cap)`
-- `c2d_set_line_join` (function) `src/canvas2d.c:257` `void c2d_set_line_join(c2d_canvas *c, c2d_join join)`
-- `c2d_set_miter_limit` (function) `src/canvas2d.c:260` `void c2d_set_miter_limit(c2d_canvas *c, double m)`
-- `c2d_set_dash` (function) `src/canvas2d.c:265` `c2d_status c2d_set_dash(c2d_canvas *c, const double *seg, size_t n, double offset)`
-- `c2d_set_smoothing` (function) `src/canvas2d.c:278` `void c2d_set_smoothing(c2d_canvas *c, int on)`
-- `c2d_set_color` (function) `src/canvas2d.c:280` `void c2d_set_color(c2d_canvas *c, int which, const double rgba[4])`
-- `c2d_set_gradient` (function) `src/canvas2d.c:289` `c2d_status c2d_set_gradient(c2d_canvas *c, int which, int kind, const double geo[6],
-            ...`
-- `c2d_set_none` (function) `src/canvas2d.c:314` `void c2d_set_none(c2d_canvas *c, int which)`
-- `path_ok` (function) `src/canvas2d.c:322` `static int path_ok(c2d_canvas *c)`
-- `c2d_begin_path` (function) `src/canvas2d.c:324` `void c2d_begin_path(c2d_canvas *c)`
-- `c2d_move_to` (function) `src/canvas2d.c:326` `void c2d_move_to(c2d_canvas *c, double x, double y)`
-- `ensure_sub` (function) `src/canvas2d.c:333` `static void ensure_sub(c2d_canvas *c, double x, double y)` -- /* --- path --- static int path_ok(c2d_canvas *c) { return c != NULL && c->cr != NULL && !singular(&cur(c)->m); }...
-- `c2d_line_to` (function) `src/canvas2d.c:337` `void c2d_line_to(c2d_canvas *c, double x, double y)`
-- `c2d_close_path` (function) `src/canvas2d.c:345` `void c2d_close_path(c2d_canvas *c)`
-- `c2d_quad_to` (function) `src/canvas2d.c:350` `void c2d_quad_to(c2d_canvas *c, double cx, double cy, double x, double y)`
-- `c2d_bezier_to` (function) `src/canvas2d.c:361` `void c2d_bezier_to(c2d_canvas *c, double c1x, double c1y, double c2x, double c2y, double x, doubl...`
-- `norm_sweep` (function) `src/canvas2d.c:370` `static void norm_sweep(double *a0, double *a1, int ccw)` -- Sweep normalisation of HTML 4.12.5.1.10: a sweep of at least a full turn is exactly one turn * (and bounds Cairo's...
-- `c2d_arc` (function) `src/canvas2d.c:381` `c2d_status c2d_arc(c2d_canvas *c, double x, double y, double r, double a0, double a1, int ccw)`
-- `c2d_arc_to` (function) `src/canvas2d.c:393` `c2d_status c2d_arc_to(c2d_canvas *c, double x1, double y1, double x2, double y2, double r)`
-- `c2d_ellipse` (function) `src/canvas2d.c:426` `c2d_status c2d_ellipse(c2d_canvas *c, double x, double y, double rx, double ry, double rot,
-     ...`
-- `c2d_rect` (function) `src/canvas2d.c:445` `void c2d_rect(c2d_canvas *c, double x, double y, double w, double h)`
-- `path_length` (function) `src/canvas2d.c:454` `static double path_length(cairo_t *cr, double cap)` -- cairo_set_matrix(c->cr, &saved); heal(c); return C2D_OK; } void c2d_rect(c2d_canvas *c, double x, double y, double...
-- `apply_line` (function) `src/canvas2d.c:475` `static void apply_line(c2d_canvas *c)`
-- `set_source` (function) `src/canvas2d.c:498` `static double set_source(c2d_canvas *c, int which)` -- Sets the source for style `which`; returns the extra alpha the caller must still apply * (1 when folded into a solid...
-- `paint_path` (function) `src/canvas2d.c:511` `static void paint_path(c2d_canvas *c, int which, int evenodd)` -- (1 when folded into a solid color), or a negative value when nothing would paint. static double...
-- `c2d_fill` (function) `src/canvas2d.c:540` `void c2d_fill(c2d_canvas *c, int evenodd)`
-- `c2d_stroke` (function) `src/canvas2d.c:545` `void c2d_stroke(c2d_canvas *c)`
-- `c2d_clip` (function) `src/canvas2d.c:550` `void c2d_clip(c2d_canvas *c, int evenodd)`
-- `minutes` (function) `src/canvas2d.c:559` `* of clips of huge curves ran the tessellator for minutes (fuzz-c2d). Past the bound the clip * becomes empty (fail...`
-- `c2d_is_point_in_path` (function) `src/canvas2d.c:583` `int c2d_is_point_in_path(c2d_canvas *c, double x, double y, int evenodd)`
-- `c2d_path_stash` (function) `src/canvas2d.c:594` `void c2d_path_stash(c2d_canvas *c)`
-- `c2d_path_unstash` (function) `src/canvas2d.c:601` `void c2d_path_unstash(c2d_canvas *c)`
-- `rect_op` (function) `src/canvas2d.c:613` `static void rect_op(c2d_canvas *c, double x, double y, double w, double h, int mode)` -- } void c2d_path_unstash(c2d_canvas *c) { if (c == NULL || c->cr == NULL) return; cairo_new_path(c->cr); if (c->stash...
-- `c2d_fill_rect` (function) `src/canvas2d.c:636` `void c2d_fill_rect(c2d_canvas *c, double x, double y, double w, double h)`
-- `c2d_stroke_rect` (function) `src/canvas2d.c:637` `void c2d_stroke_rect(c2d_canvas *c, double x, double y, double w, double h)`
-- `c2d_clear_rect` (function) `src/canvas2d.c:638` `void c2d_clear_rect(c2d_canvas *c, double x, double y, double w, double h)`
-- `c2d_draw_image` (function) `src/canvas2d.c:642` `c2d_status c2d_draw_image(c2d_canvas *c, const uint8_t *argb, uint32_t w, uint32_t h,
-           ...`
-- `c2d_get_image_data` (function) `src/canvas2d.c:735` `c2d_status c2d_get_image_data(const c2d_canvas *c, int32_t x, int32_t y, uint32_t w, uint32_t h,
-...`
-- `c2d_put_image_data` (function) `src/canvas2d.c:765` `c2d_status c2d_put_image_data(c2d_canvas *c, const uint8_t *rgba, uint32_t w, uint32_t h,
-       ...`
-- `c2d_pixels` (function) `src/canvas2d.c:802` `const uint8_t *c2d_pixels(c2d_canvas *c, uint32_t *w, uint32_t *h, uint32_t *stride)`
-- `c2d_take_dirty` (function) `src/canvas2d.c:814` `int c2d_take_dirty(c2d_canvas *c)`
-- `token_alpha` (function) `src/canvas2d.c:825` `static double token_alpha(const char *s)` -- Alpha of a color token, exactly: the 4th component of a function (comma or slash form) or * the hex digits; 1 when...
-- `c2d_parse_color` (function) `src/canvas2d.c:863` `int c2d_parse_color(const char *s, double rgba[4])`
-- `c2d_serialize_color` (function) `src/canvas2d.c:885` `size_t c2d_serialize_color(const double rgba[4], char *out, size_t cap)`
-
-## src/canvas_text.c
-Depends on: `include/canvas_text.h`
-- `add_families` (function) `src/canvas_text.c:52` `static void add_families(FcPattern *pat, const char *list)`
-- `resolve` (function) `src/canvas_text.c:68` `static int resolve(query *q)`
-- `ask` (function) `src/canvas_text.c:108` `static query *ask(const char *family, int bold, int italic, uint32_t cp)`
-- `drop` (function) `src/canvas_text.c:124` `static void drop(face *f)`
-- `set_weight` (function) `src/canvas_text.c:133` `static void set_weight(face *f, double w)` -- free(old->file); old = (query){ .family = strdup(family), .bold = bold, .italic = italic, .cp = cp, .used =...
-- `open_face` (function) `src/canvas_text.c:152` `static face *open_face(const query *q)`
-- `put` (function) `src/canvas_text.c:195` `static void put(pen *w, int code, const FT_Vector *const *pt, int npt)`
-- `shut` (function) `src/canvas_text.c:212` `static void shut(pen *w)`
-- `on_move` (function) `src/canvas_text.c:213` `static int on_move(const FT_Vector *a, void *v)`
-- `on_line` (function) `src/canvas_text.c:214` `static int on_line(const FT_Vector *a, void *v)`
-- `on_quad` (function) `src/canvas_text.c:215` `static int on_quad(const FT_Vector *a, const FT_Vector *b, void *v)`
-- `on_cubic` (function) `src/canvas_text.c:220` `static int on_cubic(const FT_Vector *a, const FT_Vector *b, const FT_Vector *c, void *v)`
-- `ink` (function) `src/canvas_text.c:226` `static void ink(cvt_metrics *m, int *has, double l, double t, double r, double b)`
-- `glyph` (function) `src/canvas_text.c:235` `static void glyph(face *f, const query *q, unsigned gid, double px, pen *w, cvt_metrics *m, int *...` -- const FT_Vector *p[3] = { a, b, c }; put(v, CVT_CUBIC, p, 3); return ((pen *)v)->bad; } static void ink(cvt_metrics...
-- `run` (function) `src/canvas_text.c:255` `static int run(const query *q, const cvt_req *rq, const char *text, size_t s, size_t n, hb_direct...` -- if (q->bold && !q->is_bold && !f->var_bold) FT_Outline_Embolden(o, (FT_Pos)(px * F26 / FAUX_BOLD_DIV)); if...
-- `next_cp` (function) `src/canvas_text.c:289` `static uint32_t next_cp(const char *s, size_t n, size_t *len)` -- if (ng > MAX_GLYPHS) rc = -1; for (unsigned i = 0; rc == 0 && i < ng; ++i) { double x0 = w->x; w->x +=...
-- `sticks` (function) `src/canvas_text.c:304` `static int sticks(uint32_t c)` -- const unsigned char *u = (const unsigned char *)s; int k = u[0] < 0x80 ?
-- `dir_of` (function) `src/canvas_text.c:316` `static signed char dir_of(uint32_t c)`
-- `neutral_script` (function) `src/canvas_text.c:328` `static int neutral_script(hb_script_t s)`
-- `levels` (function) `src/canvas_text.c:334` `static void levels(item *v, size_t n, int rtl)` -- Levels of UAX #9 without explicit embeddings: a number after rtl text is ltr inside it, and what * has no direction...
-- `flip` (function) `src/canvas_text.c:352` `static void flip(item *v, size_t a, size_t b)`
-- `reorder` (function) `src/canvas_text.c:357` `static void reorder(item *v, size_t n)` -- while (e < n && v[e].dir < 0) ++e; int l = i > 0 ? v[i - 1].dir != 0 : rtl, r = e < n ? v[e].dir != 0 : rtl, d = l...
-- `gather` (function) `src/canvas_text.c:367` `static size_t gather(item *v, size_t n, const char *family, int bold, int italic)` -- while (a + 1 < b) { item t = v[a]; v[a++] = v[--b]; v[b] = t; } } /* UAX #9 L2 over whole runs. static void...
-- `cvt_layout` (function) `src/canvas_text.c:399` `int cvt_layout(const cvt_req *rq, const char *family, const char *text, cvt_metrics *m, float **p...`
-
-## src/canvas_text_wire.c
-Depends on: `include/canvas_text.h`
-- `cvt_req_ok` (function) `src/canvas_text_wire.c:6` `int cvt_req_ok(const cvt_req *q)`
-- `cvt_check` (function) `src/canvas_text_wire.c:11` `int cvt_check(const float *p, size_t n)`
-
-## src/chrome_layout.c
-Depends on: `include/chrome_layout.h`
-- `rect` (function) `src/chrome_layout.c:17` `static chl_rect rect(double x, double y, double w, double h)`
-- `chl_rect_has` (function) `src/chrome_layout.c:26` `int chl_rect_has(chl_rect r, double x, double y)`
-- `place_star` (function) `src/chrome_layout.c:31` `static void place_star(chl_layout *l)` -- static chl_rect rect(double x, double y, double w, double h) { chl_rect r; r.x = x; r.y = y; r.w = (w > 0.0) ? w...
-- `chl_compute` (function) `src/chrome_layout.c:38` `chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out)`
-- `chl_set_actions` (function) `src/chrome_layout.c:121` `void chl_set_actions(chl_layout *l, int n)`
-- `chl_set_offer` (function) `src/chrome_layout.c:138` `void chl_set_offer(chl_layout *l, int on)`
-- `chl_tab_rect` (function) `src/chrome_layout.c:145` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r)`
-- `chl_tab_close_rect` (function) `src/chrome_layout.c:155` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)`
-- `chl_hide` (function) `src/chrome_layout.c:165` `void chl_hide(chl_layout *l)`
-- `chl_hit` (function) `src/chrome_layout.c:172` `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
-- `chl_tab_drop_index` (function) `src/chrome_layout.c:212` `int chl_tab_drop_index(const chl_layout *l, double x)`
-- `chl_move_index` (function) `src/chrome_layout.c:222` `int chl_move_index(int i, int from, int to)`
-- `chl_tab_for_digit` (function) `src/chrome_layout.c:229` `int chl_tab_for_digit(int digit, int tab_count)`
-- `lower` (function) `src/chrome_layout.c:237` `static int lower(int c)`
-- `has_prefix_ci` (function) `src/chrome_layout.c:240` `static int has_prefix_ci(const char *s, const char *prefix)` -- return i; } int chl_tab_for_digit(int digit, int tab_count) { if (tab_count < 1 || digit < 1 || digit > 9) return...
-- `host_ends_with` (function) `src/chrome_layout.c:247` `static int host_ends_with(const char *h, size_t n, const char *suffix)` -- } /* --- identity badge --- static int lower(int c) { return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c; } /* 1 if...
-- `url_host` (function) `src/chrome_layout.c:257` `static size_t url_host(const char *rest, const char **out)` -- Host of an authority-bearing URL after "scheme://": userinfo, port and one trailing * dot removed.
-- `chl_identity_of` (function) `src/chrome_layout.c:275` `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
-               ...`
-- `chl_identity_label` (function) `src/chrome_layout.c:299` `const char *chl_identity_label(chl_identity id)`
-- `chl_findbar_compute` (function) `src/chrome_layout.c:316` `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)` -- Find bar: the field at the left, prev/next right after it, the match count, and the * close button at the right edge.
-- `chl_findbar_hit` (function) `src/chrome_layout.c:352` `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
-- `chl_tab_fallback_title` (function) `src/chrome_layout.c:364` `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
 
 
 Next: [API_p16.md](API_p16.md)

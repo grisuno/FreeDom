@@ -28,6 +28,7 @@ static const am_item AM_ITEMS[] = {
     { AM_SEPARATOR,     "",                      "",             0 },
     { AM_EXTENSIONS,    "Extensions",            "",             0 },
     { AM_SETTINGS,      "Settings",              "",             0 },
+    { AM_LOCK,          "Lock Freedom",          "Ctrl+Shift+L", 0 },
     { AM_QUIT,          "Quit",                  "Ctrl+Q",       0 },
 };
 

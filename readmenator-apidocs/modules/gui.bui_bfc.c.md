@@ -1,10 +1,10 @@
 # `gui/bui_bfc.c`
 
-> Source: [gui/bui_bfc.c:1](../../gui/bui_bfc.c#L1) | language `c` | coverage 60.0% | [API index](../index.md)
+> Source: [gui/bui_bfc.c:1](../../gui/bui_bfc.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`blank_gap_run`](#blank_gap_run), [`float_gap_end`](#float_gap_end), [`float_founder_box`](#float_founder_box), [`layout_bfc`](#layout_bfc), [`float_beside_line`](#float_beside_line), [`float_place_whole`](#float_place_whole), [`flow_line_atom`](#flow_line_atom), [`place_line_atom`](#place_line_atom)
+- **Functions:** [`blank_gap_run`](#blank_gap_run), [`float_gap_end`](#float_gap_end), [`float_founder_box`](#float_founder_box), [`window_view`](#window_view), [`window_view_free`](#window_view_free), [`layout_bfc`](#layout_bfc), [`float_beside_line`](#float_beside_line), [`float_place_whole`](#float_place_whole), [`flow_line_atom`](#flow_line_atom), [`place_line_atom`](#place_line_atom)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -15,15 +15,17 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_bfc_c__float_gap_end(["float_gap_end"])
     n_gui_bui_bfc_c__blank_gap_run(["blank_gap_run"])
+    n_gui_bui_bfc_c__layout_bfc(["layout_bfc"])
+    n_gui_bui_bfc_c__window_view(["window_view"])
+    n_gui_bui_bfc_c__window_view_free(["window_view_free"])
     n_gui_bui_bfc_c__float_place_whole(["float_place_whole"])
     n_gui_bui_bfc_c__float_founder_box(["float_founder_box"])
-    n_gui_bui_bfc_c__layout_bfc(["layout_bfc"])
     n_gui_bui_bfc_c__flow_line_atom(["flow_line_atom"])
     n_gui_bui_shared_h__block_leaves_flow["bui_shared.block_leaves_flow"]
     n_gui_bui_shared_h__box_path_has["bui_shared.box_path_has"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_gui_bui_shared_h__layout_doc["bui_shared.layout_doc"]
     n_gui_bui_shared_h__rc_free["bui_shared.rc_free"]
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_gui_bui_bfc_c__float_beside_line(["float_beside_line"])
     n_gui_bui_shared_h__layout_float_band["bui_shared.layout_float_band"]
     n_gui_bui_shared_h__oof_static_shift["bui_shared.oof_static_shift"]
@@ -33,8 +35,9 @@ flowchart LR
     n_gui_bui_shared_h__float_declared_w["bui_shared.float_declared_w"]
     n_gui_bui_shared_h__float_founder_edges["bui_shared.float_founder_edges"]
     n_gui_bui_shared_h__flush_line["bui_shared.flush_line"]
-    n_gui_bui_shared_h__rc_float_band["bui_shared.rc_float_band"]
     n_gui_bui_bfc_c__float_gap_end --> n_gui_bui_bfc_c__blank_gap_run
+    n_gui_bui_bfc_c__layout_bfc --> n_gui_bui_bfc_c__window_view
+    n_gui_bui_bfc_c__layout_bfc --> n_gui_bui_bfc_c__window_view_free
     n_gui_bui_bfc_c__float_place_whole --> n_gui_bui_bfc_c__blank_gap_run
     n_gui_bui_bfc_c__float_place_whole --> n_gui_bui_bfc_c__float_founder_box
     n_gui_bui_bfc_c__float_place_whole --> n_gui_bui_bfc_c__layout_bfc
@@ -43,6 +46,7 @@ flowchart LR
     n_gui_bui_bfc_c__float_gap_end -.-> n_gui_bui_shared_h__box_path_has
     n_gui_bui_bfc_c__float_founder_box -.-> n_gui_bui_shared_h__block_leaves_flow
     n_gui_bui_bfc_c__float_founder_box -.-> n_gui_bui_shared_h__box_path_has
+    n_gui_bui_bfc_c__window_view -.-> n_src_wamr_glue_c__memcpy
     n_gui_bui_bfc_c__layout_bfc -.-> n_gui_bui_shared_h__layout_doc
     n_gui_bui_bfc_c__layout_bfc -.-> n_gui_bui_shared_h__rc_free
     n_gui_bui_bfc_c__layout_bfc -.-> n_src_wamr_glue_c__memcpy
@@ -55,9 +59,6 @@ flowchart LR
     n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__float_declared_w
     n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__float_founder_edges
     n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__flush_line
-    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__oof_static_shift
-    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__rc_box_context
-    n_gui_bui_bfc_c__float_place_whole -.-> n_gui_bui_shared_h__rc_float_band
 ```
 
 ## Functions
@@ -82,7 +83,7 @@ A run of collapsible white space outside any float: between two floats, or where
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:609).
+> **Inherited:** Documentation from [`blank_gap_run`](#blank_gap_run) (gui/bui_shared.h:628).
 
 *Called by:* [`float_gap_end`](#float_gap_end), [`float_place_whole`](#float_place_whole)
 
@@ -109,7 +110,7 @@ One past the gap runs that start at k when another float of the same block follo
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:611).
+> **Inherited:** Documentation from [`float_gap_end`](#float_gap_end) (gui/bui_shared.h:630).
 
 *Calls:* [`blank_gap_run`](#blank_gap_run), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
@@ -138,7 +139,7 @@ The box of float `key` when [start, end) is its subtree, else -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:596).
+> **Inherited:** Documentation from [`float_founder_box`](#float_founder_box) (gui/bui_shared.h:615).
 
 *Calls:* [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
@@ -146,19 +147,65 @@ The box of float `key` when [start, end) is its subtree, else -1.
 
 ---
 
-<a id="layout_bfc"></a>
+<a id="window_view"></a>
 
-### `layout_bfc`
+### `window_view`
 
 `function` | [gui/bui_bfc.c:183](../../gui/bui_bfc.c#L183)
 
 ```c
-double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc, size_t start, size_t end, int key, int fbx, double col_w, double top, int valign)
+browser_window *window_view(const browser_window *w)
 ```
 
-Lays runs [start, end), the subtree of box fbx (a float of group `key`, or an inline-block whose runs all have it), out as a block formatting context col_w wide at column-local [`top`](src.shims.fullscreen.js.md#top) and merges it into L. valign: the css_valign of an inline-block, -1 for a float.
+A copy of the window for a layout of a part of it.
 
-Its height, margins included, or -1 (nothing emitted) on allocation failure.
+It holds the profile's key and every address the window does: free it with window_view_free, which wipes it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+
+**Returns:** `browser_window *`
+
+> **Inherited:** Documentation from [`window_view`](#window_view) (gui/bui_shared.h:637).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`layout_bfc`](#layout_bfc)
+
+---
+
+<a id="window_view_free"></a>
+
+### `window_view_free`
+
+`function` | [gui/bui_bfc.c:189](../../gui/bui_bfc.c#L189)
+
+```c
+void window_view_free(browser_window *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `browser_window *` |  |  |
+
+*Called by:* [`layout_bfc`](#layout_bfc)
+
+---
+
+<a id="layout_bfc"></a>
+
+### `layout_bfc`
+
+`function` | [gui/bui_bfc.c:194](../../gui/bui_bfc.c#L194)
+
+```c
+double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc, size_t start, size_t end, int key, int fbx, double col_w, double top, int valign)
+```
 
 **Parameters**
 
@@ -178,9 +225,7 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`layout_bfc`](#layout_bfc) (gui/bui_shared.h:616).
-
-*Calls:* [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`window_view`](#window_view), [`window_view_free`](#window_view_free), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`rc_free`](gui.bui_shared.h.md#rc_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`float_place_whole`](#float_place_whole), [`flow_line_atom`](#flow_line_atom)
 
@@ -190,7 +235,7 @@ Its height, margins included, or -1 (nothing emitted) on allocation failure.
 
 ### `float_beside_line`
 
-`function` | [gui/bui_bfc.c:252](../../gui/bui_bfc.c#L252)
+`function` | [gui/bui_bfc.c:262](../../gui/bui_bfc.c#L262)
 
 ```c
 int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end, int band_box)
@@ -223,7 +268,7 @@ int float_beside_line(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `float_place_whole`
 
-`function` | [gui/bui_bfc.c:314](../../gui/bui_bfc.c#L314)
+`function` | [gui/bui_bfc.c:324](../../gui/bui_bfc.c#L324)
 
 ```c
 size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t i, size_t j)
@@ -249,7 +294,7 @@ One past its runs, or i when this is not such a float or part of it is elsewhere
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`float_place_whole`](#float_place_whole) (gui/bui_shared.h:632).
+> **Inherited:** Documentation from [`float_place_whole`](#float_place_whole) (gui/bui_shared.h:655).
 
 *Calls:* [`blank_gap_run`](#blank_gap_run), [`float_founder_box`](#float_founder_box), [`layout_bfc`](#layout_bfc), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`defer_col_shrink_w`](gui.bui_shared.h.md#defer_col_shrink_w), [`defer_key_block`](gui.bui_shared.h.md#defer_key_block), [`float_declared_w`](gui.bui_shared.h.md#float_declared_w), [`float_founder_edges`](gui.bui_shared.h.md#float_founder_edges), [`flush_line`](gui.bui_shared.h.md#flush_line), [`oof_static_shift`](gui.bui_shared.h.md#oof_static_shift), [`rc_box_context`](gui.bui_shared.h.md#rc_box_context), [`rc_float_band`](gui.bui_shared.h.md#rc_float_band) and 3 more
 
@@ -259,7 +304,7 @@ One past its runs, or i when this is not such a float or part of it is elsewhere
 
 ### `flow_line_atom`
 
-`function` | [gui/bui_bfc.c:446](../../gui/bui_bfc.c#L446)
+`function` | [gui/bui_bfc.c:456](../../gui/bui_bfc.c#L456)
 
 ```c
 size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t i)
@@ -290,7 +335,7 @@ size_t flow_line_atom(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 
 ### `place_line_atom`
 
-`function` | [gui/bui_bfc.c:549](../../gui/bui_bfc.c#L549)
+`function` | [gui/bui_bfc.c:559](../../gui/bui_bfc.c#L559)
 
 ```c
 void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row)
@@ -308,7 +353,7 @@ Moves such an atom from 0,0 to its place on the line that closes as row host_row
 | `baseline_y` | `double` |  |  |
 | `host_row` | `int` |  |  |
 
-> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:624).
+> **Inherited:** Documentation from [`place_line_atom`](#place_line_atom) (gui/bui_shared.h:647).
 
 ---
 

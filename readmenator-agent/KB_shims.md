@@ -306,6 +306,13 @@ Pages: [KB_shims.md](KB_shims.md), [KB_shims_p2.md](KB_shims_p2.md), [KB_shims_p
 - Depends on: `src/shims/clone.js`
 - Imported by: `src/shims/clone.js`
 
+## src/shims/refresh.js
+- Doc: <meta http-equiv=refresh> (HTML 4.2.5.3, spec/js_dom.md 7e.2): once the document has loaded, and...
+- Layer: utility
+- Language: js
+- Symbols:
+  - `parse` (function, line 9)
+
 ## src/shims/scheduler.js
 - Doc: Prioritized Task Scheduling (spec/js_web.md 11): one task a turn, the most urgent first.
 - Layer: infrastructure

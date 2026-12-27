@@ -105,7 +105,7 @@ NULL on OOM (fetch_ctx is then released).
 
 ### `il_request`
 
-`function` | [include/image_loader.h:33](../../include/image_loader.h#L33)
+`function` | [include/image_loader.h:34](../../include/image_loader.h#L34)
 
 ```c
 int il_request(il_loader *l, const char *href, const char *data);
@@ -113,7 +113,7 @@ int il_request(il_loader *l, const char *href, const char *data);
 
 Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.md).
 
-0 on success, -1 refused (cap, OOM, no thread). Never blocks on network or decode.
+0 on success, -1 refused (cap, OOM, no thread). It is fetched in the name of the calling thread's rqm_ask (an iframe's image is not the page's). Never blocks on network or decode.
 
 **Parameters**
 
@@ -131,7 +131,7 @@ Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.m
 
 ### `il_uid`
 
-`function` | [include/image_loader.h:34](../../include/image_loader.h#L34)
+`function` | [include/image_loader.h:35](../../include/image_loader.h#L35)
 
 ```c
 uint64_t il_uid(const il_loader *l);
@@ -151,7 +151,7 @@ uint64_t il_uid(const il_loader *l);
 
 ### `il_close`
 
-`function` | [include/image_loader.h:37](../../include/image_loader.h#L37)
+`function` | [include/image_loader.h:38](../../include/image_loader.h#L38)
 
 ```c
 void il_close(il_loader *l);
@@ -171,7 +171,7 @@ Drops what is queued and lets go: never waits for a transfer or a decode.
 
 ### `il_result_free`
 
-`function` | [include/image_loader.h:38](../../include/image_loader.h#L38)
+`function` | [include/image_loader.h:39](../../include/image_loader.h#L39)
 
 ```c
 void il_result_free(il_result *r);

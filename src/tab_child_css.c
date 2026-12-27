@@ -365,6 +365,11 @@ static int link_sheet(void *vctx, dom_node_id h, int who, const char *set, size_
     return JD_LS_TEXT;
 }
 
+static int element_policy(child_state *cs, dom_node_id node) {
+    const char *v = dom_get_attribute(cs->idx, node, "referrerpolicy", NULL);
+    return (int)rqm_rp_attr(v, v != NULL ? strlen(v) : 0);
+}
+
 /* Loads the document's own <link rel=stylesheet> sheets before its scripts, as a browser does, each
  * a blocking GET through the trusted parent (TAG_SUBREQ; the confined worker never touches a
  * socket). Every failure is fail-open for the PAGE (the sheet is skipped with a Freebug warn) and
@@ -379,10 +384,12 @@ void child_fetch_stylesheets(child_state *cs) {
         size_t blen = 0;
         uint32_t id = e->id;
         cs->csp_who.nonce = dom_get_attribute(cs->idx, e->node, "nonce", NULL);
+        cs->who_rp = element_policy(cs, e->node);
         char *body = (e->kind == LKS_SHEET)
             ? child_get_sheet(cs, "stylesheet", e->url, dom_get_attribute(cs->idx, e->node, "integrity", NULL), &blen) : NULL;
         int ok = body != NULL && sheet_text(cs, e->url, body, blen, &t) == 0;
         cs->csp_who.nonce = NULL;
+        cs->who_rp = 0;
         if (lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n) == 0 && ok)
             sheet_keep_source(cs, id, e->url, body, blen);
         free(t.p);
@@ -444,14 +451,16 @@ int child_links_install(child_state *cs) {
 /* Follows what scripts did to the page's <link> elements: new sheets are requested, removed,
  * disabled or re-targeted ones stop applying. Trusted page with the network window open only. */
 void child_links_sync(child_state *cs) {
+    if (cs->last_net) (void)child_csp_styles(cs);
     if (cs->js == NULL || cs->idx == NULL || cs->links == NULL || !cs->net_active || !cs->last_net) return;
     uint64_t gen = dom_mutation_count(cs->idx);
     if (gen == cs->links_gen) return;
     cs->links_gen = gen;
     if (links_scan(cs) == 1) links_compose(cs);
-    for (const lks_entry *e; (e = lks_take_new(cs->links)) != NULL; cs->csp_who.nonce = NULL) {
+    for (const lks_entry *e; (e = lks_take_new(cs->links)) != NULL; cs->csp_who.nonce = NULL, cs->who_rp = 0) {
         uint32_t id = e->id, node = e->node;
         cs->csp_who.nonce = dom_get_attribute(cs->idx, node, "nonce", NULL);
+        cs->who_rp = element_policy(cs, node);
         if (du_is_data_url(e->url)) {          /* the sheet is in the URL: no request */
             size_t blen = 0;
             char *body = child_get_sheet(cs, "stylesheet", e->url, dom_get_attribute(cs->idx, node, "integrity", NULL), &blen);

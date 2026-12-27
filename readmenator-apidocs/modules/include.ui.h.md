@@ -1,13 +1,13 @@
 # `include/ui.h`
 
-> Source: [include/ui.h:1](../../include/ui.h#L1) | language `h` | coverage 35.0% | [API index](../index.md)
+> Source: [include/ui.h:1](../../include/ui.h#L1) | language `h` | coverage 36.4% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`ui_line`](#ui_line), [`ui_layout`](#ui_layout), [`rd_doc`](#rd_doc), [`jg_table`](#jg_table), [`tab`](#tab), [`fh_host`](#fh_host)
+- **Structs:** [`ui_line`](#ui_line), [`ui_layout`](#ui_layout), [`rd_doc`](#rd_doc), [`jg_table`](#jg_table), [`tab`](#tab), [`fh_host`](#fh_host), [`hb_set`](#hb_set)
 - **Enums:** [`ui_status`](#ui_status)
 - **Type Aliases:** [`offset`](#offset)
-- **Functions:** [`space`](#space), [`ui_layout_free`](#ui_layout_free), [`ui_clamp_scroll`](#ui_clamp_scroll), [`shortcut`](#shortcut), [`available`](#available), [`out`](#out), [`placeholders`](#placeholders), [`disk`](#disk), [`images`](#images), [`ui_render_viewport_w`](#ui_render_viewport_w), [`ui_persisted_prefs`](#ui_persisted_prefs)
+- **Functions:** [`space`](#space), [`ui_layout_free`](#ui_layout_free), [`ui_clamp_scroll`](#ui_clamp_scroll), [`shortcut`](#shortcut), [`available`](#available), [`out`](#out), [`placeholders`](#placeholders), [`disk`](#disk), [`images`](#images), [`ui_render_viewport_w`](#ui_render_viewport_w), [`ui_persisted_prefs`](#ui_persisted_prefs), [`ui_persisted_sites`](#ui_persisted_sites)
 
 ## Type Diagram
 
@@ -30,6 +30,8 @@ classDiagram
     <<struct>> tab
     class fh_host
     <<struct>> fh_host
+    class hb_set
+    <<struct>> hb_set
 ```
 
 ## Structs
@@ -107,6 +109,22 @@ struct fh_host;
 ```
 
 ui_render_png_images, plus the live <iframe>s of a trusted page: [`frames`](src.shims.waapi.js.md#frames) (may be NULL) is the frame host whose documents are painted into the frame boxes, exactly as the window does. layout_ms (may be NULL): what the layout alone took.
+
+---
+
+<a id="hb_set"></a>
+
+### `hb_set`
+
+`struct` | [include/ui.h:166](../../include/ui.h#L166)
+
+```c
+struct hb_set;
+```
+
+The site lists the profile keeps sealed (spec/site_lists.md), added to those already read from files.
+
+Nothing without a profile or with a locked one. Never writes.
 
 ---
 
@@ -365,5 +383,24 @@ Fills safe defaults and returns -1 when the profile is absent or unreadable. Nev
 | `out` | `prefs_state *` |  |  |
 
 **Returns:** `int`
+
+---
+
+<a id="ui_persisted_sites"></a>
+
+### `ui_persisted_sites`
+
+`function` | [include/ui.h:167](../../include/ui.h#L167)
+
+```c
+void ui_persisted_sites(struct hb_set *hosts, struct hb_set *js_hosts);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `hosts` | `struct hb_set *` |  |  |
+| `js_hosts` | `struct hb_set *` |  |  |
 
 ---

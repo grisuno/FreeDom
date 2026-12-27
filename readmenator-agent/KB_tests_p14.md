@@ -1,6 +1,30 @@
 # Subsystem: tests (page 14 of 15)
 Previous: [KB_tests_p13.md](KB_tests_p13.md)
 
+## tests/test_text_case.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_upper_lower_ascii_latin` (function, line 10) `static void test_upper_lower_ascii_latin(void **state)`
+  - `test_transform_keeps_length` (function, line 33) `static void test_transform_keeps_length(void **state)`
+  - `test_smallcaps_runs` (function, line 55) `static void test_smallcaps_runs(void **state)`
+  - `main` (function, line 78) `int main(void)`
+- Depends on: `include/css.h`, `include/text_case.h`
+
+## tests/test_text_codec.c
+- Doc: text_codec (spec/text_codec.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `one` (function, line 12) `static void one(tcd_encoding e, int bom, const char *in, size_t n, const char *want)`
+  - `test_utf8` (function, line 37) `static void test_utf8(void **state)`
+  - `test_others` (function, line 50) `static void test_others(void **state)`
+  - `test_labels` (function, line 58) `static void test_labels(void **state)`
+  - `test_bounds` (function, line 70) `static void test_bounds(void **state)`
+  - `main` (function, line 85) `int main(void)`
+  - `R` (macro, line 35) `#define R`
+- Depends on: `include/text_codec.h`
+
 ## tests/test_text_select.c
 - Doc: Suite for text_select (spec/text_select.md).
 - Layer: testing
@@ -89,7 +113,8 @@ Previous: [KB_tests_p13.md](KB_tests_p13.md)
   - `test_lines` (function, line 185) `static void test_lines(void **state)`
   - `test_undo` (function, line 205) `static void test_undo(void **state)`
   - `test_steps_whole_characters` (function, line 244) `static void test_steps_whole_characters(void **state)`
-  - `main` (function, line 266) `int main(void)`
+  - `test_secret` (function, line 267) `static void test_secret(void **state)`
+  - `main` (function, line 292) `int main(void)`
 - Depends on: `include/textfield.h`
 
 ## tests/test_tls_impersonate.c
@@ -466,31 +491,6 @@ Previous: [KB_tests_p13.md](KB_tests_p13.md)
   - `ISO` (macro, line 676) `#define ISO(id, code)`
   - `MAINW` (macro, line 677) `#define MAINW(id, code)`
 - Depends on: `include/ext_msg.h`, `include/js_ext.h`, `include/req_meta.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
-
-## tests/test_webfont.c
-- Doc: test_declares_face: "@font-face{font-family:W;src:url(wild.woff2);unicode-range:U+??}"...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_scan_basic_two_formats` (function, line 36) `static void test_scan_basic_two_formats(void **state)`
-  - `test_scan_weight_style` (function, line 55) `static void test_scan_weight_style(void **state)`
-  - `test_scan_local_only_yields_nothing` (function, line 81) `static void test_scan_local_only_yields_nothing(void **state)`
-  - `test_scan_quoted_family_variants` (function, line 92) `static void test_scan_quoted_family_variants(void **state)`
-  - `test_scan_case_and_ws` (function, line 106) `static void test_scan_case_and_ws(void **state)`
-  - `test_scan_hostile_truncations` (function, line 120) `static void test_scan_hostile_truncations(void **state)`
-  - `test_scan_overlong_url_dropped` (function, line 140) `static void test_scan_overlong_url_dropped(void **state)`
-  - `test_supported_format` (function, line 155) `static void test_supported_format(void **state)`
-  - `test_scan_ignores_other_at_rules` (function, line 174) `static void test_scan_ignores_other_at_rules(void **state)`
-  - `test_data_url_decodes_at_scan` (function, line 187) `static void test_data_url_decodes_at_scan(void **state)`
-  - `test_ref_move_transfers_bytes` (function, line 204) `static void test_ref_move_transfers_bytes(void **state)`
-  - `test_name_hash` (function, line 224) `static void test_name_hash(void **state)`
-  - `test_declares_face` (function, line 276) `static void test_declares_face(void **state)`
-  - `test_weight_names` (function, line 286) `static void test_weight_names(void **state)`
-  - `test_new_faces_are_told_once` (function, line 308) `static void test_new_faces_are_told_once(void **state)`
-  - `test_only_the_faces_are_kept` (function, line 327) `static void test_only_the_faces_are_kept(void **state)`
-  - `test_weights_used` (function, line 341) `static void test_weights_used(void **state)`
-  - `main` (function, line 361) `int main(void)`
-- Depends on: `include/webfont.h`
 
 
 Next: [KB_tests_p15.md](KB_tests_p15.md)

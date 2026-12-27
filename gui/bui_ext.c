@@ -15,7 +15,7 @@
  * not open or restore is left alone and never written over this session. */
 static void storage_restore(browser_window *w, size_t i) {
     const char *id = wxs_ext_id(w->webext, i);
-    if (!w->profile_rw || id == NULL || i >= 64) { w->xp_off |= (uint64_t)1 << (i & 63); return; }
+    if (!w->profile.ready || !w->profile_rw || id == NULL || i >= 64) { w->xp_off |= (uint64_t)1 << (i & 63); return; }
     uint8_t *img = NULL;
     size_t n = 0;
     xp_status st = xp_load(w->profile.dir, w->profile.key, id, &img, &n);
@@ -29,7 +29,7 @@ static void storage_restore(browser_window *w, size_t i) {
 
 int ext_storage_flush(browser_window *w, uint64_t now, int force) {
     uint64_t due = w->xp_dirty & ~w->xp_off;
-    if (w->xapi == NULL || due == 0) return -1;
+    if (w->xapi == NULL || due == 0 || !w->profile.ready) return -1;     /* locked: unlocking saves it */
     if (!force && now - w->xp_last_ms < FC_EXT_STORAGE_SAVE_MS) return (int)(FC_EXT_STORAGE_SAVE_MS - (now - w->xp_last_ms));
     for (size_t i = 0; i < 64; ++i) {
         if (!((due >> i) & 1u)) continue;

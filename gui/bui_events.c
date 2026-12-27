@@ -160,6 +160,7 @@ static void adopt_document(browser_window *w, fetch_job *j) {
     /* Image policy resolves srcs against this origin (the requested URL, as before). */
     set_cache(w, html, len, j->url);
     coop_adopt(w, &j->coop_via, j->coop, j->url);
+    w->cur_rpolicy = (int)rqm_rp_document((rqm_rpolicy)j->rpolicy, html, len);
     w->cur_inline = j->inline_ok;
     w->cur_csp = j->csp;             /* set_cache dropped the previous one */
     j->csp = NULL;
@@ -232,6 +233,15 @@ static nav_cause job_cause(const fetch_job *j) {
     return j->nav_scripted ? NAV_SCRIPT : NAV_LINK;
 }
 
+/* The navigation of j goes on to url: asked by the same document, under the same Referrer Policy. */
+static void nav_again(browser_window *w, const fetch_job *j, const char *url) {
+    nav_by(w, j->nav_from, j->share_referrer);
+    w->nav_rpolicy = j->referrer_policy;
+    do_load_as(w, url, job_cause(j));
+    w->nav_rpolicy = RQM_RP_UNSET;
+    nav_by(w, NULL, 0);
+}
+
 /* An extension's webRequest cancelled the document or sends the tab elsewhere: to an https address,
  * judged as any navigation the user did not make, or to a page of its own package. */
 static void ext_navigation_stopped(browser_window *w, fetch_job *j) {
@@ -244,9 +254,7 @@ static void ext_navigation_stopped(browser_window *w, fetch_job *j) {
             && browser_redirect_entry(&w->bs, j->ext_to) == BROWSER_OK) {
             int hops = w->ext_hops + 1;
             w->nav_redirect_from = j->url;
-            nav_by(w, j->nav_from, j->share_referrer);
-            do_load_as(w, j->ext_to, job_cause(j));
-            nav_by(w, NULL, 0);
+            nav_again(w, j, j->ext_to);
             w->nav_redirect_from = NULL;
             w->ext_hops = hops;
             redraw(w);
@@ -320,9 +328,7 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
                 /* The server sent us there, not the user: a POST answered with a
                  * redirect to a private address is refused like any other hop. */
                 w->nav_redirect_from = j->url;
-                nav_by(w, j->nav_from, j->share_referrer);
-                do_load_as(w, next, job_cause(j));
-                nav_by(w, NULL, 0);
+                nav_again(w, j, next);
                 w->nav_redirect_from = NULL;
             }
             redraw(w);
@@ -507,10 +513,15 @@ size_t form_fields(browser_window *w, const rd_block *rep, fm_field *fields, cha
     return nf;
 }
 
+static void form_told(browser_window *w, const char *msg) {
+    browser_set_status(&w->bs, msg, now_ms());
+    redraw(w);
+}
+
 void submit_form_now(browser_window *w, const rd_block *rep) {
     if (w->doc == NULL || rep == NULL) return;
     if (rep->form_id < 0) {
-        browser_set_status(&w->bs, "This control is not part of a form.", now_ms());
+        form_told(w, "This control is not part of a form.");
         return;
     }
 
@@ -526,14 +537,18 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
     int built = fm_build(base, rep->href, rep->form_method == PV_METHOD_GET ? FM_GET : FM_POST, fields, nf, &plan) == FM_OK;
     for (size_t i = 0; i < nf; ++i) free(picked[i]);
     if (!built) {
-        browser_set_status(&w->bs, "Could not build the form submission.", now_ms());
+        form_told(w, "Could not build the form submission.");
         return;
     }
     if (plan.kind == FM_BLOCKED) {
         const char *why = "Form blocked: insecure target (https required).";
         if (plan.reason == FM_BLOCK_OVERFLOW) why = "Form blocked: data too large.";
         else if (plan.reason == FM_BLOCK_INVALID) why = "Form blocked: invalid fields.";
-        browser_set_status(&w->bs, why, now_ms());
+        form_told(w, why);
+        return;
+    }
+    if (!cspm_url_ok(w->cur_csp, CSPM_FORM, plan.url, base, NULL, 0)) {
+        form_told(w, "Form not sent: this page's own policy does not allow that address.");
         return;
     }
     if (plan.kind == FM_NAVIGATE) {
@@ -544,7 +559,7 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
         char *body = NULL, type[160];
         size_t len = 0;
         if (files_form_multipart(w, rep, &body, &len) != 0 || fm_multipart_type(body, len, type, sizeof type) != FM_OK)
-            browser_set_status(&w->bs, "Form not sent: a file could not be read or they are too large.", now_ms());
+            form_told(w, "Form not sent: a file could not be read or they are too large.");
         else do_submit_post(w, plan.url, body, len, type, NAV_LINK);
         free(body);
         return;
@@ -621,6 +636,7 @@ void menu_activate(browser_window *w, int row, am_part part) {
         case AM_FREEBUG:       freebug_toggle(w); break;
         case AM_EXTENSIONS:    open_internal(w, "about:addons"); break;
         case AM_SETTINGS:      open_internal(w, "about:preferences"); break;
+        case AM_LOCK:          lock_now(w); break;
         case AM_QUIT:          w->running = 0; break;
         default:               break;
     }
@@ -856,6 +872,12 @@ static void paint(browser_window *w) {
     if (w->mask_cache != NULL) cairo_set_user_data(cr, &bui_mask_cache_key, w->mask_cache, NULL);
     if (w->blur_cache != NULL) cairo_set_user_data(cr, &bui_blur_cache_key, w->blur_cache, NULL);
     const ui_theme *th = &w->theme;
+    if (w->unlock != NULL) {
+        unlock_paint(cr, w);
+        cairo_surface_flush(w->cairo_surface);
+        cairo_destroy(cr);
+        return;
+    }
 
     /* Background. */
     set_rgb(cr, th->window_bg);

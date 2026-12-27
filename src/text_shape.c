@@ -11,6 +11,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+#define _DEFAULT_SOURCE   /* explicit_bzero */
 #include "text_shape.h"
 #include "css.h"
 #include "webfont.h"
@@ -1411,6 +1412,8 @@ cairo_font_face_t *tsh_face(const tsh_font *f) {
     tsh_entry *e = get_entry_ex(f);
     return (e != NULL) ? e->cface : NULL;
 }
+
+void tsh_forget_text(void) { explicit_bzero(g_measure, sizeof g_measure); }
 
 void tsh_shutdown(void) {
     tsh_webfont_clear();

@@ -104,8 +104,6 @@ pqs_status pqs_generate(pqs_keys **out)
 
 **Returns:** `pqs_status`
 
-*Called by:* [`hc_open`](src.http_cache.c.md#hc_open)
-
 ---
 
 <a id="pqs_export"></a>
@@ -130,8 +128,6 @@ pqs_status pqs_export(const pqs_keys *k, uint8_t **der, size_t *len)
 
 *Calls:* [`pqs_buf_free`](#pqs_buf_free)
 
-*Called by:* [`hc_open`](src.http_cache.c.md#hc_open)
-
 ---
 
 <a id="pqs_import"></a>
@@ -153,8 +149,6 @@ pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out)
 | `out` | `pqs_keys **` |  |  |
 
 **Returns:** `pqs_status`
-
-*Called by:* [`hc_open`](src.http_cache.c.md#hc_open)
 
 ---
 

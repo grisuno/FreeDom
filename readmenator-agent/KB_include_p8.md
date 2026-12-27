@@ -1,5 +1,55 @@
-# Subsystem: include (page 8 of 12)
+# Subsystem: include (page 8 of 13)
 Previous: [KB_include_p7.md](KB_include_p7.md)
+
+## include/js_web.h
+- Doc: jwb_install: #ifndef FREEDOM_JS_WEB_H #define FREEDOM_JS_WEB_H #ifdef __cplusplus #error "C...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jwb_install` (function, line 22) `int jwb_install(js_context *ctx);`
+  - `jwb_install_page` (function, line 24) `int jwb_install_page(js_context *ctx);`
+  - `jwb_install_workers` (function, line 26) `int jwb_install_workers(js_context *ctx);`
+  - `jwb_no_network` (function, line 28) `int jwb_no_network(js_context *ctx);`
+  - `jwb_install_inline` (function, line 32) `int jwb_install_inline(js_context *jc);`
+  - `jwb_install_audio` (function, line 35) `int jwb_install_audio(js_context *jc);`
+  - `FREEDOM_JS_WEB_H` (macro, line 10) `#define FREEDOM_JS_WEB_H`
+  - `JWB_MAX_INFLATE` (macro, line 19) `#define JWB_MAX_INFLATE`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_trusted.c`, `src/js_web.c`, `src/js_webaudio.c`, `src/tab_internal.h`
+
+## include/js_web_data.h
+- Doc: The host scripts of src/shims, embedded by tools/gen_shims.c in the order the Makefile lists them.
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `jwb_source` (struct, line 7)
+  - `JWB_SOURCES` (variable, line 13) `extern const jwb_source JWB_SOURCES[];`
+  - `JWB_NSOURCES` (variable, line 14) `extern const size_t JWB_NSOURCES;`
+  - `FREEDOM_JS_WEB_DATA_H` (macro, line 3) `#define FREEDOM_JS_WEB_DATA_H`
+- Imported by: `src/js_web.c`
+
+## include/js_webaudio.h
+- Doc: jau_state: over the engine (web_audio.h), whose contexts live here, in the confined worker.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jau_state` (type_alias, line 24) `typedef struct jau_state jau_state;`
+  - `jau_state_new` (function, line 25) `jau_state *jau_state_new(jme_request_fn play, jau_decode_fn decode, void *ctx);`
+  - `jau_state_free` (function, line 26) `void jau_state_free(jau_state *s);`
+  - `FREEDOM_JS_WEBAUDIO_H` (macro, line 2) `#define FREEDOM_JS_WEBAUDIO_H`
+  - `JAU_MAX_CONTEXTS` (macro, line 18) `#define JAU_MAX_CONTEXTS`
+- Depends on: `include/js_dom.h`, `include/js_mse.h`, `include/media_pcm.h`
+- Imported by: `src/js_webaudio.c`, `src/tab_internal.h`
+
+## include/js_webauthn.h
+- Doc: js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jwa_install` (function, line 13) `int jwa_install(js_context *ctx);`
+  - `FREEDOM_JS_WEBAUTHN_H` (macro, line 3) `#define FREEDOM_JS_WEBAUTHN_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
 
 ## include/js_webgl.h
 - Layer: utility
@@ -146,7 +196,7 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
   - `LS_HEADER_LEN` (macro, line 30) `#define LS_HEADER_LEN`
   - `LS_OVERHEAD` (macro, line 31) `#define LS_OVERHEAD`
   - `LS_MAX_PLAINTEXT` (macro, line 32) `#define LS_MAX_PLAINTEXT`
-- Imported by: `include/disk_store.h`, `include/ext_persist.h`, `include/http_cache.h`, `include/pq_seal.h`, `include/profile.h`, `src/disk_store.c`, `src/local_store.c`, `tests/test_disk_store.c`, `tests/test_local_store.c`
+- Imported by: `gui/bui_unlock.c`, `include/disk_store.h`, `include/ext_persist.h`, `include/http_cache.h`, `include/pq_seal.h`, `include/profile.h`, `src/disk_store.c`, `src/local_store.c`, `tests/test_disk_store.c`, `tests/test_local_store.c`
 
 ## include/mask_cache.h
 - Doc: mask_cache (mkc_) -- 8-bit alpha masks retained across frames (spec/mask_cache.md).
@@ -444,47 +494,6 @@ Previous: [KB_include_p7.md](KB_include_p7.md)
   - `NG_FAMILY_V4` (macro, line 22) `#define NG_FAMILY_V4`
   - `NG_FAMILY_V6` (macro, line 23) `#define NG_FAMILY_V6`
 - Imported by: `fuzz/fuzz_net_guard.c`, `src/net_guard.c`, `src/secure_fetch.c`, `tests/test_net_guard.c`
-
-## include/net_realm.h
-- Doc: nr_realm_allows_http: 1 iff plain http:// is acceptable for this realm.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `nr_config` (struct, line 42)
-  - `nr_realm` (enum, line 29)
-  - `nr_route` (enum, line 35)
-  - `tor_enabled` (type_alias, line 41) `typedef struct nr_config { int tor_enabled;`
-  - `NR_ROUTE_BLOCKED` (function, line 57) `* NR_ROUTE_BLOCKED (fail closed: never route what cannot be classified). A realm * whose proxy is not enabled =>...`
-  - `address` (function, line 62) `* and encrypts by its address (the I2P destination / onion key), so http over it is * not a downgrade. Currently...`
-  - `nr_realm_allows_http` (function, line 66) `int nr_realm_allows_http(nr_realm r);`
-  - `nr_realm_name` (function, line 69) `const char *nr_realm_name(nr_realm r);`
-  - `nr_route_name` (function, line 70) `const char *nr_route_name(nr_route r);`
-  - `FREEDOM_NET_REALM_H` (macro, line 2) `#define FREEDOM_NET_REALM_H`
-- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/net_realm.c`, `tests/test_net_realm.c`
-
-## include/os_sandbox.h
-- Doc: os_violation: See spec/os_sandbox.md for the full contract.  typedef enum os_status { OS_OK = 0...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `os_fs_rule` (struct, line 131)
-  - `os_status` (enum, line 21)
-  - `os_violation` (enum, line 31)
-  - `os_fs_access` (enum, line 125)
-  - `flags` (function, line 40) `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
-  - `os_policy_size` (function, line 44) `size_t os_policy_size(void);`
-  - `os_prot_allowed` (function, line 53) `int os_prot_allowed(long syscall_nr, unsigned long prot);`
-  - `denied` (function, line 60) `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
-  - `os_decoder_soft_denies` (function, line 69) `int os_decoder_soft_denies(long syscall_nr);`
-  - `os_helper_denies` (function, line 92) `int os_helper_denies(long syscall_nr);`
-  - `namespace` (function, line 98) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
-  - `os_namespace_flags` (function, line 104) `int os_namespace_flags(void);`
-  - `os_landlock_abi` (function, line 137) `int os_landlock_abi(void);`
-  - `rights` (function, line 142) `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
-  - `os_cmdline_is_helper` (function, line 152) `int os_cmdline_is_helper(const char *cmdline, size_t n);`
-  - `os_is_helper_image` (function, line 156) `int os_is_helper_image(void);`
-  - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
-- Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
 
 
 Next: [KB_include_p9.md](KB_include_p9.md)

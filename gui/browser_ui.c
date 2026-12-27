@@ -11,6 +11,7 @@
 
 #include "bui_shared.h"
 #include "dom_debug.h"
+#include "cert_log.h"
 
 static void update_hover_inner(browser_window *w);
 
@@ -260,6 +261,7 @@ static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
     w->cursor_shown = -1;       /* a new serial: whatever was set is gone */
     set_cursor(w, 0);
     if (freebug_owns_surface(w, sf)) return;
+    if (w->unlock != NULL) { unlock_hover(w); return; }
     update_hover(w);
     /* Dispatch mouseenter on the element under the pointer. */
     dom_node_id nid = event_node_at(w, w->ptr_x, w->ptr_y);
@@ -291,7 +293,9 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
     browser_window *w = (browser_window *)d;
     w->ptr_x = wl_fixed_to_double(x);
     w->ptr_y = wl_fixed_to_double(y);
+    if (lock_used(w)) return;
     if (freebug_owns_surface(w, w->ptr_focus)) { freebug_pointer_motion(w); return; }
+    if (w->unlock != NULL) { unlock_hover(w); return; }
     fullscreen_pointer(w);
     if (w->dragging_scroll) { scrollbar_drag_to(w); return; }
     if (scrollbar_hot(w) != w->scroll_hot) redraw(w);
@@ -405,8 +409,13 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
     (void)p; (void)t;
     browser_window *w = (browser_window *)d;
     w->last_serial = serial; /* pointer.button serial is valid for set_selection */
+    if (lock_used(w)) return;
     if (freebug_owns_surface(w, w->ptr_focus)) {
         freebug_pointer_button(w, serial, button, state);
+        return;
+    }
+    if (w->unlock != NULL) {
+        if (button == UI_BTN_LEFT && state == WL_POINTER_BUTTON_STATE_PRESSED) unlock_press(w, serial);
         return;
     }
     /* Middle-click (or Ctrl+click) on a link opens it in a background tab; middle-click
@@ -798,7 +807,9 @@ static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
     (void)p; (void)time;
     if (axis != WL_POINTER_AXIS_VERTICAL_SCROLL) return;
     browser_window *w = (browser_window *)data;
+    if (lock_used(w)) return;
     if (freebug_owns_surface(w, w->ptr_focus)) { freebug_pointer_axis(w, value); return; }
+    if (w->unlock != NULL) return;
     if (w->ptr_y < toolbar_top(w) + UI_TOOLBAR_H) return; /* the wheel scrolls the page, not the chrome */
 
     double v = wl_fixed_to_double(value);
@@ -1059,6 +1070,34 @@ static const char *absolute_start(const char *start, char *abs, size_t cap) {
     return realpath(start, abs) != NULL ? abs : start;
 }
 
+/* The remembered choices, or the safe defaults of prefs_init, on the window. */
+static void prefs_to_window(browser_window *w) {
+    const char *ssv = getenv("FREEDOM_SMOOTH_SCROLL");
+    w->theme_mode  = w->prefs.theme_mode;
+    w->force_theme = w->prefs.force_theme;
+    w->reader      = w->prefs.reader;
+    w->caps.images = w->prefs.images != 0;
+    w->caps.css    = w->prefs.css != 0;
+    w->zoom_pct    = zm_clamp(w->prefs.zoom_pct); /* Ctrl +/-/0 steps the ladder */
+    w->smooth_off  = !w->prefs.smooth || (ssv != NULL && strcmp(ssv, "0") == 0);
+    idn_defaults(&w->identity);
+    identity_load(w);          /* the persisted identity override ("" => anti_fp default) */
+    apply_theme(w);
+}
+
+/* What the profile holds. Fail closed: an unreadable/foreign prefs.bin leaves the safe defaults AND
+ * disables saving (never clobber); opened = 0 (no directory, or the user went on without the
+ * password) means memory-only. */
+static void profile_start(browser_window *w, int opened) {
+    if (opened && profile_load(&w->profile, &w->prefs) == PROFILE_OK) {
+        w->profile_rw = 1;
+        /* Sealed HTTP cache + permanent-redirect memory next to the profile: the cache
+         * is keyed by the profile key, so a foreign key empties it (spec/http_cache.md). */
+        if (w->prefs.disk_cache) http_cache_enable(w, 1);
+    }
+    bookmarks_load(w);
+}
+
 ui_status ui_run_browser(const char *start_url_arg) {
     char start_abs[PATH_MAX];
     const char *start_url = absolute_start(start_url_arg, start_abs, sizeof start_abs);
@@ -1082,31 +1121,14 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.blur_cache = bbc_new(FC_BLUR_CACHE_BYTES, FC_BLUR_CACHE_ENTRIES);
     w.caps = rdp_caps_safe();   /* Privacy by Default: images/CSS/JS off */
 
-    /* Persisted profile (Hito 10): open the encrypted profile in the writable
-     * config dir and apply the remembered choices before the first paint/load.
-     * Fail closed: an unreadable/foreign prefs.bin leaves the safe defaults AND
-     * disables saving (never clobber); no config dir means memory-only. */
+    /* Persisted profile (Hito 10): the remembered choices apply before the first paint. One with a
+     * master password waits for it until there is a window to ask in. */
     prefs_init(&w.prefs);
-    w.profile_rw = 0;
-    {
-        char profile_dir[PATH_MAX];
-        if (freedom_write_dir(profile_dir, sizeof profile_dir) == 0 &&
-            profile_open(&w.profile, profile_dir) == PROFILE_OK &&
-            profile_load(&w.profile, &w.prefs) == PROFILE_OK) {
-            w.profile_rw = 1;
-            /* Sealed HTTP cache + permanent-redirect memory next to the profile: the cache
-             * is keyed by the profile key, so a foreign key empties it (spec/http_cache.md). */
-            if (w.prefs.disk_cache) http_cache_enable(&w, 1);
-        }
-        bookmarks_load(&w);
-    }
-    w.theme_mode  = w.prefs.theme_mode;
-    w.force_theme = w.prefs.force_theme;
-    w.reader      = w.prefs.reader;
-    w.caps.images = w.prefs.images != 0;
-    w.caps.css    = w.prefs.css != 0;
-    w.zoom_pct    = zm_clamp(w.prefs.zoom_pct); /* Ctrl +/-/0 steps the ladder */
-    apply_theme(&w);
+    char profile_dir[PATH_MAX];
+    profile_status opened = freedom_write_dir(profile_dir, sizeof profile_dir) == 0
+                          ? profile_open(&w.profile, profile_dir) : PROFILE_ERR_DIR;
+    if (opened != PROFILE_ERR_LOCKED) profile_start(&w, opened == PROFILE_OK);
+    prefs_to_window(&w);
     w.scroll = 0.0;
     w.focused_input = -1;       /* no form control focused */
     w.tab_count = 1;            /* the foreground tab lives in the window's own fields */
@@ -1119,13 +1141,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.tab_press = -1;
     w.site_panel_hot = -1;
     w.active_tab = 0;
-    idn_defaults(&w.identity);
-    identity_load(&w);          /* the persisted identity override ("" => anti_fp default) */
     fc_init(&w.fc);             /* animation frame scheduler (Phase R1) */
-    {
-        const char *ssv = getenv("FREEDOM_SMOOTH_SCROLL");
-        w.smooth_off = !w.prefs.smooth || (ssv != NULL && strcmp(ssv, "0") == 0);
-    }
     w.axis_source = WL_POINTER_AXIS_SOURCE_WHEEL;
 
     /* Key auto-repeat: a monotonic timerfd polled alongside the Wayland fd. Defaults
@@ -1252,20 +1268,22 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
     wl_surface_commit(w.surface);
 
+    if (opened == PROFILE_ERR_LOCKED) {
+        profile_start(&w, unlock_run(&w, profile_dir));
+        prefs_to_window(&w);
+    }
+
     /* Host filter (blocklist + allowlist) ready before the first fetch. Placed after
      * the fallible Wayland setup so its error returns above never leak it. */
-    w.hosts = build_host_filter();
-    hb_refuse_google(w.hosts, w.prefs.refuse_google);
-    w.js_hosts = build_js_filter();        /* per-host JS allowlist (js.conf) */
+    sites_start(&w);
     {   /* the user's WebExtensions (spec/webext.md): <dir>/extensions/<name>/ */
         hcf_dirs wd;
         hcf_search_dirs_from_env(&wd);
         w.webext = wxs_load_dirs(&wd);
-        ext_bg_start(&w);
+        if (w.running) ext_bg_start(&w);
     }
     w.impersonate_optin = w.prefs.impersonate || build_impersonate_optin(); /* setting or session flag */
     w.omni_sel = -1;
-    load_favorites(&w);                    /* omnibox autocomplete from allow.conf */
     /* JS policy: an explicit FREEDOM_JS env wins for this session; otherwise the
      * persisted choice applies (prefs_parse already clamped it to a valid mode). */
     {
@@ -1298,7 +1316,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
     /* Initial page. Provide instructions because the strict TLS policy means
        many public sites will be rejected. */
-    {   /* an entry of the history like any other: its address shows, and Back returns to it */
+    if (w.running) {   /* an entry of the history like any other: its address shows, and Back returns to it */
         const char *first = start_url != NULL ? start_url : "docs/index.html", *path = url_is_file(first) ? url_file_path(first) : NULL;
         if (path != NULL && access(path, R_OK) == 0) first = path;
         if (gui_navigate(&w, first) == BROWSER_OK) load_current(&w);
@@ -1315,7 +1333,9 @@ ui_status ui_run_browser(const char *start_url_arg) {
     /* Optionally open the Freebug console on launch (like a browser's
      * auto-open-devtools): set FREEDOM_FREEBUG to any value. F12 / the hamburger
      * toggle it at any time. */
-    if (getenv("FREEDOM_FREEBUG") != NULL) freebug_show(&w);
+    if (getenv("FREEDOM_FREEBUG") != NULL && w.running) freebug_show(&w);
+    char aged[256];
+    if (clg_days_left(clg_known(), time(NULL)) == 0) browser_set_status(&w.bs, logs_note(aged, sizeof aged), now_ms());
 
     /* Event loop using the prepare_read/read_events pattern so a poll timeout can
      * fire the toast's auto-hide without racing the Wayland queue. The timeout is
@@ -1336,6 +1356,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
             if (ev_step >= 0 && (tw_step < 0 || ev_step < tw_step)) tw_step = ev_step;
             int xs_step = ext_storage_flush(&w, now_ms(), 0);
             if (xs_step >= 0 && (tw_step < 0 || xs_step < tw_step)) tw_step = xs_step;
+            int lk_step = lock_step(&w);
+            if (lk_step >= 0 && (tw_step < 0 || lk_step < tw_step)) tw_step = lk_step;
         }
         if (!w.running) break;
         while (wl_display_prepare_read(w.display) != 0) {
@@ -1684,6 +1706,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     clear_doc(&w);
     hb_free(w.hosts);
     hb_free(w.js_hosts);
+    slt_close(&w.sites);
     ext_panel_close(&w);
     settings_free(&w);
     bookmarks_free(&w);

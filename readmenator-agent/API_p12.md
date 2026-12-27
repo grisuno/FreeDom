@@ -1,5 +1,111 @@
-# API (page 12 of 32)
+# API (page 12 of 33)
 Previous: [API_p11.md](API_p11.md)
+
+## include/js_adopt.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
+- `jad_install` (function) `include/js_adopt.h:19` `int jad_install(js_context *ctx);` -- document or on a shadow root.
+- `text` (function) `include/js_adopt.h:22` `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);`
+- `change` (function) `include/js_adopt.h:23` `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...`
+
+## include/js_blob.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_blob.c`, `src/js_dom.c`
+- `jbl_install` (function) `include/js_blob.h:26` `int jbl_install(js_context *ctx);` -- #error "Freedom is pure C (C11).
+- `jbl_install_input` (function) `include/js_blob.h:28` `int jbl_install_input(js_context *ctx);` -- #include <stddef.h> #include "js_sandbox.h" /* The address the worker asks the parent for a picked file's bytes...
+
+## include/js_canvas.h
+Depends on: `include/canvas_text.h`, `include/js_dom.h`
+Imported by: `src/js_canvas.c`, `src/tab_internal.h`
+- `jc_take_dirty` (function) `include/js_canvas.h:28` `int jc_take_dirty(js_context *ctx);` -- Installs the 2D context for every scripted page; with load_images != 0 (a trusted page, where fetch exists) <img>...
+- `jc_canvas_pixels` (function) `include/js_canvas.h:33` `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);` -- The pixels of the canvas whose element is live handle `node`: premultiplied ARGB32 with stride == width*4, valid...
+
+## include/js_clipboard.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_clipboard.c`, `src/tab_internal.h`
+- `jcb_install` (function) `include/js_clipboard.h:10` `int jcb_install(js_context *ctx);` -- navigator.clipboard.write/writeText, ClipboardItem and execCommand('copy'|'cut') for a page with the network...
+
+## include/js_collection.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_collection.c`, `src/js_dom.c`
+- `jcl_install` (function) `include/js_collection.h:9` `int jcl_install(js_context *ctx);` -- Defines __liveColl(read), a collection over what read() returns now, and the members of * HTMLCollection.prototype.
+
+## include/js_console.h
+Imported by: `src/js_console.c`, `src/js_dom.c`
+- `code` (function) `include/js_console.h:13` `* * What a page logs is formatted without running its code (no getter, no toString, no proxy trap) and stored with *...`
+- `jcn_page_frame` (function) `include/js_console.h:22` `int jcn_page_frame(const char *stack, char *file, size_t cap, int *line, int *col);` -- js_console -- the page's `console` (Console Standard) writing into Freebug.
+
+## include/js_crypto.h
+Imported by: `src/js_crypto.c`, `src/js_env.c`
+- `digest` (function) `include/js_crypto.h:10` `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
+
+## include/js_csp.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_csp.c`, `src/tab_child_csp.c`
+- `js_csp` (function) `include/js_csp.h:11` `* js_csp (jcsp_) -- a page's Content-Security-Policy where its own script asks (spec/csp.md): eval and Function, *...`
+
+## include/js_cssom.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_cssom.c`, `src/js_dom.c`
+- `jcso_install` (function) `include/js_cssom.h:14` `int jcso_install(js_context *ctx);` -- Installs getComputedStyle and the factory behind every element's `style` (__cssInline), and rebuilds...
+
+## include/js_cssrule.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_cssrule.c`, `src/js_dom.c`
+- `jcu_install` (function) `include/js_cssrule.h:15` `int jcu_install(js_context *ctx);` -- js_cssrule -- the CSSOM rule tree behind every sheet script can read (spec/js_cssrule.md).
+
+## include/js_debug.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_debug.c`, `src/tab_internal.h`, `tests/test_js_debug.c`
+- `jdbg_new` (function) `include/js_debug.h:27` `js_debug *jdbg_new(js_context *js, jdbg_pause_fn pause, void *ctx);` -- A script stopped: state[0,n) says where ("<line>\t<file>\n", then the text the panel shows).
+- `jdbg_free` (function) `include/js_debug.h:28` `void jdbg_free(js_debug *d);`
+- `jdbg_set_breaks` (function) `include/js_debug.h:31` `int jdbg_set_breaks(js_debug *d, const char *text, size_t n);` -- A script stopped: state[0,n) says where ("<line>\t<file>\n", then the text the panel shows).
+- `jdbg_paused_ms` (function) `include/js_debug.h:34` `unsigned long jdbg_paused_ms(const js_debug *d);` -- A script stopped: state[0,n) says where ("<line>\t<file>\n", then the text the panel shows).
+- `jdbg_expose` (function) `include/js_debug.h:38` `int jdbg_expose(js_debug *d);` -- Puts __fbSources on the global for the REPL's shim to take: () = [{name,line,chars}], (i) = the text or null, * (i...
+
+## include/js_doc_all.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_doc_all.c`, `src/js_dom.c`
+- `prototypes` (function) `include/js_doc_all.h:8` `* prototypes (jrf_install). 0 or -1. */ int jda_install(js_context *ctx);`
+
+## include/js_doc_write.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_doc_write.c`, `src/js_dom.c`
+- `jdw_install` (function) `include/js_doc_write.h:15` `int jdw_install(js_context *jc);` -- js_doc_write -- document.write, writeln, open and close (spec/js_doc_write.md).  #include "js_sandbox.h" /* After...
+
+## include/js_dom.h
+Depends on: `include/dom.h`, `include/freebug.h`, `include/js_geom.h`, `include/js_location.h`, `include/js_sandbox.h`, `include/url.h`
+Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_cookie.h`, `include/js_link.h`, `include/js_location.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webaudio.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/js_named.c`, `src/js_repl.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
+- `opaque` (function) `include/js_dom.h:87` `* the engine runtime opaque (unreachable from script);`
+- `global` (function) `include/js_dom.h:94` `* globals: page scripts never see them and an existing page global (jQuery's `$`) is * never replaced. Read-only...`
+- `jd_install_repl_api` (function) `include/js_dom.h:103` `* jd_install_repl_api (the shim reads and deletes the carrier global, so a page script never * sees it). css == NULL...`
+- `place` (function) `include/js_dom.h:108` `* configured place (spec/identity.md), no sensor, no network. Call it ONLY for a trusted host * with geolocation set...`
+- `getComputedStyle` (function) `include/js_dom.h:129` `* getComputedStyle (spec/js_computed_style.md). fn writes the computed value of the * kebab-case `prop` of element h...`
+- `date` (function) `include/js_dom.h:142` `* date (jd_set_geometry). */ jd_status jd_set_layout(js_context *ctx, jd_layout_fn fn, void *fn_ctx);`
+- `jd_click_state_free` (function) `include/js_dom.h:162` `* jd_click_state_free(). Bound to one context via jd_install_events(). */ jd_click_state *jd_click_state_new(void);`
+- `run` (function) `include/js_dom.h:171` `* run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called...`
+- `is` (function) `include/js_dom.h:176` `* point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */ int...`
+- `preventDefault` (function) `include/js_dom.h:181` `* preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found =>...`
+- `jd_fire_submit_from` (function) `include/js_dom.h:188` `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);` -- A submission the user started on control `from` (Enter in a field, a press on a submit input): the form's button...
+- `jd_fire_motion` (function) `include/js_dom.h:192` `void jd_fire_motion(js_context *ctx, dom_node_id node, int after, int ev, int anim, uint32_t what, double after_ms...` -- An event of a CSS animation or transition of node will happen after_ms from now (spec/motion.md 5): ev and * what as...
+- `jd_wants_motion` (function) `include/js_dom.h:194` `int jd_wants_motion(js_context *ctx);` -- An event of a CSS animation or transition of node will happen after_ms from now (spec/motion.md 5): ev and * what as...
+- `jd_fire_mouse_event` (function) `include/js_dom.h:217` `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y...`
+- `out_status` (function) `include/js_dom.h:228` `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
+- `jd_process_iframes` (function) `include/js_dom.h:270` `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
+- `URLs` (function) `include/js_dom.h:277` `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
+- `jd_video_from_scripts` (function) `include/js_dom.h:291` `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...` -- Creates <iframe> elements in the DOM from video data (`video[N]` / `video_data`) found in inline script text...
+- `jd_flush_custom_elements` (function) `include/js_dom.h:302` `void jd_flush_custom_elements(js_context *ctx);` -- Reconciles Custom Elements (spec/js_custom_elements.md): upgrades the elements whose tag was just defined and fires...
+- `jd_parser_script` (function) `include/js_dom.h:305` `void jd_parser_script(js_context *ctx, const char *src, int ok);` -- Reconciles Custom Elements (spec/js_custom_elements.md): upgrades the elements whose tag was just defined and fires...
+
+## include/js_dynscript.h
+Imported by: `src/js_dom_ext.c`, `src/js_dynscript.c`
+- `own` (function) `include/js_dynscript.h:12` `* Each one runs as a program of its own (its let/const are global, its errors carry its address), from the *...`
+- `jds_parser_done` (function) `include/js_dynscript.h:20` `void jds_parser_done(JSContext *ctx, const char *src, int ok);` -- js_dynscript -- the <script> elements a script inserts (HTML 4.12.1).
+
+## include/js_env.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_env.c`, `src/tab_internal.h`, `tests/test_js_env.c`, `tests/test_js_native.c`
+- `poisoned` (function) `include/js_env.h:49` `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...`
 
 ## include/js_event_model.h
 Depends on: `include/js_sandbox.h`
@@ -252,7 +358,7 @@ Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_window.h`, `src/load_status.c`, 
 - `lds_text` (function) `include/load_status.h:40` `size_t lds_text(lds_phase phase, const char *url, int64_t now, char *out, size_t cap);` -- Advances st to what navigation nav (0: none is loading) shows at t_ms; returns the fraction in * [0, 1]. now/total...
 
 ## include/local_store.h
-Imported by: `include/disk_store.h`, `include/ext_persist.h`, `include/http_cache.h`, `include/pq_seal.h`, `include/profile.h`, `src/disk_store.c`, `src/local_store.c`, `tests/test_disk_store.c`, `tests/test_local_store.c`
+Imported by: `gui/bui_unlock.c`, `include/disk_store.h`, `include/ext_persist.h`, `include/http_cache.h`, `include/pq_seal.h`, `include/profile.h`, `src/disk_store.c`, `src/local_store.c`, `tests/test_disk_store.c`, `tests/test_local_store.c`
 - `ls_free` (function) `include/local_store.h:80` `void ls_free(uint8_t *buf, size_t len);` -- Passphrase variant: generates a random salt, derives the key with Argon2id, * and stores the salt in the container...
 
 ## include/mask_cache.h
@@ -382,43 +488,6 @@ Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/net_realm.c`, `tests/test
 - `nr_realm_allows_http` (function) `include/net_realm.h:66` `int nr_realm_allows_http(nr_realm r);` -- 1 iff plain http:// is acceptable for this realm.
 - `nr_realm_name` (function) `include/net_realm.h:69` `const char *nr_realm_name(nr_realm r);` -- 1 iff plain http:// is acceptable for this realm.
 - `nr_route_name` (function) `include/net_realm.h:70` `const char *nr_route_name(nr_route r);`
-
-## include/os_sandbox.h
-Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
-- `flags` (function) `include/os_sandbox.h:40` `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
-- `os_policy_size` (function) `include/os_sandbox.h:44` `size_t os_policy_size(void);` -- Nonzero iff syscall_nr is on the strict allowlist (mirrors the BPF program).
-- `os_prot_allowed` (function) `include/os_sandbox.h:53` `int os_prot_allowed(long syscall_nr, unsigned long prot);` -- Pure mirror of the BPF program's EFFECTIVE decision for memory syscalls (W^X).
-- `denied` (function) `include/os_sandbox.h:60` `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
-- `os_decoder_soft_denies` (function) `include/os_sandbox.h:69` `int os_decoder_soft_denies(long syscall_nr);`
-- `os_helper_denies` (function) `include/os_sandbox.h:92` `int os_helper_denies(long syscall_nr);` -- -- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). --- A denylist, not an...
-- `namespace` (function) `include/os_sandbox.h:98` `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
-- `os_namespace_flags` (function) `include/os_sandbox.h:104` `int os_namespace_flags(void);` -- The set of CLONE_* namespace flags the worker isolates into: a new user namespace (the unprivileged enabler)...
-- `os_landlock_abi` (function) `include/os_sandbox.h:137` `int os_landlock_abi(void);` -- /* What a Landlock rule permits at/below a path. typedef enum os_fs_access { OS_FS_NONE       = 0, /* no access (not...
-- `rights` (function) `include/os_sandbox.h:142` `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
-- `os_cmdline_is_helper` (function) `include/os_sandbox.h:152` `int os_cmdline_is_helper(const char *cmdline, size_t n);` -- -- Helper images (spec/os_sandbox.md 15).
-- `os_is_helper_image` (function) `include/os_sandbox.h:156` `int os_is_helper_image(void);` -- Whether THIS process was.
-
-## include/page_load.h
-Depends on: `include/tab.h`
-Imported by: `gui/bui_window.h`, `src/page_load.c`, `tests/test_page_load.c`
-- `pgl_css_free` (function) `include/page_load.h:25` `void pgl_css_free(pgl_css *c);`
-- `pgl_run` (function) `include/page_load.h:49` `void pgl_run(pgl_load *l);`
-- `scan` (function) `include/page_load.h:55` `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...`
-- `new` (function) `include/page_load.h:60` `* asks for nothing new (or on OOM). prev is untouched. */ pgl_fonts *pgl_fonts_more(const pgl_fonts *prev, const...`
-- `pgl_fonts_run` (function) `include/page_load.h:63` `void pgl_fonts_run(pgl_fonts *f);`
-- `pgl_fonts_apply` (function) `include/page_load.h:64` `int pgl_fonts_apply(pgl_fonts *f);` -- prev (may be NULL) plus css, @font-face text a script brought into the document at url: everything already...
-- `pgl_fonts_url` (function) `include/page_load.h:65` `const char *pgl_fonts_url(const pgl_fonts *f);` -- prev (may be NULL) plus css, @font-face text a script brought into the document at url: everything already...
-- `pgl_fonts_free` (function) `include/page_load.h:66` `void pgl_fonts_free(pgl_fonts *f);` -- prev (may be NULL) plus css, @font-face text a script brought into the document at url: everything already...
-
-## include/page_menu.h
-Depends on: `include/ext_menu.h`
-Imported by: `gui/bui_pagemenu.c`, `src/page_menu.c`, `tests/test_page_menu.c`
-- `pm_build` (function) `include/page_menu.h:53` `size_t pm_build(const pm_ctx *c, const pm_ext *x, size_t nx, double max_h, pm_row *out, size_t cap);` -- typedef struct pm_ext { int ext; const char *name; const xu_row *rows; size_t n; } pm_ext; typedef struct pm_row {...
-- `pm_place` (function) `include/page_menu.h:56` `void pm_place(double px, double py, double w, const pm_row *rows, size_t n, double bx, double by, double bw, double...` -- pm_action action; char      label[XU_LABEL_MAX]; const char *keys;                   /* its shortcut, or "" int...
-- `pm_row_y` (function) `include/page_menu.h:60` `double pm_row_y(const pm_box *b, const pm_row *rows, size_t n, size_t i);` -- int       ext;                      /* PM_EXTENSION: whose, char      id[XU_ID_MAX];            /* ...and which item...
-- `pm_row_at` (function) `include/page_menu.h:61` `int pm_row_at(const pm_box *b, const pm_row *rows, size_t n, double x, double y);`
-- `pm_takes` (function) `include/page_menu.h:62` `int pm_takes(const pm_row *r);`
-- `pm_step` (function) `include/page_menu.h:63` `int pm_step(const pm_row *rows, size_t n, int from, int dir);`
 
 
 Next: [API_p13.md](API_p13.md)

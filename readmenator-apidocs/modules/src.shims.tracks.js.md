@@ -702,7 +702,7 @@ function parse(text)
 
 *Calls:* [`exec`](src.js_webgl.c.md#exec), [`VTTCue`](#vttcue)
 
-*Called by:* [`SVGLength.unitType`](src.shims.svg_dom.js.md#svglength-unittype), [`SVGLength.valueInSpecifiedUnits`](src.shims.svg_dom.js.md#svglength-valueinspecifiedunits), [`SVGLength.valueInSpecifiedUnits`](src.shims.svg_dom.js.md#svglength-valueinspecifiedunits), [`length`](src.shims.svg_dom.js.md#length), [`load`](#load), [`cws_crx_id`](src.web_store.c.md#cws_crx_id), [`cws_crx_verify`](src.web_store.c.md#cws_crx_verify)
+*Called by:* [`load`](#load)
 
 ---
 

@@ -59,7 +59,7 @@ static void tab_new_from_page(browser_window *w, const char *url, nav_cause why,
     free(from);
 }
 
-static void follow_link(browser_window *w, const char *href) {
+static void follow_link_now(browser_window *w, const char *href) {
     ln_result res;
     if (ln_resolve(browser_current_url(&w->bs), href, &res) != LN_OK) return;
     if (res.action == LN_BLOCKED) {
@@ -92,6 +92,17 @@ static void follow_link(browser_window *w, const char *href) {
     do_load_as(w, target, NAV_LINK);
 }
 
+/* A link is followed under its own Referrer Policy, when it has one (spec/req_meta.md). */
+static void link_policy_on(browser_window *w, const char *href) {
+    w->nav_rpolicy = rd_link_rpolicy(w->doc, href);
+}
+
+static void follow_link(browser_window *w, const char *href) {
+    link_policy_on(w, href);
+    follow_link_now(w, href);
+    w->nav_rpolicy = RQM_RP_UNSET;
+}
+
 /* Middle-click / Ctrl+click on a link (Firefox): the target opens in a new tab next to
  * this one that loads in the background (spec/nav_token.md) while this tab stays in
  * front. The target passes the same ln_resolve policy as a plain click; a blocked or
@@ -106,7 +117,9 @@ void open_link_background(browser_window *w, const char *href) {
     if (res.action != LN_NAVIGATE || w->tab_count >= UI_MAX_TABS) return;
     int from = w->active_tab;
     if (w->bg_open_from != from || w->bg_open_count != w->tab_count) w->bg_open_n = 0;
+    link_policy_on(w, href);
     tab_new_from_page(w, res.target, NAV_LINK, NULL);
+    w->nav_rpolicy = RQM_RP_UNSET;
     if (w->active_tab == from) return;           /* not opened (limit, OOM) */
     tab_switch(w, from);
     int to = from + 1 + w->bg_open_n;
@@ -191,6 +204,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
     if (!any || !page_trusted(w) || w->cur_top == NULL) return;
     if (w->live.frames == NULL) {
         w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
+        if (fh_set_policy(w->live.frames, w->cur_csp, w->cur_rpolicy) != 0) return;
         fh_set_text(w->live.frames, cvt_layout);
         fh_set_media_decoder(w->live.frames, mf_decode_media, mpc_decode_media);
         fh_set_layout(w->live.frames, measure_frame, (void *)(intptr_t)w->fetch_pipe[1]);
@@ -405,7 +419,9 @@ void coop_adopt(browser_window *w, const rsg_coop_hops *via, rsg_coop_policy nex
  * about:blank. A link that cannot be recorded leaves the proxy closed. */
 static void popup_open(browser_window *w, uint32_t opener, const char *url, int token, const char *by) {
     int before = w->tab_count;
+    w->nav_rpolicy = token < 0 ? RQM_RP_NO_REFERRER : RQM_RP_UNSET;
     tab_new_from_page(w, (url != NULL && url[0] != '\0') ? url : "about:blank", NAV_SCRIPT, by);
+    w->nav_rpolicy = RQM_RP_UNSET;
     if (w->tab_count == before) {   /* tab limit: the page sees a blocked popup */
         if (token > 0) win_enqueue(w, WIN_ACT_EVENT, opener, TAB_WSE_WIN_CLOSED, token, NULL, 0);
         return;
@@ -829,7 +845,9 @@ int apply_click_result(browser_window *w, tab_page *page) {
             char target[LN_MAX_TARGET];
             snprintf(target, sizeof target, "%s", page->nav_url);
             w->js_nav_depth++;
+            w->nav_rpolicy = page->nav_quiet ? RQM_RP_NO_REFERRER : RQM_RP_UNSET;
             if (gui_navigate(w, target) == BROWSER_OK) do_load_as(w, target, NAV_SCRIPT);
+            w->nav_rpolicy = RQM_RP_UNSET;
             return 1;
         }
         browser_set_status(&w->bs, "Stopped a JavaScript redirect loop.", now_ms());
@@ -1075,7 +1093,10 @@ void dispatch_click(browser_window *w, double px, double py, int submit_node) {
          * not touch w->doc, so video_host is still a live alias here. */
         char *url = strdup(video_url);
         char *host = (video_host != NULL) ? strdup(video_host) : NULL;
-        if (url != NULL && video_play(w, url) == 0) {
+        char in[URL_MAX_LEN + 1];
+        const int framed = host != NULL && live_frame_view(w, host, NULL, in) != NULL;
+        if (url != NULL && (host == NULL || framed)
+            && video_play(w, url, framed ? in : w->cur_top, framed ? fh_frame_csp(w->live.frames, in) : w->cur_csp, framed) == 0) {
             w->video_host_href = host;
             host = NULL;
             if (w->video_host_href == NULL) { w->video_row_href = url; url = NULL; }

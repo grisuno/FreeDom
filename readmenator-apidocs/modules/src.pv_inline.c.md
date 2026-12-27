@@ -1,10 +1,10 @@
 # `src/pv_inline.c`
 
-> Source: [src/pv_inline.c:1](../../src/pv_inline.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [src/pv_inline.c:1](../../src/pv_inline.c#L1) | language `c` | coverage 35.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`is_mono_tag`](#is_mono_tag), [`mono_generic_size`](#mono_generic_size), [`it`](#it), [`flex_column_flows_as_block`](#flex_column_flows_as_block), [`is_layout_container`](#is_layout_container), [`li_is_list_item`](#li_is_list_item), [`pv_element_has_before`](#pv_element_has_before), [`has_flow_content`](#has_flow_content), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`node_tag`](#node_tag), [`declares`](#declares), [`outermost`](#outermost), [`opens`](#opens), [`css_inline_boxdeco`](#css_inline_boxdeco), [`box`](#box), [`container`](#container), [`walk`](#walk), [`float`](#float), [`collapse_ws`](#collapse_ws), [`pv_frame_marked`](#pv_frame_marked), [`parse_svg_dim`](#parse_svg_dim), [`parse_dim`](#parse_dim)
+- **Functions:** [`is_mono_tag`](#is_mono_tag), [`mono_generic_size`](#mono_generic_size), [`it`](#it), [`flex_column_flows_as_block`](#flex_column_flows_as_block), [`is_layout_container`](#is_layout_container), [`li_is_list_item`](#li_is_list_item), [`pv_element_has_before`](#pv_element_has_before), [`has_flow_content`](#has_flow_content), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`node_tag`](#node_tag), [`declares`](#declares), [`outermost`](#outermost), [`opens`](#opens), [`css_inline_boxdeco`](#css_inline_boxdeco), [`box`](#box), [`container`](#container), [`walk`](#walk), [`float`](#float), [`collapse_ws`](#collapse_ws), [`pv_frame_srcdoc`](#pv_frame_srcdoc), [`pv_frame_marked`](#pv_frame_marked), [`parse_svg_dim`](#parse_svg_dim), [`parse_dim`](#parse_dim)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -19,6 +19,8 @@ flowchart LR
     n_src_pv_inline_c__node_tag(["node_tag"])
     n_src_pv_inline_c__resolve_context(["resolve_context"])
     n_src_pv_inline_c__is_mono_tag(["is_mono_tag"])
+    n_src_pv_inline_c__pv_frame_marked(["pv_frame_marked"])
+    n_src_pv_inline_c__pv_frame_srcdoc(["pv_frame_srcdoc"])
     n_src_pv_inline_c__parse_svg_dim(["parse_svg_dim"])
     n_src_pv_inline_c__parse_dim(["parse_dim"])
     n_src_pv_inline_c__it(["it"])
@@ -42,6 +44,7 @@ flowchart LR
     n_src_pv_inline_c__resolve_context --> n_src_pv_inline_c__flex_column_flows_as_block
     n_src_pv_inline_c__resolve_context --> n_src_pv_inline_c__is_layout_container
     n_src_pv_inline_c__resolve_context --> n_src_pv_inline_c__is_mono_tag
+    n_src_pv_inline_c__pv_frame_marked --> n_src_pv_inline_c__pv_frame_srcdoc
     n_src_pv_inline_c__parse_svg_dim --> n_src_pv_inline_c__parse_dim
     n_src_pv_inline_c__it -.-> n_src_page_view_internal_h__cached_element_style_ref
     n_src_pv_inline_c__it -.-> n_src_page_view_internal_h__text_node_is_blank
@@ -60,7 +63,6 @@ flowchart LR
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_boilerplate_subtree
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_closed_details_subtree
     n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_hidden_subtree
-    n_src_pv_inline_c__subtree_has_own_text -.-> n_src_page_view_internal_h__in_skipped_subtree
 ```
 
 ## Functions
@@ -593,11 +595,37 @@ Collapses ASCII whitespace runs to a single space into a fresh buffer.
 
 ---
 
+<a id="pv_frame_srcdoc"></a>
+
+### `pv_frame_srcdoc`
+
+`function` | [src/pv_inline.c:1726](../../src/pv_inline.c#L1726)
+
+```c
+int pv_frame_srcdoc(const lxb_dom_node_t *n)
+```
+
+An <iframe> whose document is written in its srcdoc.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `n` | `lxb_dom_node_t *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`pv_frame_srcdoc`](#pv_frame_srcdoc) (src/page_view_internal.h:820).
+
+*Called by:* [`pv_frame_marked`](#pv_frame_marked)
+
+---
+
 <a id="pv_frame_marked"></a>
 
 ### `pv_frame_marked`
 
-`function` | [src/pv_inline.c:1726](../../src/pv_inline.c#L1726)
+`function` | [src/pv_inline.c:1732](../../src/pv_inline.c#L1732)
 
 ```c
 int pv_frame_marked(const lxb_dom_node_t *n)
@@ -611,13 +639,15 @@ int pv_frame_marked(const lxb_dom_node_t *n)
 
 **Returns:** `int`
 
+*Calls:* [`pv_frame_srcdoc`](#pv_frame_srcdoc)
+
 ---
 
 <a id="parse_svg_dim"></a>
 
 ### `parse_svg_dim`
 
-`function` | [src/pv_inline.c:1738](../../src/pv_inline.c#L1738)
+`function` | [src/pv_inline.c:1745](../../src/pv_inline.c#L1745)
 
 ```c
 int parse_svg_dim(const lxb_char_t *s, size_t len, double font_px)
@@ -643,7 +673,7 @@ The width/height of an <svg> are CSS lengths (SVG 2 8.2), `em` ones included.
 
 ### `parse_dim`
 
-`function` | [src/pv_inline.c:1752](../../src/pv_inline.c#L1752)
+`function` | [src/pv_inline.c:1759](../../src/pv_inline.c#L1759)
 
 ```c
 int parse_dim(const lxb_char_t *s, size_t len)

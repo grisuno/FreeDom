@@ -133,25 +133,26 @@ Previous: [KB_src_p21.md](KB_src_p21.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `xl_job` (struct, line 26)
-  - `xl_site` (struct, line 41)
-  - `now_ms` (function, line 50) `static int64_t now_ms(void)`
-  - `site_of` (function, line 57) `static xl_site *site_of(const char *name)`
-  - `drop_idle` (function, line 82) `static void drop_idle(void)`
-  - `finish` (function, line 95) `static void finish(xl_job *j, CURLcode rc)`
-  - `admit_queued` (function, line 103) `static void admit_queued(void)`
-  - `collect_finished` (function, line 118) `static void collect_finished(xl_site *s)`
-  - `fds_reserve` (function, line 136) `static int fds_reserve(size_t n)`
-  - `wait_for_work` (function, line 147) `static void wait_for_work(void)`
-  - `loop_main` (function, line 177) `static void *loop_main(void *arg)`
-  - `start_loop` (function, line 192) `static void start_loop(void)`
-  - `xl_run` (function, line 208) `CURLcode xl_run(CURL *h, const char *site)`
+  - `xl_job` (struct, line 27)
+  - `xl_site` (struct, line 44)
+  - `now_ms` (function, line 53) `static int64_t now_ms(void)`
+  - `site_of` (function, line 60) `static xl_site *site_of(const char *name)`
+  - `drop_idle` (function, line 85) `static void drop_idle(void)`
+  - `finish` (function, line 98) `static void finish(xl_job *j, CURLcode rc)`
+  - `admit_queued` (function, line 106) `static void admit_queued(void)`
+  - `collect_finished` (function, line 121) `static void collect_finished(xl_site *s)`
+  - `fds_reserve` (function, line 139) `static int fds_reserve(size_t n)`
+  - `wait_for_work` (function, line 150) `static void wait_for_work(void)`
+  - `loop_main` (function, line 180) `static void *loop_main(void *arg)`
+  - `start_loop` (function, line 195) `static void start_loop(void)`
+  - `xl_run` (function, line 211) `CURLcode xl_run(CURL *h, const char *site)`
+  - `xl_forget` (function, line 230) `void xl_forget(void)`
   - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
-  - `XL_MAX_IDLE_CONNS` (macro, line 19) `#define XL_MAX_IDLE_CONNS`
-  - `XL_IDLE_SITES` (macro, line 20) `#define XL_IDLE_SITES`
-  - `XL_IDLE_MS` (macro, line 21) `#define XL_IDLE_MS`
-  - `XL_POLL_MS` (macro, line 22) `#define XL_POLL_MS`
-  - `XL_IDLE_POLL_MS` (macro, line 23) `#define XL_IDLE_POLL_MS`
+  - `XL_MAX_IDLE_CONNS` (macro, line 20) `#define XL_MAX_IDLE_CONNS`
+  - `XL_IDLE_SITES` (macro, line 21) `#define XL_IDLE_SITES`
+  - `XL_IDLE_MS` (macro, line 22) `#define XL_IDLE_MS`
+  - `XL_POLL_MS` (macro, line 23) `#define XL_POLL_MS`
+  - `XL_IDLE_POLL_MS` (macro, line 24) `#define XL_IDLE_POLL_MS`
 - Depends on: `include/xfer_loop.h`
 
 ## src/zip_read.c

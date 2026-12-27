@@ -1,5 +1,183 @@
-# API (page 16 of 32)
+# API (page 16 of 33)
 Previous: [API_p15.md](API_p15.md)
+
+## src/canvas2d.c
+Depends on: `include/canvas2d.h`, `include/css_color.h`, `include/css_values.h`
+- `fin` (function) `src/canvas2d.c:72` `static int fin(double v)`
+- `clampc` (function) `src/canvas2d.c:73` `static double clampc(double v)`
+- `cur` (function) `src/canvas2d.c:76` `static c2d_state *cur(c2d_canvas *c)`
+- `ccur` (function) `src/canvas2d.c:77` `static const c2d_state *ccur(const c2d_canvas *c)`
+- `style_drop` (function) `src/canvas2d.c:79` `static void style_drop(c2d_style *s)`
+- `style_ref` (function) `src/canvas2d.c:84` `static void style_ref(c2d_style *s)`
+- `state_init` (function) `src/canvas2d.c:88` `static void state_init(c2d_state *s)`
+- `singular` (function) `src/canvas2d.c:100` `static int singular(const cairo_matrix_t *m)` -- Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE, where one CSS * pixel becomes geometry no...
+- `sync_matrix` (function) `src/canvas2d.c:108` `static void sync_matrix(c2d_canvas *c)` -- Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE, where one CSS * pixel becomes geometry no...
+- `destroy_cr` (function) `src/canvas2d.c:114` `static void destroy_cr(c2d_canvas *c)`
+- `heal` (function) `src/canvas2d.c:123` `static void heal(c2d_canvas *c)` -- A Cairo error (overflowing coordinates) is permanent for a cairo_t: start a new one on the * same pixels with the...
+- `reset_state` (function) `src/canvas2d.c:131` `static void reset_state(c2d_canvas *c)`
+- `alloc_surface` (function) `src/canvas2d.c:138` `static c2d_status alloc_surface(c2d_canvas *c, uint32_t w, uint32_t h)`
+- `c2d_new` (function) `src/canvas2d.c:155` `c2d_status c2d_new(uint32_t w, uint32_t h, c2d_canvas **out)`
+- `c2d_free` (function) `src/canvas2d.c:169` `void c2d_free(c2d_canvas *c)`
+- `c2d_resize` (function) `src/canvas2d.c:177` `c2d_status c2d_resize(c2d_canvas *c, uint32_t w, uint32_t h)`
+- `c2d_width` (function) `src/canvas2d.c:187` `uint32_t c2d_width(const c2d_canvas *c)`
+- `c2d_height` (function) `src/canvas2d.c:188` `uint32_t c2d_height(const c2d_canvas *c)`
+- `c2d_save` (function) `src/canvas2d.c:192` `void c2d_save(c2d_canvas *c)`
+- `c2d_restore` (function) `src/canvas2d.c:202` `void c2d_restore(c2d_canvas *c)`
+- `c2d_set_transform` (function) `src/canvas2d.c:212` `void c2d_set_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f)`
+- `c2d_transform` (function) `src/canvas2d.c:218` `void c2d_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f)`
+- `c2d_get_transform` (function) `src/canvas2d.c:229` `void c2d_get_transform(const c2d_canvas *c, double m[6])`
+- `c2d_set_global_alpha` (function) `src/canvas2d.c:236` `void c2d_set_global_alpha(c2d_canvas *c, double a)`
+- `c2d_global_alpha` (function) `src/canvas2d.c:240` `double c2d_global_alpha(const c2d_canvas *c)`
+- `c2d_set_composite` (function) `src/canvas2d.c:242` `c2d_status c2d_set_composite(c2d_canvas *c, const char *op)`
+- `c2d_composite` (function) `src/canvas2d.c:248` `const char *c2d_composite(const c2d_canvas *c)`
+- `c2d_set_line_width` (function) `src/canvas2d.c:250` `void c2d_set_line_width(c2d_canvas *c, double w)`
+- `c2d_set_line_cap` (function) `src/canvas2d.c:254` `void c2d_set_line_cap(c2d_canvas *c, c2d_cap cap)`
+- `c2d_set_line_join` (function) `src/canvas2d.c:257` `void c2d_set_line_join(c2d_canvas *c, c2d_join join)`
+- `c2d_set_miter_limit` (function) `src/canvas2d.c:260` `void c2d_set_miter_limit(c2d_canvas *c, double m)`
+- `c2d_set_dash` (function) `src/canvas2d.c:265` `c2d_status c2d_set_dash(c2d_canvas *c, const double *seg, size_t n, double offset)`
+- `c2d_set_smoothing` (function) `src/canvas2d.c:278` `void c2d_set_smoothing(c2d_canvas *c, int on)`
+- `c2d_set_color` (function) `src/canvas2d.c:280` `void c2d_set_color(c2d_canvas *c, int which, const double rgba[4])`
+- `c2d_set_gradient` (function) `src/canvas2d.c:289` `c2d_status c2d_set_gradient(c2d_canvas *c, int which, int kind, const double geo[6],
+            ...`
+- `c2d_set_none` (function) `src/canvas2d.c:314` `void c2d_set_none(c2d_canvas *c, int which)`
+- `path_ok` (function) `src/canvas2d.c:322` `static int path_ok(c2d_canvas *c)`
+- `c2d_begin_path` (function) `src/canvas2d.c:324` `void c2d_begin_path(c2d_canvas *c)`
+- `c2d_move_to` (function) `src/canvas2d.c:326` `void c2d_move_to(c2d_canvas *c, double x, double y)`
+- `ensure_sub` (function) `src/canvas2d.c:333` `static void ensure_sub(c2d_canvas *c, double x, double y)` -- /* --- path --- static int path_ok(c2d_canvas *c) { return c != NULL && c->cr != NULL && !singular(&cur(c)->m); }...
+- `c2d_line_to` (function) `src/canvas2d.c:337` `void c2d_line_to(c2d_canvas *c, double x, double y)`
+- `c2d_close_path` (function) `src/canvas2d.c:345` `void c2d_close_path(c2d_canvas *c)`
+- `c2d_quad_to` (function) `src/canvas2d.c:350` `void c2d_quad_to(c2d_canvas *c, double cx, double cy, double x, double y)`
+- `c2d_bezier_to` (function) `src/canvas2d.c:361` `void c2d_bezier_to(c2d_canvas *c, double c1x, double c1y, double c2x, double c2y, double x, doubl...`
+- `norm_sweep` (function) `src/canvas2d.c:370` `static void norm_sweep(double *a0, double *a1, int ccw)` -- Sweep normalisation of HTML 4.12.5.1.10: a sweep of at least a full turn is exactly one turn * (and bounds Cairo's...
+- `c2d_arc` (function) `src/canvas2d.c:381` `c2d_status c2d_arc(c2d_canvas *c, double x, double y, double r, double a0, double a1, int ccw)`
+- `c2d_arc_to` (function) `src/canvas2d.c:393` `c2d_status c2d_arc_to(c2d_canvas *c, double x1, double y1, double x2, double y2, double r)`
+- `c2d_ellipse` (function) `src/canvas2d.c:426` `c2d_status c2d_ellipse(c2d_canvas *c, double x, double y, double rx, double ry, double rot,
+     ...`
+- `c2d_rect` (function) `src/canvas2d.c:445` `void c2d_rect(c2d_canvas *c, double x, double y, double w, double h)`
+- `path_length` (function) `src/canvas2d.c:454` `static double path_length(cairo_t *cr, double cap)` -- cairo_set_matrix(c->cr, &saved); heal(c); return C2D_OK; } void c2d_rect(c2d_canvas *c, double x, double y, double...
+- `apply_line` (function) `src/canvas2d.c:475` `static void apply_line(c2d_canvas *c)`
+- `set_source` (function) `src/canvas2d.c:498` `static double set_source(c2d_canvas *c, int which)` -- Sets the source for style `which`; returns the extra alpha the caller must still apply * (1 when folded into a solid...
+- `paint_path` (function) `src/canvas2d.c:511` `static void paint_path(c2d_canvas *c, int which, int evenodd)` -- (1 when folded into a solid color), or a negative value when nothing would paint. static double...
+- `c2d_fill` (function) `src/canvas2d.c:540` `void c2d_fill(c2d_canvas *c, int evenodd)`
+- `c2d_stroke` (function) `src/canvas2d.c:545` `void c2d_stroke(c2d_canvas *c)`
+- `c2d_clip` (function) `src/canvas2d.c:550` `void c2d_clip(c2d_canvas *c, int evenodd)`
+- `minutes` (function) `src/canvas2d.c:559` `* of clips of huge curves ran the tessellator for minutes (fuzz-c2d). Past the bound the clip * becomes empty (fail...`
+- `c2d_is_point_in_path` (function) `src/canvas2d.c:583` `int c2d_is_point_in_path(c2d_canvas *c, double x, double y, int evenodd)`
+- `c2d_path_stash` (function) `src/canvas2d.c:594` `void c2d_path_stash(c2d_canvas *c)`
+- `c2d_path_unstash` (function) `src/canvas2d.c:601` `void c2d_path_unstash(c2d_canvas *c)`
+- `rect_op` (function) `src/canvas2d.c:613` `static void rect_op(c2d_canvas *c, double x, double y, double w, double h, int mode)` -- } void c2d_path_unstash(c2d_canvas *c) { if (c == NULL || c->cr == NULL) return; cairo_new_path(c->cr); if (c->stash...
+- `c2d_fill_rect` (function) `src/canvas2d.c:636` `void c2d_fill_rect(c2d_canvas *c, double x, double y, double w, double h)`
+- `c2d_stroke_rect` (function) `src/canvas2d.c:637` `void c2d_stroke_rect(c2d_canvas *c, double x, double y, double w, double h)`
+- `c2d_clear_rect` (function) `src/canvas2d.c:638` `void c2d_clear_rect(c2d_canvas *c, double x, double y, double w, double h)`
+- `c2d_draw_image` (function) `src/canvas2d.c:642` `c2d_status c2d_draw_image(c2d_canvas *c, const uint8_t *argb, uint32_t w, uint32_t h,
+           ...`
+- `c2d_get_image_data` (function) `src/canvas2d.c:735` `c2d_status c2d_get_image_data(const c2d_canvas *c, int32_t x, int32_t y, uint32_t w, uint32_t h,
+...`
+- `c2d_put_image_data` (function) `src/canvas2d.c:765` `c2d_status c2d_put_image_data(c2d_canvas *c, const uint8_t *rgba, uint32_t w, uint32_t h,
+       ...`
+- `c2d_pixels` (function) `src/canvas2d.c:802` `const uint8_t *c2d_pixels(c2d_canvas *c, uint32_t *w, uint32_t *h, uint32_t *stride)`
+- `c2d_take_dirty` (function) `src/canvas2d.c:814` `int c2d_take_dirty(c2d_canvas *c)`
+- `token_alpha` (function) `src/canvas2d.c:825` `static double token_alpha(const char *s)` -- Alpha of a color token, exactly: the 4th component of a function (comma or slash form) or * the hex digits; 1 when...
+- `c2d_parse_color` (function) `src/canvas2d.c:863` `int c2d_parse_color(const char *s, double rgba[4])`
+- `c2d_serialize_color` (function) `src/canvas2d.c:885` `size_t c2d_serialize_color(const double rgba[4], char *out, size_t cap)`
+
+## src/canvas_text.c
+Depends on: `include/canvas_text.h`
+- `add_families` (function) `src/canvas_text.c:52` `static void add_families(FcPattern *pat, const char *list)`
+- `resolve` (function) `src/canvas_text.c:68` `static int resolve(query *q)`
+- `ask` (function) `src/canvas_text.c:108` `static query *ask(const char *family, int bold, int italic, uint32_t cp)`
+- `drop` (function) `src/canvas_text.c:124` `static void drop(face *f)`
+- `set_weight` (function) `src/canvas_text.c:133` `static void set_weight(face *f, double w)` -- free(old->file); old = (query){ .family = strdup(family), .bold = bold, .italic = italic, .cp = cp, .used =...
+- `open_face` (function) `src/canvas_text.c:152` `static face *open_face(const query *q)`
+- `put` (function) `src/canvas_text.c:195` `static void put(pen *w, int code, const FT_Vector *const *pt, int npt)`
+- `shut` (function) `src/canvas_text.c:212` `static void shut(pen *w)`
+- `on_move` (function) `src/canvas_text.c:213` `static int on_move(const FT_Vector *a, void *v)`
+- `on_line` (function) `src/canvas_text.c:214` `static int on_line(const FT_Vector *a, void *v)`
+- `on_quad` (function) `src/canvas_text.c:215` `static int on_quad(const FT_Vector *a, const FT_Vector *b, void *v)`
+- `on_cubic` (function) `src/canvas_text.c:220` `static int on_cubic(const FT_Vector *a, const FT_Vector *b, const FT_Vector *c, void *v)`
+- `ink` (function) `src/canvas_text.c:226` `static void ink(cvt_metrics *m, int *has, double l, double t, double r, double b)`
+- `glyph` (function) `src/canvas_text.c:235` `static void glyph(face *f, const query *q, unsigned gid, double px, pen *w, cvt_metrics *m, int *...` -- const FT_Vector *p[3] = { a, b, c }; put(v, CVT_CUBIC, p, 3); return ((pen *)v)->bad; } static void ink(cvt_metrics...
+- `run` (function) `src/canvas_text.c:255` `static int run(const query *q, const cvt_req *rq, const char *text, size_t s, size_t n, hb_direct...` -- if (q->bold && !q->is_bold && !f->var_bold) FT_Outline_Embolden(o, (FT_Pos)(px * F26 / FAUX_BOLD_DIV)); if...
+- `next_cp` (function) `src/canvas_text.c:289` `static uint32_t next_cp(const char *s, size_t n, size_t *len)` -- if (ng > MAX_GLYPHS) rc = -1; for (unsigned i = 0; rc == 0 && i < ng; ++i) { double x0 = w->x; w->x +=...
+- `sticks` (function) `src/canvas_text.c:304` `static int sticks(uint32_t c)` -- const unsigned char *u = (const unsigned char *)s; int k = u[0] < 0x80 ?
+- `dir_of` (function) `src/canvas_text.c:316` `static signed char dir_of(uint32_t c)`
+- `neutral_script` (function) `src/canvas_text.c:328` `static int neutral_script(hb_script_t s)`
+- `levels` (function) `src/canvas_text.c:334` `static void levels(item *v, size_t n, int rtl)` -- Levels of UAX #9 without explicit embeddings: a number after rtl text is ltr inside it, and what * has no direction...
+- `flip` (function) `src/canvas_text.c:352` `static void flip(item *v, size_t a, size_t b)`
+- `reorder` (function) `src/canvas_text.c:357` `static void reorder(item *v, size_t n)` -- while (e < n && v[e].dir < 0) ++e; int l = i > 0 ? v[i - 1].dir != 0 : rtl, r = e < n ? v[e].dir != 0 : rtl, d = l...
+- `gather` (function) `src/canvas_text.c:367` `static size_t gather(item *v, size_t n, const char *family, int bold, int italic)` -- while (a + 1 < b) { item t = v[a]; v[a++] = v[--b]; v[b] = t; } } /* UAX #9 L2 over whole runs. static void...
+- `cvt_layout` (function) `src/canvas_text.c:399` `int cvt_layout(const cvt_req *rq, const char *family, const char *text, cvt_metrics *m, float **p...`
+
+## src/canvas_text_wire.c
+Depends on: `include/canvas_text.h`
+- `cvt_req_ok` (function) `src/canvas_text_wire.c:6` `int cvt_req_ok(const cvt_req *q)`
+- `cvt_check` (function) `src/canvas_text_wire.c:11` `int cvt_check(const float *p, size_t n)`
+
+## src/cert_log.c
+Depends on: `include/cert_log.h`
+- `log_of` (function) `src/cert_log.c:17` `static const clg_log *log_of(const clg_list *list, const unsigned char *id)`
+- `key_hash` (function) `src/cert_log.c:24` `static int key_hash(const X509 *c, unsigned char out[SHA256_DIGEST_LENGTH])` -- #define CLG_SKEW_MS     300000       /* clocks disagree a little #define CLG_SHORT_S     (180 * 86400LL) #define...
+- `is_public_root` (function) `src/cert_log.c:32` `static int is_public_root(const X509 *root, const clg_list *list)`
+- `precert_tbs` (function) `src/cert_log.c:41` `static int precert_tbs(const X509 *leaf, unsigned char **der)` -- int ok = n > 0 && SHA256(der, (size_t)n, out) != NULL; OPENSSL_free(der); return ok; } static int...
+- `feed` (function) `src/cert_log.c:55` `static int feed(EVP_MD_CTX *c, uint64_t v, unsigned bytes)`
+- `signature_holds` (function) `src/cert_log.c:62` `static int signature_holds(const SCT *sct, const clg_log *log, const X509 *leaf, const X509 *issu...` -- n = i2d_re_X509_tbs(c, der); } } X509_free(c); return n; } static int feed(EVP_MD_CTX *c, uint64_t v, unsigned...
+- `names_leaf` (function) `src/cert_log.c:84` `static int names_leaf(const SCT *sct)`
+- `clg_check` (function) `src/cert_log.c:97` `int clg_check(const SCT *sct, X509 *leaf, X509 *issuer, const clg_list *list, time_t now,
+       ...`
+- `made_at` (function) `src/cert_log.c:115` `static int64_t made_at(const clg_receipt *r, size_t n)` -- unsigned char *id = NULL; if (SCT_get0_log_id(sct, &id) != CLG_ID_LEN) return 0; const clg_log *log = log_of(list...
+- `counts` (function) `src/cert_log.c:122` `static int counts(const clg_receipt *r, int embedded, int64_t made)`
+- `enough` (function) `src/cert_log.c:129` `static int enough(const clg_receipt *r, size_t n, int embedded, size_t want)` -- static int64_t made_at(const clg_receipt *r, size_t n) { int64_t t = INT64_MAX; for (size_t i = 0; i < n; ++i) if...
+- `clg_policy` (function) `src/cert_log.c:146` `int clg_policy(const clg_receipt *r, size_t n, int64_t lifetime_s)`
+- `lifetime` (function) `src/cert_log.c:152` `static int64_t lifetime(const X509 *c)` -- if (seen) continue; if (logs++ == 0) { first_op = r[i].log->op; ops = 1; } else if (r[i].log->op != first_op) ops =...
+- `clg_judge` (function) `src/cert_log.c:159` `clg_verdict clg_judge(X509 *leaf, X509 *issuer, X509 *root, const STACK_OF(SCT) *scts,
+          ...`
+- `clg_days_left` (function) `src/cert_log.c:171` `int clg_days_left(const clg_list *list, time_t now)`
+
+## src/cert_log_known.c
+Depends on: `include/cert_log.h`
+- `clg_known` (function) `src/cert_log_known.c:1122` `const clg_list *clg_known(void)`
+
+## src/cert_status.c
+Depends on: `include/cert_status.h`
+- `about_leaf` (function) `src/cert_status.c:14` `static int about_leaf(OCSP_SINGLERESP *one, const X509 *leaf, const X509 *issuer)` -- /* cert_status -- see include/cert_status.h and spec/cert_status.md. #include "cert_status.h" #include <stdint.h>...
+- `judge_one` (function) `src/cert_status.c:27` `static cst_verdict judge_one(OCSP_SINGLERESP *one, time_t now)` -- /* 1 when the answer is about leaf, whatever digest the responder chose for the identifier. static int...
+- `judge_basic` (function) `src/cert_status.c:38` `static cst_verdict judge_basic(OCSP_BASICRESP *bs, const X509 *leaf, const X509 *issuer, time_t now)` -- } /* A revocation holds for ever once made; a clean bill only between its two dates. static cst_verdict...
+- `cst_judge` (function) `src/cert_status.c:50` `cst_verdict cst_judge(const unsigned char *der, size_t n, X509 *leaf, STACK_OF(X509) *chain,
+    ...`
+- `cst_must_staple` (function) `src/cert_status.c:73` `int cst_must_staple(const X509 *leaf)`
+- `cst_refuses` (function) `src/cert_status.c:83` `int cst_refuses(cst_verdict v, int must_staple)`
+- `make_slot` (function) `src/cert_status.c:89` `static void make_slot(void)`
+- `list_slot` (function) `src/cert_status.c:90` `static int list_slot(void)`
+- `STACK_OF` (function) `src/cert_status.c:97` `static const STACK_OF(SCT) *receipts(SSL *ssl)` -- Every receipt the server gave: certificate, connection and staple.
+- `hidden` (function) `src/cert_status.c:106` `static int hidden(SSL *ssl, X509 *leaf, STACK_OF(X509) *chain)` -- 1 when a public authority's certificate lacks its receipts.
+- `on_status` (function) `src/cert_status.c:116` `static int on_status(SSL *ssl, void *arg)` -- 1 when a public authority's certificate lacks its receipts.
+- `cst_install` (function) `src/cert_status.c:131` `void cst_install(SSL_CTX *ctx, const clg_list *logs, cst_refusal *refused)`
+
+## src/chrome_layout.c
+Depends on: `include/chrome_layout.h`
+- `rect` (function) `src/chrome_layout.c:17` `static chl_rect rect(double x, double y, double w, double h)`
+- `chl_rect_has` (function) `src/chrome_layout.c:26` `int chl_rect_has(chl_rect r, double x, double y)`
+- `place_star` (function) `src/chrome_layout.c:31` `static void place_star(chl_layout *l)` -- static chl_rect rect(double x, double y, double w, double h) { chl_rect r; r.x = x; r.y = y; r.w = (w > 0.0) ? w...
+- `chl_compute` (function) `src/chrome_layout.c:38` `chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out)`
+- `chl_set_actions` (function) `src/chrome_layout.c:121` `void chl_set_actions(chl_layout *l, int n)`
+- `chl_set_offer` (function) `src/chrome_layout.c:138` `void chl_set_offer(chl_layout *l, int on)`
+- `chl_tab_rect` (function) `src/chrome_layout.c:145` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r)`
+- `chl_tab_close_rect` (function) `src/chrome_layout.c:155` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)`
+- `chl_hide` (function) `src/chrome_layout.c:165` `void chl_hide(chl_layout *l)`
+- `chl_hit` (function) `src/chrome_layout.c:172` `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
+- `chl_tab_drop_index` (function) `src/chrome_layout.c:212` `int chl_tab_drop_index(const chl_layout *l, double x)`
+- `chl_move_index` (function) `src/chrome_layout.c:222` `int chl_move_index(int i, int from, int to)`
+- `chl_tab_for_digit` (function) `src/chrome_layout.c:229` `int chl_tab_for_digit(int digit, int tab_count)`
+- `lower` (function) `src/chrome_layout.c:237` `static int lower(int c)`
+- `has_prefix_ci` (function) `src/chrome_layout.c:240` `static int has_prefix_ci(const char *s, const char *prefix)` -- return i; } int chl_tab_for_digit(int digit, int tab_count) { if (tab_count < 1 || digit < 1 || digit > 9) return...
+- `host_ends_with` (function) `src/chrome_layout.c:247` `static int host_ends_with(const char *h, size_t n, const char *suffix)` -- } /* --- identity badge --- static int lower(int c) { return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c; } /* 1 if...
+- `url_host` (function) `src/chrome_layout.c:257` `static size_t url_host(const char *rest, const char **out)` -- Host of an authority-bearing URL after "scheme://": userinfo, port and one trailing * dot removed.
+- `chl_identity_of` (function) `src/chrome_layout.c:275` `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
+               ...`
+- `chl_identity_label` (function) `src/chrome_layout.c:299` `const char *chl_identity_label(chl_identity id)`
+- `chl_findbar_compute` (function) `src/chrome_layout.c:316` `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)` -- Find bar: the field at the left, prev/next right after it, the match count, and the * close button at the right edge.
+- `chl_findbar_hit` (function) `src/chrome_layout.c:352` `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
+- `chl_tab_fallback_title` (function) `src/chrome_layout.c:364` `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
 
 ## src/clip_shape.c
 Depends on: `include/clip_shape.h`, `include/css_box.h`, `include/css_length.h`
@@ -91,12 +269,13 @@ Depends on: `include/cookie_jar.h`, `include/request_policy.h`, `include/secure_
 - `sf_cookie_store` (function) `src/cookie_jar.c:217` `int sf_cookie_store(const char *line)`
 - `jar_lines_for` (function) `src/cookie_jar.c:227` `static char **jar_lines_for(const char *site, ck_samesite may, size_t *n, int *held)` -- curl_easy_cleanup(h); return rc == CURLE_OK ?
 - `cj_may_send` (function) `src/cookie_jar.c:242` `ck_samesite cj_may_send(const char *url, const char *top, const char *asker, const char *nav_from...`
-- `cj_attach` (function) `src/cookie_jar.c:256` `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)`
-- `cj_take` (function) `src/cookie_jar.c:269` `void cj_take(const char *jar, const char *url, const char *set_cookies, int how)`
-- `cj_forget` (function) `src/cookie_jar.c:282` `void cj_forget(const char *jar, const char *url)` -- void cj_take(const char *jar, const char *url, const char *set_cookies, int how) { char host[256], path[2048]...
-- `cj_cookies` (function) `src/cookie_jar.c:299` `char *cj_cookies(const char *site, const char *url, int http_only, ck_samesite may)`
-- `sf_cookie_sent_for` (function) `src/cookie_jar.c:309` `size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz)`
-- `sf_document_cookie` (function) `src/cookie_jar.c:323` `char *sf_document_cookie(const char *url, const char *top, const char *set)`
+- `cj_foreign` (function) `src/cookie_jar.c:256` `int cj_foreign(const char *url, const char *top, const char *asker, int alone)`
+- `cj_attach` (function) `src/cookie_jar.c:267` `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)`
+- `cj_take` (function) `src/cookie_jar.c:280` `void cj_take(const char *jar, const char *url, const char *set_cookies, int how)`
+- `cj_forget` (function) `src/cookie_jar.c:293` `void cj_forget(const char *jar, const char *url)` -- void cj_take(const char *jar, const char *url, const char *set_cookies, int how) { char host[256], path[2048]...
+- `cj_cookies` (function) `src/cookie_jar.c:310` `char *cj_cookies(const char *site, const char *url, int http_only, ck_samesite may)`
+- `sf_cookie_sent_for` (function) `src/cookie_jar.c:320` `size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz)`
+- `sf_document_cookie` (function) `src/cookie_jar.c:334` `char *sf_document_cookie(const char *url, const char *top, const char *set)`
 
 ## src/csp.c
 Depends on: `include/csp.h`, `src/csp_internal.h`
@@ -140,14 +319,21 @@ Depends on: `include/csp_match.h`, `include/sri.h`, `src/csp_internal.h`
 - `cspm_url_ok` (function) `src/csp_match.c:187` `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_aske...`
 - `judge_inline` (function) `src/csp_match.c:198` `static int judge_inline(span sources, const void *vask)`
 - `cspm_inline_ok` (function) `src/csp_match.c:214` `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who)`
-- `judge_eval` (function) `src/csp_match.c:220` `static int judge_eval(span sources, const void *wasm)`
-- `cspm_eval_ok` (function) `src/csp_match.c:224` `int cspm_eval_ok(const char *list)`
-- `cspm_wasm_ok` (function) `src/csp_match.c:225` `int cspm_wasm_ok(const char *list)`
-- `judge_never` (function) `src/csp_match.c:229` `static int judge_never(span sources, const void *ctx)`
-- `cspm_has_ancestors` (function) `src/csp_match.c:231` `int cspm_has_ancestors(const char *list)`
-- `cspm_ancestor_ok` (function) `src/csp_match.c:233` `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)`
-- `cspm_directive` (function) `src/csp_match.c:240` `const char *cspm_directive(cspm_kind k)`
-- `cspm_from_headers` (function) `src/csp_match.c:242` `char *cspm_from_headers(const char *lines, int *bad)`
+- `judge_style_attr` (function) `src/csp_match.c:222` `static int judge_style_attr(span sources, const void *vask)`
+- `cspm_style_attr_ok` (function) `src/csp_match.c:235` `int cspm_style_attr_ok(const char *list, const char *s, size_t n)`
+- `judge_eval` (function) `src/csp_match.c:240` `static int judge_eval(span sources, const void *wasm)`
+- `cspm_eval_ok` (function) `src/csp_match.c:244` `int cspm_eval_ok(const char *list)`
+- `cspm_wasm_ok` (function) `src/csp_match.c:245` `int cspm_wasm_ok(const char *list)`
+- `judge_never` (function) `src/csp_match.c:249` `static int judge_never(span sources, const void *ctx)`
+- `cspm_has_ancestors` (function) `src/csp_match.c:251` `int cspm_has_ancestors(const char *list)`
+- `cspm_ancestor_ok` (function) `src/csp_match.c:253` `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)`
+- `cspm_directive` (function) `src/csp_match.c:260` `const char *cspm_directive(cspm_kind k)`
+- `cspm_from_headers` (function) `src/csp_match.c:262` `char *cspm_from_headers(const char *lines, int *bad)`
+
+## src/csp_request.c
+Depends on: `include/csp_request.h`
+- `cspr_kind` (function) `src/csp_request.c:4` `int cspr_kind(rqm_dest d)`
+- `cspr_admits` (function) `src/csp_request.c:19` `int cspr_admits(const rqm_ask *a, const char *url, int redirected)`
 
 ## src/css.c
 Depends on: `src/css_internal.h`
@@ -305,176 +491,6 @@ Depends on: `src/css_internal.h`
 - `cbl_second_of_shorthand` (function) `src/css_bg_layers.c:152` `int cbl_second_of_shorthand(const char *val, css_decl *dst, int n, int cap,
                      ...`
 - `cbl_resolve` (function) `src/css_bg_layers.c:157` `void cbl_resolve(const css_style *cs, int geo[CSS_MASK_GEO_N])`
-
-## src/css_box.c
-Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
-- `cb_parse_num` (function) `src/css_box.c:14` `static int cb_parse_num(const char *s, double *out, const char **endp)`
-- `cb_wide_keyword` (function) `src/css_box.c:19` `static int cb_wide_keyword(const char *v)`
-- `cb_copy_trim` (function) `src/css_box.c:26` `static size_t cb_copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)`
-- `cb_length_px` (function) `src/css_box.c:50` `int cb_length_px(const char *v, double *px)` -- Resolves a NUL-terminated <length> token to px through the canonical resolver.
-- `cb_interp_align` (function) `src/css_box.c:55` `int cb_interp_align(const char *v)`
-- `RELATIVE` (function) `src/css_box.c:64` `* or RELATIVE (of the inherited size). Absolute: px/pt/rem/viewport units and the * absolute keywords. Relative: em...`
-- `font_units` (function) `src/css_box.c:73` `static int font_units(double ratio)`
-- `cb_interp_fontsize_ex` (function) `src/css_box.c:77` `int cb_interp_fontsize_ex(const char *v, int *abs_out)`
-- `cb_fontsize_px_milli` (function) `src/css_box.c:142` `int cb_fontsize_px_milli(const char *v)`
-- `cb_interp_lineheight` (function) `src/css_box.c:154` `int cb_interp_lineheight(const char *v)` -- line-height as a percent of the natural line box.
-- `cb_lineheight_em_milli` (function) `src/css_box.c:204` `int cb_lineheight_em_milli(const char *v, int line)`
-- `cb_interp_weight` (function) `src/css_box.c:218` `int cb_interp_weight(const char *v)`
-- `cb_interp_style` (function) `src/css_box.c:228` `int cb_interp_style(const char *v)`
-- `cb_interp_textdeco` (function) `src/css_box.c:238` `int cb_interp_textdeco(const char *v)` -- text-decoration / text-decoration-line: OR of the line keywords underline / overline / line-through found in the...
-- `cb_interp_display` (function) `src/css_box.c:258` `int cb_interp_display(const char *v)`
-- `cb_interp_gap` (function) `src/css_box.c:342` `int cb_interp_gap(const char *v)` -- One gap length.
-- `cb_interp_justify` (function) `src/css_box.c:349` `int cb_interp_justify(const char *v)`
-- `repeat` (function) `src/css_box.c:370` `* repeat(<positive-integer>, <track-list>) into (count * tracks-in-pattern). * repeat(auto-fill|...) /...`
-- `cb_starts_with_ci` (function) `src/css_box.c:381` `static int cb_starts_with_ci(const char *s, const char *pre)`
-- `count_tracks` (function) `src/css_box.c:387` `static int count_tracks(const char *s, size_t n)`
-- `track_minmax_min` (function) `src/css_box.c:395` `static int track_minmax_min(const char *tok)` -- The encoded `minmax()` minimum of ONE track token (spec/grid_minmax.md): 0 when the token is not a minmax, a...
-- `resolve` (function) `src/css_box.c:426` `* only columns resolve (spec/grid_tracks.md). */ static int track_size_of(const char *tok);`
-- `col_size_of` (function) `src/css_box.c:428` `static int col_size_of(const char *tok)`
-- `track_size_of` (function) `src/css_box.c:460` `static int track_size_of(const char *tok)` -- Size of ONE track token: `<N>fr` -> -(N*100); a px/em/rem length -> px (> 0); minmax(a,b) -> the size of its max...
-- `count_one_repeat` (function) `src/css_box.c:490` `static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
-                      ...`
-- `walk_tracks` (function) `src/css_box.c:537` `static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap, int *pos)`
-- `cb_expand_grid_auto_cols` (function) `src/css_box.c:592` `int cb_expand_grid_auto_cols(const char *v, css_decl *dst, int cap)` -- grid-auto-columns: one track, the size of every implicit column.
-- `track_min_of` (function) `src/css_box.c:619` `static int track_min_of(const char *tok)` -- Minimum width of ONE track token for repeat(auto-fill): minmax(a,b) takes a's length; a plain track takes itself....
-- `expand_auto_fill` (function) `src/css_box.c:657` `static int expand_auto_fill(const char *val, css_decl *dst, int cap)` -- repeat(auto-fill|auto-fit, <single-track pattern>) tried as a whole value: returns 1 and emits grid_cols = -min_px...
-- `cb_expand_grid_template_cols` (function) `src/css_box.c:735` `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)` -- grid-template-columns: track count PLUS the first CSS_GRID_TRACKS_MAX track sizes, emitted in lock-step (P_GRIDCOLS...
-- `cb_expand_grid_template_rows` (function) `src/css_box.c:761` `int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)`
-- `accepts` (function) `src/css_box.c:821` `* itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further...`
-- `calc_skip_ws` (function) `src/css_box.c:856` `static void calc_skip_ws(calc_parser *p)`
-- `calc_match_fn` (function) `src/css_box.c:863` `static int calc_match_fn(calc_parser *p, const char *name)` -- basis > 0: what a percentage is compared against inside min()/max()/clamp(); 0 = unknown, and * then a percentage...
-- `calc_piecewise` (function) `src/css_box.c:890` `static void calc_piecewise(const calc_val *args, int nargs, calc_val *out)` -- Shared by BOTH symbolic components: the percentage is piecewise for exactly the same reason the em derivative is...
-- `calc_winner` (function) `src/css_box.c:903` `static int calc_winner(const calc_val *args, int nargs, int kind, double basis)` -- rule instead of a second copy of it.
-- `calc_mathfn` (function) `src/css_box.c:921` `static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind)` -- min()/max()/clamp() (2026-07-10): comma-separated full expressions, every argument the same shape (all lengths or...
-- `calc_term` (function) `src/css_box.c:1046` `static int calc_term(calc_parser *p, calc_val *out, int depth)` -- out->pct = num; out->is_length = 1;   /* a <percentage> is dimensional, like a length ++p->i; return 1; } out->px =...
-- `calc_expr` (function) `src/css_box.c:1075` `static int calc_expr(calc_parser *p, calc_val *out, int depth)`
-- `calc_eval_val` (function) `src/css_box.c:1098` `static int calc_eval_val(const char *v, size_t vlen, calc_val *r)` -- Evaluates the inside of a calc(...) (v[0,vlen), the "calc(" prefix and matching ")" already stripped by the caller).
-- `calc_eval_full` (function) `src/css_box.c:1105` `static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,
-           ...`
-- `calc_eval_em` (function) `src/css_box.c:1116` `static int calc_eval_em(const char *v, size_t vlen, double *out_em)` -- return p.i == vlen && r->is_length; } static int calc_eval_full(const char *v, size_t vlen, double *out_px, double...
-- `calc_unwrap` (function) `src/css_box.c:1124` `static int calc_unwrap(const char *s, size_t *inner_start, size_t *inner_len)` -- True if s (already trimmed) is a "calc(...)" call spanning the whole string (case-insensitive keyword, balanced...
-- `calc_fn_kind` (function) `src/css_box.c:1176` `static int calc_fn_kind(calc_parser *p)` -- calc_val r; if (!calc_mathfn(&p, &r, 0, kind)) return 0; calc_skip_ws(&p); if (p.i != n || !r.is_length) return 0...
-- `lp3_of` (function) `src/css_box.c:1183` `static cb_lp3 lp3_of(const calc_val *c)`
-- `cb_math_bounds` (function) `src/css_box.c:1192` `int cb_math_bounds(const char *v, cb_lp3 *mid, cb_lp3 *lo, cb_lp3 *hi)`
-- `pick_basis` (function) `src/css_box.c:1230` `static double pick_basis(const char *prop, double vw, double vh)` -- What a percentage of prop is compared against when the containing block is not known yet: the viewport, on the axis...
-- `cb_math_pick` (function) `src/css_box.c:1246` `int cb_math_pick(const char *prop, const char *v, double vw, double vh, char *out, size_t cap)`
-- `cb_math_length_px` (function) `src/css_box.c:1285` `int cb_math_length_px(const char *v, double *px)`
-- `cb_interp_len_px` (function) `src/css_box.c:1294` `int cb_interp_len_px(const char *v, double *px)`
-- `cb_interp_len` (function) `src/css_box.c:1301` `int cb_interp_len(const char *v, int allow_auto, int *out)`
-- `pct_slot_of` (function) `src/css_box.c:1330` `static int pct_slot_of(int slot)` -- The css_pct_slot mirroring a px length slot, or -1 when the property does not accept the <length-percentage> type.
-- `cb_value_em_milli` (function) `src/css_box.c:1380` `int cb_value_em_milli(const char *v)` -- The font-relative derivative of `v`, in thousandths of an em, saturating at CSS_EM_MILLI_MAX.
-- `cb_value_lh_milli` (function) `src/css_box.c:1402` `int cb_value_lh_milli(const char *v)` -- The `lh` count of `v` in thousandths, for the cascade to re-resolve against the * element's computed line-height...
-- `cb_clip_inset` (function) `src/css_box.c:1420` `int cb_clip_inset(const char *val, int px[4], int pm[4])`
-- `cb_interp_lp` (function) `src/css_box.c:1454` `int cb_interp_lp(const char *v, int allow_auto, int allow_pct,
-                     int *out_px, ...`
-- `term` (function) `src/css_box.c:1461` `* the same expression and failed closed on the percentage term (its property * may not accept one);`
-- `cb_emit_len` (function) `src/css_box.c:1558` `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val,
-                    int allow_...`
-- `interp_len` (function) `src/css_box.c:1659` `* this file that might hand a token to interp_len (transitively: margin/padding/
- * inset, flex-b...`
-- `cb_expand_box2` (function) `src/css_box.c:1732` `int cb_expand_box2(const char *val, int slot_start, int slot_end,
-                       int allo...` -- Expands a two-slot logical shorthand (margin-inline / padding-block / inset-inline: one value sets both sides, two...
-
-## src/css_cascade.c
-Depends on: `src/css_internal.h`
-- `cand_cmp` (function) `src/css_cascade.c:16` `static int cand_cmp(const void *pa, const void *pb)`
-- `cq_container_box` (function) `src/css_cascade.c:80` `static void cq_container_box(const css_element *el, double *w, double *h)` -- The element's nearest query container's content box for container query units: cqw/cqi from the nearest inline-size...
-- `cq_resolve_text` (function) `src/css_cascade.c:93` `static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css_sheet *sheet)` -- Rewrites container query units of v in place against el's container (spec/css_length.md * section 12).
-- `apply_var_source` (function) `src/css_cascade.c:106` `static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
-        ...`
-- `apply_rule` (function) `src/css_cascade.c:145` `static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
-              ...` -- Applies one matched rule. es == NULL: the page-global meaning of every var() (markers skipped, their spans applied).
-- `fold_font_relative` (function) `src/css_cascade.c:193` `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
-                         ...` -- computed font-size.
-- `lp_at` (function) `src/css_cascade.c:256` `static double lp_at(int px, int pm, double basis)` -- css_decl folded = { .prop = slot, .ival = css_round_clamp(px, -CSS_LEN_MAX, CSS_LEN_MAX), .important = wi[slot]...
-- `meet_bound` (function) `src/css_cascade.c:263` `static void meet_bound(int *px, int *pm, const int bound[2], int is_max, double basis)` -- min-/max- (px, pm) meets one bound of the size itself: the tighter one stays, compared at a * containing block as...
-- `fold_size_bounds` (function) `src/css_cascade.c:272` `static void fold_size_bounds(css_style *o, const int *wi, const int *ws, const int *wo,
-         ...`
-- `css_resolve_el` (function) `src/css_cascade.c:292` `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,
-                         ...`
-- `css_resolve_el_ex` (function) `src/css_cascade.c:297` `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
-                      ...`
-- `pseudo_of` (function) `src/css_cascade.c:304` `static int pseudo_of(int which)` -- } css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t...
-- `css_resolve_pseudo` (function) `src/css_cascade.c:314` `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)`
-- `resolve_core` (function) `src/css_cascade.c:325` `static css_style resolve_core(const css_sheet *sheet, const css_element *el,
-                    ...` -- The cascade. want_pseudo 0 resolves the ELEMENT (a ::before/::after rule only hands it `content`)...
-- `css_resolve` (function) `src/css_cascade.c:631` `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
-                  ...`
-- `css_style_of_decls` (function) `src/css_cascade.c:652` `css_style css_style_of_decls(const css_decl *d, int n, const char (*urls)[CSS_URL_MAX], const cha...`
-- `css_font_face_count` (function) `src/css_cascade.c:663` `size_t css_font_face_count(const css_sheet *sheet)`
-- `css_font_face_at` (function) `src/css_cascade.c:667` `int css_font_face_at(const css_sheet *sheet, size_t i,
-                     char *family, size_t ...`
-- `css_parse_inline` (function) `src/css_cascade.c:677` `css_style css_parse_inline(const char *style, size_t len)`
-- `css_sheet_uses_containers` (function) `src/css_cascade.c:681` `int css_sheet_uses_containers(const css_sheet *sheet)`
-- `css_sheet_uses_counters` (function) `src/css_cascade.c:689` `int css_sheet_uses_counters(const css_sheet *sheet)`
-- `css_sheet_state_hit` (function) `src/css_cascade.c:699` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const css_element *el)`
-- `css_custom_value` (function) `src/css_cascade.c:705` `int css_custom_value(const css_sheet *sheet, const cvr_chain *vars, const char *name, char *out, ...`
-
-## src/css_chain.c
-Depends on: `include/css_chain.h`, `include/css_select.h`, `include/flat_tree.h`
-- `cls_space` (function) `src/css_chain.c:53` `static int cls_space(char c)`
-- `release_node` (function) `src/css_chain.c:101` `static void release_node(cch_node *node)`
-- `release_nodes` (function) `src/css_chain.c:115` `static void release_nodes(cch_node *nodes, int n)` -- static void release_node(cch_node *node) { while (node != NULL) {   /* the node itself belongs to the caller, its...
-- `capture_attrs` (function) `src/css_chain.c:122` `static void capture_attrs(cch_node *node, lxb_dom_element_t *e)` -- Captures every attribute (name lowercased) for [attr] selectors. id/class/style are attributes too, so [id=...]...
-- `shadow_top_encapsulated` (function) `src/css_chain.c:177` `static int shadow_top_encapsulated(const lxb_dom_node_t *n)` -- n is a direct child of a shadow root that document rules must not reach.
-- `fill_css_node` (function) `src/css_chain.c:187` `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)` -- Fills *node with element e's tag/id/class tokens (no style=, no parent link yet). * Over-long tokens are simply...
-- `sibling_position` (function) `src/css_chain.c:255` `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Computes the 1-based index of n among its ELEMENT siblings and the total element-sibling count (both walks bounded...
-- `sibling_type_position` (function) `src/css_chain.c:273` `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Like sibling_position but only counts siblings with the SAME local name as n. * R2: for :nth-of-type() /...
-- `count_children` (function) `src/css_chain.c:301` `static int count_children(lxb_dom_node_t *n)` -- Counts ALL child nodes (elements, text, comments) of the DOM element n. * R2: for :empty matching.
-- `fill_structure` (function) `src/css_chain.c:309` `static void fill_structure(lxb_dom_node_t *n, css_element *e)` -- Counts ALL child nodes (elements, text, comments) of the DOM element n. * R2: for :empty matching. static int...
-- `load_prev` (function) `src/css_chain.c:318` `static const css_element *load_prev(const css_element *e)` -- The view of the element before e, built when a `+` or `~` first reaches it: most selectors never do.
-- `chain` (function) `src/css_chain.c:350` `* the ancestor chain (for descendant/child combinators), nth/nsib on every node * (so a zebra `tr:nth-child(even)...`
-- `demand` (function) `src/css_chain.c:352` `* siblings of any of them load on demand (load_prev). Returns the subject css_element (&chain[0]....`
-- `cch_element_style_vars` (function) `src/css_chain.c:401` `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
-                 ...`
-- `element_style_ls` (function) `src/css_chain.c:408` `static css_style element_style_ls(lxb_dom_element_t *el, const css_sheet *sheet,
-                ...`
-- `cch_path_on_style` (function) `src/css_chain.c:450` `void cch_path_on_style(cch_path *p, cch_style_fn fn, void *ctx)`
-- `cch_path_new` (function) `src/css_chain.c:456` `cch_path *cch_path_new(void)`
-- `path_truncate` (function) `src/css_chain.c:460` `static void path_truncate(cch_path *pa, int keep)`
-- `cch_path_free` (function) `src/css_chain.c:467` `void cch_path_free(cch_path *pa)`
-- `cch_element_style_path` (function) `src/css_chain.c:474` `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
-   ...`
-- `cch_pseudo_style` (function) `src/css_chain.c:530` `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
-            ...`
-- `cch_element_style` (function) `src/css_chain.c:547` `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
-- `matches_in` (function) `src/css_chain.c:552` `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)` -- chain[0].el.font_size = font_size; chain[0].el.vars = inherited; chain[0].el.line_scale = line_scale; } css_style...
-- `cch_element_matches` (function) `src/css_chain.c:567` `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
-- `cch_element_matches_any` (function) `src/css_chain.c:571` `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
-- `cch_element_matches_any_in` (function) `src/css_chain.c:575` `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
-            ...`
-- `cch_set_target` (function) `src/css_chain.c:589` `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
-- `cch_state_of` (function) `src/css_chain.c:598` `cch_state *cch_state_of(lxb_dom_node_t *doc_node)`
-- `cch_state_matters` (function) `src/css_chain.c:607` `int cch_state_matters(const css_sheet *sheet, const cch_state *was, const cch_state *now)`
-
-## src/css_color.c
-Depends on: `include/css_color.h`
-- `ascii_lower` (function) `src/css_color.c:119` `static int ascii_lower(int c)`
-- `hex_val` (function) `src/css_color.c:123` `static int hex_val(int c)`
-- `normalize` (function) `src/css_color.c:132` `static int normalize(const char *token, char *out)` -- Trims surrounding ASCII spaces and lowercases into out (CC_TOKEN_MAX bytes). * Returns 0, or -1 if the trimmed token...
-- `parse_hex` (function) `src/css_color.c:146` `static int parse_hex(const char *s, cc_rgb *out)` -- static int normalize(const char *token, char *out) { size_t start = 0; while (token[start] == ' ' || token[start] ==...
-- `cc_cws` (function) `src/css_color.c:226` `static void cc_cws(cc_cp *c)`
-- `cc_cfactor` (function) `src/css_color.c:229` `static int cc_cfactor(cc_cp *c, cc_cv *out, int depth)`
-- `cc_cterm` (function) `src/css_color.c:250` `static int cc_cterm(cc_cp *c, cc_cv *out, int depth)`
-- `cc_cexpr` (function) `src/css_color.c:269` `static int cc_cexpr(cc_cp *c, cc_cv *out, int depth)`
-- `cc_fold_calc` (function) `src/css_color.c:285` `static int cc_fold_calc(const char **b, const char **e, char *buf, size_t cap)` -- When [*b, *e) is exactly one calc(...), folds it into buf (cap bytes) and repoints the span there.
-- `cc_round` (function) `src/css_color.c:305` `static long cc_round(double v)` -- cc_cv r; if (cc_cfactor(&c, &r, 0) != 0) return -1; cc_cws(&c); if (c.p != y || r.v != r.v) return -1; if (r.v >...
-- `parse_component` (function) `src/css_color.c:310` `static int parse_component(const char *b, const char *e, int is_alpha, int *out)` -- Parses one rgb() component in [b, e).
-- `parse_hsl_comp` (function) `src/css_color.c:343` `static int parse_hsl_comp(const char *b, const char *e, int is_hue, int *out)` -- Parses one hsl() component: H is integer 0..360, S/L are 0%..100%. * Returns 0 / -1.
-- `span` (function) `src/css_color.c:431` `* span (when a slash is present) into ab/ae, and returns the component count,
- * or -1. Bounded: ...`
-- `parse_func` (function) `src/css_color.c:508` `static int parse_func(const char *s, cc_rgb *out)` -- Parses the functional rgb()/rgba()/hsl()/hsla() form (lowercased token).
-- `lab_comp` (function) `src/css_color.c:581` `static int lab_comp(const char *b, const char *e, double pct_ref, int is_hue, double *out)` -- One component: a <number>, a <percentage> (scaled so 100% == pct_ref), `none` * (0), or -- when is_hue -- an <angle>...
-- `srgb_encode` (function) `src/css_color.c:609` `static unsigned char srgb_encode(double lin)`
-- `oklab_to_rgb` (function) `src/css_color.c:616` `static void oklab_to_rgb(double L, double a, double b, cc_rgb *out)`
-- `lab_to_rgb` (function) `src/css_color.c:627` `static void lab_to_rgb(double L, double a, double b, cc_rgb *out)` -- return (unsigned char)cc_round(v * 255.0); } static void oklab_to_rgb(double L, double a, double b, cc_rgb *out) {...
-- `parse_lab_family` (function) `src/css_color.c:643` `static int parse_lab_family(const char *s, cc_rgb *out)` -- double fy = (L + 16.0) / 116.0, fx = a / 500.0 + fy, fz = fy - b / 200.0; double xr = (fx * fx * fx > e) ? fx * fx *...
-- `named_cmp` (function) `src/css_color.c:681` `static int named_cmp(const void *key, const void *element)`
-- `parse_named` (function) `src/css_color.c:715` `static int parse_named(const char *s, cc_rgb *out)`
-- `cc_parse` (function) `src/css_color.c:728` `cc_status cc_parse(const char *token, cc_rgb *out)`
-- `strncmp` (function) `src/css_color.c:743` `strncmp(buf, "oklab(", 6) == 0 || strncmp(buf, "oklch(", 6) == 0)`
-- `cc_pack` (function) `src/css_color.c:768` `int cc_pack(cc_rgb c)`
-- `cc_unpack` (function) `src/css_color.c:772` `cc_rgb cc_unpack(int packed)`
 
 
 Next: [API_p17.md](API_p17.md)

@@ -100,7 +100,7 @@ This community groups 21 file(s) rooted at `gui` with dominant language c (cohes
 - [EXTRACTED] depends_on community 12 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
 - [EXTRACTED] depends_on community 12 <-> 11 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/chrome_layout.h.
 - [EXTRACTED] depends_on community 12 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
-- [EXTRACTED] depends_on community 5 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/bui_measure.c imports gui/browser_ui_internal.h.
+- [EXTRACTED] depends_on community 4 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/bui_measure.c imports gui/browser_ui_internal.h.
 
 ## Risks
 

@@ -322,9 +322,17 @@ static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, 
     size_t ulen = (url != NULL) ? strlen(url) : 0;
     if (ulen == 0 || ulen > TAB_MAX_URL || mlen > 16 || body_len > TAB_MAX_UPLOAD)
         return -1;
-    if (!child_csp_request_ok(cs, url, req_headers)) return -1;
-    size_t hlen = (req_headers != NULL) ? strlen(req_headers) : 0;
-    if (hlen > RP_HDR_MAX_BYTES) hlen = 0;      /* over the cap: the page's headers are dropped */
+    /* The line that names the destination also says which element asks: the parent judges the redirects. */
+    rqm_ask ask = { .dest = RQM_FETCH };
+    char who[RQM_NONCE_MAX + 16];
+    const char *rest = rqm_take_ask(req_headers, &ask);
+    if (ask.nonce[0] == '\0' && !ask.inserted && (cspr_kind(ask.dest) == CSPM_SCRIPT || ask.dest == RQM_STYLE))
+        (void)rqm_take_ask(rqm_ask_line(ask.dest, cs->csp_who.nonce, 0, rqm_ask_rpolicy(&ask, cs->who_rp), who), &ask);
+    if (!child_csp_request_ok(cs, url, &ask)) return -1;
+    (void)rqm_ask_line(ask.dest, ask.nonce, ask.inserted, ask.own_rp, who);
+    size_t wlen = strlen(who), hlen = (rest != NULL) ? strlen(rest) : 0;
+    if (hlen > RP_HDR_MAX_BYTES - wlen) hlen = 0;      /* over the cap: the page's headers are dropped */
+    size_t block = wlen + hlen;
     cs->subreq_used++;
     if (tab_write_full(cs->wfd, &tag, 1) != 0
      || tab_write_full(cs->wfd, &mlen, sizeof mlen) != 0
@@ -333,8 +341,9 @@ static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, 
      || tab_write_full(cs->wfd, url, ulen) != 0
      || tab_write_full(cs->wfd, &body_len, sizeof body_len) != 0
      || (body_len != 0 && tab_write_full(cs->wfd, body, body_len) != 0)
-     || tab_write_full(cs->wfd, &hlen, sizeof hlen) != 0
-     || (hlen != 0 && tab_write_full(cs->wfd, req_headers, hlen) != 0))
+     || tab_write_full(cs->wfd, &block, sizeof block) != 0
+     || tab_write_full(cs->wfd, who, wlen) != 0
+     || (hlen != 0 && tab_write_full(cs->wfd, rest, hlen) != 0))
         return -1;
     return 0;
 }

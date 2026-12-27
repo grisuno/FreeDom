@@ -198,7 +198,7 @@ The content width of table box [`box`](#box) when its columns need more than the
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`table_grown_w`](#table_grown_w) (gui/bui_shared.h:580).
+> **Inherited:** Documentation from [`table_grown_w`](#table_grown_w) (gui/bui_shared.h:599).
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width)
 

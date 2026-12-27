@@ -144,7 +144,7 @@ typedef enum edit_kind { ED_NONE = 0, ED_TYPE, ED_ERASE, ED_OTHER } edit_kind;
 
 ### `char_class`
 
-`enum` | [src/textfield.c:192](../../src/textfield.c#L192)
+`enum` | [src/textfield.c:203](../../src/textfield.c#L203)
 
 ```c
 typedef enum char_class { CC_SPACE, CC_WORD, CC_MARK } char_class;
@@ -158,7 +158,7 @@ typedef enum char_class { CC_SPACE, CC_WORD, CC_MARK } char_class;
 
 ### `tf_init`
 
-`function` | [src/textfield.c:62](../../src/textfield.c#L62)
+`function` | [src/textfield.c:68](../../src/textfield.c#L68)
 
 ```c
 void tf_init(tf_field *f)
@@ -172,7 +172,7 @@ Every function is NULL-safe. tf_init is for a field that owns nothing yet.
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
 
-> **Inherited:** Documentation from [`tf_init`](#tf_init) (include/textfield.h:40).
+> **Inherited:** Documentation from [`tf_init`](#tf_init) (include/textfield.h:43).
 
 ---
 
@@ -180,7 +180,7 @@ Every function is NULL-safe. tf_init is for a field that owns nothing yet.
 
 ### `tf_free`
 
-`function` | [src/textfield.c:64](../../src/textfield.c#L64)
+`function` | [src/textfield.c:70](../../src/textfield.c#L70)
 
 ```c
 void tf_free(tf_field *f)
@@ -200,7 +200,7 @@ void tf_free(tf_field *f)
 
 ### `tf_take`
 
-`function` | [src/textfield.c:71](../../src/textfield.c#L71)
+`function` | [src/textfield.c:78](../../src/textfield.c#L78)
 
 ```c
 void tf_take(tf_field *dst, tf_field *src)
@@ -221,7 +221,7 @@ void tf_take(tf_field *dst, tf_field *src)
 
 ### `tf_set`
 
-`function` | [src/textfield.c:94](../../src/textfield.c#L94)
+`function` | [src/textfield.c:102](../../src/textfield.c#L102)
 
 ```c
 tf_status tf_set(tf_field *f, const char *s)
@@ -244,7 +244,7 @@ tf_status tf_set(tf_field *f, const char *s)
 
 ### `tf_clear`
 
-`function` | [src/textfield.c:107](../../src/textfield.c#L107)
+`function` | [src/textfield.c:116](../../src/textfield.c#L116)
 
 ```c
 void tf_clear(tf_field *f)
@@ -264,7 +264,7 @@ void tf_clear(tf_field *f)
 
 ### `tf_selection`
 
-`function` | [src/textfield.c:109](../../src/textfield.c#L109)
+`function` | [src/textfield.c:118](../../src/textfield.c#L118)
 
 ```c
 int tf_selection(const tf_field *f, size_t *a, size_t *b)
@@ -282,7 +282,7 @@ int tf_selection(const tf_field *f, size_t *a, size_t *b)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tf_selection`](#tf_selection) (include/textfield.h:68).
+> **Inherited:** Documentation from [`tf_selection`](#tf_selection) (include/textfield.h:71).
 
 *Called by:* [`tf_insert`](#tf_insert), [`tf_insert_text`](#tf_insert_text), [`tf_step`](#tf_step)
 
@@ -292,7 +292,7 @@ int tf_selection(const tf_field *f, size_t *a, size_t *b)
 
 ### `tf_insert`
 
-`function` | [src/textfield.c:131](../../src/textfield.c#L131)
+`function` | [src/textfield.c:141](../../src/textfield.c#L141)
 
 ```c
 tf_status tf_insert(tf_field *f, char c)
@@ -317,7 +317,7 @@ tf_status tf_insert(tf_field *f, char c)
 
 ### `tf_insert_text`
 
-`function` | [src/textfield.c:138](../../src/textfield.c#L138)
+`function` | [src/textfield.c:148](../../src/textfield.c#L148)
 
 ```c
 tf_status tf_insert_text(tf_field *f, const char *s, size_t n)
@@ -343,7 +343,7 @@ tf_status tf_insert_text(tf_field *f, const char *s, size_t n)
 
 ### `tf_backspace`
 
-`function` | [src/textfield.c:170](../../src/textfield.c#L170)
+`function` | [src/textfield.c:181](../../src/textfield.c#L181)
 
 ```c
 void tf_backspace(tf_field *f)
@@ -357,7 +357,7 @@ Deletes the selection, or the character before / after the caret.
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
 
-> **Inherited:** Documentation from [`tf_backspace`](#tf_backspace) (include/textfield.h:53).
+> **Inherited:** Documentation from [`tf_backspace`](#tf_backspace) (include/textfield.h:56).
 
 ---
 
@@ -365,7 +365,7 @@ Deletes the selection, or the character before / after the caret.
 
 ### `tf_delete`
 
-`function` | [src/textfield.c:171](../../src/textfield.c#L171)
+`function` | [src/textfield.c:182](../../src/textfield.c#L182)
 
 ```c
 void tf_delete(tf_field *f)
@@ -383,7 +383,7 @@ void tf_delete(tf_field *f)
 
 ### `tf_step`
 
-`function` | [src/textfield.c:178](../../src/textfield.c#L178)
+`function` | [src/textfield.c:189](../../src/textfield.c#L189)
 
 ```c
 void tf_step(tf_field *f, long delta, int extend)
@@ -407,7 +407,7 @@ void tf_step(tf_field *f, long delta, int extend)
 
 ### `tf_move`
 
-`function` | [src/textfield.c:190](../../src/textfield.c#L190)
+`function` | [src/textfield.c:201](../../src/textfield.c#L201)
 
 ```c
 void tf_move(tf_field *f, long delta)
@@ -424,7 +424,7 @@ With extend the anchor stays, which selects. tf_move is tf_step without extend.
 | `f` | `tf_field *` |  |  |
 | `delta` | `long` |  |  |
 
-> **Inherited:** Documentation from [`tf_move`](#tf_move) (include/textfield.h:57).
+> **Inherited:** Documentation from [`tf_move`](#tf_move) (include/textfield.h:60).
 
 *Calls:* [`tf_step`](#tf_step)
 
@@ -434,7 +434,7 @@ With extend the anchor stays, which selects. tf_move is tf_step without extend.
 
 ### `tf_word`
 
-`function` | [src/textfield.c:201](../../src/textfield.c#L201)
+`function` | [src/textfield.c:212](../../src/textfield.c#L212)
 
 ```c
 void tf_word(tf_field *f, int dir, int extend)
@@ -456,7 +456,7 @@ void tf_word(tf_field *f, int dir, int extend)
 
 ### `tf_edge`
 
-`function` | [src/textfield.c:215](../../src/textfield.c#L215)
+`function` | [src/textfield.c:226](../../src/textfield.c#L226)
 
 ```c
 void tf_edge(tf_field *f, int dir, int extend)
@@ -478,7 +478,7 @@ void tf_edge(tf_field *f, int dir, int extend)
 
 ### `tf_to`
 
-`function` | [src/textfield.c:224](../../src/textfield.c#L224)
+`function` | [src/textfield.c:235](../../src/textfield.c#L235)
 
 ```c
 void tf_to(tf_field *f, size_t pos, int extend)
@@ -494,7 +494,7 @@ of the line
 | `pos` | `size_t` |  |  |
 | `extend` | `int` |  |  |
 
-> **Inherited:** Documentation from [`tf_to`](#tf_to) (include/textfield.h:61).
+> **Inherited:** Documentation from [`tf_to`](#tf_to) (include/textfield.h:64).
 
 *Called by:* [`tf_end`](#tf_end), [`tf_home`](#tf_home)
 
@@ -504,7 +504,7 @@ of the line
 
 ### `tf_home`
 
-`function` | [src/textfield.c:231](../../src/textfield.c#L231)
+`function` | [src/textfield.c:242](../../src/textfield.c#L242)
 
 ```c
 void tf_home(tf_field *f)
@@ -518,7 +518,7 @@ moved back to a character's start
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
 
-> **Inherited:** Documentation from [`tf_home`](#tf_home) (include/textfield.h:62).
+> **Inherited:** Documentation from [`tf_home`](#tf_home) (include/textfield.h:65).
 
 *Calls:* [`tf_to`](#tf_to)
 
@@ -528,7 +528,7 @@ moved back to a character's start
 
 ### `tf_end`
 
-`function` | [src/textfield.c:232](../../src/textfield.c#L232)
+`function` | [src/textfield.c:243](../../src/textfield.c#L243)
 
 ```c
 void tf_end(tf_field *f)
@@ -542,7 +542,7 @@ of the text
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
 
-> **Inherited:** Documentation from [`tf_end`](#tf_end) (include/textfield.h:63).
+> **Inherited:** Documentation from [`tf_end`](#tf_end) (include/textfield.h:66).
 
 *Calls:* [`tf_len`](#tf_len), [`tf_to`](#tf_to)
 
@@ -552,7 +552,7 @@ of the text
 
 ### `tf_select_all`
 
-`function` | [src/textfield.c:234](../../src/textfield.c#L234)
+`function` | [src/textfield.c:245](../../src/textfield.c#L245)
 
 ```c
 void tf_select_all(tf_field *f)
@@ -570,7 +570,7 @@ void tf_select_all(tf_field *f)
 
 ### `tf_pick_word`
 
-`function` | [src/textfield.c:240](../../src/textfield.c#L240)
+`function` | [src/textfield.c:251](../../src/textfield.c#L251)
 
 ```c
 void tf_pick_word(tf_field *f, size_t pos)
@@ -589,7 +589,7 @@ void tf_pick_word(tf_field *f, size_t pos)
 
 ### `tf_undo`
 
-`function` | [src/textfield.c:270](../../src/textfield.c#L270)
+`function` | [src/textfield.c:281](../../src/textfield.c#L281)
 
 ```c
 int tf_undo(tf_field *f)
@@ -605,7 +605,7 @@ int tf_undo(tf_field *f)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`tf_undo`](#tf_undo) (include/textfield.h:71).
+> **Inherited:** Documentation from [`tf_undo`](#tf_undo) (include/textfield.h:74).
 
 ---
 
@@ -613,7 +613,7 @@ int tf_undo(tf_field *f)
 
 ### `tf_redo`
 
-`function` | [src/textfield.c:271](../../src/textfield.c#L271)
+`function` | [src/textfield.c:282](../../src/textfield.c#L282)
 
 ```c
 int tf_redo(tf_field *f)
@@ -633,7 +633,7 @@ int tf_redo(tf_field *f)
 
 ### `tf_text`
 
-`function` `const` | [src/textfield.c:273](../../src/textfield.c#L273)
+`function` `const` | [src/textfield.c:284](../../src/textfield.c#L284)
 
 ```c
 const char *tf_text(const tf_field *f)
@@ -655,7 +655,7 @@ const char *tf_text(const tf_field *f)
 
 ### `tf_len`
 
-`function` | [src/textfield.c:274](../../src/textfield.c#L274)
+`function` | [src/textfield.c:285](../../src/textfield.c#L285)
 
 ```c
 size_t tf_len(const tf_field *f)
@@ -671,7 +671,7 @@ size_t tf_len(const tf_field *f)
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`tf_len`](#tf_len) (include/textfield.h:75).
+> **Inherited:** Documentation from [`tf_len`](#tf_len) (include/textfield.h:78).
 
 *Called by:* [`tf_end`](#tf_end)
 
@@ -681,7 +681,7 @@ size_t tf_len(const tf_field *f)
 
 ### `tf_cursor`
 
-`function` | [src/textfield.c:275](../../src/textfield.c#L275)
+`function` | [src/textfield.c:286](../../src/textfield.c#L286)
 
 ```c
 size_t tf_cursor(const tf_field *f)

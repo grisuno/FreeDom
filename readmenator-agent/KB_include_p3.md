@@ -1,5 +1,36 @@
-# Subsystem: include (page 3 of 12)
+# Subsystem: include (page 3 of 13)
 Previous: [KB_include_p2.md](KB_include_p2.md)
+
+## include/css_color.h
+- Doc: cc_pack: Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cc_rgb` (struct, line 27)
+  - `cc_status` (enum, line 31)
+  - `b` (type_alias, line 26) `typedef struct cc_rgb { unsigned char r, g, b;`
+  - `cc_pack` (function, line 49) `int cc_pack(cc_rgb c);`
+  - `FREEDOM_CSS_COLOR_H` (macro, line 2) `#define FREEDOM_CSS_COLOR_H`
+  - `CC_COLOR_CURRENT` (macro, line 59) `#define CC_COLOR_CURRENT`
+  - `CC_COLOR_TRANSPARENT` (macro, line 60) `#define CC_COLOR_TRANSPARENT`
+- Imported by: `gui/bui_theme.c`, `gui/bui_window.h`, `include/css.h`, `src/canvas2d.c`, `src/css_box.c`, `src/css_color.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `src/ext_action.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `src/svg_paint.c`, `src/svg_render.c`, `tests/test_css_color.c`
+
+## include/css_computed.h
+- Doc: ccm_get: Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ccm_input` (struct, line 19)
+  - `ccm_get` (function, line 31) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);`
+  - `ccm_matrix` (function, line 34) `size_t ccm_matrix(char *out, size_t cap, const cmo_vals *v, double bw, double bh);`
+  - `ccm_more` (function, line 36) `size_t ccm_more(const ccm_input *in, const char *prop, char *out, size_t cap);`
+  - `ccm_ua_display` (function, line 39) `const char *ccm_ua_display(const char *tag);`
+  - `ccm_property_count` (function, line 42) `size_t ccm_property_count(void);`
+  - `ccm_property_name` (function, line 43) `const char *ccm_property_name(size_t i);`
+  - `FREEDOM_CSS_COMPUTED_H` (macro, line 2) `#define FREEDOM_CSS_COMPUTED_H`
+  - `CCM_VALUE_MAX` (macro, line 17) `#define CCM_VALUE_MAX`
+- Depends on: `include/css.h`
+- Imported by: `src/css_computed.c`, `src/css_computed_more.c`, `src/js_cssom.c`, `src/tab_internal.h`, `tests/test_css_computed.c`
 
 ## include/css_counter.h
 - Doc: cnt_hash: FNV-1a over `len` bytes of an identifier, ASCII case preserved (identifiers are *...
@@ -454,46 +485,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FREEDOM_DISK_STORE_H` (macro, line 2) `#define FREEDOM_DISK_STORE_H`
 - Depends on: `include/local_store.h`
 - Imported by: `src/disk_store.c`, `src/ext_persist.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
-
-## include/dnr.h
-- Doc: dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dnr_request` (struct, line 37)
-  - `dnr_result` (struct, line 48)
-  - `dnr_engine` (type_alias, line 31) `typedef struct dnr_engine dnr_engine;`
-  - `verdict` (type_alias, line 47) `typedef struct dnr_result { dnr_verdict verdict;`
-  - `dnr_new` (function, line 55) `dnr_engine *dnr_new(void);`
-  - `exceeded` (function, line 60) `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
-  - `dnr_finish` (function, line 64) `int dnr_finish(dnr_engine *e);`
-  - `dnr_rule_count` (function, line 66) `size_t dnr_rule_count(const dnr_engine *e);`
-  - `dnr_header_ops` (function, line 75) `size_t dnr_header_ops(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx, char...`
-  - `dnr_header_ops_slow` (function, line 77) `size_t dnr_header_ops_slow(const dnr_engine *e, const dnr_request *req, int response, dnr_ext_ok ok, void *ok_ctx...`
-  - `dnr_redirect_paths` (function, line 82) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);`
-  - `dnr_url_filter_match` (function, line 88) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);`
-  - `dnr_type_from_name` (function, line 91) `int dnr_type_from_name(const char *name);`
-  - `dnr_free` (function, line 93) `void dnr_free(dnr_engine *e);`
-  - `FREEDOM_DNR_H` (macro, line 2) `#define FREEDOM_DNR_H`
-  - `DNR_MAX_RULES` (macro, line 18) `#define DNR_MAX_RULES`
-  - `DNR_MAX_FILTER` (macro, line 19) `#define DNR_MAX_FILTER`
-  - `DNR_MAX_DOMAIN_ENTRIES` (macro, line 20) `#define DNR_MAX_DOMAIN_ENTRIES`
-  - `DNR_MAX_EXT_PATH` (macro, line 21) `#define DNR_MAX_EXT_PATH`
-- Depends on: `include/dnr_redirect.h`
-- Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
-
-## include/dnr_redirect.h
-- Doc: drd_parse: Compiles the action.redirect object `node` into a NUL-terminated plan (never holding...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `drd_parse` (function, line 27) `int drd_parse(const jsl_doc *d, int node, const drx *re, drd_kind *kind, char *plan, size_t cap);`
-  - `drd_apply` (function, line 31) `int drd_apply(drd_kind kind, const char *plan, const drx *re, const char *url, char *out, size_t cap);`
-  - `FREEDOM_DNR_REDIRECT_H` (macro, line 2) `#define FREEDOM_DNR_REDIRECT_H`
-  - `DRD_MAX_URL` (macro, line 19) `#define DRD_MAX_URL`
-  - `DRD_MAX_PLAN` (macro, line 20) `#define DRD_MAX_PLAN`
-- Depends on: `include/dnr_regex.h`, `include/json_lite.h`
-- Imported by: `include/dnr.h`, `src/dnr_redirect.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

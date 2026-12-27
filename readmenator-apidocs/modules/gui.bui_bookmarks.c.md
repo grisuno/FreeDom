@@ -1,11 +1,11 @@
 # `gui/bui_bookmarks.c`
 
-> Source: [gui/bui_bookmarks.c:1](../../gui/bui_bookmarks.c#L1) | language `c` | coverage 39.3% | [API index](../index.md)
+> Source: [gui/bui_bookmarks.c:1](../../gui/bui_bookmarks.c#L1) | language `c` | coverage 43.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`marks_source`](#marks_source), [`marks_panel`](#marks_panel)
-- **Functions:** [`bookmarks_load`](#bookmarks_load), [`bookmarks_free`](#bookmarks_free), [`bookmarks_open`](#bookmarks_open), [`bookmarks_paint`](#bookmarks_paint), [`bookmarks_press`](#bookmarks_press), [`bookmarks_open_background`](#bookmarks_open_background), [`bookmarks_hover`](#bookmarks_hover), [`bookmarks_field`](#bookmarks_field), [`bookmarks_field_changed`](#bookmarks_field_changed), [`bookmarks_focus_search`](#bookmarks_focus_search), [`bookmarks_key`](#bookmarks_key), [`star_shown`](#star_shown), [`star_close`](#star_close), [`star_open`](#star_open), [`bkp_star_build`](#bkp_star_build), [`star_press`](#star_press), [`star_hover`](#star_hover), [`star_field`](#star_field), [`star_field_changed`](#star_field_changed), [`star_key`](#star_key), [`star_paint`](#star_paint), [`bui_paint_popup_box`](#bui_paint_popup_box)
+- **Functions:** [`bookmarks_load`](#bookmarks_load), [`bookmarks_free`](#bookmarks_free), [`bookmarks_forget`](#bookmarks_forget), [`marks_refresh`](#marks_refresh), [`bookmarks_open`](#bookmarks_open), [`bookmarks_paint`](#bookmarks_paint), [`bookmarks_press`](#bookmarks_press), [`bookmarks_open_background`](#bookmarks_open_background), [`bookmarks_hover`](#bookmarks_hover), [`bookmarks_field`](#bookmarks_field), [`bookmarks_field_changed`](#bookmarks_field_changed), [`bookmarks_focus_search`](#bookmarks_focus_search), [`bookmarks_key`](#bookmarks_key), [`star_shown`](#star_shown), [`star_close`](#star_close), [`star_open`](#star_open), [`bkp_star_build`](#bkp_star_build), [`star_press`](#star_press), [`star_hover`](#star_hover), [`star_field`](#star_field), [`star_field_changed`](#star_field_changed), [`star_key`](#star_key), [`star_paint`](#star_paint), [`bui_paint_popup_box`](#bui_paint_popup_box)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`MARKS_FILE`](#marks_file), [`MARKS_SOURCES`](#marks_sources)
 
 ## Type Diagram
@@ -27,6 +27,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_bookmarks_c__bookmarks_free(["bookmarks_free"])
     n_gui_bui_bookmarks_c__star_close(["star_close"])
+    n_gui_bui_bookmarks_c__bookmarks_forget(["bookmarks_forget"])
     n_gui_bui_bookmarks_c__bookmarks_key(["bookmarks_key"])
     n_gui_bui_bookmarks_c__bookmarks_field(["bookmarks_field"])
     n_gui_bui_bookmarks_c__bookmarks_field_changed(["bookmarks_field_changed"])
@@ -52,8 +53,8 @@ flowchart LR
     n_gui_bui_shared_h__open_link_background["bui_shared.open_link_background"]
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
     n_gui_bui_bookmarks_c__bookmarks_hover(["bookmarks_hover"])
-    n_gui_bui_shared_h__panel_point["bui_shared.panel_point"]
     n_gui_bui_bookmarks_c__bookmarks_free --> n_gui_bui_bookmarks_c__star_close
+    n_gui_bui_bookmarks_c__bookmarks_forget --> n_gui_bui_bookmarks_c__star_close
     n_gui_bui_bookmarks_c__bookmarks_key --> n_gui_bui_bookmarks_c__bookmarks_field
     n_gui_bui_bookmarks_c__bookmarks_key --> n_gui_bui_bookmarks_c__bookmarks_field_changed
     n_gui_bui_bookmarks_c__star_open --> n_gui_bui_bookmarks_c__star_close
@@ -76,7 +77,6 @@ flowchart LR
     n_gui_bui_bookmarks_c__bookmarks_open_background -.-> n_gui_bui_shared_h__open_link_background
     n_gui_bui_bookmarks_c__bookmarks_open_background -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_bookmarks_c__bookmarks_hover -.-> n_gui_bui_shared_h__content_geometry
-    n_gui_bui_bookmarks_c__bookmarks_hover -.-> n_gui_bui_shared_h__panel_point
 ```
 
 ## Structs
@@ -117,7 +117,7 @@ struct marks_panel
 void bookmarks_load(browser_window *w)
 ```
 
-bui_bookmarks.c: the bookmarks of the profile, their manager and the panel under the star (spec/bookmarks.md).
+1: they are only on disk now
 
 **Parameters**
 
@@ -125,7 +125,7 @@ bui_bookmarks.c: the bookmarks of the profile, their manager and the panel under
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`bookmarks_load`](#bookmarks_load) (gui/bui_shared.h:90).
+> **Inherited:** Documentation from [`bookmarks_load`](#bookmarks_load) (gui/bui_shared.h:93).
 
 *Calls:* [`bm_add`](src.bookmarks.c.md#bm_add), [`bm_find_url`](src.bookmarks.c.md#bm_find_url), [`profile_read`](src.profile.c.md#profile_read), [`profile_save`](src.profile.c.md#profile_save)
 
@@ -149,9 +149,53 @@ once, after the profile
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`bookmarks_free`](#bookmarks_free) (gui/bui_shared.h:91).
+> **Inherited:** Documentation from [`bookmarks_free`](#bookmarks_free) (gui/bui_shared.h:94).
 
 *Calls:* [`star_close`](#star_close)
+
+---
+
+<a id="bookmarks_forget"></a>
+
+### `bookmarks_forget`
+
+`function` | [gui/bui_bookmarks.c:128](../../gui/bui_bookmarks.c#L128)
+
+```c
+int bookmarks_forget(browser_window *w)
+```
+
+The window locks: the tree leaves memory, once the disk has it. bookmarks_load brings it back.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`star_close`](#star_close)
+
+---
+
+<a id="marks_refresh"></a>
+
+### `marks_refresh`
+
+`function` | [gui/bui_bookmarks.c:328](../../gui/bui_bookmarks.c#L328)
+
+```c
+void marks_refresh(browser_window *w)
+```
+
+The visits it lists went away, or came back (gui/bui_unlock.c).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
 
 ---
 
@@ -159,7 +203,7 @@ once, after the profile
 
 ### `bookmarks_open`
 
-`function` | [gui/bui_bookmarks.c:399](../../gui/bui_bookmarks.c#L399)
+`function` | [gui/bui_bookmarks.c:422](../../gui/bui_bookmarks.c#L422)
 
 ```c
 int bookmarks_open(browser_window *w, int history)
@@ -180,7 +224,7 @@ int bookmarks_open(browser_window *w, int history)
 
 ### `bookmarks_paint`
 
-`function` | [gui/bui_bookmarks.c:413](../../gui/bui_bookmarks.c#L413)
+`function` | [gui/bui_bookmarks.c:436](../../gui/bui_bookmarks.c#L436)
 
 ```c
 void bookmarks_paint(cairo_t *cr, browser_window *w, double top, double h)
@@ -197,7 +241,7 @@ void bookmarks_paint(cairo_t *cr, browser_window *w, double top, double h)
 | `top` | `double` |  |  |
 | `h` | `double` |  |  |
 
-> **Inherited:** Documentation from [`bookmarks_paint`](#bookmarks_paint) (gui/bui_shared.h:93).
+> **Inherited:** Documentation from [`bookmarks_paint`](#bookmarks_paint) (gui/bui_shared.h:96).
 
 *Calls:* [`panel_page`](gui.bui_shared.h.md#panel_page)
 
@@ -207,7 +251,7 @@ void bookmarks_paint(cairo_t *cr, browser_window *w, double top, double h)
 
 ### `bookmarks_press`
 
-`function` | [gui/bui_bookmarks.c:423](../../gui/bui_bookmarks.c#L423)
+`function` | [gui/bui_bookmarks.c:446](../../gui/bui_bookmarks.c#L446)
 
 ```c
 void bookmarks_press(browser_window *w, double x, double y)
@@ -229,7 +273,7 @@ void bookmarks_press(browser_window *w, double x, double y)
 
 ### `bookmarks_open_background`
 
-`function` | [gui/bui_bookmarks.c:435](../../gui/bui_bookmarks.c#L435)
+`function` | [gui/bui_bookmarks.c:458](../../gui/bui_bookmarks.c#L458)
 
 ```c
 int bookmarks_open_background(browser_window *w, double x, double y)
@@ -253,7 +297,7 @@ int bookmarks_open_background(browser_window *w, double x, double y)
 
 ### `bookmarks_hover`
 
-`function` | [gui/bui_bookmarks.c:451](../../gui/bui_bookmarks.c#L451)
+`function` | [gui/bui_bookmarks.c:474](../../gui/bui_bookmarks.c#L474)
 
 ```c
 int bookmarks_hover(browser_window *w, double x, double y)
@@ -271,7 +315,7 @@ int bookmarks_hover(browser_window *w, double x, double y)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bookmarks_hover`](#bookmarks_hover) (gui/bui_shared.h:96).
+> **Inherited:** Documentation from [`bookmarks_hover`](#bookmarks_hover) (gui/bui_shared.h:99).
 
 *Calls:* [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`panel_point`](gui.bui_shared.h.md#panel_point)
 
@@ -281,7 +325,7 @@ int bookmarks_hover(browser_window *w, double x, double y)
 
 ### `bookmarks_field`
 
-`function` | [gui/bui_bookmarks.c:457](../../gui/bui_bookmarks.c#L457)
+`function` | [gui/bui_bookmarks.c:480](../../gui/bui_bookmarks.c#L480)
 
 ```c
 tf_field *bookmarks_field(browser_window *w)
@@ -303,7 +347,7 @@ tf_field *bookmarks_field(browser_window *w)
 
 ### `bookmarks_field_changed`
 
-`function` | [gui/bui_bookmarks.c:462](../../gui/bui_bookmarks.c#L462)
+`function` | [gui/bui_bookmarks.c:485](../../gui/bui_bookmarks.c#L485)
 
 ```c
 void bookmarks_field_changed(browser_window *w)
@@ -323,7 +367,7 @@ void bookmarks_field_changed(browser_window *w)
 
 ### `bookmarks_focus_search`
 
-`function` | [gui/bui_bookmarks.c:466](../../gui/bui_bookmarks.c#L466)
+`function` | [gui/bui_bookmarks.c:489](../../gui/bui_bookmarks.c#L489)
 
 ```c
 void bookmarks_focus_search(browser_window *w)
@@ -343,7 +387,7 @@ void bookmarks_focus_search(browser_window *w)
 
 ### `bookmarks_key`
 
-`function` | [gui/bui_bookmarks.c:481](../../gui/bui_bookmarks.c#L481)
+`function` | [gui/bui_bookmarks.c:504](../../gui/bui_bookmarks.c#L504)
 
 ```c
 int bookmarks_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)
@@ -369,7 +413,7 @@ int bookmarks_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, 
 
 ### `star_shown`
 
-`function` | [gui/bui_bookmarks.c:519](../../gui/bui_bookmarks.c#L519)
+`function` | [gui/bui_bookmarks.c:542](../../gui/bui_bookmarks.c#L542)
 
 ```c
 int star_shown(const browser_window *w)
@@ -393,7 +437,7 @@ Open, and still over the page it was opened on: a page that navigated is not the
 
 ### `star_close`
 
-`function` | [gui/bui_bookmarks.c:526](../../gui/bui_bookmarks.c#L526)
+`function` | [gui/bui_bookmarks.c:549](../../gui/bui_bookmarks.c#L549)
 
 ```c
 void star_close(browser_window *w)
@@ -407,11 +451,11 @@ keeps the page and offers its details
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`star_close`](#star_close) (gui/bui_shared.h:103).
+> **Inherited:** Documentation from [`star_close`](#star_close) (gui/bui_shared.h:106).
 
 *Calls:* [`bm_set`](src.bookmarks.c.md#bm_set)
 
-*Called by:* [`bookmarks_free`](#bookmarks_free), [`star_key`](#star_key), [`star_open`](#star_open), [`star_press`](#star_press)
+*Called by:* [`bookmarks_forget`](#bookmarks_forget), [`bookmarks_free`](#bookmarks_free), [`star_key`](#star_key), [`star_open`](#star_open), [`star_press`](#star_press)
 
 ---
 
@@ -419,7 +463,7 @@ keeps the page and offers its details
 
 ### `star_open`
 
-`function` | [gui/bui_bookmarks.c:538](../../gui/bui_bookmarks.c#L538)
+`function` | [gui/bui_bookmarks.c:561](../../gui/bui_bookmarks.c#L561)
 
 ```c
 void star_open(browser_window *w)
@@ -439,7 +483,7 @@ void star_open(browser_window *w)
 
 ### `bkp_star_build`
 
-`function` | [gui/bui_bookmarks.c:579](../../gui/bui_bookmarks.c#L579)
+`function` | [gui/bui_bookmarks.c:602](../../gui/bui_bookmarks.c#L602)
 
 ```c
 bkp_star_build(&s, (stp_rect)
@@ -464,7 +508,7 @@ Items are in window coordinates; *box is the panel. id not a link of t: both emp
 
 ### `star_press`
 
-`function` | [gui/bui_bookmarks.c:611](../../gui/bui_bookmarks.c#L611)
+`function` | [gui/bui_bookmarks.c:634](../../gui/bui_bookmarks.c#L634)
 
 ```c
 int star_press(browser_window *w, double x, double y)
@@ -488,7 +532,7 @@ int star_press(browser_window *w, double x, double y)
 
 ### `star_hover`
 
-`function` | [gui/bui_bookmarks.c:630](../../gui/bui_bookmarks.c#L630)
+`function` | [gui/bui_bookmarks.c:653](../../gui/bui_bookmarks.c#L653)
 
 ```c
 int star_hover(browser_window *w, double x, double y)
@@ -506,7 +550,7 @@ int star_hover(browser_window *w, double x, double y)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`star_hover`](#star_hover) (gui/bui_shared.h:105).
+> **Inherited:** Documentation from [`star_hover`](#star_hover) (gui/bui_shared.h:108).
 
 *Calls:* [`star_shown`](#star_shown), [`panel_point`](gui.bui_shared.h.md#panel_point)
 
@@ -516,7 +560,7 @@ int star_hover(browser_window *w, double x, double y)
 
 ### `star_field`
 
-`function` | [gui/bui_bookmarks.c:638](../../gui/bui_bookmarks.c#L638)
+`function` | [gui/bui_bookmarks.c:661](../../gui/bui_bookmarks.c#L661)
 
 ```c
 tf_field *star_field(browser_window *w)
@@ -538,7 +582,7 @@ tf_field *star_field(browser_window *w)
 
 ### `star_field_changed`
 
-`function` | [gui/bui_bookmarks.c:642](../../gui/bui_bookmarks.c#L642)
+`function` | [gui/bui_bookmarks.c:665](../../gui/bui_bookmarks.c#L665)
 
 ```c
 void star_field_changed(browser_window *w)
@@ -558,7 +602,7 @@ void star_field_changed(browser_window *w)
 
 ### `star_key`
 
-`function` | [gui/bui_bookmarks.c:644](../../gui/bui_bookmarks.c#L644)
+`function` | [gui/bui_bookmarks.c:667](../../gui/bui_bookmarks.c#L667)
 
 ```c
 int star_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)
@@ -578,7 +622,7 @@ css_cursor, -1 not over the panel
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`star_key`](#star_key) (gui/bui_shared.h:106).
+> **Inherited:** Documentation from [`star_key`](#star_key) (gui/bui_shared.h:109).
 
 *Calls:* [`star_close`](#star_close), [`star_field`](#star_field), [`star_shown`](#star_shown), [`panel_edit`](gui.bui_shared.h.md#panel_edit), [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -588,7 +632,7 @@ css_cursor, -1 not over the panel
 
 ### `star_paint`
 
-`function` | [gui/bui_bookmarks.c:660](../../gui/bui_bookmarks.c#L660)
+`function` | [gui/bui_bookmarks.c:683](../../gui/bui_bookmarks.c#L683)
 
 ```c
 void star_paint(cairo_t *cr, browser_window *w)
@@ -603,7 +647,7 @@ void star_paint(cairo_t *cr, browser_window *w)
 | `cr` | `cairo_t *` |  |  |
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`star_paint`](#star_paint) (gui/bui_shared.h:107).
+> **Inherited:** Documentation from [`star_paint`](#star_paint) (gui/bui_shared.h:110).
 
 *Calls:* [`star_shown`](#star_shown), [`panel_items`](gui.bui_shared.h.md#panel_items)
 
@@ -613,7 +657,7 @@ void star_paint(cairo_t *cr, browser_window *w)
 
 ### `bui_paint_popup_box`
 
-`function` | [gui/bui_bookmarks.c:665](../../gui/bui_bookmarks.c#L665)
+`function` | [gui/bui_bookmarks.c:688](../../gui/bui_bookmarks.c#L688)
 
 ```c
 bui_paint_popup_box(cr, &w->theme, (chl_rect)

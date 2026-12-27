@@ -50,6 +50,27 @@ static void invariants(const browser_state *bs) {
     if (bs->url_bar_len >= BROWSER_URL_MAX || bs->url_bar[bs->url_bar_len] != '\0') abort();
 }
 
+/* A stand-in for the cipher, which refuses some texts. */
+static char *flip(const char *t, int seal, void *ctx) {
+    (void)ctx;
+    if (seal && strlen(t) % 7 == 3) return NULL;
+    char *o = strdup(t);
+    for (char *c = o; c != NULL && *c != '\0'; ++c) if ((unsigned char)*c != 0x80) *c = (char)(*c ^ 0x80);
+    return o;
+}
+
+/* Locking and unlocking brings back exactly what was there, whatever it was. */
+static void lock_check(browser_state *bs) {
+    snap was;
+    memset(&was, 0, sizeof was);
+    snap_take(&was, bs);
+    browser_seal(bs, 1, flip, NULL);
+    if (bs->history_len > 0 && browser_current_url(bs)[0] == '\x01') abort();
+    browser_seal(bs, 0, flip, NULL);
+    snap_check(&was, bs);
+    snap_free(&was);
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     browser_state bs;
     memset(&bs, 0, sizeof bs);
@@ -83,6 +104,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
                 }
                 break;
         }
+        if ((ul & 3) == 0) lock_check(&bs);
         invariants(&bs);
         if (!browser_has_pending(&bs)) snap_take(&committed, &bs);
         steps++;

@@ -815,6 +815,9 @@ char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_ca
                     size_t *out_len);
 char *collapse_ws(const char *s, size_t n);
 int pv_frame_marked(const lxb_dom_node_t *n);
+
+/* An <iframe> whose document is written in its srcdoc. */
+int pv_frame_srcdoc(const lxb_dom_node_t *n);
 int parse_dim(const lxb_char_t *s, size_t len);
 int parse_svg_dim(const lxb_char_t *s, size_t len, double font_px);
 void srcset_best_url(const lxb_char_t *srcset, size_t len,

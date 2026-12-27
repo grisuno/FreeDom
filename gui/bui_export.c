@@ -181,11 +181,29 @@ int ui_persisted_prefs(prefs_state *out) {
     char dir[PATH_MAX];
     profile_ctx pc;
     prefs_init(out);
-    if (freedom_write_dir(dir, sizeof dir) != 0 || profile_open(&pc, dir) != PROFILE_OK)
-        return -1;
+    if (freedom_write_dir(dir, sizeof dir) != 0) return -1;
+    profile_status st = profile_open(&pc, dir);
+    if (st == PROFILE_ERR_LOCKED)
+        fprintf(stderr, "freedom: the profile has a master password; using the default settings\n");
+    if (st != PROFILE_OK) return -1;
     int rc = (profile_load(&pc, out) == PROFILE_OK) ? 0 : -1;
     profile_close(&pc);
     return rc;
+}
+
+void ui_persisted_sites(struct hb_set *hosts, struct hb_set *js_hosts) {
+    char dir[PATH_MAX];
+    profile_ctx pc;
+    slt_store s;
+    if (freedom_write_dir(dir, sizeof dir) != 0 || profile_has_password(dir) != 0) return;
+    if (profile_open(&pc, dir) != PROFILE_OK) return;
+    if (slt_open(&s, dir, &pc) == 0) {
+        slt_load(&s, SLT_BLOCK, hosts, HB_LIST_BLOCK);
+        slt_load(&s, SLT_ALLOW, hosts, HB_LIST_ALLOW);
+        slt_load(&s, SLT_JS, js_hosts, HB_LIST_ALLOW);
+        slt_close(&s);
+    }
+    profile_close(&pc);
 }
 
 int ui_render_viewport_w(void) { return (int)PNG_PAGE_W; }
@@ -442,12 +460,16 @@ static cairo_surface_t *render_frame_surface(browser_window *w, const pv_view *v
         fw.live.mse = (msp_hub *)fh_frame_engine(w->live.frames, name);   /* borrowed: its MediaSources' pictures */
         fw.frame_fetch = img_fetch;
         fw.frame_fetch_ctx = fetch_ctx;
+        /* Its pictures are asked by the frame's document, not by the page around it. */
+        fw.cur_rpolicy = tab_referrer_policy(ft);
+        rqm_ask outer = rqm_set_ask((rqm_ask){ .dest = RQM_IMAGE, .initiator = fw.cur_top, .rpolicy = fw.cur_rpolicy, .csp = tab_csp(ft), .opaque = tab_is_opaque(ft), .apart = tab_is_apart(ft) });
         if (ft != NULL && img_fetch != NULL) {
             load_images(&fw, ft, img_fetch, fetch_ctx, 0);
             load_bg_images(&fw, ft, img_fetch, fetch_ctx, 0);   /* a frame's CSS backgrounds too */
         }
         long h = 0;
         cairo_surface_t *page = paint_doc_surface(&fw, (double)bw, 0.0, (double)bh, bh, &h);
+        (void)rqm_set_ask(outer);
         if (page != NULL) {
             cairo_set_source_surface(cr, page, 0.0, 0.0);
             cairo_paint(cr);

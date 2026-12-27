@@ -202,7 +202,7 @@ char *field_selected(const browser_window *w)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:193).
+> **Inherited:** Documentation from [`field_selected`](#field_selected) (gui/bui_shared.h:209).
 
 *Calls:* [`field_focused`](#field_focused)
 
@@ -228,7 +228,7 @@ malloc'd, NULL without a selection
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:194).
+> **Inherited:** Documentation from [`field_cut`](#field_cut) (gui/bui_shared.h:210).
 
 *Calls:* [`field_focused`](#field_focused), [`field_selected`](#field_selected), [`clipboard_set`](gui.bui_shared.h.md#clipboard_set)
 
@@ -348,7 +348,7 @@ void field_release(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:199).
+> **Inherited:** Documentation from [`field_release`](#field_release) (gui/bui_shared.h:215).
 
 *Calls:* [`field_focused`](#field_focused)
 

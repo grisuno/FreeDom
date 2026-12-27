@@ -243,6 +243,7 @@ typedef struct rd_block {
     int              img_h_css;   /* pv_run.img_h_css: video_h is a CSS px height */
     int              img_inline;  /* pv_run.img_inline */
     int              img_strut;   /* pv_run.img_strut */
+    int              img_rp;      /* its referrerpolicy (rqm_rpolicy), 0 = the document's */
     int              img_lazy;    /* pv_run.img_lazy: loading="lazy" */
     int              box_mw, box_mw_pct;  /* max-width cap (its own value) */
     int              box_l_pct, box_r_pct, box_mt_pct, box_mb_pct;
@@ -298,6 +299,7 @@ typedef struct rd_doc {
     int       html_center;     /* 1 if root has margin-left:auto && margin-right:auto */
     int       scroll_smooth;   /* root scroll-behavior: smooth (spec/anchor.md) */
     double    scroll_pad_top;  /* root scroll-padding-top/bottom, px (spec/scroll_req.md) */
+    int       own_rp;    /* some image has a Referrer Policy of its own */
     double    scroll_pad_bottom;
     int       author_css;      /* the effective caps.css this document was built with */
     int       has_images;  /* the page declared at least one image */
@@ -352,6 +354,9 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
 const char       *rd_link_of(const rd_doc *d, dom_node_id node);
 /* 1 when a link written with that href asks for a new window (<a target=_blank>). */
 int               rd_link_blank(const rd_doc *d, const char *href);
+/* The Referrer Policy (rqm_rpolicy) of its own a link or an image of that address has, 0 = none. */
+int               rd_image_rpolicy(const rd_doc *d, const char *url);
+int               rd_link_rpolicy(const rd_doc *d, const char *href);
 /* The pixels of the canvas a freedom-canvas: block names, or NULL. */
 /* What a box image field asks for: itself, or the long data: URL it is a reference to (NULL when the
  * document has none by that name; spec/data_refs.md). */

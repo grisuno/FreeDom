@@ -186,7 +186,7 @@ The same for the decoration of box block_id: its own clip-path counts, its overf
 | `origin` | `double` |  |  |
 | `left` | `double` |  |  |
 
-> **Inherited:** Documentation from [`ov_reconcile_box`](#ov_reconcile_box) (gui/bui_shared.h:831).
+> **Inherited:** Documentation from [`ov_reconcile_box`](#ov_reconcile_box) (gui/bui_shared.h:856).
 
 *Called by:* [`paint_nested_children`](#paint_nested_children), [`paint_oof_sub`](#paint_oof_sub)
 
@@ -508,7 +508,7 @@ Positioned boxes painted before the flow (bt_behind_count): the first ones of th
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`behind_count`](#behind_count) (gui/bui_shared.h:882).
+> **Inherited:** Documentation from [`behind_count`](#behind_count) (gui/bui_shared.h:907).
 
 *Called by:* [`paint_owned_negz`](#paint_owned_negz)
 
@@ -584,7 +584,7 @@ Whether fragment f (any of line r) belongs to the pass that is painting L (brows
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`frag_in_pass`](#frag_in_pass) (gui/bui_shared.h:893).
+> **Inherited:** Documentation from [`frag_in_pass`](#frag_in_pass) (gui/bui_shared.h:918).
 
 *Calls:* [`defer_wants`](gui.bui_shared.h.md#defer_wants), [`box_within`](#box_within)
 

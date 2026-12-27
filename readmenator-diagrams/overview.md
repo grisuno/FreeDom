@@ -1,14 +1,14 @@
 ```mermaid
 graph LR
     src_tab_internal["src: tab_internal"]
-    include_bui_window["include: bui_window"]
+    include_tab["include: tab"]
     src_page_view_internal["src: page_view_internal"]
     src_css_internal["src: css_internal"]
-    include_ext_api["include: ext_api"]
     gui_bui_shared["gui: bui_shared"]
+    include_ext_api["include: ext_api"]
     src_secure_fetch["src: secure_fetch"]
-    include_http_cache["include: http_cache"]
     src_text_shape["src: text_shape"]
+    include_http_cache["include: http_cache"]
     src_frame_host["src: frame_host"]
     src_tab_parent["src: tab_parent"]
     src_bui_addons["src: bui_addons"]
@@ -18,12 +18,10 @@ graph LR
     src_wa_nodes["src: wa_nodes"]
     src_tab_child_ev["src: tab_child_ev"]
     include_fb_panes["include: fb_panes"]
-    include_download["include: download"]
     include_media_probe["include: media_probe"]
     tools["tools"]
     include_sel_syntax["include: sel_syntax"]
     include_text_codec["include: text_codec"]
-    include_subreq_batch["include: subreq_batch"]
     src_shims_platform["src/shims: platform"]
     src_shims_members["src/shims: members"]
     src_tab_internal -- "calls into" --> src_frame_host
@@ -35,28 +33,26 @@ graph LR
     src_tab_internal -- "calls into" --> src_wa_nodes
     src_tab_internal -- "calls into" --> src_tab_child_ev
     src_tab_internal -- "depends on" --> include_fb_panes
-    src_tab_internal -- "calls into" --> include_bui_window
     src_tab_internal -- "calls into" --> include_media_probe
+    src_tab_internal -- "calls into" --> include_tab
     src_tab_internal -- "calls into" --> include_sel_syntax
     src_tab_internal -- "calls into" --> include_text_codec
-    src_tab_internal -- "depends on" --> include_subreq_batch
     src_tab_internal -- "calls into" --> src_shims_platform
     src_tab_internal -- "calls into" --> src_shims_members
     src_tab_internal -- "calls into" --> src_page_view_internal
     src_tab_internal -- "calls into" --> src_css_internal
-    src_tab_internal -- "calls into" --> include_ext_api
     src_tab_internal -- "calls into" --> gui_bui_shared
+    src_tab_internal -- "calls into" --> include_ext_api
     src_tab_internal -- "calls into" --> src_secure_fetch
     src_tab_internal -- "calls into" --> src_text_shape
     src_frame_host -- "calls into" --> src_tab_internal
     src_frame_host -- "calls into" --> src_tab_parent
     src_frame_host -- "calls into" --> gui_bui_chrome
-    src_frame_host -- "calls into" --> include_bui_window
-    src_frame_host -- "calls into" --> src_shims_platform
+    src_frame_host -- "calls into" --> include_tab
     src_frame_host -- "calls into" --> src_page_view_internal
     src_frame_host -- "calls into" --> src_css_internal
-    src_frame_host -- "calls into" --> include_ext_api
     src_frame_host -- "calls into" --> gui_bui_shared
+    src_frame_host -- "calls into" --> include_ext_api
     src_frame_host -- "calls into" --> src_secure_fetch
     src_frame_host -- "calls into" --> src_text_shape
     src_tab_parent -- "calls into" --> src_tab_internal
@@ -64,22 +60,22 @@ graph LR
     src_tab_parent -- "calls into" --> gui_bui_chrome
     src_tab_parent -- "calls into" --> src_svg_render
     src_tab_parent -- "calls into" --> src_tab_child_ev
-    src_tab_parent -- "calls into" --> include_bui_window
+    src_tab_parent -- "calls into" --> include_tab
     src_tab_parent -- "calls into" --> src_shims_platform
     src_tab_parent -- "calls into" --> src_page_view_internal
     src_tab_parent -- "calls into" --> src_css_internal
-    src_tab_parent -- "calls into" --> include_ext_api
     src_tab_parent -- "depends on" --> gui_bui_shared
+    src_tab_parent -- "calls into" --> include_ext_api
     src_tab_parent -- "calls into" --> src_secure_fetch
     src_tab_parent -- "calls into" --> src_text_shape
     src_bui_addons -- "calls into" --> src_tab_internal
     src_bui_addons -- "calls into" --> src_tab_parent
-    src_bui_addons -- "calls into" --> include_bui_window
+    src_bui_addons -- "calls into" --> include_tab
     src_bui_addons -- "calls into" --> src_shims_members
     src_bui_addons -- "calls into" --> src_page_view_internal
     src_bui_addons -- "calls into" --> src_css_internal
-    src_bui_addons -- "calls into" --> include_ext_api
     src_bui_addons -- "calls into" --> gui_bui_shared
+    src_bui_addons -- "calls into" --> include_ext_api
     src_bui_addons -- "calls into" --> include_http_cache
     gui_bui_chrome -- "calls into" --> src_tab_internal
     gui_bui_chrome -- "depends on" --> src_bui_addons
@@ -91,12 +87,12 @@ graph LR
     src_svg_render -- "calls into" --> src_tab_parent
     src_svg_render -- "calls into" --> src_bui_addons
     src_svg_render -- "calls into" --> src_tab_child_ev
-    src_svg_render -- "calls into" --> include_bui_window
+    src_svg_render -- "calls into" --> include_tab
     src_svg_render -- "calls into" --> src_shims_platform
     src_svg_render -- "depends on" --> src_page_view_internal
     src_svg_render -- "calls into" --> src_css_internal
-    src_svg_render -- "calls into" --> include_ext_api
     src_svg_render -- "calls into" --> gui_bui_shared
+    src_svg_render -- "calls into" --> include_ext_api
     src_svg_render -- "calls into" --> src_text_shape
     include_mp4_remux -- "calls into" --> src_tab_internal
     include_mp4_remux -- "calls into" --> src_css_internal
@@ -108,57 +104,49 @@ graph LR
     src_tab_child_ev -- "calls into" --> src_tab_parent
     src_tab_child_ev -- "calls into" --> src_bui_addons
     src_tab_child_ev -- "calls into" --> src_svg_render
-    src_tab_child_ev -- "calls into" --> include_bui_window
+    src_tab_child_ev -- "calls into" --> include_tab
     src_tab_child_ev -- "calls into" --> src_page_view_internal
     src_tab_child_ev -- "calls into" --> src_css_internal
     src_tab_child_ev -- "calls into" --> include_ext_api
     src_tab_child_ev -- "calls into" --> src_text_shape
     include_fb_panes -- "calls into" --> src_tab_internal
     include_fb_panes -- "calls into" --> src_tab_parent
-    include_fb_panes -- "calls into" --> include_bui_window
+    include_fb_panes -- "calls into" --> include_tab
     include_fb_panes -- "calls into" --> src_css_internal
-    include_fb_panes -- "calls into" --> include_ext_api
     include_fb_panes -- "calls into" --> gui_bui_shared
-    include_download -- "calls into" --> src_tab_internal
-    include_download -- "calls into" --> src_css_internal
-    include_download -- "calls into" --> include_ext_api
-    include_bui_window -- "calls into" --> src_tab_internal
-    include_bui_window -- "calls into" --> src_frame_host
-    include_bui_window -- "calls into" --> src_tab_parent
-    include_bui_window -- "calls into" --> src_bui_addons
-    include_bui_window -- "depends on" --> gui_bui_chrome
-    include_bui_window -- "calls into" --> src_svg_render
-    include_bui_window -- "calls into" --> include_mp4_remux
-    include_bui_window -- "calls into" --> src_tab_child_ev
-    include_bui_window -- "depends on" --> include_fb_panes
-    include_bui_window -- "depends on" --> include_download
-    include_bui_window -- "calls into" --> src_shims_platform
-    include_bui_window -- "calls into" --> src_page_view_internal
-    include_bui_window -- "calls into" --> src_css_internal
-    include_bui_window -- "calls into" --> include_ext_api
-    include_bui_window -- "calls into" --> gui_bui_shared
-    include_bui_window -- "depends on" --> src_secure_fetch
-    include_bui_window -- "depends on" --> include_http_cache
-    include_bui_window -- "calls into" --> src_text_shape
+    include_fb_panes -- "calls into" --> include_ext_api
     include_media_probe -- "calls into" --> src_tab_internal
+    include_tab -- "calls into" --> src_tab_internal
+    include_tab -- "calls into" --> src_frame_host
+    include_tab -- "calls into" --> src_tab_parent
+    include_tab -- "calls into" --> src_bui_addons
+    include_tab -- "depends on" --> gui_bui_chrome
+    include_tab -- "calls into" --> src_svg_render
+    include_tab -- "calls into" --> include_mp4_remux
+    include_tab -- "calls into" --> src_tab_child_ev
+    include_tab -- "depends on" --> include_fb_panes
+    include_tab -- "calls into" --> src_shims_platform
+    include_tab -- "calls into" --> src_page_view_internal
+    include_tab -- "calls into" --> src_css_internal
+    include_tab -- "calls into" --> gui_bui_shared
+    include_tab -- "calls into" --> include_ext_api
+    include_tab -- "calls into" --> src_secure_fetch
+    include_tab -- "depends on" --> src_text_shape
+    include_tab -- "depends on" --> include_http_cache
     tools -- "calls into" --> src_tab_internal
     tools -- "calls into" --> src_wa_nodes
-    tools -- "calls into" --> include_download
-    tools -- "calls into" --> include_bui_window
+    tools -- "calls into" --> include_tab
     tools -- "calls into" --> src_shims_platform
     tools -- "calls into" --> gui_bui_shared
     include_sel_syntax -- "calls into" --> src_tab_internal
     include_sel_syntax -- "calls into" --> src_page_view_internal
     include_text_codec -- "calls into" --> src_tab_internal
     include_text_codec -- "calls into" --> include_ext_api
-    include_subreq_batch -- "calls into" --> src_tab_internal
-    include_subreq_batch -- "calls into" --> include_bui_window
-    include_subreq_batch -- "calls into" --> include_ext_api
     src_shims_platform -- "calls into" --> src_tab_internal
     src_shims_platform -- "calls into" --> src_frame_host
     src_shims_platform -- "calls into" --> src_svg_render
     src_shims_platform -- "calls into" --> src_tab_child_ev
-    src_shims_platform -- "calls into" --> include_bui_window
+    src_shims_platform -- "calls into" --> include_tab
     src_shims_platform -- "calls into" --> src_css_internal
     src_shims_platform -- "calls into" --> include_ext_api
     src_shims_platform -- "calls into" --> src_text_shape
@@ -168,44 +156,28 @@ graph LR
     src_page_view_internal -- "calls into" --> src_tab_internal
     src_page_view_internal -- "calls into" --> src_frame_host
     src_page_view_internal -- "calls into" --> src_tab_parent
-    src_page_view_internal -- "calls into" --> src_bui_addons
     src_page_view_internal -- "calls into" --> gui_bui_chrome
     src_page_view_internal -- "calls into" --> src_svg_render
     src_page_view_internal -- "calls into" --> src_wa_nodes
     src_page_view_internal -- "calls into" --> src_tab_child_ev
     src_page_view_internal -- "calls into" --> include_fb_panes
-    src_page_view_internal -- "calls into" --> include_download
-    src_page_view_internal -- "calls into" --> include_bui_window
+    src_page_view_internal -- "calls into" --> include_tab
     src_page_view_internal -- "calls into" --> src_shims_platform
     src_page_view_internal -- "calls into" --> src_shims_members
     src_page_view_internal -- "calls into" --> src_css_internal
-    src_page_view_internal -- "calls into" --> include_ext_api
     src_page_view_internal -- "calls into" --> gui_bui_shared
+    src_page_view_internal -- "calls into" --> include_ext_api
     src_page_view_internal -- "calls into" --> src_secure_fetch
-    src_page_view_internal -- "calls into" --> include_http_cache
     src_page_view_internal -- "calls into" --> src_text_shape
+    src_page_view_internal -- "calls into" --> include_http_cache
     src_css_internal -- "calls into" --> src_tab_internal
     src_css_internal -- "calls into" --> src_wa_nodes
-    src_css_internal -- "calls into" --> include_bui_window
+    src_css_internal -- "calls into" --> include_tab
     src_css_internal -- "calls into" --> src_page_view_internal
-    src_css_internal -- "calls into" --> include_ext_api
     src_css_internal -- "calls into" --> gui_bui_shared
+    src_css_internal -- "calls into" --> include_ext_api
     src_css_internal -- "calls into" --> src_secure_fetch
     src_css_internal -- "depends on" --> src_text_shape
-    include_ext_api -- "calls into" --> src_tab_internal
-    include_ext_api -- "calls into" --> src_frame_host
-    include_ext_api -- "calls into" --> src_tab_parent
-    include_ext_api -- "calls into" --> gui_bui_chrome
-    include_ext_api -- "calls into" --> src_svg_render
-    include_ext_api -- "calls into" --> include_bui_window
-    include_ext_api -- "calls into" --> include_text_codec
-    include_ext_api -- "calls into" --> src_shims_platform
-    include_ext_api -- "calls into" --> src_page_view_internal
-    include_ext_api -- "calls into" --> src_css_internal
-    include_ext_api -- "calls into" --> gui_bui_shared
-    include_ext_api -- "calls into" --> src_secure_fetch
-    include_ext_api -- "calls into" --> include_http_cache
-    include_ext_api -- "calls into" --> src_text_shape
     gui_bui_shared -- "calls into" --> src_tab_internal
     gui_bui_shared -- "calls into" --> src_frame_host
     gui_bui_shared -- "calls into" --> src_tab_parent
@@ -214,51 +186,67 @@ graph LR
     gui_bui_shared -- "calls into" --> src_svg_render
     gui_bui_shared -- "calls into" --> include_mp4_remux
     gui_bui_shared -- "calls into" --> include_fb_panes
-    gui_bui_shared -- "calls into" --> include_download
-    gui_bui_shared -- "calls into" --> include_bui_window
+    gui_bui_shared -- "calls into" --> include_tab
     gui_bui_shared -- "calls into" --> src_shims_platform
     gui_bui_shared -- "calls into" --> src_page_view_internal
     gui_bui_shared -- "calls into" --> src_css_internal
     gui_bui_shared -- "calls into" --> include_ext_api
     gui_bui_shared -- "calls into" --> src_secure_fetch
-    gui_bui_shared -- "calls into" --> include_http_cache
     gui_bui_shared -- "calls into" --> src_text_shape
+    gui_bui_shared -- "calls into" --> include_http_cache
+    include_ext_api -- "calls into" --> src_tab_internal
+    include_ext_api -- "calls into" --> src_frame_host
+    include_ext_api -- "calls into" --> src_tab_parent
+    include_ext_api -- "calls into" --> src_svg_render
+    include_ext_api -- "calls into" --> include_tab
+    include_ext_api -- "calls into" --> include_text_codec
+    include_ext_api -- "calls into" --> src_shims_platform
+    include_ext_api -- "calls into" --> src_page_view_internal
+    include_ext_api -- "calls into" --> src_css_internal
+    include_ext_api -- "calls into" --> gui_bui_shared
+    include_ext_api -- "calls into" --> src_secure_fetch
+    include_ext_api -- "calls into" --> src_text_shape
     src_secure_fetch -- "calls into" --> src_tab_internal
-    src_secure_fetch -- "calls into" --> include_bui_window
-    src_secure_fetch -- "depends on" --> src_page_view_internal
+    src_secure_fetch -- "calls into" --> gui_bui_chrome
+    src_secure_fetch -- "calls into" --> include_tab
+    src_secure_fetch -- "calls into" --> src_page_view_internal
     src_secure_fetch -- "calls into" --> src_css_internal
-    src_secure_fetch -- "calls into" --> include_ext_api
     src_secure_fetch -- "calls into" --> gui_bui_shared
-    src_secure_fetch -- "calls into" --> include_http_cache
+    src_secure_fetch -- "calls into" --> include_ext_api
     src_secure_fetch -- "calls into" --> src_text_shape
-    include_http_cache -- "calls into" --> src_tab_internal
-    include_http_cache -- "calls into" --> src_wa_nodes
-    include_http_cache -- "calls into" --> include_bui_window
-    include_http_cache -- "calls into" --> src_shims_platform
-    include_http_cache -- "calls into" --> src_page_view_internal
-    include_http_cache -- "calls into" --> src_css_internal
-    include_http_cache -- "calls into" --> include_ext_api
-    include_http_cache -- "calls into" --> gui_bui_shared
-    include_http_cache -- "calls into" --> src_text_shape
+    src_secure_fetch -- "calls into" --> include_http_cache
     src_text_shape -- "calls into" --> src_tab_internal
+    src_text_shape -- "depends on" --> src_frame_host
     src_text_shape -- "calls into" --> src_tab_parent
     src_text_shape -- "calls into" --> src_bui_addons
     src_text_shape -- "calls into" --> gui_bui_chrome
-    src_text_shape -- "calls into" --> include_bui_window
+    src_text_shape -- "calls into" --> include_tab
     src_text_shape -- "calls into" --> src_shims_platform
-    src_text_shape -- "depends on" --> src_page_view_internal
+    src_text_shape -- "calls into" --> src_page_view_internal
     src_text_shape -- "calls into" --> src_css_internal
-    src_text_shape -- "calls into" --> include_ext_api
     src_text_shape -- "calls into" --> gui_bui_shared
+    src_text_shape -- "calls into" --> include_ext_api
+    src_text_shape -- "calls into" --> src_secure_fetch
+    src_text_shape -- "calls into" --> include_http_cache
+    include_http_cache -- "calls into" --> src_tab_internal
+    include_http_cache -- "calls into" --> src_wa_nodes
+    include_http_cache -- "calls into" --> include_tab
+    include_http_cache -- "calls into" --> src_shims_platform
+    include_http_cache -- "calls into" --> src_page_view_internal
+    include_http_cache -- "calls into" --> src_css_internal
+    include_http_cache -- "calls into" --> gui_bui_shared
+    include_http_cache -- "calls into" --> include_ext_api
+    include_http_cache -- "calls into" --> src_secure_fetch
+    include_http_cache -- "calls into" --> src_text_shape
     click src_tab_internal href "./src_tab_internal.md" "Details"
-    click include_bui_window href "./include_bui_window.md" "Details"
+    click include_tab href "./include_tab.md" "Details"
     click src_page_view_internal href "./src_page_view_internal.md" "Details"
     click src_css_internal href "./src_css_internal.md" "Details"
-    click include_ext_api href "./include_ext_api.md" "Details"
     click gui_bui_shared href "./gui_bui_shared.md" "Details"
+    click include_ext_api href "./include_ext_api.md" "Details"
     click src_secure_fetch href "./src_secure_fetch.md" "Details"
-    click include_http_cache href "./include_http_cache.md" "Details"
     click src_text_shape href "./src_text_shape.md" "Details"
+    click include_http_cache href "./include_http_cache.md" "Details"
     click src_frame_host href "./src_frame_host.md" "Details"
     click src_tab_parent href "./src_tab_parent.md" "Details"
     click src_bui_addons href "./src_bui_addons.md" "Details"
@@ -268,17 +256,16 @@ graph LR
     click src_wa_nodes href "./src_wa_nodes.md" "Details"
     click src_tab_child_ev href "./src_tab_child_ev.md" "Details"
     click include_fb_panes href "./include_fb_panes.md" "Details"
-    click include_download href "./include_download.md" "Details"
     click include_media_probe href "./include_media_probe.md" "Details"
 ```
 
 ## Details
 
-Static architecture map of 996 files (c, h, inc, js, py, sh) in 26 components: src: tab_internal, include: bui_window, src: page_view_internal, src: css_internal, include: ext_api, gui: bui_shared, src: secure_fetch, include: http_cache. Structure is extracted statically without LLM calls; component prose may be enriched locally.
+Static architecture map of 1018 files (c, h, inc, js, py, sh) in 24 components: src: tab_internal, include: tab, src: page_view_internal, src: css_internal, gui: bui_shared, include: ext_api, src: secure_fetch, src: text_shape. Structure is extracted statically without LLM calls; component prose may be enriched locally.
 
 ### src: tab_internal (1)
 
-src: tab_internal groups 139 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 143 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 **Related Classes/Methods**:
 
@@ -291,24 +278,24 @@ src: tab_internal groups 139 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_s
 - <a href="../include/js_sandbox.h#L49-L63">include/js_sandbox.h::js_result</a>
 - <a href="../include/js_sandbox.h#L64-L65">include/js_sandbox.h::JS_LOC_FILE_MAX</a>
 
-### include: bui_window (2)
+### include: tab (2)
 
-include: bui_window groups 118 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. fuzz_blur_cache -- every answer of the cache equals a blur made from scratch...
+include: tab groups 125 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. fuzz_blur_cache -- every answer of the cache equals a blur made from scratch...
 
 **Related Classes/Methods**:
 
-- <a href="../gui/bui_window.h#L7-L134">gui/bui_window.h::FREEDOM_BUI_WINDOW_H</a>
+- <a href="../gui/bui_window.h#L7-L136">gui/bui_window.h::FREEDOM_BUI_WINDOW_H</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_TOOLBAR_H</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_MARGIN</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_BTN_LEFT</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_BTN_MIDDLE</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_ACTIVATION_MS</a>
 - <a href="../gui/bui_window.h">gui/bui_window.h::UI_DBLCLICK_MS</a>
-- <a href="../gui/bui_window.h#L141-L144">gui/bui_window.h::UI_BTN_RIGHT</a>
+- <a href="../gui/bui_window.h#L143-L146">gui/bui_window.h::UI_BTN_RIGHT</a>
 
 ### src: page_view_internal (3)
 
-src: page_view_internal groups 100 files (c, h) around FREEDOM_FLEX_LAYOUT_H, FX_MAX_ITEMS, fx_abspos_static, fx_justify, basis. Hostile box trees (any parent graph, cycles included) through the positioned paint
+src: page_view_internal groups 98 files (c, h) around FREEDOM_FLEX_LAYOUT_H, FX_MAX_ITEMS, fx_abspos_static, fx_justify, basis. Hostile box trees (any parent graph, cycles included) through the positioned paint
 
 **Related Classes/Methods**:
 
@@ -336,24 +323,9 @@ src: css_internal groups 96 files (c, h) around FREEDOM_CSS_H, css_status, css_a
 - <a href="../include/css.h#L90-L91">include/css.h::CSS_DISP_LEGACY_BOX</a>
 - <a href="../include/css.h#L92-L102">include/css.h::css_justify</a>
 
-### include: ext_api (5)
+### gui: bui_shared (5)
 
-include: ext_api groups 89 files (c, h) around FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH. bookmark files of other browsers and the codec of the sealed file (spec/bookmarks.md).
-
-**Related Classes/Methods**:
-
-- <a href="../include/json_lite.h#L2-L17">include/json_lite.h::FREEDOM_JSON_LITE_H</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_TEXT</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_NODES</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_NODES_LARGE</a>
-- <a href="../include/json_lite.h#L21-L27">include/json_lite.h::JSL_MAX_DEPTH</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_COMMENTS</a>
-- <a href="../include/json_lite.h">include/json_lite.h::JSL_LARGE</a>
-- <a href="../include/json_lite.h#L30-L34">include/json_lite.h::jsl_doc</a>
-
-### gui: bui_shared (6)
-
-gui: bui_shared groups 75 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. libFuzzer harness for gtk_columns (spec/grid_tracks.md).
+gui: bui_shared groups 86 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. Receipts are the server's bytes: no crash, no leak, and without a log's key none may...
 
 **Related Classes/Methods**:
 
@@ -366,24 +338,54 @@ gui: bui_shared groups 75 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, appl
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file</a>
 - <a href="../gui/bui_shared.h">gui/bui_shared.h::read_file_bounded</a>
 
+### include: ext_api (6)
+
+include: ext_api groups 74 files (c, h) around FREEDOM_JSON_LITE_H, JSL_MAX_TEXT, JSL_MAX_NODES, JSL_MAX_NODES_LARGE, JSL_MAX_DEPTH. bookmark files of other browsers and the codec of the sealed file (spec/bookmarks.md).
+
+**Related Classes/Methods**:
+
+- <a href="../include/json_lite.h#L2-L17">include/json_lite.h::FREEDOM_JSON_LITE_H</a>
+- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_TEXT</a>
+- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_NODES</a>
+- <a href="../include/json_lite.h">include/json_lite.h::JSL_MAX_NODES_LARGE</a>
+- <a href="../include/json_lite.h#L21-L27">include/json_lite.h::JSL_MAX_DEPTH</a>
+- <a href="../include/json_lite.h">include/json_lite.h::JSL_COMMENTS</a>
+- <a href="../include/json_lite.h">include/json_lite.h::JSL_LARGE</a>
+- <a href="../include/json_lite.h#L30-L34">include/json_lite.h::jsl_doc</a>
+
 ### src: secure_fetch (7)
 
-src: secure_fetch groups 60 files (c, h) around FREEDOM_SECURE_FETCH_H, validators, sf_status, sf_policy, sf_chain_info. libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile
+src: secure_fetch groups 65 files (c, h) around FREEDOM_SECURE_FETCH_H, validators, sf_status, sf_policy, sf_chain_info. ref_glob: #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h"...
 
 **Related Classes/Methods**:
 
 - <a href="../include/secure_fetch.h#L2-L18">include/secure_fetch.h::FREEDOM_SECURE_FETCH_H</a>
 - <a href="../include/secure_fetch.h#L19-L24">include/secure_fetch.h::validators</a>
-- <a href="../include/secure_fetch.h#L25-L47">include/secure_fetch.h::sf_status</a>
-- <a href="../include/secure_fetch.h#L48-L67">include/secure_fetch.h::sf_policy</a>
-- <a href="../include/secure_fetch.h#L68-L76">include/secure_fetch.h::sf_chain_info</a>
-- <a href="../include/secure_fetch.h#L77-L83">include/secure_fetch.h::sf_proxy_type</a>
+- <a href="../include/secure_fetch.h#L25-L54">include/secure_fetch.h::sf_status</a>
+- <a href="../include/secure_fetch.h#L55-L74">include/secure_fetch.h::sf_policy</a>
+- <a href="../include/secure_fetch.h#L75-L83">include/secure_fetch.h::sf_chain_info</a>
+- <a href="../include/secure_fetch.h#L84-L90">include/secure_fetch.h::sf_proxy_type</a>
 - <a href="../include/secure_fetch.h">include/secure_fetch.h::SF_META_MAX</a>
-- <a href="../include/secure_fetch.h#L85-L86">include/secure_fetch.h::SF_RESPONSE_HEADERS_MAX</a>
+- <a href="../include/secure_fetch.h#L92-L93">include/secure_fetch.h::SF_RESPONSE_HEADERS_MAX</a>
 
-### include: http_cache (8)
+### src: text_shape (8)
 
-include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. storage_restore: storage.local/sync of ext i from its sealed file...
+src: text_shape groups 42 files (c, h, inc) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
+
+**Related Classes/Methods**:
+
+- <a href="../include/req_meta.h#L4-L16">include/req_meta.h::FREEDOM_REQ_META_H</a>
+- <a href="../include/req_meta.h">include/req_meta.h::RQM_REFERER_MAX</a>
+- <a href="../include/req_meta.h#L18-L21">include/req_meta.h::RQM_ORIGIN_MAX</a>
+- <a href="../include/req_meta.h">include/req_meta.h::rqm_accept</a>
+- <a href="../include/req_meta.h">include/req_meta.h::rqm_dest_token</a>
+- <a href="../include/req_meta.h">include/req_meta.h::rqm_mode</a>
+- <a href="../include/req_meta.h">include/req_meta.h::rqm_priority</a>
+- <a href="../include/req_meta.h#L26-L29">include/req_meta.h::rqm_is_navigation</a>
+
+### include: http_cache (9)
+
+include: http_cache groups 39 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. storage_restore: storage.local/sync of ext i from its sealed file...
 
 **Related Classes/Methods**:
 
@@ -396,35 +398,20 @@ include: http_cache groups 32 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_
 - <a href="../include/local_store.h">include/local_store.h::LS_OVERHEAD</a>
 - <a href="../include/local_store.h#L32-L33">include/local_store.h::LS_MAX_PLAINTEXT</a>
 
-### src: text_shape (9)
-
-src: text_shape groups 31 files (c, h, inc) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
-
-**Related Classes/Methods**:
-
-- <a href="../include/data_url.h#L2-L20">include/data_url.h::FREEDOM_DATA_URL_H</a>
-- <a href="../include/data_url.h#L21-L26">include/data_url.h::allocation</a>
-- <a href="../include/data_url.h#L27-L42">include/data_url.h::du_status</a>
-- <a href="../include/data_url.h#L43-L45">include/data_url.h::DU_MAX_ENCODED_LEN</a>
-- <a href="../include/data_url.h#L46-L58">include/data_url.h::du_is_data_url</a>
-- <a href="../include/data_url.h#L59-L64">include/data_url.h::worker</a>
-- <a href="../include/data_url.h#L65-L78">include/data_url.h::closed</a>
-- <a href="../include/webfont.h#L2-L19">include/webfont.h::FREEDOM_WEBFONT_H</a>
-
 ### src: frame_host (10)
 
-src: frame_host groups 30 files (c, h) around FREEDOM_CSP_H, csp_inline_attr_ok, csp_headers_inline_attr_ok, FREEDOM_SRI_H, SRI_REFUSED. csp: no crash; a policy added to a list never turns a refusal into a grant, and one...
+src: frame_host groups 31 files (c, h) around FREEDOM_CSP_MATCH_H, cspm_kind, CSPM_LIST_MAX, cspm_asker, cspm_url_ok. csp: no crash; a policy added to a list never turns a refusal into a grant, and one...
 
 **Related Classes/Methods**:
 
-- <a href="../include/csp.h#L2-L15">include/csp.h::FREEDOM_CSP_H</a>
-- <a href="../include/csp.h#L16-L18">include/csp.h::csp_inline_attr_ok</a>
-- <a href="../include/csp.h#L19-L21">include/csp.h::csp_headers_inline_attr_ok</a>
-- <a href="../include/sri.h#L2-L15">include/sri.h::FREEDOM_SRI_H</a>
-- <a href="../include/sri.h#L16-L18">include/sri.h::SRI_REFUSED</a>
-- <a href="../include/sri.h#L19-L21">include/sri.h::sri_hash_ok</a>
-- <a href="../include/sri.h#L22-L24">include/sri.h::sri_ok</a>
-- <a href="../include/sha2.h#L2-L15">include/sha2.h::FREEDOM_SHA2_H</a>
+- <a href="../include/csp_match.h#L2-L15">include/csp_match.h::FREEDOM_CSP_MATCH_H</a>
+- <a href="../include/csp_match.h#L16-L20">include/csp_match.h::cspm_kind</a>
+- <a href="../include/csp_match.h#L21-L24">include/csp_match.h::CSPM_LIST_MAX</a>
+- <a href="../include/csp_match.h#L25-L27">include/csp_match.h::cspm_asker</a>
+- <a href="../include/csp_match.h#L28-L30">include/csp_match.h::cspm_url_ok</a>
+- <a href="../include/csp_match.h#L31-L33">include/csp_match.h::cspm_inline_ok</a>
+- <a href="../include/csp_match.h#L34-L36">include/csp_match.h::cspm_style_attr_ok</a>
+- <a href="../include/csp_match.h">include/csp_match.h::cspm_eval_ok</a>
 
 ### src: tab_parent (11)
 
@@ -546,22 +533,7 @@ include: fb_panes groups 8 files (c, h) around FREEDOM_FB_PANES_H, fbp_tab, FBP_
 - <a href="../include/fb_panes.h#L40-L42">include/fb_panes.h::fbp_tab_wrap</a>
 - <a href="../include/fb_panes.h#L43-L45">include/fb_panes.h::fbp_tab_span</a>
 
-### include: download (19)
-
-include: download groups 8 files (c, h) around FREEDOM_PDF_EXPORT_H, PE_NAME_MAX, PE_EXT, PE_EXT_PNG, PE_FALLBACK_NAME. dl_should_download: 1 if the response should be saved (attachment, or a non-renderable...
-
-**Related Classes/Methods**:
-
-- <a href="../include/pdf_export.h#L2-L27">include/pdf_export.h::FREEDOM_PDF_EXPORT_H</a>
-- <a href="../include/pdf_export.h">include/pdf_export.h::PE_NAME_MAX</a>
-- <a href="../include/pdf_export.h">include/pdf_export.h::PE_EXT</a>
-- <a href="../include/pdf_export.h">include/pdf_export.h::PE_EXT_PNG</a>
-- <a href="../include/pdf_export.h#L31-L32">include/pdf_export.h::PE_FALLBACK_NAME</a>
-- <a href="../include/pdf_export.h#L33-L45">include/pdf_export.h::pe_status</a>
-- <a href="../include/pdf_export.h#L46-L50">include/pdf_export.h::fallback</a>
-- <a href="../include/pdf_export.h">include/pdf_export.h::trusted</a>
-
-### include: media_probe (20)
+### include: media_probe (19)
 
 include: media_probe groups 6 files (c, h) around FREEDOM_MEDIA_PROBE_H, MPR_MAX_DEPTH, MPR_MAX_BOXES, MPR_MAX_DIM, MPR_MAX_DURATION_S. mpra_probe: 1 when it is one of them, with *seconds its length (0 = unknown, may be...
 
@@ -576,7 +548,7 @@ include: media_probe groups 6 files (c, h) around FREEDOM_MEDIA_PROBE_H, MPR_MAX
 - <a href="../include/media_probe.h">include/media_probe.h::container</a>
 - <a href="../include/media_probe.h#L23-L29">include/media_probe.h::mpr_info</a>
 
-### tools (21)
+### tools (20)
 
 tools groups 5 files (py) around start_display, one_run, main, phase_ms, one_page. guiscroll -- what one frame costs in the REAL Freedom window while the user scrolls....
 
@@ -591,7 +563,7 @@ tools groups 5 files (py) around start_display, one_run, main, phase_ms, one_pag
 - <a href="../tools/guiscroll.py#L149-L156">tools/guiscroll.py::procs_display</a>
 - <a href="../tools/guishot.py#L47-L51">tools/guishot.py::xdo</a>
 
-### include: sel_syntax (22)
+### include: sel_syntax (21)
 
 include: sel_syntax groups 4 files (c, h) around FREEDOM_SEL_SYNTAX_H, SX_MAX_DEPTH, sx_valid, LLVMFuzzerTestOneInput, FAIL. sel_syntax (spec/sel_syntax.md) over hostile selector strings.
 
@@ -606,7 +578,7 @@ include: sel_syntax groups 4 files (c, h) around FREEDOM_SEL_SYNTAX_H, SX_MAX_DE
 - <a href="../src/sel_syntax.c">src/sel_syntax.c::is_ws</a>
 - <a href="../src/sel_syntax.c#L14-L16">src/sel_syntax.c::is_hex</a>
 
-### include: text_codec (23)
+### include: text_codec (22)
 
 include: text_codec groups 4 files (c, h) around FREEDOM_TEXT_CODEC_H, tcd_encoding, tcd_status, ignore_bom, tcd_state. tcd_state: #ifndef FREEDOM_TEXT_CODEC_H #define FREEDOM_TEXT_CODEC_H #ifdef...
 
@@ -621,22 +593,7 @@ include: text_codec groups 4 files (c, h) around FREEDOM_TEXT_CODEC_H, tcd_encod
 - <a href="../include/text_codec.h#L36-L38">include/text_codec.h::tcd_scrub</a>
 - <a href="../fuzz/fuzz_text_codec.c#L13-L27">fuzz/fuzz_text_codec.c::well_formed</a>
 
-### include: subreq_batch (24)
-
-include: subreq_batch groups 3 files (c, h) around SUBREQ_BATCH_H, SQB_MAX_JOBS, sqb_req, ok, sqb_res. sqb_res: #include <stddef.h> #define SQB_MAX_JOBS 64 typedef struct sqb_req { const...
-
-**Related Classes/Methods**:
-
-- <a href="../include/subreq_batch.h#L10-L13">include/subreq_batch.h::SUBREQ_BATCH_H</a>
-- <a href="../include/subreq_batch.h#L14-L15">include/subreq_batch.h::SQB_MAX_JOBS</a>
-- <a href="../include/subreq_batch.h#L16-L25">include/subreq_batch.h::sqb_req</a>
-- <a href="../include/subreq_batch.h">include/subreq_batch.h::ok</a>
-- <a href="../include/subreq_batch.h#L26-L36">include/subreq_batch.h::sqb_res</a>
-- <a href="../include/subreq_batch.h#L37-L39">include/subreq_batch.h::sqb</a>
-- <a href="../include/subreq_batch.h#L40-L42">include/subreq_batch.h::sqb_new</a>
-- <a href="../include/subreq_batch.h#L43-L45">include/subreq_batch.h::sqb_new_owned</a>
-
-### src/shims: platform (25)
+### src/shims: platform (23)
 
 src/shims: platform groups 3 files (js) around fail, of, plain, platform, kind. Structured clone (HTML 2.7, spec/js_clone.md): one algorithm for structuredClone...
 
@@ -651,7 +608,7 @@ src/shims: platform groups 3 files (js) around fail, of, plain, platform, kind. 
 - <a href="../src/shims/clone.js#L63-L68">src/shims/clone.js::clone</a>
 - <a href="../src/shims/clone.js">src/shims/clone.js::put</a>
 
-### src/shims: members (26)
+### src/shims: members (24)
 
 src/shims: members groups 2 files (js) around allowed, fire, top, refuse, laid. The Fullscreen API's page half (spec/fullscreen.md).
 

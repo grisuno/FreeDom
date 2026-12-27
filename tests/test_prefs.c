@@ -42,6 +42,8 @@ static void test_init_defaults(void **state) {
     assert_int_equal(p.impersonate, 0);
     assert_int_equal(p.refuse_google, 0);
     assert_int_equal(p.doh, 0);
+    assert_int_equal(p.lock_minutes, 15);
+    assert_int_equal(p.lock_drop, 0);
     assert_int_equal(p.search_engine, 0);    /* DuckDuckGo */
     assert_int_equal(p.bookmarks_len, 0);
     assert_int_equal(p.history_len, 0);
@@ -103,6 +105,8 @@ static void test_roundtrip(void **state) {
     p.impersonate = 1;
     p.refuse_google = 1;
     p.doh = 1;
+    p.lock_minutes = 60;
+    p.lock_drop = 1;
     p.search_engine = 3;
     int added = -1;
     assert_int_equal(prefs_bookmark_toggle(&p, "https://example.com/a",
@@ -138,6 +142,8 @@ static void test_roundtrip(void **state) {
     assert_int_equal(q.impersonate, 1);
     assert_int_equal(q.refuse_google, 1);
     assert_int_equal(q.doh, 1);
+    assert_int_equal(q.lock_minutes, 60);
+    assert_int_equal(q.lock_drop, 1);
     assert_int_equal(q.search_engine, 3);
     assert_int_equal(q.bookmarks_len, 2);
     assert_string_equal(q.bookmarks[0].url, "https://example.com/a");
@@ -442,6 +448,32 @@ static void test_search_engine_out_of_range_is_default(void **state) {
     prefs_free(&q);
 }
 
+static void test_history_forget_and_join(void **state) {
+    (void)state;
+    prefs_state p, saved;
+    prefs_init(&p);
+    prefs_init(&saved);
+    static const char *const V[] = { "https://c.test/", "https://b.test/", "https://a.test/" };
+    for (size_t i = 3; i-- > 0;) {
+        assert_int_equal(prefs_history_add(&p, V[i]), PREFS_OK);
+        assert_int_equal(prefs_history_add(&saved, V[i]), PREFS_OK);
+    }
+    prefs_history_forget(&p);
+    assert_int_equal(p.history_len, 0);
+    assert_null(p.history);
+    prefs_history_forget(&p);
+    prefs_history_forget(NULL);
+    assert_int_equal(prefs_history_add(&p, "https://b.test/"), PREFS_OK);      /* while it was locked */
+    assert_int_equal(prefs_history_add(&p, "https://new.test/"), PREFS_OK);
+    assert_int_equal(prefs_history_join(&p, &saved), PREFS_OK);
+    static const char *const WANT[] = { "https://new.test/", "https://b.test/", "https://c.test/", "https://a.test/" };
+    assert_int_equal(p.history_len, 4);
+    for (size_t i = 0; i < 4; ++i) assert_string_equal(p.history[i], WANT[i]);
+    assert_int_equal(prefs_history_join(NULL, &saved), PREFS_ERR_NULL_ARG);
+    prefs_free(&p);
+    prefs_free(&saved);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_search_engine_out_of_range_is_default),
@@ -459,6 +491,7 @@ int main(void) {
         cmocka_unit_test(test_suggest_priorities),
         cmocka_unit_test(test_history_remove_and_bookmarks_clear),
         cmocka_unit_test(test_format_null_args),
+        cmocka_unit_test(test_history_forget_and_join),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

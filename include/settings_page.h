@@ -37,6 +37,12 @@ typedef enum stp_cat {
 typedef enum stp_theme { STP_THEME_LIGHT = 0, STP_THEME_DARK, STP_THEME_SEPIA } stp_theme;
 typedef enum stp_js    { STP_JS_OFF = 0, STP_JS_ALLOWLIST, STP_JS_ON } stp_js;
 
+/* Whether the profile has a master password; STP_LOCK_NA: nothing is being saved. */
+/* Where the user's site lists are kept. SESSION: nowhere, nothing can be saved. */
+typedef enum stp_lists { STP_LISTS_FILES = 0, STP_LISTS_SEALED, STP_LISTS_SESSION } stp_lists;
+
+typedef enum stp_lock { STP_LOCK_NONE = 0, STP_LOCK_SET, STP_LOCK_NA } stp_lock;
+
 /* The host lists (allow.conf, js.conf, block.conf). */
 typedef enum stp_list { STP_LIST_ALLOW = 0, STP_LIST_JS, STP_LIST_BLOCK, STP_LIST_COUNT } stp_list;
 
@@ -57,6 +63,7 @@ typedef enum stp_opt {
     STP_OPT_IMPERSONATE,
     STP_OPT_NO_GOOGLE,
     STP_OPT_DOH,
+    STP_OPT_LOCK_DROP,
     STP_OPT_COUNT
 } stp_opt;
 
@@ -69,6 +76,9 @@ typedef enum stp_field {
     STP_F_LAT,
     STP_F_LON,
     STP_F_ACC,
+    STP_F_PW,            /* the master password there is */
+    STP_F_PW_NEW,
+    STP_F_PW_AGAIN,
     STP_F_COUNT
 } stp_field;
 
@@ -93,7 +103,15 @@ typedef enum stp_act {
     STP_ACT_ENGINE,         /* arg: index in stp_state.engines (url_search_engine) */
     STP_ACT_EXT_REMOVE,     /* arg: index in stp_state.exts: uninstall */
     STP_ACT_EXT_FILE,       /* install a package of the disk */
-    STP_ACT_EXT_STORE       /* arg: stp_store: open that store in a new tab */
+    STP_ACT_EXT_STORE,      /* arg: stp_store: open that store in a new tab */
+    STP_ACT_PW_SAVE,
+    STP_ACT_PW_REMOVE,
+    STP_ACT_LISTS_SEAL,     /* the site lists: into the encrypted profile, */
+    STP_ACT_LISTS_FILES,    /* or back to text files */
+    STP_ACT_LOCK_AFTER,     /* arg: minutes, 0 = never (idle_lock.h) */
+    STP_ACT_UNLOCK,         /* the unlock screen */
+    STP_ACT_UNLOCK_SKIP,
+    STP_ACT_QUIT
 } stp_act;
 
 /* The stores the extensions page links to. */
@@ -138,6 +156,7 @@ typedef struct stp_item {
     double      text_w;     /* width label and sub wrap at */
     int         fixed;      /* the sidebar: does not scroll */
     int         on;         /* switch/radio/segment/nav state; a primary button */
+    int         secret;     /* a field that shows dots */
     const char *label;
     const char *sub;        /* second line, placeholder of a field, keys of a shortcut; may be NULL */
 } stp_item;
@@ -170,7 +189,14 @@ typedef struct stp_state {
     int                engine;       /* the one in use; out of range selects none */
     const char        *engine_note;  /* result of the last engine choice, or NULL */
     const char        *build;        /* what the running program was built from, or NULL */
+    const char        *logs_note;    /* the list of certificate logs is old, or NULL (spec/cert_log.md) */
     const char        *ext_note;     /* result of the last install/remove, or NULL */
+    stp_lock           lock;         /* the master password */
+    const char        *pw_note;      /* result of the last change of it, or NULL */
+    int                lock_minutes; /* locks after this long unused; shown with a password set */
+    stp_lists          lists_home;
+    int                lists_files;  /* there are text files, whatever lists_home says */
+    const char        *lists_note;   /* result of the last move, or NULL */
 } stp_state;
 
 typedef struct stp_layout {
@@ -183,6 +209,10 @@ typedef struct stp_layout {
 /* Lays the panel out for an area w wide, scrolled by scroll. NULL s, m or out: out is empty. */
 void stp_build(const stp_state *s, double w, double scroll,
                stp_measure m, void *ctx, stp_layout *out);
+
+/* The screen that asks for the master password before anything loads, centred in w x h. note: why
+ * the last try did not open the profile, or NULL. The sidebar is empty. */
+void stp_build_unlock(const char *note, int midway, double w, double h, stp_measure m, void *ctx, stp_layout *out);
 
 /* The interactive item under (x, y), or NULL. The sidebar covers what scrolls under it. */
 const stp_item *stp_hit(const stp_layout *l, double x, double y);

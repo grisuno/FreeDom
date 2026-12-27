@@ -124,6 +124,7 @@ typedef struct tab_page {
      * drives it through the normal load path, re-applying ALL network policy. */
     char    *nav_url;
     int      nav_replace;
+    int      nav_quiet;        /* nav_url goes without a Referer (a noreferrer link a script clicked) */
     /* The fragment (without '#', may be "") when the request carried one (spec/anchor.md
      * 3b): location.hash= / href='#x' alone gives nav_fragment with nav_url NULL; a request
      * for another document gives both (nav_url then ends in "#" nav_fragment). The caller
@@ -154,7 +155,7 @@ typedef struct tab_page {
      * navigation, and kept ONLY for a user-gesture operation (click, DOM/mouse event)
      * -- a load or a timer cannot open windows. Owned; freed by tab_page_free. */
     char       **open_urls;   /* "" = about:blank */
-    int          open_tokens[TAB_MAX_OPENS]; /* parallel: the WindowProxy token (0 = noopener) */
+    int          open_tokens[TAB_MAX_OPENS]; /* parallel: the WindowProxy token (0 = noopener, -1 = noreferrer too) */
     size_t       nopen;
     /* WindowProxy tokens whose open was refused (no gesture, gate): the caller sends each one
      * TAB_WSE_WIN_CLOSED so `popup.closed` is true, like a blocked popup (spec/popup_link.md). */
@@ -294,9 +295,22 @@ int tab_set_webgl(tab *t, int on, const char *exe);
  * the document admits them (csp_headers_inline_attr_ok). Off by default: they are removed. */
 void tab_set_inline_handlers(tab *t, int on);
 
+/* The Referrer-Policy header (rqm_rpolicy, 0 = none) the NEXT document came with, set before its load;
+ * its <meta> wins (spec/req_meta.md). tab_referrer_policy: what rules the document it holds. */
+void tab_set_referrer_policy(tab *t, int header);
+int  tab_referrer_policy(const tab *t);
+
+/* The frame this tab holds is sandboxed out of its origin, or a stranger stands between it and the address bar
+ * (spec/cookie.md 5): said before it loads. */
+void tab_set_standing(tab *t, int opaque, int apart);
+int  tab_is_apart(const tab *t);
+int  tab_is_opaque(const tab *t);
+
 /* The policies the document came with (cspm_from_headers), copied; NULL = none. Enforced on a trusted load. Returns 0, or
  * -1 (no memory, over CSPM_LIST_MAX): do not load the document. */
 int tab_set_csp(tab *t, const char *list);
+/* The policies that rule the document loaded: those, and its own <meta> ones. Valid until the next load; NULL = none. */
+const char *tab_csp(const tab *t);
 
 /* on = 1: the caller runs the page's iframes itself (frame_host), so the worker must not fetch
  * each one a second time to look for a video (a one-time frame URL would be spent twice). */

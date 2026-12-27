@@ -1,6 +1,96 @@
 # Subsystem: src (page 4 of 22)
 Previous: [KB_src_p3.md](KB_src_p3.md)
 
+## src/css_computed.c
+- Doc: put_lp: if (alpha_pct == 0) return putf(out, cap, "rgba(%d, %d, %d, 0)", r, g, b); if (alpha_pct...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ccm_prop` (struct, line 351)
+  - `put` (function, line 9) `static size_t put(char *out, size_t cap, const char *s)`
+  - `putf` (function, line 17) `static size_t putf(char *out, size_t cap, const char *fmt, ...)`
+  - `put_rgb` (function, line 26) `static size_t put_rgb(char *out, size_t cap, int rgb, int alpha_pct)`
+  - `put_len` (function, line 37) `static size_t put_len(char *out, size_t cap, int v, const char *unset_text)`
+  - `put_lp` (function, line 43) `static size_t put_lp(char *out, size_t cap, int v, int pm, const char *unset_text)`
+  - `put_enum` (function, line 50) `static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
+        ...`
+  - `ccm_ua_display` (function, line 57) `const char *ccm_ua_display(const char *tag)`
+  - `f_display_own` (function, line 85) `static size_t f_display_own(const ccm_input *in, char *out, size_t cap)`
+  - `f_display` (function, line 110) `static size_t f_display(const ccm_input *in, char *out, size_t cap)`
+  - `f_position` (function, line 121) `static size_t f_position(const ccm_input *in, char *out, size_t cap)`
+  - `f_visibility` (function, line 126) `static size_t f_visibility(const ccm_input *in, char *out, size_t cap)`
+  - `f_float` (function, line 131) `static size_t f_float(const ccm_input *in, char *out, size_t cap)`
+  - `f_clear` (function, line 136) `static size_t f_clear(const ccm_input *in, char *out, size_t cap)`
+  - `f_overflow_x` (function, line 141) `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)`
+  - `f_overflow_y` (function, line 146) `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)`
+  - `f_text_align` (function, line 151) `static size_t f_text_align(const ccm_input *in, char *out, size_t cap)`
+  - `f_box_sizing` (function, line 156) `static size_t f_box_sizing(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_direction` (function, line 161) `static size_t f_flex_direction(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_wrap` (function, line 166) `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)`
+  - `f_justify` (function, line 171) `static size_t f_justify(const ccm_input *in, char *out, size_t cap)`
+  - `f_align_items` (function, line 177) `static size_t f_align_items(const ccm_input *in, char *out, size_t cap)`
+  - `f_cursor` (function, line 183) `static size_t f_cursor(const ccm_input *in, char *out, size_t cap)`
+  - `f_white_space` (function, line 189) `static size_t f_white_space(const ccm_input *in, char *out, size_t cap)`
+  - `f_text_transform` (function, line 194) `static size_t f_text_transform(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_style` (function, line 199) `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_weight` (function, line 203) `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_family` (function, line 210) `static size_t f_font_family(const ccm_input *in, char *out, size_t cap)`
+  - `f_font_size` (function, line 234) `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)`
+  - `f_line_height` (function, line 240) `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)`
+  - `f_color` (function, line 246) `static size_t f_color(const ccm_input *in, char *out, size_t cap)`
+  - `f_background_color` (function, line 251) `static size_t f_background_color(const ccm_input *in, char *out, size_t cap)`
+  - `f_opacity` (function, line 259) `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)`
+  - `f_z_index` (function, line 267) `static size_t f_z_index(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_style` (function, line 272) `static size_t f_border_style(int v, char *out, size_t cap)`
+  - `NAME` (function, line 279) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
+  - `put_size` (function, line 292) `static size_t put_size(char *out, size_t cap, int v, int pm)`
+  - `f_width` (function, line 295) `static size_t f_width(const ccm_input *in, char *out, size_t cap)`
+  - `f_height` (function, line 298) `static size_t f_height(const ccm_input *in, char *out, size_t cap)`
+  - `NAME` (function, line 303) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
+  - `f_gap` (function, line 313) `static size_t f_gap(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_top_style` (function, line 325) `static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_right_style` (function, line 328) `static size_t f_border_right_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_bottom_style` (function, line 331) `static size_t f_border_bottom_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_border_left_style` (function, line 334) `static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_grow` (function, line 338) `static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_shrink` (function, line 341) `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
+  - `f_flex_basis` (function, line 344) `static size_t f_flex_basis(const ccm_input *in, char *out, size_t cap)`
+  - `ccm_get` (function, line 385) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
+  - `ccm_property_count` (function, line 400) `size_t ccm_property_count(void)`
+  - `ccm_property_name` (function, line 402) `const char *ccm_property_name(size_t i)`
+  - `LEN_FIELD` (macro, line 278) `#define LEN_FIELD(NAME, FIELD, UNSET)`
+  - `LP_FIELD` (macro, line 302) `#define LP_FIELD(NAME, FIELD, SLOT, UNSET)`
+  - `CCM_NPROPS` (macro, line 383) `#define CCM_NPROPS`
+- Depends on: `include/css_computed.h`
+
+## src/css_computed_more.c
+- Doc: wr: back to run its effects (transform, transitions, shadows, backgrounds).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `wr` (struct, line 17)
+  - `kw` (struct, line 44)
+  - `__attribute__` (function, line 19) `__attribute__((format(printf, 2, 3)))
+static void add(wr *w, const char *fmt, ...)`
+  - `neg` (function, line 30) `static int neg(int v)`
+  - `colour` (function, line 33) `static void colour(wr *w, int c)`
+  - `text_colour` (function, line 39) `static int text_colour(const ccm_input *in)`
+  - `at` (function, line 110) `static int at(const css_style *s, size_t off)`
+  - `lp` (function, line 113) `static void lp(wr *w, int px, int pm)`
+  - `transform` (function, line 121) `static void transform(const ccm_input *in, wr *w)`
+  - `ccm_matrix` (function, line 132) `size_t ccm_matrix(char *out, size_t cap, const cmo_vals *v, double bw, double bh)`
+  - `shadow_layer` (function, line 146) `static void shadow_layer(wr *w, int c, const int v[4], int inset)`
+  - `box_shadow` (function, line 152) `static void box_shadow(const css_style *s, wr *w)`
+  - `filter` (function, line 160) `static void filter(const css_style *s, wr *w)`
+  - `background_image` (function, line 175) `static void background_image(const css_style *s, wr *w)`
+  - `tracks` (function, line 197) `static void tracks(wr *w, int n, const int *t)`
+  - `flow_relative` (function, line 205) `static int flow_relative(const ccm_input *in, const char *prop, char *out, size_t cap, size_t *n)`
+  - `special` (function, line 233) `static int special(const ccm_input *in, const char *p, wr *w)`
+  - `ccm_more` (function, line 291) `size_t ccm_more(const ccm_input *in, const char *prop, char *out, size_t cap)`
+  - `AT` (macro, line 45) `#define AT(f)`
+  - `IS` (macro, line 235) `#define IS(x)`
+- Depends on: `include/css_computed.h`
+
 ## src/css_counter.c
 - Doc: valid_name: A <custom-ident> usable as a counter name: identifier syntax, not a CSS-wide *...
 - Layer: utility

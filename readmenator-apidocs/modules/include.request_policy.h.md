@@ -141,7 +141,7 @@ A repeated name keeps its first occurrence. Pure; fail-closed (anything doubtful
 void rp_headers_drop(char *lines, const char *name);
 ```
 
-Removes every line of the sanitized block `lines` whose name is `name` (lowercase), in place.
+Removes every line of the sanitized block [`lines`](include.req_meta.h.md#lines) whose name is `name` (lowercase), in place.
 
 **Parameters**
 
@@ -209,7 +209,7 @@ int rp_redirect_to_get(long code, const char *method);
 static inline int rp_headers_have(const char *lines, const char *name)
 ```
 
-1 when the sanitized block `lines` carries a header called `name` (case-insensitive).
+1 when the sanitized block [`lines`](include.req_meta.h.md#lines) carries a header called `name` (case-insensitive).
 
 Inline so secure_fetch can ask it without linking the policy module.
 

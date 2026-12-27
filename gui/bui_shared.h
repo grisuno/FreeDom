@@ -17,8 +17,8 @@ int ensure_buffer(browser_window *w);
 char *read_file(const char *path, size_t *out_len);
 uint8_t *read_file_bounded(const char *path, size_t cap, size_t *out_len);
 int build_file_origin(const char *path_or_url, char *out, size_t outsz);
-hb_set *build_host_filter(void);
-hb_set *build_js_filter(void);
+void sites_start(browser_window *w);              /* the site lists; after the profile is open */
+int sites_move(browser_window *w, int seal);      /* files into the profile (1) or back (0): slt_status */
 int build_impersonate_optin(void);
 int freedom_write_dir(char *out, size_t cap);
 void aa_commit(browser_window *w);
@@ -87,6 +87,9 @@ void settings_field_changed(browser_window *w);
 
 /* bui_bookmarks.c: the bookmarks of the profile, their manager and the panel under the star
  * (spec/bookmarks.md). */
+void marks_refresh(browser_window *w);
+const char *logs_note(char *out, size_t cap);              /* NULL while the list of certificate logs is recent */
+int  bookmarks_forget(browser_window *w);                   /* 1: they are only on disk now */
 void bookmarks_load(browser_window *w);                     /* once, after the profile */
 void bookmarks_free(browser_window *w);
 int bookmarks_open(browser_window *w, int history);         /* 0 ok */
@@ -107,6 +110,19 @@ int star_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int c
 void star_paint(cairo_t *cr, browser_window *w);
 tf_field *star_field(browser_window *w);
 void star_field_changed(browser_window *w);
+
+/* bui_unlock.c: the master password, before anything else (spec/profile.md 6). unlock_run returns 1 when
+ * w->profile is open, 0 when the user goes on without it or quits (w->running is then 0). */
+int unlock_run(browser_window *w, const char *dir);
+void unlock_paint(cairo_t *cr, browser_window *w);
+void unlock_press(browser_window *w, uint32_t serial);
+void unlock_hover(browser_window *w);
+void unlock_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);
+tf_field *unlock_field(browser_window *w);
+void key_repeat_stop(browser_window *w);  /* bui_keys.c */
+void lock_now(browser_window *w);         /* covers the window; without a master password, offers to set one */
+int  lock_used(browser_window *w);        /* the user did something: 1 = it came too late, and is not to be handled */
+int  lock_step(browser_window *w);        /* once per turn of the loop: ms until there is something to do, -1 = never */
 
 /* bui_panel.c: what the native panels share. */
 typedef struct panel_ui {
@@ -274,6 +290,7 @@ typedef struct ext_hdr_ask {
     size_t       cap;
     int          away;       /* and that it did; */
     int          to_get;     /* the request had become a GET by then */
+    const rqm_ask *ask;      /* whose own policies judge them too (spec/csp.md), NULL = nobody's */
     int          hops;       /* redirects judged */
     char       **forget;     /* a document: the origins on the way that emptied their storage, one a line */
     rsg_coop_hops *coop;     /* a document: what they say of its openers (spec/resource_gate.md) */
@@ -341,6 +358,8 @@ void identity_load(browser_window *w);
 void do_load(browser_window *w, const char *url);
 void tab_save(browser_window *w);
 void tab_restore(browser_window *w);
+void tabs_sleep(browser_window *w);
+void tab_wake(browser_window *w);
 void tab_ctx_release(tab_ctx *c);
 void tab_switch(browser_window *w, int idx);
 void tab_new(browser_window *w, const char *url);
@@ -613,6 +632,10 @@ size_t float_gap_end(const rd_doc *doc, size_t k);
  * runs all have it), out as a block formatting context col_w wide at column-local `top` and merges
  * it into L. valign: the css_valign of an inline-block, -1 for a float. Its height, margins included, or
  * -1 (nothing emitted) on allocation failure. */
+/* A copy of the window for a layout of a part of it. It holds the profile's key and every address the
+ * window does: free it with window_view_free, which wipes it. */
+browser_window *window_view(const browser_window *w);
+void window_view_free(browser_window *v);
 double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc,
                   size_t start, size_t end, int key, int fbx, double col_w, double top, int valign);
 /* An inline-block that run i starts and whose content takes several lines: laid out on its own and
@@ -709,7 +732,9 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
                             double left, double ry, double content_w, double row_h, int flexed);
 void video_stop(browser_window *w);
 int video_read_frame(browser_window *w);
-int video_play(browser_window *w, const char *m3u8_url);
+/* self and csp: the document that holds the video and its policies (NULL: none); scripted: its script named
+ * the address, not a <video>. 1: they refuse it. */
+int video_play(browser_window *w, const char *m3u8_url, const char *self, const char *csp, int scripted);
 void video_seek_to(browser_window *w, double t);
 double video_position_s(const browser_window *w);
 void video_toggle_pause(browser_window *w);

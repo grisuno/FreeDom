@@ -1,6 +1,76 @@
 # Subsystem: tests (page 2 of 15)
 Previous: [KB_tests.md](KB_tests.md)
 
+## tests/test_canvas_text.c
+- Doc: test_canvas_text -- outlines for canvas text (spec/canvas_text.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `lay` (function, line 14) `static int lay(const char *fam, const char *s, double px, int bold, double ls, cvt_metrics *m, fl...`
+  - `test_metrics` (function, line 20) `static void test_metrics(void **state)`
+  - `test_edges` (function, line 40) `static void test_edges(void **state)`
+  - `test_many_fallbacks` (function, line 57) `static void test_many_fallbacks(void **state)`
+  - `test_bidi` (function, line 73) `static void test_bidi(void **state)`
+  - `test_check` (function, line 88) `static void test_check(void **state)`
+  - `main` (function, line 101) `int main(void)`
+- Depends on: `include/canvas_text.h`
+
+## tests/test_cert_log.c
+- Doc: cert_log: receipts of public logs, their signatures and Firefox's policy (spec/cert_log.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `ident` (struct, line 17)
+  - `make_ident` (function, line 27) `static ident make_ident(const char *cn, const ident *issuer, long days)`
+  - `setup` (function, line 43) `static int setup(void **st)`
+  - `teardown` (function, line 61) `static int teardown(void **st)`
+  - `receipt` (function, line 69) `static SCT *receipt(int log, X509 *leaf, const ident *issuer, int embedded, long age_s, int leaf_...`
+  - `embed` (function, line 73) `static void embed(X509 *leaf, const ident *issuer, STACK_OF(SCT) *l)`
+  - `test_embedded_receipts_of_a_real_shape` (function, line 75) `static void test_embedded_receipts_of_a_real_shape(void **st)`
+  - `test_receipts_of_the_connection` (function, line 97) `static void test_receipts_of_the_connection(void **st)`
+  - `test_receipts_that_do_not_count` (function, line 118) `static void test_receipts_that_do_not_count(void **st)`
+  - `test_policy` (function, line 147) `static void test_policy(void **st)`
+  - `test_compiled_list` (function, line 175) `static void test_compiled_list(void **st)`
+  - `test_days_left` (function, line 194) `static void test_days_left(void **state)`
+  - `main` (function, line 205) `int main(void)`
+  - `DAY` (macro, line 14) `#define DAY`
+  - `NLOGS` (macro, line 15) `#define NLOGS`
+  - `P` (macro, line 152) `#define P(life, ...)`
+- Depends on: `tests/ct_fixture.h`
+
+## tests/test_cert_status.c
+- Doc: cert_status: stapled OCSP responses, judged alone and inside a real handshake (spec/cert_status.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `ident` (struct, line 20)
+  - `served` (struct, line 168)
+  - `make_ident` (function, line 25) `static ident make_ident(const char *cn, long serial, const ident *issuer, int is_ca, int must)`
+  - `free_ident` (function, line 54) `static void free_ident(ident *id)`
+  - `setup` (function, line 56) `static int setup(void **st)`
+  - `teardown` (function, line 69) `static int teardown(void **st)`
+  - `staple` (function, line 78) `static unsigned char *staple(const ident *about, const ident *signer, int status, long from,
+    ...`
+  - `judge` (function, line 96) `static cst_verdict judge(const ident *of, const unsigned char *der, size_t n)`
+  - `judge_new` (function, line 105) `static cst_verdict judge_new(const ident *about, const ident *signer, int status, long from, long...`
+  - `test_judges_signed_answers` (function, line 113) `static void test_judges_signed_answers(void **st)`
+  - `test_revocation_does_not_expire_but_good_does` (function, line 120) `static void test_revocation_does_not_expire_but_good_does(void **st)`
+  - `test_foreign_or_unsigned_answers_say_nothing` (function, line 128) `static void test_foreign_or_unsigned_answers_say_nothing(void **st)`
+  - `test_garbage` (function, line 137) `static void test_garbage(void **st)`
+  - `test_policy` (function, line 153) `static void test_policy(void **st)`
+  - `serve_staple` (function, line 170) `static int serve_staple(SSL *ssl, void *arg)`
+  - `shake` (function, line 179) `static int shake(const ident *srv, served *s, int version, cst_refusal *refused, SSL_CTX *sctx,
+ ...`
+  - `handshakes` (function, line 219) `static void handshakes(int version)`
+  - `test_handshake_tls13` (function, line 237) `static void test_handshake_tls13(void **st)`
+  - `test_handshake_tls12` (function, line 238) `static void test_handshake_tls12(void **st)`
+  - `test_resumption_is_not_judged_again` (function, line 241) `static void test_resumption_is_not_judged_again(void **st)`
+  - `test_unpublished_certificate` (function, line 263) `static void test_unpublished_certificate(void **st)`
+  - `test_receipts_survive_a_staple` (function, line 290) `static void test_receipts_survive_a_staple(void **st)`
+  - `main` (function, line 325) `int main(void)`
+  - `DAY` (macro, line 18) `#define DAY`
+- Depends on: `include/cert_status.h`, `tests/ct_fixture.h`
+
 ## tests/test_chrome_layout.c
 - Doc: Suite for chrome_layout (spec/chrome_layout.md).
 - Layer: testing
@@ -122,11 +192,27 @@ Previous: [KB_tests.md](KB_tests.md)
   - `test_inline` (function, line 96) `static void test_inline(void **state)`
   - `test_eval` (function, line 118) `static void test_eval(void **state)`
   - `test_headers` (function, line 128) `static void test_headers(void **state)`
-  - `main` (function, line 153) `int main(void)`
+  - `test_style_attribute` (function, line 153) `static void test_style_attribute(void **state)`
+  - `main` (function, line 165) `int main(void)`
   - `PAGE` (macro, line 12) `#define PAGE`
   - `S` (macro, line 40) `#define S(src, u)`
   - `I` (macro, line 99) `#define I(p, w)`
+  - `A` (macro, line 155) `#define A(l)`
 - Depends on: `include/csp_match.h`
+
+## tests/test_csp_request.c
+- Doc: Contract: spec/csp.md, "Lo que la política aplica".
+- Layer: testing
+- Language: c
+- Symbols:
+  - `ok` (function, line 12) `static int ok(const char *csp, rqm_dest d, const char *nonce, int inserted, const char *url, int ...`
+  - `test_each_destination_has_its_directive` (function, line 20) `static void test_each_destination_has_its_directive(void **state)`
+  - `test_a_redirect` (function, line 40) `static void test_a_redirect(void **state)`
+  - `test_self_is_the_page_of_the_policy` (function, line 54) `static void test_self_is_the_page_of_the_policy(void **state)`
+  - `main` (function, line 63) `int main(void)`
+  - `SELF` (macro, line 17) `#define SELF`
+  - `OTHER` (macro, line 18) `#define OTHER`
+- Depends on: `include/csp_request.h`
 
 
 Next: [KB_tests_p3.md](KB_tests_p3.md)

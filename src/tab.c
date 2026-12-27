@@ -402,6 +402,18 @@ void tab_set_inline_handlers(tab *t, int on) {
     if (t != NULL) t->inline_handlers = on ? 1 : 0;
 }
 
+void tab_set_referrer_policy(tab *t, int header) {
+    if (t != NULL) t->header_rpolicy = header;
+}
+
+void tab_set_standing(tab *t, int opaque, int apart) { if (t != NULL) { t->opaque = opaque; t->apart = apart; } }
+int  tab_is_apart(const tab *t) { return t != NULL && t->apart; }
+int  tab_is_opaque(const tab *t) { return t != NULL && t->opaque; }
+
+int tab_referrer_policy(const tab *t) {
+    return t != NULL ? t->page_rpolicy : RQM_RP_UNSET;
+}
+
 int tab_set_csp(tab *t, const char *list) {
     if (t == NULL || (list != NULL && strlen(list) > CSPM_LIST_MAX)) return -1;
     char *own = list != NULL ? strdup(list) : NULL;
@@ -410,6 +422,8 @@ int tab_set_csp(tab *t, const char *list) {
     t->csp = own;
     return 0;
 }
+
+const char *tab_csp(const tab *t) { return t == NULL ? NULL : t->page_csp != NULL ? t->page_csp : t->csp; }
 
 void tab_set_lazy_ticks(tab *t, int on) {
     if (t == NULL) return;
@@ -650,8 +664,8 @@ int tab_serve_subreq(tab *t, int net_granted, int css_granted) {
         ok = net_granted && fg_read(t->files, url, &rbody, &rlen) == 0;
         status = ok ? 200 : 0;
     } else if (!over && tab_subreq_permitted(net_granted, css_granted, method)) {
-        rqm_ask ask = { RQM_FETCH, t->page_url, t->page_rpolicy };
-        const char *lines = rqm_take_dest(hlen <= RP_HDR_MAX_BYTES ? rawh : NULL, &ask.dest);
+        rqm_ask ask = { .initiator = t->page_url, .rpolicy = t->page_rpolicy, .csp = tab_csp(t), .opaque = t->opaque, .apart = t->apart };
+        const char *lines = rqm_take_ask(hlen <= RP_HDR_MAX_BYTES ? rawh : NULL, &ask);
         ok = tab_fetch_one(t, ask, method, url, body, blen, lines,
                            &status, &rbody, &rlen, &rctype, &rhdrs);
     }

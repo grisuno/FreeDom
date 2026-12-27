@@ -86,8 +86,8 @@ This community groups 27 file(s) rooted at `src` with dominant language c (cohes
 - `PINS_ID` (macro, `gui/bui_addons.c:147`) `#define PINS_ID`
 - `hash_hex` (function, `gui/bui_addons.c:149`) `static int hash_hex(const uint8_t *b, size_t n, char hex[AAP_HASH_HEX + 1])`
 - `pins` (function, `gui/bui_addons.c:158`) `static xpn_list *pins(browser_window *w)`
-- `pins_save` (function, `gui/bui_addons.c:170`) `static void pins_save(browser_window *w)`
-- `rec_of` (function, `gui/bui_addons.c:179`) `static xpn_rec rec_of(const xi_info *in, const char *hash, const char *from)`
+- `pins_save` (function, `gui/bui_addons.c:171`) `static void pins_save(browser_window *w)`
+- `rec_of` (function, `gui/bui_addons.c:180`) `static xpn_rec rec_of(const xi_info *in, const char *hash, const char *from)`
 
 ## Internal vs External Edges
 
@@ -97,9 +97,9 @@ This community groups 27 file(s) rooted at `src` with dominant language c (cohes
 ## Connections
 
 - [EXTRACTED] depends_on community 12 <-> 11 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/chrome_layout.h.
-- [EXTRACTED] depends_on community 11 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports gui/bui_shared.h.
-- [EXTRACTED] depends_on community 11 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports include/ext_persist.h.
-- [EXTRACTED] depends_on community 11 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports include/zip_read.h.
+- [EXTRACTED] depends_on community 11 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports gui/bui_shared.h.
+- [EXTRACTED] depends_on community 11 <-> 8 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports include/ext_persist.h.
+- [EXTRACTED] depends_on community 11 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/bui_addons.c imports include/zip_read.h.
 
 ## Risks
 

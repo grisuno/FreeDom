@@ -47,6 +47,7 @@ static void load_bookmarks_page(browser_window *w, const char *url) {
 void do_load(browser_window *w, const char *url) {
     if (w->timing_path[0] != '\0' && w->nav_start_ms == 0) w->nav_start_ms = now_ms();
     if (url == NULL) return;
+    w->asleep = 0;
     w->net_gen++;        /* new navigation: supersede any in-flight fetch */
     nav_supersede(w);
     w->menu_open = 0;
@@ -258,6 +259,7 @@ void tab_save(browser_window *w) {
     memcpy(c->conn_tls, w->conn_tls, sizeof c->conn_tls);
     memcpy(c->conn_group, w->conn_group, sizeof c->conn_group);
     c->loading = w->loading;
+    c->asleep = w->asleep;
     c->nav = w->nav;           /* the navigation moves with its tab and keeps loading */
     nt_set_foreground(c->nav, 0);
     c->hover_href = w->hover_href;
@@ -291,6 +293,7 @@ void tab_restore(browser_window *w) {
     memcpy(w->conn_tls, c->conn_tls, sizeof w->conn_tls);
     memcpy(w->conn_group, c->conn_group, sizeof w->conn_group);
     w->loading = c->loading;
+    w->asleep = c->asleep;
     w->nav = c->nav;
     nt_set_foreground(w->nav, 1);
     w->hover_href = c->hover_href;
@@ -299,6 +302,55 @@ void tab_restore(browser_window *w) {
     memset(&c->live, 0, sizeof c->live);
     debug_on_screen(w, w->live.tab_worker);
     set_doc(w, c->doc);              /* after its live page: the clock of its animations is there */
+}
+
+static void wipe_text(char *s, size_t n) { if (s != NULL) explicit_bzero(s, n); }
+
+/* Closes the page in front: its processes, its document and its pictures. The tab keeps its history and title. */
+static void page_sleep(browser_window *w) {
+    fetch_job **ready = &w->tab_slots[w->active_tab].ready;
+    if (w->config_page != PANEL_NONE || browser_current_url(&w->bs) == NULL) return;
+    nav_supersede(w);
+    browser_commit_pending(&w->bs);                  /* what was on its way is what comes back */
+    fetch_job_free(*ready);
+    *ready = NULL;
+    drop_repl_worker(w);
+    clear_doc(w);
+    wipe_text(w->cur_html, w->cur_html_len);
+    set_cache(w, NULL, 0, NULL);
+    if (w->bs.page_text != NULL) wipe_text(w->bs.page_text, strlen(w->bs.page_text));
+    char *title = w->bs.page_title != NULL ? strdup(w->bs.page_title) : NULL;
+    browser_set_page(&w->bs, title, "", 0);
+    free(title);
+    w->loading = 0;
+    w->asleep = 1;
+}
+
+/* Every page, for a window that is being locked (spec/profile.md 7). */
+void tabs_sleep(browser_window *w) {
+    const int front = w->active_tab;
+    for (int i = 0; i < w->tab_count; ++i) {
+        const int at = (front + i) % w->tab_count;
+        if (at != w->active_tab) {
+            tab_save(w);
+            w->active_tab = at;
+            tab_restore(w);
+        }
+        page_sleep(w);
+    }
+    if (w->active_tab == front) return;
+    tab_save(w);
+    w->active_tab = front;
+    tab_restore(w);
+}
+
+/* The tab in front loads again the page the lock closed. */
+void tab_wake(browser_window *w) {
+    const char *u = w->asleep ? browser_current_url(&w->bs) : NULL;
+    w->asleep = 0;
+    char *url = u != NULL ? strdup(u) : NULL;
+    if (url != NULL) do_load(w, url);
+    free(url);
 }
 
 /* Frees the LIVE page's owned state (used when closing the foreground tab). */
@@ -373,6 +425,7 @@ void tab_switch(browser_window *w, int idx) {
     const char *u = browser_current_url(&w->bs);
     browser_set_url_bar(&w->bs, (u != NULL) ? u : "");
     tab_show_ready(w);
+    tab_wake(w);
     redraw(w);
 }
 
@@ -407,6 +460,7 @@ void tab_new_as(browser_window *w, const char *url, uint32_t uid) {
     w->inputs = NULL; w->input_count = 0; w->focused_input = -1;
     w->images = NULL; w->image_count = 0;
     w->bg_images = NULL; w->bg_image_count = 0;
+    w->asleep = 0;
     w->cur_html = NULL; w->cur_html_len = 0; w->cur_top = NULL; w->cur_rpolicy = RQM_RP_UNSET; w->cur_inline = 0; w->cur_csp = NULL;
     w->scroll = 0.0; w->content_total_h = 0.0; w->loading = 0;
     w->config_page = PANEL_NONE;
@@ -474,6 +528,7 @@ void uitab_close(browser_window *w, int idx) {
         browser_set_url_bar(&w->bs, (u != NULL) ? u : "");
         w->menu_open = 0; w->url_bar_focused = 0;
         tab_show_ready(w);
+        tab_wake(w);
     } else if (idx < w->active_tab) {
         w->active_tab--;
     }

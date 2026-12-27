@@ -1,6 +1,6 @@
 # src: text_shape
 
-src: text_shape groups 31 files (c, h, inc) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
+src: text_shape groups 42 files (c, h, inc) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
 
 ```mermaid
 graph LR
@@ -18,42 +18,47 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (9.1)
+## fuzz (8.1)
 
-fuzz groups 6 files (c) around worker, fres, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, FZ_CAP. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
+fuzz groups 7 files (c) around worker, fres, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, check_value. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
 
-## gui (9.2)
+## gui (8.2)
 
 gui groups 1 files (c) around _GNU_SOURCE, PMU_FONT, PMU_PAD, PMU_CHECK_W, PMU_INDENT. fill: if (m == NULL) return; free(m->link); free(m->image); free(m->selection)...
 
-## include (9.3)
+## include (8.3)
 
-include groups 7 files (h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
+include groups 10 files (h) around FREEDOM_REQ_META_H, RQM_REFERER_MAX, RQM_ORIGIN_MAX, rqm_accept, rqm_dest_token. csp_request (cspr_) -- whether the policies of the document that asks admit a request...
 
-## src (9.4)
+## src (8.4)
 
-src groups 10 files (c, inc) around lower, ci_starts_with, du_is_data_url, du_base64_payload, du_shape_ok. b64_val: 0-63 for a base64 alphabet character, -1 otherwise.
+src groups 13 files (c, inc) around cspr_kind, cspr_admits, lower, ci_starts_with, du_is_data_url. csp_request -- see include/csp_request.h and spec/csp.md.
 
-## tests (9.5)
+## tests (8.5)
 
-tests groups 7 files (c) around test_is_data_url_true, test_is_data_url_false, test_payload_basic, test_payload_no_mediatype, test_payload_empty. tres: Test URL resolver: absolute https passes, "/x" is origin-relative, "./x" and...
+tests groups 11 files (c) around ok, SELF, OTHER, test_each_destination_has_its_directive, test_a_redirect. Contract: spec/csp.md, "Lo que la política aplica".
 
 **Files**:
 
 - fuzz/fuzz_data_url.c
 - fuzz/fuzz_import_map.c
 - fuzz/fuzz_prefetch.c
+- fuzz/fuzz_req_meta.c
 - fuzz/fuzz_text_shape.c
 - fuzz/fuzz_webfont.c
 - fuzz/fuzz_webfont_register.c
 - gui/bui_pagemenu.c
+- include/csp_request.h
 - include/data_url.h
 - include/import_map.h
 - include/page_menu.h
 - include/prefetch.h
+- include/req_meta.h
+- include/subreq_batch.h
 - include/text_shape.h
 - include/webfont.h
 - include/webfont_load.h
+- src/csp_request.c
 - src/data_url.c
 - src/emoji_pres.inc
 - src/image_loader.c
@@ -61,13 +66,19 @@ tests groups 7 files (c) around test_is_data_url_true, test_is_data_url_false, t
 - src/page_load.c
 - src/page_menu.c
 - src/prefetch.c
+- src/pv_container.c
+- src/subreq_batch.c
 - src/text_shape.c
 - src/webfont.c
 - src/webfont_load.c
+- tests/test_csp_request.c
 - tests/test_data_url.c
 - tests/test_import_map.c
 - tests/test_page_menu.c
 - tests/test_prefetch.c
+- tests/test_req_meta.c
+- tests/test_subreq_batch.c
+- tests/test_tab_csp.c
 - tests/test_text_shape.c
 - tests/test_webfont.c
 - tests/test_webfont_load.c

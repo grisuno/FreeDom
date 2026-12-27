@@ -359,14 +359,16 @@ static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
 
 static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv) {
-    (void)this_val; (void)argc;
+    (void)this_val;
     dom_node_id h;
     if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
     const char *name = JS_ToCString(ctx, argv[1]);
     if (name == NULL) return JS_EXCEPTION;
     const char *val = JS_ToCString(ctx, argv[2]);
     if (val == NULL) { JS_FreeCString(ctx, name); return JS_EXCEPTION; }
-    dom_status st = dom_set_attribute(jd_idx(ctx), h, name, val);
+    /* A fourth argument says that el.style wrote it, which no policy forbids (spec/csp.md). */
+    dom_status st = argc > 3 && JS_ToBool(ctx, argv[3]) > 0 ? dom_set_attribute(jd_idx(ctx), h, name, val)
+                                                            : dom_write_attribute(jd_idx(ctx), h, name, val);
     JS_FreeCString(ctx, name);
     JS_FreeCString(ctx, val);
     if (st == DOM_ERR_OOM) return JS_ThrowOutOfMemory(ctx);

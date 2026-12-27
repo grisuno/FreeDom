@@ -1,5 +1,36 @@
-# Subsystem: include (page 2 of 12)
+# Subsystem: include (page 2 of 13)
 Previous: [KB_include.md](KB_include.md)
+
+## include/cert_log.h
+- Doc: clg_receipt: size_t      key_len; int64_t     since_ms;  /* of the current state: for a retired...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `clg_log` (struct, line 19)
+  - `clg_list` (struct, line 29)
+  - `clg_receipt` (struct, line 36)
+  - `clg_days_left` (function, line 47) `int clg_days_left(const clg_list *list, time_t now);`
+  - `clg_known` (function, line 50) `const clg_list *clg_known(void);`
+  - `clg_check` (function, line 53) `int clg_check(const SCT *sct, X509 *leaf, X509 *issuer, const clg_list *list, time_t now, clg_receipt *out);`
+  - `clg_policy` (function, line 57) `int clg_policy(const clg_receipt *r, size_t n, int64_t lifetime_s);`
+  - `FREEDOM_CERT_LOG_H` (macro, line 2) `#define FREEDOM_CERT_LOG_H`
+  - `CLG_ID_LEN` (macro, line 16) `#define CLG_ID_LEN`
+  - `CLG_MAX_RECEIPTS` (macro, line 17) `#define CLG_MAX_RECEIPTS`
+  - `CLG_WARN_DAYS` (macro, line 44) `#define CLG_WARN_DAYS`
+- Imported by: `fuzz/fuzz_cert_log.c`, `gui/browser_ui.c`, `gui/bui_settings.c`, `include/cert_status.h`, `src/cert_log.c`, `src/cert_log_known.c`, `tests/ct_fixture.h`
+
+## include/cert_status.h
+- Doc: cst_must_staple: Judges the DER response `der` (NULL or n == 0 => CST_NONE) for `leaf`. chain...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cst_must_staple` (function, line 26) `int cst_must_staple(const X509 *leaf);`
+  - `cst_refuses` (function, line 29) `int cst_refuses(cst_verdict v, int must_staple);`
+  - `cst_install` (function, line 37) `void cst_install(SSL_CTX *ctx, const clg_list *logs, cst_refusal *refused);`
+  - `FREEDOM_CERT_STATUS_H` (macro, line 2) `#define FREEDOM_CERT_STATUS_H`
+  - `CST_MAX_BYTES` (macro, line 16) `#define CST_MAX_BYTES`
+- Depends on: `include/cert_log.h`
+- Imported by: `fuzz/fuzz_cert_status.c`, `src/cert_status.c`, `src/secure_fetch.c`, `tests/test_cert_status.c`
 
 ## include/chrome_layout.h
 - Doc: chl_set_actions: Places n extension action buttons (at most CHL_MAX_ACTIONS) left of the menu...
@@ -128,14 +159,15 @@ Previous: [KB_include.md](KB_include.md)
   - `cj_site` (function, line 20) `void cj_site(const char *url, const char *top, char out[CJ_SITE_MAX]);`
   - `cj_url_parts` (function, line 23) `int cj_url_parts(const char *url, char *host, size_t hostsz, char *path, size_t pathsz);`
   - `subresource` (function, line 26) `* subresource (NULL = a top-level navigation);`
-  - `cj_attach` (function, line 32) `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may);`
-  - `cj_take` (function, line 35) `void cj_take(const char *jar, const char *url, const char *set_cookies, int how);`
-  - `cj_forget` (function, line 38) `void cj_forget(const char *jar, const char *url);`
-  - `cj_cookies` (function, line 41) `char *cj_cookies(const char *jar, const char *url, int http_only, ck_samesite may);`
+  - `cj_foreign` (function, line 31) `int cj_foreign(const char *url, const char *top, const char *asker, int alone);`
+  - `cj_attach` (function, line 36) `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may);`
+  - `cj_take` (function, line 39) `void cj_take(const char *jar, const char *url, const char *set_cookies, int how);`
+  - `cj_forget` (function, line 42) `void cj_forget(const char *jar, const char *url);`
+  - `cj_cookies` (function, line 45) `char *cj_cookies(const char *jar, const char *url, int http_only, ck_samesite may);`
   - `FREEDOM_COOKIE_JAR_H` (macro, line 6) `#define FREEDOM_COOKIE_JAR_H`
   - `CJ_SITE_MAX` (macro, line 17) `#define CJ_SITE_MAX`
 - Depends on: `include/cookie.h`
-- Imported by: `src/cookie_jar.c`, `src/secure_fetch.c`
+- Imported by: `gui/bui_load.c`, `src/cookie_jar.c`, `src/secure_fetch.c`
 
 ## include/csp.h
 - Doc: csp_inline_attr_ok: csp -- whether a document's Content-Security-Policy lets its inline event...
@@ -156,15 +188,27 @@ Previous: [KB_include.md](KB_include.md)
   - `cspm_kind` (enum, line 16)
   - `cspm_url_ok` (function, line 28) `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_asker *who, int...`
   - `cspm_inline_ok` (function, line 31) `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who);`
-  - `cspm_eval_ok` (function, line 34) `int cspm_eval_ok(const char *list);`
-  - `cspm_wasm_ok` (function, line 35) `int cspm_wasm_ok(const char *list);`
-  - `ancestor` (function, line 38) `* origin is ancestor ("null" = opaque: only a list that declares none) above the document at self. */ int...`
-  - `cspm_ancestor_ok` (function, line 40) `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self);`
-  - `cspm_directive` (function, line 43) `const char *cspm_directive(cspm_kind k);`
-  - `memory` (function, line 46) `* memory (*bad = 1). A set longer than CSPM_LIST_MAX becomes one that shuts everything. */ char...`
+  - `cspm_style_attr_ok` (function, line 34) `int cspm_style_attr_ok(const char *list, const char *s, size_t n);`
+  - `cspm_eval_ok` (function, line 37) `int cspm_eval_ok(const char *list);`
+  - `cspm_wasm_ok` (function, line 38) `int cspm_wasm_ok(const char *list);`
+  - `ancestor` (function, line 41) `* origin is ancestor ("null" = opaque: only a list that declares none) above the document at self. */ int...`
+  - `cspm_ancestor_ok` (function, line 43) `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self);`
+  - `cspm_directive` (function, line 46) `const char *cspm_directive(cspm_kind k);`
+  - `memory` (function, line 49) `* memory (*bad = 1). A set longer than CSPM_LIST_MAX becomes one that shuts everything. */ char...`
   - `FREEDOM_CSP_MATCH_H` (macro, line 2) `#define FREEDOM_CSP_MATCH_H`
   - `CSPM_LIST_MAX` (macro, line 21) `#define CSPM_LIST_MAX`
-- Imported by: `gui/bui_fetch.c`, `src/csp_match.c`, `src/frame_host.c`, `src/frame_policy.c`, `src/freedom.c`, `src/js_csp.c`, `src/tab_internal.h`, `tests/test_csp_match.c`
+- Imported by: `gui/bui_fetch.c`, `gui/bui_media.c`, `include/csp_request.h`, `src/csp_match.c`, `src/frame_host.c`, `src/frame_policy.c`, `src/freedom.c`, `src/js_csp.c`, `src/tab_internal.h`, `tests/test_csp_match.c`
+
+## include/csp_request.h
+- Doc: csp_request (cspr_) -- whether the policies of the document that asks admit a request (spec/csp.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cspr_kind` (function, line 12) `int cspr_kind(rqm_dest d);`
+  - `cspr_admits` (function, line 15) `int cspr_admits(const rqm_ask *a, const char *url, int redirected);`
+  - `FREEDOM_CSP_REQUEST_H` (macro, line 2) `#define FREEDOM_CSP_REQUEST_H`
+- Depends on: `include/csp_match.h`, `include/req_meta.h`
+- Imported by: `fuzz/fuzz_req_meta.c`, `gui/bui_window.h`, `src/csp_request.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_csp_request.c`
 
 ## include/css.h
 - Doc: css_style: A resolved presentation.
@@ -444,37 +488,6 @@ Previous: [KB_include.md](KB_include.md)
   - `CCH_NTH_MAX` (macro, line 28) `#define CCH_NTH_MAX`
 - Depends on: `include/css.h`, `include/css_select.h`
 - Imported by: `src/css_chain.c`, `src/css_has.c`, `src/dom.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_page_view.c`
-
-## include/css_color.h
-- Doc: cc_pack: Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `cc_rgb` (struct, line 27)
-  - `cc_status` (enum, line 31)
-  - `b` (type_alias, line 26) `typedef struct cc_rgb { unsigned char r, g, b;`
-  - `cc_pack` (function, line 49) `int cc_pack(cc_rgb c);`
-  - `FREEDOM_CSS_COLOR_H` (macro, line 2) `#define FREEDOM_CSS_COLOR_H`
-  - `CC_COLOR_CURRENT` (macro, line 59) `#define CC_COLOR_CURRENT`
-  - `CC_COLOR_TRANSPARENT` (macro, line 60) `#define CC_COLOR_TRANSPARENT`
-- Imported by: `gui/bui_theme.c`, `gui/bui_window.h`, `include/css.h`, `src/canvas2d.c`, `src/css_box.c`, `src/css_color.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `src/ext_action.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `src/svg_paint.c`, `src/svg_render.c`, `tests/test_css_color.c`
-
-## include/css_computed.h
-- Doc: ccm_get: Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ccm_input` (struct, line 19)
-  - `ccm_get` (function, line 31) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);`
-  - `ccm_matrix` (function, line 34) `size_t ccm_matrix(char *out, size_t cap, const cmo_vals *v, double bw, double bh);`
-  - `ccm_more` (function, line 36) `size_t ccm_more(const ccm_input *in, const char *prop, char *out, size_t cap);`
-  - `ccm_ua_display` (function, line 39) `const char *ccm_ua_display(const char *tag);`
-  - `ccm_property_count` (function, line 42) `size_t ccm_property_count(void);`
-  - `ccm_property_name` (function, line 43) `const char *ccm_property_name(size_t i);`
-  - `FREEDOM_CSS_COMPUTED_H` (macro, line 2) `#define FREEDOM_CSS_COMPUTED_H`
-  - `CCM_VALUE_MAX` (macro, line 17) `#define CCM_VALUE_MAX`
-- Depends on: `include/css.h`
-- Imported by: `src/css_computed.c`, `src/css_computed_more.c`, `src/js_cssom.c`, `src/tab_internal.h`, `tests/test_css_computed.c`
 
 
 Next: [KB_include_p3.md](KB_include_p3.md)

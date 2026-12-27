@@ -1,6 +1,6 @@
 # gui: bui_shared
 
-gui: bui_shared groups 75 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. libFuzzer harness for gtk_columns (spec/grid_tracks.md).
+gui: bui_shared groups 86 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. Receipts are the server's bytes: no crash, no leak, and without a log's key none may...
 
 ```mermaid
 graph LR
@@ -10,6 +10,7 @@ graph LR
     src["src"]
     tests["tests"]
     fuzz -- "calls into" --> include
+    fuzz -- "calls into" --> src
     gui -- "calls into" --> include
     gui -- "calls into" --> src
     include -- "calls into" --> src
@@ -19,32 +20,35 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (6.1)
+## fuzz (5.1)
 
-fuzz groups 4 files (c) around NMAX, rd, u16, track_code, min_code. libFuzzer harness for gtk_columns (spec/grid_tracks.md).
+fuzz groups 6 files (c) around LLVMFuzzerMutate, cert, LLVMFuzzerInitialize, LLVMFuzzerCustomMutator, LLVMFuzzerTestOneInput. Receipts are the server's bytes: no crash, no leak, and without a log's key none may...
 
-## gui (6.2)
+## gui (5.2)
 
-gui groups 50 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. icon: #define _GNU_SOURCE #include "bui_shared.h" #include <stdio.h> #include...
+gui groups 51 files (c, h) around FREEDOM_BUI_SHARED_H, now_ms, apply_theme, apply_zoom, fb_buffer_listener. now_ms: and the tab sandbox live in src/; layout, painting and input handling live in...
 
-## include (6.3)
+## include (5.3)
 
-include groups 7 files (h) around FREEDOM_DBG_CORE_H, DBG_MAX_BREAKS, DBG_FILE_MAX, DBG_LINE_MAX, DBG_TEXT_MAX. dbg_breaks_has: typedef struct dbg_break { char    *file;                  /* owned...
+include groups 9 files (h) around FREEDOM_CERT_LOG_H, CLG_ID_LEN, CLG_MAX_RECEIPTS, clg_log, clg_list. clg_receipt: size_t      key_len; int64_t     since_ms;  /* of the current state: for...
 
-## src (6.4)
+## src (5.4)
 
-src groups 7 files (c) around _GNU_SOURCE, dbg_breaks_free, name_ok, find, dbg_breaks_has. put_char: (application/x-www-form-urlencoded) and resolved through the canonical url...
+src groups 10 files (c) around CLG_SKEW_MS, CLG_SHORT_S, CLG_ENTRY_X509, CLG_ENTRY_PRE, CLG_EXT_LEAF. cert_log -- see include/cert_log.h and spec/cert_log.md.
 
-## tests (6.5)
+## tests (5.5)
 
-tests groups 7 files (c) around S, test_list_and_text, at, go, test_a_line_stops_once. grid_tracks: columns sized by what they hold (spec/grid_tracks.md).
+tests groups 10 files (c, h) around FREEDOM_CT_FIXTURE_H, ct_key_id, ct_put, ct_receipt, ct_embed. Receipts of invented public logs for the tests of cert_log and cert_status.
 
 **Files**:
 
+- fuzz/fuzz_cert_log.c
+- fuzz/fuzz_cert_status.c
 - fuzz/fuzz_grid_tracks.c
 - fuzz/fuzz_hit_stack.c
 - fuzz/fuzz_inner_scroll.c
 - fuzz/fuzz_text_select.c
+- gui/browser_ui.c
 - gui/bui_action.c
 - gui/bui_bfc.c
 - gui/bui_bookmarks.c
@@ -74,7 +78,6 @@ tests groups 7 files (c) around S, test_list_and_text, at, go, test_a_line_stops
 - gui/bui_keys.c
 - gui/bui_layout.h
 - gui/bui_measure.c
-- gui/bui_media.c
 - gui/bui_minsize.c
 - gui/bui_motion.c
 - gui/bui_mse.c
@@ -89,12 +92,15 @@ tests groups 7 files (c) around S, test_list_and_text, at, go, test_a_line_stops
 - gui/bui_select.c
 - gui/bui_settings.c
 - gui/bui_shared.h
+- gui/bui_sites.c
 - gui/bui_stack.c
 - gui/bui_sticky.c
 - gui/bui_tabs.c
 - gui/bui_text.c
 - gui/bui_textsel.c
 - gui/bui_xform.c
+- include/cert_log.h
+- include/cert_status.h
 - include/dbg_core.h
 - include/form.h
 - include/freedom_build.h
@@ -102,6 +108,9 @@ tests groups 7 files (c) around S, test_list_and_text, at, go, test_a_line_stops
 - include/hit_stack.h
 - include/inner_scroll.h
 - include/text_select.h
+- src/cert_log.c
+- src/cert_log_known.c
+- src/cert_status.c
 - src/dbg_core.c
 - src/form.c
 - src/grid_tracks.c
@@ -109,6 +118,9 @@ tests groups 7 files (c) around S, test_list_and_text, at, go, test_a_line_stops
 - src/inner_scroll.c
 - src/tab_child_point.c
 - src/text_select.c
+- tests/ct_fixture.h
+- tests/test_cert_log.c
+- tests/test_cert_status.c
 - tests/test_dbg_core.c
 - tests/test_form.c
 - tests/test_grid_tracks.c

@@ -177,7 +177,7 @@ An <img>, <svg>, <video> or <audio>.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`is_picture`](#is_picture) (gui/bui_shared.h:423).
+> **Inherited:** Documentation from [`is_picture`](#is_picture) (gui/bui_shared.h:442).
 
 *Called by:* [`inlines`](#inlines), [`replaced_is_inline_level`](#replaced_is_inline_level)
 

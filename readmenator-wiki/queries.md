@@ -4,19 +4,19 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does bui_window.h depend on, and what depends on it? (100 connections)
+### Q: What does bui_window.h depend on, and what depends on it? (101 connections)
 
 - Status: unanswered
 
-### Q: What does bui_shared.h depend on, and what depends on it? (60 connections)
+### Q: What does bui_shared.h depend on, and what depends on it? (62 connections)
 
 - Status: unanswered
 
-### Q: What does tab_internal.h depend on, and what depends on it? (75 connections)
+### Q: What does tab_internal.h depend on, and what depends on it? (76 connections)
 
 - Status: unanswered
 
-### Q: How are the 139 files in 'src: tab_internal' related to each other?
+### Q: How are the 143 files in 'src: tab_internal' related to each other?
 
 - Status: unanswered
 

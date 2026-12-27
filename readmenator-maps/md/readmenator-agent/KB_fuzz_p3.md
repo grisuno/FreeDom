@@ -1,6 +1,40 @@
 # Subsystem: fuzz (page 3 of 3)
 Previous: [KB_fuzz_p2.md](KB_fuzz_p2.md)
 
+## fuzz/fuzz_web_audio.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `in` (struct, line 16)
+  - `u8` (function, line 17) `static unsigned u8(in *s)`
+  - `number` (function, line 18) `static double number(in *s)`
+  - `at` (function, line 24) `static double at(in *s)`
+  - `run` (function, line 26) `static uint64_t run(const uint8_t *d, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 81) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `src/web_audio_internal.h`
+
+## fuzz/fuzz_web_request.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `cut` (function, line 17) `static char *cut(const uint8_t **p, size_t *n, uint8_t sep)`
+  - `LLVMFuzzerTestOneInput` (function, line 30) `int LLVMFuzzerTestOneInput(const uint8_t *p, size_t n)`
+  - `CHECK` (macro, line 15) `#define CHECK(c)`
+- Depends on: `include/json_lite.h`, `include/web_request.h`
+
+## fuzz/fuzz_web_storage.c
+- Layer: data_access
+- Language: c
+- Depends on: `include/web_storage.h`
+
+## fuzz/fuzz_web_store.c
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `check` (function, line 12) `static void check(const char *id, int ok)`
+  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/web_store.h`
+
 ## fuzz/fuzz_webcrypto.c
 - Doc: webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to
 - Layer: utility

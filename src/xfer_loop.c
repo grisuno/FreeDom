@@ -8,6 +8,7 @@
 #include <poll.h>
 #include <pthread.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -36,6 +37,8 @@ static pthread_mutex_t xl_mu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t  xl_done = PTHREAD_COND_INITIALIZER;
 static xl_job         *xl_queue;      /* under xl_mu */
 static int             xl_wake = -1;  /* eventfd; -1: there is no network thread */
+
+static atomic_int      xl_drop;       /* xl_forget was called */
 
 /* The connections of one site. The list is the network thread's. */
 typedef struct xl_site {
@@ -81,7 +84,7 @@ static xl_site *site_of(const char *name) {
 /* Closes the connections of the sites left behind. */
 static void drop_idle(void) {
     const int64_t now = now_ms();
-    size_t idle = 0;
+    size_t idle = atomic_exchange(&xl_drop, 0) != 0 ? XL_IDLE_SITES : 0;
     for (xl_site **p = &xl_sites; *p != NULL;) {
         xl_site *s = *p;
         if (s->jobs != 0 || (++idle <= XL_IDLE_SITES && now - s->used_ms < XL_IDLE_MS)) { p = &s->next; continue; }
@@ -222,4 +225,11 @@ CURLcode xl_run(CURL *h, const char *site) {
     while (!j.done) pthread_cond_wait(&xl_done, &xl_mu);
     pthread_mutex_unlock(&xl_mu);
     return j.rc;
+}
+
+void xl_forget(void) {
+    const uint64_t one = 1;
+    pthread_once(&xl_once, start_loop);
+    atomic_store(&xl_drop, 1);
+    if (xl_wake >= 0) (void)!write(xl_wake, &one, sizeof one);
 }

@@ -1,5 +1,103 @@
-# API (page 11 of 32)
+# API (page 11 of 33)
 Previous: [API_p10.md](API_p10.md)
+
+## include/ext_api.h
+Depends on: `include/ext_action.h`, `include/ext_menu.h`
+Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`, `tests/test_ext_host.c`
+- `xa_new` (function) `include/ext_api.h:88` `xa_state *xa_new(void);`
+- `xa_free` (function) `include/ext_api.h:89` `void xa_free(xa_state *s);`
+- `xa_add_ext` (function) `include/ext_api.h:92` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- int             loading; const char     *pending;   /* the address being loaded, NULL = url uint64_t        doc...
+- `xa_call` (function) `include/ext_api.h:96` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
+- `xa_result_free` (function) `include/ext_api.h:97` `void xa_result_free(xa_result *r);`
+- `xa_set_caller` (function) `include/ext_api.h:102` `void xa_set_caller(xa_state *s, uint32_t tab);` -- The tab the next calls come from, as the trusted parent knows it (tabs.getCurrent); 0 = none (a * background, the...
+- `xa_set_next_tab` (function) `include/ext_api.h:105` `void xa_set_next_tab(xa_state *s, uint32_t id);` -- The tab the next calls come from, as the trusted parent knows it (tabs.getCurrent); 0 = none (a * background, the...
+- `res` (function) `include/ext_api.h:109` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+- `xa_may_inject` (function) `include/ext_api.h:117` `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);` -- 1 when ext may run code in window uid (a tab or frame of the last xa_set_tabs) as it is now: a * host permission...
+- `xa_inject_message` (function) `include/ext_api.h:122` `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...` -- The wire message that makes a window run injection r (spec/ext_inject.md): "i\t<id>\t{...}"; id 0 when no answer is...
+- `xa_scripts_manifest` (function) `include/ext_api.h:127` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
+- `rules` (function) `include/ext_api.h:130` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+- `xa_storage_restore` (function) `include/ext_api.h:139` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
+- `xa_set_tabs` (function) `include/ext_api.h:143` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get.
+- `xa_tab_events` (function) `include/ext_api.h:147` `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);` -- What the last xa_set_tabs that returned 1 changed, as the wire message ext's background gets *...
+- `xa_action_view` (function) `include/ext_api.h:150` `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);` -- What the last xa_set_tabs that returned 1 changed, as the wire message ext's background gets *...
+- `xa_action_clicked` (function) `include/ext_api.h:154` `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);` -- The user pressed ext's toolbar button, which has no popup: action.onClicked(tab) for tab id, as the * same wire message.
+- `xa_menu_rows` (function) `include/ext_api.h:157` `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);` -- The user pressed ext's toolbar button, which has no popup: action.onClicked(tab) for tab id, as the * same wire message.
+- `NULL` (function) `include/ext_api.h:160` `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
+- `xa_grant_active_tab` (function) `include/ext_api.h:167` `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);` -- activeTab (spec/ext_pages.md 7): the user invoked ext's action on tab `id` (a uid of the last xa_set_tabs).
+- `xa_net_state` (function) `include/ext_api.h:169` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+
+## include/ext_buf.h
+Imported by: `src/ext_action.c`, `src/ext_api.c`, `src/ext_menu.c`
+- `xb_put` (function) `include/ext_buf.h:16` `static inline void xb_put(xb *b, const char *s, size_t l)`
+- `xb_puts` (function) `include/ext_buf.h:32` `static inline void xb_puts(xb *b, const char *s)`
+- `xb_str` (function) `include/ext_buf.h:35` `static inline void xb_str(xb *b, const char *s, size_t l)` -- while (c < b->n + l + 1) c *= 2; char *g = (char *)realloc(b->p, c); if (g == NULL) { b->bad = 1; return; } b->p =...
+
+## include/ext_host.h
+Depends on: `include/web_request.h`, `include/webext_store.h`
+Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`, `tests/test_ext_host.c`
+- `xh_group_start` (function) `include/ext_host.h:47` `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);` -- Starts a host for every extension of s that has a background.
+- `xh_group_fd` (function) `include/ext_host.h:50` `int xh_group_fd(const xh_group *g);` -- Starts a host for every extension of s that has a background.
+- `xh_group_has` (function) `include/ext_host.h:53` `int xh_group_has(const xh_group *g, uint16_t ext);` -- Starts a host for every extension of s that has a background.
+- `xh_group_post` (function) `include/ext_host.h:57` `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);` -- Queues one wire message for extension ext's background.
+- `xh_group_take` (function) `include/ext_host.h:60` `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);` -- Queues one wire message for extension ext's background.
+- `xh_filter_body` (function) `include/ext_host.h:72` `int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);` -- filterResponseData: hands the body of answered request r to every background that asked for it, in install order...
+- `xh_gate_set` (function) `include/ext_host.h:85` `void xh_gate_set(xh_gate *t, xh_group *g);` -- define XH_GATE_INIT { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, NULL, 0, 0 }
+- `xh_gate_filter` (function) `include/ext_host.h:89` `int xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
+- `xh_group_free` (function) `include/ext_host.h:92` `void xh_group_free(xh_group *g);` -- pthread_mutex_t mu; pthread_cond_t  cv; xh_group       *g; unsigned        users; uint64_t        seq;      /*...
+
+## include/ext_inject.h
+Imported by: `fuzz/fuzz_ext_inject.c`, `gui/bui_window.h`, `src/ext_inject.c`, `tests/test_ext_inject.c`
+- `xj_new` (function) `include/ext_inject.h:31` `xj_table *xj_new(void);`
+- `xj_free` (function) `include/ext_inject.h:32` `void xj_free(xj_table *t);`
+- `id` (function) `include/ext_inject.h:35` `* Returns its id (> 0), or 0 when the table is full, OOM or an argument is invalid. */ uint64_t xj_open(xj_table *t...`
+- `xj_parse` (function) `include/ext_inject.h:40` `int xj_parse(const char *d, size_t len, uint64_t *id, const char **body, size_t *blen);` -- Opens an injection into n windows (uids nonzero; frames[i] is the frameId reported for each). * Returns its id (>...
+- `xj_answer` (function) `include/ext_inject.h:44` `int xj_answer(xj_table *t, uint64_t id, uint32_t uid, uint16_t ext, const char *body, size_t blen, xj_done *out);` -- Window uid answers for ext.
+- `xj_gone` (function) `include/ext_inject.h:48` `size_t xj_gone(xj_table *t, uint32_t uid, uint64_t id, xj_done *out, size_t cap);` -- Window uid cannot answer injection id (id 0: any, the window is gone; what it asked is * forgotten too).
+- `xj_bg_gone` (function) `include/ext_inject.h:51` `void xj_bg_gone(xj_table *t, uint16_t ext);` -- Window uid cannot answer injection id (id 0: any, the window is gone; what it asked is * forgotten too).
+- `xj_live` (function) `include/ext_inject.h:53` `size_t xj_live(const xj_table *t);`
+- `xj_done_free` (function) `include/ext_inject.h:54` `void xj_done_free(xj_done *d);`
+
+## include/ext_install.h
+Imported by: `fuzz/fuzz_ext_install.c`, `gui/bui_window.h`, `src/ext_install.c`, `tests/test_ext_install.c`
+- `xi_offer` (function) `include/ext_install.h:46` `int xi_offer(const char *url, const char *content_type);` -- 1 when the response is a package to offer: a package Content-Type, or a URL path ending in * .xpi/.crx (query and...
+- `xi_stem` (function) `include/ext_install.h:53` `int xi_stem(const char *id, char *out, size_t cap);` -- id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when * nothing usable...
+- `xi_status_text` (function) `include/ext_install.h:56` `const char *xi_status_text(xi_status st);` -- id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when * nothing usable...
+
+## include/ext_menu.h
+Depends on: `include/json_lite.h`
+Imported by: `fuzz/fuzz_ext_menu.c`, `include/ext_api.h`, `include/page_menu.h`, `src/ext_api.c`, `src/ext_menu.c`, `tests/test_ext_menu.c`
+- `xu_new` (function) `include/ext_menu.h:43` `xu_menu *xu_new(void);`
+- `xu_free` (function) `include/ext_menu.h:44` `void xu_free(xu_menu *m);`
+- `xu_clear` (function) `include/ext_menu.h:45` `void xu_clear(xu_menu *m);`
+- `xu_create` (function) `include/ext_menu.h:48` `int xu_create(xu_menu *m, const jsl_doc *d, int props, const char **why);` -- typedef struct xu_row { char    label[XU_LABEL_MAX]; char    id[XU_ID_MAX];      /* for xu_click xu_type type; int...
+- `xu_update` (function) `include/ext_menu.h:49` `int xu_update(xu_menu *m, const jsl_doc *d, int id, int props, const char **why);`
+- `xu_remove` (function) `include/ext_menu.h:50` `int xu_remove(xu_menu *m, const jsl_doc *d, int id, const char **why);`
+- `xu_rows` (function) `include/ext_menu.h:53` `size_t xu_rows(const xu_menu *m, const xu_ctx *c, xu_row *rows, size_t cap);` -- int     depth, checked, enabled; int     group;              /* a parent: it opens nothing and is not chosen }...
+- `xu_click` (function) `include/ext_menu.h:57` `char *xu_click(xu_menu *m, const char *id, const xu_ctx *c);` -- The user chose id: its new state, and the `info` object as JSON (owned).
+- `xu_dump` (function) `include/ext_menu.h:60` `char *xu_dump(const xu_menu *m);` -- The user chose id: its new state, and the `info` object as JSON (owned).
+- `xu_restore` (function) `include/ext_menu.h:61` `xu_menu *xu_restore(const char *json, size_t len);`
+
+## include/ext_msg.h
+Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
+- `xm_parse` (function) `include/ext_msg.h:33` `int xm_parse(const char *d, size_t len, xm_parsed *out);` -- 0 and *out for a well-formed message, -1 otherwise (unknown kind, bad or oversized id, * missing separators, empty...
+- `xm_format` (function) `include/ext_msg.h:37` `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);` -- Writes "<kind>\t<n>\t" + json[0..jl) into out (cap bytes, NUL added). * Returns the length, or 0 when it does not...
+- `xm_init` (function) `include/ext_msg.h:69` `void xm_init(xm_router *x);`
+- `xm_open` (function) `include/ext_msg.h:73` `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);` -- Opens a request and returns its parent id (> 0), or 0 when the table is full or an * argument is invalid (a to-tab...
+- `xm_close` (function) `include/ext_msg.h:79` `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);` -- Closes request id when `replier_uid` (XM_BG_UID for a background) answering for extension `ext` is exactly the one...
+- `out` (function) `include/ext_msg.h:82` `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...`
+- `xm_bg_gone` (function) `include/ext_msg.h:87` `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);` -- Window uid is gone: every request it asked is closed silently, every request it had to answer is closed and copied...
+- `xm_live` (function) `include/ext_msg.h:89` `size_t xm_live(const xm_router *x);`
+- `xm_ports_live` (function) `include/ext_msg.h:90` `size_t xm_ports_live(const xm_router *x);`
+- `xm_from_window` (function) `include/ext_msg.h:116` `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
+- `xm_from_bg` (function) `include/ext_msg.h:120` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
+- `xm_notice` (function) `include/ext_msg.h:124` `int xm_notice(const xm_req *q, xm_delivery *out);` -- The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked a request, * "d" (disconnect) to the...
+- `xm_delivery_free` (function) `include/ext_msg.h:126` `void xm_delivery_free(xm_delivery *d);`
+
+## include/ext_persist.h
+Depends on: `include/local_store.h`
+Imported by: `gui/bui_addons.c`, `gui/bui_ext.c`, `src/ext_persist.c`, `tests/test_ext_persist.c`
+- `xp_file_name` (function) `include/ext_persist.h:33` `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1]);` -- #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /* hex of a SHA-256 MAC #define...
+- `xp_free` (function) `include/ext_persist.h:43` `void xp_free(uint8_t *buf, size_t len);`
 
 ## include/ext_pin.h
 Imported by: `fuzz/fuzz_ext_prompt.c`, `gui/bui_addons.c`, `src/ext_pin.c`, `tests/test_ext_pin.c`
@@ -146,38 +244,40 @@ Depends on: `include/js_geom.h`, `include/page_view.h`, `include/tab.h`
 Imported by: `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `tests/test_frame_host.c`
 - `fh_new` (function) `include/frame_host.h:31` `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);` -- top_url: the trusted top document; fetch/fetch_ctx: the page's policy-gated subresource fetcher (used for the frame...
 - `fh_set_async` (function) `include/frame_host.h:37` `void fh_set_async(fh_host *h, int on);` -- on != 0: each FRAME_OPEN loads its frame on a background thread and fh_tick integrates it (spec/frame_broker.md...
-- `fh_set_cookie_jar` (function) `include/frame_host.h:40` `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);` -- on != 0: each FRAME_OPEN loads its frame on a background thread and fh_tick integrates it (spec/frame_broker.md...
-- `fh_set_text` (function) `include/frame_host.h:45` `void fh_set_text(fh_host *h, tab_text_fn fn);` -- Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none.
-- `fh_set_layout` (function) `include/frame_host.h:51` `void fh_set_layout(fh_host *h, fh_layout_fn fn, void *ctx);`
-- `fh_set_media_decoder` (function) `include/frame_host.h:52` `void fh_set_media_decoder(fh_host *h, tab_media_fn fn, tab_pcm_fn pcm);`
-- `fh_set_extensions` (function) `include/frame_host.h:57` `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
-- `fh_name_url` (function) `include/frame_host.h:63` `const char *fh_name_url(const char *name);` -- How the painter names a frame: "3.1:https://…", the tokens its <iframe>s carry (data-fzf) from the tab's page down...
-- `fh_set_media_engine` (function) `include/frame_host.h:70` `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
-- `fh_frame_engine` (function) `include/frame_host.h:74` `void *fh_frame_engine(const fh_host *h, const char *url);` -- The engine of the frame loaded from url, NULL = none; and the i-th live frame's, i in * [0, FBK_MAX_FRAMES).
-- `fh_engine_at` (function) `include/frame_host.h:75` `void *fh_engine_at(const fh_host *h, int i);`
-- `fh_free` (function) `include/frame_host.h:79` `void fh_free(fh_host *h);` -- Closes every frame worker and frees the host; a frame still loading is abandoned (its thread * closes its own worker...
-- `fh_apply_top` (function) `include/frame_host.h:83` `void fh_apply_top(fh_host *h, const tab_page *page);` -- Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP document; other * kinds are ignored.
-- `fh_tick` (function) `include/frame_host.h:87` `int fh_tick(fh_host *h, int elapsed_ms);` -- Advances every frame's virtual clock by elapsed_ms and processes what they posted.
-- `fh_set_geometry` (function) `include/frame_host.h:92` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
-- `fh_count` (function) `include/frame_host.h:95` `int fh_count(const fh_host *h);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
-- `fh_window_uids` (function) `include/frame_host.h:99` `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);` -- The window uids of the live frames (the top excluded, frames without one skipped), up to cap; * returns how many...
-- `it` (function) `include/frame_host.h:102` `* confined worker last built it (NULL when no live frame has that URL);`
-- `fh_frame_view` (function) `include/frame_host.h:105` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` -- Painting (spec/frame_broker.md section 5).
-- `fh_frame_video` (function) `include/frame_host.h:108` `const char *fh_frame_video(const fh_host *h, const char *url);` -- Painting (spec/frame_broker.md section 5).
-- `fh_set_window_hooks` (function) `include/frame_host.h:119` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
-- `fh_frame_uid` (function) `include/frame_host.h:122` `uint32_t fh_frame_uid(const fh_host *h, const char *url);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_url` (function) `include/frame_host.h:125` `const char *fh_window_url(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_tab` (function) `include/frame_host.h:128` `tab *fh_window_tab(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
-- `fh_window_click` (function) `include/frame_host.h:131` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` -- typedef void (*fh_win_fn)(void *ctx, uint32_t uid, const char *url, const tab_page *page); void...
-- `fh_window_click_at` (function) `include/frame_host.h:133` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` -- void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx); /* The uid of the live frame loaded...
-- `fh_window_mouse` (function) `include/frame_host.h:138` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` -- Pointer events on node inside frame uid at frame-local (client_x, client_y): `types` is the comma-separated sequence...
-- `fh_window_key` (function) `include/frame_host.h:144` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` -- One key typed while frame uid holds the keyboard: to its document.activeElement (keydown, keypress, keyup; a text...
-- `fh_window_event` (function) `include/frame_host.h:148` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
-- `fh_window_busy` (function) `include/frame_host.h:151` `int fh_window_busy(fh_host *h, uint32_t uid);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
-- `written` (function) `include/frame_host.h:155` `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
-- `fh_set_port_hook` (function) `include/frame_host.h:160` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
-- `fh_generation` (function) `include/frame_host.h:163` `unsigned fh_generation(const fh_host *h);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
-- `fh_console` (function) `include/frame_host.h:169` `const struct fb_buffer *fh_console(const fh_host *h);`
+- `fh_set_policy` (function) `include/frame_host.h:40` `int fh_set_policy(fh_host *h, const char *csp, int rpolicy);` -- The page's own policies and Referrer Policy, copied: they rule the frames it embeds.
+- `fh_set_cookie_jar` (function) `include/frame_host.h:43` `void fh_set_cookie_jar(fh_host *h, tab_cookie_fn fn);` -- The page's own policies and Referrer Policy, copied: they rule the frames it embeds.
+- `fh_set_text` (function) `include/frame_host.h:48` `void fh_set_text(fh_host *h, tab_text_fn fn);` -- Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none.
+- `fh_set_layout` (function) `include/frame_host.h:54` `void fh_set_layout(fh_host *h, fh_layout_fn fn, void *ctx);`
+- `fh_set_media_decoder` (function) `include/frame_host.h:55` `void fh_set_media_decoder(fh_host *h, tab_media_fn fn, tab_pcm_fn pcm);`
+- `fh_set_extensions` (function) `include/frame_host.h:60` `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
+- `fh_name_url` (function) `include/frame_host.h:66` `const char *fh_name_url(const char *name);` -- How the painter names a frame: "3.1:https://…", the tokens its <iframe>s carry (data-fzf) from the tab's page down...
+- `fh_set_media_engine` (function) `include/frame_host.h:73` `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
+- `fh_frame_engine` (function) `include/frame_host.h:77` `void *fh_frame_engine(const fh_host *h, const char *url);` -- The engine of the frame loaded from url, NULL = none; and the i-th live frame's, i in * [0, FBK_MAX_FRAMES).
+- `fh_engine_at` (function) `include/frame_host.h:78` `void *fh_engine_at(const fh_host *h, int i);`
+- `fh_free` (function) `include/frame_host.h:82` `void fh_free(fh_host *h);` -- Closes every frame worker and frees the host; a frame still loading is abandoned (its thread * closes its own worker...
+- `fh_apply_top` (function) `include/frame_host.h:86` `void fh_apply_top(fh_host *h, const tab_page *page);` -- Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP document; other * kinds are ignored.
+- `fh_tick` (function) `include/frame_host.h:90` `int fh_tick(fh_host *h, int elapsed_ms);` -- Advances every frame's virtual clock by elapsed_ms and processes what they posted.
+- `fh_set_geometry` (function) `include/frame_host.h:95` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
+- `fh_count` (function) `include/frame_host.h:98` `int fh_count(const fh_host *h);` -- The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md section 9): copied...
+- `fh_window_uids` (function) `include/frame_host.h:102` `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);` -- The window uids of the live frames (the top excluded, frames without one skipped), up to cap; * returns how many...
+- `it` (function) `include/frame_host.h:105` `* confined worker last built it (NULL when no live frame has that URL);`
+- `fh_frame_view` (function) `include/frame_host.h:108` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` -- Painting (spec/frame_broker.md section 5).
+- `fh_frame_video` (function) `include/frame_host.h:111` `const char *fh_frame_video(const fh_host *h, const char *url);` -- Painting (spec/frame_broker.md section 5).
+- `fh_frame_csp` (function) `include/frame_host.h:113` `const char *fh_frame_csp(const fh_host *h, const char *url);` -- Painting (spec/frame_broker.md section 5).
+- `fh_set_window_hooks` (function) `include/frame_host.h:124` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
+- `fh_frame_uid` (function) `include/frame_host.h:127` `uint32_t fh_frame_uid(const fh_host *h, const char *url);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
+- `fh_window_url` (function) `include/frame_host.h:130` `const char *fh_window_url(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
+- `fh_window_tab` (function) `include/frame_host.h:133` `tab *fh_window_tab(const fh_host *h, uint32_t uid);` -- Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets, refused opens)...
+- `fh_window_click` (function) `include/frame_host.h:136` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` -- typedef void (*fh_win_fn)(void *ctx, uint32_t uid, const char *url, const tab_page *page); void...
+- `fh_window_click_at` (function) `include/frame_host.h:138` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` -- void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx); /* The uid of the live frame loaded...
+- `fh_window_mouse` (function) `include/frame_host.h:143` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` -- Pointer events on node inside frame uid at frame-local (client_x, client_y): `types` is the comma-separated sequence...
+- `fh_window_key` (function) `include/frame_host.h:149` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` -- One key typed while frame uid holds the keyboard: to its document.activeElement (keydown, keypress, keyup; a text...
+- `fh_window_event` (function) `include/frame_host.h:153` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
+- `fh_window_busy` (function) `include/frame_host.h:156` `int fh_window_busy(fh_host *h, uint32_t uid);` -- Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into * frame uid.
+- `written` (function) `include/frame_host.h:160` `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
+- `fh_set_port_hook` (function) `include/frame_host.h:165` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
+- `fh_generation` (function) `include/frame_host.h:168` `unsigned fh_generation(const fh_host *h);` -- Validates the MessagePort ends a message transfers from window `from` to window `to` ("gid:side,..." of len bytes)...
+- `fh_console` (function) `include/frame_host.h:174` `const struct fb_buffer *fh_console(const fh_host *h);`
 
 ## include/frame_policy.h
 Imported by: `fuzz/fuzz_frame_policy.c`, `src/frame_host.c`, `src/frame_policy.c`, `tests/test_frame_policy.c`
@@ -290,16 +390,16 @@ Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `
 - `hp_event_handler_count` (function) `include/html_parse.h:69` `size_t hp_event_handler_count(const hp_document *doc);`
 - `hp_extract_text` (function) `include/html_parse.h:73` `char *hp_extract_text(const hp_document *doc, size_t *out_len);` -- Owned, NUL-terminated buffers; release with hp_free. *out_len (optional) * excludes the trailing NUL.
 - `hp_get_title` (function) `include/html_parse.h:74` `char *hp_get_title(const hp_document *doc, size_t *out_len);`
-- `hp_line_of` (function) `include/html_parse.h:97` `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);` -- Line (1-based) of the first occurrence of `needle` in `html` at or after byte *from, and *from moves past it, so...
-- `src` (function) `include/html_parse.h:101` `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...`
-- `modules` (function) `include/html_parse.h:105` `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...`
-- `hp_free_scripts` (function) `include/html_parse.h:122` `void hp_free_scripts(hp_script *scripts, size_t count);` -- Releases an array returned by hp_extract_script_list (each text/src and the * array).
-- `hp_meta_csp` (function) `include/html_parse.h:126` `char *hp_meta_csp(const hp_document *doc, int *bad);` -- The policies of the document's <meta http-equiv=content-security-policy> as one comma separated list, owned by the *...
-- `NULL` (function) `include/html_parse.h:144` `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...`
-- `hp_free_stylesheets` (function) `include/html_parse.h:149` `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);` -- Returns every <link rel=stylesheet> in document order (rel carries the token "stylesheet", ASCII case-insensitive...
-- `hp_free` (function) `include/html_parse.h:152` `void hp_free(char *buf);` -- Returns every <link rel=stylesheet> in document order (rel carries the token "stylesheet", ASCII case-insensitive...
-- `hp_document_free` (function) `include/html_parse.h:155` `void hp_document_free(hp_document *doc);` -- with its RAW href and RAW media list.
-- `hp_document_root` (function) `include/html_parse.h:161` `const void *hp_document_root(const hp_document *doc);` -- Internal seam for the dom layer: returns the document's root node as an opaque handle (so html_parse.h stays free of...
+- `hp_line_of` (function) `include/html_parse.h:98` `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);` -- Line (1-based) of the first occurrence of `needle` in `html` at or after byte *from, and *from moves past it, so...
+- `src` (function) `include/html_parse.h:102` `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...`
+- `modules` (function) `include/html_parse.h:106` `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...`
+- `hp_free_scripts` (function) `include/html_parse.h:123` `void hp_free_scripts(hp_script *scripts, size_t count);` -- Releases an array returned by hp_extract_script_list (each text/src and the * array).
+- `hp_meta_csp` (function) `include/html_parse.h:127` `char *hp_meta_csp(const hp_document *doc, int *bad);` -- The policies of the document's <meta http-equiv=content-security-policy> as one comma separated list, owned by the *...
+- `NULL` (function) `include/html_parse.h:145` `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...`
+- `hp_free_stylesheets` (function) `include/html_parse.h:150` `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);` -- Returns every <link rel=stylesheet> in document order (rel carries the token "stylesheet", ASCII case-insensitive...
+- `hp_free` (function) `include/html_parse.h:153` `void hp_free(char *buf);` -- Returns every <link rel=stylesheet> in document order (rel carries the token "stylesheet", ASCII case-insensitive...
+- `hp_document_free` (function) `include/html_parse.h:156` `void hp_document_free(hp_document *doc);` -- with its RAW href and RAW media list.
+- `hp_document_root` (function) `include/html_parse.h:162` `const void *hp_document_root(const hp_document *doc);` -- Internal seam for the dom layer: returns the document's root node as an opaque handle (so html_parse.h stays free of...
 
 ## include/http_cache.h
 Depends on: `include/local_store.h`
@@ -308,8 +408,9 @@ Imported by: `include/cached_fetch.h`, `src/http_cache.c`, `tests/test_http_cach
 - `by` (function) `include/http_cache.h:59` `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...`
 - `hc_lifetime` (function) `include/http_cache.h:63` `long hc_lifetime(const hc_meta *m);` -- True when a response may be stored: 200, no `no-store`, body within HC_MAX_ENTRY, and * something to reuse it by...
 - `hc_close` (function) `include/http_cache.h:72` `void hc_close(hc_store *s);`
-- `hc_body_free` (function) `include/http_cache.h:78` `void hc_body_free(uint8_t *body, size_t len);`
-- `hc_clear` (function) `include/http_cache.h:84` `void hc_clear(hc_store *s);` -- ML-KEM keys and empties the directory when the sealed key cannot be opened. hc_status hc_open(hc_store **out, const...
+- `hc_suspend` (function) `include/http_cache.h:75` `void hc_suspend(hc_store *s);` -- A locked window (spec/profile.md 7). suspend wipes every key: each get is a miss, each put is * dropped, and no...
+- `hc_body_free` (function) `include/http_cache.h:82` `void hc_body_free(uint8_t *body, size_t len);`
+- `hc_clear` (function) `include/http_cache.h:88` `void hc_clear(hc_store *s);` -- dropped, and no entry is touched. resume brings them back, with the key hc_open had. void hc_suspend(hc_store *s)...
 
 ## include/identity.h
 Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `src/freedom.c`, `src/identity.c`, `src/tab_internal.h`, `tests/test_identity.c`
@@ -326,6 +427,11 @@ Imported by: `fuzz/fuzz_identity.c`, `gui/bui_window.h`, `src/freedom.c`, `src/i
 - `idn_parse` (function) `include/identity.h:71` `void idn_parse(idn_config *c, const char *text);` -- Parses idn_serialize output field by field; an invalid field keeps its default.
 - `idn_apply_query` (function) `include/identity.h:74` `unsigned idn_apply_query(idn_config *c, const char *query);` -- Parses idn_serialize output field by field; an invalid field keeps its default.
 
+## include/idle_lock.h
+Imported by: `gui/bui_unlock.c`, `src/idle_lock.c`, `src/prefs.c`, `tests/test_idle_lock.c`
+- `ilk_minutes` (function) `include/idle_lock.h:12` `int ilk_minutes(long asked);` -- #ifndef FREEDOM_IDLE_LOCK_H #define FREEDOM_IDLE_LOCK_H #ifdef __cplusplus #error "Freedom is pure C (C11).
+- `ilk_wait_ms` (function) `include/idle_lock.h:16` `int ilk_wait_ms(uint64_t now, uint64_t used, int minutes);` -- Milliseconds until the window locks: 0 = now, -1 = never. used: when the user last did * something.
+
 ## include/image_decode.h
 Imported by: `fuzz/fuzz_image_decode.c`, `gui/bui_window.h`, `include/svg_raster.h`, `src/image_decode.c`, `src/js_canvas.c`, `src/tab_internal.h`, `tests/test_freedom.c`, `tests/test_image_decode.c`
 - `guards` (function) `include/image_decode.h:25` `* guards (in-memory source only, longjmp error manager so a bad stream never * calls exit(), dimension caps before...`
@@ -339,10 +445,10 @@ Imported by: `fuzz/fuzz_image_decode.c`, `gui/bui_window.h`, `include/svg_raster
 Depends on: `include/tab.h`
 Imported by: `gui/bui_window.h`, `src/image_loader.c`, `tests/test_page_load.c`
 - `il_new` (function) `include/image_loader.h:30` `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);` -- fetch (policy-gated) answers every non-data: href; free_ctx releases its ctx when the last thread * ends. write_fd...
-- `il_request` (function) `include/image_loader.h:33` `int il_request(il_loader *l, const char *href, const char *data);` -- fetch (policy-gated) answers every non-data: href; free_ctx releases its ctx when the last thread * ends. write_fd...
-- `il_uid` (function) `include/image_loader.h:34` `uint64_t il_uid(const il_loader *l);`
-- `il_close` (function) `include/image_loader.h:37` `void il_close(il_loader *l);` -- fetch (policy-gated) answers every non-data: href; free_ctx releases its ctx when the last thread * ends. write_fd...
-- `il_result_free` (function) `include/image_loader.h:38` `void il_result_free(il_result *r);`
+- `il_request` (function) `include/image_loader.h:34` `int il_request(il_loader *l, const char *href, const char *data);` -- Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.md).
+- `il_uid` (function) `include/image_loader.h:35` `uint64_t il_uid(const il_loader *l);`
+- `il_close` (function) `include/image_loader.h:38` `void il_close(il_loader *l);` -- Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.md).
+- `il_result_free` (function) `include/image_loader.h:39` `void il_result_free(il_result *r);`
 
 ## include/img_memo.h
 Imported by: `fuzz/fuzz_img_memo.c`, `gui/bui_window.h`, `src/img_memo.c`, `tests/test_img_memo.c`
@@ -389,112 +495,6 @@ Imported by: `fuzz/fuzz_input_queue.c`, `include/tab.h`, `src/input_queue.c`, `t
 Depends on: `include/js_sandbox.h`
 Imported by: `src/js_addons.c`, `src/tab_internal.h`
 - `jam_install` (function) `include/js_addons.h:14` `int jam_install(js_context *ctx, const char *page_url);` -- Installs it in a top-level document of page_url when that is the add-ons site (addon_api); nothing for any other page.
-
-## include/js_adopt.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
-- `jad_install` (function) `include/js_adopt.h:19` `int jad_install(js_context *ctx);` -- document or on a shadow root.
-- `text` (function) `include/js_adopt.h:22` `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);`
-- `change` (function) `include/js_adopt.h:23` `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...`
-
-## include/js_blob.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_blob.c`, `src/js_dom.c`
-- `jbl_install` (function) `include/js_blob.h:26` `int jbl_install(js_context *ctx);` -- #error "Freedom is pure C (C11).
-- `jbl_install_input` (function) `include/js_blob.h:28` `int jbl_install_input(js_context *ctx);` -- #include <stddef.h> #include "js_sandbox.h" /* The address the worker asks the parent for a picked file's bytes...
-
-## include/js_canvas.h
-Depends on: `include/canvas_text.h`, `include/js_dom.h`
-Imported by: `src/js_canvas.c`, `src/tab_internal.h`
-- `jc_take_dirty` (function) `include/js_canvas.h:28` `int jc_take_dirty(js_context *ctx);` -- Installs the 2D context for every scripted page; with load_images != 0 (a trusted page, where fetch exists) <img>...
-- `jc_canvas_pixels` (function) `include/js_canvas.h:33` `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);` -- The pixels of the canvas whose element is live handle `node`: premultiplied ARGB32 with stride == width*4, valid...
-
-## include/js_clipboard.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_clipboard.c`, `src/tab_internal.h`
-- `jcb_install` (function) `include/js_clipboard.h:10` `int jcb_install(js_context *ctx);` -- navigator.clipboard.write/writeText, ClipboardItem and execCommand('copy'|'cut') for a page with the network...
-
-## include/js_collection.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_collection.c`, `src/js_dom.c`
-- `jcl_install` (function) `include/js_collection.h:9` `int jcl_install(js_context *ctx);` -- Defines __liveColl(read), a collection over what read() returns now, and the members of * HTMLCollection.prototype.
-
-## include/js_console.h
-Imported by: `src/js_console.c`, `src/js_dom.c`
-- `code` (function) `include/js_console.h:13` `* * What a page logs is formatted without running its code (no getter, no toString, no proxy trap) and stored with *...`
-- `jcn_page_frame` (function) `include/js_console.h:22` `int jcn_page_frame(const char *stack, char *file, size_t cap, int *line, int *col);` -- js_console -- the page's `console` (Console Standard) writing into Freebug.
-
-## include/js_crypto.h
-Imported by: `src/js_crypto.c`, `src/js_env.c`
-- `digest` (function) `include/js_crypto.h:10` `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
-
-## include/js_csp.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_csp.c`, `src/tab_child_csp.c`
-- `js_csp` (function) `include/js_csp.h:11` `* js_csp (jcsp_) -- a page's Content-Security-Policy where its own script asks (spec/csp.md): eval and Function, *...`
-
-## include/js_cssom.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_cssom.c`, `src/js_dom.c`
-- `jcso_install` (function) `include/js_cssom.h:14` `int jcso_install(js_context *ctx);` -- Installs getComputedStyle and the factory behind every element's `style` (__cssInline), and rebuilds...
-
-## include/js_cssrule.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_cssrule.c`, `src/js_dom.c`
-- `jcu_install` (function) `include/js_cssrule.h:15` `int jcu_install(js_context *ctx);` -- js_cssrule -- the CSSOM rule tree behind every sheet script can read (spec/js_cssrule.md).
-
-## include/js_debug.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_debug.c`, `src/tab_internal.h`, `tests/test_js_debug.c`
-- `jdbg_new` (function) `include/js_debug.h:27` `js_debug *jdbg_new(js_context *js, jdbg_pause_fn pause, void *ctx);` -- A script stopped: state[0,n) says where ("<line>\t<file>\n", then the text the panel shows).
-- `jdbg_free` (function) `include/js_debug.h:28` `void jdbg_free(js_debug *d);`
-- `jdbg_set_breaks` (function) `include/js_debug.h:31` `int jdbg_set_breaks(js_debug *d, const char *text, size_t n);` -- A script stopped: state[0,n) says where ("<line>\t<file>\n", then the text the panel shows).
-- `jdbg_paused_ms` (function) `include/js_debug.h:34` `unsigned long jdbg_paused_ms(const js_debug *d);` -- A script stopped: state[0,n) says where ("<line>\t<file>\n", then the text the panel shows).
-- `jdbg_expose` (function) `include/js_debug.h:38` `int jdbg_expose(js_debug *d);` -- Puts __fbSources on the global for the REPL's shim to take: () = [{name,line,chars}], (i) = the text or null, * (i...
-
-## include/js_doc_all.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_doc_all.c`, `src/js_dom.c`
-- `prototypes` (function) `include/js_doc_all.h:8` `* prototypes (jrf_install). 0 or -1. */ int jda_install(js_context *ctx);`
-
-## include/js_doc_write.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_doc_write.c`, `src/js_dom.c`
-- `jdw_install` (function) `include/js_doc_write.h:15` `int jdw_install(js_context *jc);` -- js_doc_write -- document.write, writeln, open and close (spec/js_doc_write.md).  #include "js_sandbox.h" /* After...
-
-## include/js_dom.h
-Depends on: `include/dom.h`, `include/freebug.h`, `include/js_geom.h`, `include/js_location.h`, `include/js_sandbox.h`, `include/url.h`
-Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_cookie.h`, `include/js_link.h`, `include/js_location.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webaudio.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/js_named.c`, `src/js_repl.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
-- `opaque` (function) `include/js_dom.h:87` `* the engine runtime opaque (unreachable from script);`
-- `global` (function) `include/js_dom.h:94` `* globals: page scripts never see them and an existing page global (jQuery's `$`) is * never replaced. Read-only...`
-- `jd_install_repl_api` (function) `include/js_dom.h:103` `* jd_install_repl_api (the shim reads and deletes the carrier global, so a page script never * sees it). css == NULL...`
-- `place` (function) `include/js_dom.h:108` `* configured place (spec/identity.md), no sensor, no network. Call it ONLY for a trusted host * with geolocation set...`
-- `getComputedStyle` (function) `include/js_dom.h:129` `* getComputedStyle (spec/js_computed_style.md). fn writes the computed value of the * kebab-case `prop` of element h...`
-- `date` (function) `include/js_dom.h:142` `* date (jd_set_geometry). */ jd_status jd_set_layout(js_context *ctx, jd_layout_fn fn, void *fn_ctx);`
-- `jd_click_state_free` (function) `include/js_dom.h:162` `* jd_click_state_free(). Bound to one context via jd_install_events(). */ jd_click_state *jd_click_state_new(void);`
-- `run` (function) `include/js_dom.h:171` `* run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called...`
-- `is` (function) `include/js_dom.h:176` `* point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */ int...`
-- `preventDefault` (function) `include/js_dom.h:181` `* preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found =>...`
-- `jd_fire_submit_from` (function) `include/js_dom.h:188` `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);` -- A submission the user started on control `from` (Enter in a field, a press on a submit input): the form's button...
-- `jd_fire_motion` (function) `include/js_dom.h:192` `void jd_fire_motion(js_context *ctx, dom_node_id node, int after, int ev, int anim, uint32_t what, double after_ms...` -- An event of a CSS animation or transition of node will happen after_ms from now (spec/motion.md 5): ev and * what as...
-- `jd_wants_motion` (function) `include/js_dom.h:194` `int jd_wants_motion(js_context *ctx);` -- An event of a CSS animation or transition of node will happen after_ms from now (spec/motion.md 5): ev and * what as...
-- `jd_fire_mouse_event` (function) `include/js_dom.h:217` `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y...`
-- `out_status` (function) `include/js_dom.h:228` `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
-- `jd_process_iframes` (function) `include/js_dom.h:270` `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
-- `URLs` (function) `include/js_dom.h:277` `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
-- `jd_video_from_scripts` (function) `include/js_dom.h:291` `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...` -- Creates <iframe> elements in the DOM from video data (`video[N]` / `video_data`) found in inline script text...
-- `jd_flush_custom_elements` (function) `include/js_dom.h:302` `void jd_flush_custom_elements(js_context *ctx);` -- Reconciles Custom Elements (spec/js_custom_elements.md): upgrades the elements whose tag was just defined and fires...
-- `jd_parser_script` (function) `include/js_dom.h:305` `void jd_parser_script(js_context *ctx, const char *src, int ok);` -- Reconciles Custom Elements (spec/js_custom_elements.md): upgrades the elements whose tag was just defined and fires...
-
-## include/js_dynscript.h
-Imported by: `src/js_dom_ext.c`, `src/js_dynscript.c`
-- `own` (function) `include/js_dynscript.h:12` `* Each one runs as a program of its own (its let/const are global, its errors carry its address), from the *...`
-- `jds_parser_done` (function) `include/js_dynscript.h:20` `void jds_parser_done(JSContext *ctx, const char *src, int ok);` -- js_dynscript -- the <script> elements a script inserts (HTML 4.12.1).
-
-## include/js_env.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_env.c`, `src/tab_internal.h`, `tests/test_js_env.c`, `tests/test_js_native.c`
-- `poisoned` (function) `include/js_env.h:49` `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...`
 
 
 Next: [API_p12.md](API_p12.md)

@@ -33,6 +33,7 @@ flowchart LR
     n_include_data_url_h__du_is_data_url["data_url.du_is_data_url"]
     n_include_js_link_h__jl_fire["js_link.jl_fire"]
     n_include_js_link_h__jl_start["js_link.jl_start"]
+    n_src_tab_internal_h__child_csp_styles["tab_internal.child_csp_styles"]
     n_src_tab_child_css_c__child_user_css(["child_user_css"])
     n_src_css_atrule_c__css_defang_origin["css_atrule.css_defang_origin"]
     n_src_tab_child_css_c__child_js_flush(["child_js_flush"])
@@ -53,6 +54,7 @@ flowchart LR
     n_src_tab_child_css_c__child_links_sync -.-> n_include_js_link_h__jl_start
     n_src_tab_child_css_c__child_links_sync -.-> n_include_link_sheets_h__lks_take_new
     n_src_tab_child_css_c__child_links_sync -.-> n_src_dom_c__dom_mutation_count
+    n_src_tab_child_css_c__child_links_sync -.-> n_src_tab_internal_h__child_csp_styles
     n_src_tab_child_css_c__child_user_css -.-> n_src_css_atrule_c__css_defang_origin
     n_src_tab_child_css_c__child_user_css -.-> n_src_wamr_glue_c__memcpy
     n_src_tab_child_css_c__child_js_flush -.-> n_src_js_adopt_c__jad_take
@@ -84,7 +86,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `window`
 
-`function` | [src/tab_child_css.c:372](../../src/tab_child_css.c#L372)
+`function` | [src/tab_child_css.c:377](../../src/tab_child_css.c#L377)
 
 ```c
 * the net window (cs->net_active). */ void child_fetch_stylesheets(child_state *cs)
@@ -106,7 +108,7 @@ void child_ext_css_compose(child_state *cs)
 
 ### `child_links_free`
 
-`function` | [src/tab_child_css.c:397](../../src/tab_child_css.c#L397)
+`function` | [src/tab_child_css.c:404](../../src/tab_child_css.c#L404)
 
 ```c
 void child_links_free(child_state *cs)
@@ -126,7 +128,7 @@ void child_links_free(child_state *cs)
 
 ### `child_links_install`
 
-`function` | [src/tab_child_css.c:440](../../src/tab_child_css.c#L440)
+`function` | [src/tab_child_css.c:447](../../src/tab_child_css.c#L447)
 
 ```c
 int child_links_install(child_state *cs)
@@ -148,7 +150,7 @@ int child_links_install(child_state *cs)
 
 ### `child_links_sync`
 
-`function` | [src/tab_child_css.c:446](../../src/tab_child_css.c#L446)
+`function` | [src/tab_child_css.c:453](../../src/tab_child_css.c#L453)
 
 ```c
 void child_links_sync(child_state *cs)
@@ -164,7 +166,7 @@ Trusted page with the network window open only.
 |---|---|---|---|
 | `cs` | `child_state *` |  |  |
 
-*Calls:* [`du_is_data_url`](include.data_url.h.md#du_is_data_url), [`jl_fire`](include.js_link.h.md#jl_fire), [`jl_start`](include.js_link.h.md#jl_start), [`lks_take_new`](include.link_sheets.h.md#lks_take_new), [`dom_mutation_count`](src.dom.c.md#dom_mutation_count)
+*Calls:* [`du_is_data_url`](include.data_url.h.md#du_is_data_url), [`jl_fire`](include.js_link.h.md#jl_fire), [`jl_start`](include.js_link.h.md#jl_start), [`lks_take_new`](include.link_sheets.h.md#lks_take_new), [`dom_mutation_count`](src.dom.c.md#dom_mutation_count), [`child_csp_styles`](src.tab_internal.h.md#child_csp_styles)
 
 ---
 
@@ -172,7 +174,7 @@ Trusted page with the network window open only.
 
 ### `child_user_css`
 
-`function` | [src/tab_child_css.c:469](../../src/tab_child_css.c#L469)
+`function` | [src/tab_child_css.c:478](../../src/tab_child_css.c#L478)
 
 ```c
 void child_user_css(child_state *cs, const char *code, size_t n, int remove)
@@ -191,7 +193,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 | `n` | `size_t` |  |  |
 | `remove` | `int` |  |  |
 
-> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:535).
+> **Inherited:** Documentation from [`child_user_css`](#child_user_css) (src/tab_internal.h:550).
 
 *Calls:* [`css_defang_origin`](src.css_atrule.c.md#css_defang_origin), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -201,7 +203,7 @@ Returns 1 when data was such a message (taken or refused), 0 otherwise.
 
 ### `child_js_flush`
 
-`function` | [src/tab_child_css.c:501](../../src/tab_child_css.c#L501)
+`function` | [src/tab_child_css.c:510](../../src/tab_child_css.c#L510)
 
 ```c
 void child_js_flush(child_state *cs)
@@ -217,7 +219,7 @@ Call before deriving a view.
 |---|---|---|---|
 | `cs` | `child_state *` |  |  |
 
-> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:532).
+> **Inherited:** Documentation from [`child_js_flush`](#child_js_flush) (src/tab_internal.h:547).
 
 *Calls:* [`jad_take`](src.js_adopt.c.md#jad_take)
 

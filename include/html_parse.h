@@ -83,6 +83,7 @@ typedef struct hp_script {
     char  *src;
     char  *type;   /* type attribute value, or NULL */
     char  *nonce;  /* nonce attribute value, or NULL */
+    char  *rpolicy; /* referrerpolicy attribute value, or NULL */
     char  *integrity;  /* integrity attribute value, or NULL (spec/sri.md) */
     int    defer;  /* R7: <script defer> — execute after DOM parse, in order */
     int    async;  /* <script async> — execute as soon as available, out of order */

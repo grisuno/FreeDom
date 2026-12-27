@@ -26,6 +26,10 @@ int cj_url_parts(const char *url, char *host, size_t hostsz, char *path, size_t 
  * subresource (NULL = a top-level navigation); nav_from: the document a navigation leaves (NULL = the user). Pure. */
 ck_samesite cj_may_send(const char *url, const char *top, const char *asker, const char *nav_from, const char *method);
 
+/* Nonzero: asker, inside the page top, is not of its site (or alone: opaque, or framed by a stranger) and wants something of that site.
+ * It gets no cookie at all, for it can read the answer. Pure. */
+int cj_foreign(const char *url, const char *top, const char *asker, int alone);
+
 /* Gives h the cookies of a jar for url. CJ_SHARED: the jar itself. CJ_COPY: some may not be sent, so h has
  * the others only and cj_take must bring back what the answer sets. CJ_NONE: no cookies. */
 enum { CJ_NONE = 0, CJ_SHARED, CJ_COPY };

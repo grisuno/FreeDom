@@ -28,6 +28,9 @@
 | Frontera | Amenaza | Mitigación | Módulo |
 | :-- | :-- | :-- | :-- |
 | Red ↔ navegador | A2 (MITM, HNDL) | TLS 1.3 mínimo; **KE híbrido PQ** obligatorio (`X25519MLKEM768`); rechazo de RSA<3072/SHA-1; fail-closed | `secure_fetch` |
+| Disco ↔ quien copia el perfil | Copia de seguridad ajena, disco perdido | Todo lo guardado va cifrado; con contraseña maestra también la clave que lo abre (Argon2id 64 MiB). Sin ella, quien copie la carpeta entera lo lee; `allow.conf`/`js.conf`/`block.conf` van en claro | `profile`, `local_store` |
+| Red ↔ navegador | A2 (autoridad engañada o comprometida que emite un certificado ajeno) | El certificado de una autoridad pública debe traer recibos firmados de registros públicos, con la política de Firefox; sin ellos la conexión se corta antes de la petición y ningún ajuste lo relaja. No se consulta a los registros | `cert_log` |
+| Red ↔ navegador | A2 (clave robada de un certificado ya revocado) | La prueba de revocación que grapa el servidor se verifica y manda; un certificado que exige prueba y no la trae se rechaza; ningún ajuste lo relaja. Nunca se pregunta a la autoridad (sabría qué se visita) | `cert_status` |
 | Red pública ↔ red privada | A1/A3 (CSRF a la LAN, escaneo de puertos, lectura de intranet sin CORS) | Una página o redirección remota **no alcanza** direcciones privadas/loopback/link-local: decisión sobre la IP resuelta antes de abrir el socket y sobre conexiones reutilizadas; el usuario sí puede navegar a ellas | `net_guard`, `secure_fetch` |
 | Red ↔ navegador | A3 (terceros) | **Bloqueo de terceros por defecto** (no representable permitirlos); eTLD+1 vía PSL completa (ICANN+PRIVATE) | `request_policy`, `psl_data` |
 | Tercero ↔ tercero | A3 (el mismo rastreador incrustado en varios sitios) | un tarro de cookies, caché, memoria de redirecciones, conexiones y circuito Tor por sitio de la barra (`spec/cookie.md` §4, `spec/xfer_loop.md`) | `cookie_jar`, `xfer_loop`, `http_cache` |
@@ -36,6 +39,7 @@
 | Documento ↔ quien lo incrusta | A1 (clickjacking; marco que ataca a su página) | `X-Frame-Options`, `frame-ancestors`, `frame-src` y `<iframe sandbox>` los aplica el padre antes de cargar el worker del marco | `frame_policy`, `frame_host` |
 | Recurso ↔ quien lo pide | A1 (tipo confundido, lectura lateral, `opener` hostil) | `nosniff`, CORP y COOP: el padre rechaza el recurso o corta el vínculo entre ventanas | `resource_gate`, `popup_link` |
 | Nombres ↔ proveedor de internet | A2/A3 (historial por DNS) | DNS sobre HTTPS opcional, sin caída al resolutor del sistema; con Tor/I2P resuelve el proxy | `secure_fetch` |
+| Página ↔ destino de sus enlaces | A3 (de dónde viene el usuario) | `Referrer-Policy` por cabecera, `<meta>` o elemento, `rel=noreferrer`; entre orígenes, como mucho el origen y solo desde un sitio de confianza | `req_meta` |
 | Navegación ↔ red de anuncios | A3 (identidad por enlace decorado) | Los identificadores de clic se quitan de la dirección y de cada salto a otro sitio | `url_clean`, `secure_fetch` |
 | JS ↔ otro origen | A1/A3 (exfiltración cross-origin / CORS) | **No hay lectura cross-origin para JS por construcción:** sin `fetch`/`XMLHttpRequest`/`WebSocket`/`sendBeacon`/`Image`, sin `iframe`/contexto anidado, sin `window.open`/`postMessage`/`opener`; readback de canvas/audio **envenenado** (nunca píxeles reales); el worker no tiene red (`CLONE_NEWNET`+seccomp). `document.cookie` presente pero **vacío** (Zero Knowledge). Por eso la SOP **clásica** (leer la respuesta de otro origen) es **estructuralmente imposible** y CORS (cabeceras ACAO) es **irrelevante** (no hay petición cross-origin de JS que negociar). Los subrecursos de imagen (opt-in) sí pueden ser cross-origin ("cargar todo menos trackers", `rp_evaluate`→píxel 1×1 bloqueado): es un faro de salida deliberado, no una fuga de confidencialidad (no hay dato sensible accesible). Test de regresión: `typeof fetch === 'undefined'` (etc.) — si alguien añade una API de red, falla y obliga a añadir CORS con ella. | `js_env`, `js_dom`, `request_policy`, `render_policy`, `tab` |
 | Lectura JS ↔ identidad | A3 (fingerprint) | Identidad normalizada (UA/locale/TZ/cores/mem), coarsening de relojes, bucketing de pantalla, perturbación de canvas/audio por sesión | `anti_fp` |
@@ -90,17 +94,16 @@
 
 **Pendiente:**
 
-- **WebGL / fuentes:** la superficie aún no existe en el env JS (no hay `getContext` ni contextos
-  vivos: WebGL está ausente por construcción). Cuando se exponga, refusar WebGL (return `null`) y
-  aplicar las mismas primitivas de `anti_fp`; añadir prueba explícita de ausencia.
-- **WebRTC / fugas de IP:** deshabilitado por ausencia; cuando haya red de subrecursos, reforzar.
-- **Orquestación multi-pestaña:** scheduler de varios `tab`, eventos/timers asíncronos en el worker,
-  y paso de `session_key`/dimensiones de pantalla por origen (eTLD+1) desde el orquestador de UI.
+- **Revocación que el servidor calla** (haría falta un filtro local tipo CRLite).
+- **La lista de registros caduca** (`clg_list.expires`, hoy 4 mar 2027): una versión sin renovar deja de exigir recibos.
+- **La memoria de una ventana bloqueada** conserva páginas y clave (`spec/profile.md` §7), y las listas de sitios de quien
+  conserve sus archivos de texto siguen en claro (`site_lists`).
+- **Dos iframes con la misma URL** comparten la imagen pintada. De CSP quedan fuera los casos listados en `spec/csp.md`.
 - **`pledge`/`unveil`:** equivalentes de confinamiento en OpenBSD (hoy Linux: seccomp + Landlock).
 
 ## 6. Cómo se verifica
 
-Cada mitigación tiene pruebas: `make test` (167 pruebas unitarias en 14 suites), `make asan`
+Cada mitigación tiene pruebas: `make test` (199 suites), `make asan`
 (ASan+UBSan limpio), fuzzing (`make fuzz`, `make fuzz-js`), e integración de red (`make itest`,
 negocia `X25519MLKEM768` real). El aislamiento de `tab` ejercita QuickJS + Lexbor **bajo seccomp**
 en el hijo confinado. Ninguna garantía se declara "verificada" sin una prueba que la ejercite.

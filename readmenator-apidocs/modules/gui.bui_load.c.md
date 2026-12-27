@@ -1,10 +1,10 @@
 # `gui/bui_load.c`
 
-> Source: [gui/bui_load.c:1](../../gui/bui_load.c#L1) | language `c` | coverage 59.0% | [API index](../index.md)
+> Source: [gui/bui_load.c:1](../../gui/bui_load.c#L1) | language `c` | coverage 57.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`build_file_origin`](#build_file_origin), [`build_host_filter`](#build_host_filter), [`build_js_filter`](#build_js_filter), [`build_impersonate_optin`](#build_impersonate_optin), [`freedom_write_dir`](#freedom_write_dir), [`host_list_edit`](#host_list_edit), [`host_list_ensure`](#host_list_ensure), [`site_trusted`](#site_trusted), [`site_trust`](#site_trust), [`page_listable_host`](#page_listable_host), [`add_current_host_to_list`](#add_current_host_to_list), [`load_favorites`](#load_favorites), [`omni_refresh`](#omni_refresh), [`profile_sync`](#profile_sync), [`remember_visit`](#remember_visit), [`bookmark_star_state`](#bookmark_star_state), [`proxy`](#proxy), [`init_net_config`](#init_net_config), [`is_https_url`](#is_https_url), [`host_from_url`](#host_from_url), [`input_is_editable`](#input_is_editable), [`free_images`](#free_images), [`find_bg_image`](#find_bg_image), [`set_packed_rgba`](#set_packed_rgba), [`image_min_width`](#image_min_width), [`image_display_size`](#image_display_size), [`placeholder_display_size`](#placeholder_display_size), [`rebuild_inputs`](#rebuild_inputs), [`refresh_inputs`](#refresh_inputs), [`find_input_state`](#find_input_state), [`set_doc`](#set_doc), [`clear_doc`](#clear_doc), [`load_requests_reset`](#load_requests_reset), [`set_cache`](#set_cache), [`img_css_w`](#img_css_w), [`img_css_h`](#img_css_h), [`surface_from_pixels`](#surface_from_pixels), [`bui_picture_ratio_only`](#bui_picture_ratio_only), [`fetch_follow_navigable`](#fetch_follow_navigable), [`fetch_post_navigable`](#fetch_post_navigable), [`page_host_allowlisted`](#page_host_allowlisted), [`ui_set_operator_insecure`](#ui_set_operator_insecure), [`apply_operator_override`](#apply_operator_override), [`net_ctx_lock`](#net_ctx_lock), [`net_ctx_unlock`](#net_ctx_unlock), [`net_host_refused`](#net_host_refused), [`gui_subresource_fetch`](#gui_subresource_fetch), [`gui_ext_fetch`](#gui_ext_fetch), [`gui_net_ctx_free`](#gui_net_ctx_free), [`gui_net_ctx_new`](#gui_net_ctx_new), [`gui_net_ctx_retire`](#gui_net_ctx_retire), [`gui_async_fetch`](#gui_async_fetch), [`hb_is_allowlisted`](#hb_is_allowlisted), [`gui_image_fetch`](#gui_image_fetch), [`gui_image_fetch_bg`](#gui_image_fetch_bg), [`proceed`](#proceed), [`prepare_fetch`](#prepare_fetch)
+- **Functions:** [`build_file_origin`](#build_file_origin), [`build_impersonate_optin`](#build_impersonate_optin), [`freedom_write_dir`](#freedom_write_dir), [`omni_refresh`](#omni_refresh), [`profile_sync`](#profile_sync), [`remember_visit`](#remember_visit), [`bookmark_star_state`](#bookmark_star_state), [`proxy`](#proxy), [`init_net_config`](#init_net_config), [`is_https_url`](#is_https_url), [`host_from_url`](#host_from_url), [`input_is_editable`](#input_is_editable), [`free_images`](#free_images), [`find_bg_image`](#find_bg_image), [`set_packed_rgba`](#set_packed_rgba), [`image_min_width`](#image_min_width), [`image_display_size`](#image_display_size), [`placeholder_display_size`](#placeholder_display_size), [`rebuild_inputs`](#rebuild_inputs), [`refresh_inputs`](#refresh_inputs), [`find_input_state`](#find_input_state), [`set_doc`](#set_doc), [`clear_doc`](#clear_doc), [`load_requests_reset`](#load_requests_reset), [`set_cache`](#set_cache), [`img_css_w`](#img_css_w), [`img_css_h`](#img_css_h), [`surface_from_pixels`](#surface_from_pixels), [`bui_picture_ratio_only`](#bui_picture_ratio_only), [`fetch_follow_navigable`](#fetch_follow_navigable), [`fetch_post_navigable`](#fetch_post_navigable), [`page_host_allowlisted`](#page_host_allowlisted), [`ui_set_operator_insecure`](#ui_set_operator_insecure), [`apply_operator_override`](#apply_operator_override), [`net_ctx_lock`](#net_ctx_lock), [`net_ctx_unlock`](#net_ctx_unlock), [`net_host_refused`](#net_host_refused), [`gui_subresource_fetch`](#gui_subresource_fetch), [`gui_ext_fetch`](#gui_ext_fetch), [`gui_net_ctx_free`](#gui_net_ctx_free), [`gui_net_ctx_new`](#gui_net_ctx_new), [`gui_net_ctx_retire`](#gui_net_ctx_retire), [`gui_async_fetch`](#gui_async_fetch), [`hb_is_allowlisted`](#hb_is_allowlisted), [`gui_image_fetch`](#gui_image_fetch), [`gui_image_fetch_bg`](#gui_image_fetch_bg), [`proceed`](#proceed), [`prepare_fetch`](#prepare_fetch)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`EXT_INITIATOR`](#ext_initiator), [`SUB_REDIRECT`](#sub_redirect)
 
 ## Call Graph
@@ -13,13 +13,6 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_gui_bui_load_c__host_list_edit(["host_list_edit"])
-    n_gui_bui_load_c__freedom_write_dir(["freedom_write_dir"])
-    n_gui_bui_load_c__host_list_ensure(["host_list_ensure"])
-    n_gui_bui_load_c__hb_is_allowlisted(["hb_is_allowlisted"])
-    n_gui_bui_load_c__site_trusted(["site_trusted"])
-    n_gui_bui_load_c__site_trust(["site_trust"])
-    n_gui_bui_load_c__add_current_host_to_list(["add_current_host_to_list"])
     n_gui_bui_load_c__host_from_url(["host_from_url"])
     n_gui_bui_load_c__is_https_url(["is_https_url"])
     n_gui_bui_load_c__image_display_size(["image_display_size"])
@@ -32,6 +25,7 @@ flowchart LR
     n_gui_bui_load_c__set_cache(["set_cache"])
     n_gui_bui_load_c__load_requests_reset(["load_requests_reset"])
     n_gui_bui_load_c__page_host_allowlisted(["page_host_allowlisted"])
+    n_gui_bui_load_c__hb_is_allowlisted(["hb_is_allowlisted"])
     n_gui_bui_load_c__EXT_INITIATOR(["EXT_INITIATOR"])
     n_gui_bui_load_c__apply_operator_override(["apply_operator_override"])
     n_gui_bui_load_c__gui_net_ctx_new(["gui_net_ctx_new"])
@@ -40,16 +34,18 @@ flowchart LR
     n_gui_bui_shared_h__read_file["bui_shared.read_file"]
     n_gui_bui_load_c__build_file_origin(["build_file_origin"])
     n_src_url_c__url_is_file["url.url_is_file"]
-    n_src_hostedit_c__he_make_line["hostedit.he_make_line"]
-    n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
-    n_src_browser_c__browser_set_status["browser.browser_set_status"]
-    n_gui_bui_load_c__host_list_edit --> n_gui_bui_load_c__freedom_write_dir
-    n_gui_bui_load_c__host_list_ensure --> n_gui_bui_load_c__hb_is_allowlisted
-    n_gui_bui_load_c__host_list_ensure --> n_gui_bui_load_c__host_list_edit
-    n_gui_bui_load_c__site_trusted --> n_gui_bui_load_c__hb_is_allowlisted
-    n_gui_bui_load_c__site_trust --> n_gui_bui_load_c__host_list_edit
-    n_gui_bui_load_c__site_trust --> n_gui_bui_load_c__host_list_ensure
-    n_gui_bui_load_c__add_current_host_to_list --> n_gui_bui_load_c__host_list_edit
+    n_gui_bui_load_c__omni_refresh(["omni_refresh"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_gui_bui_load_c__profile_sync(["profile_sync"])
+    n_src_profile_c__profile_save["profile.profile_save"]
+    n_gui_bui_load_c__remember_visit(["remember_visit"])
+    n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_prefs_c__prefs_history_add["prefs.prefs_history_add"]
+    n_gui_bui_load_c__bookmark_star_state(["bookmark_star_state"])
+    n_src_bookmarks_c__bm_find_url["bookmarks.bm_find_url"]
+    n_gui_bui_load_c__set_packed_rgba(["set_packed_rgba"])
+    n_gui_bui_theme_c__rgb_from_packed["bui_theme.rgb_from_packed"]
+    n_gui_bui_shared_h__find_image["bui_shared.find_image"]
     n_gui_bui_load_c__host_from_url --> n_gui_bui_load_c__is_https_url
     n_gui_bui_load_c__image_display_size --> n_gui_bui_load_c__image_min_width
     n_gui_bui_load_c__refresh_inputs --> n_gui_bui_load_c__rebuild_inputs
@@ -64,9 +60,16 @@ flowchart LR
     n_gui_bui_load_c__prepare_fetch --> n_gui_bui_load_c__host_from_url
     n_gui_bui_load_c___GNU_SOURCE -.-> n_gui_bui_shared_h__read_file
     n_gui_bui_load_c__build_file_origin -.-> n_src_url_c__url_is_file
-    n_gui_bui_load_c__host_list_edit -.-> n_src_hostedit_c__he_make_line
-    n_gui_bui_load_c__site_trust -.-> n_gui_bui_shared_h__now_ms
-    n_gui_bui_load_c__site_trust -.-> n_src_browser_c__browser_set_status
+    n_gui_bui_load_c__omni_refresh -.-> n_src_wamr_glue_c__memcpy
+    n_gui_bui_load_c__profile_sync -.-> n_src_profile_c__profile_save
+    n_gui_bui_load_c__remember_visit -.-> n_src_css_color_c__strncmp
+    n_gui_bui_load_c__remember_visit -.-> n_src_prefs_c__prefs_history_add
+    n_gui_bui_load_c__remember_visit -.-> n_src_profile_c__profile_save
+    n_gui_bui_load_c__bookmark_star_state -.-> n_src_bookmarks_c__bm_find_url
+    n_gui_bui_load_c__is_https_url -.-> n_src_css_color_c__strncmp
+    n_gui_bui_load_c__host_from_url -.-> n_src_wamr_glue_c__memcpy
+    n_gui_bui_load_c__set_packed_rgba -.-> n_gui_bui_theme_c__rgb_from_packed
+    n_gui_bui_load_c__image_display_size -.-> n_gui_bui_shared_h__find_image
 ```
 
 ## Functions
@@ -75,7 +78,7 @@ flowchart LR
 
 ### `build_file_origin`
 
-`function` | [gui/bui_load.c:53](../../gui/bui_load.c#L53)
+`function` | [gui/bui_load.c:54](../../gui/bui_load.c#L54)
 
 ```c
 int build_file_origin(const char *path_or_url, char *out, size_t outsz)
@@ -99,43 +102,11 @@ This origin makes a local page "act like https": relative references and images 
 
 ---
 
-<a id="build_host_filter"></a>
-
-### `build_host_filter`
-
-`function` | [gui/bui_load.c:67](../../gui/bui_load.c#L67)
-
-```c
-hb_set *build_host_filter(void)
-```
-
-Builds the host filter from the user's .conf lists.
-
-Privacy by Default: block.conf (a /etc/hosts-format blocklist) blocks trackers/ads and their subdomains; allow.conf re-enables specific (sub)domains and wins over the blocklist. Directories are tried in order -- $FREEDOM_HOSTS_DIR, then ~/.config/freedom, then the lists shipped with the binary (host_conf) -- and each that exists is loaded cumulatively. Returns NULL only on OOM (hb_check then treats every host as allowed).
-
-**Returns:** `hb_set *`
-
----
-
-<a id="build_js_filter"></a>
-
-### `build_js_filter`
-
-`function` | [gui/bui_load.c:83](../../gui/bui_load.c#L83)
-
-```c
-hb_set *build_js_filter(void)
-```
-
-**Returns:** `hb_set *`
-
----
-
 <a id="build_impersonate_optin"></a>
 
 ### `build_impersonate_optin`
 
-`function` | [gui/bui_load.c:86](../../gui/bui_load.c#L86)
+`function` | [gui/bui_load.c:64](../../gui/bui_load.c#L64)
 
 ```c
 int build_impersonate_optin(void)
@@ -153,7 +124,7 @@ Default 0 = hardened fallback.
 
 ### `freedom_write_dir`
 
-`function` | [gui/bui_load.c:95](../../gui/bui_load.c#L95)
+`function` | [gui/bui_load.c:73](../../gui/bui_load.c#L73)
 
 ```c
 int freedom_write_dir(char *out, size_t cap)
@@ -172,205 +143,13 @@ Returns 0 on success. Mirrors the read search path so an edit lands where build_
 
 **Returns:** `int`
 
-*Called by:* [`host_list_edit`](#host_list_edit)
-
----
-
-<a id="host_list_edit"></a>
-
-### `host_list_edit`
-
-`function` | [gui/bui_load.c:217](../../gui/bui_load.c#L217)
-
-```c
-int host_list_edit(browser_window *w, int sel, const char *host, int add)
-```
-
-Adds host to one of the lists, or takes it out of it, and reloads the filter.
-
-A host a read-only list still carries after that is taken out with "!host" (spec/hostblock.md).
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-| `sel` | `int` |  |  |
-| `host` | `char *` |  |  |
-| `add` | `int` |  |  |
-
-**Returns:** `int`
-
-*Calls:* [`freedom_write_dir`](#freedom_write_dir), [`he_make_line`](src.hostedit.c.md#he_make_line)
-
-*Called by:* [`add_current_host_to_list`](#add_current_host_to_list), [`host_list_ensure`](#host_list_ensure), [`site_trust`](#site_trust)
-
----
-
-<a id="host_list_ensure"></a>
-
-### `host_list_ensure`
-
-`function` | [gui/bui_load.c:236](../../gui/bui_load.c#L236)
-
-```c
-int host_list_ensure(browser_window *w, int sel, const char *host, int *added)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-| `sel` | `int` |  |  |
-| `host` | `char *` |  |  |
-| `added` | `int *` |  |  |
-
-**Returns:** `int`
-
-*Calls:* [`hb_is_allowlisted`](#hb_is_allowlisted), [`host_list_edit`](#host_list_edit)
-
-*Called by:* [`site_trust`](#site_trust)
-
----
-
-<a id="site_trusted"></a>
-
-### `site_trusted`
-
-`function` | [gui/bui_load.c:243](../../gui/bui_load.c#L243)
-
-```c
-int site_trusted(const browser_window *w, const char *host)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-| `host` | `char *` |  |  |
-
-**Returns:** `int`
-
-*Calls:* [`hb_is_allowlisted`](#hb_is_allowlisted)
-
----
-
-<a id="site_trust"></a>
-
-### `site_trust`
-
-`function` | [gui/bui_load.c:258](../../gui/bui_load.c#L258)
-
-```c
-int site_trust(browser_window *w, const char *host, int on)
-```
-
-Puts host on both lists, or takes it off both, and says so in the status line.
-
-Both or neither: 0 and nothing changed when a list cannot be written.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-| `host` | `char *` |  |  |
-| `on` | `int` |  |  |
-
-**Returns:** `int`
-
-> **Inherited:** Documentation from [`site_trust`](#site_trust) (gui/bui_shared.h:146).
-
-*Calls:* [`host_list_edit`](#host_list_edit), [`host_list_ensure`](#host_list_ensure), [`now_ms`](gui.bui_shared.h.md#now_ms), [`browser_set_status`](src.browser.c.md#browser_set_status)
-
----
-
-<a id="page_listable_host"></a>
-
-### `page_listable_host`
-
-`function` | [gui/bui_load.c:274](../../gui/bui_load.c#L274)
-
-```c
-int page_listable_host(const browser_window *w, char *host, size_t cap)
-```
-
-The host of the page when the site lists accept it; 0 when there is none.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-| `host` | `char *` |  |  |
-| `cap` | `size_t` |  |  |
-
-**Returns:** `int`
-
-> **Inherited:** Documentation from [`page_listable_host`](#page_listable_host) (gui/bui_shared.h:142).
-
-*Calls:* [`he_make_line`](src.hostedit.c.md#he_make_line)
-
----
-
-<a id="add_current_host_to_list"></a>
-
-### `add_current_host_to_list`
-
-`function` | [gui/bui_load.c:315](../../gui/bui_load.c#L315)
-
-```c
-int add_current_host_to_list(browser_window *w, int sel)
-```
-
-Appends the current page's host to one of the user's .conf lists (block/allow/js), then reloads the in-memory filter so it applies.
-
-Feedback goes through the status toast.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-| `sel` | `int` |  |  |
-
-**Returns:** `int`
-
-*Calls:* [`host_list_edit`](#host_list_edit), [`now_ms`](gui.bui_shared.h.md#now_ms), [`render_current`](gui.bui_shared.h.md#render_current), [`browser_set_status`](src.browser.c.md#browser_set_status)
-
----
-
-<a id="load_favorites"></a>
-
-### `load_favorites`
-
-`function` | [gui/bui_load.c:348](../../gui/bui_load.c#L348)
-
-```c
-void load_favorites(browser_window *w)
-```
-
-Concatenates the allow.conf bodies along the same search path build_host_filter uses into one string: the omnibox "favorites".
-
-Frees any previous value. Best-effort (a missing/oversized file is skipped); on OOM favorites stays NULL (no suggestions).
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-
-*Calls:* [`read_file`](gui.bui_shared.h.md#read_file), [`memcpy`](src.wamr_glue.c.md#memcpy)
-
 ---
 
 <a id="omni_refresh"></a>
 
 ### `omni_refresh`
 
-`function` | [gui/bui_load.c:385](../../gui/bui_load.c#L385)
+`function` | [gui/bui_load.c:95](../../gui/bui_load.c#L95)
 
 ```c
 void omni_refresh(browser_window *w)
@@ -394,7 +173,7 @@ Shown only while the URL bar is focused and something is typed; otherwise cleare
 
 ### `profile_sync`
 
-`function` | [gui/bui_load.c:423](../../gui/bui_load.c#L423)
+`function` | [gui/bui_load.c:133](../../gui/bui_load.c#L133)
 
 ```c
 void profile_sync(browser_window *w)
@@ -418,7 +197,7 @@ Called after any preference change; with a read-only profile (absent config dir,
 
 ### `remember_visit`
 
-`function` | [gui/bui_load.c:440](../../gui/bui_load.c#L440)
+`function` | [gui/bui_load.c:150](../../gui/bui_load.c#L150)
 
 ```c
 void remember_visit(browser_window *w, const char *url)
@@ -443,7 +222,7 @@ Opt-out via the "Remember history" toggle; internal pages are never recorded. On
 
 ### `bookmark_star_state`
 
-`function` | [gui/bui_load.c:449](../../gui/bui_load.c#L449)
+`function` | [gui/bui_load.c:159](../../gui/bui_load.c#L159)
 
 ```c
 int bookmark_star_state(const browser_window *w)
@@ -467,7 +246,7 @@ The pill's bookmark star: 0 hidden (nothing to bookmark: start page, about:), 1 
 
 ### `proxy`
 
-`function` | [gui/bui_load.c:469](../../gui/bui_load.c#L469)
+`function` | [gui/bui_load.c:179](../../gui/bui_load.c#L179)
 
 ```c
 * and enable each proxy ("1" => the default port);
@@ -489,7 +268,7 @@ The pill's bookmark star: 0 hidden (nothing to bookmark: start page, about:), 1 
 
 ### `init_net_config`
 
-`function` | [gui/bui_load.c:472](../../gui/bui_load.c#L472)
+`function` | [gui/bui_load.c:182](../../gui/bui_load.c#L182)
 
 ```c
 void init_net_config(browser_window *w)
@@ -511,7 +290,7 @@ FREEDOM_TOR_PROXY / FREEDOM_I2P_PROXY set and enable each proxy ("1" => the defa
 
 ### `is_https_url`
 
-`function` | [gui/bui_load.c:482](../../gui/bui_load.c#L482)
+`function` | [gui/bui_load.c:192](../../gui/bui_load.c#L192)
 
 ```c
 int is_https_url(const char *s)
@@ -535,7 +314,7 @@ int is_https_url(const char *s)
 
 ### `host_from_url`
 
-`function` | [gui/bui_load.c:497](../../gui/bui_load.c#L497)
+`function` | [gui/bui_load.c:207](../../gui/bui_load.c#L207)
 
 ```c
 int host_from_url(const char *url, char *out, size_t outsz)
@@ -565,7 +344,7 @@ Returns 0 on parse failure.
 
 ### `input_is_editable`
 
-`function` | [gui/bui_load.c:524](../../gui/bui_load.c#L524)
+`function` | [gui/bui_load.c:234](../../gui/bui_load.c#L234)
 
 ```c
 int input_is_editable(int input_type)
@@ -585,7 +364,7 @@ int input_is_editable(int input_type)
 
 ### `free_images`
 
-`function` | [gui/bui_load.c:538](../../gui/bui_load.c#L538)
+`function` | [gui/bui_load.c:248](../../gui/bui_load.c#L248)
 
 ```c
 void free_images(browser_window *w)
@@ -607,7 +386,7 @@ Releases the decoded image surfaces of the current page and the array.
 
 ### `find_bg_image`
 
-`function` `const` | [gui/bui_load.c:577](../../gui/bui_load.c#L577)
+`function` `const` | [gui/bui_load.c:287](../../gui/bui_load.c#L287)
 
 ```c
 const ui_bg_image *find_bg_image(const browser_window *w, const char *url)
@@ -632,7 +411,7 @@ Matches by URL content, not box identity; see find_image.
 
 ### `set_packed_rgba`
 
-`function` | [gui/bui_load.c:590](../../gui/bui_load.c#L590)
+`function` | [gui/bui_load.c:300](../../gui/bui_load.c#L300)
 
 ```c
 void set_packed_rgba(cairo_t *cr, int col)
@@ -655,7 +434,7 @@ Sets a packed author color whose bits 24..30 carry its transparency (cv_parse_co
 
 ### `image_min_width`
 
-`function` | [gui/bui_load.c:605](../../gui/bui_load.c#L605)
+`function` | [gui/bui_load.c:315](../../gui/bui_load.c#L315)
 
 ```c
 double image_min_width(const rd_doc *doc, const rd_block *blk)
@@ -678,7 +457,7 @@ double image_min_width(const rd_doc *doc, const rd_block *blk)
 
 ### `image_display_size`
 
-`function` | [gui/bui_load.c:618](../../gui/bui_load.c#L618)
+`function` | [gui/bui_load.c:328](../../gui/bui_load.c#L328)
 
 ```c
 int image_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh)
@@ -698,7 +477,7 @@ its own min-width in px, 0 none
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`image_display_size`](#image_display_size) (gui/bui_shared.h:175).
+> **Inherited:** Documentation from [`image_display_size`](#image_display_size) (gui/bui_shared.h:191).
 
 *Calls:* [`image_min_width`](#image_min_width), [`find_image`](gui.bui_shared.h.md#find_image), [`ratio`](src.shims.svg_dom.js.md#ratio)
 
@@ -708,7 +487,7 @@ its own min-width in px, 0 none
 
 ### `placeholder_display_size`
 
-`function` | [gui/bui_load.c:709](../../gui/bui_load.c#L709)
+`function` | [gui/bui_load.c:419](../../gui/bui_load.c#L419)
 
 ```c
 int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w, double *dw, double *dh)
@@ -734,7 +513,7 @@ int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_
 
 ### `rebuild_inputs`
 
-`function` | [gui/bui_load.c:743](../../gui/bui_load.c#L743)
+`function` | [gui/bui_load.c:453](../../gui/bui_load.c#L453)
 
 ```c
 void rebuild_inputs(browser_window *w)
@@ -760,7 +539,7 @@ Aliases the doc blocks (not owned).
 
 ### `refresh_inputs`
 
-`function` | [gui/bui_load.c:775](../../gui/bui_load.c#L775)
+`function` | [gui/bui_load.c:485](../../gui/bui_load.c#L485)
 
 ```c
 void refresh_inputs(browser_window *w, const rd_doc *old_doc)
@@ -785,7 +564,7 @@ A text field is the user's while an event carrying its text is still on the way,
 
 ### `find_input_state`
 
-`function` | [gui/bui_load.c:813](../../gui/bui_load.c#L813)
+`function` | [gui/bui_load.c:523](../../gui/bui_load.c#L523)
 
 ```c
 ui_input_state *find_input_state(browser_window *w, const rd_block *blk)
@@ -808,7 +587,7 @@ The live state for a given doc block, or NULL when it has none.
 
 ### `set_doc`
 
-`function` | [gui/bui_load.c:821](../../gui/bui_load.c#L821)
+`function` | [gui/bui_load.c:531](../../gui/bui_load.c#L531)
 
 ```c
 void set_doc(browser_window *w, rd_doc *d)
@@ -833,7 +612,7 @@ The ONE way the window's document changes: every reassignment advances doc_seria
 
 ### `clear_doc`
 
-`function` | [gui/bui_load.c:829](../../gui/bui_load.c#L829)
+`function` | [gui/bui_load.c:539](../../gui/bui_load.c#L539)
 
 ```c
 void clear_doc(browser_window *w)
@@ -857,7 +636,7 @@ The hovered link and the live form controls alias the doc, so they are cleared t
 
 ### `load_requests_reset`
 
-`function` | [gui/bui_load.c:843](../../gui/bui_load.c#L843)
+`function` | [gui/bui_load.c:553](../../gui/bui_load.c#L553)
 
 ```c
 void load_requests_reset(browser_window *w)
@@ -879,7 +658,7 @@ Drops what a load script asked for that the window has not applied yet.
 
 ### `set_cache`
 
-`function` | [gui/bui_load.c:851](../../gui/bui_load.c#L851)
+`function` | [gui/bui_load.c:561](../../gui/bui_load.c#L561)
 
 ```c
 void set_cache(browser_window *w, char *html, size_t len, const char *top)
@@ -906,7 +685,7 @@ Takes ownership of html; copies top.
 
 ### `img_css_w`
 
-`function` | [gui/bui_load.c:871](../../gui/bui_load.c#L871)
+`function` | [gui/bui_load.c:581](../../gui/bui_load.c#L581)
 
 ```c
 uint32_t img_css_w(const tab_image *img)
@@ -928,7 +707,7 @@ A decoded image's size in CSS px: its pixel size over its density.
 
 ### `img_css_h`
 
-`function` | [gui/bui_load.c:872](../../gui/bui_load.c#L872)
+`function` | [gui/bui_load.c:582](../../gui/bui_load.c#L582)
 
 ```c
 uint32_t img_css_h(const tab_image *img)
@@ -948,7 +727,7 @@ uint32_t img_css_h(const tab_image *img)
 
 ### `surface_from_pixels`
 
-`function` | [gui/bui_load.c:877](../../gui/bui_load.c#L877)
+`function` | [gui/bui_load.c:587](../../gui/bui_load.c#L587)
 
 ```c
 cairo_surface_t *surface_from_pixels(const tab_image *img)
@@ -970,7 +749,7 @@ cairo_surface_t *surface_from_pixels(const tab_image *img)
 
 ### `bui_picture_ratio_only`
 
-`function` | [gui/bui_load.c:904](../../gui/bui_load.c#L904)
+`function` | [gui/bui_load.c:614](../../gui/bui_load.c#L614)
 
 ```c
 int bui_picture_ratio_only(cairo_surface_t *s)
@@ -994,7 +773,7 @@ int bui_picture_ratio_only(cairo_surface_t *s)
 
 ### `fetch_follow_navigable`
 
-`function` | [gui/bui_load.c:941](../../gui/bui_load.c#L941)
+`function` | [gui/bui_load.c:651](../../gui/bui_load.c#L651)
 
 ```c
 sf_status fetch_follow_navigable(const char *url, sf_config *cfg, sf_response *out, int *downgraded, int allowlisted)
@@ -1020,7 +799,7 @@ sf_status fetch_follow_navigable(const char *url, sf_config *cfg, sf_response *o
 
 ### `fetch_post_navigable`
 
-`function` | [gui/bui_load.c:947](../../gui/bui_load.c#L947)
+`function` | [gui/bui_load.c:657](../../gui/bui_load.c#L657)
 
 ```c
 sf_status fetch_post_navigable(const char *url, sf_config *cfg, const void *body, size_t body_len, const char *content_type, sf_response *out, int *downgraded, int allowlisted)
@@ -1049,7 +828,7 @@ sf_status fetch_post_navigable(const char *url, sf_config *cfg, const void *body
 
 ### `page_host_allowlisted`
 
-`function` | [gui/bui_load.c:971](../../gui/bui_load.c#L971)
+`function` | [gui/bui_load.c:681](../../gui/bui_load.c#L681)
 
 ```c
 int page_host_allowlisted(const browser_window *w)
@@ -1073,7 +852,7 @@ int page_host_allowlisted(const browser_window *w)
 
 ### `ui_set_operator_insecure`
 
-`function` | [gui/bui_load.c:980](../../gui/bui_load.c#L980)
+`function` | [gui/bui_load.c:690](../../gui/bui_load.c#L690)
 
 ```c
 void ui_set_operator_insecure(int on)
@@ -1093,7 +872,7 @@ void ui_set_operator_insecure(int on)
 
 ### `apply_operator_override`
 
-`function` | [gui/bui_load.c:981](../../gui/bui_load.c#L981)
+`function` | [gui/bui_load.c:691](../../gui/bui_load.c#L691)
 
 ```c
 void apply_operator_override(sf_config *cfg)
@@ -1113,7 +892,7 @@ void apply_operator_override(sf_config *cfg)
 
 ### `net_ctx_lock`
 
-`function` | [gui/bui_load.c:1023](../../gui/bui_load.c#L1023)
+`function` | [gui/bui_load.c:733](../../gui/bui_load.c#L733)
 
 ```c
 void net_ctx_lock(browser_window *w)
@@ -1133,7 +912,7 @@ the window is gone (under g_net_mu)
 
 ### `net_ctx_unlock`
 
-`function` | [gui/bui_load.c:1024](../../gui/bui_load.c#L1024)
+`function` | [gui/bui_load.c:734](../../gui/bui_load.c#L734)
 
 ```c
 void net_ctx_unlock(browser_window *w)
@@ -1151,7 +930,7 @@ void net_ctx_unlock(browser_window *w)
 
 ### `net_host_refused`
 
-`function` | [gui/bui_load.c:1026](../../gui/bui_load.c#L1026)
+`function` | [gui/bui_load.c:736](../../gui/bui_load.c#L736)
 
 ```c
 int net_host_refused(browser_window *w, const int *alive, const char *url, int page_trusted)
@@ -1172,7 +951,7 @@ Any thread.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`net_host_refused`](#net_host_refused) (gui/bui_shared.h:289).
+> **Inherited:** Documentation from [`net_host_refused`](#net_host_refused) (gui/bui_shared.h:306).
 
 *Calls:* [`hb_check`](src.hostblock.c.md#hb_check), [`hb_check_subresource`](src.hostblock.c.md#hb_check_subresource)
 
@@ -1182,7 +961,7 @@ Any thread.
 
 ### `gui_subresource_fetch`
 
-`function` | [gui/bui_load.c:1367](../../gui/bui_load.c#L1367)
+`function` | [gui/bui_load.c:1091](../../gui/bui_load.c#L1091)
 
 ```c
 int gui_subresource_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype)
@@ -1210,7 +989,7 @@ int gui_subresource_fetch(void *vctx, const char *method, const char *url, const
 
 ### `gui_ext_fetch`
 
-`function` | [gui/bui_load.c:1378](../../gui/bui_load.c#L1378)
+`function` | [gui/bui_load.c:1102](../../gui/bui_load.c#L1102)
 
 ```c
 int gui_ext_fetch(void *vw, const char *page, int (*stop)(void *), void *stop_ctx, const char *me...
@@ -1238,7 +1017,7 @@ xh_net.fetch: a background asks, on its own thread.
 
 ### `gui_net_ctx_free`
 
-`function` | [gui/bui_load.c:1390](../../gui/bui_load.c#L1390)
+`function` | [gui/bui_load.c:1114](../../gui/bui_load.c#L1114)
 
 ```c
 void gui_net_ctx_free(void *p)
@@ -1256,7 +1035,7 @@ void gui_net_ctx_free(void *p)
 
 ### `gui_net_ctx_new`
 
-`function` | [gui/bui_load.c:1397](../../gui/bui_load.c#L1397)
+`function` | [gui/bui_load.c:1122](../../gui/bui_load.c#L1122)
 
 ```c
 gui_net_ctx *gui_net_ctx_new(browser_window *w)
@@ -1278,7 +1057,7 @@ gui_net_ctx *gui_net_ctx_new(browser_window *w)
 
 ### `gui_net_ctx_retire`
 
-`function` | [gui/bui_load.c:1412](../../gui/bui_load.c#L1412)
+`function` | [gui/bui_load.c:1139](../../gui/bui_load.c#L1139)
 
 ```c
 void gui_net_ctx_retire(gui_net_ctx *c)
@@ -1298,7 +1077,7 @@ GUI thread: the page is leaving; requests still in flight are on their own from 
 
 ### `gui_async_fetch`
 
-`function` | [gui/bui_load.c:1419](../../gui/bui_load.c#L1419)
+`function` | [gui/bui_load.c:1146](../../gui/bui_load.c#L1146)
 
 ```c
 int gui_async_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype)
@@ -1326,7 +1105,7 @@ int gui_async_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `hb_is_allowlisted`
 
-`function` | [gui/bui_load.c:1456](../../gui/bui_load.c#L1456)
+`function` | [gui/bui_load.c:1183](../../gui/bui_load.c#L1183)
 
 ```c
 && hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost);
@@ -1346,7 +1125,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 > **Inherited:** Documentation from [`hb_is_allowlisted`](#hb_is_allowlisted) (include/hostblock.h:76).
 
-*Called by:* [`host_list_ensure`](#host_list_ensure), [`page_host_allowlisted`](#page_host_allowlisted), [`prepare_fetch`](#prepare_fetch), [`site_trusted`](#site_trusted)
+*Called by:* [`page_host_allowlisted`](#page_host_allowlisted), [`prepare_fetch`](#prepare_fetch)
 
 ---
 
@@ -1354,7 +1133,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `gui_image_fetch`
 
-`function` | [gui/bui_load.c:1472](../../gui/bui_load.c#L1472)
+`function` | [gui/bui_load.c:1200](../../gui/bui_load.c#L1200)
 
 ```c
 int gui_image_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -1382,7 +1161,7 @@ int gui_image_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `gui_image_fetch_bg`
 
-`function` | [gui/bui_load.c:1485](../../gui/bui_load.c#L1485)
+`function` | [gui/bui_load.c:1213](../../gui/bui_load.c#L1213)
 
 ```c
 int gui_image_fetch_bg(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -1416,7 +1195,7 @@ A local page's images are files, confined to its directory by rd_build.
 
 ### `proceed`
 
-`function` | [gui/bui_load.c:1502](../../gui/bui_load.c#L1502)
+`function` | [gui/bui_load.c:1230](../../gui/bui_load.c#L1230)
 
 ```c
 * may proceed (cfg and pr->allowlisted are then set);
@@ -1436,7 +1215,7 @@ A local page's images are files, confined to its directory by rd_build.
 
 ### `prepare_fetch`
 
-`function` | [gui/bui_load.c:1505](../../gui/bui_load.c#L1505)
+`function` | [gui/bui_load.c:1233](../../gui/bui_load.c#L1233)
 
 ```c
 int prepare_fetch(browser_window *w, const char *url, sf_config *cfg, fetch_prep *pr)
@@ -1481,7 +1260,7 @@ Returns nonzero when the fetch may proceed (cfg and pr->allowlisted are then set
 
 ### `EXT_INITIATOR`
 
-`macro` | [gui/bui_load.c:1080](../../gui/bui_load.c#L1080)
+`macro` | [gui/bui_load.c:801](../../gui/bui_load.c#L801)
 
 ```c
 #define EXT_INITIATOR
@@ -1497,7 +1276,7 @@ The initiator of an extension's own requests: a name that is never local nor any
 
 ### `SUB_REDIRECT`
 
-`macro` | [gui/bui_load.c:1199](../../gui/bui_load.c#L1199)
+`macro` | [gui/bui_load.c:921](../../gui/bui_load.c#L921)
 
 ```c
 #define SUB_REDIRECT

@@ -2,12 +2,13 @@
 
 Commit subjects between tags, by `make changelog`.
 
-## Unreleased
+## 0.0.87 (2026-12-26)
 
+- test: now storege survives the next page securely, others tabs or pages non't see the others storages (129ca6ff)
 - some bug fixing (8ba8dedc)
 - now google play videos :D (3ca6296a)
 
-_480 source files, 2 regenerated._
+_573 source files, 1174 regenerated._
 
 ## 0.0.86 (2026-12-24)
 

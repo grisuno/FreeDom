@@ -1,6 +1,61 @@
 # Subsystem: src (page 3 of 22)
 Previous: [KB_src_p2.md](KB_src_p2.md)
 
+## src/csp_match.c
+- Doc: split_host: for (size_t i = 0; i < a.n; ++i) if (lower(a.p[i]) != lower(b.p[i])) return 0...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `url_parts` (struct, line 11)
+  - `url_ask` (struct, line 170)
+  - `inline_ask` (struct, line 196)
+  - `path` (type_alias, line 10) `typedef struct url_parts { span scheme, host, port, path;`
+  - `k` (type_alias, line 169) `typedef struct url_ask { cspm_kind k;`
+  - `k` (type_alias, line 195) `typedef struct inline_ask { cspm_kind k;`
+  - `same_ci` (function, line 23) `static int same_ci(span a, span b)`
+  - `find_char` (function, line 30) `static size_t find_char(span s, char c)`
+  - `cut` (function, line 36) `static span cut(span s, size_t from, size_t to)`
+  - `split_host` (function, line 39) `static void split_host(span a, span *host, span *port)`
+  - `split_url` (function, line 46) `static int split_url(const char *u, url_parts *o)`
+  - `scheme_ok` (function, line 69) `static int scheme_ok(span want, span have)`
+  - `default_port` (function, line 76) `static const char *default_port(span scheme)`
+  - `port_ok` (function, line 80) `static int port_ok(span want, const url_parts *u)`
+  - `host_ok` (function, line 87) `static int host_ok(span want, span have)`
+  - `hex` (function, line 96) `static int hex(char c)`
+  - `path_byte` (function, line 99) `static int path_byte(span s, size_t *i)`
+  - `path_ok` (function, line 108) `static int path_ok(span want, span have)`
+  - `self_ok` (function, line 116) `static int self_ok(const url_parts *self, const url_parts *u)`
+  - `source_ok` (function, line 123) `static int source_ok(span t, const url_parts *u, const url_parts *self, int redirected)`
+  - `nonce_ok` (function, line 139) `static int nonce_ok(span t, const cspm_asker *who)`
+  - `is_hash` (function, line 145) `static int is_hash(span t)`
+  - `hash_ok` (function, line 147) `static int hash_ok(span t, const char *s, size_t n)`
+  - `every_policy` (function, line 154) `static int every_policy(const char *list, const char *const *chain, judge_fn judge, const void *ctx)`
+  - `has_token` (function, line 163) `static int has_token(span sources, const char *want)`
+  - `judge_url` (function, line 172) `static int judge_url(span sources, const void *vask)`
+  - `cspm_url_ok` (function, line 187) `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_aske...`
+  - `judge_inline` (function, line 198) `static int judge_inline(span sources, const void *vask)`
+  - `cspm_inline_ok` (function, line 214) `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who)`
+  - `judge_style_attr` (function, line 222) `static int judge_style_attr(span sources, const void *vask)`
+  - `cspm_style_attr_ok` (function, line 235) `int cspm_style_attr_ok(const char *list, const char *s, size_t n)`
+  - `judge_eval` (function, line 240) `static int judge_eval(span sources, const void *wasm)`
+  - `cspm_eval_ok` (function, line 244) `int cspm_eval_ok(const char *list)`
+  - `cspm_wasm_ok` (function, line 245) `int cspm_wasm_ok(const char *list)`
+  - `judge_never` (function, line 249) `static int judge_never(span sources, const void *ctx)`
+  - `cspm_has_ancestors` (function, line 251) `int cspm_has_ancestors(const char *list)`
+  - `cspm_ancestor_ok` (function, line 253) `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)`
+  - `cspm_directive` (function, line 260) `const char *cspm_directive(cspm_kind k)`
+  - `cspm_from_headers` (function, line 262) `char *cspm_from_headers(const char *lines, int *bad)`
+- Depends on: `include/csp_match.h`, `include/sri.h`, `src/csp_internal.h`
+
+## src/csp_request.c
+- Doc: csp_request -- see include/csp_request.h and spec/csp.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `cspr_kind` (function, line 4) `int cspr_kind(rqm_dest d)`
+  - `cspr_admits` (function, line 19) `int cspr_admits(const rqm_ask *a, const char *url, int redirected)`
+- Depends on: `include/csp_request.h`
+
 ## src/css.c
 - Doc: parse_num: Parses a leading non-negative number (digits + optional fraction).
 - Layer: utility
@@ -387,96 +442,6 @@ int interp_border_spacing(...`
   - `CC_CALC_DEPTH` (macro, line 221) `#define CC_CALC_DEPTH`
   - `CC_PI` (macro, line 577) `#define CC_PI`
 - Depends on: `include/css_color.h`
-
-## src/css_computed.c
-- Doc: put_lp: if (alpha_pct == 0) return putf(out, cap, "rgba(%d, %d, %d, 0)", r, g, b); if (alpha_pct...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ccm_prop` (struct, line 351)
-  - `put` (function, line 9) `static size_t put(char *out, size_t cap, const char *s)`
-  - `putf` (function, line 17) `static size_t putf(char *out, size_t cap, const char *fmt, ...)`
-  - `put_rgb` (function, line 26) `static size_t put_rgb(char *out, size_t cap, int rgb, int alpha_pct)`
-  - `put_len` (function, line 37) `static size_t put_len(char *out, size_t cap, int v, const char *unset_text)`
-  - `put_lp` (function, line 43) `static size_t put_lp(char *out, size_t cap, int v, int pm, const char *unset_text)`
-  - `put_enum` (function, line 50) `static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
-        ...`
-  - `ccm_ua_display` (function, line 57) `const char *ccm_ua_display(const char *tag)`
-  - `f_display_own` (function, line 85) `static size_t f_display_own(const ccm_input *in, char *out, size_t cap)`
-  - `f_display` (function, line 110) `static size_t f_display(const ccm_input *in, char *out, size_t cap)`
-  - `f_position` (function, line 121) `static size_t f_position(const ccm_input *in, char *out, size_t cap)`
-  - `f_visibility` (function, line 126) `static size_t f_visibility(const ccm_input *in, char *out, size_t cap)`
-  - `f_float` (function, line 131) `static size_t f_float(const ccm_input *in, char *out, size_t cap)`
-  - `f_clear` (function, line 136) `static size_t f_clear(const ccm_input *in, char *out, size_t cap)`
-  - `f_overflow_x` (function, line 141) `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)`
-  - `f_overflow_y` (function, line 146) `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)`
-  - `f_text_align` (function, line 151) `static size_t f_text_align(const ccm_input *in, char *out, size_t cap)`
-  - `f_box_sizing` (function, line 156) `static size_t f_box_sizing(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_direction` (function, line 161) `static size_t f_flex_direction(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_wrap` (function, line 166) `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)`
-  - `f_justify` (function, line 171) `static size_t f_justify(const ccm_input *in, char *out, size_t cap)`
-  - `f_align_items` (function, line 177) `static size_t f_align_items(const ccm_input *in, char *out, size_t cap)`
-  - `f_cursor` (function, line 183) `static size_t f_cursor(const ccm_input *in, char *out, size_t cap)`
-  - `f_white_space` (function, line 189) `static size_t f_white_space(const ccm_input *in, char *out, size_t cap)`
-  - `f_text_transform` (function, line 194) `static size_t f_text_transform(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_style` (function, line 199) `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_weight` (function, line 203) `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_family` (function, line 210) `static size_t f_font_family(const ccm_input *in, char *out, size_t cap)`
-  - `f_font_size` (function, line 234) `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)`
-  - `f_line_height` (function, line 240) `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)`
-  - `f_color` (function, line 246) `static size_t f_color(const ccm_input *in, char *out, size_t cap)`
-  - `f_background_color` (function, line 251) `static size_t f_background_color(const ccm_input *in, char *out, size_t cap)`
-  - `f_opacity` (function, line 259) `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)`
-  - `f_z_index` (function, line 267) `static size_t f_z_index(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_style` (function, line 272) `static size_t f_border_style(int v, char *out, size_t cap)`
-  - `NAME` (function, line 279) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
-  - `put_size` (function, line 292) `static size_t put_size(char *out, size_t cap, int v, int pm)`
-  - `f_width` (function, line 295) `static size_t f_width(const ccm_input *in, char *out, size_t cap)`
-  - `f_height` (function, line 298) `static size_t f_height(const ccm_input *in, char *out, size_t cap)`
-  - `NAME` (function, line 303) `static size_t NAME(const ccm_input *in, char *out, size_t cap)`
-  - `f_gap` (function, line 313) `static size_t f_gap(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_top_style` (function, line 325) `static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_right_style` (function, line 328) `static size_t f_border_right_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_bottom_style` (function, line 331) `static size_t f_border_bottom_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_border_left_style` (function, line 334) `static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_grow` (function, line 338) `static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_shrink` (function, line 341) `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
-  - `f_flex_basis` (function, line 344) `static size_t f_flex_basis(const ccm_input *in, char *out, size_t cap)`
-  - `ccm_get` (function, line 385) `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
-  - `ccm_property_count` (function, line 400) `size_t ccm_property_count(void)`
-  - `ccm_property_name` (function, line 402) `const char *ccm_property_name(size_t i)`
-  - `LEN_FIELD` (macro, line 278) `#define LEN_FIELD(NAME, FIELD, UNSET)`
-  - `LP_FIELD` (macro, line 302) `#define LP_FIELD(NAME, FIELD, SLOT, UNSET)`
-  - `CCM_NPROPS` (macro, line 383) `#define CCM_NPROPS`
-- Depends on: `include/css_computed.h`
-
-## src/css_computed_more.c
-- Doc: wr: back to run its effects (transform, transitions, shadows, backgrounds).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wr` (struct, line 17)
-  - `kw` (struct, line 44)
-  - `__attribute__` (function, line 19) `__attribute__((format(printf, 2, 3)))
-static void add(wr *w, const char *fmt, ...)`
-  - `neg` (function, line 30) `static int neg(int v)`
-  - `colour` (function, line 33) `static void colour(wr *w, int c)`
-  - `text_colour` (function, line 39) `static int text_colour(const ccm_input *in)`
-  - `at` (function, line 110) `static int at(const css_style *s, size_t off)`
-  - `lp` (function, line 113) `static void lp(wr *w, int px, int pm)`
-  - `transform` (function, line 121) `static void transform(const ccm_input *in, wr *w)`
-  - `ccm_matrix` (function, line 132) `size_t ccm_matrix(char *out, size_t cap, const cmo_vals *v, double bw, double bh)`
-  - `shadow_layer` (function, line 146) `static void shadow_layer(wr *w, int c, const int v[4], int inset)`
-  - `box_shadow` (function, line 152) `static void box_shadow(const css_style *s, wr *w)`
-  - `filter` (function, line 160) `static void filter(const css_style *s, wr *w)`
-  - `background_image` (function, line 175) `static void background_image(const css_style *s, wr *w)`
-  - `tracks` (function, line 197) `static void tracks(wr *w, int n, const int *t)`
-  - `flow_relative` (function, line 205) `static int flow_relative(const ccm_input *in, const char *prop, char *out, size_t cap, size_t *n)`
-  - `special` (function, line 233) `static int special(const ccm_input *in, const char *p, wr *w)`
-  - `ccm_more` (function, line 291) `size_t ccm_more(const ccm_input *in, const char *prop, char *out, size_t cap)`
-  - `AT` (macro, line 45) `#define AT(f)`
-  - `IS` (macro, line 235) `#define IS(x)`
-- Depends on: `include/css_computed.h`
 
 
 Next: [KB_src_p4.md](KB_src_p4.md)

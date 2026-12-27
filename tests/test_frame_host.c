@@ -21,6 +21,7 @@
 #include "media_frames.h"
 #include "tiny_mp4.h"
 #include "msg_port.h"
+#include "req_meta.h"
 #include "tab.h"
 
 static const char TOP_PAGE[] =
@@ -84,6 +85,49 @@ static int btn_fetch(void *ctx, const char *method, const char *url, const char 
     *oct = strdup("text/html");
     *st = 200;
     return 0;
+}
+
+/* Who embeds a frame asks for it, under its own policies (spec/csp.md). */
+static char g_asker[512];
+static int nest_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                      int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    const rqm_ask a = rqm_get_ask();
+    size_t n = strlen(g_asker);
+    (void)snprintf(g_asker + n, sizeof g_asker - n, "%s<%s|%s|%d|%d|%d\n", url, a.initiator, a.csp != NULL ? a.csp : "-", a.rpolicy, a.own_rp,
+                   (int)a.dest);
+    *ob = strdup(strstr(url, "/outer") != NULL
+        ? "<html><head><meta http-equiv=Content-Security-Policy content=\"img-src 'self'\"></head><body><iframe src='https://in.test/inner'></iframe></body></html>"
+        : "<html><body>in</body></html>");
+    *ol = strlen(*ob);
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static void test_the_embedder_asks(void **state) {
+    (void)state;
+    static const char HTML[] = "<html><body><iframe referrerpolicy=no-referrer src='https://out.test/outer'></iframe></body></html>";
+    char want[512];
+    tab *top = NULL;
+    tab_page p;
+    g_asker[0] = '\0';
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", nest_fetch, NULL, on_top_msg, NULL);
+    assert_non_null(h);
+    char csp[] = "font-src 'none'";
+    assert_int_equal(fh_set_policy(h, csp, RQM_RP_ORIGIN), 0);
+    csp[0] = '#';                                      /* it keeps its own copy */
+    assert_int_equal(tab_load_full(top, HTML, sizeof HTML - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < 6; ++i) (void)fh_tick(h, 20);
+    (void)snprintf(want, sizeof want, "https://out.test/outer<https://top.test/|font-src 'none'|%d|1|%d\n"
+                   "https://in.test/inner<https://out.test/outer|img-src 'self'|0|0|%d\n", (int)RQM_RP_ORIGIN, (int)RQM_IFRAME, (int)RQM_IFRAME);
+    assert_string_equal(g_asker, want);
+    fh_free(h);
+    tab_close(top);
 }
 
 static uint32_t g_next_uid, g_sink_uid, g_gone_uid;
@@ -428,14 +472,25 @@ static void test_frame_keeps_the_requested_fragment(void **state) {
 
 /* --- section 12: a frame as the target of links and forms, and a frame that navigates itself --- */
 static char g_reqs[8][256];
-static int  g_nreq;
+static int  g_nreq, g_next_rp, g_apart;
+static char g_who[8][128];
 
 static int target_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
                         int *st, char **ob, size_t *ol, char **oct) {
     (void)ctx;
+    if (g_nreq < 8) snprintf(g_who[g_nreq], sizeof g_who[0], "%s%s", rqm_get_ask().opaque ? "opaque " : "", rqm_get_ask().initiator != NULL ? rqm_get_ask().initiator : "?");
     if (g_nreq < 8) snprintf(g_reqs[g_nreq++], sizeof g_reqs[0], "%s %s %.*s", method, url, (int)bl, body != NULL ? body : "");
     const char *html = "<html><body><script>parent.postMessage(location.href,'*');</script></body></html>";
     if (strstr(url, "/self") != NULL) html = "<html><body><script>location.href='/next?x=1';</script></body></html>";
+    if (g_nreq > 0 && rqm_get_ask().apart) g_apart |= 1 << (g_nreq - 1);
+    if (strstr(url, "/nest") != NULL) html = "<html><body><iframe src=\"https://top.test/inner\"></iframe></body></html>";
+    if (strstr(url, "/inner") != NULL) html = "<html><body><script>fetch('/data');</script></body></html>";
+    if (strstr(url, "/adds") != NULL)
+        html = "<html><body><script>setTimeout(function(){var e=document.createElement('iframe');e.src='https://w.test/added';document.body.appendChild(e)},5);</script></body></html>";
+    if (strstr(url, "/added") != NULL) html = "<html><body><script>setTimeout(function(){fetch('/ran')},5);</script></body></html>";
+    if (strstr(url, "/later") != NULL)
+        html = "<html><body><a id=k rel=noreferrer href=/next>x</a><script>setTimeout(function(){document.getElementById('k').click()},5);</script></body></html>";
+    if (strstr(url, "/next") != NULL) g_next_rp = rqm_get_ask().own_rp;
     if (strstr(url, "/form") != NULL)
         html = "<html><body><form method=post action=/login><input name=u value=ana></form>"
                "<script>document.forms[0].submit();</script></body></html>";
@@ -458,6 +513,50 @@ static fh_host *target_case(const char *page, tab **top, int ticks) {
     tab_page_free(&p);
     for (int i = 0; i < ticks; ++i) (void)fh_tick(h, 16);
     return h;
+}
+
+/* --- section 16: <iframe srcdoc> --- */
+static void srcdoc_case(const char *page, const char *csp, const char *said, int asks, const char *who) {
+    g_nlog = 0; g_nreq = 0;
+    memset(g_who, 0, sizeof g_who);
+    tab *top = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/dir/page", target_fetch, NULL, on_top_msg, NULL);
+    assert_int_equal(fh_set_policy(h, csp, RQM_RP_UNSET), 0);
+    assert_int_equal(tab_load_full(top, page, strlen(page), "https://top.test/dir/page", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < 4; ++i) (void)fh_tick(h, 16);
+    assert_int_equal(g_nlog, said != NULL);
+    if (said != NULL) assert_string_equal(g_log[0], said);
+    assert_int_equal(g_nreq, asks);
+    if (who != NULL) assert_string_equal(g_who[0], who);
+    fh_free(h);
+    tab_close(top);
+}
+
+static void test_srcdoc(void **state) {
+    (void)state;
+#define SAYS "<script>parent.postMessage(document.baseURI,'*')</script>"
+#define DOC(attrs, doc) "<html><body><iframe " attrs " srcdoc=\"" doc "\"></iframe></body></html>"
+    /* the page's origin and base, and nothing fetched: src is not even asked for */
+    srcdoc_case(DOC("src=https://w.test/x", SAYS), NULL, "https://top.test\nc1\n\n\"https://top.test/dir/page\"", 0, NULL);
+    srcdoc_case(DOC("", "<script>fetch('/data')</script>"), NULL, NULL, 1, "https://top.test/dir/page");
+    /* a sandbox takes the origin, or the scripts, away */
+    srcdoc_case(DOC("sandbox=allow-scripts", SAYS), NULL, "null\nc1\n\n\"https://top.test/dir/page\"", 0, NULL);
+    srcdoc_case(DOC("sandbox=allow-scripts", "<script>fetch('/data')</script>"), NULL, NULL, 1, "opaque https://top.test/dir/page");
+    srcdoc_case(DOC("sandbox", SAYS), NULL, NULL, 0, NULL);
+    /* the page's policy is its own: writing a frame is no way round it */
+    srcdoc_case(DOC("", SAYS), "script-src 'self'", NULL, 0, NULL);
+    srcdoc_case(DOC("", "<img src=x: onerror=parent.postMessage(1,'*')>"), "script-src 'self'", NULL, 0, NULL);
+    srcdoc_case(DOC("", SAYS), "sandbox", NULL, 0, NULL);
+    /* its embedder's address is not its own: it never loads the page inside itself */
+    srcdoc_case(DOC("", "<script>location.reload()</script>"), NULL, NULL, 0, NULL);
+    srcdoc_case(DOC("", "<script>location.href='https://w.test/next'</script>"), NULL, "https://w.test\nc1\n\n\"https://w.test/next\"", 1, "https://top.test/dir/page");
+#undef DOC
+#undef SAYS
 }
 
 static void test_form_target_navigates_the_named_frame(void **state) {
@@ -501,6 +600,78 @@ static void test_frame_navigates_itself(void **state) {
     h = target_case("<html><body><iframe src=\"https://w.test/fail\"></iframe></body></html>", &top, 3);
     assert_int_equal(g_nreq, 2);
     assert_int_equal(fh_count(h), 1);                    /* a failed navigation keeps the old document */
+    fh_free(h); tab_close(top);
+}
+
+/* spec/cookie.md 5: who asks decides the cookies, and a frame never asks in the name of the page around it. */
+static void test_a_frame_that_leaves_asks_as_itself(void **state) {
+    (void)state;
+    static const struct { const char *tag, *by; } W[] = {
+        { "<iframe src=\"https://w.test/self\"></iframe>", "https://w.test/self" },
+        { "<iframe src=\"https://w.test/form\"></iframe>", "https://w.test/form" },
+        { "<iframe sandbox=\"allow-scripts allow-forms allow-same-origin\" src=\"https://w.test/self\"></iframe>", "https://w.test/self" },
+        { "<iframe sandbox=\"allow-scripts allow-forms\" src=\"https://w.test/self\"></iframe>", "opaque https://w.test/self" },
+    };
+    for (size_t i = 0; i < sizeof W / sizeof *W; ++i) {
+        tab *top = NULL;
+        fh_host *h = target_case(W[i].tag, &top, 3);
+        assert_int_equal(g_nreq, 2);
+        assert_string_equal(g_who[0], "https://top.test/");
+        assert_string_equal(g_who[1], W[i].by);
+        fh_free(h); tab_close(top);
+    }
+}
+
+/* The site framed by a stranger the site frames: its own requests are not the user's either. */
+static void test_a_stranger_in_between_stands_apart(void **state) {
+    (void)state;
+    static const struct { const char *middle; int apart; } W[] = { { "https://w.test/nest", 1 }, { "https://sub.top.test/nest", 0 } };
+    for (size_t i = 0; i < sizeof W / sizeof *W; ++i) {
+        char page[256];
+        tab *top = NULL;
+        g_apart = 0;
+        snprintf(page, sizeof page, "<html><body><iframe src=\"%s\"></iframe></body></html>", W[i].middle);
+        fh_host *h = target_case(page, &top, 2);
+        assert_int_equal(g_nreq, 3);
+        assert_string_equal(g_reqs[1], "GET https://top.test/inner ");
+        assert_string_equal(g_reqs[2], "GET https://top.test/data ");
+        assert_int_equal(g_apart, W[i].apart * 6);      /* the inner document and what it asks; never the middle one */
+        fh_free(h); tab_close(top);
+    }
+}
+
+/* A caller that sleeps for as long as fh_tick says, and for good on -1, still sees it leave. */
+static void test_frame_navigates_from_its_last_timer(void **state) {
+    (void)state;
+    tab *top = NULL;
+    fh_host *h = target_case("<html><body><iframe src=\"https://w.test/later\"></iframe></body></html>", &top, 0);
+    int next = fh_tick(h, 0);
+    for (int i = 0; i < 20 && next >= 0; ++i) next = fh_tick(h, next > 0 ? next : 1);
+    assert_int_equal(g_nreq, 2);
+    assert_string_equal(g_reqs[1], "GET https://w.test/next ");
+    assert_int_equal(g_next_rp, RQM_RP_NO_REFERRER);
+    fh_free(h); tab_close(top);
+}
+
+/* A frame another frame's last timer opened, loaded on its own thread: somebody must come back for it. */
+static void test_a_frame_opened_by_the_last_timer_runs(void **state) {
+    (void)state;
+    tab *top = NULL;
+    fh_host *h = target_case("<html><body></body></html>", &top, 0);
+    fh_set_async(h, 1);
+    tab_page p;
+    static const char PAGE[] = "<html><body><iframe src=\"https://w.test/adds\"></iframe></body></html>";
+    assert_int_equal(tab_load_full(top, PAGE, sizeof PAGE - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    int next = fh_tick(h, 0);
+    for (int i = 0; i < 600 && next >= 0 && g_nreq < 3; ++i) {
+        const struct timespec nap = { 0, 5000000L };
+        (void)nanosleep(&nap, NULL);
+        next = fh_tick(h, 5);
+    }
+    assert_int_equal(g_nreq, 3);
+    assert_string_equal(g_reqs[2], "GET https://w.test/ran ");
     fh_free(h); tab_close(top);
 }
 
@@ -790,6 +961,7 @@ static void test_frame_media_engine_is_balanced(void **state) {
         }
         fh_free(h);
         if (way == 2) sleep_ms(1500);
+        for (int k = 0; k < 200 && atomic_load(&g_eng_close) != atomic_load(&g_eng_open); ++k) sleep_ms(100);   /* ASan is slow */
         assert_int_equal(atomic_load(&g_eng_close), atomic_load(&g_eng_open));
     }
     tab_close(top);
@@ -1190,6 +1362,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_failed_fetch_leaves_no_frame),
         cmocka_unit_test(test_async_frames_load_off_thread),
         cmocka_unit_test(test_bad_args),
+        cmocka_unit_test(test_the_embedder_asks),
         cmocka_unit_test(test_frame_window_click_open_and_message),
         cmocka_unit_test(test_transferred_port_round_trip),
         cmocka_unit_test(test_sibling_frames_by_name),
@@ -1199,12 +1372,17 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_frame_keeps_the_requested_fragment),
         cmocka_unit_test(test_form_target_navigates_the_named_frame),
         cmocka_unit_test(test_frame_navigates_itself),
+        cmocka_unit_test(test_a_stranger_in_between_stands_apart),
+        cmocka_unit_test(test_a_frame_opened_by_the_last_timer_runs),
+        cmocka_unit_test(test_a_frame_that_leaves_asks_as_itself),
+        cmocka_unit_test(test_frame_navigates_from_its_last_timer),
         cmocka_unit_test(test_frame_console_reaches_host_once),
         cmocka_unit_test(test_async_frame_ticks_do_not_block),
         cmocka_unit_test(test_frame_geometry_reaches_frame_js),
         cmocka_unit_test(test_frame_pointer_drag),
         cmocka_unit_test(test_frame_draws_its_video),
         cmocka_unit_test(test_loading_frame_knows_its_box),
+        cmocka_unit_test(test_srcdoc),
         cmocka_unit_test(test_frame_keyboard),
         cmocka_unit_test(test_frame_load_event_reaches_parent),
     };

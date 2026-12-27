@@ -7,6 +7,7 @@
 
 #include "bui_shared.h"
 #include "header_ops.h"
+#include "cookie_jar.h"
 
 
 /* --- page loading --- */
@@ -58,29 +59,6 @@ int build_file_origin(const char *path_or_url, char *out, size_t outsz) {
     return n > 0 && (size_t)n < outsz;
 }
 
-/* Builds the host filter from the user's .conf lists. Privacy by Default: block.conf
- * (a /etc/hosts-format blocklist) blocks trackers/ads and their subdomains; allow.conf
- * re-enables specific (sub)domains and wins over the blocklist. Directories are tried
- * in order -- $FREEDOM_HOSTS_DIR, then ~/.config/freedom, then the lists shipped with the binary (host_conf) --
- * and each that exists is loaded cumulatively. Returns NULL only on OOM (hb_check
- * then treats every host as allowed). */
-hb_set *build_host_filter(void) {
-    hcf_dirs dirs;
-    hcf_search_dirs_from_env(&dirs);
-    return hcf_load_filter(&dirs);
-}
-
-/* Builds the per-host JS allowlist from js.conf (same /etc/hosts format and search
- * order as the host filter). Loaded as HB_LIST_ALLOW so hb_is_allowlisted reports
- * membership (subdomains covered). Returns NULL on OOM (then no host is allowlisted,
- * so under JSP_ALLOWLIST no page runs JS -- fail closed). */
-static hb_set *build_conf_allowlist(const char *fname) {
-    hcf_dirs dirs;
-    hcf_search_dirs_from_env(&dirs);
-    return hcf_load_allowlist(&dirs, fname);
-}
-
-hb_set *build_js_filter(void)          { return build_conf_allowlist("js.conf"); }
 /* No impersonate.conf: third signal is the user flag (FREEDOM_IMPERSONATE=1).
  * allow.conf AND js.conf AND this flag => TLS blend. Default 0 = hardened fallback. */
 int build_impersonate_optin(void) {
@@ -108,274 +86,6 @@ int freedom_write_dir(char *out, size_t cap) {
     if (n <= 0 || (size_t)n >= cap) return -1;
     mkdir(out, 0700);
     return 0;
-}
-
-/* Appends `host` to one of the user's .conf lists in the writable config dir, skipping a
- * duplicate. The host is hostile data with provenance: the pure hostedit validates it
- * fail-closed and builds the line. Touches the file only; reloading the in-memory filter is
- * the caller's job (the one place that knows when it is safe). */
-static int list_append_host(const char *filename, const char *host) {
-    char line[HE_MAX_HOST + 2];
-    if (he_make_line(host, line, sizeof line) != HE_OK) return LIST_ERR_HOST;
-    char dir[PATH_MAX], path[PATH_MAX];
-    if (freedom_write_dir(dir, sizeof dir) != 0) return LIST_ERR_DIR;
-    int pn = snprintf(path, sizeof path, "%s/%s", dir, filename);
-    if (pn <= 0 || (size_t)pn >= sizeof path) return LIST_ERR_PATH;
-    size_t cur_len = 0;
-    uint8_t *cur = read_file_bounded(path, 1u << 20, &cur_len);
-    if (cur != NULL) {
-        char *txt = (cur_len <= (1u << 20)) ? (char *)malloc(cur_len + 1) : NULL;
-        int dup = 0;
-        if (txt != NULL) {
-            memcpy(txt, cur, cur_len);
-            txt[cur_len] = '\0';
-            dup = he_text_has_host(txt, host);
-            free(txt);
-        }
-        free(cur);
-        if (dup) return LIST_DUPLICATE;
-    }
-    int fd = open(path, O_WRONLY | O_CREAT | O_APPEND, 0600);
-    if (fd < 0 || write(fd, line, strlen(line)) != (ssize_t)strlen(line)) {
-        if (fd >= 0) close(fd);
-        return LIST_ERR_WRITE;
-    }
-    close(fd);
-    return LIST_APPENDED;
-}
-
-/* The whole of one of the user's lists, NUL-terminated ("" when there is none). NULL: unreadable or OOM. */
-static char *list_text(const char *path) {
-    size_t len = 0;
-    uint8_t *raw = read_file_bounded(path, HCF_MAX_FILE_BYTES, &len);
-    if (raw == NULL && access(path, F_OK) == 0) return NULL;   /* there, but not readable: never replaced */
-    char *txt = (len <= HCF_MAX_FILE_BYTES) ? (char *)malloc(len + 1) : NULL;
-    if (txt != NULL) {
-        if (raw != NULL) memcpy(txt, raw, len);
-        txt[raw != NULL ? len : 0] = '\0';
-    }
-    free(raw);
-    return txt;
-}
-
-/* Replaces path with txt: a temporary beside it, then rename. */
-static int list_replace(const char *path, const char *txt) {
-    char tmp[PATH_MAX + 8];
-    int n = snprintf(tmp, sizeof tmp, "%s.XXXXXX", path);
-    if (n <= 0 || (size_t)n >= sizeof tmp) return LIST_ERR_PATH;
-    int fd = mkostemp(tmp, O_CLOEXEC);                /* 0600 */
-    if (fd < 0) return LIST_ERR_WRITE;
-    size_t left = strlen(txt);
-    const char *p = txt;
-    while (left > 0) {
-        ssize_t w = write(fd, p, left);
-        if (w < 0 && errno == EINTR) continue;
-        if (w <= 0) break;
-        p += w;
-        left -= (size_t)w;
-    }
-    int ok = (left == 0 && fsync(fd) == 0);
-    ok = (close(fd) == 0) && ok;
-    if (ok && rename(tmp, path) == 0) return LIST_APPENDED;
-    unlink(tmp);
-    return LIST_ERR_WRITE;
-}
-
-static void reload_host_list(browser_window *w, int sel) {
-    net_ctx_lock(w);   /* the live page's deferred requests read the lists (gui_async_fetch) */
-    if (sel == HOSTLIST_JS) {
-        hb_free(w->js_hosts);
-        w->js_hosts = build_js_filter();
-    } else {
-        hb_free(w->hosts);
-        w->hosts = build_host_filter();
-        hb_refuse_google(w->hosts, w->prefs.refuse_google);
-    }
-    net_ctx_unlock(w);
-    if (sel == HOSTLIST_ALLOW) load_favorites(w);  /* refresh omnibox favorites */
-}
-
-static int rewrite_list(const char *file, const char *host, he_edit op) {
-    char real[PATH_MAX];                              /* a linked list keeps its link */
-    const char *path = realpath(file, real) != NULL ? real : file;
-    char *old = list_text(path);
-    if (old == NULL) return LIST_ERR_WRITE;
-    size_t cap = strlen(old) + strlen(host) + 4;
-    char *now = (char *)malloc(cap);
-    int r = LIST_ERR_WRITE;
-    if (now != NULL) {
-        he_status st = he_rewrite(old, host, op, now, cap);
-        r = st == HE_OK ? list_replace(path, now) : st == HE_ERR_INVALID_HOST ? LIST_ERR_HOST : LIST_ERR_WRITE;
-    }
-    free(now);
-    free(old);
-    return r;
-}
-
-/* Adds host to one of the lists, or takes it out of it, and reloads the filter. A host a
- * read-only list still carries after that is taken out with "!host" (spec/hostblock.md). */
-int host_list_edit(browser_window *w, int sel, const char *host, int add) {
-    const char *file = (sel == HOSTLIST_BLOCK) ? "block.conf" : (sel == HOSTLIST_ALLOW) ? "allow.conf" : "js.conf";
-    hb_list side = (sel == HOSTLIST_BLOCK) ? HB_LIST_BLOCK : HB_LIST_ALLOW;
-    char line[HE_MAX_HOST + 2], dir[PATH_MAX], path[PATH_MAX];
-    if (he_make_line(host, line, sizeof line) != HE_OK) return LIST_ERR_HOST;
-    if (add && hb_lists(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, side, host)) return LIST_DUPLICATE;
-    if (freedom_write_dir(dir, sizeof dir) != 0) return LIST_ERR_DIR;
-    int n = snprintf(path, sizeof path, "%s/%s", dir, file);
-    if (n <= 0 || (size_t)n >= sizeof path) return LIST_ERR_PATH;
-    int r = rewrite_list(path, host, add ? HE_EDIT_ADD : HE_EDIT_DROP);
-    if (r != LIST_APPENDED) return r;
-    reload_host_list(w, sel);
-    if (!add && hb_lists(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, side, host)) {
-        r = rewrite_list(path, host, HE_EDIT_OFF);
-        reload_host_list(w, sel);
-    }
-    return r;
-}
-
-int host_list_ensure(browser_window *w, int sel, const char *host, int *added) {
-    if (hb_is_allowlisted(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, host)) return 0;
-    int r = host_list_edit(w, sel, host, 1);
-    if (r == LIST_APPENDED) *added = 1;
-    return (r == LIST_APPENDED || r == LIST_DUPLICATE) ? 0 : -1;
-}
-
-int site_trusted(const browser_window *w, const char *host) {
-    return hb_is_allowlisted(w->hosts, host) && hb_is_allowlisted(w->js_hosts, host);
-}
-
-/* Takes off a list the entry that covers host: itself or a domain above it. */
-static int host_list_uncover(browser_window *w, int sel, const char *host) {
-    for (const char *d = host; d != NULL && hb_is_allowlisted(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, host);) {
-        if (hb_lists(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, HB_LIST_ALLOW, d) && host_list_edit(w, sel, d, 0) != LIST_APPENDED)
-            return -1;
-        d = strchr(d, '.');
-        if (d != NULL) ++d;
-    }
-    return hb_is_allowlisted(sel == HOSTLIST_JS ? w->js_hosts : w->hosts, host) ? -1 : 0;
-}
-
-int site_trust(browser_window *w, const char *host, int on) {
-    char msg[HE_MAX_HOST + 96];
-    int ok, allow_new = 0, js_new = 0;
-    if (on) {
-        ok = host_list_ensure(w, HOSTLIST_ALLOW, host, &allow_new) == 0 && host_list_ensure(w, HOSTLIST_JS, host, &js_new) == 0;
-        if (!ok && allow_new) (void)host_list_edit(w, HOSTLIST_ALLOW, host, 0);
-    } else {                                     /* JavaScript first: what is left if the other fails is the lesser grant */
-        ok = host_list_uncover(w, HOSTLIST_JS, host) == 0;
-        ok = host_list_uncover(w, HOSTLIST_ALLOW, host) == 0 && ok;
-    }
-    snprintf(msg, sizeof msg, !ok ? "%s: the site lists could not be written." : on ? "%s is a trusted site now."
-                                                                                    : "%s is no longer a trusted site.", host);
-    browser_set_status(&w->bs, msg, now_ms());
-    return ok;
-}
-
-int page_listable_host(const browser_window *w, char *host, size_t cap) {
-    char line[HE_MAX_HOST + 2];
-    return rp_host_of(browser_current_url(&w->bs), host, cap) == 0 && he_make_line(host, line, sizeof line) == HE_OK;
-}
-
-/* Commits the queued auto-allow hosts to allow.conf and reloads the filter. GUI thread only, and
- * only where no fetch thread is alive (after the page's image pass). */
-void aa_commit(browser_window *w) {
-    pthread_mutex_lock(&w->aa_lock);
-    size_t n = w->aa_n;
-    char batch[AA_QUEUE_MAX][HE_MAX_HOST + 1];
-    memcpy(batch, w->aa_host, n * sizeof batch[0]);
-    w->aa_n = 0;
-    pthread_mutex_unlock(&w->aa_lock);
-    if (getenv("FREEDOM_TRACE_FETCH") != NULL && n != 0)
-        fprintf(stderr, "aa[commit] %zu queued\n", n);
-    if (n == 0) return;
-    size_t added = 0;
-    char names[200];
-    names[0] = '\0';
-    for (size_t i = 0; i < n; ++i) {
-        if (list_append_host("allow.conf", batch[i]) != LIST_APPENDED) continue;
-        if (added < 3) {
-            size_t used = strlen(names);
-            size_t space = sizeof names - used;
-            int r = snprintf(names + used, space, "%s%.*s", added ? ", " : "",
-                             (int)(HE_MAX_HOST), batch[i]);
-            if (r < 0 || (size_t)r >= space) names[used] = '\0';   /* does not fit: leave it out */
-        }
-        ++added;
-    }
-    if (added == 0) return;
-    reload_host_list(w, HOSTLIST_ALLOW);
-    char msg[300];
-    snprintf(msg, sizeof msg, "Auto-allowed %zu host%s: %s%s", added, added == 1 ? "" : "s",
-             names, added > 3 ? ", ..." : "");
-    browser_set_status(&w->bs, msg, now_ms());
-}
-
-/* Appends the current page's host to one of the user's .conf lists (block/allow/js),
- * then reloads the in-memory filter so it applies. Feedback goes through the status toast. */
-int add_current_host_to_list(browser_window *w, int sel) {
-    const char *filename = (sel == HOSTLIST_BLOCK) ? "block.conf"
-                         : (sel == HOSTLIST_ALLOW) ? "allow.conf" : "js.conf";
-    w->menu_open = 0;
-    char host[HE_MAX_HOST + 1];
-    if (rp_host_of(browser_current_url(&w->bs), host, sizeof host) != 0) {
-        browser_set_status(&w->bs, "Cannot edit lists: this page has no host.", now_ms());
-        return 0;
-    }
-    char msg[HE_MAX_HOST + 80];
-    int r = host_list_edit(w, sel, host, 1);
-    if (r == LIST_DUPLICATE) {
-        snprintf(msg, sizeof msg, "%s is already in %s.", host, filename);
-        browser_set_status(&w->bs, msg, now_ms());
-        return 0;
-    }
-    if (r != LIST_APPENDED) {
-        browser_set_status(&w->bs,
-            r == LIST_ERR_HOST ? "Cannot edit lists: invalid host."
-          : r == LIST_ERR_DIR  ? "Cannot edit lists: no writable config dir."
-          : r == LIST_ERR_PATH ? "Cannot edit lists: path too long."
-                               : "Cannot edit lists: write failed.", now_ms());
-        return 0;
-    }
-    snprintf(msg, sizeof msg, "Added %s to %s. Reload to apply.", host, filename);
-    browser_set_status(&w->bs, msg, now_ms());
-    render_current(w);
-    return 1;
-}
-
-/* Concatenates the allow.conf bodies along the same search path build_host_filter
- * uses into one string: the omnibox "favorites". Frees any previous value. Best-effort
- * (a missing/oversized file is skipped); on OOM favorites stays NULL (no suggestions). */
-void load_favorites(browser_window *w) {
-    free(w->favorites);
-    w->favorites = NULL;
-    char *acc = (char *)malloc(1);
-    if (acc == NULL) return;
-    acc[0] = '\0';
-    size_t len = 0;
-
-    hcf_dirs hd;
-    hcf_search_dirs_from_env(&hd);
-    const int nd = (int)hd.n;
-    for (int i = 0; i < nd; ++i) {
-        char path[PATH_MAX];
-        int n = snprintf(path, sizeof path, "%s/allow.conf", hd.path[i]);
-        if (n <= 0 || (size_t)n >= sizeof path) continue;
-        size_t flen = 0;
-        char *txt = read_file(path, &flen);
-        if (txt == NULL) continue;
-        if (len + flen + 2 > len && len + flen + 2 <= (1u << 20)) {
-            char *na = (char *)realloc(acc, len + flen + 2);
-            if (na != NULL) {
-                acc = na;
-                memcpy(acc + len, txt, flen);
-                len += flen;
-                acc[len++] = '\n';
-                acc[len] = '\0';
-            }
-        }
-        free(txt);
-    }
-    w->favorites = acc;
 }
 
 /* Recomputes the omnibox autocomplete suggestions for the current URL-bar text. Shown
@@ -1049,19 +759,30 @@ static int gui_sub_own(gui_sub_prep *p) {
 
 /* Who asks: the document the caller published (an iframe's, spec/req_meta.md) or the page itself.
  * One that does not fit is asked as its origin, never left out: net_guard needs an initiator. */
-static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_rpolicy) {
+static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted) {
     rqm_ask ask = rqm_get_ask();
     int own = (ask.initiator != NULL && ask.initiator[0] != '\0');
     const char *from = own ? ask.initiator : top;
     p->cfg.dest = ask.dest;
     p->cfg.share_referrer = trusted;
-    p->cfg.referrer_policy = own ? ask.rpolicy : top_rpolicy;
+    p->cfg.referrer_policy = rqm_ask_rpolicy(&ask, own ? ask.rpolicy : p->top_rpolicy);
     size_t n = strlen(from);
     if (n < sizeof p->from) memcpy(p->from, from, n + 1);
     else if (rqm_origin_of(from, p->from, sizeof p->from) != 0) p->from[0] = '\0';
     p->cfg.referrer_url = p->from;
+    p->ask = ask;
+    p->ask.initiator = p->from;
+    if (!own) p->ask.csp = p->top_csp;
+    p->cfg.opaque = own && ask.opaque;
+    p->cfg.apart = own && ask.apart;
     if (rqm_origin_of(top, p->top, sizeof p->top) != 0) p->top[0] = '\0';
     p->cfg.top_url = p->top;
+}
+
+/* The cache of the page's site. What a stranger inside it asks of that site is not kept: it must not meet what was
+ * answered to the user's session. */
+static void sub_partition(gui_sub_prep *p, const char *top, const char *url) {
+    if (rp_host_of(top, p->part, sizeof p->part) != 0 || cj_foreign(url, p->top, p->from, p->cfg.opaque || p->cfg.apart)) p->part[0] = '\0';
 }
 
 /* An extension's own page asks (spec/ext_pages.md): gui_sub_perform serves its package, never
@@ -1149,9 +870,10 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
     cfg.impersonate = ti_should_impersonate(allowlisted,
         hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);
     p->cfg = cfg;
-    gui_sub_from(p, top, trusted, w->cur_rpolicy);
+    gui_sub_from(p, top, trusted);
+    if (!cspr_admits(&p->ask, abs, 0)) return PF_REFUSED;
     p->wx = w->webext;
-    if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
+    sub_partition(p, top, abs);
     return gui_sub_own(p);
 }
 
@@ -1285,7 +1007,7 @@ static int gui_sub_perform(gui_sub_prep *p, const char *top, uint64_t *id, char 
     p->cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
     wxs_hdr_ask hq = { p->wx, p->from[0] ? p->from : NULL, (int)p->cfg.dest };
     ext_hdr_ask hk = { .q = &q, .a = p->wx != NULL ? &hq : NULL, .w = p->w, .alive = p->alive, .page_trusted = p->trusted,
-                       .to = to, .cap = to_cap };
+                       .ask = &p->ask, .to = to, .cap = to_cap };
     p->cfg.hop_cb = ext_hop;
     p->cfg.hop_ctx = &hk;
     if (p->wx != NULL) { p->cfg.hdr_cb = ext_request_headers; p->cfg.hdr_ctx = &hk; }
@@ -1347,13 +1069,15 @@ static int gui_sub_fetch(browser_window *w, gui_net_ctx *c, int image, const cha
             browser_window *bw = c != NULL ? c->w : w;
             p.tab = c != NULL ? c->uid : w->live.uid;
             p.w = bw;
+            p.top_csp = c != NULL ? c->csp : w->cur_csp;
+            p.top_rpolicy = c != NULL ? c->rpolicy : w->cur_rpolicy;
             p.alive = c != NULL ? &c->alive : NULL;
             rc = image ? gui_image_prepare(bw, top, url, &p)
                        : gui_sub_prepare(bw, top, c != NULL ? c->trusted : page_trusted(w),
                                          c != NULL ? c->top_allowed : page_host_allowlisted(w), url, &p);
         }
         if (c != NULL) pthread_mutex_unlock(&g_net_mu);
-        if (rc != 0) return -1;
+        if (rc != 0) return rc;
         if (c != NULL && c->stop != NULL) { p.cfg.cancel_cb = c->stop; p.cfg.cancel_ctx = c->stop_ctx; }
         rc = gui_sub_perform(&p, top, &id, to, sizeof to, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
         if (rc != SUB_REDIRECT) return rc;
@@ -1391,6 +1115,7 @@ void gui_net_ctx_free(void *p) {
     gui_net_ctx *c = (gui_net_ctx *)p;
     if (c == NULL) return;
     free(c->top);
+    free(c->csp);
     free(c);
 }
 
@@ -1399,11 +1124,13 @@ gui_net_ctx *gui_net_ctx_new(browser_window *w) {
     gui_net_ctx *c = (gui_net_ctx *)calloc(1, sizeof *c);
     if (c == NULL) return NULL;
     c->top = strdup(w->cur_top);
-    if (c->top == NULL) { free(c); return NULL; }
+    c->csp = w->cur_csp != NULL ? strdup(w->cur_csp) : NULL;
+    if (c->top == NULL || (w->cur_csp != NULL && c->csp == NULL)) { free(c->top); free(c); return NULL; }
     c->w = w;
     c->uid = w->live.uid;
     c->trusted = page_trusted(w);
     c->top_allowed = page_host_allowlisted(w);
+    c->rpolicy = w->cur_rpolicy;
     c->alive = 1;
     return c;
 }
@@ -1462,10 +1189,11 @@ static int gui_image_prepare(browser_window *w, const char *top, const char *url
               || (rp_host_of(top, phost, sizeof phost) == 0 && hb_is_allowlisted(w->hosts, phost));
     p->cfg.impersonate = ti_should_impersonate(p->relaxed, hb_is_allowlisted(w->js_hosts, host),
                                                w->impersonate_optin);
-    gui_sub_from(p, top, p->trusted, w->cur_rpolicy);
-    p->cfg.dest = RQM_IMAGE;
+    gui_sub_from(p, top, p->trusted);
+    p->cfg.dest = p->ask.dest = RQM_IMAGE;
+    if (!cspr_admits(&p->ask, abs, 0)) return PF_REFUSED;
     p->wx = w->webext;
-    if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
+    sub_partition(p, top, abs);
     return gui_sub_own(p);
 }
 

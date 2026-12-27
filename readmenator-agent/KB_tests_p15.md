@@ -1,6 +1,31 @@
 # Subsystem: tests (page 15 of 15)
 Previous: [KB_tests_p14.md](KB_tests_p14.md)
 
+## tests/test_webfont.c
+- Doc: test_declares_face: "@font-face{font-family:W;src:url(wild.woff2);unicode-range:U+??}"...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_scan_basic_two_formats` (function, line 36) `static void test_scan_basic_two_formats(void **state)`
+  - `test_scan_weight_style` (function, line 55) `static void test_scan_weight_style(void **state)`
+  - `test_scan_local_only_yields_nothing` (function, line 81) `static void test_scan_local_only_yields_nothing(void **state)`
+  - `test_scan_quoted_family_variants` (function, line 92) `static void test_scan_quoted_family_variants(void **state)`
+  - `test_scan_case_and_ws` (function, line 106) `static void test_scan_case_and_ws(void **state)`
+  - `test_scan_hostile_truncations` (function, line 120) `static void test_scan_hostile_truncations(void **state)`
+  - `test_scan_overlong_url_dropped` (function, line 140) `static void test_scan_overlong_url_dropped(void **state)`
+  - `test_supported_format` (function, line 155) `static void test_supported_format(void **state)`
+  - `test_scan_ignores_other_at_rules` (function, line 174) `static void test_scan_ignores_other_at_rules(void **state)`
+  - `test_data_url_decodes_at_scan` (function, line 187) `static void test_data_url_decodes_at_scan(void **state)`
+  - `test_ref_move_transfers_bytes` (function, line 204) `static void test_ref_move_transfers_bytes(void **state)`
+  - `test_name_hash` (function, line 224) `static void test_name_hash(void **state)`
+  - `test_declares_face` (function, line 276) `static void test_declares_face(void **state)`
+  - `test_weight_names` (function, line 286) `static void test_weight_names(void **state)`
+  - `test_new_faces_are_told_once` (function, line 308) `static void test_new_faces_are_told_once(void **state)`
+  - `test_only_the_faces_are_kept` (function, line 327) `static void test_only_the_faces_are_kept(void **state)`
+  - `test_weights_used` (function, line 341) `static void test_weights_used(void **state)`
+  - `main` (function, line 361) `int main(void)`
+- Depends on: `include/webfont.h`
+
 ## tests/test_webfont_load.c
 - Doc: test_b64: if (b == NULL) { fclose(f); return NULL; } if (fread(b, 1, (size_t)sz, f) !=...
 - Layer: testing
@@ -103,7 +128,8 @@ Previous: [KB_tests_p14.md](KB_tests_p14.md)
   - `test_concurrent_callers_share_connections` (function, line 118) `static void test_concurrent_callers_share_connections(void **state)`
   - `test_errors_reach_the_caller` (function, line 133) `static void test_errors_reach_the_caller(void **state)`
   - `test_each_site_has_its_connections` (function, line 146) `static void test_each_site_has_its_connections(void **state)`
-  - `main` (function, line 169) `int main(void)`
+  - `test_forget_closes_what_is_idle` (function, line 169) `static void test_forget_closes_what_is_idle(void **state)`
+  - `main` (function, line 181) `int main(void)`
   - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
   - `THREADS` (macro, line 21) `#define THREADS`
   - `REQUESTS` (macro, line 22) `#define REQUESTS`

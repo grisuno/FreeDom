@@ -1,4 +1,4 @@
-# Subsystem: gui (page 3 of 9)
+# Subsystem: gui (page 3 of 8)
 Previous: [KB_gui_p2.md](KB_gui_p2.md)
 
 ## gui/bui_flow.c
@@ -147,32 +147,32 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `freebug_owns_surface` (function, line 546) `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)`
   - `freebug_is_open` (function, line 550) `int freebug_is_open(const browser_window *w)`
   - `freebug_repl_worker` (function, line 557) `static tab *freebug_repl_worker(browser_window *w)`
-  - `freebug_touch_page` (function, line 598) `void freebug_touch_page(browser_window *w)`
-  - `freebug_pane_refresh` (function, line 611) `static void freebug_pane_refresh(browser_window *w)`
-  - `freebug_set_editor` (function, line 654) `static void freebug_set_editor(freebug_window *fb, const char *s)`
-  - `freebug_pick_eval` (function, line 660) `static char *freebug_pick_eval(browser_window *w, fbp_pick what, long n, double px, double py)`
-  - `freebug_pick` (function, line 678) `static int freebug_pick(browser_window *w, fbp_pick what, long n, double px, double py)`
-  - `freebug_css_cancel` (function, line 700) `static void freebug_css_cancel(freebug_window *fb)`
-  - `freebug_css_reload` (function, line 710) `static void freebug_css_reload(browser_window *w)`
-  - `freebug_css_apply` (function, line 718) `static void freebug_css_apply(browser_window *w, long line, int toggle)`
-  - `freebug_geometry_sent` (function, line 744) `void freebug_geometry_sent(browser_window *w)`
-  - `freebug_idle` (function, line 748) `void freebug_idle(browser_window *w)`
-  - `freebug_css_press` (function, line 756) `static void freebug_css_press(browser_window *w, long line, double col)`
-  - `freebug_script_press` (function, line 773) `static void freebug_script_press(browser_window *w, long line)`
-  - `freebug_set_tab` (function, line 795) `static void freebug_set_tab(browser_window *w, int which)`
-  - `freebug_panes_invalidate` (function, line 814) `void freebug_panes_invalidate(browser_window *w)`
-  - `freebug_debug_changed` (function, line 826) `void freebug_debug_changed(browser_window *w, int was_stopped)`
-  - `freebug_peek` (function, line 840) `int freebug_peek(browser_window *w, dom_node_id node, double x, double y)`
-  - `freebug_inspect` (function, line 845) `void freebug_inspect(browser_window *w, dom_node_id node, double x, double y)`
-  - `freebug_press_line` (function, line 859) `static void freebug_press_line(browser_window *w)`
-  - `freebug_eval` (function, line 879) `static void freebug_eval(browser_window *w)`
-  - `freebug_complete` (function, line 931) `static void freebug_complete(browser_window *w)`
-  - `freebug_handle_key` (function, line 961) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
+  - `freebug_touch_page` (function, line 599) `void freebug_touch_page(browser_window *w)`
+  - `freebug_pane_refresh` (function, line 612) `static void freebug_pane_refresh(browser_window *w)`
+  - `freebug_set_editor` (function, line 655) `static void freebug_set_editor(freebug_window *fb, const char *s)`
+  - `freebug_pick_eval` (function, line 661) `static char *freebug_pick_eval(browser_window *w, fbp_pick what, long n, double px, double py)`
+  - `freebug_pick` (function, line 679) `static int freebug_pick(browser_window *w, fbp_pick what, long n, double px, double py)`
+  - `freebug_css_cancel` (function, line 701) `static void freebug_css_cancel(freebug_window *fb)`
+  - `freebug_css_reload` (function, line 711) `static void freebug_css_reload(browser_window *w)`
+  - `freebug_css_apply` (function, line 719) `static void freebug_css_apply(browser_window *w, long line, int toggle)`
+  - `freebug_geometry_sent` (function, line 745) `void freebug_geometry_sent(browser_window *w)`
+  - `freebug_idle` (function, line 749) `void freebug_idle(browser_window *w)`
+  - `freebug_css_press` (function, line 757) `static void freebug_css_press(browser_window *w, long line, double col)`
+  - `freebug_script_press` (function, line 774) `static void freebug_script_press(browser_window *w, long line)`
+  - `freebug_set_tab` (function, line 796) `static void freebug_set_tab(browser_window *w, int which)`
+  - `freebug_panes_invalidate` (function, line 815) `void freebug_panes_invalidate(browser_window *w)`
+  - `freebug_debug_changed` (function, line 827) `void freebug_debug_changed(browser_window *w, int was_stopped)`
+  - `freebug_peek` (function, line 841) `int freebug_peek(browser_window *w, dom_node_id node, double x, double y)`
+  - `freebug_inspect` (function, line 846) `void freebug_inspect(browser_window *w, dom_node_id node, double x, double y)`
+  - `freebug_press_line` (function, line 860) `static void freebug_press_line(browser_window *w)`
+  - `freebug_eval` (function, line 880) `static void freebug_eval(browser_window *w)`
+  - `freebug_complete` (function, line 932) `static void freebug_complete(browser_window *w)`
+  - `freebug_handle_key` (function, line 962) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
                                const...`
-  - `freebug_pointer_button` (function, line 1018) `void freebug_pointer_button(browser_window *w, uint32_t serial,
+  - `freebug_pointer_button` (function, line 1019) `void freebug_pointer_button(browser_window *w, uint32_t serial,
                                  ...`
-  - `freebug_pointer_motion` (function, line 1053) `void freebug_pointer_motion(browser_window *w)`
-  - `freebug_pointer_axis` (function, line 1075) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
+  - `freebug_pointer_motion` (function, line 1054) `void freebug_pointer_motion(browser_window *w)`
+  - `freebug_pointer_axis` (function, line 1076) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
   - `sees` (function, line 565) `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);`
   - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
   - `FBW_PICK_W` (macro, line 144) `#define FBW_PICK_W`

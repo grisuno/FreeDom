@@ -87,7 +87,7 @@ define SNAP_MAX 512
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_browser.c:53](../../fuzz/fuzz_browser.c#L53)
+`function` | [fuzz/fuzz_browser.c:74](../../fuzz/fuzz_browser.c#L74)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)

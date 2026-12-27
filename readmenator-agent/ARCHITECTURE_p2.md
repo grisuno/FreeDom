@@ -2,6 +2,22 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `include/js_navigation.h` -> `include/js_sandbox.h`
+- `include/js_range.h` -> `include/js_sandbox.h`
+- `include/js_reflect.h` -> `include/js_sandbox.h`
+- `include/js_text.h` -> `include/js_sandbox.h`
+- `include/js_trusted.h` -> `include/js_dom.h`
+- `include/js_trusted.h` -> `include/js_sandbox.h`
+- `include/js_trusted.h` -> `include/web_storage.h`
+- `include/js_url.h` -> `include/js_sandbox.h`
+- `include/js_wasm.h` -> `include/js_dom.h`
+- `include/js_web.h` -> `include/js_sandbox.h`
+- `include/js_webaudio.h` -> `include/js_dom.h`
+- `include/js_webaudio.h` -> `include/js_mse.h`
+- `include/js_webaudio.h` -> `include/media_pcm.h`
+- `include/js_webauthn.h` -> `include/js_sandbox.h`
+- `include/js_webgl.h` -> `include/js_dom.h`
+- `include/media_pcm.h` -> `include/media_frames.h`
 - `include/motion.h` -> `include/css_motion.h`
 - `include/mse_player.h` -> `include/mse_wire.h`
 - `include/mse_wire.h` -> `include/mse_store.h`
@@ -13,6 +29,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `include/page_view.h` -> `include/dom.h`
 - `include/page_view.h` -> `include/html_parse.h`
 - `include/pq_seal.h` -> `include/local_store.h`
+- `include/prefetch.h` -> `include/req_meta.h`
 - `include/pres_hints.h` -> `include/css.h`
 - `include/profile.h` -> `include/local_store.h`
 - `include/profile.h` -> `include/prefs.h`
@@ -23,6 +40,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `include/secure_fetch.h` -> `include/anti_fp.h`
 - `include/secure_fetch.h` -> `include/req_meta.h`
 - `include/sheet_cache.h` -> `include/css.h`
+- `include/subreq_batch.h` -> `include/req_meta.h`
 - `include/svg_paint.h` -> `include/svg_render.h`
 - `include/svg_raster.h` -> `include/image_decode.h`
 - `include/tab.h` -> `include/freebug.h`
@@ -77,6 +95,9 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/canvas2d.c` -> `include/css_values.h`
 - `src/canvas_text.c` -> `include/canvas_text.h`
 - `src/canvas_text_wire.c` -> `include/canvas_text.h`
+- `src/cert_log.c` -> `include/cert_log.h`
+- `src/cert_log_known.c` -> `include/cert_log.h`
+- `src/cert_status.c` -> `include/cert_status.h`
 - `src/chrome_layout.c` -> `include/chrome_layout.h`
 - `src/clip_shape.c` -> `include/clip_shape.h`
 - `src/clip_shape.c` -> `include/css_box.h`
@@ -94,6 +115,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/csp_match.c` -> `include/csp_match.h`
 - `src/csp_match.c` -> `include/sri.h`
 - `src/csp_match.c` -> `src/csp_internal.h`
+- `src/csp_request.c` -> `include/csp_request.h`
 - `src/css.c` -> `src/css_internal.h`
 - `src/css_atrule.c` -> `include/css.h`
 - `src/css_atrule.c` -> `include/css_atrule.h`
@@ -261,6 +283,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/frame_host.c` -> `include/freebug.h`
 - `src/frame_host.c` -> `include/link_nav.h`
 - `src/frame_host.c` -> `include/req_meta.h`
+- `src/frame_host.c` -> `include/request_policy.h`
 - `src/frame_host.c` -> `include/url.h`
 - `src/frame_host.c` -> `include/video_scan.h`
 - `src/frame_host.c` -> `include/webext_store.h`
@@ -270,6 +293,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/freebug.c` -> `include/freebug.h`
 - `src/freedom.c` -> `include/csp.h`
 - `src/freedom.c` -> `include/csp_match.h`
+- `src/freedom.c` -> `include/csp_request.h`
 - `src/freedom.c` -> `include/dom_debug.h`
 - `src/freedom.c` -> `include/download.h`
 - `src/freedom.c` -> `include/ext_api.h`
@@ -332,10 +356,12 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/http_cache.c` -> `include/pq_seal.h`
 - `src/identity.c` -> `include/anti_fp.h`
 - `src/identity.c` -> `include/identity.h`
+- `src/idle_lock.c` -> `include/idle_lock.h`
 - `src/image_decode.c` -> `include/image_decode.h`
 - `src/image_loader.c` -> `include/data_url.h`
 - `src/image_loader.c` -> `include/freedom_config.h`
 - `src/image_loader.c` -> `include/image_loader.h`
+- `src/image_loader.c` -> `include/req_meta.h`
 - `src/img_memo.c` -> `include/img_memo.h`
 - `src/import_map.c` -> `include/import_map.h`
 - `src/inner_scroll.c` -> `include/inner_scroll.h`
@@ -470,31 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_intl.c` -> `include/js_intl.h`
 - `src/js_link.c` -> `include/js_link.h`
 - `src/js_link.c` -> `include/js_sandbox.h`
-- `src/js_link.c` -> `src/js_native_internal.h`
-- `src/js_location.c` -> `include/js_dom.h`
-- `src/js_location.c` -> `include/scroll_req.h`
-- `src/js_location.c` -> `include/url.h`
-- `src/js_location.c` -> `src/js_location_internal.h`
-- `src/js_location.c` -> `src/js_native_internal.h`
-- `src/js_media.c` -> `include/js_media.h`
-- `src/js_media.c` -> `include/js_sandbox.h`
-- `src/js_media.c` -> `include/media_probe.h`
-- `src/js_media.c` -> `src/js_native_internal.h`
-- `src/js_mse.c` -> `include/fmp4.h`
-- `src/js_mse.c` -> `include/js_mse.h`
-- `src/js_mse.c` -> `include/js_sandbox.h`
-- `src/js_mse.c` -> `include/mp4_remux.h`
-- `src/js_mse.c` -> `src/js_native_internal.h`
-- `src/js_named.c` -> `include/dom.h`
-- `src/js_named.c` -> `include/js_dom.h`
-- `src/js_named.c` -> `include/js_named.h`
-- `src/js_named.c` -> `src/js_native_internal.h`
-- `src/js_native.c` -> `include/css.h`
-- `src/js_native.c` -> `include/js_idl.h`
-- `src/js_native.c` -> `include/js_native.h`
-- `src/js_native.c` -> `src/js_idl_len.inc`
-- `src/js_native.c` -> `src/js_idl_parent.inc`
-- `src/js_native.c` -> `src/js_native_internal.h`
-- `src/js_navigation.c` -> `include/js_navigation.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

@@ -51,7 +51,7 @@ tab_child_base.c: the document base URL (HTML 2.4.3), and what leaves the worker
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`child_base`](#child_base) (src/tab_internal.h:478).
+> **Inherited:** Documentation from [`child_base`](#child_base) (src/tab_internal.h:489).
 
 *Calls:* [`dom_live_by_tag`](src.dom.c.md#dom_live_by_tag), [`dom_mutation_count`](src.dom.c.md#dom_mutation_count), [`tab_url_resolve`](src.tab_internal.h.md#tab_url_resolve)
 

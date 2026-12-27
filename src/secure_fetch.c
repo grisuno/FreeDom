@@ -22,6 +22,7 @@
 #include "header_ops.h"
 #include "net_guard.h"
 #include "wire_tls.h"
+#include "cert_status.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -33,6 +34,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 
+#include <malloc.h>
 #include <curl/curl.h>
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
@@ -64,6 +66,23 @@ static int ci_starts_with(const char *haystack, const char *prefix) {
 }
 
 /* Case-insensitive index of needle in haystack, or -1. */
+/* What libcurl frees held addresses, headers and cookies: none of it stays behind in the heap. */
+static void wiped_free(void *p) {
+    if (p != NULL) OPENSSL_cleanse(p, malloc_usable_size(p));
+    free(p);
+}
+
+static void *wiped_realloc(void *p, size_t n) {
+    if (p == NULL) return malloc(n);
+    const size_t had = malloc_usable_size(p);
+    if (n > 0 && n <= had && n >= had / 2) return p;
+    void *q = malloc(n);
+    if (q == NULL) return NULL;
+    memcpy(q, p, had < n ? had : n);
+    wiped_free(p);
+    return q;
+}
+
 static long ci_index(const char *haystack, const char *needle) {
     for (long i = 0; haystack[i]; ++i) {
         if (ci_starts_with(haystack + i, needle)) return i;
@@ -76,7 +95,7 @@ static long ci_index(const char *haystack, const char *needle) {
 void sf_global_init(void) {
     /* Refcounted by libcurl; the first call from the main thread does the real (not
      * thread-safe) global setup so later per-thread curl_easy_init calls are safe. */
-    curl_global_init(CURL_GLOBAL_DEFAULT);
+    curl_global_init_mem(CURL_GLOBAL_DEFAULT, malloc, wiped_free, wiped_realloc, strdup, calloc);
 }
 
 #define SF_COOKIE_HEADER_MAX 32768u
@@ -112,6 +131,7 @@ sf_config sf_config_default(void) {
     c.insecure = 0;
     c.impersonate = 0; /* default hardened PQ-hybrid ClientHello; opt-in per trusted host */
     c.referrer_url = NULL;
+    c.opaque = c.apart = 0;
     c.top_url = NULL;
     c.redirect_from = NULL;
     c.dest = RQM_DOCUMENT;
@@ -425,6 +445,7 @@ typedef struct fetch_ctx {
      * server served a delegated credential OpenSSL cannot verify; the one retry sets no_dc. */
     wtl_opts    wire;
     int         dc_seen;
+    cst_refusal cert_refused;    /* a verified certificate still refused (spec/cert_status.md) */
     int         ws_capture;      /* WebSocket: snapshot TLS at handshake completion */
 } fetch_ctx;
 
@@ -780,8 +801,9 @@ static sf_status map_curl_error(CURLcode rc, const body_sink *sink, CURL *curl) 
             return SF_ERR_NETWORK;
         case CURLE_PEER_FAILED_VERIFICATION:
         case CURLE_SSL_CERTPROBLEM:
-        case CURLE_SSL_CONNECT_ERROR:
             return SF_ERR_CERT_INVALID;
+        case CURLE_SSL_CONNECT_ERROR:
+            return SF_ERR_HANDSHAKE;
         case CURLE_ABORTED_BY_CALLBACK:
             return SF_ERR_CANCELLED;
         case CURLE_UNSUPPORTED_PROTOCOL:
@@ -834,12 +856,21 @@ static int add_header_kv(struct curl_slist **h, const char *name, const char *va
     return add_header(h, line);
 }
 
+/* No origin at all: every site is another one, Origin is null and there is no Referer. */
+#define OPAQUE_ASKER "about:blank"
+
+static ck_samesite sf_cookies_for(const char *url, const sf_config *local, const char *method) {
+    const char *asker = local->opaque && local->referrer_url != NULL ? OPAQUE_ASKER : local->referrer_url;
+    return cj_may_send(url, top_of(local), asker, local->nav_from, method);
+}
+
 /* What the request is for and who asks (spec/req_meta.md): Referer, Origin, Sec-Fetch-*, Priority.
  * A redirect hop counts: the site is the farthest of the hop and the target. */
 static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,
                                const char *method) {
     char val[RQM_REFERER_MAX];
     const char *from = (local->referrer_url != NULL) ? local->referrer_url : local->nav_from;
+    if (from != NULL && local->opaque) from = OPAQUE_ASKER;
     rqm_site site = rqm_site_of(from, url);
     if (site != RQM_SITE_NONE && local->redirect_from != NULL) {
         rqm_site hop = rqm_site_of(from, local->redirect_from);
@@ -873,12 +904,19 @@ static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size
 
 static void ws_ssl_info_cb(const SSL *ssl, int where, int ret);
 
+static sf_status cert_refusal_status(cst_refusal why) {
+    return why == CST_NOT_PUBLIC ? SF_ERR_CERT_HIDDEN
+         : why == CST_NO_STAPLE  ? SF_ERR_CERT_UNPROVEN : SF_ERR_CERT_REVOKED;
+}
+
 /* Every connection's SSL_CTX: Firefox's ClientHello, and for a WebSocket the TLS snapshot hook.
  * A profile OpenSSL refuses fails the connection closed rather than sending half of it. */
 static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata) {
     (void)curl;
     fetch_ctx *ctx = (fetch_ctx *)userdata;
     if (!wtl_apply(sslctx, &ctx->wire)) return CURLE_SSL_CIPHER;
+    SSL_CTX_set_options((SSL_CTX *)sslctx, SSL_OP_CLEANSE_PLAINTEXT);   /* what was read leaves its buffers */
+    if (ctx->pre_enforce) cst_install((SSL_CTX *)sslctx, clg_known(), &ctx->cert_refused);
     if (ctx->ws_capture) {
         SSL_CTX_set_app_data((SSL_CTX *)sslctx, &ctx->cap);
         SSL_CTX_set_info_callback((SSL_CTX *)sslctx, ws_ssl_info_cb);
@@ -1134,7 +1172,9 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
      * redirect -> profile) and go nowhere else. */
     char jar[CJ_SITE_MAX];
     cj_site(url, top_of(&local), jar);
-    const ck_samesite may = cj_may_send(url, top_of(&local), local.referrer_url, local.nav_from, method);
+    const ck_samesite may = sf_cookies_for(url, &local, method);
+    if ((local.dest != RQM_IFRAME || local.apart)
+        && cj_foreign(url, top_of(&local), local.referrer_url, local.opaque || local.apart)) local.no_cookies = 1;
     int jar_how = local.no_cookies ? CJ_NONE : cj_attach(curl, jar, url, may);
     /* Enable libcurl's in-memory cookie engine on every handle. Even without the
      * share, this handles Set-Cookie within a single redirect chain (sf_get_follow). */
@@ -1225,6 +1265,7 @@ static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_respo
     CURLcode rc = xl_run(curl, jar);
     if (rc != CURLE_OK) {
         result = ctx.guard_denied ? SF_ERR_PRIVATE_NET
+               : ctx.cert_refused ? cert_refusal_status(ctx.cert_refused)
                : (ctx.policy_denied != SF_OK) ? ctx.policy_denied
                : map_curl_error(rc, &ctx.sink, curl);
         goto done;
@@ -1447,6 +1488,7 @@ typedef struct sf_hop {
     sf_config cfg;
     char      previous[SF_MAX_URL];
     char     *headers;   /* owned copy of the page's headers once one had to go */
+    char      referrer[RQM_REFERER_MAX];   /* what the hop before said: no later one says more */
 } sf_hop;
 
 static int hop_drop_header(sf_hop *h, const char *name) {
@@ -1460,6 +1502,15 @@ static int hop_drop_header(sf_hop *h, const char *name) {
     return 0;
 }
 
+/* The same origin keeps asking, by the name the hop before gave of it. */
+static void hop_referrer(sf_hop *h, const char *from, const sf_response *r) {
+    const char **who = h->cfg.referrer_url != NULL ? &h->cfg.referrer_url : &h->cfg.nav_from;
+    char said[RQM_REFERER_MAX];
+    if (!rqm_after_redirect(*who, from, h->cfg.share_referrer, r != NULL ? r->headers : NULL, &h->cfg.referrer_policy, said)) return;
+    memcpy(h->referrer, said, strlen(said) + 1);
+    *who = h->referrer;
+}
+
 /* The request goes on from `from` to `to`, asked with `method`: remote content caused it, not the
  * user, and what authenticates it to one origin never reaches another (Fetch 4.4 step 13). r is the
  * answer that sent it; NULL for a remembered redirect. */
@@ -1468,6 +1519,7 @@ static sf_status hop_to(sf_hop *h, const char *from, const char *to, const char 
         && h->cfg.hop_cb(h->cfg.hop_ctx, from, to, method, r != NULL ? r->http_code : 0,
                          r != NULL ? r->headers : NULL) != 0) return SF_ERR_CANCELLED;
     char a[SF_MAX_URL], b[SF_MAX_URL];
+    hop_referrer(h, from, r);
     memcpy(h->previous, from, strlen(from) + 1);
     h->cfg.redirect_from = h->previous;
     if (rqm_origin_of(from, a, sizeof a) == 0 && rqm_origin_of(to, b, sizeof b) == 0
@@ -1634,7 +1686,8 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     ws->ctx->pre_policy = local.policy;
     char jar[CJ_SITE_MAX];
     cj_site(url, top_of(&local), jar);
-    int jar_how = cj_attach(ws->curl, jar, url, cj_may_send(url, top_of(&local), local.referrer_url, local.nav_from, "GET"));
+    int jar_how = cj_foreign(url, top_of(&local), local.referrer_url, local.opaque || local.apart)
+                ? CJ_NONE : cj_attach(ws->curl, jar, url, sf_cookies_for(url, &local, "GET"));
     curl_easy_setopt(ws->curl, CURLOPT_COOKIEFILE, "");
 
     st = sf_setup_handle(ws->curl, url, &local, ws->ctx, "wss", &ws->hdrs, "GET");
@@ -1647,6 +1700,7 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     cj_take(jar, url, ws->ctx->set_cookies, jar_how);
     if (rc != CURLE_OK) {
         st = ws->ctx->guard_denied ? SF_ERR_PRIVATE_NET
+           : ws->ctx->cert_refused ? cert_refusal_status(ws->ctx->cert_refused)
            : (ws->ctx->policy_denied != SF_OK) ? ws->ctx->policy_denied
            : map_curl_error(rc, &ws->ctx->sink, ws->curl);
         ws_free(ws);
@@ -1749,6 +1803,8 @@ int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_po
     if (failed == SF_ERR_CANCELLED) return 0;
     /* A host never reached over TCP has no crypto to relax (spec 6septies). */
     if (failed == SF_ERR_UNREACHABLE) return 0;
+    /* A revoked or unpublished certificate may be an impostor's: authenticity, never strength. */
+    if (failed == SF_ERR_CERT_REVOKED || failed == SF_ERR_CERT_UNPROVEN || failed == SF_ERR_CERT_HIDDEN) return 0;
     if (allowlisted && tried != SF_POLICY_ALLOWLISTED_INSECURE
         && failed != SF_OK) {
         *next = SF_POLICY_ALLOWLISTED_INSECURE;

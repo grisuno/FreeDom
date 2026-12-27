@@ -427,7 +427,7 @@ function failed(x)
 
 *Calls:* [`emit`](#emit), [`toOwner`](#toowner)
 
-*Called by:* [`show_fetch_error`](gui.bui_fetch.c.md#show_fetch_error), [`main`](gui.freedom_view.c.md#main), [`emit`](#emit), [`start`](#start), [`TSH_WGHT_SEMIBOLD`](src.text_shape.c.md#tsh_wght_semibold)
+*Called by:* [`main`](gui.freedom_view.c.md#main), [`emit`](#emit), [`start`](#start), [`TSH_WGHT_SEMIBOLD`](src.text_shape.c.md#tsh_wght_semibold)
 
 ---
 

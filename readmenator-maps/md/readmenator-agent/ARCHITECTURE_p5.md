@@ -15,6 +15,8 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `fuzz/fuzz_browser.c` -> stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `fuzz/fuzz_canvas2d.c` -> math.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_canvas_text.c` -> math.h, stdint.h, stdio.h, stdlib.h, string.h
+- `fuzz/fuzz_cert_log.c` -> openssl/evp.h, openssl/x509v3.h, stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_cert_status.c` -> openssl/ocsp.h, openssl/x509v3.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_chrome_layout.c` -> math.h, stddef.h, stdint.h, stdlib.h, string.h, strings.h
 - `fuzz/fuzz_clip_shape.c` -> math.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_cookie.c` -> stdint.h, stdlib.h, string.h
@@ -90,6 +92,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `fuzz/fuzz_sel_syntax.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_select_menu.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_settings_page.c` -> math.h, stddef.h, stdint.h, stdlib.h, string.h, strings.h
+- `fuzz/fuzz_site_lists.c` -> site_lists.h, stdlib.h, string.h
 - `fuzz/fuzz_site_panel.c` -> math.h, site_panel.h, stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_smooth_scroll.c` -> math.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_sri.c` -> stdint.h, stdlib.h, string.h
@@ -144,8 +147,9 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `gui/bui_select.c` -> math.h, stdlib.h, string.h
 - `gui/bui_sticky.c` -> math.h, stdlib.h
 - `gui/bui_textsel.c` -> math.h, stdlib.h, string.h
+- `gui/bui_unlock.c` -> malloc.h
 - `gui/bui_webreq.c` -> pthread.h, stdlib.h, string.h, time.h
-- `gui/bui_window.h` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/random.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
+- `gui/bui_window.h` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_lists.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/random.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
 - `gui/freedom_view.c` -> stdio.h, stdlib.h, string.h
 - `gui/ui_render.c` -> cairo/cairo.h, stdio.h, stdlib.h, string.h, sys/mman.h, unistd.h, wayland-client.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h
 - `include/addon_api.h` -> stddef.h
@@ -164,6 +168,8 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `include/cached_fetch.h` -> time.h
 - `include/canvas2d.h` -> stddef.h, stdint.h
 - `include/canvas_text.h` -> stddef.h, stdint.h
+- `include/cert_log.h` -> openssl/ct.h, openssl/x509.h, stddef.h, stdint.h, time.h
+- `include/cert_status.h` -> openssl/ssl.h, stddef.h, time.h
 - `include/chrome_layout.h` -> stddef.h
 - `include/compositor.h` -> stddef.h
 - `include/cookie.h` -> stddef.h
@@ -233,6 +239,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `include/html_parse.h` -> stddef.h, stdint.h
 - `include/http_cache.h` -> stddef.h, stdint.h, time.h
 - `include/identity.h` -> stddef.h
+- `include/idle_lock.h` -> stdint.h
 - `include/image_decode.h` -> stddef.h, stdint.h
 - `include/image_loader.h` -> stddef.h, stdint.h
 - `include/img_memo.h` -> stddef.h
@@ -362,6 +369,8 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `src/canvas2d.c` -> cairo.h, ctype.h, math.h, stdio.h, stdlib.h, string.h
 - `src/canvas_text.c` -> fontconfig/fontconfig.h, ft2build.h, harfbuzz/hb-ot.h, harfbuzz/hb.h, math.h, pthread.h, stdlib.h, string.h
 - `src/canvas_text_wire.c` -> math.h
+- `src/cert_log.c` -> openssl/err.h, openssl/evp.h, openssl/sha.h, openssl/x509v3.h, string.h
+- `src/cert_status.c` -> openssl/crypto.h, openssl/err.h, openssl/ocsp.h, openssl/x509v3.h, stdint.h
 - `src/chrome_layout.c` -> math.h, stddef.h, string.h
 - `src/clip_shape.c` -> math.h, string.h
 - `src/compositor.c` -> math.h, string.h
@@ -403,7 +412,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `src/dnr_redirect.c` -> string.h
 - `src/dnr_regex.c` -> stdint.h, stdlib.h, string.h
 - `src/doc_title.c` -> stdint.h, string.h
-- `src/dom.c` -> lexbor/html/html.h, stdint.h, stdlib.h, string.h
+- `src/dom.c` -> lexbor/html/html.h, stdint.h, stdlib.h, string.h, strings.h
 - `src/dom_debug.c` -> stdarg.h, stddef.h, stdio.h
 - `src/download.c` -> ctype.h, stdint.h, stdlib.h, string.h
 - `src/exact_key.c` -> stdlib.h, string.h
@@ -442,6 +451,7 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `src/html_parse.c` -> lexbor/html/html.h, lexbor/tag/const.h, stdlib.h, string.h
 - `src/http_cache.c` -> ctype.h, dirent.h, errno.h, fcntl.h, openssl/crypto.h, openssl/evp.h, openssl/hmac.h, pthread.h, stdio.h, stdlib.h, string.h, strings.h, sys/stat.h, unistd.h
 - `src/identity.c` -> math.h, stdarg.h, stdio.h, stdlib.h, string.h
+- `src/idle_lock.c` -> stddef.h
 - `src/image_decode.c` -> jpeglib.h, png.h, setjmp.h, stdlib.h, string.h, webp/decode.h
 - `src/image_loader.c` -> pthread.h, stdatomic.h, stdlib.h, string.h, unistd.h
 - `src/img_memo.c` -> stdint.h, stdlib.h, string.h
@@ -486,15 +496,5 @@ Previous: [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md)
 - `src/js_native.c` -> stdio.h, string.h
 - `src/js_native_internal.h` -> quickjs.h, stddef.h
 - `src/js_navigation.c` -> quickjs.h
-- `src/js_policy.c` -> string.h
-- `src/js_sandbox.c` -> malloc.h, quickjs.h, stdlib.h, string.h, sys/resource.h, time.h
-- `src/js_text.c` -> stdlib.h, string.h
-- `src/js_trusted.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
-- `src/js_url.c` -> string.h
-- `src/js_wasm.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h, wasm_c_api.h
-- `src/js_web.c` -> stdlib.h, string.h, zlib.h
-- `src/js_webaudio.c` -> math.h, quickjs.h, stdlib.h, string.h
-- `src/js_webauthn.c` -> quickjs.h
-- `src/js_webgl.c` -> stdio.h, stdlib.h, string.h
 
 Next: [ARCHITECTURE_p6.md](ARCHITECTURE_p6.md)

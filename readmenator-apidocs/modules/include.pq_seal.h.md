@@ -77,7 +77,7 @@ void pqs_free(pqs_keys *k);
 |---|---|---|---|
 | `k` | `pqs_keys *` |  |  |
 
-*Called by:* [`hc_close`](src.http_cache.c.md#hc_close), [`hc_open`](src.http_cache.c.md#hc_open)
+*Called by:* [`hc_close`](src.http_cache.c.md#hc_close)
 
 ---
 
@@ -99,8 +99,6 @@ Zeroes then frees a buffer returned by this module.
 |---|---|---|---|
 | `buf` | `uint8_t *` |  |  |
 | `len` | `size_t` |  |  |
-
-*Called by:* [`hc_open`](src.http_cache.c.md#hc_open)
 
 ---
 

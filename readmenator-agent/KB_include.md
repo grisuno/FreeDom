@@ -1,5 +1,5 @@
-# Subsystem: include (page 1 of 12)
-Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md), [KB_include_p7.md](KB_include_p7.md), [KB_include_p8.md](KB_include_p8.md), [KB_include_p9.md](KB_include_p9.md), [KB_include_p10.md](KB_include_p10.md), [KB_include_p11.md](KB_include_p11.md), [KB_include_p12.md](KB_include_p12.md)
+# Subsystem: include (page 1 of 13)
+Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md), [KB_include_p7.md](KB_include_p7.md), [KB_include_p8.md](KB_include_p8.md), [KB_include_p9.md](KB_include_p9.md), [KB_include_p10.md](KB_include_p10.md), [KB_include_p11.md](KB_include_p11.md), [KB_include_p12.md](KB_include_p12.md), [KB_include_p13.md](KB_include_p13.md)
 
 ## include/about_page.h
 - Doc: ab_query_len: Classifies url (case-insensitive name).
@@ -88,20 +88,20 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Layer: utility
 - Language: h
 - Symbols:
-  - `am_item` (struct, line 53)
-  - `am_rect` (struct, line 60)
-  - `am_layout` (struct, line 62)
+  - `am_item` (struct, line 54)
+  - `am_rect` (struct, line 61)
+  - `am_layout` (struct, line 63)
   - `am_action` (enum, line 26)
-  - `am_part` (enum, line 45)
-  - `action` (type_alias, line 52) `typedef struct am_item { am_action action;`
-  - `h` (type_alias, line 59) `typedef struct am_rect { double x, y, w, h;`
-  - `panel` (type_alias, line 61) `typedef struct am_layout { am_rect panel;`
-  - `am_count` (function, line 70) `int am_count(void);`
-  - `am_item_at` (function, line 73) `const am_item *am_item_at(int row);`
-  - `am_row_of` (function, line 76) `int am_row_of(am_action a);`
-  - `height` (function, line 79) `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
-  - `am_hit` (function, line 86) `int am_hit(const am_layout *l, double x, double y, am_part *part);`
-  - `am_step` (function, line 90) `int am_step(int row, int dir);`
+  - `am_part` (enum, line 46)
+  - `action` (type_alias, line 53) `typedef struct am_item { am_action action;`
+  - `h` (type_alias, line 60) `typedef struct am_rect { double x, y, w, h;`
+  - `panel` (type_alias, line 62) `typedef struct am_layout { am_rect panel;`
+  - `am_count` (function, line 71) `int am_count(void);`
+  - `am_item_at` (function, line 74) `const am_item *am_item_at(int row);`
+  - `am_row_of` (function, line 77) `int am_row_of(am_action a);`
+  - `height` (function, line 80) `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
+  - `am_hit` (function, line 87) `int am_hit(const am_layout *l, double x, double y, am_part *part);`
+  - `am_step` (function, line 91) `int am_step(int row, int dir);`
   - `FREEDOM_APP_MENU_H` (macro, line 2) `#define FREEDOM_APP_MENU_H`
   - `AM_PANEL_W` (macro, line 15) `#define AM_PANEL_W`
   - `AM_ROW_H` (macro, line 16) `#define AM_ROW_H`
@@ -380,6 +380,8 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `copied` (function, line 179) `* copied (truncated to fit) and shown until now_ms reaches the expiry * (now_ms + BROWSER_STATUS_DURATION_MS). A...`
   - `browser_status_text` (function, line 186) `const char *browser_status_text(const browser_state *bs, uint64_t now_ms);`
   - `browser_closed_pop` (function, line 201) `int browser_closed_pop(browser_closed *c, char *out, size_t cap);`
+  - `browser_seal` (function, line 207) `void browser_seal(browser_state *bs, int seal, browser_recode recode, void *ctx);`
+  - `browser_closed_seal` (function, line 208) `void browser_closed_seal(browser_closed *c, int seal, browser_recode recode, void *ctx);`
   - `FREEDOM_BROWSER_H` (macro, line 2) `#define FREEDOM_BROWSER_H`
   - `BROWSER_URL_MAX` (macro, line 21) `#define BROWSER_URL_MAX`
   - `BROWSER_STATUS_MAX` (macro, line 24) `#define BROWSER_STATUS_MAX`

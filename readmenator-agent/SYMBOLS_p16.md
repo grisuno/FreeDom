@@ -1,8 +1,160 @@
-# Symbols (page 16 of 41)
+# Symbols (page 16 of 42)
 Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `chromium_date` | function | `src/bookmark_io.c:259` | `static int64_t chromium_date(const jsl_doc *d, int node)` |
+| `date` | type_alias | `src/bookmark_io.c:112` | `typedef struct tag { slice name, href, date;` |
+| `date_of` | function | `src/bookmark_io.c:149` | `static int64_t date_of(slice s)` |
+| `decode` | function | `src/bookmark_io.c:97` | `static int decode(const char *s, size_t n, char *out, size_t cap)` |
+| `entity` | function | `src/bookmark_io.c:73` | `static size_t entity(const char *s, size_t n, uint32_t *cp)` |
+| `entry` | struct | `src/bookmark_io.c:156` | `` |
+| `flush` | function | `src/bookmark_io.c:167` | `static bm_id flush(reader *r, bm_id in, entry *e, char *url)` |
+| `is_name` | function | `src/bookmark_io.c:54` | `static int is_name(const char *s, size_t n, const char *want)` |
+| `kind` | type_alias | `src/bookmark_io.c:156` | `typedef struct entry { int kind;` |
+| `low` | function | `src/bookmark_io.c:52` | `static char low(char c)` |
+| `lz_len` | function | `src/bookmark_io.c:294` | `static int lz_len(const uint8_t **p, const uint8_t *end, size_t cap, size_t *n)` |
+| `put` | function | `src/bookmark_io.c:390` | `static void put(sink *s, const char *p)` |
+| `put_escaped` | function | `src/bookmark_io.c:396` | `static void put_escaped(sink *s, const char *p)` |
+| `put_file` | function | `src/bookmark_io.c:425` | `static void put_file(sink *s, const bm_tree *t)` |
+| `put_in` | function | `src/bookmark_io.c:41` | `static bm_id put_in(reader *r, bm_id folder, const char *title, const char *url, int64_t added)` |
+| `put_list` | function | `src/bookmark_io.c:403` | `static void put_list(sink *s, const bm_tree *t, bm_id folder, int depth)` |
+| `put_utf8` | function | `src/bookmark_io.c:59` | `static size_t put_utf8(char *d, uint32_t cp)` |
+| `read_chromium` | function | `src/bookmark_io.c:265` | `static void read_chromium(reader *r, const jsl_doc *d, int node, bm_id in)` |
+| `read_firefox` | function | `src/bookmark_io.c:238` | `static void read_firefox(reader *r, const jsl_doc *d, int node, bm_id in)` |
+| `read_html` | function | `src/bookmark_io.c:179` | `static void read_html(reader *r, const char *p, const char *end)` |
+| `read_json` | function | `src/bookmark_io.c:340` | `static bio_format read_json(reader *r, const char *text, size_t len)` |
+| `read_roots` | function | `src/bookmark_io.c:278` | `static void read_roots(reader *r, const jsl_doc *d, int node, int level)` |
+| `read_tag` | function | `src/bookmark_io.c:115` | `static const char *read_tag(const char *p, const char *end, tag *g)` |
+| `reader` | struct | `src/bookmark_io.c:17` | `` |
+| `seconds` | function | `src/bookmark_io.c:33` | `static int64_t seconds(double v)` |
+| `sink` | struct | `src/bookmark_io.c:388` | `` |
+| `slice` | struct | `src/bookmark_io.c:111` | `` |
+| `tag` | struct | `src/bookmark_io.c:112` | `` |
+| `take_text` | function | `src/bookmark_io.c:158` | `static void take_text(entry *e, const char *p, size_t n)` |
+| `text_is` | function | `src/bookmark_io.c:231` | `static int text_is(const jsl_doc *d, int node, const char *key, const char *want)` |
+| `unlz4` | function | `src/bookmark_io.c:307` | `static char *unlz4(const uint8_t *s, size_t len, size_t *out_len)` |
+| `CARD_PAD` | macro | `src/bookmark_page.c:19` | `#define CARD_PAD` |
+| `COLUMN_W` | macro | `src/bookmark_page.c:18` | `#define COLUMN_W` |
+| `CTL_GAP` | macro | `src/bookmark_page.c:13` | `#define CTL_GAP` |
+| `CTL_H` | macro | `src/bookmark_page.c:12` | `#define CTL_H` |
+| `CTL_PAD` | macro | `src/bookmark_page.c:14` | `#define CTL_PAD` |
+| `ICON_W` | macro | `src/bookmark_page.c:15` | `#define ICON_W` |
+| `MARGIN` | macro | `src/bookmark_page.c:22` | `#define MARGIN` |
+| `MAX_SIZE` | macro | `src/bookmark_page.c:23` | `#define MAX_SIZE` |
+| `PAD_PAGE` | macro | `src/bookmark_page.c:11` | `#define PAD_PAGE` |
+| `SEARCH_Y` | macro | `src/bookmark_page.c:17` | `#define SEARCH_Y` |
+| `SIDE_PAD` | macro | `src/bookmark_page.c:16` | `#define SIDE_PAD` |
+| `STAR_GAP` | macro | `src/bookmark_page.c:21` | `#define STAR_GAP` |
+| `STAR_PAD` | macro | `src/bookmark_page.c:20` | `#define STAR_PAD` |
+| `add` | function | `src/bookmark_page.c:35` | `static stp_item *add(builder *b, stp_kind k, bkp_act act, bm_id arg, double x, double w, double h...` |
+| `bkp_build` | function | `src/bookmark_page.c:225` | `void bkp_build(const bkp_state *s, double w, double h, double scroll, stp_measure m, void *ctx, s...` |
+| `bkp_star_build` | function | `src/bookmark_page.c:286` | `void bkp_star_build(const bkp_star *s, stp_rect anchor, double win_w, double win_h,              ...` |
+| `builder` | struct | `src/bookmark_page.c:25` | `` |
+| `button` | function | `src/bookmark_page.c:70` | `static stp_item *button(builder *b, bkp_act act, bm_id arg, const char *label)` |
+| `crumbs` | function | `src/bookmark_page.c:142` | `static void crumbs(builder *b, const bkp_state *s, bm_id folder)` |
+| `edit_card` | function | `src/bookmark_page.c:98` | `static void edit_card(builder *b, const bkp_state *s, const bm_info *x)` |
+| `field` | function | `src/bookmark_page.c:91` | `static void field(builder *b, bkp_field f, const char *label)` |
+| `history` | function | `src/bookmark_page.c:200` | `static void history(builder *b, const bkp_state *s, int searching, double h)` |
+| `icon` | function | `src/bookmark_page.c:48` | `static void icon(stp_item *it, stp_icon i, int on)` |
+| `is_folder` | function | `src/bookmark_page.c:84` | `static int is_folder(const bm_tree *t, bm_id id)` |
+| `line_close` | function | `src/bookmark_page.c:74` | `static void line_close(builder *b)` |
+| `line_open` | function | `src/bookmark_page.c:60` | `static void line_open(builder *b)` |
+| `m` | type_alias | `src/bookmark_page.c:24` | `typedef struct builder { stp_measure m;` |
+| `mark_row` | function | `src/bookmark_page.c:125` | `static void mark_row(builder *b, const bkp_state *s, bm_id id, double h)` |
+| `marks` | function | `src/bookmark_page.c:156` | `static void marks(builder *b, const bkp_state *s, bm_id folder, int searching, double h)` |
+| `name_of` | function | `src/bookmark_page.c:78` | `static const char *name_of(const bm_tree *t, bm_id id)` |
+| `nav` | function | `src/bookmark_page.c:218` | `static void nav(builder *b, stp_layout *out, bkp_act act, bm_id arg, stp_icon i, int on, const ch...` |
+| `on_screen` | function | `src/bookmark_page.c:121` | `static int on_screen(const builder *b, double h)` |
+| `primary` | function | `src/bookmark_page.c:76` | `static void primary(stp_item *it)` |
+| `put` | function | `src/bookmark_page.c:62` | `static stp_item *put(builder *b, stp_kind k, bkp_act act, bm_id arg, double w, const char *label)` |
+| `sane` | function | `src/bookmark_page.c:33` | `static double sane(double v)` |
+| `star_folders` | function | `src/bookmark_page.c:269` | `static void star_folders(builder *b, const bkp_star *s, bm_id in)` |
+| `text` | function | `src/bookmark_page.c:50` | `static void text(builder *b, stp_kind k, stp_font f, const char *s)` |
+| `BM_MAGIC` | macro | `src/bookmarks.c:19` | `#define BM_MAGIC` |
+| `BM_VERSION` | macro | `src/bookmarks.c:20` | `#define BM_VERSION` |
+| `BUCKETS` | macro | `src/bookmarks.c:21` | `#define BUCKETS` |
+| `_DEFAULT_SOURCE` | macro | `src/bookmarks.c:7` | `#define _DEFAULT_SOURCE` |
+| `_POSIX_C_SOURCE` | macro | `src/bookmarks.c:9` | `#define _POSIX_C_SOURCE` |
+| `at` | function | `src/bookmarks.c:121` | `static node *at(const bm_tree *t, bm_id id)` |
+| `bm_add` | function | `src/bookmarks.c:246` | `bm_status bm_add(bm_tree *t, bm_id folder, const char *title, const char *url, int64_t added, bm_...` |
+| `bm_clone` | function | `src/bookmarks.c:159` | `bm_tree *bm_clone(const bm_tree *t)` |
+| `bm_count` | function | `src/bookmarks.c:179` | `void bm_count(const bm_tree *t, size_t *links, size_t *folders)` |
+| `bm_find_url` | function | `src/bookmarks.c:352` | `bm_id bm_find_url(const bm_tree *t, const char *url)` |
+| `bm_first` | function | `src/bookmarks.c:191` | `bm_id bm_first(const bm_tree *t, bm_id folder)` |
+| `bm_format` | function | `src/bookmarks.c:451` | `char *bm_format(const bm_tree *t, size_t *len)` |
+| `bm_free` | function | `src/bookmarks.c:148` | `void bm_free(bm_tree *t)` |
+| `bm_get` | function | `src/bookmarks.c:184` | `int bm_get(const bm_tree *t, bm_id id, bm_info *out)` |
+| `bm_merge` | function | `src/bookmarks.c:387` | `bm_status bm_merge(bm_tree *dst, bm_id folder, const bm_tree *src, bm_merged *what)` |
+| `bm_move` | function | `src/bookmarks.c:303` | `bm_status bm_move(bm_tree *t, bm_id id, bm_id folder, bm_id before)` |
+| `bm_new` | function | `src/bookmarks.c:130` | `bm_tree *bm_new(void)` |
+| `bm_next` | function | `src/bookmarks.c:192` | `bm_id bm_next(const bm_tree *t, bm_id id)` |
+| `bm_parse` | function | `src/bookmarks.c:475` | `bm_tree *bm_parse(const char *text, size_t len, bm_status *st)` |
+| `bm_prev` | function | `src/bookmarks.c:193` | `bm_id bm_prev(const bm_tree *t, bm_id id)` |
+| `bm_remove` | function | `src/bookmarks.c:292` | `bm_status bm_remove(bm_tree *t, bm_id id)` |
+| `bm_search` | function | `src/bookmarks.c:368` | `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap)` |
+| `bm_set` | function | `src/bookmarks.c:268` | `bm_status bm_set(bm_tree *t, bm_id id, const char *title, const char *url)` |
+| `bm_sort` | function | `src/bookmarks.c:333` | `bm_status bm_sort(bm_tree *t, bm_id folder)` |
+| `bm_tree` | struct | `src/bookmarks.c:31` | `` |
+| `bm_url_ok` | function | `src/bookmarks.c:41` | `int bm_url_ok(const char *url)` |
+| `by_title` | function | `src/bookmarks.c:324` | `static int by_title(const void *pa, const void *pb)` |
+| `child_with` | function | `src/bookmarks.c:111` | `static bm_id child_with(const bm_tree *t, bm_id folder, const char *key, int is_folder)` |
+| `clean_title` | function | `src/bookmarks.c:56` | `static char *clean_title(const char *src)` |
+| `depth_of` | function | `src/bookmarks.c:211` | `static int depth_of(const bm_tree *t, bm_id id)` |
+| `drop_one` | function | `src/bookmarks.c:281` | `static void drop_one(bm_tree *t, bm_id id)` |
+| `folder_at` | function | `src/bookmarks.c:125` | `static node *folder_at(const bm_tree *t, bm_id id)` |
+| `hash` | function | `src/bookmarks.c:82` | `static uint32_t hash(const char *s, bm_id seed)` |
+| `holds` | function | `src/bookmarks.c:359` | `static int holds(const char *s, const char *word, size_t n)` |
+| `index_add` | function | `src/bookmarks.c:90` | `static void index_add(bm_tree *t, bm_id id)` |
+| `index_drop` | function | `src/bookmarks.c:101` | `static void index_drop(bm_tree *t, bm_id id)` |
+| `key_of` | function | `src/bookmarks.c:88` | `static const char *key_of(const node *x)` |
+| `link_in` | function | `src/bookmarks.c:195` | `static void link_in(bm_tree *t, bm_id id, bm_id folder, bm_id before)` |
+| `link_out` | function | `src/bookmarks.c:204` | `static void link_out(bm_tree *t, bm_id id)` |
+| `low` | function | `src/bookmarks.c:78` | `static char low(char c)` |
+| `node` | struct | `src/bookmarks.c:23` | `` |
+| `put` | function | `src/bookmarks.c:423` | `static void put(sink *s, const char *p, size_t n)` |
+| `put_node` | function | `src/bookmarks.c:428` | `static void put_node(sink *s, const node *x)` |
+| `put_tree` | function | `src/bookmarks.c:438` | `static void put_tree(sink *s, const bm_tree *t)` |
+| `sink` | struct | `src/bookmarks.c:421` | `` |
+| `sort_key` | struct | `src/bookmarks.c:322` | `` |
+| `stamp` | function | `src/bookmarks.c:467` | `static int64_t stamp(char *s, char **rest)` |
+| `take_slot` | function | `src/bookmarks.c:229` | `static bm_id take_slot(bm_tree *t)` |
+| `walk` | function | `src/bookmarks.c:219` | `static bm_id walk(const bm_tree *t, bm_id top, bm_id id, int *d)` |
+| `wiped` | function | `src/bookmarks.c:143` | `static void wiped(char *s)` |
+| `bcl_resolve` | function | `src/border_collapse.c:36` | `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_...` |
+| `bcl_winner` | function | `src/border_collapse.c:16` | `bcl_side bcl_winner(bcl_side a, bcl_side b)` |
+| `share` | function | `src/border_collapse.c:25` | `static bcl_side share(bcl_side w, int first)` |
+| `style_rank` | function | `src/border_collapse.c:8` | `static int style_rank(int style)` |
+| `whole` | function | `src/border_collapse.c:32` | `static bcl_side whole(bcl_side w)` |
+| `BB_BOX_MAX` | macro | `src/box_blur.c:31` | `#define BB_BOX_MAX` |
+| `bb_blur_a8` | function | `src/box_blur.c:82` | `int bb_blur_a8(unsigned char *buf, int w, int h, int stride, double sigma)` |
+| `bb_box_sizes` | function | `src/box_blur.c:8` | `int bb_box_sizes(double sigma, int sizes[3])` |
+| `bb_ink_rect` | function | `src/box_blur.c:102` | `int bb_ink_rect(const unsigned char *argb, int w, int h, int stride, double sigma, int rect[4])` |
+| `box_avg` | function | `src/box_blur.c:33` | `static unsigned char box_avg(long sum, int bw, uint64_t m)` |
+| `box_cols` | function | `src/box_blur.c:56` | `static void box_cols(unsigned char *buf, int w, int h, int stride, int bw,                      u...` |
+| `box_line` | function | `src/box_blur.c:39` | `static void box_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)` |
+| `box_recip` | function | `src/box_blur.c:32` | `static uint64_t box_recip(int bw)` |
+| `variance` | function | `src/box_blur.c:11` | `* width w has variance (w^2 - 1) / 12): the ideal common width, rounded down * to an odd wl and up to wu = wl + 2...` |
+| `bh_pick` | function | `src/box_hit.c:82` | `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)` |
+| `bh_pick_rect` | function | `src/box_hit.c:57` | `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,                    ...` |
+| `bh_pick_tree` | function | `src/box_hit.c:76` | `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,                       ...` |
+| `branch_level` | function | `src/box_hit.c:41` | `static int branch_level(int id, int other, const int *parent, const int *level, size_t n)` |
+| `contains` | function | `src/box_hit.c:8` | `static int contains(const bh_rect *b, double px, double py)` |
+| `inside` | function | `src/box_hit.c:16` | `static int inside(int box, int anc, const int *parent, size_t nparent)` |
+| `painted_over` | function | `src/box_hit.c:50` | `static int painted_over(int a, int b, const int *parent, const int *level, size_t n)` |
+| `smallest` | function | `src/box_hit.c:25` | `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,                 ...` |
+| `BLOCK` | macro | `src/box_style.c:67` | `#define BLOCK` |
+| `BX_DISPLAY_MAX` | macro | `src/box_style.c:25` | `#define BX_DISPLAY_MAX` |
+| `BX_TAG_MAX` | macro | `src/box_style.c:24` | `#define BX_TAG_MAX` |
+| `DISP_N` | macro | `src/box_style.c:262` | `#define DISP_N` |
+| `EDG` | macro | `src/box_style.c:72` | `#define EDG(t, r, b, l)` |
+| `IBLOCK` | macro | `src/box_style.c:69` | `#define IBLOCK` |
+| `INLINE` | macro | `src/box_style.c:68` | `#define INLINE` |
+| `LITEM` | macro | `src/box_style.c:70` | `#define LITEM` |
+| `NONE` | macro | `src/box_style.c:71` | `#define NONE` |
+| `TAG_N` | macro | `src/box_style.c:161` | `#define TAG_N` |
+| `T_CAP` | macro | `src/box_style.c:80` | `#define T_CAP` |
+| `T_CELL` | macro | `src/box_style.c:79` | `#define T_CELL` |
 | `T_COL` | macro | `src/box_style.c:81` | `#define T_COL` |
 | `T_GRP` | macro | `src/box_style.c:77` | `#define T_GRP` |
 | `T_NO` | macro | `src/box_style.c:75` | `#define T_NO` |
@@ -97,45 +249,48 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 | `swap_auto_margins` | function | `src/box_tree.c:204` | `static void swap_auto_margins(bt_node *const *kids, size_t nk)` |
 | `tree_order` | function | `src/box_tree.c:608` | `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)` |
 | `waits_inside` | function | `src/box_tree.c:1124` | `static int waits_inside(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t np...` |
-| `_POSIX_C_SOURCE` | macro | `src/browser.c:7` | `#define _POSIX_C_SOURCE` |
+| `SEALED` | macro | `src/browser.c:379` | `#define SEALED` |
+| `_DEFAULT_SOURCE` | macro | `src/browser.c:7` | `#define _DEFAULT_SOURCE` |
 | `begin_pending` | function | `src/browser.c:76` | `static void begin_pending(browser_state *bs, int kind)` |
-| `browser_abort_pending` | function | `src/browser.c:635` | `int browser_abort_pending(browser_state *bs)` |
-| `browser_add_exception` | function | `src/browser.c:585` | `browser_status browser_add_exception(browser_state *bs, const char *host)` |
-| `browser_back` | function | `src/browser.c:379` | `browser_status browser_back(browser_state *bs)` |
-| `browser_can_back` | function | `src/browser.c:405` | `int browser_can_back(const browser_state *bs)` |
-| `browser_can_forward` | function | `src/browser.c:409` | `int browser_can_forward(const browser_state *bs)` |
-| `browser_closed_pop` | function | `src/browser.c:618` | `int browser_closed_pop(browser_closed *c, char *out, size_t cap)` |
-| `browser_closed_push` | function | `src/browser.c:603` | `browser_status browser_closed_push(browser_closed *c, const char *url)` |
-| `browser_commit_pending` | function | `src/browser.c:630` | `void browser_commit_pending(browser_state *bs)` |
+| `browser_abort_pending` | function | `src/browser.c:639` | `int browser_abort_pending(browser_state *bs)` |
+| `browser_add_exception` | function | `src/browser.c:589` | `browser_status browser_add_exception(browser_state *bs, const char *host)` |
+| `browser_back` | function | `src/browser.c:381` | `browser_status browser_back(browser_state *bs)` |
+| `browser_can_back` | function | `src/browser.c:409` | `int browser_can_back(const browser_state *bs)` |
+| `browser_can_forward` | function | `src/browser.c:413` | `int browser_can_forward(const browser_state *bs)` |
+| `browser_closed_pop` | function | `src/browser.c:622` | `int browser_closed_pop(browser_closed *c, char *out, size_t cap)` |
+| `browser_closed_push` | function | `src/browser.c:607` | `browser_status browser_closed_push(browser_closed *c, const char *url)` |
+| `browser_closed_seal` | function | `src/browser.c:710` | `void browser_closed_seal(browser_closed *c, int seal, browser_recode recode, void *ctx)` |
+| `browser_commit_pending` | function | `src/browser.c:634` | `void browser_commit_pending(browser_state *bs)` |
 | `browser_commit_url_bar` | function | `src/browser.c:237` | `browser_status browser_commit_url_bar(browser_state *bs)` |
-| `browser_current_url` | function | `src/browser.c:413` | `const char *browser_current_url(const browser_state *bs)` |
+| `browser_current_url` | function | `src/browser.c:417` | `const char *browser_current_url(const browser_state *bs)` |
 | `browser_doc_index` | function | `src/browser.c:371` | `int browser_doc_index(const browser_state *bs)` |
 | `browser_entry_doc` | function | `src/browser.c:366` | `int browser_entry_doc(const browser_state *bs, size_t pos)` |
 | `browser_entry_scroll` | function | `src/browser.c:361` | `double browser_entry_scroll(const browser_state *bs)` |
-| `browser_forward` | function | `src/browser.c:392` | `browser_status browser_forward(browser_state *bs)` |
+| `browser_forward` | function | `src/browser.c:395` | `browser_status browser_forward(browser_state *bs)` |
 | `browser_free` | function | `src/browser.c:213` | `void browser_free(browser_state *bs)` |
-| `browser_has_pending` | function | `src/browser.c:665` | `int browser_has_pending(const browser_state *bs)` |
+| `browser_has_pending` | function | `src/browser.c:669` | `int browser_has_pending(const browser_state *bs)` |
 | `browser_init` | function | `src/browser.c:202` | `browser_status browser_init(browser_state *bs)` |
-| `browser_is_exception` | function | `src/browser.c:577` | `int browser_is_exception(const browser_state *bs, const char *host)` |
+| `browser_is_exception` | function | `src/browser.c:581` | `int browser_is_exception(const browser_state *bs, const char *host)` |
 | `browser_navigate` | function | `src/browser.c:295` | `browser_status browser_navigate(browser_state *bs, const char *url)` |
 | `browser_push_state` | function | `src/browser.c:327` | `browser_status browser_push_state(browser_state *bs, const char *url)` |
 | `browser_redirect_entry` | function | `src/browser.c:342` | `browser_status browser_redirect_entry(browser_state *bs, const char *url)` |
 | `browser_replace_state` | function | `src/browser.c:335` | `browser_status browser_replace_state(browser_state *bs, const char *url)` |
+| `browser_seal` | function | `src/browser.c:696` | `void browser_seal(browser_state *bs, int seal, browser_recode recode, void *ctx)` |
 | `browser_set_entry_scroll` | function | `src/browser.c:356` | `void browser_set_entry_scroll(browser_state *bs, double scroll)` |
-| `browser_set_page` | function | `src/browser.c:522` | `browser_status browser_set_page(browser_state *bs, const char *title,                            ...` |
-| `browser_set_status` | function | `src/browser.c:544` | `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)` |
+| `browser_set_page` | function | `src/browser.c:526` | `browser_status browser_set_page(browser_state *bs, const char *title,                            ...` |
+| `browser_set_status` | function | `src/browser.c:548` | `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)` |
 | `browser_set_url_bar` | function | `src/browser.c:225` | `browser_status browser_set_url_bar(browser_state *bs, const char *url)` |
-| `browser_status_text` | function | `src/browser.c:558` | `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)` |
-| `browser_url_bar_backspace` | function | `src/browser.c:454` | `browser_status browser_url_bar_backspace(browser_state *bs)` |
-| `browser_url_bar_clear` | function | `src/browser.c:513` | `browser_status browser_url_bar_clear(browser_state *bs)` |
-| `browser_url_bar_delete` | function | `src/browser.c:467` | `browser_status browser_url_bar_delete(browser_state *bs)` |
-| `browser_url_bar_delete_selection` | function | `src/browser.c:429` | `int browser_url_bar_delete_selection(browser_state *bs)` |
-| `browser_url_bar_extend_cursor` | function | `src/browser.c:492` | `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)` |
-| `browser_url_bar_insert` | function | `src/browser.c:439` | `browser_status browser_url_bar_insert(browser_state *bs, char c)` |
-| `browser_url_bar_move_cursor` | function | `src/browser.c:485` | `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)` |
-| `browser_url_bar_select_all` | function | `src/browser.c:506` | `browser_status browser_url_bar_select_all(browser_state *bs)` |
-| `browser_url_bar_selection` | function | `src/browser.c:418` | `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)` |
-| `browser_url_bar_set_cursor` | function | `src/browser.c:498` | `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)` |
+| `browser_status_text` | function | `src/browser.c:562` | `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)` |
+| `browser_url_bar_backspace` | function | `src/browser.c:458` | `browser_status browser_url_bar_backspace(browser_state *bs)` |
+| `browser_url_bar_clear` | function | `src/browser.c:517` | `browser_status browser_url_bar_clear(browser_state *bs)` |
+| `browser_url_bar_delete` | function | `src/browser.c:471` | `browser_status browser_url_bar_delete(browser_state *bs)` |
+| `browser_url_bar_delete_selection` | function | `src/browser.c:433` | `int browser_url_bar_delete_selection(browser_state *bs)` |
+| `browser_url_bar_extend_cursor` | function | `src/browser.c:496` | `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)` |
+| `browser_url_bar_insert` | function | `src/browser.c:443` | `browser_status browser_url_bar_insert(browser_state *bs, char c)` |
+| `browser_url_bar_move_cursor` | function | `src/browser.c:489` | `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)` |
+| `browser_url_bar_select_all` | function | `src/browser.c:510` | `browser_status browser_url_bar_select_all(browser_state *bs)` |
+| `browser_url_bar_selection` | function | `src/browser.c:422` | `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)` |
+| `browser_url_bar_set_cursor` | function | `src/browser.c:502` | `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)` |
 | `clear_status` | function | `src/browser.c:30` | `static void clear_status(browser_state *bs)` |
 | `cp1252_to_ucs` | function | `src/browser.c:134` | `static unsigned int cp1252_to_ucs(unsigned char c)` |
 | `free_exceptions` | function | `src/browser.c:87` | `static void free_exceptions(browser_state *bs)` |
@@ -143,10 +298,12 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 | `free_page` | function | `src/browser.c:20` | `static void free_page(browser_state *bs)` |
 | `free_pending` | function | `src/browser.c:63` | `static void free_pending(browser_state *bs)` |
 | `free_stash` | function | `src/browser.c:51` | `static void free_stash(browser_state *bs)` |
-| `host_equal` | function | `src/browser.c:566` | `static int host_equal(const char *a, const char *b)` |
+| `host_equal` | function | `src/browser.c:570` | `static int host_equal(const char *a, const char *b)` |
 | `is_https_url` | function | `src/browser.c:96` | `static int is_https_url(const char *s)` |
 | `is_local_path` | function | `src/browser.c:100` | `static int is_local_path(const char *s)` |
-| `step_cursor` | function | `src/browser.c:478` | `static void step_cursor(browser_state *bs, long delta)` |
+| `recoded` | function | `src/browser.c:674` | `static char *recoded(const char *s, int seal, browser_recode recode, void *ctx)` |
+| `step_cursor` | function | `src/browser.c:482` | `static void step_cursor(browser_state *bs, long delta)` |
+| `swap_entry` | function | `src/browser.c:688` | `static void swap_entry(char **e, int seal, browser_recode recode, void *ctx)` |
 | `url_is_allowed` | function | `src/browser.c:105` | `static int url_is_allowed(const char *url)` |
 | `utf8_encode` | function | `src/browser.c:148` | `static size_t utf8_encode(unsigned int cp, char *out)` |
 | `xstrdup` | function | `src/browser.c:120` | `static char *xstrdup(const char *s)` |
@@ -278,6 +435,42 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 | `sticks` | function | `src/canvas_text.c:304` | `static int sticks(uint32_t c)` |
 | `cvt_check` | function | `src/canvas_text_wire.c:11` | `int cvt_check(const float *p, size_t n)` |
 | `cvt_req_ok` | function | `src/canvas_text_wire.c:6` | `int cvt_req_ok(const cvt_req *q)` |
+| `CLG_ENTRY_PRE` | macro | `src/cert_log.c:13` | `#define CLG_ENTRY_PRE` |
+| `CLG_ENTRY_X509` | macro | `src/cert_log.c:12` | `#define CLG_ENTRY_X509` |
+| `CLG_EXT_LEAF` | macro | `src/cert_log.c:14` | `#define CLG_EXT_LEAF` |
+| `CLG_EXT_LEAF_LEN` | macro | `src/cert_log.c:15` | `#define CLG_EXT_LEAF_LEN` |
+| `CLG_SHORT_S` | macro | `src/cert_log.c:11` | `#define CLG_SHORT_S` |
+| `CLG_SKEW_MS` | macro | `src/cert_log.c:10` | `#define CLG_SKEW_MS` |
+| `clg_check` | function | `src/cert_log.c:97` | `int clg_check(const SCT *sct, X509 *leaf, X509 *issuer, const clg_list *list, time_t now,        ...` |
+| `clg_days_left` | function | `src/cert_log.c:171` | `int clg_days_left(const clg_list *list, time_t now)` |
+| `clg_judge` | function | `src/cert_log.c:159` | `clg_verdict clg_judge(X509 *leaf, X509 *issuer, X509 *root, const STACK_OF(SCT) *scts,           ...` |
+| `clg_policy` | function | `src/cert_log.c:146` | `int clg_policy(const clg_receipt *r, size_t n, int64_t lifetime_s)` |
+| `counts` | function | `src/cert_log.c:122` | `static int counts(const clg_receipt *r, int embedded, int64_t made)` |
+| `enough` | function | `src/cert_log.c:129` | `static int enough(const clg_receipt *r, size_t n, int embedded, size_t want)` |
+| `feed` | function | `src/cert_log.c:55` | `static int feed(EVP_MD_CTX *c, uint64_t v, unsigned bytes)` |
+| `is_public_root` | function | `src/cert_log.c:32` | `static int is_public_root(const X509 *root, const clg_list *list)` |
+| `key_hash` | function | `src/cert_log.c:24` | `static int key_hash(const X509 *c, unsigned char out[SHA256_DIGEST_LENGTH])` |
+| `lifetime` | function | `src/cert_log.c:152` | `static int64_t lifetime(const X509 *c)` |
+| `log_of` | function | `src/cert_log.c:17` | `static const clg_log *log_of(const clg_list *list, const unsigned char *id)` |
+| `made_at` | function | `src/cert_log.c:115` | `static int64_t made_at(const clg_receipt *r, size_t n)` |
+| `names_leaf` | function | `src/cert_log.c:84` | `static int names_leaf(const SCT *sct)` |
+| `precert_tbs` | function | `src/cert_log.c:41` | `static int precert_tbs(const X509 *leaf, unsigned char **der)` |
+| `signature_holds` | function | `src/cert_log.c:62` | `static int signature_holds(const SCT *sct, const clg_log *log, const X509 *leaf, const X509 *issu...` |
+| `clg_known` | function | `src/cert_log_known.c:1122` | `const clg_list *clg_known(void)` |
+| `CST_FEATURE_STATUS` | macro | `src/cert_status.c:11` | `#define CST_FEATURE_STATUS` |
+| `CST_SKEW_S` | macro | `src/cert_status.c:10` | `#define CST_SKEW_S` |
+| `STACK_OF` | function | `src/cert_status.c:97` | `static const STACK_OF(SCT) *receipts(SSL *ssl)` |
+| `about_leaf` | function | `src/cert_status.c:14` | `static int about_leaf(OCSP_SINGLERESP *one, const X509 *leaf, const X509 *issuer)` |
+| `cst_install` | function | `src/cert_status.c:131` | `void cst_install(SSL_CTX *ctx, const clg_list *logs, cst_refusal *refused)` |
+| `cst_judge` | function | `src/cert_status.c:50` | `cst_verdict cst_judge(const unsigned char *der, size_t n, X509 *leaf, STACK_OF(X509) *chain,     ...` |
+| `cst_must_staple` | function | `src/cert_status.c:73` | `int cst_must_staple(const X509 *leaf)` |
+| `cst_refuses` | function | `src/cert_status.c:83` | `int cst_refuses(cst_verdict v, int must_staple)` |
+| `hidden` | function | `src/cert_status.c:106` | `static int hidden(SSL *ssl, X509 *leaf, STACK_OF(X509) *chain)` |
+| `judge_basic` | function | `src/cert_status.c:38` | `static cst_verdict judge_basic(OCSP_BASICRESP *bs, const X509 *leaf, const X509 *issuer, time_t now)` |
+| `judge_one` | function | `src/cert_status.c:27` | `static cst_verdict judge_one(OCSP_SINGLERESP *one, time_t now)` |
+| `list_slot` | function | `src/cert_status.c:90` | `static int list_slot(void)` |
+| `make_slot` | function | `src/cert_status.c:89` | `static void make_slot(void)` |
+| `on_status` | function | `src/cert_status.c:116` | `static int on_status(SSL *ssl, void *arg)` |
 | `CHL_ID_INSET` | macro | `src/chrome_layout.c:13` | `#define CHL_ID_INSET` |
 | `CHL_TAB_CLOSE_INSET` | macro | `src/chrome_layout.c:9` | `#define CHL_TAB_CLOSE_INSET` |
 | `CHL_URL_GAP` | macro | `src/chrome_layout.c:11` | `#define CHL_URL_GAP` |
@@ -303,198 +496,5 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 | `lower` | function | `src/chrome_layout.c:237` | `static int lower(int c)` |
 | `place_star` | function | `src/chrome_layout.c:31` | `static void place_star(chl_layout *l)` |
 | `rect` | function | `src/chrome_layout.c:17` | `static chl_rect rect(double x, double y, double w, double h)` |
-| `url_host` | function | `src/chrome_layout.c:257` | `static size_t url_host(const char *rest, const char **out)` |
-| `COORD_MAX` | macro | `src/clip_shape.c:10` | `#define COORD_MAX` |
-| `blank` | function | `src/clip_shape.c:12` | `static int blank(char c)` |
-| `csh_holds` | function | `src/clip_shape.c:279` | `int csh_holds(const csh_path *p, double x, double y)` |
-| `csh_parse` | function | `src/clip_shape.c:201` | `int csh_parse(const char *text, csh_shape *out)` |
-| `csh_resolve` | function | `src/clip_shape.c:236` | `void csh_resolve(const csh_shape *s, double w, double h, csh_path *out)` |
-| `csh_text_holds` | function | `src/clip_shape.c:306` | `int csh_text_holds(const char *text, double w, double h, double x, double y)` |
-| `four` | function | `src/clip_shape.c:134` | `static int four(const char *p, const char *e, int positive, csh_len out[4])` |
-| `four_exact` | function | `src/clip_shape.c:152` | `static int four_exact(const char *p, const char *e, int edges, csh_len v[4])` |
-| `from_far` | function | `src/clip_shape.c:149` | `static csh_len from_far(csh_len v)` |
-| `length` | function | `src/clip_shape.c:32` | `static int length(const char *t, csh_len *out)` |
-| `place` | function | `src/clip_shape.c:55` | `static int place(const char *t, csh_len *out)` |
-| `polygon` | function | `src/clip_shape.c:112` | `static int polygon(const char *p, const char *e, csh_shape *s)` |
-| `position` | function | `src/clip_shape.c:65` | `static int position(const char **p, const char *e, csh_shape *s)` |
-| `radius` | function | `src/clip_shape.c:47` | `static int radius(const char *t, csh_side *side, csh_len *r)` |
-| `rectangle` | function | `src/clip_shape.c:164` | `static int rectangle(const char *p, const char *e, char kind, csh_shape *s)` |
-| `round_shape` | function | `src/clip_shape.c:97` | `static int round_shape(const char *p, const char *e, csh_shape *s)` |
-| `side` | function | `src/clip_shape.c:231` | `static double side(csh_side s, double at, double size)` |
-| `token` | function | `src/clip_shape.c:16` | `static int token(const char **p, const char *e, char *out, size_t cap)` |
-| `used` | function | `src/clip_shape.c:229` | `static double used(csh_len v, double basis)` |
-| `CX_BUF` | macro | `src/compositor.c:74` | `#define CX_BUF` |
-| `CX_RUN` | macro | `src/compositor.c:73` | `#define CX_RUN` |
-| `cx_box_layer` | function | `src/compositor.c:37` | `cx_layer cx_box_layer(const cx_style *s)` |
-| `cx_forms_stacking_context` | function | `src/compositor.c:19` | `int cx_forms_stacking_context(const cx_style *s)` |
-| `cx_ink_reach` | function | `src/compositor.c:106` | `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset)` |
-| `cx_item_compare` | function | `src/compositor.c:57` | `int cx_item_compare(const cx_item *a, const cx_item *b)` |
-| `cx_sort` | function | `src/compositor.c:88` | `void cx_sort(cx_item *items, size_t n)` |
-| `cx_span_visible` | function | `src/compositor.c:123` | `int cx_span_visible(double top, double h, double reach, double view_top, double view_h)` |
-| `eff_z` | function | `src/compositor.c:53` | `static int eff_z(const cx_item *it)` |
-| `insertion` | function | `src/compositor.c:72` | `* falls back to insertion (correct, only slower). */ #define CX_RUN 16u #define CX_BUF 1024u  sta...` |
-| `IS` | macro | `src/cookie.c:18` | `#define IS(a, lit)` |
-| `ck_applies` | function | `src/cookie.c:196` | `int ck_applies(const ck_cookie *c, const char *host, const char *path)` |
-| `ck_clears` | function | `src/cookie.c:312` | `unsigned ck_clears(const char *headers)` |
-| `ck_date` | function | `src/cookie.c:255` | `long long ck_date(const char *s, size_t n)` |
-| `ck_document` | function | `src/cookie.c:283` | `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long lo...` |
-| `ck_expired` | function | `src/cookie.c:206` | `int ck_expired(const ck_cookie *c, long long now)` |
-| `ck_from_response` | function | `src/cookie.c:149` | `int ck_from_response(const char *set, const char *host, const char *path, long long now, ck_cooki...` |
-| `ck_from_script` | function | `src/cookie.c:145` | `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie ...` |
-| `ck_line` | function | `src/cookie.c:184` | `size_t ck_line(const ck_cookie *c, char *out, size_t cap)` |
-| `ck_make` | function | `src/cookie.c:68` | `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int htt...` |
-| `ck_parse_line` | function | `src/cookie.c:153` | `int ck_parse_line(const char *line, ck_cookie *out)` |
-| `ck_same` | function | `src/cookie.c:208` | `int ck_same(const ck_cookie *a, const ck_cookie *b)` |
-| `ck_shadowed` | function | `src/cookie.c:212` | `int ck_shadowed(const ck_cookie *c, const ck_cookie *old)` |
-| `clean` | function | `src/cookie.c:30` | `static int clean(ck_str s)` |
-| `days_from_civil` | function | `src/cookie.c:248` | `static long long days_from_civil(long long y, int m, int d)` |
-| `default_path` | function | `src/cookie.c:59` | `static ck_str default_path(const char *path)` |
-| `delimiter` | function | `src/cookie.c:216` | `static int delimiter(char c)` |
-| `digits` | function | `src/cookie.c:222` | `static int digits(ck_str t, size_t lo, size_t hi, size_t *used)` |
-| `domain_match` | function | `src/cookie.c:39` | `static int domain_match(const char *host, ck_str domain)` |
-| `from_set` | function | `src/cookie.c:93` | `static int from_set(const char *set, const char *host, const char *path, long long now, int respo...` |
-| `hms` | function | `src/cookie.c:231` | `static int hms(ck_str t, int *h, int *m, int *s)` |
-| `ieq` | function | `src/cookie.c:13` | `static int ieq(ck_str a, const char *b, size_t n)` |
-| `is_ip` | function | `src/cookie.c:45` | `static int is_ip(const char *host)` |
-| `lower` | function | `src/cookie.c:11` | `static char lower(char c)` |
-| `public_suffix` | function | `src/cookie.c:51` | `static int public_suffix(ck_str d)` |
-| `seq` | function | `src/cookie.c:22` | `static int seq(ck_str a, ck_str b)` |
-| `starts` | function | `src/cookie.c:20` | `static int starts(ck_str a, const char *lit, size_t n)` |
-| `trim` | function | `src/cookie.c:24` | `static ck_str trim(ck_str s)` |
-| `CJ_JARS_MAX` | macro | `src/cookie_jar.c:20` | `#define CJ_JARS_MAX` |
-| `CJ_MARKS_MAX` | macro | `src/cookie_jar.c:21` | `#define CJ_MARKS_MAX` |
-| `_POSIX_C_SOURCE` | macro | `src/cookie_jar.c:1` | `#define _POSIX_C_SOURCE` |
-| `cj_attach` | function | `src/cookie_jar.c:256` | `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may)` |
-| `cj_cookies` | function | `src/cookie_jar.c:299` | `char *cj_cookies(const char *site, const char *url, int http_only, ck_samesite may)` |
-| `cj_forget` | function | `src/cookie_jar.c:282` | `void cj_forget(const char *jar, const char *url)` |
-| `cj_jar` | struct | `src/cookie_jar.c:23` | `` |
-| `cj_may_send` | function | `src/cookie_jar.c:242` | `ck_samesite cj_may_send(const char *url, const char *top, const char *asker, const char *nav_from...` |
-| `cj_share_lock` | function | `src/cookie_jar.c:40` | `static void cj_share_lock(CURL *handle, curl_lock_data data,                           curl_lock_...` |
-| `cj_share_unlock` | function | `src/cookie_jar.c:46` | `static void cj_share_unlock(CURL *handle, curl_lock_data data, void *userptr)` |
-| `cj_site` | function | `src/cookie_jar.c:69` | `void cj_site(const char *url, const char *top, char out[CJ_SITE_MAX])` |
-| `cj_take` | function | `src/cookie_jar.c:269` | `void cj_take(const char *jar, const char *url, const char *set_cookies, int how)` |
-| `cj_url_parts` | function | `src/cookie_jar.c:53` | `int cj_url_parts(const char *url, char *host, size_t hostsz,                             char *pa...` |
-| `jar_attach` | function | `src/cookie_jar.c:127` | `static int jar_attach(CURL *h, const char *site)` |
-| `jar_lines` | function | `src/cookie_jar.c:188` | `static char **jar_lines(const char *site, size_t *n)` |
-| `jar_lines_for` | function | `src/cookie_jar.c:227` | `static char **jar_lines_for(const char *site, ck_samesite may, size_t *n, int *held)` |
-| `jar_mark` | struct | `src/cookie_jar.c:22` | `` |
-| `jar_of` | function | `src/cookie_jar.c:113` | `static cj_jar *jar_of(const char *site)` |
-| `jar_open` | function | `src/cookie_jar.c:180` | `static CURL *jar_open(const char *site)` |
-| `jar_put` | function | `src/cookie_jar.c:209` | `static int jar_put(const char *site, const char *line)` |
-| `jar_slot` | function | `src/cookie_jar.c:98` | `static cj_jar *jar_slot(void)` |
-| `lines_free` | function | `src/cookie_jar.c:204` | `static void lines_free(char **v, size_t n)` |
-| `mark_find` | function | `src/cookie_jar.c:145` | `static jar_mark *mark_find(cj_jar *j, const char *key)` |
-| `mark_key` | function | `src/cookie_jar.c:136` | `static int mark_key(const ck_cookie *c, char *out, size_t cap)` |
-| `mark_of` | function | `src/cookie_jar.c:150` | `static ck_samesite mark_of(const char *site, const ck_cookie *c)` |
-| `mark_set` | function | `src/cookie_jar.c:161` | `static void mark_set(const char *site, const ck_cookie *c)` |
-| `marks_drop` | function | `src/cookie_jar.c:90` | `static void marks_drop(cj_jar *j)` |
-| `sf_cookie_sent_for` | function | `src/cookie_jar.c:309` | `size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz)` |
-| `sf_cookie_store` | function | `src/cookie_jar.c:217` | `int sf_cookie_store(const char *line)` |
-| `sf_document_cookie` | function | `src/cookie_jar.c:323` | `char *sf_document_cookie(const char *url, const char *top, const char *set)` |
-| `share_new` | function | `src/cookie_jar.c:78` | `static CURLSH *share_new(void)` |
-| `site` | type_alias | `src/cookie_jar.c:23` | `typedef struct cj_jar { char site[CJ_SITE_MAX];` |
-| `csp_headers_inline_attr_ok` | function | `src/csp.c:33` | `int csp_headers_inline_attr_ok(const char *lines)` |
-| `csp_inline_attr_ok` | function | `src/csp.c:25` | `int csp_inline_attr_ok(const char *list, size_t n)` |
-| `policy_ok` | function | `src/csp.c:19` | `static int policy_ok(span policy)` |
-| `sources_ok` | function | `src/csp.c:8` | `static int sources_ok(span list)` |
-| `FREEDOM_CSP_INTERNAL_H` | macro | `src/csp_internal.h:2` | `#define FREEDOM_CSP_INTERNAL_H` |
-| `find_directive` | function | `src/csp_internal.h:44` | `static inline int find_directive(span policy, const char *const *names, span *out)` |
-| `is` | function | `src/csp_internal.h:22` | `static inline int is(span s, const char *lit)` |
-| `is_ws` | function | `src/csp_internal.h:10` | `static inline int is_ws(char c)` |
-| `lower` | function | `src/csp_internal.h:12` | `static inline char lower(char c)` |
-| `next_part` | function | `src/csp_internal.h:25` | `static inline int next_part(span *rest, char sep, span *out)` |
-| `next_token` | function | `src/csp_internal.h:35` | `static inline int next_token(span *rest, span *out)` |
-| `span` | struct | `src/csp_internal.h:8` | `` |
-| `starts` | function | `src/csp_internal.h:14` | `static inline int starts(span s, const char *lit)` |
-| `cspm_ancestor_ok` | function | `src/csp_match.c:233` | `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)` |
-| `cspm_directive` | function | `src/csp_match.c:240` | `const char *cspm_directive(cspm_kind k)` |
-| `cspm_eval_ok` | function | `src/csp_match.c:224` | `int cspm_eval_ok(const char *list)` |
-| `cspm_from_headers` | function | `src/csp_match.c:242` | `char *cspm_from_headers(const char *lines, int *bad)` |
-| `cspm_has_ancestors` | function | `src/csp_match.c:231` | `int cspm_has_ancestors(const char *list)` |
-| `cspm_inline_ok` | function | `src/csp_match.c:214` | `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who)` |
-| `cspm_url_ok` | function | `src/csp_match.c:187` | `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_aske...` |
-| `cspm_wasm_ok` | function | `src/csp_match.c:225` | `int cspm_wasm_ok(const char *list)` |
-| `cut` | function | `src/csp_match.c:36` | `static span cut(span s, size_t from, size_t to)` |
-| `default_port` | function | `src/csp_match.c:76` | `static const char *default_port(span scheme)` |
-| `every_policy` | function | `src/csp_match.c:154` | `static int every_policy(const char *list, const char *const *chain, judge_fn judge, const void *ctx)` |
-| `find_char` | function | `src/csp_match.c:30` | `static size_t find_char(span s, char c)` |
-| `has_token` | function | `src/csp_match.c:163` | `static int has_token(span sources, const char *want)` |
-| `hash_ok` | function | `src/csp_match.c:147` | `static int hash_ok(span t, const char *s, size_t n)` |
-| `hex` | function | `src/csp_match.c:96` | `static int hex(char c)` |
-| `host_ok` | function | `src/csp_match.c:87` | `static int host_ok(span want, span have)` |
-| `inline_ask` | struct | `src/csp_match.c:196` | `` |
-| `is_hash` | function | `src/csp_match.c:145` | `static int is_hash(span t)` |
-| `judge_eval` | function | `src/csp_match.c:220` | `static int judge_eval(span sources, const void *wasm)` |
-| `judge_inline` | function | `src/csp_match.c:198` | `static int judge_inline(span sources, const void *vask)` |
-| `judge_never` | function | `src/csp_match.c:229` | `static int judge_never(span sources, const void *ctx)` |
-| `judge_url` | function | `src/csp_match.c:172` | `static int judge_url(span sources, const void *vask)` |
-| `k` | type_alias | `src/csp_match.c:169` | `typedef struct url_ask { cspm_kind k;` |
-| `k` | type_alias | `src/csp_match.c:195` | `typedef struct inline_ask { cspm_kind k;` |
-| `nonce_ok` | function | `src/csp_match.c:139` | `static int nonce_ok(span t, const cspm_asker *who)` |
-| `path` | type_alias | `src/csp_match.c:10` | `typedef struct url_parts { span scheme, host, port, path;` |
-| `path_byte` | function | `src/csp_match.c:99` | `static int path_byte(span s, size_t *i)` |
-| `path_ok` | function | `src/csp_match.c:108` | `static int path_ok(span want, span have)` |
-| `port_ok` | function | `src/csp_match.c:80` | `static int port_ok(span want, const url_parts *u)` |
-| `same_ci` | function | `src/csp_match.c:23` | `static int same_ci(span a, span b)` |
-| `scheme_ok` | function | `src/csp_match.c:69` | `static int scheme_ok(span want, span have)` |
-| `self_ok` | function | `src/csp_match.c:116` | `static int self_ok(const url_parts *self, const url_parts *u)` |
-| `source_ok` | function | `src/csp_match.c:123` | `static int source_ok(span t, const url_parts *u, const url_parts *self, int redirected)` |
-| `split_host` | function | `src/csp_match.c:39` | `static void split_host(span a, span *host, span *port)` |
-| `split_url` | function | `src/csp_match.c:46` | `static int split_url(const char *u, url_parts *o)` |
-| `url_ask` | struct | `src/csp_match.c:170` | `` |
-| `url_parts` | struct | `src/csp_match.c:11` | `` |
-| `add_rule` | function | `src/css.c:1127` | `static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,                      siz...` |
-| `add_rule_block` | function | `src/css.c:1137` | `static int add_rule_block(css_sheet *sh, const char *s, size_t ds, size_t de, css_drop_log *log)` |
-| `at_is_media` | function | `src/css.c:1261` | `static int at_is_media(const char *s, size_t i, size_t n)` |
-| `at_keyword` | function | `src/css.c:1272` | `static int at_keyword(const char *s, size_t i, size_t n, const char *kw)` |
-| `bg_alpha_of` | function | `src/css.c:58` | `int bg_alpha_of(const char *v)` |
-| `block_end` | function | `src/css.c:1239` | `static size_t block_end(const char *s, size_t open, size_t n)` |
-| `collect_custom_props_scoped` | function | `src/css.c:1452` | `void collect_custom_props_scoped(const char *s, size_t start, size_t end,                        ...` |
-| `cq_holds` | function | `src/css.c:1399` | `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)` |
-| `cq_register` | function | `src/css.c:1377` | `static int cq_register(css_sheet *sh, const char *text, size_t len, int max_w)` |
-| `csel_substr` | function | `src/css.c:1312` | `return known && csel_substr(val, "var(", 1);` |
-| `css_wide_keyword` | function | `src/css.c:46` | `int css_wide_keyword(const char *v)` |
-| `emit_len` | function | `src/css.c:80` | `int emit_len(css_decl *dst, int cap, int slot, const char *val,                     int allow_aut...` |
-| `emit_mask_image` | function | `src/css.c:568` | `int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap,                   ...` |
-| `emit_spacing` | function | `src/css.c:164` | `int emit_spacing(css_decl *dst, int cap, int slot, const char *val)` |
-| `expand_background` | function | `src/css.c:75` | `int expand_background(const char *val, css_decl *dst, int cap,                              char ...` |
-| `expand_background_layer` | function | `src/css.c:479` | `int expand_background_layer(const char *val, css_decl *dst, int cap)` |
-| `expand_bg_image` | function | `src/css.c:70` | `int expand_bg_image(const char *val, css_decl *dst, int cap,                            char (*ur...` |
-| `expand_box2` | function | `src/css.c:90` | `int expand_box2(const char *val, int slot_start, int slot_end,                        int allow_a...` |
-| `expand_box4` | function | `src/css.c:85` | `int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,                    ...` |
-| `expand_grid_template_cols` | function | `src/css.c:147` | `int expand_grid_template_cols(const char *val, css_decl *dst, int cap)` |
-| `expand_mask_geometry` | function | `src/css.c:549` | `int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap)` |
-| `expand_shadow` | function | `src/css.c:165` | `int expand_shadow(const char *val, css_decl *dst, int cap)` |
-| `expand_valign` | function | `src/css.c:156` | `int expand_valign(const char *val, css_decl *dst, int cap)` |
-| `interp_accent_color` | function | `src/css.c:671` | `int interp_accent_color(const char *v)` |
-| `interp_align` | function | `src/css.c:112` | `int interp_align(const char *v)` |
-| `interp_appearance` | function | `src/css.c:408` | `int interp_appearance(const char *v)` |
-| `interp_aspect_ratio` | function | `src/css.c:161` | `int interp_aspect_ratio(const char *v, int *num, int *den)` |
-| `interp_backface_visibility` | function | `src/css.c:834` | `int interp_backface_visibility(const char *v)` |
-| `interp_bg` | function | `src/css.c:62` | `int interp_bg(const char *v)` |
-| `interp_bg_attachment` | function | `src/css.c:609` | `int interp_bg_attachment(const char *v)` |
-| `interp_bg_clip` | function | `src/css.c:594` | `int interp_bg_clip(const char *v)` |
-| `interp_bg_origin` | function | `src/css.c:602` | `int interp_bg_origin(const char *v)` |
-| `interp_bg_repeat` | function | `src/css.c:438` | `static int interp_bg_repeat(const char *v)` |
-| `interp_bg_repeat2` | function | `src/css.c:449` | `int interp_bg_repeat2(const char *v)` |
-| `interp_bg_size` | function | `src/css.c:587` | `int interp_bg_size(const char *v)` |
-| `interp_border_collapse` | function | `src/css.c:294` | `int interp_border_collapse(const char *v)` |
-| `interp_border_style` | function | `src/css.c:857` | `int interp_border_style(const char *v)` |
-| `interp_boxsizing` | function | `src/css.c:178` | `int interp_boxsizing(const char *v)` |
-| `interp_caption_side` | function | `src/css.c:335` | `int interp_caption_side(const char *v)` |
-| `interp_caret_color` | function | `src/css.c:396` | `int interp_caret_color(const char *v)` |
-| `interp_clear` | function | `src/css.c:191` | `int interp_clear(const char *v)` |
-| `interp_color` | function | `src/css.c:33` | `int interp_color(const char *v)` |
-| `interp_color_scheme` | function | `src/css.c:658` | `int interp_color_scheme(const char *v)` |
-| `interp_contain` | function | `src/css.c:622` | `int interp_contain(const char *v)` |
-| `interp_content_visibility` | function | `src/css.c:643` | `int interp_content_visibility(const char *v)` |
-| `interp_cursor` | function | `src/css.c:240` | `int interp_cursor(const char *v)` |
-| `interp_direction` | function | `src/css.c:162` | `int interp_direction(const char *v)` |
-| `interp_display` | function | `src/css.c:135` | `int interp_display(const char *v)` |
-| `interp_empty_cells` | function | `src/css.c:328` | `int interp_empty_cells(const char *v)` |
-| `interp_float` | function | `src/css.c:184` | `int interp_float(const char *v)` |
-| `interp_font_kerning` | function | `src/css.c:769` | `int interp_font_kerning(const char *v)` |
-| `interp_font_stretch` | function | `src/css.c:784` | `int interp_font_stretch(const char *v)` |
-| `interp_font_variant` | function | `src/css.c:351` | `int interp_font_variant(const char *v)` |
 
 Next: [SYMBOLS_p17.md](SYMBOLS_p17.md)

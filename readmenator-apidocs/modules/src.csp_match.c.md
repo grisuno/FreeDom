@@ -1,12 +1,12 @@
 # `src/csp_match.c`
 
-> Source: [src/csp_match.c:1](../../src/csp_match.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [src/csp_match.c:1](../../src/csp_match.c#L1) | language `c` | coverage 37.5% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`url_parts`](#url_parts), [`url_ask`](#url_ask), [`inline_ask`](#inline_ask)
 - **Type Aliases:** [`path`](#path), [`k`](#k), [`k`](#k)
-- **Functions:** [`cspm_url_ok`](#cspm_url_ok), [`cspm_inline_ok`](#cspm_inline_ok), [`cspm_eval_ok`](#cspm_eval_ok), [`cspm_wasm_ok`](#cspm_wasm_ok), [`cspm_has_ancestors`](#cspm_has_ancestors), [`cspm_ancestor_ok`](#cspm_ancestor_ok), [`cspm_directive`](#cspm_directive), [`cspm_from_headers`](#cspm_from_headers)
+- **Functions:** [`cspm_url_ok`](#cspm_url_ok), [`cspm_inline_ok`](#cspm_inline_ok), [`cspm_style_attr_ok`](#cspm_style_attr_ok), [`cspm_eval_ok`](#cspm_eval_ok), [`cspm_wasm_ok`](#cspm_wasm_ok), [`cspm_has_ancestors`](#cspm_has_ancestors), [`cspm_ancestor_ok`](#cspm_ancestor_ok), [`cspm_directive`](#cspm_directive), [`cspm_from_headers`](#cspm_from_headers)
 
 ## Type Diagram
 
@@ -181,11 +181,37 @@ An inline <script> or <style> (kind CSPM_SCRIPT or CSPM_STYLE) whose text is s[0
 
 ---
 
+<a id="cspm_style_attr_ok"></a>
+
+### `cspm_style_attr_ok`
+
+`function` | [src/csp_match.c:235](../../src/csp_match.c#L235)
+
+```c
+int cspm_style_attr_ok(const char *list, const char *s, size_t n)
+```
+
+The style="..." of an element, s[0..n).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `list` | `char *` |  |  |
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`cspm_style_attr_ok`](#cspm_style_attr_ok) (include/csp_match.h:34).
+
+---
+
 <a id="cspm_eval_ok"></a>
 
 ### `cspm_eval_ok`
 
-`function` | [src/csp_match.c:224](../../src/csp_match.c#L224)
+`function` | [src/csp_match.c:244](../../src/csp_match.c#L244)
 
 ```c
 int cspm_eval_ok(const char *list)
@@ -201,7 +227,7 @@ eval, new Function, a timer given a string. / WebAssembly compilation.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`cspm_eval_ok`](#cspm_eval_ok) (include/csp_match.h:34).
+> **Inherited:** Documentation from [`cspm_eval_ok`](#cspm_eval_ok) (include/csp_match.h:37).
 
 ---
 
@@ -209,7 +235,7 @@ eval, new Function, a timer given a string. / WebAssembly compilation.
 
 ### `cspm_wasm_ok`
 
-`function` | [src/csp_match.c:225](../../src/csp_match.c#L225)
+`function` | [src/csp_match.c:245](../../src/csp_match.c#L245)
 
 ```c
 int cspm_wasm_ok(const char *list)
@@ -229,7 +255,7 @@ int cspm_wasm_ok(const char *list)
 
 ### `cspm_has_ancestors`
 
-`function` | [src/csp_match.c:231](../../src/csp_match.c#L231)
+`function` | [src/csp_match.c:251](../../src/csp_match.c#L251)
 
 ```c
 int cspm_has_ancestors(const char *list)
@@ -251,7 +277,7 @@ int cspm_has_ancestors(const char *list)
 
 ### `cspm_ancestor_ok`
 
-`function` | [src/csp_match.c:233](../../src/csp_match.c#L233)
+`function` | [src/csp_match.c:253](../../src/csp_match.c#L253)
 
 ```c
 int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)
@@ -273,7 +299,7 @@ int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self)
 
 ### `cspm_directive`
 
-`function` `const` | [src/csp_match.c:240](../../src/csp_match.c#L240)
+`function` `const` | [src/csp_match.c:260](../../src/csp_match.c#L260)
 
 ```c
 const char *cspm_directive(cspm_kind k)
@@ -289,7 +315,7 @@ The directive that refuses k in list, for a message: "script-src", ...
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`cspm_directive`](#cspm_directive) (include/csp_match.h:43).
+> **Inherited:** Documentation from [`cspm_directive`](#cspm_directive) (include/csp_match.h:46).
 
 ---
 
@@ -297,7 +323,7 @@ The directive that refuses k in list, for a message: "script-src", ...
 
 ### `cspm_from_headers`
 
-`function` | [src/csp_match.c:242](../../src/csp_match.c#L242)
+`function` | [src/csp_match.c:262](../../src/csp_match.c#L262)
 
 ```c
 char *cspm_from_headers(const char *lines, int *bad)

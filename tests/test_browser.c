@@ -632,6 +632,69 @@ static void test_url_bar_whole_characters(void **state) {
     browser_free(&bs);
 }
 
+/* A visible stand-in for the cipher: every byte plus or minus one. */
+static char *shift_by_one(const char *t, int seal, void *ctx) {
+    if (ctx != NULL) return NULL;
+    char *o = strdup(t);
+    for (char *c = o; *c != '\0'; ++c) *c = (char)(*c + (seal ? 1 : -1));
+    return o;
+}
+
+static void test_locked_history(void **state) {
+    (void)state;
+    static browser_state b;
+    static browser_closed c;
+    int broken = 1;
+    assert_int_equal(browser_init(&b), BROWSER_OK);
+    static const char *const U[] = { "https://a.example/", "https://b.example/", "https://c.example/" };
+    for (int i = 0; i < 3; ++i) { assert_int_equal(browser_navigate(&b, U[i]), BROWSER_OK); browser_commit_pending(&b); }
+    assert_int_equal(browser_back(&b), BROWSER_OK);
+    browser_commit_pending(&b);
+    assert_int_equal(browser_push_state(&b, "https://b.example/#in"), BROWSER_OK);   /* drops c */
+    assert_int_equal(browser_navigate(&b, U[2]), BROWSER_OK);
+    browser_commit_pending(&b);
+    assert_int_equal(browser_back(&b), BROWSER_OK);
+    browser_commit_pending(&b);                          /* a | b [b#in] | c */
+
+    browser_seal(&b, 1, shift_by_one, &broken);          /* a cipher that fails changes nothing */
+    assert_string_equal(b.history[0], U[0]);
+    browser_seal(&b, 1, shift_by_one, NULL);
+    browser_seal(&b, 1, shift_by_one, NULL);             /* twice is once */
+    assert_null(strstr(b.history[0], "a.example"));
+    assert_null(strstr(b.history[3], "c.example"));
+    assert_string_equal(b.history[1], U[1]);             /* the open document's own */
+    assert_string_equal(browser_current_url(&b), "https://b.example/#in");
+    assert_int_equal(browser_forward(&b), BROWSER_ERR_NO_FORWARD);
+    assert_int_equal(browser_has_pending(&b), 0);
+    assert_int_equal(browser_back(&b), BROWSER_OK);
+    assert_int_equal(browser_back(&b), BROWSER_ERR_NO_BACK);
+    browser_commit_pending(&b);
+    assert_int_equal(browser_navigate(&b, "https://d.example/"), BROWSER_OK);   /* its future waits in the stash */
+    browser_seal(&b, 0, shift_by_one, NULL);
+    assert_int_equal(browser_abort_pending(&b), 1);
+    assert_string_equal(b.history[0], U[0]);
+    assert_string_equal(b.history[3], U[2]);
+    assert_int_equal(b.history_len, 4);
+    browser_free(&b);
+
+    char out[BROWSER_URL_MAX];
+    static char big[BROWSER_URL_MAX];
+    memset(big, 'x', sizeof big - 1);
+    assert_int_equal(browser_closed_push(&c, U[0]), BROWSER_OK);
+    assert_int_equal(browser_closed_push(&c, big), BROWSER_OK);
+    assert_int_equal(browser_closed_push(&c, U[1]), BROWSER_OK);
+    assert_int_equal(browser_closed_push(&c, U[2]), BROWSER_OK);
+    assert_int_equal(browser_closed_pop(&c, out, sizeof out), 1);
+    browser_closed_seal(&c, 1, shift_by_one, NULL);
+    for (size_t i = 0; i + 9 < sizeof c.url; ++i) assert_int_not_equal(memcmp((char *)c.url + i, ".example/", 9), 0);
+    browser_closed_seal(&c, 0, shift_by_one, NULL);
+    assert_int_equal(c.n, 2);                            /* the one that did not fit is gone */
+    assert_int_equal(browser_closed_pop(&c, out, sizeof out), 1);
+    assert_string_equal(out, U[1]);
+    assert_int_equal(browser_closed_pop(&c, out, sizeof out), 1);
+    assert_string_equal(out, U[0]);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_init),
@@ -658,6 +721,7 @@ int main(void) {
         cmocka_unit_test(test_pending_guards_push_state),
         cmocka_unit_test(test_entry_scroll),
         cmocka_unit_test(test_url_bar_whole_characters),
+        cmocka_unit_test(test_locked_history),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

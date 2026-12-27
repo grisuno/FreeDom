@@ -146,31 +146,34 @@ Previous: [KB_tests_p9.md](KB_tests_p9.md)
 - Layer: testing
 - Language: c
 - Symbols:
-  - `seen` (struct, line 137)
-  - `n` (type_alias, line 136) `typedef struct seen { int n;`
-  - `now_s` (function, line 23) `static double now_s(void)`
-  - `no_fetch` (function, line 29) `static int no_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st,...`
-  - `next` (function, line 37) `static il_result *next(int fd)`
-  - `test_images_arrive_decoded` (function, line 45) `static void test_images_arrive_decoded(void **state)`
-  - `note_free` (function, line 73) `static void note_free(void *ctx)`
-  - `test_closing_a_loader_never_waits` (function, line 75) `static void test_closing_a_loader_never_waits(void **state)`
-  - `after` (function, line 96) `static int after(void *ctx)`
-  - `test_a_load_is_cancelled_while_its_script_runs` (function, line 98) `static void test_a_load_is_cancelled_while_its_script_runs(void **state)`
-  - `test_a_load_returns_the_page` (function, line 120) `static void test_a_load_returns_the_page(void **state)`
-  - `css_fetch` (function, line 139) `static int css_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st...`
-  - `test_kept_sheets_carry_their_url` (function, line 152) `static void test_kept_sheets_carry_their_url(void **state)`
-  - `big_css_fetch` (function, line 181) `static int big_css_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int...`
-  - `test_faces_of_many_big_sheets_are_kept` (function, line 201) `static void test_faces_of_many_big_sheets_are_kept(void **state)`
-  - `on_preview` (function, line 226) `static void on_preview(void *ctx, char *title, pv_view *v)`
-  - `load_with_preview` (function, line 237) `static seen load_with_preview(const char *script_src)`
-  - `test_preview_comes_before_the_scripts` (function, line 262) `static void test_preview_comes_before_the_scripts(void **state)`
-  - `test_input_job_and_dispose` (function, line 275) `static void test_input_job_and_dispose(void **state)`
-  - `font_fetch` (function, line 314) `static int font_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *s...`
-  - `test_fonts_grow_without_asking_twice` (function, line 328) `static void test_fonts_grow_without_asking_twice(void **state)`
-  - `main` (function, line 347) `int main(int argc, char **argv)`
+  - `seen` (struct, line 171)
+  - `n` (type_alias, line 170) `typedef struct seen { int n;`
+  - `now_s` (function, line 24) `static double now_s(void)`
+  - `no_fetch` (function, line 30) `static int no_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st,...`
+  - `next` (function, line 38) `static il_result *next(int fd)`
+  - `test_images_arrive_decoded` (function, line 46) `static void test_images_arrive_decoded(void **state)`
+  - `asked_as` (function, line 73) `static int asked_as(void *ctx, const char *m, const char *url, const char *b, size_t bl,
+        ...`
+  - `test_an_image_keeps_who_asked` (function, line 83) `static void test_an_image_keeps_who_asked(void **state)`
+  - `note_free` (function, line 107) `static void note_free(void *ctx)`
+  - `test_closing_a_loader_never_waits` (function, line 109) `static void test_closing_a_loader_never_waits(void **state)`
+  - `after` (function, line 130) `static int after(void *ctx)`
+  - `test_a_load_is_cancelled_while_its_script_runs` (function, line 132) `static void test_a_load_is_cancelled_while_its_script_runs(void **state)`
+  - `test_a_load_returns_the_page` (function, line 154) `static void test_a_load_returns_the_page(void **state)`
+  - `css_fetch` (function, line 173) `static int css_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *st...`
+  - `test_kept_sheets_carry_their_url` (function, line 186) `static void test_kept_sheets_carry_their_url(void **state)`
+  - `big_css_fetch` (function, line 215) `static int big_css_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int...`
+  - `test_faces_of_many_big_sheets_are_kept` (function, line 235) `static void test_faces_of_many_big_sheets_are_kept(void **state)`
+  - `on_preview` (function, line 260) `static void on_preview(void *ctx, char *title, pv_view *v)`
+  - `load_with_preview` (function, line 271) `static seen load_with_preview(const char *script_src)`
+  - `test_preview_comes_before_the_scripts` (function, line 296) `static void test_preview_comes_before_the_scripts(void **state)`
+  - `test_input_job_and_dispose` (function, line 309) `static void test_input_job_and_dispose(void **state)`
+  - `font_fetch` (function, line 348) `static int font_fetch(void *ctx, const char *m, const char *url, const char *b, size_t bl, int *s...`
+  - `test_fonts_grow_without_asking_twice` (function, line 362) `static void test_fonts_grow_without_asking_twice(void **state)`
+  - `main` (function, line 381) `int main(int argc, char **argv)`
   - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
-  - `PNG1` (macro, line 21) `#define PNG1`
-- Depends on: `include/image_loader.h`, `include/page_load.h`, `include/tab.h`
+  - `PNG1` (macro, line 22) `#define PNG1`
+- Depends on: `include/image_loader.h`, `include/page_load.h`, `include/req_meta.h`, `include/tab.h`
 
 ## tests/test_page_menu.c
 - Doc: Suite for page_menu (spec/page_menu.md).

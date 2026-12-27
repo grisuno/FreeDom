@@ -1,12 +1,12 @@
 # `src/page_view_internal.h`
 
-> Source: [src/page_view_internal.h:1](../../src/page_view_internal.h#L1) | language `h` | coverage 36.4% | [API index](../index.md)
+> Source: [src/page_view_internal.h:1](../../src/page_view_internal.h#L1) | language `h` | coverage 36.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`pv_ptrmap`](#pv_ptrmap), [`pv_node_map`](#pv_node_map), [`pv_cont_info`](#pv_cont_info), [`pv_item_track`](#pv_item_track), [`pv_box_info`](#pv_box_info), [`pv_container_reg`](#pv_container_reg), [`pv_after_pending`](#pv_after_pending), [`oof_line`](#oof_line), [`pv_box_reg`](#pv_box_reg), [`pv_var_node`](#pv_var_node), [`pv_def_h`](#pv_def_h), [`pv_style_cache`](#pv_style_cache), [`pv_flow_reg`](#pv_flow_reg), [`pv_root_els`](#pv_root_els), [`form_rec`](#form_rec), [`form_table`](#form_table), [`pv_flow_reg`](#pv_flow_reg), [`pv_cnt_attr_ctx`](#pv_cnt_attr_ctx), [`pv_computed`](#pv_computed), [`pv_clear_gap`](#pv_clear_gap), [`pv_gen`](#pv_gen), [`pv_slot`](#pv_slot)
 - **Type Aliases:** [`cols`](#cols), [`mb`](#mb), [`chain`](#chain)
-- **Functions:** [`ignored`](#ignored), [`address`](#address), [`child`](#child), [`round_font`](#round_font), [`dup_n`](#dup_n), [`pv_ptrmap_get`](#pv_ptrmap_get), [`pv_ptrmap_put`](#pv_ptrmap_put), [`pv_ptrmap_free`](#pv_ptrmap_free), [`pv_node_map_free`](#pv_node_map_free), [`pv_clear_pass`](#pv_clear_pass), [`pv_node_map_build`](#pv_node_map_build), [`pv_new`](#pv_new), [`pv_set_emphasis`](#pv_set_emphasis), [`pv_set_indent`](#pv_set_indent), [`pv_set_color`](#pv_set_color), [`pv_set_bgcolor`](#pv_set_bgcolor), [`pv_set_text_style`](#pv_set_text_style), [`pv_set_text_ext`](#pv_set_text_ext), [`pv_settle_weights`](#pv_settle_weights), [`pv_set_container`](#pv_set_container), [`pv_set_row_span`](#pv_set_row_span), [`pv_set_grid_area`](#pv_set_grid_area), [`pv_set_grid`](#pv_set_grid), [`pv_set_grid_rows`](#pv_set_grid_rows), [`pv_set_cont_box`](#pv_set_cont_box), [`pv_set_flex`](#pv_set_flex), [`pv_set_flex_mauto`](#pv_set_flex_mauto), [`pv_set_cont_item`](#pv_set_cont_item), [`pv_set_float_w`](#pv_set_float_w), [`pv_set_float`](#pv_set_float), [`pv_set_box`](#pv_set_box), [`pv_set_box_pct`](#pv_set_box_pct), [`pv_set_box_maxw`](#pv_set_box_maxw), [`pv_set_ua_tag`](#pv_set_ua_tag), [`pv_set_node_id`](#pv_set_node_id), [`pv_set_block_id`](#pv_set_block_id), [`pv_set_own_box`](#pv_set_own_box), [`pv_set_oof`](#pv_set_oof), [`pv_set_replaced_valign`](#pv_set_replaced_valign), [`pv_set_justify_self`](#pv_set_justify_self), [`pv_set_block_node`](#pv_set_block_node), [`pv_set_br_line`](#pv_set_br_line), [`pv_set_input_checked`](#pv_set_input_checked), [`pv_set_input_placeholder`](#pv_set_input_placeholder), [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs), [`pv_placeholder_color`](#pv_placeholder_color), [`pv_set_input_select_opts`](#pv_set_input_select_opts), [`pv_free`](#pv_free), [`node_next`](#node_next), [`pv_motion_elements`](#pv_motion_elements), [`pv_link_table`](#pv_link_table), [`is_block_tag`](#is_block_tag), [`is_block_like`](#is_block_like), [`is_out_of_flow`](#is_out_of_flow), [`gap_clear_of`](#gap_clear_of), [`pv_clear_gap_leave`](#pv_clear_gap_leave), [`pv_clear_gap_enter`](#pv_clear_gap_enter), [`pv_clear_gap_before`](#pv_clear_gap_before), [`is_block_like_style`](#is_block_like_style), [`generates_box_style`](#generates_box_style), [`is_mono_tag`](#is_mono_tag), [`causes_block_break`](#causes_block_break), [`pre_ancestor`](#pre_ancestor), [`text_node_is_blank`](#text_node_is_blank), [`heading_level`](#heading_level), [`node_tag`](#node_tag), [`in_skipped_subtree`](#in_skipped_subtree), [`font_color_attr`](#font_color_attr), [`item_ordinal`](#item_ordinal), [`pv_text_ext_reset`](#pv_text_ext_reset), [`pv_text_ext_merge`](#pv_text_ext_merge), [`css_has_hbox`](#css_has_hbox), [`pv_mauto_of`](#pv_mauto_of), [`css_hbox_resolve`](#css_hbox_resolve), [`pv_control_frame_cleared`](#pv_control_frame_cleared), [`boxdef_from_style`](#boxdef_from_style), [`ua_field_background`](#ua_field_background), [`css_has_boxdeco`](#css_has_boxdeco), [`cont_reg_init`](#cont_reg_init), [`cont_reg_free`](#cont_reg_free), [`container_id`](#container_id), [`link_cont_chain`](#link_cont_chain), [`link_table_cont`](#link_table_cont), [`annotate_flow_run`](#annotate_flow_run), [`box_reg_has`](#box_reg_has), [`box_reg_free`](#box_reg_free), [`box_reg_find`](#box_reg_find), [`box_reg_id`](#box_reg_id), [`pseudo_box_reg`](#pseudo_box_reg), [`pseudo_inline_reg`](#pseudo_inline_reg), [`pseudo_generates_box`](#pseudo_generates_box), [`pseudo_is_oof`](#pseudo_is_oof), [`pseudo_inline_box`](#pseudo_inline_box), [`pseudo_text_ext`](#pseudo_text_ext), [`pseudo_text_style`](#pseudo_text_style), [`pseudo_is_block`](#pseudo_is_block), [`pseudo_key`](#pseudo_key), [`clears_floats`](#clears_floats), [`float_line_step`](#float_line_step), [`float_line_flag`](#float_line_flag), [`oof_line_step`](#oof_line_step), [`within`](#within), [`pv_style_cache_init`](#pv_style_cache_init), [`pv_style_cache_free`](#pv_style_cache_free), [`pv_style_cache_reserve`](#pv_style_cache_reserve), [`pv_scheme_init`](#pv_scheme_init), [`pv_cached_font_px`](#pv_cached_font_px), [`pv_cached_line_scale`](#pv_cached_line_scale), [`pv_set_strut`](#pv_set_strut), [`pv_parent_element`](#pv_parent_element), [`pv_table_spacing`](#pv_table_spacing), [`cached_element_style_ref`](#cached_element_style_ref), [`pv_inherited_color`](#pv_inherited_color), [`svg_css_paint_attrs`](#svg_css_paint_attrs), [`inherited_text_color`](#inherited_text_color), [`is_inline_container_style`](#is_inline_container_style), [`pv_generates_items`](#pv_generates_items), [`parent_is_author_container`](#parent_is_author_container), [`box_reg_id_ex`](#box_reg_id_ex), [`subtree_is_oof`](#subtree_is_oof), [`apply_css_replaced_size`](#apply_css_replaced_size), [`one`](#one), [`css_replaced_h_fixed`](#css_replaced_h_fixed), [`nearest_ancestor_content_width`](#nearest_ancestor_content_width), [`nearest_ancestor_definite_height`](#nearest_ancestor_definite_height), [`parse_pct_attr`](#parse_pct_attr), [`css_to_fx_justify`](#css_to_fx_justify), [`mono_generic_size`](#mono_generic_size), [`flex_column_flows_as_block`](#flex_column_flows_as_block), [`col_free_share`](#col_free_share), [`is_layout_item`](#is_layout_item), [`is_layout_container`](#is_layout_container), [`css_inline_boxdeco`](#css_inline_boxdeco), [`li_is_list_item`](#li_is_list_item), [`pv_deep_text_oof_before`](#pv_deep_text_oof_before), [`pv_element_has_before`](#pv_element_has_before), [`cap`](#cap), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`out`](#out), [`collapse_ws`](#collapse_ws), [`pv_frame_marked`](#pv_frame_marked), [`parse_dim`](#parse_dim), [`parse_svg_dim`](#parse_svg_dim), [`srcset_best_url`](#srcset_best_url), [`srcset_slot_width`](#srcset_slot_width), [`srcset_first_url`](#srcset_first_url), [`find_body`](#find_body), [`root_style_dup`](#root_style_dup), [`root_els_match`](#root_els_match), [`collect_root_scope`](#collect_root_scope), [`acquire_page_sheet`](#acquire_page_sheet), [`forms_free`](#forms_free), [`attr_dup`](#attr_dup), [`forms_add`](#forms_add), [`form_for`](#form_for), [`collect_text`](#collect_text), [`control_lock`](#control_lock), [`control_chars`](#control_chars), [`describe_control`](#describe_control), [`list_marker`](#list_marker), [`nearest_table`](#nearest_table), [`nearest_row`](#nearest_row), [`parent_is_table_internal`](#parent_is_table_internal), [`cell_has_nested_table`](#cell_has_nested_table), [`cell_span_attr`](#cell_span_attr), [`table_cell_slot`](#table_cell_slot), [`cell_content_align`](#cell_content_align), [`cell_is_walked`](#cell_is_walked), [`cell_is_grid_item`](#cell_is_grid_item), [`in_collected_cell`](#in_collected_cell), [`table_columns`](#table_columns), [`in_hidden_subtree`](#in_hidden_subtree), [`in_boilerplate_subtree`](#in_boilerplate_subtree), [`in_closed_details_subtree`](#in_closed_details_subtree), [`annotate_replaced_run`](#annotate_replaced_run), [`pv_root_insets`](#pv_root_insets), [`pv_cached_vars`](#pv_cached_vars), [`pv_lift_style`](#pv_lift_style), [`pv_keep_data`](#pv_keep_data), [`collect_page_css`](#collect_page_css), [`pv_counters_pass`](#pv_counters_pass), [`pv_cached_style`](#pv_cached_style), [`pv_col_widths`](#pv_col_widths), [`pv_collapse_pass`](#pv_collapse_pass), [`bg_from_inline`](#bg_from_inline), [`append_hidden_controls`](#append_hidden_controls)
+- **Functions:** [`ignored`](#ignored), [`address`](#address), [`child`](#child), [`round_font`](#round_font), [`dup_n`](#dup_n), [`pv_ptrmap_get`](#pv_ptrmap_get), [`pv_ptrmap_put`](#pv_ptrmap_put), [`pv_ptrmap_free`](#pv_ptrmap_free), [`pv_node_map_free`](#pv_node_map_free), [`pv_clear_pass`](#pv_clear_pass), [`pv_node_map_build`](#pv_node_map_build), [`pv_new`](#pv_new), [`pv_set_emphasis`](#pv_set_emphasis), [`pv_set_indent`](#pv_set_indent), [`pv_set_color`](#pv_set_color), [`pv_set_bgcolor`](#pv_set_bgcolor), [`pv_set_text_style`](#pv_set_text_style), [`pv_set_text_ext`](#pv_set_text_ext), [`pv_settle_weights`](#pv_settle_weights), [`pv_set_container`](#pv_set_container), [`pv_set_row_span`](#pv_set_row_span), [`pv_set_grid_area`](#pv_set_grid_area), [`pv_set_grid`](#pv_set_grid), [`pv_set_grid_rows`](#pv_set_grid_rows), [`pv_set_cont_box`](#pv_set_cont_box), [`pv_set_flex`](#pv_set_flex), [`pv_set_flex_mauto`](#pv_set_flex_mauto), [`pv_set_cont_item`](#pv_set_cont_item), [`pv_set_float_w`](#pv_set_float_w), [`pv_set_float`](#pv_set_float), [`pv_set_box`](#pv_set_box), [`pv_set_box_pct`](#pv_set_box_pct), [`pv_set_box_maxw`](#pv_set_box_maxw), [`pv_set_ua_tag`](#pv_set_ua_tag), [`pv_set_node_id`](#pv_set_node_id), [`pv_set_block_id`](#pv_set_block_id), [`pv_set_own_box`](#pv_set_own_box), [`pv_set_oof`](#pv_set_oof), [`pv_set_replaced_valign`](#pv_set_replaced_valign), [`pv_set_justify_self`](#pv_set_justify_self), [`pv_set_block_node`](#pv_set_block_node), [`pv_set_br_line`](#pv_set_br_line), [`pv_set_input_checked`](#pv_set_input_checked), [`pv_set_input_placeholder`](#pv_set_input_placeholder), [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs), [`pv_placeholder_color`](#pv_placeholder_color), [`pv_set_input_select_opts`](#pv_set_input_select_opts), [`pv_free`](#pv_free), [`node_next`](#node_next), [`pv_motion_elements`](#pv_motion_elements), [`pv_link_table`](#pv_link_table), [`is_block_tag`](#is_block_tag), [`is_block_like`](#is_block_like), [`is_out_of_flow`](#is_out_of_flow), [`gap_clear_of`](#gap_clear_of), [`pv_clear_gap_leave`](#pv_clear_gap_leave), [`pv_clear_gap_enter`](#pv_clear_gap_enter), [`pv_clear_gap_before`](#pv_clear_gap_before), [`is_block_like_style`](#is_block_like_style), [`generates_box_style`](#generates_box_style), [`is_mono_tag`](#is_mono_tag), [`causes_block_break`](#causes_block_break), [`pre_ancestor`](#pre_ancestor), [`text_node_is_blank`](#text_node_is_blank), [`heading_level`](#heading_level), [`node_tag`](#node_tag), [`in_skipped_subtree`](#in_skipped_subtree), [`font_color_attr`](#font_color_attr), [`item_ordinal`](#item_ordinal), [`pv_text_ext_reset`](#pv_text_ext_reset), [`pv_text_ext_merge`](#pv_text_ext_merge), [`css_has_hbox`](#css_has_hbox), [`pv_mauto_of`](#pv_mauto_of), [`css_hbox_resolve`](#css_hbox_resolve), [`pv_control_frame_cleared`](#pv_control_frame_cleared), [`boxdef_from_style`](#boxdef_from_style), [`ua_field_background`](#ua_field_background), [`css_has_boxdeco`](#css_has_boxdeco), [`cont_reg_init`](#cont_reg_init), [`cont_reg_free`](#cont_reg_free), [`container_id`](#container_id), [`link_cont_chain`](#link_cont_chain), [`link_table_cont`](#link_table_cont), [`annotate_flow_run`](#annotate_flow_run), [`box_reg_has`](#box_reg_has), [`box_reg_free`](#box_reg_free), [`box_reg_find`](#box_reg_find), [`box_reg_id`](#box_reg_id), [`pseudo_box_reg`](#pseudo_box_reg), [`pseudo_inline_reg`](#pseudo_inline_reg), [`pseudo_generates_box`](#pseudo_generates_box), [`pseudo_is_oof`](#pseudo_is_oof), [`pseudo_inline_box`](#pseudo_inline_box), [`pseudo_text_ext`](#pseudo_text_ext), [`pseudo_text_style`](#pseudo_text_style), [`pseudo_is_block`](#pseudo_is_block), [`pseudo_key`](#pseudo_key), [`clears_floats`](#clears_floats), [`float_line_step`](#float_line_step), [`float_line_flag`](#float_line_flag), [`oof_line_step`](#oof_line_step), [`within`](#within), [`pv_style_cache_init`](#pv_style_cache_init), [`pv_style_cache_free`](#pv_style_cache_free), [`pv_style_cache_reserve`](#pv_style_cache_reserve), [`pv_scheme_init`](#pv_scheme_init), [`pv_cached_font_px`](#pv_cached_font_px), [`pv_cached_line_scale`](#pv_cached_line_scale), [`pv_set_strut`](#pv_set_strut), [`pv_parent_element`](#pv_parent_element), [`pv_table_spacing`](#pv_table_spacing), [`cached_element_style_ref`](#cached_element_style_ref), [`pv_inherited_color`](#pv_inherited_color), [`svg_css_paint_attrs`](#svg_css_paint_attrs), [`inherited_text_color`](#inherited_text_color), [`is_inline_container_style`](#is_inline_container_style), [`pv_generates_items`](#pv_generates_items), [`parent_is_author_container`](#parent_is_author_container), [`box_reg_id_ex`](#box_reg_id_ex), [`subtree_is_oof`](#subtree_is_oof), [`apply_css_replaced_size`](#apply_css_replaced_size), [`one`](#one), [`css_replaced_h_fixed`](#css_replaced_h_fixed), [`nearest_ancestor_content_width`](#nearest_ancestor_content_width), [`nearest_ancestor_definite_height`](#nearest_ancestor_definite_height), [`parse_pct_attr`](#parse_pct_attr), [`css_to_fx_justify`](#css_to_fx_justify), [`mono_generic_size`](#mono_generic_size), [`flex_column_flows_as_block`](#flex_column_flows_as_block), [`col_free_share`](#col_free_share), [`is_layout_item`](#is_layout_item), [`is_layout_container`](#is_layout_container), [`css_inline_boxdeco`](#css_inline_boxdeco), [`li_is_list_item`](#li_is_list_item), [`pv_deep_text_oof_before`](#pv_deep_text_oof_before), [`pv_element_has_before`](#pv_element_has_before), [`cap`](#cap), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`out`](#out), [`collapse_ws`](#collapse_ws), [`pv_frame_marked`](#pv_frame_marked), [`pv_frame_srcdoc`](#pv_frame_srcdoc), [`parse_dim`](#parse_dim), [`parse_svg_dim`](#parse_svg_dim), [`srcset_best_url`](#srcset_best_url), [`srcset_slot_width`](#srcset_slot_width), [`srcset_first_url`](#srcset_first_url), [`find_body`](#find_body), [`root_style_dup`](#root_style_dup), [`root_els_match`](#root_els_match), [`collect_root_scope`](#collect_root_scope), [`acquire_page_sheet`](#acquire_page_sheet), [`forms_free`](#forms_free), [`attr_dup`](#attr_dup), [`forms_add`](#forms_add), [`form_for`](#form_for), [`collect_text`](#collect_text), [`control_lock`](#control_lock), [`control_chars`](#control_chars), [`describe_control`](#describe_control), [`list_marker`](#list_marker), [`nearest_table`](#nearest_table), [`nearest_row`](#nearest_row), [`parent_is_table_internal`](#parent_is_table_internal), [`cell_has_nested_table`](#cell_has_nested_table), [`cell_span_attr`](#cell_span_attr), [`table_cell_slot`](#table_cell_slot), [`cell_content_align`](#cell_content_align), [`cell_is_walked`](#cell_is_walked), [`cell_is_grid_item`](#cell_is_grid_item), [`in_collected_cell`](#in_collected_cell), [`table_columns`](#table_columns), [`in_hidden_subtree`](#in_hidden_subtree), [`in_boilerplate_subtree`](#in_boilerplate_subtree), [`in_closed_details_subtree`](#in_closed_details_subtree), [`annotate_replaced_run`](#annotate_replaced_run), [`pv_root_insets`](#pv_root_insets), [`pv_cached_vars`](#pv_cached_vars), [`pv_lift_style`](#pv_lift_style), [`pv_keep_data`](#pv_keep_data), [`collect_page_css`](#collect_page_css), [`pv_counters_pass`](#pv_counters_pass), [`pv_cached_style`](#pv_cached_style), [`pv_col_widths`](#pv_col_widths), [`pv_collapse_pass`](#pv_collapse_pass), [`bg_from_inline`](#bg_from_inline), [`append_hidden_controls`](#append_hidden_controls)
 - **Macros:** [`PV_MAX_DIM`](#pv_max_dim), [`PV_FONT_REL_MIN`](#pv_font_rel_min), [`PV_FONT_REL_MAX`](#pv_font_rel_max), [`PV_FONT_CHAIN_MAX`](#pv_font_chain_max), [`PV_NODE_MAP_INIT_CAP`](#pv_node_map_init_cap), [`PV_COLOR_TOKEN_MAX`](#pv_color_token_max), [`PV_MAX_GRID_COLS`](#pv_max_grid_cols), [`PV_MAX_ROW_SPAN`](#pv_max_row_span), [`PV_MAX_BOXES`](#pv_max_boxes), [`PV_ATOM_SPACE_MAX`](#pv_atom_space_max), [`PV_STYLE_RETIRE_MAX`](#pv_style_retire_max), [`PV_CQ_NODES_MAX`](#pv_cq_nodes_max), [`PV_STYLE_RESERVE_MAX`](#pv_style_reserve_max), [`PV_ROW_WRAPPERS`](#pv_row_wrappers), [`PV_MAX_INLINE_ROW_ITEMS`](#pv_max_inline_row_items), [`PV_TEXTLESS_DEPTH_MAX`](#pv_textless_depth_max), [`PV_FRAME_URL_MAX`](#pv_frame_url_max), [`PV_CELL_NESTED`](#pv_cell_nested), [`PV_CELL_RICH`](#pv_cell_rich), [`PV_MAX_STYLE_BYTES`](#pv_max_style_bytes), [`PV_COMPUTED_KEEP`](#pv_computed_keep), [`PV_UA_BUTTON_FACE`](#pv_ua_button_face), [`PV_UA_BUTTON_EDGE`](#pv_ua_button_edge), [`PV_UA_BUTTON_RADIUS`](#pv_ua_button_radius), [`PV_DARK_CANVAS`](#pv_dark_canvas), [`PV_DARK_TEXT`](#pv_dark_text), [`PV_DARK_LINK`](#pv_dark_link), [`PV_DARK_FACE`](#pv_dark_face), [`PV_UA_TEXT_MARK`](#pv_ua_text_mark), [`PV_UA_LINK_MARK`](#pv_ua_link_mark), [`PV_UA_COLOR_W`](#pv_ua_color_w), [`PV_UA_FIELD_RADIUS`](#pv_ua_field_radius), [`PV_SVG_MARKUP_DEPTH`](#pv_svg_markup_depth), [`PV_BORDER_MEDIUM`](#pv_border_medium)
 
 ## Type Diagram
@@ -478,7 +478,7 @@ src/pv_generated.c: everything is the walk's own (borrowed) but host[0..n), the 
 
 ### `pv_slot`
 
-`struct` | [src/page_view_internal.h:858](../../src/page_view_internal.h#L858)
+`struct` | [src/page_view_internal.h:861](../../src/page_view_internal.h#L861)
 
 ```c
 typedef struct { int row, col, rows, cols; } pv_slot; /* 0-based; the spans end with the row group and the table */
@@ -778,7 +778,7 @@ Returns NULL on allocation failure.
 
 **Returns:** `pv_view *`
 
-> **Inherited:** Documentation from [`pv_new`](#pv_new) (include/page_view.h:1151).
+> **Inherited:** Documentation from [`pv_new`](#pv_new) (include/page_view.h:1153).
 
 ---
 
@@ -804,7 +804,7 @@ No-op on an empty or NULL view. Both append helpers default a new run to bold=0,
 | `bold` | `int` |  |  |
 | `italic` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_emphasis`](#pv_set_emphasis) (include/page_view.h:1202).
+> **Inherited:** Documentation from [`pv_set_emphasis`](#pv_set_emphasis) (include/page_view.h:1204).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit)
 
@@ -873,7 +873,7 @@ No-op when the view is empty or NULL. Both append helpers default a new run's bg
 | `v` | `pv_view *` |  |  |
 | `bg_rgb` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_bgcolor`](#pv_set_bgcolor) (include/page_view.h:1217).
+> **Inherited:** Documentation from [`pv_set_bgcolor`](#pv_set_bgcolor) (include/page_view.h:1219).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit)
 
@@ -904,7 +904,7 @@ No-op on an empty or NULL view. The append helpers default text_align/font_scale
 | `line_scale` | `int` |  |  |
 | `text_decoration` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_text_style`](#pv_set_text_style) (include/page_view.h:1226).
+> **Inherited:** Documentation from [`pv_set_text_style`](#pv_set_text_style) (include/page_view.h:1228).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit)
 
@@ -1000,7 +1000,7 @@ No-op on an empty or NULL view. The append helpers default everything to 0.
 | `v` | `pv_view *` |  |  |
 | `row_span` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_row_span`](#pv_set_row_span) (include/page_view.h:1334).
+> **Inherited:** Documentation from [`pv_set_row_span`](#pv_set_row_span) (include/page_view.h:1336).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1028,7 +1028,7 @@ See spec/grid_areas.md; the name matching happens in pv_build, never downstream.
 | `row_start` | `int` |  |  |
 | `col_start` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_grid_area`](#pv_set_grid_area) (include/page_view.h:1338).
+> **Inherited:** Documentation from [`pv_set_grid_area`](#pv_set_grid_area) (include/page_view.h:1340).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1099,7 +1099,7 @@ No-op on an empty view.
 | `v` | `pv_view *` |  |  |
 | `cont_box_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_cont_box`](#pv_set_cont_box) (include/page_view.h:1348).
+> **Inherited:** Documentation from [`pv_set_cont_box`](#pv_set_cont_box) (include/page_view.h:1350).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1131,7 +1131,7 @@ No-op on an empty or NULL view. The append helpers default them to the unset sen
 | `flex_direction` | `int` |  |  |
 | `flex_align_self` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_flex`](#pv_set_flex) (include/page_view.h:1357).
+> **Inherited:** Documentation from [`pv_set_flex`](#pv_set_flex) (include/page_view.h:1359).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1156,7 +1156,7 @@ Stamps the last run's PV_MAUTO_* bits (other bits dropped).
 | `v` | `pv_view *` |  |  |
 | `mauto` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_flex_mauto`](#pv_set_flex_mauto) (include/page_view.h:1360).
+> **Inherited:** Documentation from [`pv_set_flex_mauto`](#pv_set_flex_mauto) (include/page_view.h:1362).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1183,7 +1183,7 @@ No-op on an empty or NULL view; the append helpers default cont_item to -1.
 | `v` | `pv_view *` |  |  |
 | `cont_item` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_cont_item`](#pv_set_cont_item) (include/page_view.h:1364).
+> **Inherited:** Documentation from [`pv_set_cont_item`](#pv_set_cont_item) (include/page_view.h:1366).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1213,7 +1213,7 @@ Stamps the float founder's own declared width halves (pv_run.float_w) on the mos
 | `float_ow_pct` | `int` |  |  |
 | `float_obox` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_float_w`](#pv_set_float_w) (include/page_view.h:1375).
+> **Inherited:** Documentation from [`pv_set_float_w`](#pv_set_float_w) (include/page_view.h:1377).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1278,7 +1278,7 @@ No-op on an empty or NULL view. The append helpers default box_l/r/w/center to 0
 | `box_mt` | `int` |  |  |
 | `box_mb` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box`](#pv_set_box) (include/page_view.h:1388).
+> **Inherited:** Documentation from [`pv_set_box`](#pv_set_box) (include/page_view.h:1390).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1309,7 +1309,7 @@ No-op on an empty or NULL view; the append helpers default box_w_pct to 0.
 | `box_mt_pct` | `int` |  |  |
 | `box_mb_pct` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box_pct`](#pv_set_box_pct) (include/page_view.h:1394).
+> **Inherited:** Documentation from [`pv_set_box_pct`](#pv_set_box_pct) (include/page_view.h:1396).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1337,7 +1337,7 @@ No-op on an empty or NULL view; appends default to 0/0.
 | `box_mw` | `int` |  |  |
 | `box_mw_pct` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box_maxw`](#pv_set_box_maxw) (include/page_view.h:1399).
+> **Inherited:** Documentation from [`pv_set_box_maxw`](#pv_set_box_maxw) (include/page_view.h:1401).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1364,7 +1364,7 @@ Out-of-range values fail closed to BX_UA_NONE, i.e. no user-agent margin. No-op 
 | `v` | `pv_view *` |  |  |
 | `ua_tag` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_ua_tag`](#pv_set_ua_tag) (include/page_view.h:1344).
+> **Inherited:** Documentation from [`pv_set_ua_tag`](#pv_set_ua_tag) (include/page_view.h:1346).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1391,7 +1391,7 @@ No-op on an empty or NULL view; the append helpers default node_id to DOM_NODE_N
 | `v` | `pv_view *` |  |  |
 | `node_id` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_node_id`](#pv_set_node_id) (include/page_view.h:1404).
+> **Inherited:** Documentation from [`pv_set_node_id`](#pv_set_node_id) (include/page_view.h:1406).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit)
 
@@ -1418,7 +1418,7 @@ No-op on an empty or NULL view; the append helpers default block_id to -1. The b
 | `v` | `pv_view *` |  |  |
 | `block_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_block_id`](#pv_set_block_id) (include/page_view.h:1409).
+> **Inherited:** Documentation from [`pv_set_block_id`](#pv_set_block_id) (include/page_view.h:1411).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit)
 
@@ -1445,7 +1445,7 @@ See pv_run.own_box_id for why this is separate from pv_set_block_id.
 | `v` | `pv_view *` |  |  |
 | `box_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_own_box`](#pv_set_own_box) (include/page_view.h:1413).
+> **Inherited:** Documentation from [`pv_set_own_box`](#pv_set_own_box) (include/page_view.h:1415).
 
 ---
 
@@ -1470,7 +1470,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `oof` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_oof`](#pv_set_oof) (include/page_view.h:1417).
+> **Inherited:** Documentation from [`pv_set_oof`](#pv_set_oof) (include/page_view.h:1419).
 
 ---
 
@@ -1514,7 +1514,7 @@ Sets the last appended run's justify_self (see pv_run.justify_self).
 | `v` | `pv_view *` |  |  |
 | `justify_self` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_justify_self`](#pv_set_justify_self) (include/page_view.h:1420).
+> **Inherited:** Documentation from [`pv_set_justify_self`](#pv_set_justify_self) (include/page_view.h:1422).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1539,7 +1539,7 @@ Sets the last appended run's block_node (see pv_run.block_node).
 | `v` | `pv_view *` |  |  |
 | `id` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_block_node`](#pv_set_block_node) (include/page_view.h:1423).
+> **Inherited:** Documentation from [`pv_set_block_node`](#pv_set_block_node) (include/page_view.h:1425).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run)
 
@@ -1566,7 +1566,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `br_line` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_br_line`](#pv_set_br_line) (include/page_view.h:1437).
+> **Inherited:** Documentation from [`pv_set_br_line`](#pv_set_br_line) (include/page_view.h:1439).
 
 ---
 
@@ -1591,7 +1591,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `checked` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_input_checked`](#pv_set_input_checked) (include/page_view.h:1462).
+> **Inherited:** Documentation from [`pv_set_input_checked`](#pv_set_input_checked) (include/page_view.h:1464).
 
 ---
 
@@ -1639,7 +1639,7 @@ Appends attrs (e.g.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs) (include/page_view.h:1473).
+> **Inherited:** Documentation from [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs) (include/page_view.h:1475).
 
 ---
 
@@ -1663,7 +1663,7 @@ ph_color for a resolved ::placeholder style (pure).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_placeholder_color`](#pv_placeholder_color) (include/page_view.h:1476).
+> **Inherited:** Documentation from [`pv_placeholder_color`](#pv_placeholder_color) (include/page_view.h:1478).
 
 ---
 
@@ -1688,7 +1688,7 @@ No-op on a NULL view or empty cap.
 | `v` | `pv_view *` |  |  |
 | `select_opts` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_input_select_opts`](#pv_set_input_select_opts) (include/page_view.h:1480).
+> **Inherited:** Documentation from [`pv_set_input_select_opts`](#pv_set_input_select_opts) (include/page_view.h:1482).
 
 ---
 
@@ -1710,7 +1710,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `v` | `pv_view *` |  |  |
 
-> **Inherited:** Documentation from [`pv_free`](#pv_free) (include/page_view.h:1483).
+> **Inherited:** Documentation from [`pv_free`](#pv_free) (include/page_view.h:1485).
 
 ---
 
@@ -2209,7 +2209,7 @@ NULL-safe.
 |---|---|---|---|
 | `e` | `pv_text_ext *` |  |  |
 
-> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1297).
+> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1299).
 
 *Called by:* [`resolve_context`](src.pv_inline.c.md#resolve_context)
 
@@ -3881,11 +3881,33 @@ int pv_frame_marked(const lxb_dom_node_t *n);
 
 ---
 
+<a id="pv_frame_srcdoc"></a>
+
+### `pv_frame_srcdoc`
+
+`function` | [src/page_view_internal.h:820](../../src/page_view_internal.h#L820)
+
+```c
+int pv_frame_srcdoc(const lxb_dom_node_t *n);
+```
+
+An <iframe> whose document is written in its srcdoc.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `n` | `lxb_dom_node_t *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="parse_dim"></a>
 
 ### `parse_dim`
 
-`function` | [src/page_view_internal.h:818](../../src/page_view_internal.h#L818)
+`function` | [src/page_view_internal.h:821](../../src/page_view_internal.h#L821)
 
 ```c
 int parse_dim(const lxb_char_t *s, size_t len);
@@ -3906,7 +3928,7 @@ int parse_dim(const lxb_char_t *s, size_t len);
 
 ### `parse_svg_dim`
 
-`function` | [src/page_view_internal.h:819](../../src/page_view_internal.h#L819)
+`function` | [src/page_view_internal.h:822](../../src/page_view_internal.h#L822)
 
 ```c
 int parse_svg_dim(const lxb_char_t *s, size_t len, double font_px);
@@ -3928,7 +3950,7 @@ int parse_svg_dim(const lxb_char_t *s, size_t len, double font_px);
 
 ### `srcset_best_url`
 
-`function` | [src/page_view_internal.h:820](../../src/page_view_internal.h#L820)
+`function` | [src/page_view_internal.h:823](../../src/page_view_internal.h#L823)
 
 ```c
 void srcset_best_url(const lxb_char_t *srcset, size_t len, int slot_width, const char **out, size_t *out_len);
@@ -3952,7 +3974,7 @@ void srcset_best_url(const lxb_char_t *srcset, size_t len, int slot_width, const
 
 ### `srcset_slot_width`
 
-`function` | [src/page_view_internal.h:823](../../src/page_view_internal.h#L823)
+`function` | [src/page_view_internal.h:826](../../src/page_view_internal.h#L826)
 
 ```c
 int srcset_slot_width(const lxb_char_t *sizes, size_t slen, int viewport_w);
@@ -3974,7 +3996,7 @@ int srcset_slot_width(const lxb_char_t *sizes, size_t slen, int viewport_w);
 
 ### `srcset_first_url`
 
-`function` | [src/page_view_internal.h:825](../../src/page_view_internal.h#L825)
+`function` | [src/page_view_internal.h:828](../../src/page_view_internal.h#L828)
 
 ```c
 void srcset_first_url(const lxb_char_t *srcset, size_t len, const char **out, size_t *out_len);
@@ -3997,7 +4019,7 @@ void srcset_first_url(const lxb_char_t *srcset, size_t len, const char **out, si
 
 ### `find_body`
 
-`function` | [src/page_view_internal.h:827](../../src/page_view_internal.h#L827)
+`function` | [src/page_view_internal.h:830](../../src/page_view_internal.h#L830)
 
 ```c
 lxb_dom_node_t *find_body(lxb_dom_node_t *root);
@@ -4017,7 +4039,7 @@ lxb_dom_node_t *find_body(lxb_dom_node_t *root);
 
 ### `root_style_dup`
 
-`function` | [src/page_view_internal.h:829](../../src/page_view_internal.h#L829)
+`function` | [src/page_view_internal.h:832](../../src/page_view_internal.h#L832)
 
 ```c
 char *root_style_dup(const pv_root_els *roots);
@@ -4039,7 +4061,7 @@ char *root_style_dup(const pv_root_els *roots);
 
 ### `root_els_match`
 
-`function` | [src/page_view_internal.h:830](../../src/page_view_internal.h#L830)
+`function` | [src/page_view_internal.h:833](../../src/page_view_internal.h#L833)
 
 ```c
 int root_els_match(void *ctx, const css_sel *sel);
@@ -4062,7 +4084,7 @@ int root_els_match(void *ctx, const css_sel *sel);
 
 ### `collect_root_scope`
 
-`function` | [src/page_view_internal.h:831](../../src/page_view_internal.h#L831)
+`function` | [src/page_view_internal.h:834](../../src/page_view_internal.h#L834)
 
 ```c
 char *collect_root_scope(lxb_dom_node_t *root);
@@ -4084,7 +4106,7 @@ char *collect_root_scope(lxb_dom_node_t *root);
 
 ### `acquire_page_sheet`
 
-`function` | [src/page_view_internal.h:832](../../src/page_view_internal.h#L832)
+`function` | [src/page_view_internal.h:835](../../src/page_view_internal.h#L835)
 
 ```c
 shc_sheet *acquire_page_sheet(dr_table *refs, lxb_dom_node_t *root, const char *extern_css, size_t extern_len, int prefers_dark, int viewport_w, shc_cache *cache);
@@ -4112,7 +4134,7 @@ shc_sheet *acquire_page_sheet(dr_table *refs, lxb_dom_node_t *root, const char *
 
 ### `forms_free`
 
-`function` | [src/page_view_internal.h:835](../../src/page_view_internal.h#L835)
+`function` | [src/page_view_internal.h:838](../../src/page_view_internal.h#L838)
 
 ```c
 void forms_free(form_table *ft);
@@ -4130,7 +4152,7 @@ void forms_free(form_table *ft);
 
 ### `attr_dup`
 
-`function` | [src/page_view_internal.h:836](../../src/page_view_internal.h#L836)
+`function` | [src/page_view_internal.h:839](../../src/page_view_internal.h#L839)
 
 ```c
 char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen);
@@ -4152,7 +4174,7 @@ char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen);
 
 ### `forms_add`
 
-`function` | [src/page_view_internal.h:837](../../src/page_view_internal.h#L837)
+`function` | [src/page_view_internal.h:840](../../src/page_view_internal.h#L840)
 
 ```c
 int forms_add(form_table *ft, const lxb_dom_node_t *node);
@@ -4173,7 +4195,7 @@ int forms_add(form_table *ft, const lxb_dom_node_t *node);
 
 ### `form_for`
 
-`function` | [src/page_view_internal.h:838](../../src/page_view_internal.h#L838)
+`function` | [src/page_view_internal.h:841](../../src/page_view_internal.h#L841)
 
 ```c
 int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t *base);
@@ -4197,7 +4219,7 @@ int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t
 
 ### `collect_text`
 
-`function` | [src/page_view_internal.h:840](../../src/page_view_internal.h#L840)
+`function` | [src/page_view_internal.h:843](../../src/page_view_internal.h#L843)
 
 ```c
 char *collect_text(const lxb_dom_node_t *el);
@@ -4217,7 +4239,7 @@ char *collect_text(const lxb_dom_node_t *el);
 
 ### `control_lock`
 
-`function` | [src/page_view_internal.h:842](../../src/page_view_internal.h#L842)
+`function` | [src/page_view_internal.h:845](../../src/page_view_internal.h#L845)
 
 ```c
 int control_lock(lxb_dom_element_t *el);
@@ -4237,7 +4259,7 @@ int control_lock(lxb_dom_element_t *el);
 
 ### `control_chars`
 
-`function` | [src/page_view_internal.h:843](../../src/page_view_internal.h#L843)
+`function` | [src/page_view_internal.h:846](../../src/page_view_internal.h#L846)
 
 ```c
 int control_chars(lxb_dom_element_t *el, const char *name);
@@ -4258,7 +4280,7 @@ int control_chars(lxb_dom_element_t *el, const char *name);
 
 ### `describe_control`
 
-`function` | [src/page_view_internal.h:844](../../src/page_view_internal.h#L844)
+`function` | [src/page_view_internal.h:847](../../src/page_view_internal.h#L847)
 
 ```c
 int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag, const lxb_dom_node_t *node, pv_input_type *out_type, char **out_label, char **out_name, char **out_value, int *out_checked, char **out_select_opts)
@@ -4288,7 +4310,7 @@ int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag, const lxb_dom_node
 
 ### `list_marker`
 
-`function` | [src/page_view_internal.h:848](../../src/page_view_internal.h#L848)
+`function` | [src/page_view_internal.h:851](../../src/page_view_internal.h#L851)
 
 ```c
 void list_marker(int ordered, const lxb_dom_node_t *li, int list_style, char *out, size_t cap);
@@ -4310,7 +4332,7 @@ void list_marker(int ordered, const lxb_dom_node_t *li, int list_style, char *ou
 
 ### `nearest_table`
 
-`function` `const` | [src/page_view_internal.h:851](../../src/page_view_internal.h#L851)
+`function` `const` | [src/page_view_internal.h:854](../../src/page_view_internal.h#L854)
 
 ```c
 const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);
@@ -4334,7 +4356,7 @@ const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_
 
 ### `nearest_row`
 
-`function` `const` | [src/page_view_internal.h:853](../../src/page_view_internal.h#L853)
+`function` `const` | [src/page_view_internal.h:856](../../src/page_view_internal.h#L856)
 
 ```c
 const lxb_dom_node_t *nearest_row(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const pv_flow_reg *fr);
@@ -4356,7 +4378,7 @@ const lxb_dom_node_t *nearest_row(const lxb_dom_node_t *n, const lxb_dom_node_t 
 
 ### `parent_is_table_internal`
 
-`function` | [src/page_view_internal.h:855](../../src/page_view_internal.h#L855)
+`function` | [src/page_view_internal.h:858](../../src/page_view_internal.h#L858)
 
 ```c
 int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr);
@@ -4379,7 +4401,7 @@ int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr);
 
 ### `cell_has_nested_table`
 
-`function` | [src/page_view_internal.h:856](../../src/page_view_internal.h#L856)
+`function` | [src/page_view_internal.h:859](../../src/page_view_internal.h#L859)
 
 ```c
 int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr);
@@ -4400,7 +4422,7 @@ int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr);
 
 ### `cell_span_attr`
 
-`function` | [src/page_view_internal.h:857](../../src/page_view_internal.h#L857)
+`function` | [src/page_view_internal.h:860](../../src/page_view_internal.h#L860)
 
 ```c
 int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len, int max);
@@ -4425,7 +4447,7 @@ int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len
 
 ### `table_cell_slot`
 
-`function` | [src/page_view_internal.h:859](../../src/page_view_internal.h#L859)
+`function` | [src/page_view_internal.h:862](../../src/page_view_internal.h#L862)
 
 ```c
 int table_cell_slot(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_node_t *cell, pv_slot *out);
@@ -4452,7 +4474,7 @@ int table_cell_slot(pv_flow_reg *fr, const lxb_dom_node_t *table, const lxb_dom_
 
 ### `cell_content_align`
 
-`function` | [src/page_view_internal.h:860](../../src/page_view_internal.h#L860)
+`function` | [src/page_view_internal.h:863](../../src/page_view_internal.h#L863)
 
 ```c
 int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_style_cache *cache);
@@ -4476,7 +4498,7 @@ int cell_content_align(const lxb_dom_node_t *cell, const css_sheet *sheet, pv_st
 
 ### `cell_is_walked`
 
-`function` | [src/page_view_internal.h:861](../../src/page_view_internal.h#L861)
+`function` | [src/page_view_internal.h:864](../../src/page_view_internal.h#L864)
 
 ```c
 int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr);
@@ -4497,7 +4519,7 @@ int cell_is_walked(const lxb_dom_node_t *cell, pv_flow_reg *fr);
 
 ### `cell_is_grid_item`
 
-`function` | [src/page_view_internal.h:862](../../src/page_view_internal.h#L862)
+`function` | [src/page_view_internal.h:865](../../src/page_view_internal.h#L865)
 
 ```c
 int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base, pv_flow_reg *fr);
@@ -4521,7 +4543,7 @@ int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base, pv
 
 ### `in_collected_cell`
 
-`function` | [src/page_view_internal.h:864](../../src/page_view_internal.h#L864)
+`function` | [src/page_view_internal.h:867](../../src/page_view_internal.h#L867)
 
 ```c
 int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base, pv_flow_reg *fr);
@@ -4543,7 +4565,7 @@ int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base, pv_fl
 
 ### `table_columns`
 
-`function` | [src/page_view_internal.h:866](../../src/page_view_internal.h#L866)
+`function` | [src/page_view_internal.h:869](../../src/page_view_internal.h#L869)
 
 ```c
 int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr);
@@ -4566,7 +4588,7 @@ int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr);
 
 ### `in_hidden_subtree`
 
-`function` | [src/page_view_internal.h:867](../../src/page_view_internal.h#L867)
+`function` | [src/page_view_internal.h:870](../../src/page_view_internal.h#L870)
 
 ```c
 int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *style_cache, int js_enabled);
@@ -4592,7 +4614,7 @@ int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base, const
 
 ### `in_boilerplate_subtree`
 
-`function` | [src/page_view_internal.h:870](../../src/page_view_internal.h#L870)
+`function` | [src/page_view_internal.h:873](../../src/page_view_internal.h#L873)
 
 ```c
 int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);
@@ -4615,7 +4637,7 @@ int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);
 
 ### `in_closed_details_subtree`
 
-`function` | [src/page_view_internal.h:871](../../src/page_view_internal.h#L871)
+`function` | [src/page_view_internal.h:874](../../src/page_view_internal.h#L874)
 
 ```c
 int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base);
@@ -4638,7 +4660,7 @@ int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *bas
 
 ### `annotate_replaced_run`
 
-`function` | [src/page_view_internal.h:872](../../src/page_view_internal.h#L872)
+`function` | [src/page_view_internal.h:875](../../src/page_view_internal.h#L875)
 
 ```c
 void annotate_replaced_run(pv_view *v, pv_container_reg *reg, pv_item_track *items, pv_cont_info *cont, const pv_text_ext *ext, int align, int fscale, int fs_abs, int lscale, int deco, int bdeco);
@@ -4666,7 +4688,7 @@ void annotate_replaced_run(pv_view *v, pv_container_reg *reg, pv_item_track *ite
 
 ### `pv_root_insets`
 
-`function` | [src/page_view_internal.h:877](../../src/page_view_internal.h#L877)
+`function` | [src/page_view_internal.h:880](../../src/page_view_internal.h#L880)
 
 ```c
 void pv_root_insets(const css_style *body, int out[4]);
@@ -4685,7 +4707,7 @@ void pv_root_insets(const css_style *body, int out[4]);
 
 ### `pv_cached_vars`
 
-`function` `const` | [src/page_view_internal.h:879](../../src/page_view_internal.h#L879)
+`function` `const` | [src/page_view_internal.h:882](../../src/page_view_internal.h#L882)
 
 ```c
 const cvr_chain *pv_cached_vars(const pv_style_cache *c, const lxb_dom_node_t *n);
@@ -4710,7 +4732,7 @@ The custom properties in scope on a cached element.
 
 ### `pv_lift_style`
 
-`function` | [src/page_view_internal.h:881](../../src/page_view_internal.h#L881)
+`function` | [src/page_view_internal.h:884](../../src/page_view_internal.h#L884)
 
 ```c
 char *pv_lift_style(void *refs, const char *style, size_t len, size_t *outlen);
@@ -4735,7 +4757,7 @@ cch_style_fn over a dr_table: the long data: images of a style="" (spec/data_ref
 
 ### `pv_keep_data`
 
-`function` | [src/page_view_internal.h:883](../../src/page_view_internal.h#L883)
+`function` | [src/page_view_internal.h:886](../../src/page_view_internal.h#L886)
 
 ```c
 void pv_keep_data(pv_view *v, const dr_table *refs, const pv_box_def *d);
@@ -4757,7 +4779,7 @@ The view takes from refs what the images of box d name.
 
 ### `collect_page_css`
 
-`function` | [src/page_view_internal.h:884](../../src/page_view_internal.h#L884)
+`function` | [src/page_view_internal.h:887](../../src/page_view_internal.h#L887)
 
 ```c
 char *collect_page_css(dr_table *refs, lxb_dom_node_t *root, const char *extern_css, size_t extern_len, size_t *outlen);
@@ -4783,7 +4805,7 @@ char *collect_page_css(dr_table *refs, lxb_dom_node_t *root, const char *extern_
 
 ### `pv_counters_pass`
 
-`function` | [src/page_view_internal.h:886](../../src/page_view_internal.h#L886)
+`function` | [src/page_view_internal.h:889](../../src/page_view_internal.h#L889)
 
 ```c
 void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);
@@ -4803,7 +4825,7 @@ void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cac
 
 ### `pv_cached_style`
 
-`function` | [src/page_view_internal.h:892](../../src/page_view_internal.h#L892)
+`function` | [src/page_view_internal.h:895](../../src/page_view_internal.h#L895)
 
 ```c
 css_style *pv_cached_style(pv_style_cache *cache, const lxb_dom_node_t *node);
@@ -4826,7 +4848,7 @@ The memoized style of node, writable, or NULL when it is not in the cache.
 
 ### `pv_col_widths`
 
-`function` | [src/page_view_internal.h:895](../../src/page_view_internal.h#L895)
+`function` | [src/page_view_internal.h:898](../../src/page_view_internal.h#L898)
 
 ```c
 void pv_col_widths(lxb_dom_element_t *table, const css_sheet *sheet, pv_style_cache *cache);
@@ -4850,7 +4872,7 @@ Hands the widths of table's <col>s to the cells of its first row (pv_cols.c).
 
 ### `pv_collapse_pass`
 
-`function` | [src/page_view_internal.h:897](../../src/page_view_internal.h#L897)
+`function` | [src/page_view_internal.h:900](../../src/page_view_internal.h#L900)
 
 ```c
 void pv_collapse_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache);
@@ -4872,7 +4894,7 @@ Resolves the borders of every border-collapse table into its cells' styles (pv_c
 
 ### `bg_from_inline`
 
-`function` | [src/page_view_internal.h:898](../../src/page_view_internal.h#L898)
+`function` | [src/page_view_internal.h:901](../../src/page_view_internal.h#L901)
 
 ```c
 int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block, const css_sheet *sheet, pv_style_cache *cache);
@@ -4895,7 +4917,7 @@ int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block, const c
 
 ### `append_hidden_controls`
 
-`function` | [src/page_view_internal.h:900](../../src/page_view_internal.h#L900)
+`function` | [src/page_view_internal.h:903](../../src/page_view_internal.h#L903)
 
 ```c
 int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache, const form_table *forms, pv_node_map *node_map, int js_enabled);
@@ -5377,7 +5399,7 @@ NULL past SV_MAX_INPUT / PV_SVG_MARKUP_DEPTH or on OOM.
 
 ### `PV_BORDER_MEDIUM`
 
-`macro` | [src/page_view_internal.h:889](../../src/page_view_internal.h#L889)
+`macro` | [src/page_view_internal.h:892](../../src/page_view_internal.h#L892)
 
 ```c
 #define PV_BORDER_MEDIUM

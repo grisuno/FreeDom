@@ -1,12 +1,12 @@
 # `include/browser.h`
 
-> Source: [include/browser.h:1](../../include/browser.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/browser.h:1](../../include/browser.h#L1) | language `h` | coverage 46.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`browser_state`](#browser_state), [`browser_closed`](#browser_closed)
 - **Enums:** [`browser_status`](#browser_status)
-- **Functions:** [`state`](#state), [`browser_free`](#browser_free), [`browser_set_page`](#browser_set_page), [`one`](#one), [`browser_commit_pending`](#browser_commit_pending), [`browser_abort_pending`](#browser_abort_pending), [`browser_has_pending`](#browser_has_pending), [`browser_entry_doc`](#browser_entry_doc), [`browser_doc_index`](#browser_doc_index), [`browser_set_entry_scroll`](#browser_set_entry_scroll), [`browser_entry_scroll`](#browser_entry_scroll), [`browser_can_back`](#browser_can_back), [`browser_can_forward`](#browser_can_forward), [`browser_current_url`](#browser_current_url), [`browser_is_exception`](#browser_is_exception), [`browser_url_bar_selection`](#browser_url_bar_selection), [`browser_url_bar_delete_selection`](#browser_url_bar_delete_selection), [`copied`](#copied), [`browser_status_text`](#browser_status_text), [`browser_closed_pop`](#browser_closed_pop)
+- **Functions:** [`state`](#state), [`browser_free`](#browser_free), [`browser_set_page`](#browser_set_page), [`one`](#one), [`browser_commit_pending`](#browser_commit_pending), [`browser_abort_pending`](#browser_abort_pending), [`browser_has_pending`](#browser_has_pending), [`browser_entry_doc`](#browser_entry_doc), [`browser_doc_index`](#browser_doc_index), [`browser_set_entry_scroll`](#browser_set_entry_scroll), [`browser_entry_scroll`](#browser_entry_scroll), [`browser_can_back`](#browser_can_back), [`browser_can_forward`](#browser_can_forward), [`browser_current_url`](#browser_current_url), [`browser_is_exception`](#browser_is_exception), [`browser_url_bar_selection`](#browser_url_bar_selection), [`browser_url_bar_delete_selection`](#browser_url_bar_delete_selection), [`copied`](#copied), [`browser_status_text`](#browser_status_text), [`browser_closed_pop`](#browser_closed_pop), [`browser_seal`](#browser_seal), [`browser_closed_seal`](#browser_closed_seal)
 - **Macros:** [`BROWSER_URL_MAX`](#browser_url_max), [`BROWSER_STATUS_MAX`](#browser_status_max), [`BROWSER_STATUS_DURATION_MS`](#browser_status_duration_ms), [`BROWSER_CLOSED_MAX`](#browser_closed_max)
 
 ## Type Diagram
@@ -516,6 +516,48 @@ Takes the most recently closed URL into out[cap].
 | `cap` | `size_t` |  |  |
 
 **Returns:** `int`
+
+---
+
+<a id="browser_seal"></a>
+
+### `browser_seal`
+
+`function` | [include/browser.h:207](../../include/browser.h#L207)
+
+```c
+void browser_seal(browser_state *bs, int seal, browser_recode recode, void *ctx);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `bs` | `browser_state *` |  |  |
+| `seal` | `int` |  |  |
+| `recode` | `browser_recode` |  |  |
+| `ctx` | `void *` |  |  |
+
+---
+
+<a id="browser_closed_seal"></a>
+
+### `browser_closed_seal`
+
+`function` | [include/browser.h:208](../../include/browser.h#L208)
+
+```c
+void browser_closed_seal(browser_closed *c, int seal, browser_recode recode, void *ctx);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `browser_closed *` |  |  |
+| `seal` | `int` |  |  |
+| `recode` | `browser_recode` |  |  |
+| `ctx` | `void *` |  |  |
 
 ---
 

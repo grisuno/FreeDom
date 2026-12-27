@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "bui_shared.h"
+#include "csp_match.h"
 
 static int video_pipeline_up(browser_window *w, size_t start_seg);
 static void *video_feeder_thread(void *arg);
@@ -95,7 +96,9 @@ void video_stop(browser_window *w) {
     free(w->video_base_url);
     free(w->video_host_href);
     free(w->video_from);
-    w->video_from = NULL;
+    free(w->video_self);
+    free(w->video_csp);
+    w->video_from = w->video_self = w->video_csp = NULL;
     w->video_host_href = NULL;
     free(w->video_row_href);
     w->video_row_href = NULL;
@@ -247,6 +250,18 @@ static int video_feed_cancelled(void *ctx) {
     return !((const browser_window *)ctx)->video_active;
 }
 
+/* A <video> of the page is ruled by media-src. The stream an iframe's script names (video_scan) is one that
+ * script would ask for itself: connect-src may admit it too. */
+static int video_url_ok(const browser_window *w, const char *url, int redirected) {
+    return cspm_url_ok(w->video_csp, CSPM_MEDIA, url, w->video_self, NULL, redirected)
+        || (w->video_scripted && cspm_url_ok(w->video_csp, CSPM_CONNECT, url, w->video_self, NULL, redirected));
+}
+
+static int video_hop(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers) {
+    (void)from; (void)method; (void)code; (void)headers;
+    return !video_url_ok((const browser_window *)ctx, to, 1);
+}
+
 /* cancellable: the feeder's fetches stop as soon as the pipeline is torn down (seek, stop),
  * so the join never waits out a 10 s segment timeout. */
 static sf_status video_fetch_ex(const char *url, browser_window *w, sf_response *resp,
@@ -254,8 +269,10 @@ static sf_status video_fetch_ex(const char *url, browser_window *w, sf_response 
     memset(resp, 0, sizeof *resp);
     sf_config cfg;
     int allowlisted = 0;
-    if (!video_build_fetch_config(w, url, &cfg, &allowlisted))
+    if (!video_url_ok(w, url, 0) || !video_build_fetch_config(w, url, &cfg, &allowlisted))
         return SF_ERR_NETWORK;
+    cfg.hop_cb = video_hop;
+    cfg.hop_ctx = w;
     if (cancellable) {
         cfg.cancel_cb = video_feed_cancelled;
         cfg.cancel_ctx = w;
@@ -274,12 +291,21 @@ static sf_status video_fetch(const char *url, browser_window *w, sf_response *re
  * to the decoder pipe. The main (Wayland) thread never blocks on HTTP for
  * video: the event loop drains decoder frames and paints.
  * Returns 0 on success, -1 on failure. */
-int video_play(browser_window *w, const char *m3u8_url) {
+int video_play(browser_window *w, const char *m3u8_url, const char *self, const char *csp, int scripted) {
     if (w == NULL || m3u8_url == NULL) { fprintf(stderr, "video_play: null args\n"); return -1; }
     fprintf(stderr, "video_play: url=%s\n", m3u8_url);
     video_stop(w);
     w->video_from = (w->cur_top != NULL) ? strdup(w->cur_top) : NULL;
     w->video_from_trusted = page_trusted(w);
+    w->video_self = strdup(self != NULL ? self : "");
+    w->video_csp = csp != NULL ? strdup(csp) : NULL;
+    w->video_scripted = scripted;
+    if (w->video_self == NULL || (csp != NULL && w->video_csp == NULL)) return -1;
+    if (!video_url_ok(w, m3u8_url, 0)) {
+        browser_set_status(&w->bs, "Video not played: the page's own policy does not allow that address.", now_ms());
+        redraw(w);
+        return 1;
+    }
 
     sf_response resp;
     sf_status vs = video_fetch(m3u8_url, w, &resp);

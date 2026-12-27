@@ -1,4 +1,4 @@
-# Subsystem: include (page 12 of 12)
+# Subsystem: include (page 12 of 13)
 Previous: [KB_include_p11.md](KB_include_p11.md)
 
 ## include/wamr_glue.h
@@ -455,11 +455,13 @@ Previous: [KB_include_p11.md](KB_include_p11.md)
 - Imported by: `gui/bui_window.h`, `src/ws_hub.c`, `tests/test_ws_hub.c`
 
 ## include/xfer_loop.h
+- Doc: xl_forget: site picks the pool (NULL is "").
 - Layer: utility
 - Language: h
 - Symbols:
+  - `xl_forget` (function, line 22) `void xl_forget(void);`
   - `FREEDOM_XFER_LOOP_H` (macro, line 2) `#define FREEDOM_XFER_LOOP_H`
-- Imported by: `src/secure_fetch.c`, `src/xfer_loop.c`, `tests/test_xfer_loop.c`
+- Imported by: `gui/bui_unlock.c`, `src/secure_fetch.c`, `src/xfer_loop.c`, `tests/test_xfer_loop.c`
 
 ## include/zip_read.h
 - Doc: zr_open: Parses the central directory of the ZIP in data (borrowed: it must outlive the...
@@ -480,20 +482,5 @@ Previous: [KB_include_p11.md](KB_include_p11.md)
   - `ZR_MAX_NAME` (macro, line 21) `#define ZR_MAX_NAME`
 - Imported by: `fuzz/fuzz_zip_read.c`, `gui/bui_addons.c`, `src/ext_install.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_zip_read.c`
 
-## include/zoom.h
-- Doc: zm_clamp: stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `zm_clamp` (function, line 26) `int zm_clamp(int pct);`
-  - `zm_zoom_in` (function, line 29) `int zm_zoom_in(int pct);`
-  - `zm_zoom_out` (function, line 32) `int zm_zoom_out(int pct);`
-  - `zm_reset` (function, line 35) `int zm_reset(void);`
-  - `zm_scale` (function, line 38) `double zm_scale(int pct);`
-  - `zm_apply` (function, line 42) `double zm_apply(double base_px, int pct);`
-  - `FREEDOM_ZOOM_H` (macro, line 2) `#define FREEDOM_ZOOM_H`
-  - `ZM_MIN_PCT` (macro, line 21) `#define ZM_MIN_PCT`
-  - `ZM_MAX_PCT` (macro, line 22) `#define ZM_MAX_PCT`
-  - `ZM_DEFAULT_PCT` (macro, line 23) `#define ZM_DEFAULT_PCT`
-- Imported by: `gui/bui_window.h`, `src/prefs.c`, `src/zoom.c`, `tests/test_prefs.c`, `tests/test_zoom.c`
 
+Next: [KB_include_p13.md](KB_include_p13.md)

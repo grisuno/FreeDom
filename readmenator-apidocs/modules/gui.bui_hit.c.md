@@ -273,7 +273,7 @@ The picture painted at a point, or NULL.
 
 **Returns:** `rd_block *`
 
-> **Inherited:** Documentation from [`image_at_point`](#image_at_point) (gui/bui_shared.h:1268).
+> **Inherited:** Documentation from [`image_at_point`](#image_at_point) (gui/bui_shared.h:1293).
 
 *Calls:* [`hit_layout`](#hit_layout), [`hit_layout_done`](#hit_layout_done), [`hit_scroll`](#hit_scroll), [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`content_left`](gui.bui_shared.h.md#content_left), [`content_width`](gui.bui_shared.h.md#content_width), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
 

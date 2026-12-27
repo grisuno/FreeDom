@@ -437,7 +437,7 @@ Horizontal padding + border of a box in a line cb_w wide, and its whole border-b
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`atom_edges`](#atom_edges) (gui/bui_shared.h:626).
+> **Inherited:** Documentation from [`atom_edges`](#atom_edges) (gui/bui_shared.h:649).
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px)
 

@@ -73,7 +73,7 @@ The visible rows of an options string; *out is the caller's to free.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`select_rows`](#select_rows) (gui/bui_shared.h:1237).
+> **Inherited:** Documentation from [`select_rows`](#select_rows) (gui/bui_shared.h:1262).
 
 ---
 
@@ -141,7 +141,7 @@ a control of the page
 | `bw` | `double` |  |  |
 | `bh` | `double` |  |  |
 
-> **Inherited:** Documentation from [`select_open_panel`](#select_open_panel) (gui/bui_shared.h:1239).
+> **Inherited:** Documentation from [`select_open_panel`](#select_open_panel) (gui/bui_shared.h:1264).
 
 ---
 
@@ -166,7 +166,7 @@ Space, Enter or a vertical arrow on the page's focused select opens it: 1 when i
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`select_open_focused`](#select_open_focused) (gui/bui_shared.h:1242).
+> **Inherited:** Documentation from [`select_open_focused`](#select_open_focused) (gui/bui_shared.h:1267).
 
 *Calls:* [`select_open`](#select_open)
 
@@ -194,7 +194,7 @@ Each returns 1 when the open list took the event.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`select_press`](#select_press) (gui/bui_shared.h:1244).
+> **Inherited:** Documentation from [`select_press`](#select_press) (gui/bui_shared.h:1269).
 
 *Calls:* [`select_close`](#select_close), [`redraw`](gui.bui_shared.h.md#redraw)
 

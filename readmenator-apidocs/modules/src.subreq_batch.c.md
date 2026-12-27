@@ -152,7 +152,7 @@ Returns 0, or -1 when full / out of memory (nothing queued: the caller must answ
 
 ### `sqb_count`
 
-`function` | [src/subreq_batch.c:160](../../src/subreq_batch.c#L160)
+`function` | [src/subreq_batch.c:158](../../src/subreq_batch.c#L158)
 
 ```c
 size_t sqb_count(const sqb *b)
@@ -172,7 +172,7 @@ size_t sqb_count(const sqb *b)
 
 ### `sqb_wait_all`
 
-`function` | [src/subreq_batch.c:162](../../src/subreq_batch.c#L162)
+`function` | [src/subreq_batch.c:160](../../src/subreq_batch.c#L160)
 
 ```c
 void sqb_wait_all(sqb *b)
@@ -196,7 +196,7 @@ Joins every running request.
 
 ### `sqb_wait_ready`
 
-`function` | [src/subreq_batch.c:175](../../src/subreq_batch.c#L175)
+`function` | [src/subreq_batch.c:173](../../src/subreq_batch.c#L173)
 
 ```c
 size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)
@@ -225,7 +225,7 @@ Those results are valid through sqb_result.
 
 ### `sqb_remove`
 
-`function` | [src/subreq_batch.c:197](../../src/subreq_batch.c#L197)
+`function` | [src/subreq_batch.c:195](../../src/subreq_batch.c#L195)
 
 ```c
 void sqb_remove(sqb *b, const size_t *idx, size_t k)
@@ -249,7 +249,7 @@ Joins and frees the jobs at the k ascending indices (unfinished or out-of-range 
 
 ### `sqb_result`
 
-`function` `const` | [src/subreq_batch.c:219](../../src/subreq_batch.c#L219)
+`function` `const` | [src/subreq_batch.c:217](../../src/subreq_batch.c#L217)
 
 ```c
 const sqb_res *sqb_result(const sqb *b, size_t i)
@@ -274,7 +274,7 @@ Valid after sqb_wait_all, for i < sqb_count.
 
 ### `sqb_reset`
 
-`function` | [src/subreq_batch.c:223](../../src/subreq_batch.c#L223)
+`function` | [src/subreq_batch.c:221](../../src/subreq_batch.c#L221)
 
 ```c
 void sqb_reset(sqb *b)
@@ -298,7 +298,7 @@ Joins (waits for) and frees every job and result; the batch is reusable.
 
 ### `sqb_abandon`
 
-`function` | [src/subreq_batch.c:230](../../src/subreq_batch.c#L230)
+`function` | [src/subreq_batch.c:228](../../src/subreq_batch.c#L228)
 
 ```c
 void sqb_abandon(sqb *b)
@@ -324,7 +324,7 @@ The batch is empty and reusable.
 
 ### `sqb_free`
 
-`function` | [src/subreq_batch.c:253](../../src/subreq_batch.c#L253)
+`function` | [src/subreq_batch.c:251](../../src/subreq_batch.c#L251)
 
 ```c
 void sqb_free(sqb *b)

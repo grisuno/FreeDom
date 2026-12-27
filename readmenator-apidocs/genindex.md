@@ -57,8 +57,8 @@
 - [`add`](modules/src.shims.platform.js.md#cache-add) method of `Cache` in `src/shims/platform.js`
 - [`add`](modules/src.shims.font_face.js.md#fontfaceset-add) method of `FontFaceSet` in `src/shims/font_face.js`
 - [`add`](modules/src.shims.waapi.js.md#add) function in `src/shims/waapi.js`
-- [`add_current_host_to_list`](modules/gui.bui_load.c.md#add_current_host_to_list) function in `gui/bui_load.c`
 - [`add_current_host_to_list`](modules/gui.bui_shared.h.md#add_current_host_to_list) function in `gui/bui_shared.h`
+- [`add_current_host_to_list`](modules/gui.bui_sites.c.md#add_current_host_to_list) function in `gui/bui_sites.c`
 - [`addAll`](modules/src.shims.platform.js.md#cache-addall) method of `Cache` in `src/shims/platform.js`
 - [`addCue`](modules/src.shims.tracks.js.md#texttrack-addcue) method of `TextTrack` in `src/shims/tracks.js`
 - [`addon_launch`](modules/gui.bui_fetch.c.md#addon_launch) function in `gui/bui_fetch.c`
@@ -180,6 +180,7 @@
 - [`appendItem`](modules/src.shims.svg_dom.js.md#svgpointlist-appenditem) method of `SVGPointList` in `src/shims/svg_dom.js`
 - [`appendItem`](modules/src.shims.svg_dom.js.md#svgstringlist-appenditem) method of `SVGStringList` in `src/shims/svg_dom.js`
 - [`appendItem`](modules/src.shims.svg_dom.js.md#svgtransformlist-appenditem) method of `SVGTransformList` in `src/shims/svg_dom.js`
+- [`apply`](modules/include.dom.h.md#apply) function in `include/dom.h`
 - [`apply_auth`](modules/gui.bui_shared.h.md#apply_auth) function in `gui/bui_shared.h`
 - [`apply_click_result`](modules/gui.bui_nav.c.md#apply_click_result) function in `gui/bui_nav.c`
 - [`apply_click_result`](modules/gui.bui_shared.h.md#apply_click_result) function in `gui/bui_shared.h`
@@ -281,6 +282,7 @@
 - [`b`](modules/include.css_color.h.md#b) type_alias in `include/css_color.h`
 - [`b`](modules/src.css_select.c.md#b) type_alias in `src/css_select.c`
 - [`b`](modules/src.ext_api.c.md#b) type_alias in `src/ext_api.c`
+- [`b`](modules/src.profile.c.md#b) type_alias in `src/profile.c`
 - [`bad`](modules/src.shims.web_audio.js.md#bad) function in `src/shims/web_audio.js`
 - [`BALANCE_MAX_LINES`](modules/gui.bui_layout.h.md#balance_max_lines) macro in `gui/bui_layout.h`
 - [`balanced_wrap_width`](modules/gui.bui_items.c.md#balanced_wrap_width) function in `gui/bui_items.c`
@@ -457,6 +459,8 @@
 - [`bookmarks_field_changed`](modules/gui.bui_shared.h.md#bookmarks_field_changed) function in `gui/bui_shared.h`
 - [`bookmarks_focus_search`](modules/gui.bui_bookmarks.c.md#bookmarks_focus_search) function in `gui/bui_bookmarks.c`
 - [`bookmarks_focus_search`](modules/gui.bui_shared.h.md#bookmarks_focus_search) function in `gui/bui_shared.h`
+- [`bookmarks_forget`](modules/gui.bui_bookmarks.c.md#bookmarks_forget) function in `gui/bui_bookmarks.c`
+- [`bookmarks_forget`](modules/gui.bui_shared.h.md#bookmarks_forget) function in `gui/bui_shared.h`
 - [`bookmarks_free`](modules/gui.bui_bookmarks.c.md#bookmarks_free) function in `gui/bui_bookmarks.c`
 - [`bookmarks_free`](modules/gui.bui_shared.h.md#bookmarks_free) function in `gui/bui_shared.h`
 - [`bookmarks_hover`](modules/gui.bui_bookmarks.c.md#bookmarks_hover) function in `gui/bui_bookmarks.c`
@@ -563,6 +567,8 @@
 - [`browser_closed_pop`](modules/include.browser.h.md#browser_closed_pop) function in `include/browser.h`
 - [`browser_closed_pop`](modules/src.browser.c.md#browser_closed_pop) function in `src/browser.c`
 - [`browser_closed_push`](modules/src.browser.c.md#browser_closed_push) function in `src/browser.c`
+- [`browser_closed_seal`](modules/include.browser.h.md#browser_closed_seal) function in `include/browser.h`
+- [`browser_closed_seal`](modules/src.browser.c.md#browser_closed_seal) function in `src/browser.c`
 - [`browser_commit_pending`](modules/include.browser.h.md#browser_commit_pending) function in `include/browser.h`
 - [`browser_commit_pending`](modules/src.browser.c.md#browser_commit_pending) function in `src/browser.c`
 - [`browser_commit_url_bar`](modules/src.browser.c.md#browser_commit_url_bar) function in `src/browser.c`
@@ -586,6 +592,8 @@
 - [`browser_push_state`](modules/src.browser.c.md#browser_push_state) function in `src/browser.c`
 - [`browser_redirect_entry`](modules/src.browser.c.md#browser_redirect_entry) function in `src/browser.c`
 - [`browser_replace_state`](modules/src.browser.c.md#browser_replace_state) function in `src/browser.c`
+- [`browser_seal`](modules/include.browser.h.md#browser_seal) function in `include/browser.h`
+- [`browser_seal`](modules/src.browser.c.md#browser_seal) function in `src/browser.c`
 - [`browser_set_entry_scroll`](modules/include.browser.h.md#browser_set_entry_scroll) function in `include/browser.h`
 - [`browser_set_entry_scroll`](modules/src.browser.c.md#browser_set_entry_scroll) function in `src/browser.c`
 - [`browser_set_page`](modules/include.browser.h.md#browser_set_page) function in `include/browser.h`
@@ -773,12 +781,8 @@
 - [`build`](modules/src.shims.clone.js.md#build) function in `src/shims/clone.js`
 - [`build_file_origin`](modules/gui.bui_load.c.md#build_file_origin) function in `gui/bui_load.c`
 - [`build_file_origin`](modules/gui.bui_shared.h.md#build_file_origin) function in `gui/bui_shared.h`
-- [`build_host_filter`](modules/gui.bui_load.c.md#build_host_filter) function in `gui/bui_load.c`
-- [`build_host_filter`](modules/gui.bui_shared.h.md#build_host_filter) function in `gui/bui_shared.h`
 - [`build_impersonate_optin`](modules/gui.bui_load.c.md#build_impersonate_optin) function in `gui/bui_load.c`
 - [`build_impersonate_optin`](modules/gui.bui_shared.h.md#build_impersonate_optin) function in `gui/bui_shared.h`
-- [`build_js_filter`](modules/gui.bui_load.c.md#build_js_filter) function in `gui/bui_load.c`
-- [`build_js_filter`](modules/gui.bui_shared.h.md#build_js_filter) function in `gui/bui_shared.h`
 - [`builder`](modules/src.bookmark_page.c.md#builder) struct in `src/bookmark_page.c`
 - [`builder`](modules/src.pv_style.c.md#builder) function in `src/pv_style.c`
 - [`builder`](modules/src.settings_page.c.md#builder) struct in `src/settings_page.c`
@@ -956,6 +960,7 @@
 - [`c2d_transform`](modules/src.canvas2d.c.md#c2d_transform) function in `src/canvas2d.c`
 - [`c2d_width`](modules/include.canvas2d.h.md#c2d_width) function in `include/canvas2d.h`
 - [`c2d_width`](modules/src.canvas2d.c.md#c2d_width) function in `src/canvas2d.c`
+- [`c_bytes`](modules/tools.cert_logs.py.md#c_bytes) function in `tools.cert_logs`
 - [`Cache`](modules/src.shims.platform.js.md#cache) class in `src/shims/platform.js`
 - [`cached_element_style`](modules/src.pv_style.c.md#cached_element_style) function in `src/pv_style.c`
 - [`cached_element_style_ref`](modules/src.page_view_internal.h.md#cached_element_style_ref) function in `src/page_view_internal.h`
@@ -1248,6 +1253,10 @@
 - [`child_csp_request_ok`](modules/src.tab_internal.h.md#child_csp_request_ok) function in `src/tab_internal.h`
 - [`child_csp_script_ok`](modules/src.tab_child_csp.c.md#child_csp_script_ok) function in `src/tab_child_csp.c`
 - [`child_csp_script_ok`](modules/src.tab_internal.h.md#child_csp_script_ok) function in `src/tab_internal.h`
+- [`child_csp_style_attrs`](modules/src.tab_child_csp.c.md#child_csp_style_attrs) function in `src/tab_child_csp.c`
+- [`child_csp_style_attrs`](modules/src.tab_internal.h.md#child_csp_style_attrs) function in `src/tab_internal.h`
+- [`child_csp_styles`](modules/src.tab_child_csp.c.md#child_csp_styles) function in `src/tab_child_csp.c`
+- [`child_csp_styles`](modules/src.tab_internal.h.md#child_csp_styles) function in `src/tab_internal.h`
 - [`child_debug_attach`](modules/src.tab_child_ev.c.md#child_debug_attach) function in `src/tab_child_ev.c`
 - [`child_debug_attach`](modules/src.tab_internal.h.md#child_debug_attach) function in `src/tab_internal.h`
 - [`child_elements_at`](modules/src.tab_child_point.c.md#child_elements_at) function in `src/tab_child_point.c`
@@ -1424,6 +1433,8 @@
 - [`cj_attach`](modules/src.cookie_jar.c.md#cj_attach) function in `src/cookie_jar.c`
 - [`cj_cookies`](modules/include.cookie_jar.h.md#cj_cookies) function in `include/cookie_jar.h`
 - [`cj_cookies`](modules/src.cookie_jar.c.md#cj_cookies) function in `src/cookie_jar.c`
+- [`cj_foreign`](modules/include.cookie_jar.h.md#cj_foreign) function in `include/cookie_jar.h`
+- [`cj_foreign`](modules/src.cookie_jar.c.md#cj_foreign) function in `src/cookie_jar.c`
 - [`cj_forget`](modules/include.cookie_jar.h.md#cj_forget) function in `include/cookie_jar.h`
 - [`cj_forget`](modules/src.cookie_jar.c.md#cj_forget) function in `src/cookie_jar.c`
 - [`cj_jar`](modules/src.cookie_jar.c.md#cj_jar) struct in `src/cookie_jar.c`
@@ -1512,6 +1523,27 @@
 - [`clearMarks`](modules/src.shims.perf.js.md#clearmarks) method in `src/shims/perf.js`
 - [`clears_floats`](modules/src.page_view_internal.h.md#clears_floats) function in `src/page_view_internal.h`
 - [`clears_floats`](modules/src.pv_style.c.md#clears_floats) function in `src/pv_style.c`
+- [`clg_check`](modules/include.cert_log.h.md#clg_check) function in `include/cert_log.h`
+- [`clg_check`](modules/src.cert_log.c.md#clg_check) function in `src/cert_log.c`
+- [`clg_days_left`](modules/include.cert_log.h.md#clg_days_left) function in `include/cert_log.h`
+- [`clg_days_left`](modules/src.cert_log.c.md#clg_days_left) function in `src/cert_log.c`
+- [`CLG_ENTRY_PRE`](modules/src.cert_log.c.md#clg_entry_pre) macro in `src/cert_log.c`
+- [`CLG_ENTRY_X509`](modules/src.cert_log.c.md#clg_entry_x509) macro in `src/cert_log.c`
+- [`CLG_EXT_LEAF`](modules/src.cert_log.c.md#clg_ext_leaf) macro in `src/cert_log.c`
+- [`CLG_EXT_LEAF_LEN`](modules/src.cert_log.c.md#clg_ext_leaf_len) macro in `src/cert_log.c`
+- [`CLG_ID_LEN`](modules/include.cert_log.h.md#clg_id_len) macro in `include/cert_log.h`
+- [`clg_judge`](modules/src.cert_log.c.md#clg_judge) function in `src/cert_log.c`
+- [`clg_known`](modules/include.cert_log.h.md#clg_known) function in `include/cert_log.h`
+- [`clg_known`](modules/src.cert_log_known.c.md#clg_known) function in `src/cert_log_known.c`
+- [`clg_list`](modules/include.cert_log.h.md#clg_list) struct in `include/cert_log.h`
+- [`clg_log`](modules/include.cert_log.h.md#clg_log) struct in `include/cert_log.h`
+- [`CLG_MAX_RECEIPTS`](modules/include.cert_log.h.md#clg_max_receipts) macro in `include/cert_log.h`
+- [`clg_policy`](modules/include.cert_log.h.md#clg_policy) function in `include/cert_log.h`
+- [`clg_policy`](modules/src.cert_log.c.md#clg_policy) function in `src/cert_log.c`
+- [`clg_receipt`](modules/include.cert_log.h.md#clg_receipt) struct in `include/cert_log.h`
+- [`CLG_SHORT_S`](modules/src.cert_log.c.md#clg_short_s) macro in `src/cert_log.c`
+- [`CLG_SKEW_MS`](modules/src.cert_log.c.md#clg_skew_ms) macro in `src/cert_log.c`
+- [`CLG_WARN_DAYS`](modules/include.cert_log.h.md#clg_warn_days) macro in `include/cert_log.h`
 - [`click_control`](modules/gui.bui_shared.h.md#click_control) function in `gui/bui_shared.h`
 - [`CLIP_BY_PATH`](modules/gui.bui_stack.c.md#clip_by_path) macro in `gui/bui_stack.c`
 - [`clipboard_copy`](modules/gui.bui_keys.c.md#clipboard_copy) function in `gui/bui_keys.c`
@@ -2001,10 +2033,16 @@
 - [`cspm_inline_ok`](modules/src.csp_match.c.md#cspm_inline_ok) function in `src/csp_match.c`
 - [`cspm_kind`](modules/include.csp_match.h.md#cspm_kind) enum in `include/csp_match.h`
 - [`CSPM_LIST_MAX`](modules/include.csp_match.h.md#cspm_list_max) macro in `include/csp_match.h`
+- [`cspm_style_attr_ok`](modules/include.csp_match.h.md#cspm_style_attr_ok) function in `include/csp_match.h`
+- [`cspm_style_attr_ok`](modules/src.csp_match.c.md#cspm_style_attr_ok) function in `src/csp_match.c`
 - [`cspm_url_ok`](modules/include.csp_match.h.md#cspm_url_ok) function in `include/csp_match.h`
 - [`cspm_url_ok`](modules/src.csp_match.c.md#cspm_url_ok) function in `src/csp_match.c`
 - [`cspm_wasm_ok`](modules/include.csp_match.h.md#cspm_wasm_ok) function in `include/csp_match.h`
 - [`cspm_wasm_ok`](modules/src.csp_match.c.md#cspm_wasm_ok) function in `src/csp_match.c`
+- [`cspr_admits`](modules/include.csp_request.h.md#cspr_admits) function in `include/csp_request.h`
+- [`cspr_admits`](modules/src.csp_request.c.md#cspr_admits) function in `src/csp_request.c`
+- [`cspr_kind`](modules/include.csp_request.h.md#cspr_kind) function in `include/csp_request.h`
+- [`cspr_kind`](modules/src.csp_request.c.md#cspr_kind) function in `src/csp_request.c`
 - [`css_align`](modules/include.css.h.md#css_align) enum in `include/css.h`
 - [`css_align_kw`](modules/include.css.h.md#css_align_kw) enum in `include/css.h`
 - [`css_align_to_bt`](modules/gui.bui_shared.h.md#css_align_to_bt) function in `gui/bui_shared.h`
@@ -2261,6 +2299,16 @@
 - [`CSS_WIDE_PROBE_DECLS`](modules/include.css_decl.h.md#css_wide_probe_decls) macro in `include/css_decl.h`
 - [`CSS_WIDE_RESET`](modules/src.css_internal.h.md#css_wide_reset) macro in `src/css_internal.h`
 - [`css_word_break`](modules/include.css.h.md#css_word_break) enum in `include/css.h`
+- [`CST_FEATURE_STATUS`](modules/src.cert_status.c.md#cst_feature_status) macro in `src/cert_status.c`
+- [`cst_install`](modules/include.cert_status.h.md#cst_install) function in `include/cert_status.h`
+- [`cst_install`](modules/src.cert_status.c.md#cst_install) function in `src/cert_status.c`
+- [`cst_judge`](modules/src.cert_status.c.md#cst_judge) function in `src/cert_status.c`
+- [`CST_MAX_BYTES`](modules/include.cert_status.h.md#cst_max_bytes) macro in `include/cert_status.h`
+- [`cst_must_staple`](modules/include.cert_status.h.md#cst_must_staple) function in `include/cert_status.h`
+- [`cst_must_staple`](modules/src.cert_status.c.md#cst_must_staple) function in `src/cert_status.c`
+- [`cst_refuses`](modules/include.cert_status.h.md#cst_refuses) function in `include/cert_status.h`
+- [`cst_refuses`](modules/src.cert_status.c.md#cst_refuses) function in `src/cert_status.c`
+- [`CST_SKEW_S`](modules/src.cert_status.c.md#cst_skew_s) macro in `src/cert_status.c`
 - [`cstr`](modules/tools.css_props.py.md#cstr) function in `tools.css_props`
 - [`ct_emit_spacing`](modules/include.css_text.h.md#ct_emit_spacing) function in `include/css_text.h`
 - [`ct_emit_spacing`](modules/src.css_text.c.md#ct_emit_spacing) function in `src/css_text.c`
@@ -2503,8 +2551,11 @@
 - [`default`](modules/include.render_doc.h.md#rd_block-default) method of `rd_block` in `include/render_doc.h`
 - [`DEFAULT_BG`](modules/src.ext_action.c.md#default_bg) macro in `src/ext_action.c`
 - [`default_dur`](modules/include.fmp4.h.md#default_dur) type_alias in `include/fmp4.h`
+- [`_DEFAULT_SOURCE`](modules/src.bookmarks.c.md#_default_source) macro in `src/bookmarks.c`
+- [`_DEFAULT_SOURCE`](modules/src.browser.c.md#_default_source) macro in `src/browser.c`
 - [`_DEFAULT_SOURCE`](modules/src.freedom.c.md#_default_source) macro in `src/freedom.c`
 - [`_DEFAULT_SOURCE`](modules/src.host_conf.c.md#_default_source) macro in `src/host_conf.c`
+- [`_DEFAULT_SOURCE`](modules/src.text_shape.c.md#_default_source) macro in `src/text_shape.c`
 - [`_DEFAULT_SOURCE`](modules/src.wl_guard.c.md#_default_source) macro in `src/wl_guard.c`
 - [`defaultMuted`](modules/src.shims.dom_more.js.md#defaultmuted) method in `src/shims/dom_more.js`
 - [`defaultValue`](modules/src.shims.web_audio.js.md#audioparam-defaultvalue) method of `AudioParam` in `src/shims/web_audio.js`
@@ -2718,6 +2769,8 @@
 - [`dom_set_shadow_top`](modules/src.dom.c.md#dom_set_shadow_top) function in `src/dom.c`
 - [`dom_set_sheet_off`](modules/include.dom.h.md#dom_set_sheet_off) function in `include/dom.h`
 - [`dom_set_sheet_off`](modules/src.dom.c.md#dom_set_sheet_off) function in `src/dom.c`
+- [`dom_set_style_gate`](modules/include.dom.h.md#dom_set_style_gate) function in `include/dom.h`
+- [`dom_set_style_gate`](modules/src.dom.c.md#dom_set_style_gate) function in `src/dom.c`
 - [`dom_set_text_content`](modules/src.dom.c.md#dom_set_text_content) function in `src/dom.c`
 - [`dom_sheet_off`](modules/include.dom.h.md#dom_sheet_off) function in `include/dom.h`
 - [`dom_sheet_off`](modules/src.dom.c.md#dom_sheet_off) function in `src/dom.c`
@@ -2736,11 +2789,13 @@
 - [`dom_tree_sibling_node`](modules/src.dom.c.md#dom_tree_sibling_node) function in `src/dom.c`
 - [`dom_tree_text_content`](modules/include.dom.h.md#dom_tree_text_content) function in `include/dom.h`
 - [`dom_tree_text_content`](modules/src.dom.c.md#dom_tree_text_content) function in `src/dom.c`
+- [`dom_write_attribute`](modules/src.dom.c.md#dom_write_attribute) function in `src/dom.c`
 - [`domain`](modules/include.anti_fp.h.md#domain) function in `include/anti_fp.h`
 - [`domain`](modules/include.hls.h.md#domain) function in `include/hls.h`
 - [`DOMPoint`](modules/src.shims.dom_more.js.md#dompoint) class in `src/shims/dom_more.js`
 - [`DOMPointReadOnly`](modules/src.shims.dom_more.js.md#dompointreadonly) class in `src/shims/dom_more.js`
 - [`DOMQuad`](modules/src.shims.platform.js.md#domquad) class in `src/shims/platform.js`
+- [`DOT`](modules/gui.bui_panel.c.md#dot) macro in `gui/bui_panel.c`
 - [`downstream`](modules/src.css_gradient.c.md#downstream) function in `src/css_gradient.c`
 - [`downstream`](modules/src.pv_live.c.md#downstream) function in `src/pv_live.c`
 - [`dr_add`](modules/include.data_refs.h.md#dr_add) function in `include/data_refs.h`
@@ -3166,6 +3221,7 @@
 - [`family`](modules/include.text_shape.h.md#family) type_alias in `include/text_shape.h`
 - [`family`](modules/include.webfont.h.md#family) type_alias in `include/webfont.h`
 - [`fastSeek`](modules/src.shims.dom_more.js.md#fastseek) method in `src/shims/dom_more.js`
+- [`FAVORITES_MAX`](modules/gui.bui_sites.c.md#favorites_max) macro in `gui/bui_sites.c`
 - [`fb_buffer`](modules/include.frame_host.h.md#fb_buffer) struct in `include/frame_host.h`
 - [`fb_buffer`](modules/include.freebug.h.md#fb_buffer) struct in `include/freebug.h`
 - [`fb_buffer_at`](modules/include.freebug.h.md#fb_buffer_at) function in `include/freebug.h`
@@ -3411,8 +3467,11 @@
 - [`fh_console`](modules/src.frame_host.c.md#fh_console) function in `src/frame_host.c`
 - [`fh_count`](modules/include.frame_host.h.md#fh_count) function in `include/frame_host.h`
 - [`fh_count`](modules/src.frame_host.c.md#fh_count) function in `src/frame_host.c`
+- [`fh_doc`](modules/src.frame_host.c.md#fh_doc) struct in `src/frame_host.c`
 - [`fh_engine_at`](modules/include.frame_host.h.md#fh_engine_at) function in `include/frame_host.h`
 - [`fh_engine_at`](modules/src.frame_host.c.md#fh_engine_at) function in `src/frame_host.c`
+- [`fh_frame_csp`](modules/include.frame_host.h.md#fh_frame_csp) function in `include/frame_host.h`
+- [`fh_frame_csp`](modules/src.frame_host.c.md#fh_frame_csp) function in `src/frame_host.c`
 - [`fh_frame_engine`](modules/include.frame_host.h.md#fh_frame_engine) function in `include/frame_host.h`
 - [`fh_frame_engine`](modules/src.frame_host.c.md#fh_frame_engine) function in `src/frame_host.c`
 - [`fh_frame_uid`](modules/include.frame_host.h.md#fh_frame_uid) function in `include/frame_host.h`
@@ -3451,6 +3510,8 @@
 - [`fh_set_media_decoder`](modules/src.frame_host.c.md#fh_set_media_decoder) function in `src/frame_host.c`
 - [`fh_set_media_engine`](modules/include.frame_host.h.md#fh_set_media_engine) function in `include/frame_host.h`
 - [`fh_set_media_engine`](modules/src.frame_host.c.md#fh_set_media_engine) function in `src/frame_host.c`
+- [`fh_set_policy`](modules/include.frame_host.h.md#fh_set_policy) function in `include/frame_host.h`
+- [`fh_set_policy`](modules/src.frame_host.c.md#fh_set_policy) function in `src/frame_host.c`
 - [`fh_set_port_hook`](modules/include.frame_host.h.md#fh_set_port_hook) function in `include/frame_host.h`
 - [`fh_set_port_hook`](modules/src.frame_host.c.md#fh_set_port_hook) function in `src/frame_host.c`
 - [`fh_set_text`](modules/include.frame_host.h.md#fh_set_text) function in `include/frame_host.h`
@@ -3458,6 +3519,7 @@
 - [`fh_set_window_hooks`](modules/include.frame_host.h.md#fh_set_window_hooks) function in `include/frame_host.h`
 - [`fh_set_window_hooks`](modules/src.frame_host.c.md#fh_set_window_hooks) function in `src/frame_host.c`
 - [`fh_slot`](modules/src.frame_host.c.md#fh_slot) struct in `src/frame_host.c`
+- [`FH_SRCDOC`](modules/src.frame_host.c.md#fh_srcdoc) macro in `src/frame_host.c`
 - [`fh_tick`](modules/include.frame_host.h.md#fh_tick) function in `include/frame_host.h`
 - [`fh_tick`](modules/src.frame_host.c.md#fh_tick) function in `src/frame_host.c`
 - [`fh_window_busy`](modules/include.frame_host.h.md#fh_window_busy) function in `include/frame_host.h`
@@ -4209,10 +4271,12 @@
 - [`_GNU_SOURCE`](modules/gui.bui_replaced.c.md#_gnu_source) macro in `gui/bui_replaced.c`
 - [`_GNU_SOURCE`](modules/gui.bui_select.c.md#_gnu_source) macro in `gui/bui_select.c`
 - [`_GNU_SOURCE`](modules/gui.bui_settings.c.md#_gnu_source) macro in `gui/bui_settings.c`
+- [`_GNU_SOURCE`](modules/gui.bui_sites.c.md#_gnu_source) macro in `gui/bui_sites.c`
 - [`_GNU_SOURCE`](modules/gui.bui_stack.c.md#_gnu_source) macro in `gui/bui_stack.c`
 - [`_GNU_SOURCE`](modules/gui.bui_tabs.c.md#_gnu_source) macro in `gui/bui_tabs.c`
 - [`_GNU_SOURCE`](modules/gui.bui_text.c.md#_gnu_source) macro in `gui/bui_text.c`
 - [`_GNU_SOURCE`](modules/gui.bui_textsel.c.md#_gnu_source) macro in `gui/bui_textsel.c`
+- [`_GNU_SOURCE`](modules/gui.bui_unlock.c.md#_gnu_source) macro in `gui/bui_unlock.c`
 - [`_GNU_SOURCE`](modules/gui.bui_webreq.c.md#_gnu_source) macro in `gui/bui_webreq.c`
 - [`_GNU_SOURCE`](modules/gui.bui_xform.c.md#_gnu_source) macro in `gui/bui_xform.c`
 - [`_GNU_SOURCE`](modules/gui.ui_render.c.md#_gnu_source) macro in `gui/ui_render.c`
@@ -4239,6 +4303,7 @@
 - [`_GNU_SOURCE`](modules/src.mse_player.c.md#_gnu_source) macro in `src/mse_player.c`
 - [`_GNU_SOURCE`](modules/src.os_sandbox.c.md#_gnu_source) macro in `src/os_sandbox.c`
 - [`_GNU_SOURCE`](modules/src.page_load.c.md#_gnu_source) macro in `src/page_load.c`
+- [`_GNU_SOURCE`](modules/src.req_meta.c.md#_gnu_source) macro in `src/req_meta.c`
 - [`_GNU_SOURCE`](modules/src.subreq_batch.c.md#_gnu_source) macro in `src/subreq_batch.c`
 - [`_GNU_SOURCE`](modules/src.tab.c.md#_gnu_source) macro in `src/tab.c`
 - [`_GNU_SOURCE`](modules/src.tab_child.c.md#_gnu_source) macro in `src/tab_child.c`
@@ -4407,6 +4472,7 @@
 - [`hb_refuse_google`](modules/include.hostblock.h.md#hb_refuse_google) function in `include/hostblock.h`
 - [`hb_refuse_google`](modules/src.hostblock.c.md#hb_refuse_google) function in `src/hostblock.c`
 - [`hb_set`](modules/include.hostblock.h.md#hb_set) type_alias in `include/hostblock.h`
+- [`hb_set`](modules/include.ui.h.md#hb_set) struct in `include/ui.h`
 - [`hb_set`](modules/src.hostblock.c.md#hb_set) struct in `src/hostblock.c`
 - [`hb_status`](modules/include.hostblock.h.md#hb_status) enum in `include/hostblock.h`
 - [`hb_table`](modules/src.hostblock.c.md#hb_table) struct in `src/hostblock.c`
@@ -4437,10 +4503,13 @@
 - [`hc_redirect_get`](modules/src.http_cache.c.md#hc_redirect_get) function in `src/http_cache.c`
 - [`hc_redirect_put`](modules/src.http_cache.c.md#hc_redirect_put) function in `src/http_cache.c`
 - [`HC_REDIRECT_TTL`](modules/include.http_cache.h.md#hc_redirect_ttl) macro in `include/http_cache.h`
+- [`hc_resume`](modules/src.http_cache.c.md#hc_resume) function in `src/http_cache.c`
 - [`hc_status`](modules/include.http_cache.h.md#hc_status) enum in `include/http_cache.h`
 - [`hc_storable`](modules/src.http_cache.c.md#hc_storable) function in `src/http_cache.c`
 - [`hc_store`](modules/include.http_cache.h.md#hc_store) type_alias in `include/http_cache.h`
 - [`hc_store`](modules/src.http_cache.c.md#hc_store) struct in `src/http_cache.c`
+- [`hc_suspend`](modules/include.http_cache.h.md#hc_suspend) function in `include/http_cache.h`
+- [`hc_suspend`](modules/src.http_cache.c.md#hc_suspend) function in `src/http_cache.c`
 - [`HC_TYPE_MAX`](modules/include.http_cache.h.md#hc_type_max) macro in `include/http_cache.h`
 - [`HC_URL_MAX`](modules/include.http_cache.h.md#hc_url_max) macro in `include/http_cache.h`
 - [`HC_VAL_MAX`](modules/include.http_cache.h.md#hc_val_max) macro in `include/http_cache.h`
@@ -4569,10 +4638,10 @@
 - [`Home`](modules/src.shims.waapi.js.md#home) function in `src/shims/waapi.js`
 - [`host_from_url`](modules/gui.bui_load.c.md#host_from_url) function in `gui/bui_load.c`
 - [`host_from_url`](modules/gui.bui_shared.h.md#host_from_url) function in `gui/bui_shared.h`
-- [`host_list_edit`](modules/gui.bui_load.c.md#host_list_edit) function in `gui/bui_load.c`
 - [`host_list_edit`](modules/gui.bui_shared.h.md#host_list_edit) function in `gui/bui_shared.h`
-- [`host_list_ensure`](modules/gui.bui_load.c.md#host_list_ensure) function in `gui/bui_load.c`
+- [`host_list_edit`](modules/gui.bui_sites.c.md#host_list_edit) function in `gui/bui_sites.c`
 - [`host_list_ensure`](modules/gui.bui_shared.h.md#host_list_ensure) function in `gui/bui_shared.h`
+- [`host_list_ensure`](modules/gui.bui_sites.c.md#host_list_ensure) function in `gui/bui_sites.c`
 - [`host_pick`](modules/gui.bui_settings.c.md#host_pick) struct in `gui/bui_settings.c`
 - [`hot_actionable`](modules/gui.bui_shared.h.md#hot_actionable) function in `gui/bui_shared.h`
 - [`hot_actionable`](modules/gui.bui_tabs.c.md#hot_actionable) function in `gui/bui_tabs.c`
@@ -4728,6 +4797,11 @@
 - [`il_result_free`](modules/src.image_loader.c.md#il_result_free) function in `src/image_loader.c`
 - [`il_uid`](modules/include.image_loader.h.md#il_uid) function in `include/image_loader.h`
 - [`il_uid`](modules/src.image_loader.c.md#il_uid) function in `src/image_loader.c`
+- [`ILK_DEFAULT_MIN`](modules/include.idle_lock.h.md#ilk_default_min) macro in `include/idle_lock.h`
+- [`ilk_minutes`](modules/include.idle_lock.h.md#ilk_minutes) function in `include/idle_lock.h`
+- [`ilk_minutes`](modules/src.idle_lock.c.md#ilk_minutes) function in `src/idle_lock.c`
+- [`ilk_wait_ms`](modules/include.idle_lock.h.md#ilk_wait_ms) function in `include/idle_lock.h`
+- [`ilk_wait_ms`](modules/src.idle_lock.c.md#ilk_wait_ms) function in `src/idle_lock.c`
 - [`im_count`](modules/include.import_map.h.md#im_count) function in `include/import_map.h`
 - [`im_count`](modules/src.import_map.c.md#im_count) function in `src/import_map.c`
 - [`im_entry`](modules/src.import_map.c.md#im_entry) struct in `src/import_map.c`
@@ -5730,6 +5804,8 @@
 - [`key_ref`](modules/src.web_storage.c.md#key_ref) struct in `src/web_storage.c`
 - [`key_repeat_fire`](modules/gui.bui_keys.c.md#key_repeat_fire) function in `gui/bui_keys.c`
 - [`key_repeat_fire`](modules/gui.bui_shared.h.md#key_repeat_fire) function in `gui/bui_shared.h`
+- [`key_repeat_stop`](modules/gui.bui_keys.c.md#key_repeat_stop) function in `gui/bui_keys.c`
+- [`key_repeat_stop`](modules/gui.bui_shared.h.md#key_repeat_stop) function in `gui/bui_shared.h`
 - [`key_sym_to_js_key`](modules/gui.bui_keys.c.md#key_sym_to_js_key) function in `gui/bui_keys.c`
 - [`key_sym_to_js_key`](modules/gui.bui_shared.h.md#key_sym_to_js_key) function in `gui/bui_shared.h`
 - [`key_sym_to_keycode`](modules/gui.bui_keys.c.md#key_sym_to_keycode) function in `gui/bui_keys.c`
@@ -5737,6 +5813,7 @@
 - [`key_wait_step`](modules/gui.bui_nav.c.md#key_wait_step) function in `gui/bui_nav.c`
 - [`key_wait_step`](modules/gui.bui_shared.h.md#key_wait_step) function in `gui/bui_shared.h`
 - [`keyboard_listener`](modules/gui.bui_shared.h.md#keyboard_listener) variable in `gui/bui_shared.h`
+- [`keyfile`](modules/src.profile.c.md#keyfile) struct in `src/profile.c`
 - [`KeyframeEffect`](modules/src.shims.waapi.js.md#keyframeeffect) class in `src/shims/waapi.js`
 - [`keys`](modules/src.shims.platform.js.md#cache-keys) method of `Cache` in `src/shims/platform.js`
 - [`keys`](modules/src.shims.font_face.js.md#fontfaceset-keys) method of `FontFaceSet` in `src/shims/font_face.js`
@@ -5874,6 +5951,7 @@
 - [`line_sites`](modules/tools.mutate.py.md#line_sites) function in `tools.mutate`
 - [`linearFn`](modules/src.shims.waapi.js.md#linearfn) function in `src/shims/waapi.js`
 - [`linearRampToValueAtTime`](modules/src.shims.web_audio.js.md#audioparam-linearramptovalueattime) method of `AudioParam` in `src/shims/web_audio.js`
+- [`lines`](modules/include.req_meta.h.md#lines) function in `include/req_meta.h`
 - [`link`](modules/src.shims.svg_dom.js.md#link) function in `src/shims/svg_dom.js`
 - [`link_at_point`](modules/gui.bui_hit.c.md#link_at_point) function in `gui/bui_hit.c`
 - [`link_at_point`](modules/gui.bui_shared.h.md#link_at_point) function in `gui/bui_shared.h`
@@ -5924,8 +6002,14 @@
 - [`lks_take_new`](modules/include.link_sheets.h.md#lks_take_new) function in `include/link_sheets.h`
 - [`lks_take_new`](modules/src.link_sheets.c.md#lks_take_new) function in `src/link_sheets.c`
 - [`LL_FS_BASE`](modules/src.os_sandbox.c.md#ll_fs_base) macro in `src/os_sandbox.c`
+- [`LLVMFuzzerCustomMutator`](modules/fuzz.fuzz_cert_log.c.md#llvmfuzzercustommutator) function in `fuzz/fuzz_cert_log.c`
+- [`LLVMFuzzerCustomMutator`](modules/fuzz.fuzz_cert_status.c.md#llvmfuzzercustommutator) function in `fuzz/fuzz_cert_status.c`
+- [`LLVMFuzzerInitialize`](modules/fuzz.fuzz_cert_log.c.md#llvmfuzzerinitialize) function in `fuzz/fuzz_cert_log.c`
+- [`LLVMFuzzerInitialize`](modules/fuzz.fuzz_cert_status.c.md#llvmfuzzerinitialize) function in `fuzz/fuzz_cert_status.c`
 - [`LLVMFuzzerInitialize`](modules/fuzz.fuzz_gpu_exec.c.md#llvmfuzzerinitialize) function in `fuzz/fuzz_gpu_exec.c`
 - [`LLVMFuzzerInitialize`](modules/fuzz.fuzz_js_dom.c.md#llvmfuzzerinitialize) function in `fuzz/fuzz_js_dom.c`
+- [`LLVMFuzzerMutate`](modules/fuzz.fuzz_cert_log.c.md#llvmfuzzermutate) function in `fuzz/fuzz_cert_log.c`
+- [`LLVMFuzzerMutate`](modules/fuzz.fuzz_cert_status.c.md#llvmfuzzermutate) function in `fuzz/fuzz_cert_status.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_anchor.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_app_menu.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_blur_cache.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_blur_cache.c`
@@ -5936,6 +6020,8 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_browser.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_canvas2d.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_canvas_text.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_canvas_text.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_cert_log.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_cert_log.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_cert_status.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_cert_status.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_chrome_layout.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_clip_shape.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_clip_shape.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_cookie.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_cookie.c`
@@ -6001,6 +6087,7 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_sel_syntax.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_sel_syntax.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_select_menu.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_select_menu.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_settings_page.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_site_lists.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_site_lists.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_site_panel.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_smooth_scroll.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_sri.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_sri.c`
@@ -6054,8 +6141,8 @@
 - [`load_current`](modules/gui.bui_shared.h.md#load_current) function in `gui/bui_shared.h`
 - [`load_current`](modules/tools.fbench.py.md#load_current) function in `tools.fbench`
 - [`LOAD_FADE_STEP_MS`](modules/gui.browser_ui.c.md#load_fade_step_ms) macro in `gui/browser_ui.c`
-- [`load_favorites`](modules/gui.bui_load.c.md#load_favorites) function in `gui/bui_load.c`
 - [`load_favorites`](modules/gui.bui_shared.h.md#load_favorites) function in `gui/bui_shared.h`
+- [`load_favorites`](modules/gui.bui_sites.c.md#load_favorites) function in `gui/bui_sites.c`
 - [`load_images`](modules/gui.bui_fetch.c.md#load_images) function in `gui/bui_fetch.c`
 - [`load_images`](modules/gui.bui_shared.h.md#load_images) function in `gui/bui_shared.h`
 - [`load_launch`](modules/gui.bui_shared.h.md#load_launch) function in `gui/bui_shared.h`
@@ -6073,9 +6160,18 @@
 - [`loaded`](modules/src.text_shape.c.md#loaded) type_alias in `src/text_shape.c`
 - [`loading`](modules/src.shims.font_face.js.md#loading) method in `src/shims/font_face.js`
 - [`loc`](modules/src.gpu_exec.c.md#loc) type_alias in `src/gpu_exec.c`
+- [`lock_now`](modules/gui.bui_shared.h.md#lock_now) function in `gui/bui_shared.h`
+- [`lock_now`](modules/gui.bui_unlock.c.md#lock_now) function in `gui/bui_unlock.c`
+- [`lock_step`](modules/gui.bui_shared.h.md#lock_step) function in `gui/bui_shared.h`
+- [`lock_step`](modules/gui.bui_unlock.c.md#lock_step) function in `gui/bui_unlock.c`
+- [`lock_used`](modules/gui.bui_shared.h.md#lock_used) function in `gui/bui_shared.h`
+- [`lock_used`](modules/gui.bui_unlock.c.md#lock_used) function in `gui/bui_unlock.c`
 - [`LOG2_10`](modules/src.wa_nodes.c.md#log2_10) macro in `src/wa_nodes.c`
 - [`log_external_skip`](modules/src.tab_child.c.md#log_external_skip) function in `src/tab_child.c`
 - [`log_external_skip`](modules/src.tab_internal.h.md#log_external_skip) function in `src/tab_internal.h`
+- [`logs`](modules/tools.cert_logs.py.md#logs) function in `tools.cert_logs`
+- [`logs_note`](modules/gui.bui_settings.c.md#logs_note) function in `gui/bui_settings.c`
+- [`logs_note`](modules/gui.bui_shared.h.md#logs_note) function in `gui/bui_shared.h`
 - [`loop`](modules/gui.bui_keys.c.md#loop) function in `gui/bui_keys.c`
 - [`looped`](modules/src.web_audio_internal.h.md#looped) type_alias in `src/web_audio_internal.h`
 - [`low`](modules/src.shims.dom_more.js.md#low) method in `src/shims/dom_more.js`
@@ -6093,12 +6189,15 @@
 - [`ls_aead`](modules/include.local_store.h.md#ls_aead) enum in `include/local_store.h`
 - [`LS_ARGON2_M_KIB`](modules/src.local_store.c.md#ls_argon2_m_kib) macro in `src/local_store.c`
 - [`LS_ARGON2_P`](modules/src.local_store.c.md#ls_argon2_p) macro in `src/local_store.c`
+- [`LS_ARGON2_PW_M_KIB`](modules/src.local_store.c.md#ls_argon2_pw_m_kib) macro in `src/local_store.c`
+- [`LS_ARGON2_PW_T`](modules/src.local_store.c.md#ls_argon2_pw_t) macro in `src/local_store.c`
 - [`LS_ARGON2_T`](modules/src.local_store.c.md#ls_argon2_t) macro in `src/local_store.c`
 - [`ls_derive_key`](modules/src.local_store.c.md#ls_derive_key) function in `src/local_store.c`
 - [`ls_free`](modules/include.local_store.h.md#ls_free) function in `include/local_store.h`
 - [`ls_free`](modules/src.local_store.c.md#ls_free) function in `src/local_store.c`
 - [`LS_HEADER_LEN`](modules/include.local_store.h.md#ls_header_len) macro in `include/local_store.h`
 - [`LS_KDF_ARGON2ID`](modules/src.local_store.c.md#ls_kdf_argon2id) macro in `src/local_store.c`
+- [`LS_KDF_ARGON2ID_PW`](modules/src.local_store.c.md#ls_kdf_argon2id_pw) macro in `src/local_store.c`
 - [`LS_KDF_NONE`](modules/src.local_store.c.md#ls_kdf_none) macro in `src/local_store.c`
 - [`LS_KEY_LEN`](modules/include.local_store.h.md#ls_key_len) macro in `include/local_store.h`
 - [`LS_MAX_PLAINTEXT`](modules/include.local_store.h.md#ls_max_plaintext) macro in `include/local_store.h`
@@ -6132,6 +6231,7 @@
 - [`main`](modules/gui.freedom_view.c.md#main) function in `gui/freedom_view.c`
 - [`main`](modules/src.freedom.c.md#main) function in `src/freedom.c`
 - [`main`](modules/tools.apigaps.py.md#main) function in `tools.apigaps`
+- [`main`](modules/tools.cert_logs.py.md#main) function in `tools.cert_logs`
 - [`main`](modules/tools.changelog.py.md#main) function in `tools.changelog`
 - [`main`](modules/tools.css_props.py.md#main) function in `tools.css_props`
 - [`main`](modules/tools.fbench.py.md#main) function in `tools.fbench`
@@ -6176,6 +6276,8 @@
 - [`MARK_N`](modules/src.url_whatwg.c.md#mark_n) macro in `src/url_whatwg.c`
 - [`MARKS_FILE`](modules/gui.bui_bookmarks.c.md#marks_file) macro in `gui/bui_bookmarks.c`
 - [`marks_panel`](modules/gui.bui_bookmarks.c.md#marks_panel) struct in `gui/bui_bookmarks.c`
+- [`marks_refresh`](modules/gui.bui_bookmarks.c.md#marks_refresh) function in `gui/bui_bookmarks.c`
+- [`marks_refresh`](modules/gui.bui_shared.h.md#marks_refresh) function in `gui/bui_shared.h`
 - [`marks_source`](modules/gui.bui_bookmarks.c.md#marks_source) struct in `gui/bui_bookmarks.c`
 - [`MARKS_SOURCES`](modules/gui.bui_bookmarks.c.md#marks_sources) macro in `gui/bui_bookmarks.c`
 - [`mask`](modules/include.css_motion.h.md#mask) type_alias in `include/css_motion.h`
@@ -6437,6 +6539,7 @@
 - [`mrx_status`](modules/include.mp4_remux.h.md#mrx_status) enum in `include/mp4_remux.h`
 - [`mrx_track`](modules/src.mp4_remux.c.md#mrx_track) function in `src/mp4_remux.c`
 - [`ms`](modules/src.js_dom.c.md#ms) function in `src/js_dom.c`
+- [`MS_PER_MIN`](modules/src.idle_lock.c.md#ms_per_min) macro in `src/idle_lock.c`
 - [`mse_close_frame`](modules/gui.bui_mse.c.md#mse_close_frame) function in `gui/bui_mse.c`
 - [`mse_close_frame`](modules/gui.bui_shared.h.md#mse_close_frame) function in `gui/bui_shared.h`
 - [`mse_for_frame`](modules/gui.bui_mse.c.md#mse_for_frame) function in `gui/bui_mse.c`
@@ -6558,6 +6661,7 @@
 - [`nameOf`](modules/src.shims.motion.js.md#nameof) function in `src/shims/motion.js`
 - [`NAMES`](modules/tools.apigaps.py.md#names) constant in `tools.apigaps`
 - [`names`](modules/include.css_mq.h.md#cmq_container-names) type_alias of `cmq_container` in `include/css_mq.h`
+- [`names`](modules/gui.bui_sites.c.md#names) struct in `gui/bui_sites.c`
 - [`names`](modules/src.shims.svg_attrs.js.md#names) function in `src/shims/svg_attrs.js`
 - [`namespace`](modules/include.os_sandbox.h.md#namespace) function in `include/os_sandbox.h`
 - [`nat_h`](modules/include.box_style.h.md#bx_bg_layer-nat_h) type_alias of `bx_bg_layer` in `include/box_style.h`
@@ -6784,6 +6888,7 @@
 - [`op_def`](modules/src.gl_wire.c.md#op_def) struct in `src/gl_wire.c`
 - [`opacity`](modules/include.svg_render.h.md#opacity) type_alias in `include/svg_render.h`
 - [`opaque`](modules/include.js_dom.h.md#opaque) function in `include/js_dom.h`
+- [`OPAQUE_ASKER`](modules/src.secure_fetch.c.md#opaque_asker) macro in `src/secure_fetch.c`
 - [`open`](modules/src.shims.platform.js.md#cachestorage-open) method of `CacheStorage` in `src/shims/platform.js`
 - [`open`](modules/include.file_picker.h.md#open) type_alias in `include/file_picker.h`
 - [`open`](modules/src.shims.worker.js.md#open) function in `src/shims/worker.js`
@@ -6945,8 +7050,8 @@
 - [`page_layout_count`](modules/gui.bui_iscroll.c.md#page_layout_count) function in `gui/bui_iscroll.c`
 - [`page_layout_count`](modules/gui.bui_shared.h.md#page_layout_count) function in `gui/bui_shared.h`
 - [`page_leave`](modules/gui.bui_shared.h.md#page_leave) function in `gui/bui_shared.h`
-- [`page_listable_host`](modules/gui.bui_load.c.md#page_listable_host) function in `gui/bui_load.c`
 - [`page_listable_host`](modules/gui.bui_shared.h.md#page_listable_host) function in `gui/bui_shared.h`
+- [`page_listable_host`](modules/gui.bui_sites.c.md#page_listable_host) function in `gui/bui_sites.c`
 - [`page_live`](modules/gui.bui_window.h.md#page_live) struct in `gui/bui_window.h`
 - [`PAGE_MAX_NODES`](modules/fuzz.fuzz_js_dom.c.md#page_max_nodes) macro in `fuzz/fuzz_js_dom.c`
 - [`page_menu`](modules/gui.bui_pagemenu.c.md#page_menu) struct in `gui/bui_pagemenu.c`
@@ -7099,6 +7204,7 @@
 - [`parent_is_table_internal`](modules/src.page_view.c.md#parent_is_table_internal) function in `src/page_view.c`
 - [`parent_is_table_internal`](modules/src.page_view_internal.h.md#parent_is_table_internal) function in `src/page_view_internal.h`
 - [`PARITY`](modules/tools.fbench.py.md#parity) constant in `tools.fbench`
+- [`parse`](modules/src.shims.refresh.js.md#parse) function in `src/shims/refresh.js`
 - [`parse`](modules/src.shims.tracks.js.md#parse) function in `src/shims/tracks.js`
 - [`parse_angle_deg`](modules/src.css_expand_fx.c.md#parse_angle_deg) function in `src/css_expand_fx.c`
 - [`parse_block`](modules/src.css.c.md#parse_block) function in `src/css.c`
@@ -7195,6 +7301,7 @@
 - [`pf_pooled_fetch`](modules/include.prefetch.h.md#pf_pooled_fetch) function in `include/prefetch.h`
 - [`pf_pooled_fetch`](modules/src.prefetch.c.md#pf_pooled_fetch) function in `src/prefetch.c`
 - [`pf_ref`](modules/include.prefetch.h.md#pf_ref) struct in `include/prefetch.h`
+- [`PF_REFUSED`](modules/include.prefetch.h.md#pf_refused) macro in `include/prefetch.h`
 - [`pf_scan`](modules/include.prefetch.h.md#pf_scan) function in `include/prefetch.h`
 - [`pf_scan`](modules/src.prefetch.c.md#pf_scan) function in `src/prefetch.c`
 - [`pf_scan_imports`](modules/src.prefetch.c.md#pf_scan_imports) function in `src/prefetch.c`
@@ -7400,7 +7507,6 @@
 - [`_POSIX_C_SOURCE`](modules/fuzz.fuzz_ext_install.c.md#_posix_c_source) macro in `fuzz/fuzz_ext_install.c`
 - [`_POSIX_C_SOURCE`](modules/gui.freedom_view.c.md#_posix_c_source) macro in `gui/freedom_view.c`
 - [`_POSIX_C_SOURCE`](modules/src.bookmarks.c.md#_posix_c_source) macro in `src/bookmarks.c`
-- [`_POSIX_C_SOURCE`](modules/src.browser.c.md#_posix_c_source) macro in `src/browser.c`
 - [`_POSIX_C_SOURCE`](modules/src.cached_fetch.c.md#_posix_c_source) macro in `src/cached_fetch.c`
 - [`_POSIX_C_SOURCE`](modules/src.cookie_jar.c.md#_posix_c_source) macro in `src/cookie_jar.c`
 - [`_POSIX_C_SOURCE`](modules/src.disk_store.c.md#_posix_c_source) macro in `src/disk_store.c`
@@ -7467,6 +7573,9 @@
 - [`prefs_free`](modules/include.prefs.h.md#prefs_free) function in `include/prefs.h`
 - [`prefs_free`](modules/src.prefs.c.md#prefs_free) function in `src/prefs.c`
 - [`prefs_history_add`](modules/src.prefs.c.md#prefs_history_add) function in `src/prefs.c`
+- [`prefs_history_forget`](modules/include.prefs.h.md#prefs_history_forget) function in `include/prefs.h`
+- [`prefs_history_forget`](modules/src.prefs.c.md#prefs_history_forget) function in `src/prefs.c`
+- [`prefs_history_join`](modules/src.prefs.c.md#prefs_history_join) function in `src/prefs.c`
 - [`prefs_history_remove`](modules/include.prefs.h.md#prefs_history_remove) function in `include/prefs.h`
 - [`prefs_history_remove`](modules/src.prefs.c.md#prefs_history_remove) function in `src/prefs.c`
 - [`prefs_init`](modules/include.prefs.h.md#prefs_init) function in `include/prefs.h`
@@ -7523,16 +7632,26 @@
 - [`profile_close`](modules/include.profile.h.md#profile_close) function in `include/profile.h`
 - [`profile_close`](modules/src.profile.c.md#profile_close) function in `src/profile.c`
 - [`profile_ctx`](modules/include.profile.h.md#profile_ctx) struct in `include/profile.h`
+- [`profile_has_password`](modules/include.profile.h.md#profile_has_password) function in `include/profile.h`
+- [`profile_has_password`](modules/src.profile.c.md#profile_has_password) function in `src/profile.c`
 - [`PROFILE_KEY_FILE`](modules/include.profile.h.md#profile_key_file) macro in `include/profile.h`
 - [`PROFILE_KEYFILE_LEN`](modules/src.profile.c.md#profile_keyfile_len) macro in `src/profile.c`
 - [`profile_load`](modules/src.profile.c.md#profile_load) function in `src/profile.c`
 - [`profile_open`](modules/src.profile.c.md#profile_open) function in `src/profile.c`
 - [`PROFILE_PREFS_FILE`](modules/include.profile.h.md#profile_prefs_file) macro in `include/profile.h`
+- [`PROFILE_PW_MAX`](modules/include.profile.h.md#profile_pw_max) macro in `include/profile.h`
+- [`PROFILE_PW_MIN`](modules/include.profile.h.md#profile_pw_min) macro in `include/profile.h`
 - [`profile_read`](modules/src.profile.c.md#profile_read) function in `src/profile.c`
+- [`profile_resume`](modules/src.profile.c.md#profile_resume) function in `src/profile.c`
 - [`profile_save`](modules/src.profile.c.md#profile_save) function in `src/profile.c`
+- [`PROFILE_SEALED_LEN`](modules/src.profile.c.md#profile_sealed_len) macro in `src/profile.c`
+- [`profile_set_password`](modules/src.profile.c.md#profile_set_password) function in `src/profile.c`
 - [`profile_status`](modules/include.profile.h.md#profile_status) enum in `include/profile.h`
+- [`profile_suspend`](modules/include.profile.h.md#profile_suspend) function in `include/profile.h`
+- [`profile_suspend`](modules/src.profile.c.md#profile_suspend) function in `src/profile.c`
 - [`profile_sync`](modules/gui.bui_load.c.md#profile_sync) function in `gui/bui_load.c`
 - [`profile_sync`](modules/gui.bui_shared.h.md#profile_sync) function in `gui/bui_shared.h`
+- [`profile_unlock`](modules/src.profile.c.md#profile_unlock) function in `src/profile.c`
 - [`profile_write`](modules/src.profile.c.md#profile_write) function in `src/profile.c`
 - [`progress`](modules/src.secure_fetch.c.md#progress) function in `src/secure_fetch.c`
 - [`promise`](modules/src.shims.waapi.js.md#promise) function in `src/shims/waapi.js`
@@ -7743,6 +7862,8 @@
 - [`pv_frame_marked`](modules/src.page_view_internal.h.md#pv_frame_marked) function in `src/page_view_internal.h`
 - [`pv_frame_marked`](modules/src.pv_inline.c.md#pv_frame_marked) function in `src/pv_inline.c`
 - [`PV_FRAME_SCHEME`](modules/include.page_view.h.md#pv_frame_scheme) macro in `include/page_view.h`
+- [`pv_frame_srcdoc`](modules/src.page_view_internal.h.md#pv_frame_srcdoc) function in `src/page_view_internal.h`
+- [`pv_frame_srcdoc`](modules/src.pv_inline.c.md#pv_frame_srcdoc) function in `src/pv_inline.c`
 - [`PV_FRAME_URL_MAX`](modules/src.page_view_internal.h.md#pv_frame_url_max) macro in `src/page_view_internal.h`
 - [`pv_free`](modules/include.page_view.h.md#pv_free) function in `include/page_view.h`
 - [`pv_free`](modules/src.page_view.c.md#pv_free) function in `src/page_view.c`
@@ -7771,6 +7892,7 @@
 - [`pv_lift_style`](modules/src.page_view_internal.h.md#pv_lift_style) function in `src/page_view_internal.h`
 - [`pv_lift_style`](modules/src.pv_container.c.md#pv_lift_style) function in `src/pv_container.c`
 - [`pv_link_entry`](modules/include.page_view.h.md#pv_link_entry) struct in `include/page_view.h`
+- [`PV_LINK_POLICY`](modules/include.page_view.h.md#pv_link_policy) macro in `include/page_view.h`
 - [`pv_link_table`](modules/src.page_view_internal.h.md#pv_link_table) function in `src/page_view_internal.h`
 - [`pv_link_table`](modules/src.pv_container.c.md#pv_link_table) function in `src/pv_container.c`
 - [`pv_links`](modules/include.page_view.h.md#pv_links) struct in `include/page_view.h`
@@ -7787,6 +7909,10 @@
 - [`pv_links_href`](modules/src.pv_links.c.md#pv_links_href) function in `src/pv_links.c`
 - [`pv_links_is_blank`](modules/include.page_view.h.md#pv_links_is_blank) function in `include/page_view.h`
 - [`pv_links_is_blank`](modules/src.pv_links.c.md#pv_links_is_blank) function in `src/pv_links.c`
+- [`pv_links_policy`](modules/include.page_view.h.md#pv_links_policy) function in `include/page_view.h`
+- [`pv_links_policy`](modules/src.pv_links.c.md#pv_links_policy) function in `src/pv_links.c`
+- [`pv_links_policy_add`](modules/include.page_view.h.md#pv_links_policy_add) function in `include/page_view.h`
+- [`pv_links_policy_add`](modules/src.pv_links.c.md#pv_links_policy_add) function in `src/pv_links.c`
 - [`PV_MASK_GEO_N`](modules/include.page_view.h.md#pv_mask_geo_n) macro in `include/page_view.h`
 - [`PV_MAUTO_BOTTOM`](modules/include.page_view.h.md#pv_mauto_bottom) macro in `include/page_view.h`
 - [`PV_MAUTO_LEFT`](modules/include.page_view.h.md#pv_mauto_left) macro in `include/page_view.h`
@@ -8141,6 +8267,8 @@
 - [`RD_IMAGE`](modules/include.render_doc.h.md#rd_image) function in `include/render_doc.h`
 - [`rd_image_fail_label`](modules/src.render_doc.c.md#rd_image_fail_label) function in `src/render_doc.c`
 - [`rd_image_label`](modules/src.render_doc.c.md#rd_image_label) function in `src/render_doc.c`
+- [`rd_image_rpolicy`](modules/include.render_doc.h.md#rd_image_rpolicy) function in `include/render_doc.h`
+- [`rd_image_rpolicy`](modules/src.render_doc.c.md#rd_image_rpolicy) function in `src/render_doc.c`
 - [`rd_image_url`](modules/include.render_doc.h.md#rd_image_url) function in `include/render_doc.h`
 - [`rd_image_url`](modules/src.render_doc.c.md#rd_image_url) function in `src/render_doc.c`
 - [`rd_input_invisible`](modules/include.render_doc.h.md#rd_input_invisible) function in `include/render_doc.h`
@@ -8154,6 +8282,8 @@
 - [`rd_link_blank`](modules/src.render_doc.c.md#rd_link_blank) function in `src/render_doc.c`
 - [`rd_link_of`](modules/include.render_doc.h.md#rd_link_of) function in `include/render_doc.h`
 - [`rd_link_of`](modules/src.render_doc.c.md#rd_link_of) function in `src/render_doc.c`
+- [`rd_link_rpolicy`](modules/include.render_doc.h.md#rd_link_rpolicy) function in `include/render_doc.h`
+- [`rd_link_rpolicy`](modules/src.render_doc.c.md#rd_link_rpolicy) function in `src/render_doc.c`
 - [`RD_MAX_FIELD`](modules/include.renderer.h.md#rd_max_field) macro in `include/renderer.h`
 - [`RD_MAX_INPUT`](modules/include.renderer.h.md#rd_max_input) macro in `include/renderer.h`
 - [`rd_motion`](modules/include.render_doc.h.md#rd_motion) function in `include/render_doc.h`
@@ -8333,6 +8463,7 @@
 - [`root_els_match`](modules/src.page_view_internal.h.md#root_els_match) function in `src/page_view_internal.h`
 - [`root_style_dup`](modules/src.page_view_internal.h.md#root_style_dup) function in `src/page_view_internal.h`
 - [`root_style_dup`](modules/src.pv_media.c.md#root_style_dup) function in `src/pv_media.c`
+- [`roots`](modules/tools.cert_logs.py.md#roots) function in `tools.cert_logs`
 - [`ROR32`](modules/src.sha2.c.md#ror32) macro in `src/sha2.c`
 - [`ROR64`](modules/src.sha2.c.md#ror64) macro in `src/sha2.c`
 - [`round_font`](modules/src.page_view.c.md#round_font) function in `src/page_view.c`
@@ -8383,7 +8514,16 @@
 - [`rp_site_of`](modules/src.request_policy.c.md#rp_site_of) function in `src/request_policy.c`
 - [`rqm_accept`](modules/include.req_meta.h.md#rqm_accept) function in `include/req_meta.h`
 - [`rqm_accept`](modules/src.req_meta.c.md#rqm_accept) function in `src/req_meta.c`
+- [`rqm_after_redirect`](modules/src.req_meta.c.md#rqm_after_redirect) function in `src/req_meta.c`
 - [`rqm_ask`](modules/include.req_meta.h.md#rqm_ask) struct in `include/req_meta.h`
+- [`rqm_ask_free`](modules/include.req_meta.h.md#rqm_ask_free) function in `include/req_meta.h`
+- [`rqm_ask_free`](modules/src.req_meta.c.md#rqm_ask_free) function in `src/req_meta.c`
+- [`rqm_ask_line`](modules/include.req_meta.h.md#rqm_ask_line) function in `include/req_meta.h`
+- [`rqm_ask_line`](modules/src.req_meta.c.md#rqm_ask_line) function in `src/req_meta.c`
+- [`rqm_ask_own`](modules/include.req_meta.h.md#rqm_ask_own) function in `include/req_meta.h`
+- [`rqm_ask_own`](modules/src.req_meta.c.md#rqm_ask_own) function in `src/req_meta.c`
+- [`rqm_ask_rpolicy`](modules/include.req_meta.h.md#rqm_ask_rpolicy) function in `include/req_meta.h`
+- [`rqm_ask_rpolicy`](modules/src.req_meta.c.md#rqm_ask_rpolicy) function in `src/req_meta.c`
 - [`rqm_dest_line`](modules/include.req_meta.h.md#rqm_dest_line) function in `include/req_meta.h`
 - [`rqm_dest_line`](modules/src.req_meta.c.md#rqm_dest_line) function in `src/req_meta.c`
 - [`rqm_dest_token`](modules/include.req_meta.h.md#rqm_dest_token) function in `include/req_meta.h`
@@ -8393,6 +8533,7 @@
 - [`rqm_is_navigation`](modules/src.req_meta.c.md#rqm_is_navigation) function in `src/req_meta.c`
 - [`rqm_mode`](modules/include.req_meta.h.md#rqm_mode) function in `include/req_meta.h`
 - [`rqm_mode`](modules/src.req_meta.c.md#rqm_mode) function in `src/req_meta.c`
+- [`RQM_NONCE_MAX`](modules/include.req_meta.h.md#rqm_nonce_max) macro in `include/req_meta.h`
 - [`rqm_origin`](modules/include.req_meta.h.md#rqm_origin) function in `include/req_meta.h`
 - [`rqm_origin`](modules/src.req_meta.c.md#rqm_origin) function in `src/req_meta.c`
 - [`RQM_ORIGIN_MAX`](modules/include.req_meta.h.md#rqm_origin_max) macro in `include/req_meta.h`
@@ -8404,7 +8545,10 @@
 - [`RQM_REFERER_MAX`](modules/include.req_meta.h.md#rqm_referer_max) macro in `include/req_meta.h`
 - [`rqm_referer_policy`](modules/include.req_meta.h.md#rqm_referer_policy) function in `include/req_meta.h`
 - [`rqm_referer_policy`](modules/src.req_meta.c.md#rqm_referer_policy) function in `src/req_meta.c`
+- [`rqm_rp_attr`](modules/src.req_meta.c.md#rqm_rp_attr) function in `src/req_meta.c`
 - [`RQM_RP_DEFAULT`](modules/include.req_meta.h.md#rqm_rp_default) macro in `include/req_meta.h`
+- [`rqm_rp_document`](modules/src.req_meta.c.md#rqm_rp_document) function in `src/req_meta.c`
+- [`rqm_rp_from_headers`](modules/src.req_meta.c.md#rqm_rp_from_headers) function in `src/req_meta.c`
 - [`rqm_rp_from_html`](modules/src.req_meta.c.md#rqm_rp_from_html) function in `src/req_meta.c`
 - [`rqm_rp_meta`](modules/src.req_meta.c.md#rqm_rp_meta) function in `src/req_meta.c`
 - [`rqm_rp_parse`](modules/src.req_meta.c.md#rqm_rp_parse) function in `src/req_meta.c`
@@ -8413,6 +8557,8 @@
 - [`rqm_site_of`](modules/src.req_meta.c.md#rqm_site_of) function in `src/req_meta.c`
 - [`rqm_site_token`](modules/include.req_meta.h.md#rqm_site_token) function in `include/req_meta.h`
 - [`rqm_site_token`](modules/src.req_meta.c.md#rqm_site_token) function in `src/req_meta.c`
+- [`rqm_take_ask`](modules/include.req_meta.h.md#rqm_take_ask) function in `include/req_meta.h`
+- [`rqm_take_ask`](modules/src.req_meta.c.md#rqm_take_ask) function in `src/req_meta.c`
 - [`rqm_take_dest`](modules/include.req_meta.h.md#rqm_take_dest) function in `include/req_meta.h`
 - [`rqm_take_dest`](modules/src.req_meta.c.md#rqm_take_dest) function in `src/req_meta.c`
 - [`rsg_admits`](modules/src.resource_gate.c.md#rsg_admits) function in `src/resource_gate.c`
@@ -8508,6 +8654,7 @@
 - [`scrolling`](modules/gui.bui_hit.c.md#scrolling) function in `gui/bui_hit.c`
 - [`scrollLeftMax`](modules/src.shims.platform.js.md#scrollleftmax) method in `src/shims/platform.js`
 - [`se_row`](modules/src.url.c.md#se_row) struct in `src/url.c`
+- [`SEALED`](modules/src.browser.c.md#sealed) macro in `src/browser.c`
 - [`SEARCH_TOP`](modules/src.settings_page.c.md#search_top) macro in `src/settings_page.c`
 - [`SEARCH_Y`](modules/src.bookmark_page.c.md#search_y) macro in `src/bookmark_page.c`
 - [`section`](modules/tools.changelog.py.md#section) function in `tools.changelog`
@@ -8806,11 +8953,15 @@
 - [`site_panel_act`](modules/gui.bui_shared.h.md#site_panel_act) function in `gui/bui_shared.h`
 - [`site_panel_now`](modules/gui.bui_events.c.md#site_panel_now) function in `gui/bui_events.c`
 - [`site_panel_now`](modules/gui.bui_shared.h.md#site_panel_now) function in `gui/bui_shared.h`
-- [`site_trust`](modules/gui.bui_load.c.md#site_trust) function in `gui/bui_load.c`
 - [`site_trust`](modules/gui.bui_shared.h.md#site_trust) function in `gui/bui_shared.h`
-- [`site_trusted`](modules/gui.bui_load.c.md#site_trusted) function in `gui/bui_load.c`
+- [`site_trust`](modules/gui.bui_sites.c.md#site_trust) function in `gui/bui_sites.c`
 - [`site_trusted`](modules/gui.bui_shared.h.md#site_trusted) function in `gui/bui_shared.h`
+- [`site_trusted`](modules/gui.bui_sites.c.md#site_trusted) function in `gui/bui_sites.c`
 - [`sites`](modules/gui.bui_text.c.md#sites) function in `gui/bui_text.c`
+- [`sites_move`](modules/gui.bui_shared.h.md#sites_move) function in `gui/bui_shared.h`
+- [`sites_move`](modules/gui.bui_sites.c.md#sites_move) function in `gui/bui_sites.c`
+- [`sites_start`](modules/gui.bui_shared.h.md#sites_start) function in `gui/bui_shared.h`
+- [`sites_start`](modules/gui.bui_sites.c.md#sites_start) function in `gui/bui_sites.c`
 - [`size`](modules/src.shims.font_face.js.md#fontfaceset-size) method of `FontFaceSet` in `src/shims/font_face.js`
 - [`size`](modules/include.flex_layout.h.md#size) function in `include/flex_layout.h`
 - [`size`](modules/include.render_policy.h.md#size) function in `include/render_policy.h`
@@ -9049,6 +9200,8 @@
 - [`stp_act`](modules/include.settings_page.h.md#stp_act) enum in `include/settings_page.h`
 - [`stp_build`](modules/include.settings_page.h.md#stp_build) function in `include/settings_page.h`
 - [`stp_build`](modules/src.settings_page.c.md#stp_build) function in `src/settings_page.c`
+- [`stp_build_unlock`](modules/include.settings_page.h.md#stp_build_unlock) function in `include/settings_page.h`
+- [`stp_build_unlock`](modules/src.settings_page.c.md#stp_build_unlock) function in `src/settings_page.c`
 - [`stp_cat`](modules/include.settings_page.h.md#stp_cat) enum in `include/settings_page.h`
 - [`stp_cat_from_query`](modules/src.settings_page.c.md#stp_cat_from_query) function in `src/settings_page.c`
 - [`stp_cat_name`](modules/include.settings_page.h.md#stp_cat_name) function in `include/settings_page.h`
@@ -9073,6 +9226,8 @@
 - [`stp_list`](modules/include.settings_page.h.md#stp_list) enum in `include/settings_page.h`
 - [`stp_list_file`](modules/include.settings_page.h.md#stp_list_file) function in `include/settings_page.h`
 - [`stp_list_file`](modules/src.settings_page.c.md#stp_list_file) function in `src/settings_page.c`
+- [`stp_lists`](modules/include.settings_page.h.md#stp_lists) enum in `include/settings_page.h`
+- [`stp_lock`](modules/include.settings_page.h.md#stp_lock) enum in `include/settings_page.h`
 - [`STP_MAX_ENGINES`](modules/include.settings_page.h.md#stp_max_engines) macro in `include/settings_page.h`
 - [`STP_MAX_EXTS`](modules/include.settings_page.h.md#stp_max_exts) macro in `include/settings_page.h`
 - [`STP_MAX_HOSTS`](modules/include.settings_page.h.md#stp_max_hosts) macro in `include/settings_page.h`
@@ -9257,6 +9412,8 @@
 - [`tab_close`](modules/include.tab.h.md#tab_close) function in `include/tab.h`
 - [`tab_close`](modules/src.tab_parent.c.md#tab_close) function in `src/tab_parent.c`
 - [`TAB_CQ_REDERIVE_MAX`](modules/src.tab_internal.h.md#tab_cq_rederive_max) macro in `src/tab_internal.h`
+- [`tab_csp`](modules/include.tab.h.md#tab_csp) function in `include/tab.h`
+- [`tab_csp`](modules/src.tab.c.md#tab_csp) function in `src/tab.c`
 - [`tab_ctx`](modules/gui.bui_window.h.md#tab_ctx) struct in `gui/bui_window.h`
 - [`tab_ctx_release`](modules/gui.bui_shared.h.md#tab_ctx_release) function in `gui/bui_shared.h`
 - [`tab_ctx_release`](modules/gui.bui_tabs.c.md#tab_ctx_release) function in `gui/bui_tabs.c`
@@ -9293,6 +9450,10 @@
 - [`tab_input_async`](modules/src.tab_parent.c.md#tab_input_async) function in `src/tab_parent.c`
 - [`tab_iobuf`](modules/src.tab_internal.h.md#tab_iobuf) struct in `src/tab_internal.h`
 - [`TAB_IOBUF_BYTES`](modules/src.tab_internal.h.md#tab_iobuf_bytes) macro in `src/tab_internal.h`
+- [`tab_is_apart`](modules/include.tab.h.md#tab_is_apart) function in `include/tab.h`
+- [`tab_is_apart`](modules/src.tab.c.md#tab_is_apart) function in `src/tab.c`
+- [`tab_is_opaque`](modules/include.tab.h.md#tab_is_opaque) function in `include/tab.h`
+- [`tab_is_opaque`](modules/src.tab.c.md#tab_is_opaque) function in `src/tab.c`
 - [`TAB_JOB_INPUT`](modules/include.tab.h.md#tab_job_input) macro in `include/tab.h`
 - [`tab_last_phases`](modules/include.tab.h.md#tab_last_phases) function in `include/tab.h`
 - [`tab_last_phases`](modules/src.tab.c.md#tab_last_phases) function in `src/tab.c`
@@ -9360,6 +9521,8 @@
 - [`tab_read_subreq_fields`](modules/src.tab.c.md#tab_read_subreq_fields) function in `src/tab.c`
 - [`tab_read_subreq_fields`](modules/src.tab_internal.h.md#tab_read_subreq_fields) function in `src/tab_internal.h`
 - [`tab_read_view`](modules/src.tab_parent.c.md#tab_read_view) function in `src/tab_parent.c`
+- [`tab_referrer_policy`](modules/include.tab.h.md#tab_referrer_policy) function in `include/tab.h`
+- [`tab_referrer_policy`](modules/src.tab.c.md#tab_referrer_policy) function in `src/tab.c`
 - [`tab_refresh_alive`](modules/src.tab.c.md#tab_refresh_alive) function in `src/tab.c`
 - [`tab_refresh_alive`](modules/src.tab_internal.h.md#tab_refresh_alive) function in `src/tab_internal.h`
 - [`tab_report_final_url`](modules/include.tab.h.md#tab_report_final_url) function in `include/tab.h`
@@ -9416,6 +9579,9 @@
 - [`tab_set_op_net_budget_ms`](modules/src.tab.c.md#tab_set_op_net_budget_ms) function in `src/tab.c`
 - [`tab_set_preview`](modules/include.tab.h.md#tab_set_preview) function in `include/tab.h`
 - [`tab_set_preview`](modules/src.tab_parent.c.md#tab_set_preview) function in `src/tab_parent.c`
+- [`tab_set_referrer_policy`](modules/src.tab.c.md#tab_set_referrer_policy) function in `src/tab.c`
+- [`tab_set_standing`](modules/include.tab.h.md#tab_set_standing) function in `include/tab.h`
+- [`tab_set_standing`](modules/src.tab.c.md#tab_set_standing) function in `src/tab.c`
 - [`tab_set_storage`](modules/include.tab.h.md#tab_set_storage) function in `include/tab.h`
 - [`tab_set_storage`](modules/src.tab_parent.c.md#tab_set_storage) function in `src/tab_parent.c`
 - [`tab_set_text`](modules/include.tab.h.md#tab_set_text) function in `include/tab.h`
@@ -9447,6 +9613,8 @@
 - [`tab_title`](modules/gui.bui_tabs.c.md#tab_title) function in `gui/bui_tabs.c`
 - [`tab_url_resolve`](modules/src.tab_child_js.c.md#tab_url_resolve) function in `src/tab_child_js.c`
 - [`tab_url_resolve`](modules/src.tab_internal.h.md#tab_url_resolve) function in `src/tab_internal.h`
+- [`tab_wake`](modules/gui.bui_shared.h.md#tab_wake) function in `gui/bui_shared.h`
+- [`tab_wake`](modules/gui.bui_tabs.c.md#tab_wake) function in `gui/bui_tabs.c`
 - [`tab_watch_response_headers`](modules/include.tab.h.md#tab_watch_response_headers) function in `include/tab.h`
 - [`tab_watch_response_headers`](modules/src.tab.c.md#tab_watch_response_headers) function in `src/tab.c`
 - [`tab_wflush`](modules/src.tab_internal.h.md#tab_wflush) function in `src/tab_internal.h`
@@ -9486,6 +9654,8 @@
 - [`table_outer_box`](modules/gui.bui_shared.h.md#table_outer_box) function in `gui/bui_shared.h`
 - [`table_solve`](modules/gui.bui_container.c.md#table_solve) function in `gui/bui_container.c`
 - [`table_solve`](modules/gui.bui_shared.h.md#table_solve) function in `gui/bui_shared.h`
+- [`tabs_sleep`](modules/gui.bui_shared.h.md#tabs_sleep) function in `gui/bui_shared.h`
+- [`tabs_sleep`](modules/gui.bui_tabs.c.md#tabs_sleep) function in `gui/bui_tabs.c`
 - [`tag`](modules/src.css_chain.c.md#cch_node-tag) type_alias of `cch_node` in `src/css_chain.c`
 - [`tag`](modules/include.css_select.h.md#css_compound-tag) type_alias of `css_compound` in `include/css_select.h`
 - [`tag`](modules/include.css_select.h.md#tag) type_alias in `include/css_select.h`
@@ -9603,6 +9773,7 @@
 - [`tf_pick_word`](modules/src.textfield.c.md#tf_pick_word) function in `src/textfield.c`
 - [`tf_redo`](modules/include.textfield.h.md#tf_redo) function in `include/textfield.h`
 - [`tf_redo`](modules/src.textfield.c.md#tf_redo) function in `src/textfield.c`
+- [`TF_SECRET_MAX`](modules/include.textfield.h.md#tf_secret_max) macro in `include/textfield.h`
 - [`tf_select_all`](modules/include.textfield.h.md#tf_select_all) function in `include/textfield.h`
 - [`tf_select_all`](modules/src.textfield.c.md#tf_select_all) function in `src/textfield.c`
 - [`tf_selection`](modules/include.textfield.h.md#tf_selection) function in `include/textfield.h`
@@ -9784,6 +9955,8 @@
 - [`TSH_FB_CP_SLOTS`](modules/src.text_shape.c.md#tsh_fb_cp_slots) macro in `src/text_shape.c`
 - [`TSH_FB_SLOTS`](modules/src.text_shape.c.md#tsh_fb_slots) macro in `src/text_shape.c`
 - [`tsh_font`](modules/include.text_shape.h.md#tsh_font) struct in `include/text_shape.h`
+- [`tsh_forget_text`](modules/include.text_shape.h.md#tsh_forget_text) function in `include/text_shape.h`
+- [`tsh_forget_text`](modules/src.text_shape.c.md#tsh_forget_text) function in `src/text_shape.c`
 - [`tsh_lfam`](modules/src.text_shape.c.md#tsh_lfam) struct in `src/text_shape.c`
 - [`tsh_llist`](modules/src.text_shape.c.md#tsh_llist) struct in `src/text_shape.c`
 - [`TSH_LOCAL_FAMILIES`](modules/include.text_shape.h.md#tsh_local_families) macro in `include/text_shape.h`
@@ -9938,6 +10111,8 @@
 - [`UI_OVERLINE_OFFSET`](modules/gui.bui_window.h.md#ui_overline_offset) macro in `gui/bui_window.h`
 - [`ui_persisted_prefs`](modules/gui.bui_export.c.md#ui_persisted_prefs) function in `gui/bui_export.c`
 - [`ui_persisted_prefs`](modules/include.ui.h.md#ui_persisted_prefs) function in `include/ui.h`
+- [`ui_persisted_sites`](modules/gui.bui_export.c.md#ui_persisted_sites) function in `gui/bui_export.c`
+- [`ui_persisted_sites`](modules/include.ui.h.md#ui_persisted_sites) function in `include/ui.h`
 - [`UI_PLACEHOLDER_OPACITY`](modules/gui.bui_window.h.md#ui_placeholder_opacity) macro in `gui/bui_window.h`
 - [`UI_READER_COLUMN_W`](modules/gui.bui_window.h.md#ui_reader_column_w) macro in `gui/bui_window.h`
 - [`ui_render_pdf_images`](modules/gui.bui_export.c.md#ui_render_pdf_images) function in `gui/bui_export.c`
@@ -9988,6 +10163,20 @@
 - [`unit_of`](modules/tools.csplit.py.md#unit_of) function in `tools.csplit`
 - [`unitType`](modules/src.shims.svg_attrs.js.md#svgangle-unittype) method of `SVGAngle` in `src/shims/svg_attrs.js`
 - [`unitType`](modules/src.shims.svg_dom.js.md#svglength-unittype) method of `SVGLength` in `src/shims/svg_dom.js`
+- [`unlock_field`](modules/gui.bui_shared.h.md#unlock_field) function in `gui/bui_shared.h`
+- [`unlock_field`](modules/gui.bui_unlock.c.md#unlock_field) function in `gui/bui_unlock.c`
+- [`unlock_hover`](modules/gui.bui_shared.h.md#unlock_hover) function in `gui/bui_shared.h`
+- [`unlock_hover`](modules/gui.bui_unlock.c.md#unlock_hover) function in `gui/bui_unlock.c`
+- [`unlock_key`](modules/gui.bui_shared.h.md#unlock_key) function in `gui/bui_shared.h`
+- [`unlock_key`](modules/gui.bui_unlock.c.md#unlock_key) function in `gui/bui_unlock.c`
+- [`unlock_paint`](modules/gui.bui_shared.h.md#unlock_paint) function in `gui/bui_shared.h`
+- [`unlock_paint`](modules/gui.bui_unlock.c.md#unlock_paint) function in `gui/bui_unlock.c`
+- [`unlock_press`](modules/gui.bui_shared.h.md#unlock_press) function in `gui/bui_shared.h`
+- [`unlock_press`](modules/gui.bui_unlock.c.md#unlock_press) function in `gui/bui_unlock.c`
+- [`unlock_run`](modules/gui.bui_shared.h.md#unlock_run) function in `gui/bui_shared.h`
+- [`unlock_run`](modules/gui.bui_unlock.c.md#unlock_run) function in `gui/bui_unlock.c`
+- [`unlock_ui`](modules/gui.bui_unlock.c.md#unlock_ui) struct in `gui/bui_unlock.c`
+- [`UNLOCK_W`](modules/src.settings_page.c.md#unlock_w) macro in `src/settings_page.c`
 - [`unset`](modules/src.render_doc.c.md#unset) function in `src/render_doc.c`
 - [`unstatic`](modules/tools.csplit.py.md#unstatic) function in `tools.csplit`
 - [`UNUSED`](modules/src.js_webaudio.c.md#unused) macro in `src/js_webaudio.c`
@@ -10594,7 +10783,12 @@
 - [`window`](modules/gui.bui_fetch.c.md#window) function in `gui/bui_fetch.c`
 - [`window`](modules/src.js_mse.c.md#window) struct in `src/js_mse.c`
 - [`window`](modules/src.tab_child_css.c.md#window) function in `src/tab_child_css.c`
+- [`window_view`](modules/gui.bui_bfc.c.md#window_view) function in `gui/bui_bfc.c`
+- [`window_view`](modules/gui.bui_shared.h.md#window_view) function in `gui/bui_shared.h`
+- [`window_view_free`](modules/gui.bui_bfc.c.md#window_view_free) function in `gui/bui_bfc.c`
+- [`window_view_free`](modules/gui.bui_shared.h.md#window_view_free) function in `gui/bui_shared.h`
 - [`wins`](modules/gui.bui_boxes.c.md#wins) function in `gui/bui_boxes.c`
+- [`wins`](modules/include.tab.h.md#wins) function in `include/tab.h`
 - [`wins`](modules/include.text_shape.h.md#wins) function in `include/text_shape.h`
 - [`with_probe`](modules/tools.hitparity.py.md#with_probe) function in `tools.hitparity`
 - [`within`](modules/src.page_view_internal.h.md#within) function in `src/page_view_internal.h`
@@ -11077,6 +11271,8 @@
 - [`xj_table`](modules/include.ext_inject.h.md#xj_table) type_alias in `include/ext_inject.h`
 - [`xj_table`](modules/src.ext_inject.c.md#xj_table) struct in `src/ext_inject.c`
 - [`xj_target`](modules/src.ext_inject.c.md#xj_target) struct in `src/ext_inject.c`
+- [`xl_forget`](modules/include.xfer_loop.h.md#xl_forget) function in `include/xfer_loop.h`
+- [`xl_forget`](modules/src.xfer_loop.c.md#xl_forget) function in `src/xfer_loop.c`
 - [`XL_IDLE_MS`](modules/src.xfer_loop.c.md#xl_idle_ms) macro in `src/xfer_loop.c`
 - [`XL_IDLE_POLL_MS`](modules/src.xfer_loop.c.md#xl_idle_poll_ms) macro in `src/xfer_loop.c`
 - [`XL_IDLE_SITES`](modules/src.xfer_loop.c.md#xl_idle_sites) macro in `src/xfer_loop.c`

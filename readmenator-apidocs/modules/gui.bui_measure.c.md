@@ -110,7 +110,7 @@ int measure_wanted(const fetch_job *j)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`measure_wanted`](#measure_wanted) (gui/bui_shared.h:1109).
+> **Inherited:** Documentation from [`measure_wanted`](#measure_wanted) (gui/bui_shared.h:1134).
 
 ---
 
@@ -204,7 +204,7 @@ fh_layout_fn: a frame's document in the box the page gives it. ctx is the write 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`measure_frame`](#measure_frame) (gui/bui_shared.h:1106).
+> **Inherited:** Documentation from [`measure_frame`](#measure_frame) (gui/bui_shared.h:1131).
 
 *Calls:* [`rd_build`](src.render_doc.c.md#rd_build), [`rdp_caps_safe`](src.render_policy.c.md#rdp_caps_safe)
 

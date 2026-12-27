@@ -21,6 +21,8 @@ el mismo hilo (`curl_multi_waitfds` + un `eventfd`).
 - **Dado** un tercero en los sitios A y B, **entonces** ve una conexión distinta en cada uno.
 - **Dado** un sitio sin peticiones, **entonces** sus conexiones se cierran a los dos minutos (se mira al despertar el
   hilo, como mucho uno después) o cuando hay 12 sitios inactivos más recientes.
+- **Dado** `xl_forget()` (la ventana se bloquea), **entonces** se cierran ya todas las que no tienen petición: sus búferes guardan lo
+  último que trajeron.
 - **Dado** un proxy SOCKS5 (Tor), **entonces** cada sitio se identifica con su nombre y un secreto por ejecución: Tor da
   un circuito a cada identificación (`IsolateSOCKSAuth`, activo por defecto), como Tor Browser.
 

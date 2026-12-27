@@ -7,7 +7,7 @@
 #include "tab_internal.h"
 
 static int write_links(int wfd, const pv_links *l) {
-    uint32_t h[3] = { (uint32_t)l->nhref, (uint32_t)l->n, (uint32_t)l->nblank };
+    uint32_t h[4] = { (uint32_t)l->nhref, (uint32_t)l->n, (uint32_t)l->nblank, (uint32_t)l->npolicy };
     if (tab_write_full(wfd, h, sizeof h) != 0) return -1;
     for (size_t i = 0; i < l->nhref; ++i)
         if (write_field(wfd, l->href[i]) != 0) return -1;
@@ -17,6 +17,8 @@ static int write_links(int wfd, const pv_links *l) {
     }
     for (size_t i = 0; i < l->nblank; ++i)
         if (tab_write_full(wfd, &l->blank[i], sizeof l->blank[i]) != 0) return -1;
+    for (size_t i = 0; i < l->npolicy; ++i)
+        if (tab_write_full(wfd, &l->policy[i], sizeof l->policy[i]) != 0) return -1;
     return 0;
 }
 

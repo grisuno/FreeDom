@@ -7,6 +7,7 @@
 
 #include "data_url.h"
 #include "freedom_config.h"
+#include "req_meta.h"
 
 #include <pthread.h>
 #include <stdatomic.h>
@@ -18,7 +19,16 @@ typedef struct il_req {
     struct il_req *next;
     char          *href;
     char          *data;                /* the data: URL behind href, NULL for itself */
+    rqm_ask        ask;                 /* who asks; no initiator = the loader's page */
 } il_req;
+
+static void req_free(il_req *q) {
+    if (q == NULL) return;
+    free(q->href);
+    free(q->data);
+    rqm_ask_free(&q->ask);
+    free(q);
+}
 
 struct il_loader {
     pthread_mutex_t mu;                 /* queue, counters, closing */
@@ -114,8 +124,11 @@ static void *thread_main(void *arg) {
         if (l->head == NULL) l->tail = NULL;
         pthread_mutex_unlock(&l->mu);
         char *href = q->href, *data = q->data;
-        free(q);
+        q->href = q->data = NULL;
+        rqm_ask outer = rqm_set_ask(q->ask);
         serve(l, href, data);
+        (void)rqm_set_ask(outer);
+        req_free(q);
         pthread_mutex_lock(&l->mu);
         l->pending--;
     }
@@ -128,9 +141,12 @@ static void *thread_main(void *arg) {
 int il_request(il_loader *l, const char *href, const char *data) {
     if (l == NULL || href == NULL) return -1;
     il_req *q = (il_req *)calloc(1, sizeof *q);
-    if (q == NULL || (q->href = strdup(href)) == NULL || (data != NULL && (q->data = strdup(data)) == NULL)) {
-        if (q != NULL) free(q->href);
-        free(q);
+    if (q == NULL) return -1;
+    rqm_ask who = rqm_get_ask();
+    who.dest = RQM_IMAGE;
+    if ((q->href = strdup(href)) == NULL || (data != NULL && (q->data = strdup(data)) == NULL)
+        || rqm_ask_own(&q->ask, &who) != 0) {
+        req_free(q);
         return -1;
     }
     pthread_mutex_lock(&l->mu);
@@ -150,7 +166,7 @@ int il_request(il_loader *l, const char *href, const char *data) {
         l->pending++;
     }
     pthread_mutex_unlock(&l->mu);
-    if (!ok) { free(q->href); free(q->data); free(q); return -1; }
+    if (!ok) { req_free(q); return -1; }
     return 0;
 }
 
@@ -161,9 +177,7 @@ void il_close(il_loader *l) {
     while (l->head != NULL) {
         il_req *q = l->head;
         l->head = q->next;
-        free(q->href);
-        free(q->data);
-        free(q);
+        req_free(q);
     }
     l->tail = NULL;
     int idle = (l->threads == 0);

@@ -2,37 +2,37 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 794,
-  "entities": 11939,
+  "modules": 810,
+  "entities": 12151,
   "languages": {
-   "c": 470,
-   "h": 263,
+   "c": 480,
+   "h": 267,
    "inc": 4,
-   "js": 25,
-   "py": 27,
+   "js": 26,
+   "py": 28,
    "sh": 5
   },
   "kinds": {
    "class": 118,
    "constant": 56,
-   "enum": 243,
-   "function": 7178,
-   "macro": 1896,
+   "enum": 245,
+   "function": 7328,
+   "macro": 1931,
    "method": 450,
-   "module": 794,
-   "struct": 757,
-   "type_alias": 423,
+   "module": 810,
+   "struct": 765,
+   "type_alias": 424,
    "variable": 24
   },
   "truncated": false,
-  "skipped_files": 202,
+  "skipped_files": 208,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 5014,
-   "total": 11859,
-   "percent": 42.3
+   "documented": 5126,
+   "total": 12071,
+   "percent": 42.5
   },
   "by_kind": {
    "class": {
@@ -41,19 +41,19 @@
     "percent": 11.0
    },
    "enum": {
-    "documented": 97,
-    "total": 243,
-    "percent": 39.9
+    "documented": 98,
+    "total": 245,
+    "percent": 40.0
    },
    "function": {
-    "documented": 3335,
-    "total": 7178,
-    "percent": 46.5
+    "documented": 3419,
+    "total": 7328,
+    "percent": 46.7
    },
    "macro": {
-    "documented": 805,
-    "total": 1896,
-    "percent": 42.5
+    "documented": 818,
+    "total": 1931,
+    "percent": 42.4
    },
    "method": {
     "documented": 23,
@@ -61,19 +61,19 @@
     "percent": 5.1
    },
    "module": {
-    "documented": 231,
-    "total": 794,
-    "percent": 29.1
+    "documented": 242,
+    "total": 810,
+    "percent": 29.9
    },
    "struct": {
-    "documented": 261,
-    "total": 757,
-    "percent": 34.5
+    "documented": 263,
+    "total": 765,
+    "percent": 34.4
    },
    "type_alias": {
-    "documented": 249,
-    "total": 423,
-    "percent": 58.9
+    "documented": 250,
+    "total": 424,
+    "percent": 59.0
    }
   },
   "by_module": {
@@ -151,6 +151,16 @@
     "documented": 0,
     "total": 3,
     "percent": 0.0
+   },
+   "fuzz/fuzz_cert_log.c": {
+    "documented": 2,
+    "total": 5,
+    "percent": 40.0
+   },
+   "fuzz/fuzz_cert_status.c": {
+    "documented": 1,
+    "total": 5,
+    "percent": 20.0
    },
    "fuzz/fuzz_chrome_layout.c": {
     "documented": 1,
@@ -527,6 +537,11 @@
     "total": 2,
     "percent": 50.0
    },
+   "fuzz/fuzz_site_lists.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "fuzz/fuzz_site_panel.c": {
     "documented": 1,
     "total": 2,
@@ -694,13 +709,13 @@
    },
    "gui/bui_bfc.c": {
     "documented": 6,
-    "total": 10,
-    "percent": 60.0
+    "total": 12,
+    "percent": 50.0
    },
    "gui/bui_bookmarks.c": {
-    "documented": 11,
-    "total": 28,
-    "percent": 39.3
+    "documented": 13,
+    "total": 30,
+    "percent": 43.3
    },
    "gui/bui_border.c": {
     "documented": 3,
@@ -759,8 +774,8 @@
    },
    "gui/bui_export.c": {
     "documented": 15,
-    "total": 30,
-    "percent": 50.0
+    "total": 31,
+    "percent": 48.4
    },
    "gui/bui_ext.c": {
     "documented": 8,
@@ -833,9 +848,9 @@
     "percent": 46.8
    },
    "gui/bui_keys.c": {
-    "documented": 15,
-    "total": 24,
-    "percent": 62.5
+    "documented": 16,
+    "total": 25,
+    "percent": 64.0
    },
    "gui/bui_layout.h": {
     "documented": 47,
@@ -843,9 +858,9 @@
     "percent": 54.7
    },
    "gui/bui_load.c": {
-    "documented": 36,
-    "total": 61,
-    "percent": 59.0
+    "documented": 30,
+    "total": 52,
+    "percent": 57.7
    },
    "gui/bui_mask_img.c": {
     "documented": 1,
@@ -909,8 +924,8 @@
    },
    "gui/bui_panel.c": {
     "documented": 10,
-    "total": 31,
-    "percent": 32.3
+    "total": 32,
+    "percent": 31.2
    },
    "gui/bui_picker.c": {
     "documented": 6,
@@ -939,13 +954,18 @@
    },
    "gui/bui_settings.c": {
     "documented": 3,
-    "total": 16,
-    "percent": 18.8
+    "total": 17,
+    "percent": 17.6
    },
    "gui/bui_shared.h": {
-    "documented": 198,
-    "total": 815,
-    "percent": 24.3
+    "documented": 207,
+    "total": 832,
+    "percent": 24.9
+   },
+   "gui/bui_sites.c": {
+    "documented": 6,
+    "total": 13,
+    "percent": 46.2
    },
    "gui/bui_stack.c": {
     "documented": 12,
@@ -958,9 +978,9 @@
     "percent": 33.3
    },
    "gui/bui_tabs.c": {
-    "documented": 17,
-    "total": 28,
-    "percent": 60.7
+    "documented": 19,
+    "total": 30,
+    "percent": 63.3
    },
    "gui/bui_text.c": {
     "documented": 20,
@@ -976,6 +996,11 @@
     "documented": 6,
     "total": 7,
     "percent": 85.7
+   },
+   "gui/bui_unlock.c": {
+    "documented": 5,
+    "total": 12,
+    "percent": 41.7
    },
    "gui/bui_valign.c": {
     "documented": 10,
@@ -1089,8 +1114,8 @@
    },
    "include/browser.h": {
     "documented": 14,
-    "total": 28,
-    "percent": 50.0
+    "total": 30,
+    "percent": 46.7
    },
    "include/cached_fetch.h": {
     "documented": 2,
@@ -1106,6 +1131,16 @@
     "documented": 4,
     "total": 13,
     "percent": 30.8
+   },
+   "include/cert_log.h": {
+    "documented": 5,
+    "total": 11,
+    "percent": 45.5
+   },
+   "include/cert_status.h": {
+    "documented": 3,
+    "total": 5,
+    "percent": 60.0
    },
    "include/chrome_layout.h": {
     "documented": 28,
@@ -1128,9 +1163,9 @@
     "percent": 60.0
    },
    "include/cookie_jar.h": {
-    "documented": 5,
-    "total": 9,
-    "percent": 55.6
+    "documented": 6,
+    "total": 10,
+    "percent": 60.0
    },
    "include/csp.h": {
     "documented": 2,
@@ -1138,9 +1173,14 @@
     "percent": 66.7
    },
    "include/csp_match.h": {
-    "documented": 5,
-    "total": 12,
-    "percent": 41.7
+    "documented": 6,
+    "total": 13,
+    "percent": 46.2
+   },
+   "include/csp_request.h": {
+    "documented": 3,
+    "total": 3,
+    "percent": 100.0
    },
    "include/css.h": {
     "documented": 125,
@@ -1284,8 +1324,8 @@
    },
    "include/dom.h": {
     "documented": 25,
-    "total": 48,
-    "percent": 52.1
+    "total": 50,
+    "percent": 50.0
    },
    "include/dom_debug.h": {
     "documented": 3,
@@ -1413,9 +1453,9 @@
     "percent": 14.3
    },
    "include/frame_host.h": {
-    "documented": 29,
-    "total": 40,
-    "percent": 72.5
+    "documented": 31,
+    "total": 42,
+    "percent": 73.8
    },
    "include/frame_policy.h": {
     "documented": 3,
@@ -1493,14 +1533,19 @@
     "percent": 51.9
    },
    "include/http_cache.h": {
-    "documented": 4,
-    "total": 19,
-    "percent": 21.1
+    "documented": 5,
+    "total": 20,
+    "percent": 25.0
    },
    "include/identity.h": {
     "documented": 9,
     "total": 22,
     "percent": 40.9
+   },
+   "include/idle_lock.h": {
+    "documented": 3,
+    "total": 4,
+    "percent": 75.0
    },
    "include/image_decode.h": {
     "documented": 6,
@@ -1893,9 +1938,9 @@
     "percent": 38.9
    },
    "include/page_view.h": {
-    "documented": 97,
-    "total": 173,
-    "percent": 56.1
+    "documented": 99,
+    "total": 176,
+    "percent": 56.2
    },
    "include/pdf_export.h": {
     "documented": 3,
@@ -1919,13 +1964,13 @@
    },
    "include/prefetch.h": {
     "documented": 15,
-    "total": 28,
-    "percent": 53.6
+    "total": 29,
+    "percent": 51.7
    },
    "include/prefs.h": {
-    "documented": 9,
-    "total": 19,
-    "percent": 47.4
+    "documented": 10,
+    "total": 20,
+    "percent": 50.0
    },
    "include/pres_hints.h": {
     "documented": 14,
@@ -1933,9 +1978,9 @@
     "percent": 82.4
    },
    "include/profile.h": {
-    "documented": 2,
-    "total": 9,
-    "percent": 22.2
+    "documented": 5,
+    "total": 13,
+    "percent": 38.5
    },
    "include/psl_data.h": {
     "documented": 0,
@@ -1943,8 +1988,8 @@
     "percent": 0.0
    },
    "include/render_doc.h": {
-    "documented": 17,
-    "total": 35,
+    "documented": 18,
+    "total": 37,
     "percent": 48.6
    },
    "include/render_policy.h": {
@@ -1958,9 +2003,9 @@
     "percent": 14.3
    },
    "include/req_meta.h": {
-    "documented": 8,
-    "total": 18,
-    "percent": 44.4
+    "documented": 13,
+    "total": 25,
+    "percent": 52.0
    },
    "include/request_policy.h": {
     "documented": 10,
@@ -1993,9 +2038,9 @@
     "percent": 52.4
    },
    "include/settings_page.h": {
-    "documented": 25,
-    "total": 38,
-    "percent": 65.8
+    "documented": 27,
+    "total": 41,
+    "percent": 65.9
    },
    "include/sha2.h": {
     "documented": 3,
@@ -2048,9 +2093,9 @@
     "percent": 41.2
    },
    "include/tab.h": {
-    "documented": 50,
-    "total": 97,
-    "percent": 51.5
+    "documented": 52,
+    "total": 103,
+    "percent": 50.5
    },
    "include/table_layout.h": {
     "documented": 8,
@@ -2073,14 +2118,14 @@
     "percent": 44.4
    },
    "include/text_shape.h": {
-    "documented": 23,
-    "total": 31,
-    "percent": 74.2
+    "documented": 24,
+    "total": 32,
+    "percent": 75.0
    },
    "include/textfield.h": {
     "documented": 11,
-    "total": 27,
-    "percent": 40.7
+    "total": 28,
+    "percent": 39.3
    },
    "include/tls_impersonate.h": {
     "documented": 7,
@@ -2088,9 +2133,9 @@
     "percent": 30.4
    },
    "include/ui.h": {
-    "documented": 7,
-    "total": 20,
-    "percent": 35.0
+    "documented": 8,
+    "total": 22,
+    "percent": 36.4
    },
    "include/url.h": {
     "documented": 10,
@@ -2228,9 +2273,9 @@
     "percent": 73.3
    },
    "include/xfer_loop.h": {
-    "documented": 0,
-    "total": 1,
-    "percent": 0.0
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
    },
    "include/zip_read.h": {
     "documented": 6,
@@ -2303,9 +2348,9 @@
     "percent": 17.6
    },
    "src/bookmarks.c": {
-    "documented": 5,
-    "total": 28,
-    "percent": 17.9
+    "documented": 6,
+    "total": 29,
+    "percent": 20.7
    },
    "src/border_collapse.c": {
     "documented": 2,
@@ -2334,8 +2379,8 @@
    },
    "src/browser.c": {
     "documented": 11,
-    "total": 39,
-    "percent": 28.2
+    "total": 42,
+    "percent": 26.2
    },
    "src/cached_fetch.c": {
     "documented": 2,
@@ -2356,6 +2401,21 @@
     "documented": 3,
     "total": 3,
     "percent": 100.0
+   },
+   "src/cert_log.c": {
+    "documented": 6,
+    "total": 11,
+    "percent": 54.5
+   },
+   "src/cert_log_known.c": {
+    "documented": 2,
+    "total": 2,
+    "percent": 100.0
+   },
+   "src/cert_status.c": {
+    "documented": 5,
+    "total": 7,
+    "percent": 71.4
    },
    "src/chrome_layout.c": {
     "documented": 16,
@@ -2378,9 +2438,9 @@
     "percent": 64.3
    },
    "src/cookie_jar.c": {
-    "documented": 12,
-    "total": 17,
-    "percent": 70.6
+    "documented": 13,
+    "total": 18,
+    "percent": 72.2
    },
    "src/csp.c": {
     "documented": 2,
@@ -2393,9 +2453,14 @@
     "percent": 33.3
    },
    "src/csp_match.c": {
-    "documented": 5,
-    "total": 15,
-    "percent": 33.3
+    "documented": 6,
+    "total": 16,
+    "percent": 37.5
+   },
+   "src/csp_request.c": {
+    "documented": 3,
+    "total": 3,
+    "percent": 100.0
    },
    "src/css.c": {
     "documented": 43,
@@ -2594,8 +2659,8 @@
    },
    "src/dom.c": {
     "documented": 19,
-    "total": 77,
-    "percent": 24.7
+    "total": 79,
+    "percent": 24.1
    },
    "src/dom_debug.c": {
     "documented": 3,
@@ -2723,9 +2788,9 @@
     "percent": 0.0
    },
    "src/frame_host.c": {
-    "documented": 27,
-    "total": 41,
-    "percent": 65.9
+    "documented": 30,
+    "total": 45,
+    "percent": 66.7
    },
    "src/frame_policy.c": {
     "documented": 3,
@@ -2803,14 +2868,19 @@
     "percent": 47.6
    },
    "src/http_cache.c": {
-    "documented": 3,
-    "total": 21,
-    "percent": 14.3
+    "documented": 4,
+    "total": 23,
+    "percent": 17.4
    },
    "src/identity.c": {
     "documented": 7,
     "total": 15,
     "percent": 46.7
+   },
+   "src/idle_lock.c": {
+    "documented": 3,
+    "total": 4,
+    "percent": 75.0
    },
    "src/image_decode.c": {
     "documented": 6,
@@ -3169,8 +3239,8 @@
    },
    "src/local_store.c": {
     "documented": 5,
-    "total": 26,
-    "percent": 19.2
+    "total": 29,
+    "percent": 17.2
    },
    "src/mask_cache.c": {
     "documented": 8,
@@ -3278,9 +3348,9 @@
     "percent": 60.4
    },
    "src/page_view_internal.h": {
-    "documented": 92,
-    "total": 253,
-    "percent": 36.4
+    "documented": 93,
+    "total": 254,
+    "percent": 36.6
    },
    "src/pdf_export.c": {
     "documented": 1,
@@ -3308,9 +3378,9 @@
     "percent": 42.9
    },
    "src/prefs.c": {
-    "documented": 6,
-    "total": 13,
-    "percent": 46.2
+    "documented": 7,
+    "total": 15,
+    "percent": 46.7
    },
    "src/pres_hints.c": {
     "documented": 10,
@@ -3318,9 +3388,9 @@
     "percent": 83.3
    },
    "src/profile.c": {
-    "documented": 1,
-    "total": 9,
-    "percent": 11.1
+    "documented": 5,
+    "total": 17,
+    "percent": 29.4
    },
    "src/pv_canvas.c": {
     "documented": 1,
@@ -3358,14 +3428,14 @@
     "percent": 33.3
    },
    "src/pv_inline.c": {
-    "documented": 9,
-    "total": 27,
-    "percent": 33.3
+    "documented": 10,
+    "total": 28,
+    "percent": 35.7
    },
    "src/pv_links.c": {
-    "documented": 4,
-    "total": 10,
-    "percent": 40.0
+    "documented": 5,
+    "total": 12,
+    "percent": 41.7
    },
    "src/pv_live.c": {
     "documented": 0,
@@ -3393,8 +3463,8 @@
     "percent": 0.0
    },
    "src/render_doc.c": {
-    "documented": 13,
-    "total": 26,
+    "documented": 14,
+    "total": 28,
     "percent": 50.0
    },
    "src/render_policy.c": {
@@ -3408,9 +3478,9 @@
     "percent": 20.0
    },
    "src/req_meta.c": {
-    "documented": 7,
-    "total": 23,
-    "percent": 30.4
+    "documented": 11,
+    "total": 33,
+    "percent": 33.3
    },
    "src/request_policy.c": {
     "documented": 8,
@@ -3428,9 +3498,9 @@
     "percent": 80.0
    },
    "src/secure_fetch.c": {
-    "documented": 16,
-    "total": 59,
-    "percent": 27.1
+    "documented": 17,
+    "total": 60,
+    "percent": 28.3
    },
    "src/sel_syntax.c": {
     "documented": 2,
@@ -3443,9 +3513,9 @@
     "percent": 69.2
    },
    "src/settings_page.c": {
-    "documented": 14,
-    "total": 28,
-    "percent": 50.0
+    "documented": 16,
+    "total": 30,
+    "percent": 53.3
    },
    "src/sha2.c": {
     "documented": 3,
@@ -3511,6 +3581,11 @@
     "documented": 8,
     "total": 69,
     "percent": 11.6
+   },
+   "src/shims/refresh.js": {
+    "documented": 2,
+    "total": 2,
+    "percent": 100.0
    },
    "src/shims/scheduler.js": {
     "documented": 2,
@@ -3608,9 +3683,9 @@
     "percent": 31.8
    },
    "src/tab.c": {
-    "documented": 29,
-    "total": 58,
-    "percent": 50.0
+    "documented": 31,
+    "total": 64,
+    "percent": 48.4
    },
    "src/tab_child.c": {
     "documented": 17,
@@ -3628,9 +3703,9 @@
     "percent": 57.1
    },
    "src/tab_child_csp.c": {
-    "documented": 2,
-    "total": 7,
-    "percent": 28.6
+    "documented": 3,
+    "total": 9,
+    "percent": 33.3
    },
    "src/tab_child_css.c": {
     "documented": 4,
@@ -3663,9 +3738,9 @@
     "percent": 0.0
    },
    "src/tab_internal.h": {
-    "documented": 50,
-    "total": 138,
-    "percent": 36.2
+    "documented": 51,
+    "total": 140,
+    "percent": 36.4
    },
    "src/tab_parent.c": {
     "documented": 11,
@@ -3708,9 +3783,9 @@
     "percent": 70.0
    },
    "src/text_shape.c": {
-    "documented": 30,
-    "total": 56,
-    "percent": 53.6
+    "documented": 31,
+    "total": 58,
+    "percent": 53.4
    },
    "src/textfield.c": {
     "documented": 12,
@@ -3878,9 +3953,9 @@
     "percent": 70.0
    },
    "src/xfer_loop.c": {
-    "documented": 7,
-    "total": 10,
-    "percent": 70.0
+    "documented": 8,
+    "total": 11,
+    "percent": 72.7
    },
    "src/zip_read.c": {
     "documented": 6,
@@ -3896,6 +3971,11 @@
     "documented": 1,
     "total": 4,
     "percent": 25.0
+   },
+   "tools/cert_logs.py": {
+    "documented": 1,
+    "total": 5,
+    "percent": 20.0
    },
    "tools/changelog.py": {
     "documented": 1,
@@ -4124,6 +4204,16 @@
    "uid": "fuzz/fuzz_canvas_text.c",
    "path": "modules/fuzz.fuzz_canvas_text.c.jsonl",
    "entities": 3
+  },
+  {
+   "uid": "fuzz/fuzz_cert_log.c",
+   "path": "modules/fuzz.fuzz_cert_log.c.jsonl",
+   "entities": 5
+  },
+  {
+   "uid": "fuzz/fuzz_cert_status.c",
+   "path": "modules/fuzz.fuzz_cert_status.c.jsonl",
+   "entities": 5
   },
   {
    "uid": "fuzz/fuzz_chrome_layout.c",
@@ -4501,6 +4591,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_site_lists.c",
+   "path": "modules/fuzz.fuzz_site_lists.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "fuzz/fuzz_site_panel.c",
    "path": "modules/fuzz.fuzz_site_panel.c.jsonl",
    "entities": 2
@@ -4668,12 +4763,12 @@
   {
    "uid": "gui/bui_bfc.c",
    "path": "modules/gui.bui_bfc.c.jsonl",
-   "entities": 10
+   "entities": 12
   },
   {
    "uid": "gui/bui_bookmarks.c",
    "path": "modules/gui.bui_bookmarks.c.jsonl",
-   "entities": 28
+   "entities": 30
   },
   {
    "uid": "gui/bui_border.c",
@@ -4733,7 +4828,7 @@
   {
    "uid": "gui/bui_export.c",
    "path": "modules/gui.bui_export.c.jsonl",
-   "entities": 30
+   "entities": 31
   },
   {
    "uid": "gui/bui_ext.c",
@@ -4808,7 +4903,7 @@
   {
    "uid": "gui/bui_keys.c",
    "path": "modules/gui.bui_keys.c.jsonl",
-   "entities": 24
+   "entities": 25
   },
   {
    "uid": "gui/bui_layout.h",
@@ -4818,7 +4913,7 @@
   {
    "uid": "gui/bui_load.c",
    "path": "modules/gui.bui_load.c.jsonl",
-   "entities": 61
+   "entities": 52
   },
   {
    "uid": "gui/bui_mask_img.c",
@@ -4883,7 +4978,7 @@
   {
    "uid": "gui/bui_panel.c",
    "path": "modules/gui.bui_panel.c.jsonl",
-   "entities": 31
+   "entities": 32
   },
   {
    "uid": "gui/bui_picker.c",
@@ -4913,12 +5008,17 @@
   {
    "uid": "gui/bui_settings.c",
    "path": "modules/gui.bui_settings.c.jsonl",
-   "entities": 16
+   "entities": 17
   },
   {
    "uid": "gui/bui_shared.h",
    "path": "modules/gui.bui_shared.h.jsonl",
-   "entities": 826
+   "entities": 843
+  },
+  {
+   "uid": "gui/bui_sites.c",
+   "path": "modules/gui.bui_sites.c.jsonl",
+   "entities": 13
   },
   {
    "uid": "gui/bui_stack.c",
@@ -4933,7 +5033,7 @@
   {
    "uid": "gui/bui_tabs.c",
    "path": "modules/gui.bui_tabs.c.jsonl",
-   "entities": 28
+   "entities": 30
   },
   {
    "uid": "gui/bui_text.c",
@@ -4949,6 +5049,11 @@
    "uid": "gui/bui_theme.c",
    "path": "modules/gui.bui_theme.c.jsonl",
    "entities": 7
+  },
+  {
+   "uid": "gui/bui_unlock.c",
+   "path": "modules/gui.bui_unlock.c.jsonl",
+   "entities": 12
   },
   {
    "uid": "gui/bui_valign.c",
@@ -5063,7 +5168,7 @@
   {
    "uid": "include/browser.h",
    "path": "modules/include.browser.h.jsonl",
-   "entities": 28
+   "entities": 30
   },
   {
    "uid": "include/cached_fetch.h",
@@ -5079,6 +5184,16 @@
    "uid": "include/canvas_text.h",
    "path": "modules/include.canvas_text.h.jsonl",
    "entities": 13
+  },
+  {
+   "uid": "include/cert_log.h",
+   "path": "modules/include.cert_log.h.jsonl",
+   "entities": 11
+  },
+  {
+   "uid": "include/cert_status.h",
+   "path": "modules/include.cert_status.h.jsonl",
+   "entities": 5
   },
   {
    "uid": "include/chrome_layout.h",
@@ -5103,7 +5218,7 @@
   {
    "uid": "include/cookie_jar.h",
    "path": "modules/include.cookie_jar.h.jsonl",
-   "entities": 9
+   "entities": 10
   },
   {
    "uid": "include/csp.h",
@@ -5113,7 +5228,12 @@
   {
    "uid": "include/csp_match.h",
    "path": "modules/include.csp_match.h.jsonl",
-   "entities": 12
+   "entities": 13
+  },
+  {
+   "uid": "include/csp_request.h",
+   "path": "modules/include.csp_request.h.jsonl",
+   "entities": 3
   },
   {
    "uid": "include/css.h",
@@ -5258,7 +5378,7 @@
   {
    "uid": "include/dom.h",
    "path": "modules/include.dom.h.jsonl",
-   "entities": 48
+   "entities": 50
   },
   {
    "uid": "include/dom_debug.h",
@@ -5388,7 +5508,7 @@
   {
    "uid": "include/frame_host.h",
    "path": "modules/include.frame_host.h.jsonl",
-   "entities": 40
+   "entities": 42
   },
   {
    "uid": "include/frame_policy.h",
@@ -5468,12 +5588,17 @@
   {
    "uid": "include/http_cache.h",
    "path": "modules/include.http_cache.h.jsonl",
-   "entities": 19
+   "entities": 20
   },
   {
    "uid": "include/identity.h",
    "path": "modules/include.identity.h.jsonl",
    "entities": 22
+  },
+  {
+   "uid": "include/idle_lock.h",
+   "path": "modules/include.idle_lock.h.jsonl",
+   "entities": 4
   },
   {
    "uid": "include/image_decode.h",
@@ -5868,7 +5993,7 @@
   {
    "uid": "include/page_view.h",
    "path": "modules/include.page_view.h.jsonl",
-   "entities": 173
+   "entities": 176
   },
   {
    "uid": "include/pdf_export.h",
@@ -5893,12 +6018,12 @@
   {
    "uid": "include/prefetch.h",
    "path": "modules/include.prefetch.h.jsonl",
-   "entities": 28
+   "entities": 29
   },
   {
    "uid": "include/prefs.h",
    "path": "modules/include.prefs.h.jsonl",
-   "entities": 19
+   "entities": 20
   },
   {
    "uid": "include/pres_hints.h",
@@ -5908,7 +6033,7 @@
   {
    "uid": "include/profile.h",
    "path": "modules/include.profile.h.jsonl",
-   "entities": 9
+   "entities": 13
   },
   {
    "uid": "include/psl_data.h",
@@ -5918,7 +6043,7 @@
   {
    "uid": "include/render_doc.h",
    "path": "modules/include.render_doc.h.jsonl",
-   "entities": 35
+   "entities": 37
   },
   {
    "uid": "include/render_policy.h",
@@ -5933,7 +6058,7 @@
   {
    "uid": "include/req_meta.h",
    "path": "modules/include.req_meta.h.jsonl",
-   "entities": 18
+   "entities": 25
   },
   {
    "uid": "include/request_policy.h",
@@ -5968,7 +6093,7 @@
   {
    "uid": "include/settings_page.h",
    "path": "modules/include.settings_page.h.jsonl",
-   "entities": 38
+   "entities": 41
   },
   {
    "uid": "include/sha2.h",
@@ -6023,7 +6148,7 @@
   {
    "uid": "include/tab.h",
    "path": "modules/include.tab.h.jsonl",
-   "entities": 97
+   "entities": 103
   },
   {
    "uid": "include/table_layout.h",
@@ -6048,12 +6173,12 @@
   {
    "uid": "include/text_shape.h",
    "path": "modules/include.text_shape.h.jsonl",
-   "entities": 31
+   "entities": 32
   },
   {
    "uid": "include/textfield.h",
    "path": "modules/include.textfield.h.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "include/tls_impersonate.h",
@@ -6063,7 +6188,7 @@
   {
    "uid": "include/ui.h",
    "path": "modules/include.ui.h.jsonl",
-   "entities": 20
+   "entities": 22
   },
   {
    "uid": "include/url.h",
@@ -6203,7 +6328,7 @@
   {
    "uid": "include/xfer_loop.h",
    "path": "modules/include.xfer_loop.h.jsonl",
-   "entities": 1
+   "entities": 2
   },
   {
    "uid": "include/zip_read.h",
@@ -6278,7 +6403,7 @@
   {
    "uid": "src/bookmarks.c",
    "path": "modules/src.bookmarks.c.jsonl",
-   "entities": 28
+   "entities": 29
   },
   {
    "uid": "src/border_collapse.c",
@@ -6308,7 +6433,7 @@
   {
    "uid": "src/browser.c",
    "path": "modules/src.browser.c.jsonl",
-   "entities": 39
+   "entities": 42
   },
   {
    "uid": "src/cached_fetch.c",
@@ -6329,6 +6454,21 @@
    "uid": "src/canvas_text_wire.c",
    "path": "modules/src.canvas_text_wire.c.jsonl",
    "entities": 3
+  },
+  {
+   "uid": "src/cert_log.c",
+   "path": "modules/src.cert_log.c.jsonl",
+   "entities": 11
+  },
+  {
+   "uid": "src/cert_log_known.c",
+   "path": "modules/src.cert_log_known.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "src/cert_status.c",
+   "path": "modules/src.cert_status.c.jsonl",
+   "entities": 7
   },
   {
    "uid": "src/chrome_layout.c",
@@ -6353,7 +6493,7 @@
   {
    "uid": "src/cookie_jar.c",
    "path": "modules/src.cookie_jar.c.jsonl",
-   "entities": 17
+   "entities": 18
   },
   {
    "uid": "src/csp.c",
@@ -6368,7 +6508,12 @@
   {
    "uid": "src/csp_match.c",
    "path": "modules/src.csp_match.c.jsonl",
-   "entities": 15
+   "entities": 16
+  },
+  {
+   "uid": "src/csp_request.c",
+   "path": "modules/src.csp_request.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "src/css.c",
@@ -6568,7 +6713,7 @@
   {
    "uid": "src/dom.c",
    "path": "modules/src.dom.c.jsonl",
-   "entities": 77
+   "entities": 79
   },
   {
    "uid": "src/dom_debug.c",
@@ -6698,7 +6843,7 @@
   {
    "uid": "src/frame_host.c",
    "path": "modules/src.frame_host.c.jsonl",
-   "entities": 41
+   "entities": 45
   },
   {
    "uid": "src/frame_policy.c",
@@ -6778,12 +6923,17 @@
   {
    "uid": "src/http_cache.c",
    "path": "modules/src.http_cache.c.jsonl",
-   "entities": 21
+   "entities": 23
   },
   {
    "uid": "src/identity.c",
    "path": "modules/src.identity.c.jsonl",
    "entities": 15
+  },
+  {
+   "uid": "src/idle_lock.c",
+   "path": "modules/src.idle_lock.c.jsonl",
+   "entities": 4
   },
   {
    "uid": "src/image_decode.c",
@@ -7143,7 +7293,7 @@
   {
    "uid": "src/local_store.c",
    "path": "modules/src.local_store.c.jsonl",
-   "entities": 26
+   "entities": 29
   },
   {
    "uid": "src/mask_cache.c",
@@ -7253,7 +7403,7 @@
   {
    "uid": "src/page_view_internal.h",
    "path": "modules/src.page_view_internal.h.jsonl",
-   "entities": 253
+   "entities": 254
   },
   {
    "uid": "src/pdf_export.c",
@@ -7283,7 +7433,7 @@
   {
    "uid": "src/prefs.c",
    "path": "modules/src.prefs.c.jsonl",
-   "entities": 13
+   "entities": 15
   },
   {
    "uid": "src/pres_hints.c",
@@ -7293,7 +7443,7 @@
   {
    "uid": "src/profile.c",
    "path": "modules/src.profile.c.jsonl",
-   "entities": 9
+   "entities": 17
   },
   {
    "uid": "src/pv_canvas.c",
@@ -7333,12 +7483,12 @@
   {
    "uid": "src/pv_inline.c",
    "path": "modules/src.pv_inline.c.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "src/pv_links.c",
    "path": "modules/src.pv_links.c.jsonl",
-   "entities": 10
+   "entities": 12
   },
   {
    "uid": "src/pv_live.c",
@@ -7368,7 +7518,7 @@
   {
    "uid": "src/render_doc.c",
    "path": "modules/src.render_doc.c.jsonl",
-   "entities": 26
+   "entities": 28
   },
   {
    "uid": "src/render_policy.c",
@@ -7383,7 +7533,7 @@
   {
    "uid": "src/req_meta.c",
    "path": "modules/src.req_meta.c.jsonl",
-   "entities": 23
+   "entities": 33
   },
   {
    "uid": "src/request_policy.c",
@@ -7403,7 +7553,7 @@
   {
    "uid": "src/secure_fetch.c",
    "path": "modules/src.secure_fetch.c.jsonl",
-   "entities": 59
+   "entities": 60
   },
   {
    "uid": "src/sel_syntax.c",
@@ -7418,7 +7568,7 @@
   {
    "uid": "src/settings_page.c",
    "path": "modules/src.settings_page.c.jsonl",
-   "entities": 28
+   "entities": 30
   },
   {
    "uid": "src/sha2.c",
@@ -7484,6 +7634,11 @@
    "uid": "src/shims/platform.js",
    "path": "modules/src.shims.platform.js.jsonl",
    "entities": 69
+  },
+  {
+   "uid": "src/shims/refresh.js",
+   "path": "modules/src.shims.refresh.js.jsonl",
+   "entities": 2
   },
   {
    "uid": "src/shims/scheduler.js",
@@ -7583,7 +7738,7 @@
   {
    "uid": "src/tab.c",
    "path": "modules/src.tab.c.jsonl",
-   "entities": 58
+   "entities": 64
   },
   {
    "uid": "src/tab_child.c",
@@ -7603,7 +7758,7 @@
   {
    "uid": "src/tab_child_csp.c",
    "path": "modules/src.tab_child_csp.c.jsonl",
-   "entities": 7
+   "entities": 9
   },
   {
    "uid": "src/tab_child_css.c",
@@ -7638,7 +7793,7 @@
   {
    "uid": "src/tab_internal.h",
    "path": "modules/src.tab_internal.h.jsonl",
-   "entities": 140
+   "entities": 142
   },
   {
    "uid": "src/tab_parent.c",
@@ -7683,7 +7838,7 @@
   {
    "uid": "src/text_shape.c",
    "path": "modules/src.text_shape.c.jsonl",
-   "entities": 56
+   "entities": 58
   },
   {
    "uid": "src/textfield.c",
@@ -7853,7 +8008,7 @@
   {
    "uid": "src/xfer_loop.c",
    "path": "modules/src.xfer_loop.c.jsonl",
-   "entities": 10
+   "entities": 11
   },
   {
    "uid": "src/zip_read.c",
@@ -7869,6 +8024,11 @@
    "uid": "tools/apigaps.py",
    "path": "modules/tools.apigaps.py.jsonl",
    "entities": 6
+  },
+  {
+   "uid": "tools/cert_logs.py",
+   "path": "modules/tools.cert_logs.py.jsonl",
+   "entities": 5
   },
   {
    "uid": "tools/changelog.py",
@@ -8023,7 +8183,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 6846
+  "total": 6946
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

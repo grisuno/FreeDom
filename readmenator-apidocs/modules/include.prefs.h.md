@@ -1,13 +1,13 @@
 # `include/prefs.h`
 
-> Source: [include/prefs.h:1](../../include/prefs.h#L1) | language `h` | coverage 47.4% | [API index](../index.md)
+> Source: [include/prefs.h:1](../../include/prefs.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`prefs_entry`](#prefs_entry), [`prefs_state`](#prefs_state)
 - **Enums:** [`prefs_status`](#prefs_status)
 - **Type Aliases:** [`theme_mode`](#theme_mode)
-- **Functions:** [`prefs_init`](#prefs_init), [`prefs_free`](#prefs_free), [`free`](#free), [`prefs_bookmark_index`](#prefs_bookmark_index), [`prefs_history_remove`](#prefs_history_remove), [`prefs_bookmarks_clear`](#prefs_bookmarks_clear), [`prefs_suggest`](#prefs_suggest)
+- **Functions:** [`prefs_init`](#prefs_init), [`prefs_free`](#prefs_free), [`free`](#free), [`prefs_bookmark_index`](#prefs_bookmark_index), [`prefs_history_forget`](#prefs_history_forget), [`prefs_history_remove`](#prefs_history_remove), [`prefs_bookmarks_clear`](#prefs_bookmarks_clear), [`prefs_suggest`](#prefs_suggest)
 - **Macros:** [`PREFS_VERSION`](#prefs_version), [`PREFS_MAX_URL`](#prefs_max_url), [`PREFS_MAX_TITLE`](#prefs_max_title), [`PREFS_MAX_BOOKMARKS`](#prefs_max_bookmarks), [`PREFS_MAX_HISTORY`](#prefs_max_history), [`PREFS_MAX_TEXT`](#prefs_max_text), [`PREFS_PAGE_HISTORY`](#prefs_page_history)
 
 ## Type Diagram
@@ -85,7 +85,7 @@ typedef struct prefs_state { int theme_mode;
 
 ### `prefs_init`
 
-`function` | [include/prefs.h:72](../../include/prefs.h#L72)
+`function` | [include/prefs.h:74](../../include/prefs.h#L74)
 
 ```c
 void prefs_init(prefs_state *p);
@@ -109,7 +109,7 @@ NULL-safe.
 
 ### `prefs_free`
 
-`function` | [include/prefs.h:75](../../include/prefs.h#L75)
+`function` | [include/prefs.h:77](../../include/prefs.h#L77)
 
 ```c
 void prefs_free(prefs_state *p);
@@ -133,7 +133,7 @@ Idempotent; NULL-safe.
 
 ### `free`
 
-`function` | [include/prefs.h:78](../../include/prefs.h#L78)
+`function` | [include/prefs.h:80](../../include/prefs.h#L80)
 
 ```c
 * free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);
@@ -141,7 +141,7 @@ Idempotent; NULL-safe.
 
 **Returns:** `*`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`prefs_bookmark_toggle`](src.prefs.c.md#prefs_bookmark_toggle), [`prefs_bookmarks_clear`](src.prefs.c.md#prefs_bookmarks_clear), [`prefs_format`](src.prefs.c.md#prefs_format), [`prefs_free`](src.prefs.c.md#prefs_free), [`prefs_history_add`](src.prefs.c.md#prefs_history_add), [`prefs_history_remove`](src.prefs.c.md#prefs_history_remove)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`prefs_bookmark_toggle`](src.prefs.c.md#prefs_bookmark_toggle), [`prefs_bookmarks_clear`](src.prefs.c.md#prefs_bookmarks_clear), [`prefs_format`](src.prefs.c.md#prefs_format), [`prefs_free`](src.prefs.c.md#prefs_free), [`prefs_history_add`](src.prefs.c.md#prefs_history_add), [`prefs_history_forget`](src.prefs.c.md#prefs_history_forget), [`prefs_history_remove`](src.prefs.c.md#prefs_history_remove)
 
 ---
 
@@ -149,7 +149,7 @@ Idempotent; NULL-safe.
 
 ### `prefs_bookmark_index`
 
-`function` | [include/prefs.h:88](../../include/prefs.h#L88)
+`function` | [include/prefs.h:90](../../include/prefs.h#L90)
 
 ```c
 int prefs_bookmark_index(const prefs_state *p, const char *url);
@@ -170,11 +170,31 @@ NULL-safe.
 
 ---
 
+<a id="prefs_history_forget"></a>
+
+### `prefs_history_forget`
+
+`function` | [include/prefs.h:105](../../include/prefs.h#L105)
+
+```c
+void prefs_history_forget(prefs_state *p);
+```
+
+A locked window (spec/profile.md 7). forget wipes the visits from memory; join puts those of saved after the ones made since, as far as they fit.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `prefs_state *` |  |  |
+
+---
+
 <a id="prefs_history_remove"></a>
 
 ### `prefs_history_remove`
 
-`function` | [include/prefs.h:102](../../include/prefs.h#L102)
+`function` | [include/prefs.h:109](../../include/prefs.h#L109)
 
 ```c
 void prefs_history_remove(prefs_state *p, size_t i);
@@ -197,7 +217,7 @@ An index that is not there does nothing.
 
 ### `prefs_bookmarks_clear`
 
-`function` | [include/prefs.h:105](../../include/prefs.h#L105)
+`function` | [include/prefs.h:112](../../include/prefs.h#L112)
 
 ```c
 void prefs_bookmarks_clear(prefs_state *p);
@@ -217,7 +237,7 @@ Drops the bookmarks kept here before they had a file of their own (spec/bookmark
 
 ### `prefs_suggest`
 
-`function` | [include/prefs.h:113](../../include/prefs.h#L113)
+`function` | [include/prefs.h:120](../../include/prefs.h#L120)
 
 ```c
 int prefs_suggest(const prefs_state *p, const prefs_entry *marks, size_t n_marks, const char *query, char *out, size_t row_len, int max_rows);

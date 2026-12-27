@@ -23,6 +23,7 @@
   decidía qué sitios son de confianza.
 - `hcf_load_filter(dirs)` — `hb_set` con `block.conf` (lista BLOCK) y `allow.conf` (lista ALLOW)
   de cada directorio; la blanca gana (`hostblock`).
+- Las listas que el perfil guarda cifradas no son archivos: las suma `slt_load` (`spec/site_lists.md`).
 - `hcf_load_allowlist(dirs, fname)` — `hb_set` con un solo archivo (`js.conf`, `allow.conf`) como
   lista ALLOW.
 - Un archivo ausente o ilegible NO es error: falla ABIERTO (nunca bloquea de más). Un archivo

@@ -289,6 +289,8 @@ void jd_process_iframes(js_context *ctx, dom_index *idx,
 
         /* Get the src attribute. */
         size_t slen = 0;
+        (void)dom_get_attribute(idx, nid, "srcdoc", &slen);
+        if (slen > 0) continue;                       /* it wins over src: nothing is asked for */
         const char *src = dom_get_attribute(idx, nid, "src", &slen);
         if (src == NULL || slen == 0) continue;
 

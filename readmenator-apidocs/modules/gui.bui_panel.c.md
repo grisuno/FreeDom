@@ -1,11 +1,11 @@
 # `gui/bui_panel.c`
 
-> Source: [gui/bui_panel.c:1](../../gui/bui_panel.c#L1) | language `c` | coverage 32.3% | [API index](../index.md)
+> Source: [gui/bui_panel.c:1](../../gui/bui_panel.c#L1) | language `c` | coverage 31.2% | [API index](../index.md)
 
 ## Contents
 
 - **Functions:** [`panel_measure`](#panel_measure), [`panel_focus`](#panel_focus), [`panel_caret`](#panel_caret), [`panel_point`](#panel_point), [`panel_edit`](#panel_edit), [`panel_reveal`](#panel_reveal), [`draw_label`](#draw_label), [`set_rgb`](#set_rgb), [`draw_label`](#draw_label), [`draw_label`](#draw_label), [`draw_label`](#draw_label), [`draw_label`](#draw_label), [`draw_label`](#draw_label), [`panel_items`](#panel_items), [`panel_page`](#panel_page), [`panel_shown`](#panel_shown), [`panel_paint`](#panel_paint), [`panel_press`](#panel_press), [`panel_hover`](#panel_hover), [`panel_key`](#panel_key), [`panel_focus_search`](#panel_focus_search), [`panel_field`](#panel_field), [`panel_field_changed`](#panel_field_changed)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`SET_RADIUS`](#set_radius), [`SET_CTL_R`](#set_ctl_r), [`SET_DIM`](#set_dim), [`SET_CARET_W`](#set_caret_w), [`SET_FIELD_PAD`](#set_field_pad), [`SET_PI`](#set_pi)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`SET_RADIUS`](#set_radius), [`SET_CTL_R`](#set_ctl_r), [`SET_DIM`](#set_dim), [`SET_CARET_W`](#set_caret_w), [`SET_FIELD_PAD`](#set_field_pad), [`SET_PI`](#set_pi), [`DOT`](#dot)
 
 ## Call Graph
 
@@ -15,16 +15,17 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_panel_c__panel_caret(["panel_caret"])
     n_gui_bui_panel_c__panel_focus(["panel_focus"])
-    n_gui_bui_panel_c__draw_label_359(["draw_label"])
-    n_gui_bui_panel_c__draw_label_308(["draw_label"])
-    n_gui_bui_panel_c__draw_label_375(["draw_label"])
-    n_gui_bui_panel_c__draw_label_378(["draw_label"])
-    n_gui_bui_panel_c__draw_label_414(["draw_label"])
-    n_gui_bui_panel_c__draw_label_416(["draw_label"])
+    n_gui_bui_panel_c__draw_label_379(["draw_label"])
+    n_gui_bui_panel_c__draw_label_328(["draw_label"])
+    n_gui_bui_panel_c__draw_label_395(["draw_label"])
+    n_gui_bui_panel_c__draw_label_398(["draw_label"])
+    n_gui_bui_panel_c__draw_label_434(["draw_label"])
+    n_gui_bui_panel_c__draw_label_436(["draw_label"])
     n_gui_bui_panel_c__panel_field(["panel_field"])
     n_gui_bui_panel_c__panel_shown(["panel_shown"])
     n_gui_bui_panel_c__panel_measure(["panel_measure"])
     n_include_canvas_text_h__advance["canvas_text.advance"]
+    n_gui_bui_panel_c__DOT(["DOT"])
     n_include_utf8_step_h__u8_next["utf8_step.u8_next"]
     n_gui_bui_panel_c__panel_point(["panel_point"])
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
@@ -49,14 +50,14 @@ flowchart LR
     n_gui_bui_shared_h__settings_focus_search["bui_shared.settings_focus_search"]
     n_gui_bui_shared_h__bookmarks_field["bui_shared.bookmarks_field"]
     n_gui_bui_panel_c__panel_caret --> n_gui_bui_panel_c__panel_focus
-    n_gui_bui_panel_c__draw_label_359 --> n_gui_bui_panel_c__draw_label_308
-    n_gui_bui_panel_c__draw_label_375 --> n_gui_bui_panel_c__draw_label_308
-    n_gui_bui_panel_c__draw_label_378 --> n_gui_bui_panel_c__draw_label_308
-    n_gui_bui_panel_c__draw_label_414 --> n_gui_bui_panel_c__draw_label_308
-    n_gui_bui_panel_c__draw_label_416 --> n_gui_bui_panel_c__draw_label_308
+    n_gui_bui_panel_c__draw_label_379 --> n_gui_bui_panel_c__draw_label_328
+    n_gui_bui_panel_c__draw_label_395 --> n_gui_bui_panel_c__draw_label_328
+    n_gui_bui_panel_c__draw_label_398 --> n_gui_bui_panel_c__draw_label_328
+    n_gui_bui_panel_c__draw_label_434 --> n_gui_bui_panel_c__draw_label_328
+    n_gui_bui_panel_c__draw_label_436 --> n_gui_bui_panel_c__draw_label_328
     n_gui_bui_panel_c__panel_field --> n_gui_bui_panel_c__panel_shown
     n_gui_bui_panel_c__panel_measure -.-> n_include_canvas_text_h__advance
-    n_gui_bui_panel_c__panel_caret -.-> n_include_canvas_text_h__advance
+    n_gui_bui_panel_c__DOT -.-> n_include_canvas_text_h__advance
     n_gui_bui_panel_c__panel_caret -.-> n_include_utf8_step_h__u8_next
     n_gui_bui_panel_c__panel_point -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_panel_c__panel_edit -.-> n_src_textfield_c__tf_insert
@@ -105,7 +106,7 @@ double panel_measure(void *ctx, const char *s, size_t n, stp_font f)
 
 ### `panel_focus`
 
-`function` | [gui/bui_panel.c:57](../../gui/bui_panel.c#L57)
+`function` | [gui/bui_panel.c:77](../../gui/bui_panel.c#L77)
 
 ```c
 void panel_focus(panel_ui *p, int act, int arg, int ring)
@@ -122,7 +123,7 @@ stp_measure; ctx is the cairo_t
 | `arg` | `int` |  |  |
 | `ring` | `int` |  |  |
 
-> **Inherited:** Documentation from [`panel_focus`](#panel_focus) (gui/bui_shared.h:119).
+> **Inherited:** Documentation from [`panel_focus`](#panel_focus) (gui/bui_shared.h:135).
 
 *Called by:* [`panel_caret`](#panel_caret)
 
@@ -132,7 +133,7 @@ stp_measure; ctx is the cairo_t
 
 ### `panel_caret`
 
-`function` | [gui/bui_panel.c:63](../../gui/bui_panel.c#L63)
+`function` | [gui/bui_panel.c:83](../../gui/bui_panel.c#L83)
 
 ```c
 void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x)
@@ -147,7 +148,7 @@ void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x)
 | `it` | `stp_item *` |  |  |
 | `x` | `double` |  |  |
 
-*Calls:* [`panel_focus`](#panel_focus), [`advance`](include.canvas_text.h.md#advance), [`u8_next`](include.utf8_step.h.md#u8_next)
+*Calls:* [`panel_focus`](#panel_focus), [`u8_next`](include.utf8_step.h.md#u8_next)
 
 ---
 
@@ -155,7 +156,7 @@ void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x)
 
 ### `panel_point`
 
-`function` | [gui/bui_panel.c:81](../../gui/bui_panel.c#L81)
+`function` | [gui/bui_panel.c:101](../../gui/bui_panel.c#L101)
 
 ```c
 int panel_point(browser_window *w, panel_ui *p, const stp_item *it)
@@ -173,7 +174,7 @@ a press on a field
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`panel_point`](#panel_point) (gui/bui_shared.h:121).
+> **Inherited:** Documentation from [`panel_point`](#panel_point) (gui/bui_shared.h:137).
 
 *Calls:* [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -183,7 +184,7 @@ a press on a field
 
 ### `panel_edit`
 
-`function` | [gui/bui_panel.c:87](../../gui/bui_panel.c#L87)
+`function` | [gui/bui_panel.c:107](../../gui/bui_panel.c#L107)
 
 ```c
 int panel_edit(tf_field *f, xkb_keysym_t sym, const char *utf8, int n)
@@ -202,7 +203,7 @@ it may be NULL; returns the css_cursor
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`panel_edit`](#panel_edit) (gui/bui_shared.h:122).
+> **Inherited:** Documentation from [`panel_edit`](#panel_edit) (gui/bui_shared.h:138).
 
 *Calls:* [`tf_insert`](src.textfield.c.md#tf_insert)
 
@@ -212,7 +213,7 @@ it may be NULL; returns the css_cursor
 
 ### `panel_reveal`
 
-`function` | [gui/bui_panel.c:102](../../gui/bui_panel.c#L102)
+`function` | [gui/bui_panel.c:122](../../gui/bui_panel.c#L122)
 
 ```c
 void panel_reveal(browser_window *w, const panel_ui *p, const stp_layout *l)
@@ -228,7 +229,7 @@ void panel_reveal(browser_window *w, const panel_ui *p, const stp_layout *l)
 | `p` | `panel_ui *` |  |  |
 | `l` | `stp_layout *` |  |  |
 
-> **Inherited:** Documentation from [`panel_reveal`](#panel_reveal) (gui/bui_shared.h:123).
+> **Inherited:** Documentation from [`panel_reveal`](#panel_reveal) (gui/bui_shared.h:139).
 
 *Calls:* [`content_geometry`](gui.bui_shared.h.md#content_geometry)
 
@@ -238,7 +239,7 @@ void panel_reveal(browser_window *w, const panel_ui *p, const stp_layout *l)
 
 ### `draw_label`
 
-`function` | [gui/bui_panel.c:308](../../gui/bui_panel.c#L308)
+`function` | [gui/bui_panel.c:328](../../gui/bui_panel.c#L328)
 
 ```c
 draw_label(cr, it->label, (stp_rect)
@@ -259,7 +260,7 @@ draw_label(cr, it->label, (stp_rect)
 
 ### `set_rgb`
 
-`function` | [gui/bui_panel.c:349](../../gui/bui_panel.c#L349)
+`function` | [gui/bui_panel.c:369](../../gui/bui_panel.c#L369)
 
 ```c
 set_rgb(cr, strong ? (ui_rgb)
@@ -281,7 +282,7 @@ set_rgb(cr, strong ? (ui_rgb)
 
 ### `draw_label`
 
-`function` | [gui/bui_panel.c:359](../../gui/bui_panel.c#L359)
+`function` | [gui/bui_panel.c:379](../../gui/bui_panel.c#L379)
 
 ```c
 draw_label(cr, it->label, (stp_rect)
@@ -302,7 +303,7 @@ draw_label(cr, it->label, (stp_rect)
 
 ### `draw_label`
 
-`function` | [gui/bui_panel.c:375](../../gui/bui_panel.c#L375)
+`function` | [gui/bui_panel.c:395](../../gui/bui_panel.c#L395)
 
 ```c
 draw_label(cr, it->sub, (stp_rect)
@@ -323,7 +324,7 @@ draw_label(cr, it->sub, (stp_rect)
 
 ### `draw_label`
 
-`function` | [gui/bui_panel.c:378](../../gui/bui_panel.c#L378)
+`function` | [gui/bui_panel.c:398](../../gui/bui_panel.c#L398)
 
 ```c
 draw_label(cr, it->label, (stp_rect)
@@ -344,7 +345,7 @@ draw_label(cr, it->label, (stp_rect)
 
 ### `draw_label`
 
-`function` | [gui/bui_panel.c:414](../../gui/bui_panel.c#L414)
+`function` | [gui/bui_panel.c:434](../../gui/bui_panel.c#L434)
 
 ```c
 draw_label(cr, it->label, (stp_rect)
@@ -365,7 +366,7 @@ draw_label(cr, it->label, (stp_rect)
 
 ### `draw_label`
 
-`function` | [gui/bui_panel.c:416](../../gui/bui_panel.c#L416)
+`function` | [gui/bui_panel.c:436](../../gui/bui_panel.c#L436)
 
 ```c
 draw_label(cr, it->sub, (stp_rect)
@@ -386,7 +387,7 @@ draw_label(cr, it->sub, (stp_rect)
 
 ### `panel_items`
 
-`function` | [gui/bui_panel.c:428](../../gui/bui_panel.c#L428)
+`function` | [gui/bui_panel.c:448](../../gui/bui_panel.c#L448)
 
 ```c
 void panel_items(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l)
@@ -403,7 +404,7 @@ scrolls to the focus
 | `p` | `panel_ui *` |  |  |
 | `l` | `stp_layout *` |  |  |
 
-> **Inherited:** Documentation from [`panel_items`](#panel_items) (gui/bui_shared.h:124).
+> **Inherited:** Documentation from [`panel_items`](#panel_items) (gui/bui_shared.h:140).
 
 ---
 
@@ -411,7 +412,7 @@ scrolls to the focus
 
 ### `panel_page`
 
-`function` | [gui/bui_panel.c:432](../../gui/bui_panel.c#L432)
+`function` | [gui/bui_panel.c:452](../../gui/bui_panel.c#L452)
 
 ```c
 void panel_page(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l, double top, double h)
@@ -434,7 +435,7 @@ void panel_page(cairo_t *cr, const browser_window *w, const panel_ui *p, const s
 
 ### `panel_shown`
 
-`function` | [gui/bui_panel.c:454](../../gui/bui_panel.c#L454)
+`function` | [gui/bui_panel.c:474](../../gui/bui_panel.c#L474)
 
 ```c
 int panel_shown(const browser_window *w)
@@ -450,7 +451,7 @@ The panel of the tab on screen; panel_field also answers for the star panel.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`panel_shown`](#panel_shown) (gui/bui_shared.h:127).
+> **Inherited:** Documentation from [`panel_shown`](#panel_shown) (gui/bui_shared.h:143).
 
 *Called by:* [`panel_field`](#panel_field)
 
@@ -460,7 +461,7 @@ The panel of the tab on screen; panel_field also answers for the star panel.
 
 ### `panel_paint`
 
-`function` | [gui/bui_panel.c:458](../../gui/bui_panel.c#L458)
+`function` | [gui/bui_panel.c:478](../../gui/bui_panel.c#L478)
 
 ```c
 void panel_paint(cairo_t *cr, browser_window *w, double top, double h)
@@ -483,7 +484,7 @@ void panel_paint(cairo_t *cr, browser_window *w, double top, double h)
 
 ### `panel_press`
 
-`function` | [gui/bui_panel.c:462](../../gui/bui_panel.c#L462)
+`function` | [gui/bui_panel.c:482](../../gui/bui_panel.c#L482)
 
 ```c
 void panel_press(browser_window *w, double x, double y)
@@ -505,7 +506,7 @@ void panel_press(browser_window *w, double x, double y)
 
 ### `panel_hover`
 
-`function` | [gui/bui_panel.c:466](../../gui/bui_panel.c#L466)
+`function` | [gui/bui_panel.c:486](../../gui/bui_panel.c#L486)
 
 ```c
 int panel_hover(browser_window *w, double x, double y)
@@ -529,7 +530,7 @@ int panel_hover(browser_window *w, double x, double y)
 
 ### `panel_key`
 
-`function` | [gui/bui_panel.c:470](../../gui/bui_panel.c#L470)
+`function` | [gui/bui_panel.c:490](../../gui/bui_panel.c#L490)
 
 ```c
 int panel_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)
@@ -549,7 +550,7 @@ returns the css_cursor
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`panel_key`](#panel_key) (gui/bui_shared.h:131).
+> **Inherited:** Documentation from [`panel_key`](#panel_key) (gui/bui_shared.h:147).
 
 *Calls:* [`bookmarks_key`](gui.bui_shared.h.md#bookmarks_key), [`settings_key`](gui.bui_shared.h.md#settings_key)
 
@@ -559,7 +560,7 @@ returns the css_cursor
 
 ### `panel_focus_search`
 
-`function` | [gui/bui_panel.c:474](../../gui/bui_panel.c#L474)
+`function` | [gui/bui_panel.c:494](../../gui/bui_panel.c#L494)
 
 ```c
 void panel_focus_search(browser_window *w)
@@ -573,7 +574,7 @@ void panel_focus_search(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`panel_focus_search`](#panel_focus_search) (gui/bui_shared.h:132).
+> **Inherited:** Documentation from [`panel_focus_search`](#panel_focus_search) (gui/bui_shared.h:148).
 
 *Calls:* [`bookmarks_focus_search`](gui.bui_shared.h.md#bookmarks_focus_search), [`settings_focus_search`](gui.bui_shared.h.md#settings_focus_search)
 
@@ -583,7 +584,7 @@ void panel_focus_search(browser_window *w)
 
 ### `panel_field`
 
-`function` | [gui/bui_panel.c:478](../../gui/bui_panel.c#L478)
+`function` | [gui/bui_panel.c:498](../../gui/bui_panel.c#L498)
 
 ```c
 tf_field *panel_field(browser_window *w)
@@ -597,7 +598,7 @@ tf_field *panel_field(browser_window *w)
 
 **Returns:** `tf_field *`
 
-*Calls:* [`panel_shown`](#panel_shown), [`bookmarks_field`](gui.bui_shared.h.md#bookmarks_field), [`settings_field`](gui.bui_shared.h.md#settings_field), [`star_field`](gui.bui_shared.h.md#star_field), [`star_shown`](gui.bui_shared.h.md#star_shown)
+*Calls:* [`panel_shown`](#panel_shown), [`bookmarks_field`](gui.bui_shared.h.md#bookmarks_field), [`settings_field`](gui.bui_shared.h.md#settings_field), [`star_field`](gui.bui_shared.h.md#star_field), [`star_shown`](gui.bui_shared.h.md#star_shown), [`unlock_field`](gui.bui_shared.h.md#unlock_field)
 
 ---
 
@@ -605,7 +606,7 @@ tf_field *panel_field(browser_window *w)
 
 ### `panel_field_changed`
 
-`function` | [gui/bui_panel.c:485](../../gui/bui_panel.c#L485)
+`function` | [gui/bui_panel.c:506](../../gui/bui_panel.c#L506)
 
 ```c
 void panel_field_changed(browser_window *w)
@@ -619,7 +620,7 @@ the field that has the keyboard, or NULL
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`panel_field_changed`](#panel_field_changed) (gui/bui_shared.h:134).
+> **Inherited:** Documentation from [`panel_field_changed`](#panel_field_changed) (gui/bui_shared.h:150).
 
 *Calls:* [`bookmarks_field_changed`](gui.bui_shared.h.md#bookmarks_field_changed), [`settings_field_changed`](gui.bui_shared.h.md#settings_field_changed), [`star_field_changed`](gui.bui_shared.h.md#star_field_changed), [`star_shown`](gui.bui_shared.h.md#star_shown)
 
@@ -708,5 +709,19 @@ the field that has the keyboard, or NULL
 ```c
 #define SET_PI
 ```
+
+---
+
+<a id="dot"></a>
+
+### `DOT`
+
+`macro` | [gui/bui_panel.c:51](../../gui/bui_panel.c#L51)
+
+```c
+#define DOT
+```
+
+*Calls:* [`advance`](include.canvas_text.h.md#advance)
 
 ---

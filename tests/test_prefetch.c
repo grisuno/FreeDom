@@ -16,6 +16,7 @@
 #include <stdio.h>
 
 #include "prefetch.h"
+#include "req_meta.h"
 
 /* --- scanner ----------------------------------------------------------- */
 
@@ -217,6 +218,86 @@ static void test_pool_parallel_fetch_and_take(void **state) {
     assert_int_equal(c.calls, PF_MAX_THREADS);
     pthread_barrier_destroy(&c.barrier);
     pthread_mutex_destroy(&c.lock);
+}
+
+static int asked_as(void *ctx, const char *m, const char *url, const char *b, size_t bl,
+                    int *st, char **body, size_t *len, char **ct) {
+    (void)m; (void)url; (void)b; (void)bl;
+    rqm_ask a = rqm_get_ask();
+    snprintf((char *)ctx, 64, "%s %d", a.initiator != NULL ? a.initiator : "-", a.rpolicy);
+    *st = 0; *body = NULL; *len = 0; *ct = NULL;
+    return -1;
+}
+
+/* What a pool downloads ahead is asked by whoever started it (a frame's images are the frame's). */
+static void test_pool_asks_in_the_name_of_its_starter(void **state) {
+    (void)state;
+    const char *urls[1] = { "https://x.test/a.png" };
+    char seen[64], want[64], who[] = "https://frame.test/";
+    for (int own = 1; own >= 0; --own) {
+        pf_pool p;
+        rqm_ask outer = rqm_set_ask((rqm_ask){ .dest = RQM_IMAGE, .initiator = own ? who : NULL, .rpolicy = own ? RQM_RP_ORIGIN : 0 });
+        assert_int_equal(pf_pool_start(&p, urls, 1, asked_as, seen), 0);
+        (void)rqm_set_ask(outer);
+        int rc, st;
+        char *b, *ct;
+        size_t len;
+        assert_int_equal(pf_pool_take(&p, urls[0], &rc, &st, &b, &len, &ct), 1);
+        pf_pool_finish(&p);
+        snprintf(want, sizeof want, "%s %d", own ? who : "-", own ? (int)RQM_RP_ORIGIN : 0);
+        assert_string_equal(seen, want);
+    }
+}
+
+static int refuses_once(void *ctx, const char *m, const char *url, const char *b, size_t bl,
+                        int *st, char **body, size_t *len, char **ct) {
+    (void)m; (void)url; (void)b; (void)bl;
+    *body = NULL; *len = 0; *ct = NULL;
+    if ((*(int *)ctx)++ == 0) return PF_REFUSED;
+    *st = 200;
+    *body = strdup("x");
+    *len = 1;
+    return 0;
+}
+
+/* The guess lacked what the element says: the element's own request decides (spec/csp.md). */
+static void test_a_refused_guess_is_asked_again(void **state) {
+    (void)state;
+    const char *urls[1] = { "https://x.test/a.js" };
+    int calls = 0, st = 0;
+    char *b = NULL, *ct = NULL;
+    size_t len = 0;
+    pf_pool p;
+    assert_int_equal(pf_pool_start(&p, urls, 1, refuses_once, &calls), 0);
+    pf_gated_fetch ctx = { refuses_once, &calls, &p };
+    assert_int_equal(pf_pooled_fetch(&ctx, "GET", urls[0], NULL, 0, &st, &b, &len, &ct), 0);
+    pf_pool_finish(&p);
+    assert_int_equal(calls, 2);
+    assert_string_equal(b, "x");
+    free(b);
+}
+
+static int notes_nonce(void *ctx, const char *m, const char *url, const char *b, size_t bl,
+                       int *st, char **body, size_t *len, char **ct) {
+    const rqm_ask a = rqm_get_ask();
+    (void)snprintf((char *)ctx, RQM_NONCE_MAX + 16, "%s %d", a.nonce, a.own_rp);
+    return asked_as((char[64]){ 0 }, m, url, b, bl, st, body, len, ct);
+}
+
+static void test_page_pool_policies(void **state) {
+    (void)state;
+    static const char HTML[] = "<script nonce=\"n1\" referrerpolicy=\"no-referrer\" src=\"/a.js\"></script>";
+    static const char META[] = "<meta http-equiv=\"content-security-policy\" content=\"x\"><script src=\"/a.js\"></script>";
+    char seen[RQM_NONCE_MAX + 16] = "";
+    pf_pool p;
+    assert_int_equal(pf_pool_start_page(&p, HTML, sizeof HTML - 1, "https://x.test/", 1, 1, notes_nonce, seen), 0);
+    int rc, st;
+    char *b, *ct;
+    size_t len;
+    assert_int_equal(pf_pool_take(&p, "https://x.test/a.js", &rc, &st, &b, &len, &ct), 1);
+    pf_pool_finish(&p);
+    assert_string_equal(seen, "n1 1");
+    assert_int_equal(pf_pool_start_page(&p, META, sizeof META - 1, "https://x.test/", 1, 1, notes_nonce, seen), -1);
 }
 
 static void test_pool_miss_consume_and_failure(void **state) {
@@ -435,6 +516,8 @@ int main(void) {
         cmocka_unit_test(test_scan_ref_cap),
         cmocka_unit_test(test_pool_parallel_fetch_and_take),
         cmocka_unit_test(test_pool_miss_consume_and_failure),
+        cmocka_unit_test(test_a_refused_guess_is_asked_again), cmocka_unit_test(test_page_pool_policies),
+        cmocka_unit_test(test_pool_asks_in_the_name_of_its_starter),
         cmocka_unit_test(test_pool_finish_unconsumed_and_empty),
         cmocka_unit_test(test_pooled_fetch_adapter),
         cmocka_unit_test(test_scan_imports_static_only),

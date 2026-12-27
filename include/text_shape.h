@@ -160,6 +160,9 @@ typedef int (*tsh_cover_fn)(unsigned cp, void *ctx);
 int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
                 tsh_run *runs, size_t cap);
 
+/* Wipes the texts measured so far: they are words of the pages read. */
+void tsh_forget_text(void);
+
 /* Releases cached faces / blobs / FreeType library (leak hygiene; tests). */
 void tsh_shutdown(void);
 

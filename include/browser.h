@@ -200,4 +200,11 @@ browser_status browser_closed_push(browser_closed *c, const char *url);
  * fit, in which case it stays). */
 int browser_closed_pop(browser_closed *c, char *out, size_t cap);
 
+/* Locking the window (spec/browser.md 4c). recode turns a text into another owned one (malloc) and
+ * back, or NULL. browser_seal(seal = 1) replaces every entry that is not of the open document by its
+ * recoded text and wipes the original; seal = 0 brings them back. Neither moves the position. */
+typedef char *(*browser_recode)(const char *text, int seal, void *ctx);
+void browser_seal(browser_state *bs, int seal, browser_recode recode, void *ctx);
+void browser_closed_seal(browser_closed *c, int seal, browser_recode recode, void *ctx);
+
 #endif /* FREEDOM_BROWSER_H */

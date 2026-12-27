@@ -27,9 +27,14 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_image_loader_c__il_new(["il_new"])
     n_include_tab_h__free_ctx["tab.free_ctx"]
+    n_src_image_loader_c__il_request(["il_request"])
+    n_include_req_meta_h__rqm_ask_own["req_meta.rqm_ask_own"]
+    n_src_req_meta_c__rqm_get_ask["req_meta.rqm_get_ask"]
     n_src_image_loader_c__il_close(["il_close"])
     n_src_shims_top_layer_js__CloseWatcher_destroy["top_layer.CloseWatcher.destroy"]
     n_src_image_loader_c__il_new -.-> n_include_tab_h__free_ctx
+    n_src_image_loader_c__il_request -.-> n_include_req_meta_h__rqm_ask_own
+    n_src_image_loader_c__il_request -.-> n_src_req_meta_c__rqm_get_ask
     n_src_image_loader_c__il_close -.-> n_src_shims_top_layer_js__CloseWatcher_destroy
 ```
 
@@ -39,7 +44,7 @@ flowchart LR
 
 ### `il_req`
 
-`struct` | [src/image_loader.c:17](../../src/image_loader.c#L17)
+`struct` | [src/image_loader.c:18](../../src/image_loader.c#L18)
 
 ```c
 typedef struct il_req
@@ -51,7 +56,7 @@ typedef struct il_req
 
 ### `il_loader`
 
-`struct` | [src/image_loader.c:23](../../src/image_loader.c#L23)
+`struct` | [src/image_loader.c:33](../../src/image_loader.c#L33)
 
 ```c
 struct il_loader
@@ -65,7 +70,7 @@ struct il_loader
 
 ### `il_result_free`
 
-`function` | [src/image_loader.c:39](../../src/image_loader.c#L39)
+`function` | [src/image_loader.c:49](../../src/image_loader.c#L49)
 
 ```c
 void il_result_free(il_result *r)
@@ -83,7 +88,7 @@ void il_result_free(il_result *r)
 
 ### `il_uid`
 
-`function` | [src/image_loader.c:46](../../src/image_loader.c#L46)
+`function` | [src/image_loader.c:56](../../src/image_loader.c#L56)
 
 ```c
 uint64_t il_uid(const il_loader *l)
@@ -103,7 +108,7 @@ uint64_t il_uid(const il_loader *l)
 
 ### `il_new`
 
-`function` | [src/image_loader.c:48](../../src/image_loader.c#L48)
+`function` | [src/image_loader.c:58](../../src/image_loader.c#L58)
 
 ```c
 il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)
@@ -134,7 +139,7 @@ NULL on OOM (fetch_ctx is then released).
 
 ### `il_request`
 
-`function` | [src/image_loader.c:128](../../src/image_loader.c#L128)
+`function` | [src/image_loader.c:141](../../src/image_loader.c#L141)
 
 ```c
 int il_request(il_loader *l, const char *href, const char *data)
@@ -142,7 +147,7 @@ int il_request(il_loader *l, const char *href, const char *data)
 
 Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.md).
 
-0 on success, -1 refused (cap, OOM, no thread). Never blocks on network or decode.
+0 on success, -1 refused (cap, OOM, no thread). It is fetched in the name of the calling thread's rqm_ask (an iframe's image is not the page's). Never blocks on network or decode.
 
 **Parameters**
 
@@ -154,7 +159,9 @@ Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.m
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`il_request`](#il_request) (include/image_loader.h:33).
+> **Inherited:** Documentation from [`il_request`](#il_request) (include/image_loader.h:34).
+
+*Calls:* [`rqm_ask_own`](include.req_meta.h.md#rqm_ask_own), [`rqm_get_ask`](src.req_meta.c.md#rqm_get_ask)
 
 ---
 
@@ -162,7 +169,7 @@ Queues href; its bytes come from data, a data: URL, when given (spec/data_refs.m
 
 ### `il_close`
 
-`function` | [src/image_loader.c:157](../../src/image_loader.c#L157)
+`function` | [src/image_loader.c:173](../../src/image_loader.c#L173)
 
 ```c
 void il_close(il_loader *l)
@@ -176,7 +183,7 @@ Drops what is queued and lets go: never waits for a transfer or a decode.
 |---|---|---|---|
 | `l` | `il_loader *` |  |  |
 
-> **Inherited:** Documentation from [`il_close`](#il_close) (include/image_loader.h:37).
+> **Inherited:** Documentation from [`il_close`](#il_close) (include/image_loader.h:38).
 
 *Calls:* [`CloseWatcher.destroy`](src.shims.top_layer.js.md#closewatcher-destroy)
 

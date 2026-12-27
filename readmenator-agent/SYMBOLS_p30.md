@@ -1,50 +1,334 @@
-# Symbols (page 30 of 41)
+# Symbols (page 30 of 42)
 Previous: [SYMBOLS_p29.md](SYMBOLS_p29.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
-| `changed` | function | `src/textfield.c:57` | `static void changed(tf_field *f)` |
-| `char_class` | enum | `src/textfield.c:192` | `` |
-| `class_of` | function | `src/textfield.c:194` | `static char_class class_of(char ch)` |
+| `tab_worker_run` | function | `src/tab_internal.h:577` | `void tab_worker_run(int rfd, int wfd);` |
+| `tab_write_full` | function | `src/tab_internal.h:464` | `int tab_write_full(int fd, const void *buf, size_t n);` |
+| `tab_write_reply` | function | `src/tab_internal.h:590` | `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...` |
+| `tl_rbuf` | variable | `src/tab_internal.h:461` | `extern _Thread_local tab_iobuf tl_rbuf;` |
+| `tl_wbuf` | variable | `src/tab_internal.h:462` | `extern _Thread_local tab_iobuf tl_wbuf;` |
+| `unchanged` | function | `src/tab_internal.h:291` | `* is unchanged (spec/sheet_cache.md);` |
+| `write_console` | function | `src/tab_internal.h:530` | `int write_console(int wfd, const fb_buffer *log);` |
+| `write_field` | function | `src/tab_internal.h:582` | `int write_field(int fd, const char *s);` |
+| `write_history` | function | `src/tab_internal.h:565` | `int write_history(int wfd, child_state *cs);` |
+| `write_op` | function | `src/tab_internal.h:585` | `int write_op(tab *t, uint8_t op);` |
+| `write_opens` | function | `src/tab_internal.h:574` | `int write_opens(int wfd, child_state *cs);` |
+| `write_scroll` | function | `src/tab_internal.h:567` | `int write_scroll(int wfd, child_state *cs);` |
+| `write_storage` | function | `src/tab_internal.h:573` | `int write_storage(int wfd, child_state *cs);` |
+| `write_view` | function | `src/tab_internal.h:529` | `int write_view(int wfd, const pv_view *v);` |
+| `write_ws` | function | `src/tab_internal.h:572` | `int write_ws(int wfd, child_state *cs);` |
+| `_GNU_SOURCE` | macro | `src/tab_parent.c:6` | `#define _GNU_SOURCE` |
+| `debug_send` | function | `src/tab_parent.c:279` | `static int debug_send(tab *t, int on, const char *text, size_t n)` |
+| `deliver_input` | function | `src/tab_parent.c:1507` | `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` |
+| `dispose_main` | function | `src/tab_parent.c:1354` | `static void *dispose_main(void *arg)` |
+| `do_click_at` | function | `src/tab_parent.c:896` | `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...` |
+| `do_submit` | function | `src/tab_parent.c:926` | `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)` |
+| `do_ws_event` | function | `src/tab_parent.c:1646` | `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,  ...` |
+| `fd_read_io` | function | `src/tab_parent.c:220` | `static int fd_read_io(void *c, void *buf, size_t n)` |
+| `gate_js_nav` | function | `src/tab_parent.c:612` | `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,        ...` |
+| `geometry_encode` | function | `src/tab_parent.c:1440` | `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)` |
+| `hist_ops_free` | function | `src/tab_parent.c:366` | `static void hist_ops_free(tab_hist_op *ops, size_t n)` |
+| `is_activation_event` | function | `src/tab_parent.c:431` | `static int is_activation_event(const char *type)` |
+| `job_discard` | function | `src/tab_parent.c:1464` | `static void job_discard(tab *t)` |
+| `job_join` | function | `src/tab_parent.c:1476` | `static void job_join(tab *t)` |
+| `job_main` | function | `src/tab_parent.c:1525` | `static void *job_main(void *arg)` |
+| `job_start` | function | `src/tab_parent.c:1564` | `static tab_status job_start(tab *t)` |
+| `open_urls_free` | function | `src/tab_parent.c:440` | `static void open_urls_free(char **u, size_t n)` |
+| `read_opens` | function | `src/tab_parent.c:451` | `static tab_status read_opens(tab *t, const char *page_url, int gesture,                          ...` |
+| `read_scroll` | function | `src/tab_parent.c:582` | `static tab_status read_scroll(tab *t, tab_page *out)` |
+| `read_ws` | function | `src/tab_parent.c:508` | `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)` |
+| `stored_free` | function | `src/tab_parent.c:553` | `static void stored_free(tab_stored *s)` |
+| `tab_alive` | function | `src/tab_parent.c:1312` | `int tab_alive(const tab *t)` |
+| `tab_anchor_free` | function | `src/tab_parent.c:1686` | `void tab_anchor_free(tab_anchor *a)` |
+| `tab_anchor_query` | function | `src/tab_parent.c:1692` | `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,                  ...` |
+| `tab_anchor_query_ex` | function | `src/tab_parent.c:1697` | `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,               ...` |
+| `tab_async_busy` | function | `src/tab_parent.c:1553` | `int tab_async_busy(const tab *t)` |
+| `tab_async_done` | function | `src/tab_parent.c:1557` | `int tab_async_done(const tab *t)` |
+| `tab_async_fd` | function | `src/tab_parent.c:1544` | `int tab_async_fd(tab *t)` |
+| `tab_async_finish` | function | `src/tab_parent.c:1617` | `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)` |
+| `tab_async_join` | function | `src/tab_parent.c:24` | `static void tab_async_join(tab *t);` |
+| `tab_async_sync` | function | `src/tab_parent.c:1485` | `static void tab_async_sync(tab *t)` |
+| `tab_await_result` | function | `src/tab_parent.c:1060` | `static tab_status tab_await_result(tab *t)` |
+| `tab_await_result_inner` | function | `src/tab_parent.c:1069` | `static tab_status tab_await_result_inner(tab *t)` |
+| `tab_batch` | function | `src/tab_parent.c:49` | `static sqb *tab_batch(tab *t)` |
+| `tab_batch_discard` | function | `src/tab_parent.c:358` | `static void tab_batch_discard(tab *t)` |
+| `tab_batch_run` | function | `src/tab_parent.c:39` | `static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out)` |
+| `tab_batch_run_stable` | function | `src/tab_parent.c:31` | `static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out)` |
+| `tab_child_pid` | function | `src/tab_parent.c:1318` | `pid_t tab_child_pid(const tab *t)` |
+| `tab_click` | function | `src/tab_parent.c:892` | `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)` |
+| `tab_click_at` | function | `src/tab_parent.c:911` | `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)` |
+| `tab_close` | function | `src/tab_parent.c:1328` | `void tab_close(tab *t)` |
+| `tab_debug_must_go` | function | `src/tab_parent.c:275` | `int tab_debug_must_go(tab *t)` |
+| `tab_decode_image` | function | `src/tab_parent.c:1291` | `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)` |
+| `tab_decode_image_data_url` | function | `src/tab_parent.c:1298` | `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)` |
+| `tab_decode_image_op` | function | `src/tab_parent.c:1242` | `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,         ...` |
+| `tab_dispatch_event` | function | `src/tab_parent.c:1002` | `tab_status tab_dispatch_event(tab *t, dom_node_id node_id,                               const ch...` |
+| `tab_dispatch_mouse` | function | `src/tab_parent.c:1046` | `tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,                               const ch...` |
+| `tab_dispose` | function | `src/tab_parent.c:1356` | `void tab_dispose(tab *t)` |
+| `tab_eval` | function | `src/tab_parent.c:1200` | `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)` |
+| `tab_eval_result_free` | function | `src/tab_parent.c:1401` | `void tab_eval_result_free(tab_eval_result *r)` |
+| `tab_geometry_async` | function | `src/tab_parent.c:1602` | `tab_status tab_geometry_async(tab *t, const jg_table *g)` |
+| `tab_geometry_send` | function | `src/tab_parent.c:1422` | `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)` |
+| `tab_grant_file` | function | `src/tab_parent.c:1322` | `size_t tab_grant_file(tab *t, const char *path, char *out, size_t cap)` |
+| `tab_image_free` | function | `src/tab_parent.c:1410` | `void tab_image_free(tab_image *img)` |
+| `tab_input_async` | function | `src/tab_parent.c:1587` | `tab_status tab_input_async(tab *t, iq_item *in)` |
+| `tab_load` | function | `src/tab_parent.c:634` | `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)` |
+| `tab_load_ex` | function | `src/tab_parent.c:661` | `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)` |
+| `tab_load_full` | function | `src/tab_parent.c:677` | `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,             ...` |
+| `tab_page_drop_opens` | function | `src/tab_parent.c:1364` | `void tab_page_drop_opens(tab_page *p)` |
+| `tab_page_free` | function | `src/tab_parent.c:1371` | `void tab_page_free(tab_page *p)` |
+| `tab_popstate` | function | `src/tab_parent.c:1639` | `tab_status tab_popstate(tab *t, int index, tab_page *out)` |
+| `tab_read_view` | function | `src/tab_parent.c:1056` | `tab_status tab_read_view(tab *t, tab_page *out)` |
+| `tab_read_view_ex` | function | `src/tab_parent.c:1078` | `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)` |
+| `tab_resize` | function | `src/tab_parent.c:294` | `tab_status tab_resize(tab *t, int w, int h)` |
+| `tab_serve_cookie` | function | `src/tab_parent.c:236` | `static int tab_serve_cookie(tab *t, int net_granted)` |
+| `tab_serve_gl` | function | `src/tab_parent.c:194` | `static int tab_serve_gl(tab *t, int net_granted)` |
+| `tab_serve_layout` | function | `src/tab_parent.c:175` | `static int tab_serve_layout(tab *t, int net_granted)` |
+| `tab_serve_media` | function | `src/tab_parent.c:130` | `static int tab_serve_media(tab *t, int net_granted, int sound)` |
+| `tab_serve_mse` | function | `src/tab_parent.c:223` | `static int tab_serve_mse(tab *t, int net_granted)` |
+| `tab_serve_netwait` | function | `src/tab_parent.c:99` | `static int tab_serve_netwait(tab *t)` |
+| `tab_serve_pause` | function | `src/tab_parent.c:253` | `static int tab_serve_pause(tab *t)` |
+| `tab_serve_tag` | function | `src/tab_parent.c:340` | `static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted)` |
+| `tab_serve_text` | function | `src/tab_parent.c:155` | `static int tab_serve_text(tab *t, int net_granted)` |
+| `tab_set_breaks` | function | `src/tab_parent.c:285` | `tab_status tab_set_breaks(tab *t, const char *text, size_t n)` |
+| `tab_set_cancel` | function | `src/tab_parent.c:644` | `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)` |
+| `tab_set_debugger` | function | `src/tab_parent.c:268` | `void tab_set_debugger(tab *t, tab_pause_fn pause, tab_poke_fn poke, void *ctx)` |
+| `tab_set_geometry` | function | `src/tab_parent.c:1450` | `tab_status tab_set_geometry(tab *t, const jg_table *g)` |
+| `tab_set_preview` | function | `src/tab_parent.c:638` | `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)` |
+| `tab_set_storage` | function | `src/tab_parent.c:1673` | `void tab_set_storage(tab *t, wst_area area, const char *blob, size_t len)` |
+| `tab_submit` | function | `src/tab_parent.c:954` | `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)` |
+| `tab_submit_async` | function | `src/tab_parent.c:72` | `static int tab_submit_async(tab *t, int net_granted, int css_granted)` |
+| `tab_take_preview` | function | `src/tab_parent.c:307` | `static int tab_take_preview(tab *t)` |
+| `tab_tick` | function | `src/tab_parent.c:916` | `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)` |
+| `tab_tick_async` | function | `src/tab_parent.c:1577` | `tab_status tab_tick_async(tab *t, int elapsed_ms)` |
+| `tab_write_full` | function | `src/tab_parent.c:1427` | `&& tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);` |
+| `tab_ws_event` | function | `src/tab_parent.c:1667` | `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,        ...` |
+| `wait_reply` | function | `src/tab_parent.c:649` | `static int wait_reply(tab *t)` |
+| `write_seeds` | function | `src/tab_parent.c:667` | `static int write_seeds(tab *t, int trusted)` |
+| `ws_ops_free` | function | `src/tab_parent.c:499` | `static void ws_ops_free(tab_ws_op *ops, size_t n)` |
+| `_GNU_SOURCE` | macro | `src/tab_view_in.c:6` | `#define _GNU_SOURCE` |
+| `clip_pm_ok` | function | `src/tab_view_in.c:13` | `static int clip_pm_ok(int32_t v)` |
+| `column` | function | `src/tab_view_in.c:313` | `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...` |
+| `layout` | function | `src/tab_view_in.c:302` | `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....` |
+| `rad_len_ok` | function | `src/tab_view_in.c:19` | `static int rad_len_ok(int32_t v, int dflt)` |
+| `read_links` | function | `src/tab_view_in.c:48` | `static int read_links(int fd, pv_links *l)` |
+| `read_motion` | function | `src/tab_view_in.c:31` | `static int read_motion(int fd, cmo_table *t)` |
+| `read_view` | function | `src/tab_view_in.c:78` | `int read_view(int fd, pv_view **out)` |
+| `read_view_raw` | function | `src/tab_view_in.c:91` | `static int read_view_raw(int fd, pv_view **out)` |
+| `tests` | function | `src/tab_view_in.c:166` | `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...` |
+| `_GNU_SOURCE` | macro | `src/tab_view_out.c:5` | `#define _GNU_SOURCE` |
+| `write_links` | function | `src/tab_view_out.c:9` | `static int write_links(int wfd, const pv_links *l)` |
+| `write_motion` | function | `src/tab_view_out.c:25` | `static int write_motion(int wfd, const cmo_table *t)` |
+| `write_view` | function | `src/tab_view_out.c:36` | `int write_view(int wfd, const pv_view *v)` |
+| `write_view_raw` | function | `src/tab_view_out.c:48` | `static int write_view_raw(int wfd, const pv_view *v)` |
+| `_GNU_SOURCE` | macro | `src/tab_wire.c:5` | `#define _GNU_SOURCE` |
+| `read_field` | function | `src/tab_wire.c:63` | `int read_field(int fd, char **out, size_t *out_len)` |
+| `read_field_max` | function | `src/tab_wire.c:65` | `int read_field_max(int fd, char **out, size_t *out_len, size_t max)` |
+| `tab_read_full` | function | `src/tab_wire.c:35` | `int tab_read_full(int fd, void *buf, size_t n)` |
+| `tab_wflush` | function | `src/tab_wire.c:12` | `int tab_wflush(void)` |
+| `tab_write_full` | function | `src/tab_wire.c:23` | `int tab_write_full(int fd, const void *buf, size_t n)` |
+| `write_field` | function | `src/tab_wire.c:80` | `int write_field(int fd, const char *s)` |
+| `TL_WEIGHT_MIN` | macro | `src/table_layout.c:15` | `#define TL_WEIGHT_MIN` |
+| `tl_columns` | function | `src/table_layout.c:143` | `double tl_columns(const tl_cell *cells, size_t n, size_t ncols, double gap,                   dou...` |
+| `tl_columns_fixed` | function | `src/table_layout.c:219` | `double tl_columns_fixed(const tl_cell *cells, size_t n, size_t ncols, double gap,                ...` |
+| `tl_distribute` | function | `src/table_layout.c:107` | `static void tl_distribute(const double *minw, const double *maxw, const int *sized,              ...` |
+| `tl_fill` | struct | `src/table_layout.c:265` | `` |
+| `tl_fill_rows` | function | `src/table_layout.c:302` | `double tl_fill_rows(const double *y, const double *h, const unsigned char *fixed, size_t n, doubl...` |
+| `tl_intrinsic` | function | `src/table_layout.c:87` | `void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap,                   dou...` |
+| `tl_measure` | function | `src/table_layout.c:27` | `static void tl_measure(const tl_cell *cells, size_t n, size_t ncols, double gap,                 ...` |
+| `tl_row_head` | function | `src/table_layout.c:259` | `static int tl_row_head(const double *y, size_t i)` |
+| `tl_row_height` | function | `src/table_layout.c:275` | `static double tl_row_height(const tl_fill *f, size_t i, int *fixed)` |
+| `tl_spread` | function | `src/table_layout.c:18` | `static void tl_spread(double *w, const double *weight, size_t c0, size_t c1, double extra)` |
+| `pair_parity` | function | `src/text_case.c:8` | `static int pair_parity(uint32_t cp)` |
+| `tc_is_lower` | function | `src/text_case.c:54` | `int tc_is_lower(uint32_t cp)` |
+| `tc_lower` | function | `src/text_case.c:37` | `uint32_t tc_lower(uint32_t cp)` |
+| `tc_smallcaps_runs` | function | `src/text_case.c:117` | `size_t tc_smallcaps_runs(const char *s, size_t n, int all, tc_run *out, size_t cap)` |
+| `tc_transform` | function | `src/text_case.c:95` | `size_t tc_transform(const char *s, size_t n, int transform, int word_start,                     c...` |
+| `tc_upper` | function | `src/text_case.c:18` | `uint32_t tc_upper(uint32_t cp)` |
+| `utf8_decode` | function | `src/text_case.c:61` | `static size_t utf8_decode(const unsigned char *s, size_t n, uint32_t *cp)` |
+| `utf8_len_of` | function | `src/text_case.c:91` | `static size_t utf8_len_of(uint32_t cp)` |
+| `utf8_put` | function | `src/text_case.c:79` | `static void utf8_put(uint32_t cp, size_t len, unsigned char *out)` |
+| `is_space` | function | `src/text_codec.c:29` | `static int is_space(char c)` |
+| `label_row` | struct | `src/text_codec.c:7` | `` |
+| `put_cp` | function | `src/text_codec.c:49` | `static size_t put_cp(char *o, uint32_t c)` |
+| `restart` | function | `src/text_codec.c:95` | `static void restart(tcd_state *st)` |
+| `tcd_decode` | function | `src/text_codec.c:97` | `tcd_status tcd_decode(tcd_state *st, const uint8_t *in, size_t n, int stream, char **out, size_t ...` |
+| `tcd_label` | function | `src/text_codec.c:31` | `tcd_encoding tcd_label(const char *s, size_t n)` |
+| `tcd_name` | function | `src/text_codec.c:44` | `const char *tcd_name(tcd_encoding e)` |
+| `tcd_scrub` | function | `src/text_codec.c:167` | `void tcd_scrub(char *s, size_t n)` |
+| `unit_at` | function | `src/text_codec.c:77` | `static uint32_t unit_at(const uint8_t *p, int be)` |
+| `utf16_at` | function | `src/text_codec.c:80` | `static int utf16_at(const uint8_t *p, size_t n, int be, size_t *len, uint32_t *cp)` |
+| `utf8_at` | function | `src/text_codec.c:62` | `static int utf8_at(const uint8_t *p, size_t n, size_t *len)` |
+| `char_end` | function | `src/text_select.c:45` | `static size_t char_end(const txs_block *b, size_t off)` |
+| `char_start` | function | `src/text_select.c:39` | `static size_t char_start(const txs_block *b, size_t off)` |
+| `class_at` | function | `src/text_select.c:59` | `static int class_at(const txs_block *b, size_t off)` |
+| `is_space` | function | `src/text_select.c:51` | `static int is_space(char c)` |
+| `outside` | function | `src/text_select.c:18` | `static double outside(double v, double lo, double hi)` |
+| `put` | function | `src/text_select.c:137` | `static void put(sink *k, const char *s, size_t n)` |
+| `reads` | function | `src/text_select.c:180` | `static int reads(const txs_block *b, size_t n, txs_pos s, txs_pos e, const char *want, size_t wlen)` |
+| `settle_forward` | function | `src/text_select.c:88` | `static int settle_forward(const txs_block *b, size_t n, txs_pos *p)` |
+| `sink` | struct | `src/text_select.c:135` | `` |
+| `step_back` | function | `src/text_select.c:78` | `static int step_back(const txs_block *b, txs_pos *p)` |
+| `txs_all` | function | `src/text_select.c:123` | `int txs_all(const txs_block *b, size_t n, txs_pos *s, txs_pos *e)` |
+| `txs_cmp` | function | `src/text_select.c:6` | `int txs_cmp(txs_pos a, txs_pos b)` |
+| `txs_nearest` | function | `src/text_select.c:22` | `size_t txs_nearest(const txs_piece *p, size_t n, double x, double y)` |
+| `txs_order` | function | `src/text_select.c:11` | `int txs_order(const txs_sel *sel, txs_pos *s, txs_pos *e)` |
+| `txs_para` | function | `src/text_select.c:113` | `int txs_para(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e)` |
+| `txs_rebase` | function | `src/text_select.c:187` | `int txs_rebase(const txs_block *b, size_t n, const char *want, size_t wlen, long node,           ...` |
+| `txs_text` | function | `src/text_select.c:173` | `size_t txs_text(const txs_block *b, size_t n, txs_pos s, txs_pos e, char *out, size_t cap)` |
+| `txs_word` | function | `src/text_select.c:97` | `int txs_word(const txs_block *b, size_t n, txs_pos pos, txs_pos *s, txs_pos *e)` |
+| `walk` | function | `src/text_select.c:143` | `static void walk(const txs_block *b, size_t n, txs_pos s, txs_pos e, sink *k)` |
+| `TSH_BLANK_GLYPH` | macro | `src/text_shape.c:945` | `#define TSH_BLANK_GLYPH` |
+| `TSH_CACHE_SLOTS` | macro | `src/text_shape.c:39` | `#define TSH_CACHE_SLOTS` |
+| `TSH_FB_BLOCKS` | macro | `src/text_shape.c:1015` | `#define TSH_FB_BLOCKS` |
+| `TSH_FB_CP_SLOTS` | macro | `src/text_shape.c:1033` | `#define TSH_FB_CP_SLOTS` |
+| `TSH_FB_SLOTS` | macro | `src/text_shape.c:1014` | `#define TSH_FB_SLOTS` |
+| `TSH_MAX_FONT_BYTES` | macro | `src/text_shape.c:35` | `#define TSH_MAX_FONT_BYTES` |
+| `TSH_MAX_RUNS` | macro | `src/text_shape.c:1272` | `#define TSH_MAX_RUNS` |
+| `TSH_MEASURE_SLOTS` | macro | `src/text_shape.c:1351` | `#define TSH_MEASURE_SLOTS` |
+| `TSH_MEASURE_TEXT_MAX` | macro | `src/text_shape.c:1352` | `#define TSH_MEASURE_TEXT_MAX` |
+| `TSH_OBLIQUE_SKEW` | macro | `src/text_shape.c:258` | `#define TSH_OBLIQUE_SKEW` |
+| `TSH_SUBS_MAX` | macro | `src/text_shape.c:730` | `#define TSH_SUBS_MAX` |
+| `TSH_VAR_AXES_MAX` | macro | `src/text_shape.c:407` | `#define TSH_VAR_AXES_MAX` |
+| `TSH_WEB_SLOTS` | macro | `src/text_shape.c:352` | `#define TSH_WEB_SLOTS` |
+| `TSH_WGHT_BOLD` | macro | `src/text_shape.c:406` | `#define TSH_WGHT_BOLD` |
+| `TSH_WGHT_REGULAR` | macro | `src/text_shape.c:405` | `#define TSH_WGHT_REGULAR` |
+| `TSH_WGHT_SEMIBOLD` | macro | `src/text_shape.c:42` | `#define TSH_WGHT_SEMIBOLD` |
+| `_DEFAULT_SOURCE` | macro | `src/text_shape.c:14` | `#define _DEFAULT_SOURCE` |
+| `_POSIX_C_SOURCE` | macro | `src/text_shape.c:12` | `#define _POSIX_C_SOURCE` |
+| `ascii_ieq` | function | `src/text_shape.c:661` | `static int ascii_ieq(const char *a, const char *b)` |
+| `backend_init` | function | `src/text_shape.c:131` | `static int backend_init(void)` |
+| `blob` | function | `src/text_shape.c:466` | `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...` |
+| `cairo_owning` | function | `src/text_shape.c:182` | `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)` |
+| `characters` | function | `src/text_shape.c:269` | `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...` |
+| `cjk_family` | function | `src/text_shape.c:1105` | `static const char *cjk_family(unsigned cp)` |
+| `cover_cp` | function | `src/text_shape.c:1218` | `static int cover_cp(unsigned cp, void *vctx)` |
+| `emoji_by_default` | function | `src/text_shape.c:962` | `static int emoji_by_default(unsigned cp)` |
+| `emoji_entry` | function | `src/text_shape.c:1177` | `static tsh_entry *emoji_entry(void)` |
+| `entry_apply_size` | function | `src/text_shape.c:78` | `static void entry_apply_size(tsh_entry *e, double px)` |
+| `entry_describe` | function | `src/text_shape.c:217` | `static void entry_describe(tsh_entry *e)` |
+| `entry_face` | function | `src/text_shape.c:239` | `static cairo_font_face_t *entry_face(tsh_entry *e, int faux)` |
+| `entry_free` | function | `src/text_shape.c:649` | `static void entry_free(tsh_entry *e)` |
+| `entry_has` | function | `src/text_shape.c:1205` | `static int entry_has(tsh_entry *e, unsigned cp)` |
+| `entry_opsz_for` | function | `src/text_shape.c:69` | `static int entry_opsz_for(const tsh_entry *e, double px)` |
+| `entry_synth` | function | `src/text_shape.c:227` | `static int entry_synth(const tsh_entry *e, int bold, int italic)` |
+| `face` | type_alias | `src/text_shape.c:166` | `typedef struct ft_owned { FT_Face face;` |
+| `fb_clear` | function | `src/text_shape.c:1042` | `static void fb_clear(void)` |
+| `fb_entry` | function | `src/text_shape.c:1086` | `static tsh_entry *fb_entry(unsigned cp, int bold)` |
+| `fb_entry_uncached` | function | `src/text_shape.c:1137` | `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)` |
+| `fb_load` | function | `src/text_shape.c:1115` | `static size_t fb_load(FcPattern *match, int bold)` |
+| `fb_match_covering` | function | `src/text_shape.c:1062` | `static FcPattern *fb_match_covering(FcPattern *pat, unsigned cp)` |
+| `fc_installed` | function | `src/text_shape.c:716` | `static int fc_installed(const char *name, void *ctx)` |
+| `fc_resolve` | function | `src/text_shape.c:759` | `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)` |
+| `file` | type_alias | `src/text_shape.c:1016` | `typedef struct tsh_fb { char file[512];` |
+| `ft` | type_alias | `src/text_shape.c:119` | `typedef struct ft_lib { FT_Library ft;` |
+| `ft_lib` | struct | `src/text_shape.c:119` | `` |
+| `ft_owned` | struct | `src/text_shape.c:167` | `` |
+| `ft_owned_free` | function | `src/text_shape.c:173` | `static void ft_owned_free(void *p)` |
+| `generic_name` | function | `src/text_shape.c:105` | `static const char *generic_name(int family)` |
+| `get_entry` | function | `src/text_shape.c:336` | `static tsh_entry *get_entry(int family, int bold, int italic)` |
+| `get_entry_ex` | function | `src/text_shape.c:862` | `static tsh_entry *get_entry_ex(const tsh_font *f)` |
+| `instance_weight` | function | `src/text_shape.c:203` | `static int instance_weight(FT_Face ft)` |
+| `is_private_use` | function | `src/text_shape.c:948` | `static int is_private_use(unsigned cp)` |
+| `key_weight` | function | `src/text_shape.c:500` | `static double key_weight(int bold)` |
+| `lfam_index` | function | `src/text_shape.c:815` | `static int lfam_index(const char *fam)` |
+| `lib_unref` | function | `src/text_shape.c:125` | `static void lib_unref(ft_lib *l)` |
+| `load_entry` | function | `src/text_shape.c:332` | `static int load_entry(tsh_entry *e, int family, int bold, int italic)` |
+| `load_entry_file` | function | `src/text_shape.c:302` | `static int load_entry_file(tsh_entry *e, const char *path, int index)` |
+| `load_entry_named` | function | `src/text_shape.c:272` | `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)` |
+| `loaded` | type_alias | `src/text_shape.c:43` | `typedef struct tsh_entry { int loaded;` |
+| `local_clear` | function | `src/text_shape.c:804` | `static void local_clear(void)` |
+| `local_entry` | function | `src/text_shape.c:842` | `static tsh_entry *local_entry(int handle, int bold, int italic)` |
+| `name` | type_alias | `src/text_shape.c:787` | `typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];` |
+| `next_gen` | function | `src/text_shape.c:373` | `static unsigned next_gen(void)` |
+| `read_font_file` | function | `src/text_shape.c:151` | `static unsigned char *read_font_file(const char *path, long *out_n)` |
+| `rides_previous` | function | `src/text_shape.c:953` | `static int rides_previous(unsigned cp)` |
+| `set_run_font` | function | `src/text_shape.c:260` | `static void set_run_font(cairo_t *cr, tsh_entry *e, int how, double px)` |
+| `shape_entry` | function | `src/text_shape.c:1239` | `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,             ...` |
+| `shape_runs` | function | `src/text_shape.c:1276` | `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,                ...` |
+| `slice` | function | `src/text_shape.c:389` | `* woff2 slice (spec/webfont.md);` |
+| `synth_base_free` | function | `src/text_shape.c:235` | `static void synth_base_free(void *p)` |
+| `synth_bold_advance` | function | `src/text_shape.c:233` | `static double synth_bold_advance(double px)` |
+| `tsh_cover_ctx` | struct | `src/text_shape.c:1198` | `` |
+| `tsh_draw` | function | `src/text_shape.c:1403` | `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,                     double x, doub...` |
+| `tsh_entry` | struct | `src/text_shape.c:44` | `` |
+| `tsh_face` | function | `src/text_shape.c:1410` | `cairo_font_face_t *tsh_face(const tsh_font *f)` |
+| `tsh_face_generation` | function | `src/text_shape.c:503` | `unsigned tsh_face_generation(void)` |
+| `tsh_family_is_generic` | function | `src/text_shape.c:670` | `int tsh_family_is_generic(const char *name)` |
+| `tsh_fb` | struct | `src/text_shape.c:1017` | `` |
+| `tsh_fb_cp` | struct | `src/text_shape.c:1034` | `` |
+| `tsh_forget_text` | function | `src/text_shape.c:1416` | `void tsh_forget_text(void)` |
+| `tsh_lfam` | struct | `src/text_shape.c:788` | `` |
+| `tsh_llist` | struct | `src/text_shape.c:794` | `` |
+| `tsh_local_handle` | function | `src/text_shape.c:823` | `int tsh_local_handle(const char *list)` |
+| `tsh_measure` | function | `src/text_shape.c:1363` | `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)` |
+| `tsh_measure_slot` | struct | `src/text_shape.c:1353` | `` |
+| `tsh_pick_family` | function | `src/text_shape.c:703` | `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,         ...` |
+| `tsh_pick_from_list` | function | `src/text_shape.c:682` | `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,                   ...` |
+| `tsh_ready` | function | `src/text_shape.c:874` | `int tsh_ready(void)` |
+| `tsh_segment` | function | `src/text_shape.c:977` | `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,                 tsh_...` |
+| `tsh_shape` | function | `src/text_shape.c:879` | `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,                 ...` |
+| `tsh_shutdown` | function | `src/text_shape.c:1418` | `void tsh_shutdown(void)` |
+| `tsh_web` | struct | `src/text_shape.c:354` | `` |
+| `tsh_webfont_clear` | function | `src/text_shape.c:571` | `void tsh_webfont_clear(void)` |
+| `tsh_webfont_register` | function | `src/text_shape.c:507` | `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, i...` |
+| `tsh_webfont_register_weight` | function | `src/text_shape.c:511` | `int tsh_webfont_register_weight(const char *name, const unsigned char *bytes, size_t nbytes,     ...` |
+| `tsh_webset` | struct | `src/text_shape.c:363` | `` |
+| `tsh_webset_free` | function | `src/text_shape.c:589` | `void tsh_webset_free(tsh_webset *s)` |
+| `tsh_webset_new` | function | `src/text_shape.c:577` | `tsh_webset *tsh_webset_new(void)` |
+| `tsh_webset_use` | function | `src/text_shape.c:583` | `tsh_webset *tsh_webset_use(tsh_webset *s)` |
+| `used` | type_alias | `src/text_shape.c:353` | `typedef struct tsh_web { int used;` |
+| `utf8_next` | function | `src/text_shape.c:929` | `static unsigned utf8_next(const char *s, size_t n, size_t *len)` |
+| `web_entry_free` | function | `src/text_shape.c:379` | `static void web_entry_free(tsh_web *w)` |
+| `web_find` | function | `src/text_shape.c:640` | `static tsh_entry *web_find(unsigned h, int bold, int italic)` |
+| `web_magic_ok` | function | `src/text_shape.c:390` | `static int web_magic_ok(const unsigned char *b, size_t n)` |
+| `web_make_entry` | function | `src/text_shape.c:447` | `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, double weight,...` |
+| `web_slot` | function | `src/text_shape.c:597` | `static tsh_entry *web_slot(unsigned h, int bold, int italic)` |
+| `web_weighted` | function | `src/text_shape.c:611` | `static tsh_entry *web_weighted(unsigned face, int bold, int italic)` |
+| `changed` | function | `src/textfield.c:63` | `static void changed(tf_field *f)` |
+| `char_class` | enum | `src/textfield.c:203` | `` |
+| `class_of` | function | `src/textfield.c:205` | `static char_class class_of(char ch)` |
 | `edit_kind` | enum | `src/textfield.c:14` | `` |
-| `erase` | function | `src/textfield.c:161` | `static void erase(tf_field *f, int dir)` |
-| `history_free` | function | `src/textfield.c:40` | `static void history_free(struct tf_history *h)` |
-| `place` | function | `src/textfield.c:173` | `static void place(tf_field *f, size_t pos, int extend)` |
-| `remember` | function | `src/textfield.c:48` | `static void remember(tf_field *f, edit_kind kind)` |
-| `reserve` | function | `src/textfield.c:82` | `static int reserve(tf_field *f, size_t len)` |
+| `erase` | function | `src/textfield.c:172` | `static void erase(tf_field *f, int dir)` |
+| `history_free` | function | `src/textfield.c:45` | `static void history_free(struct tf_history *h)` |
+| `place` | function | `src/textfield.c:184` | `static void place(tf_field *f, size_t pos, int extend)` |
+| `remember` | function | `src/textfield.c:53` | `static void remember(tf_field *f, edit_kind kind)` |
+| `reserve` | function | `src/textfield.c:89` | `static int reserve(tf_field *f, size_t len)` |
 | `snap` | struct | `src/textfield.c:9` | `` |
-| `splice` | function | `src/textfield.c:117` | `static tf_status splice(tf_field *f, size_t from, size_t to, const char *s, size_t n, edit_kind k...` |
+| `splice` | function | `src/textfield.c:126` | `static tf_status splice(tf_field *f, size_t from, size_t to, const char *s, size_t n, edit_kind k...` |
 | `stack` | struct | `src/textfield.c:12` | `` |
-| `stack_clear` | function | `src/textfield.c:29` | `static void stack_clear(stack *k)` |
-| `stack_drop_oldest` | function | `src/textfield.c:22` | `static void stack_drop_oldest(stack *k)` |
-| `stack_push` | function | `src/textfield.c:31` | `static void stack_push(stack *k, const tf_field *f)` |
-| `tf_backspace` | function | `src/textfield.c:170` | `void tf_backspace(tf_field *f)` |
-| `tf_clear` | function | `src/textfield.c:107` | `void tf_clear(tf_field *f)` |
-| `tf_cursor` | function | `src/textfield.c:275` | `size_t tf_cursor(const tf_field *f)` |
-| `tf_delete` | function | `src/textfield.c:171` | `void tf_delete(tf_field *f)` |
-| `tf_edge` | function | `src/textfield.c:215` | `void tf_edge(tf_field *f, int dir, int extend)` |
-| `tf_end` | function | `src/textfield.c:232` | `void tf_end(tf_field *f)` |
-| `tf_free` | function | `src/textfield.c:64` | `void tf_free(tf_field *f)` |
+| `stack_clear` | function | `src/textfield.c:34` | `static void stack_clear(stack *k)` |
+| `stack_drop_oldest` | function | `src/textfield.c:27` | `static void stack_drop_oldest(stack *k)` |
+| `stack_push` | function | `src/textfield.c:36` | `static void stack_push(stack *k, const tf_field *f)` |
+| `tf_backspace` | function | `src/textfield.c:181` | `void tf_backspace(tf_field *f)` |
+| `tf_clear` | function | `src/textfield.c:116` | `void tf_clear(tf_field *f)` |
+| `tf_cursor` | function | `src/textfield.c:286` | `size_t tf_cursor(const tf_field *f)` |
+| `tf_delete` | function | `src/textfield.c:182` | `void tf_delete(tf_field *f)` |
+| `tf_edge` | function | `src/textfield.c:226` | `void tf_edge(tf_field *f, int dir, int extend)` |
+| `tf_end` | function | `src/textfield.c:243` | `void tf_end(tf_field *f)` |
+| `tf_free` | function | `src/textfield.c:70` | `void tf_free(tf_field *f)` |
 | `tf_history` | struct | `src/textfield.c:16` | `` |
-| `tf_home` | function | `src/textfield.c:231` | `void tf_home(tf_field *f)` |
-| `tf_init` | function | `src/textfield.c:62` | `void tf_init(tf_field *f)` |
-| `tf_insert` | function | `src/textfield.c:131` | `tf_status tf_insert(tf_field *f, char c)` |
-| `tf_insert_text` | function | `src/textfield.c:138` | `tf_status tf_insert_text(tf_field *f, const char *s, size_t n)` |
-| `tf_len` | function | `src/textfield.c:274` | `size_t tf_len(const tf_field *f)` |
-| `tf_move` | function | `src/textfield.c:190` | `void tf_move(tf_field *f, long delta)` |
-| `tf_pick_word` | function | `src/textfield.c:240` | `void tf_pick_word(tf_field *f, size_t pos)` |
-| `tf_redo` | function | `src/textfield.c:271` | `int tf_redo(tf_field *f)` |
-| `tf_select_all` | function | `src/textfield.c:234` | `void tf_select_all(tf_field *f)` |
-| `tf_selection` | function | `src/textfield.c:109` | `int tf_selection(const tf_field *f, size_t *a, size_t *b)` |
-| `tf_set` | function | `src/textfield.c:94` | `tf_status tf_set(tf_field *f, const char *s)` |
-| `tf_step` | function | `src/textfield.c:178` | `void tf_step(tf_field *f, long delta, int extend)` |
-| `tf_take` | function | `src/textfield.c:71` | `void tf_take(tf_field *dst, tf_field *src)` |
-| `tf_text` | function | `src/textfield.c:273` | `const char *tf_text(const tf_field *f)` |
-| `tf_to` | function | `src/textfield.c:224` | `void tf_to(tf_field *f, size_t pos, int extend)` |
-| `tf_undo` | function | `src/textfield.c:270` | `int tf_undo(tf_field *f)` |
-| `tf_word` | function | `src/textfield.c:201` | `void tf_word(tf_field *f, int dir, int extend)` |
-| `travel` | function | `src/textfield.c:253` | `static int travel(tf_field *f, stack *from, stack *to)` |
+| `tf_home` | function | `src/textfield.c:242` | `void tf_home(tf_field *f)` |
+| `tf_init` | function | `src/textfield.c:68` | `void tf_init(tf_field *f)` |
+| `tf_insert` | function | `src/textfield.c:141` | `tf_status tf_insert(tf_field *f, char c)` |
+| `tf_insert_text` | function | `src/textfield.c:148` | `tf_status tf_insert_text(tf_field *f, const char *s, size_t n)` |
+| `tf_len` | function | `src/textfield.c:285` | `size_t tf_len(const tf_field *f)` |
+| `tf_move` | function | `src/textfield.c:201` | `void tf_move(tf_field *f, long delta)` |
+| `tf_pick_word` | function | `src/textfield.c:251` | `void tf_pick_word(tf_field *f, size_t pos)` |
+| `tf_redo` | function | `src/textfield.c:282` | `int tf_redo(tf_field *f)` |
+| `tf_select_all` | function | `src/textfield.c:245` | `void tf_select_all(tf_field *f)` |
+| `tf_selection` | function | `src/textfield.c:118` | `int tf_selection(const tf_field *f, size_t *a, size_t *b)` |
+| `tf_set` | function | `src/textfield.c:102` | `tf_status tf_set(tf_field *f, const char *s)` |
+| `tf_step` | function | `src/textfield.c:189` | `void tf_step(tf_field *f, long delta, int extend)` |
+| `tf_take` | function | `src/textfield.c:78` | `void tf_take(tf_field *dst, tf_field *src)` |
+| `tf_text` | function | `src/textfield.c:284` | `const char *tf_text(const tf_field *f)` |
+| `tf_to` | function | `src/textfield.c:235` | `void tf_to(tf_field *f, size_t pos, int extend)` |
+| `tf_undo` | function | `src/textfield.c:281` | `int tf_undo(tf_field *f)` |
+| `tf_word` | function | `src/textfield.c:212` | `void tf_word(tf_field *f, int dir, int extend)` |
+| `travel` | function | `src/textfield.c:264` | `static int travel(tf_field *f, stack *from, stack *to)` |
 | `v` | type_alias | `src/textfield.c:12` | `typedef struct stack { snap v[TF_UNDO_MAX];` |
+| `wipe` | function | `src/textfield.c:23` | `static void wipe(char *p, size_t n)` |
 | `bounded_len` | function | `src/tls_impersonate.c:25` | `static size_t bounded_len(const char *s, size_t max)` |
 | `get_bytes` | function | `src/tls_impersonate.c:89` | `static void get_bytes(ti_rd *r, size_t cap, uint8_t **out, size_t *out_len)` |
 | `get_str` | function | `src/tls_impersonate.c:103` | `static char *get_str(ti_rd *r, size_t cap)` |
@@ -212,289 +496,5 @@ Previous: [SYMBOLS_p29.md](SYMBOLS_p29.md)
 | `pan_sample` | function | `src/wa_nodes.c:279` | `static void pan_sample(const wa_bus *in, float *l, float *r, int i, double pan, int stereo)` |
 | `refresh_spectrum` | function | `src/wa_nodes.c:423` | `static int refresh_spectrum(wau_ctx *c, wa_node *nd)` |
 | `run_analyser` | function | `src/wa_nodes.c:413` | `static void run_analyser(wa_node *nd)` |
-| `run_biquad` | function | `src/wa_nodes.c:185` | `static void run_biquad(wau_ctx *c, wa_node *nd, const float *pv)` |
-| `run_compressor` | function | `src/wa_nodes.c:375` | `static void run_compressor(wau_ctx *c, wa_node *nd, const float *pv)` |
-| `run_gain` | function | `src/wa_nodes.c:515` | `static void run_gain(wa_node *nd, const float *g)` |
-| `run_iir` | function | `src/wa_nodes.c:224` | `static void run_iir(wa_node *nd)` |
-| `run_pan` | function | `src/wa_nodes.c:288` | `static void run_pan(wa_node *nd, const float *pan)` |
-| `run_panner` | function | `src/wa_nodes.c:339` | `static void run_panner(wau_ctx *c, wa_node *nd, const float *pv)` |
-| `run_script` | function | `src/wa_nodes.c:482` | `static void run_script(wa_node *nd)` |
-| `run_shaper` | function | `src/wa_nodes.c:467` | `static void run_shaper(wa_node *nd)` |
-| `settle` | function | `src/wa_nodes.c:183` | `static double settle(double v)` |
-| `unit` | function | `src/wa_nodes.c:297` | `static v3 unit(v3 a)` |
-| `v3` | struct | `src/wa_nodes.c:294` | `` |
-| `wa_analyser_size` | function | `src/wa_nodes.c:408` | `void wa_analyser_size(wa_node *nd)` |
-| `wa_delay_read` | function | `src/wa_nodes.c:151` | `void wa_delay_read(wau_ctx *c, wa_node *nd, const float *pv, int in_cycle)` |
-| `wa_delay_write` | function | `src/wa_nodes.c:138` | `void wa_delay_write(wau_ctx *c, wa_node *nd)` |
-| `wa_nodes_init` | function | `src/wa_nodes.c:17` | `int wa_nodes_init(wau_ctx *c, wa_node *nd, double x)` |
-| `wa_osc` | function | `src/wa_nodes.c:92` | `void wa_osc(wau_ctx *c, wa_node *nd, const float *hz, const float *cents, int a, int b)` |
-| `wa_transform` | function | `src/wa_nodes.c:521` | `void wa_transform(wau_ctx *c, wa_node *nd, const float *pv)` |
-| `wa_wave_ready` | function | `src/wa_nodes.c:75` | `int wa_wave_ready(wau_ctx *c, wa_node *nd)` |
-| `wau_analyse` | function | `src/wa_nodes.c:445` | `int wau_analyse(wau_ctx *c, int id, int what, float *out, size_t n)` |
-| `wau_iir` | function | `src/wa_nodes.c:211` | `int wau_iir(wau_ctx *c, int id, const double *ff, int nff, const double *fb, int nfb)` |
-| `wau_reduction` | function | `src/wa_nodes.c:401` | `double wau_reduction(const wau_ctx *c, int id)` |
-| `wau_response` | function | `src/wa_nodes.c:244` | `int wau_response(const wau_ctx *c, int id, const float *hz, float *mag, float *phase, size_t n)` |
-| `wau_script_due` | function | `src/wa_nodes.c:497` | `int wau_script_due(const wau_ctx *c, int id)` |
-| `wau_script_swap` | function | `src/wa_nodes.c:502` | `int wau_script_swap(wau_ctx *c, int id, float *in, const float *out)` |
-| `wave_of` | function | `src/wa_nodes.c:82` | `static const float *wave_of(wau_ctx *c, const wa_node *nd)` |
-| `widen` | function | `src/wa_nodes.c:124` | `static int widen(wau_ctx *c, wa_node *nd, int ch)` |
-| `z` | type_alias | `src/wa_nodes.c:293` | `typedef struct v3 { double x, y, z;` |
-| `advance` | function | `src/wa_param.c:65` | `static long advance(wa_param *p, long i, double t)` |
-| `at_event` | function | `src/wa_param.c:47` | `static double at_event(wa_param *p, long i, double t)` |
-| `clamp` | function | `src/wa_param.c:25` | `static double clamp(double v, double lo, double hi)` |
-| `end_time` | function | `src/wa_param.c:27` | `static double end_time(const wa_ev *e)` |
-| `held` | function | `src/wa_param.c:30` | `static double held(const wa_ev *e, double t)` |
-| `insert` | function | `src/wa_param.c:142` | `static int insert(wa_param *p, wa_ev e, int over)` |
-| `insert` | function | `src/wa_param.c:234` | `return insert(p, (wa_ev)` |
-| `param_of` | function | `src/wa_param.c:136` | `static wa_param *param_of(const wau_ctx *c, int id, int p)` |
-| `prune` | function | `src/wa_param.c:75` | `static void prune(wa_param *p, long i)` |
-| `wa_param_free` | function | `src/wa_param.c:19` | `void wa_param_free(wa_param *p)` |
-| `wa_param_init` | function | `src/wa_param.c:11` | `void wa_param_init(wa_param *p, double v, double lo, double hi)` |
-| `wa_param_run` | function | `src/wa_param.c:82` | `void wa_param_run(wau_ctx *c, wa_node *nd, int pi, float *out, int *flat)` |
-| `wau_param_cancel` | function | `src/wa_param.c:213` | `int wau_param_cancel(wau_ctx *c, int id, int pi, double t, int hold)` |
-| `wau_param_event` | function | `src/wa_param.c:170` | `int wau_param_event(wau_ctx *c, int id, int pi, wau_event ev, double v, double t, double x, const...` |
-| `wau_param_get` | function | `src/wa_param.c:201` | `double wau_param_get(const wau_ctx *c, int id, int pi)` |
-| `wau_param_krate` | function | `src/wa_param.c:206` | `int wau_param_krate(wau_ctx *c, int id, int pi, int on)` |
-| `wau_param_set` | function | `src/wa_param.c:193` | `int wau_param_set(wau_ctx *c, int id, int pi, double v)` |
-| `WG_HDR` | macro | `src/wamr_glue.c:65` | `#define WG_HDR` |
-| `configuration` | function | `src/wamr_glue.c:3` | `* configuration (WAMR_CFLAGS);` |
-| `memcpy` | function | `src/wamr_glue.c:71` | `memcpy(p, &(size_t)` |
-| `memcpy` | function | `src/wamr_glue.c:94` | `memcpy(q, &(size_t)` |
-| `rt_of` | function | `src/wamr_glue.c:16` | `static wasm_module_inst_t rt_of(struct wasm_instance_t *inst)` |
-| `wg_engine_new` | function | `src/wamr_glue.c:99` | `struct wasm_engine_t *wg_engine_new(size_t budget)` |
-| `wg_free` | function | `src/wamr_glue.c:76` | `static void wg_free(void *ptr)` |
-| `wg_heap_used` | function | `src/wamr_glue.c:109` | `size_t wg_heap_used(void)` |
-| `wg_malloc` | function | `src/wamr_glue.c:67` | `static void *wg_malloc(unsigned int size)` |
-| `wg_memory` | function | `src/wamr_glue.c:29` | `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size)` |
-| `wg_memory_grow` | function | `src/wamr_glue.c:42` | `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta)` |
-| `wg_prime_stack` | function | `src/wamr_glue.c:57` | `void wg_prime_stack(void)` |
-| `wg_quiet` | function | `src/wamr_glue.c:53` | `void wg_quiet(void)` |
-| `wg_realloc` | function | `src/wamr_glue.c:85` | `static void *wg_realloc(void *ptr, unsigned int size)` |
-| `wg_set_budget` | function | `src/wamr_glue.c:20` | `int wg_set_budget(struct wasm_instance_t *inst, int instructions)` |
-| `WA_MAX_DEPTH` | macro | `src/web_audio.c:11` | `#define WA_MAX_DEPTH` |
-| `add` | function | `src/web_audio.c:55` | `static void add(float *d, const float *s, float k)` |
-| `brought` | function | `src/web_audio.c:446` | `static const float *brought(const wau_ctx *c, const wa_conn *k, int *ch)` |
-| `inputs` | function | `src/web_audio.c:205` | `static int inputs(const wa_node *nd)` |
-| `link_nodes` | function | `src/web_audio.c:210` | `static int link_nodes(wau_ctx *c, wa_conn k, int dst)` |
-| `link_nodes` | function | `src/web_audio.c:232` | `return link_nodes(c, (wa_conn)` |
-| `node_free` | function | `src/web_audio.c:90` | `static void node_free(wau_ctx *c, wa_node *nd)` |
-| `node_params` | function | `src/web_audio.c:125` | `static void node_params(const wau_ctx *c, wa_node *nd, double x)` |
-| `outputs` | function | `src/web_audio.c:204` | `static int outputs(const wa_node *nd)` |
-| `pull` | function | `src/web_audio.c:437` | `static void pull(wau_ctx *c, wa_node *nd, int params)` |
-| `render_buffer` | function | `src/web_audio.c:378` | `static void render_buffer(wau_ctx *c, wa_node *nd, const float *pv)` |
-| `render_source` | function | `src/web_audio.c:418` | `static void render_source(wau_ctx *c, wa_node *nd, const float *pv)` |
-| `run_merger` | function | `src/web_audio.c:472` | `static void run_merger(wau_ctx *c, wa_node *nd)` |
-| `run_node` | function | `src/web_audio.c:481` | `static void run_node(wau_ctx *c, wa_node *nd)` |
-| `sample_at` | function | `src/web_audio.c:367` | `static float sample_at(const float *d, size_t n, double pos, double lo, double hi, int loop)` |
-| `sum_input` | function | `src/web_audio.c:457` | `static int sum_input(wau_ctx *c, wa_node *nd, int in, wa_bus *to)` |
-| `sweep` | function | `src/web_audio.c:519` | `static void sweep(wau_ctx *c)` |
-| `wa_buf_drop` | function | `src/web_audio.c:35` | `void wa_buf_drop(wau_ctx *c, wa_buf *b)` |
-| `wa_buf_new` | function | `src/web_audio.c:21` | `wa_buf *wa_buf_new(wau_ctx *c, int ch, size_t n, double rate)` |
-| `wa_bus_size` | function | `src/web_audio.c:42` | `int wa_bus_size(wa_bus *b, int ch)` |
-| `wa_get` | function | `src/web_audio.c:13` | `wa_node *wa_get(const wau_ctx *c, int id)` |
-| `wa_hold` | function | `src/web_audio.c:311` | `float *wa_hold(wau_ctx *c, wa_node *nd, size_t n)` |
-| `wa_mix` | function | `src/web_audio.c:58` | `void wa_mix(wa_bus *dst, const float *src, int sch, int discrete)` |
-| `wa_twiddle` | function | `src/web_audio.c:320` | `const float *wa_twiddle(wau_ctx *c, size_t n)` |
-| `wau_connect` | function | `src/web_audio.c:231` | `int wau_connect(wau_ctx *c, int src, int out, int dst, int in)` |
-| `wau_connect_param` | function | `src/web_audio.c:234` | `int wau_connect_param(wau_ctx *c, int src, int out, int dst, int param)` |
-| `wau_data` | function | `src/web_audio.c:285` | `int wau_data(wau_ctx *c, int id, const float *const *plane, int ch, size_t n, double rate)` |
-| `wau_disconnect` | function | `src/web_audio.c:238` | `int wau_disconnect(wau_ctx *c, int src, int out, int dst, int in, int param)` |
-| `wau_ended` | function | `src/web_audio.c:361` | `int wau_ended(wau_ctx *c)` |
-| `wau_free` | function | `src/web_audio.c:115` | `void wau_free(wau_ctx *c)` |
-| `wau_new` | function | `src/web_audio.c:105` | `wau_ctx *wau_new(double rate, int ch)` |
-| `wau_node` | function | `src/web_audio.c:159` | `int wau_node(wau_ctx *c, wau_kind k, int n, double x)` |
-| `wau_render` | function | `src/web_audio.c:536` | `int wau_render(wau_ctx *c, float *const *out, size_t quanta)` |
-| `wau_set` | function | `src/web_audio.c:260` | `int wau_set(wau_ctx *c, int id, wau_key k, double v)` |
-| `wau_share` | function | `src/web_audio.c:331` | `int wau_share(wau_ctx *c, int dst, int src)` |
-| `wau_start` | function | `src/web_audio.c:343` | `int wau_start(wau_ctx *c, int id, double when, double offset, double duration)` |
-| `wau_stop` | function | `src/web_audio.c:354` | `int wau_stop(wau_ctx *c, int id, double when)` |
-| `wau_time` | function | `src/web_audio.c:17` | `double wau_time(const wau_ctx *c)` |
-| `FREEDOM_WEB_AUDIO_INTERNAL_H` | macro | `src/web_audio_internal.h:2` | `#define FREEDOM_WEB_AUDIO_INTERNAL_H` |
-| `Q` | macro | `src/web_audio_internal.h:10` | `#define Q` |
-| `WA_BANDS` | macro | `src/web_audio_internal.h:72` | `#define WA_BANDS` |
-| `WA_FFT` | macro | `src/web_audio_internal.h:73` | `#define WA_FFT` |
-| `WA_WAVE` | macro | `src/web_audio_internal.h:71` | `#define WA_WAVE` |
-| `ch` | type_alias | `src/web_audio_internal.h:11` | `typedef struct wa_buf { int refs, ch;` |
-| `looped` | type_alias | `src/web_audio_internal.h:26` | `typedef struct wa_node { int used, kind, orphan, busy, looped;` |
-| `param` | type_alias | `src/web_audio_internal.h:24` | `typedef struct wa_conn { int src, out, in, param;` |
-| `silent` | type_alias | `src/web_audio_internal.h:13` | `typedef struct wa_bus { int ch, cap, silent;` |
-| `v0_ok` | type_alias | `src/web_audio_internal.h:14` | `typedef struct wa_ev { int type, v0_ok;` |
-| `value` | type_alias | `src/web_audio_internal.h:16` | `typedef struct wa_param { double value;` |
-| `wa_analyser_size` | function | `src/web_audio_internal.h:96` | `void wa_analyser_size(wa_node *nd);` |
-| `wa_buf` | struct | `src/web_audio_internal.h:12` | `` |
-| `wa_buf_drop` | function | `src/web_audio_internal.h:79` | `void wa_buf_drop(wau_ctx *c, wa_buf *b);` |
-| `wa_buf_new` | function | `src/web_audio_internal.h:78` | `wa_buf *wa_buf_new(wau_ctx *c, int ch, size_t n, double rate);` |
-| `wa_bus` | struct | `src/web_audio_internal.h:13` | `` |
-| `wa_bus_size` | function | `src/web_audio_internal.h:76` | `int wa_bus_size(wa_bus *b, int ch);` |
-| `wa_conn` | struct | `src/web_audio_internal.h:25` | `` |
-| `wa_conv_free` | function | `src/web_audio_internal.h:99` | `void wa_conv_free(struct wa_conv *v);` |
-| `wa_conv_run` | function | `src/web_audio_internal.h:100` | `void wa_conv_run(wau_ctx *c, wa_node *nd);` |
-| `wa_delay_read` | function | `src/web_audio_internal.h:91` | `void wa_delay_read(wau_ctx *c, wa_node *nd, const float *pv, int in_cycle);` |
-| `wa_delay_write` | function | `src/web_audio_internal.h:92` | `void wa_delay_write(wau_ctx *c, wa_node *nd);` |
-| `wa_ev` | struct | `src/web_audio_internal.h:15` | `` |
-| `wa_get` | function | `src/web_audio_internal.h:75` | `wa_node *wa_get(const wau_ctx *c, int id);` |
-| `wa_hold` | function | `src/web_audio_internal.h:81` | `float *wa_hold(wau_ctx *c, wa_node *nd, size_t n);` |
-| `wa_ir_ready` | function | `src/web_audio_internal.h:95` | `int wa_ir_ready(wau_ctx *c, wa_node *nd);` |
-| `wa_mix` | function | `src/web_audio_internal.h:77` | `void wa_mix(wa_bus *dst, const float *src, int sch, int discrete);` |
-| `wa_node` | struct | `src/web_audio_internal.h:27` | `` |
-| `wa_nodes_init` | function | `src/web_audio_internal.h:89` | `int wa_nodes_init(wau_ctx *c, wa_node *nd, double x);` |
-| `wa_osc` | function | `src/web_audio_internal.h:94` | `void wa_osc(wau_ctx *c, wa_node *nd, const float *hz, const float *cents, int a, int b);` |
-| `wa_param` | struct | `src/web_audio_internal.h:16` | `` |
-| `wa_param_free` | function | `src/web_audio_internal.h:86` | `void wa_param_free(wa_param *p);` |
-| `wa_param_init` | function | `src/web_audio_internal.h:85` | `void wa_param_init(wa_param *p, double v, double lo, double hi);` |
-| `wa_param_run` | function | `src/web_audio_internal.h:84` | `void wa_param_run(wau_ctx *c, wa_node *nd, int p, float *out, int *flat);` |
-| `wa_transform` | function | `src/web_audio_internal.h:90` | `void wa_transform(wau_ctx *c, wa_node *nd, const float *pv);` |
-| `wa_twiddle` | function | `src/web_audio_internal.h:80` | `const float *wa_twiddle(wau_ctx *c, size_t n);` |
-| `wa_wave_ready` | function | `src/web_audio_internal.h:93` | `int wa_wave_ready(wau_ctx *c, wa_node *nd);` |
-| `wau_ctx` | struct | `src/web_audio_internal.h:60` | `` |
-| `_GNU_SOURCE` | macro | `src/web_request.c:4` | `#define _GNU_SOURCE` |
-| `add_op` | function | `src/web_request.c:473` | `static int add_op(char *block, size_t cap, ho_side side, char op, const hdr *h)` |
-| `any_match` | function | `src/web_request.c:246` | `static int any_match(const wr_list *l, const char *url)` |
-| `can_block` | function | `src/web_request.c:20` | `static int can_block(wr_event ev)` |
-| `covered` | function | `src/web_request.c:257` | `static int covered(const wr_ext *x, const wr_request *r)` |
-| `diff_name` | function | `src/web_request.c:480` | `static int diff_name(const jsl_doc *d, int list, ho_side side, const char *lines, const hdr *h, c...` |
-| `ext_clear` | function | `src/web_request.c:113` | `static void ext_clear(wr_ext *x)` |
-| `filter_add` | function | `src/web_request.c:218` | `static void filter_add(wr_state *s, uint16_t ext, uint64_t id)` |
-| `filter_drop` | function | `src/web_request.c:208` | `static int filter_drop(wr_state *s, uint16_t ext, uint64_t id)` |
-| `has` | function | `src/web_request.c:251` | `static int has(const wr_list *l, const char *s)` |
-| `hdr` | struct | `src/web_request.c:453` | `` |
-| `id` | type_alias | `src/web_request.c:23` | `typedef struct wr_listener { uint64_t id;` |
-| `id` | type_alias | `src/web_request.c:39` | `typedef struct wr_filter { uint64_t id;` |
-| `ieq` | function | `src/web_request.c:442` | `static int ieq(const char *a, size_t n, const char *b, size_t m)` |
-| `list_add` | function | `src/web_request.c:71` | `static int list_add(wr_list *l, const char *s)` |
-| `list_free` | function | `src/web_request.c:64` | `static void list_free(wr_list *l)` |
-| `list_read` | function | `src/web_request.c:81` | `static int list_read(const jsl_doc *d, int node, wr_list *l, size_t cap)` |
-| `listen_to` | function | `src/web_request.c:179` | `static void listen_to(wr_ext *x, uint64_t id, const char *json, size_t len)` |
-| `listener_free` | function | `src/web_request.c:91` | `static void listener_free(wr_listener *l)` |
-| `listeners_clear` | function | `src/web_request.c:96` | `static void listeners_clear(wr_ext *x)` |
-| `matchable` | function | `src/web_request.c:238` | `static const char *matchable(const char *url, char buf[WX_URL_MAX + 1])` |
-| `next_line` | function | `src/web_request.c:309` | `static int next_line(const char **p, const char **name, size_t *nl, const char **value, size_t *vl)` |
-| `nth_answer` | function | `src/web_request.c:456` | `static int nth_answer(const jsl_doc *d, int list, const char *name, size_t nl, size_t k, hdr *h)` |
-| `nth_line` | function | `src/web_request.c:466` | `static int nth_line(const char *lines, const char *name, size_t nl, size_t k, hdr *h)` |
-| `out` | struct | `src/web_request.c:277` | `` |
-| `perm_block` | type_alias | `src/web_request.c:32` | `typedef struct wr_ext { int perm, perm_block;` |
-| `put` | function | `src/web_request.c:279` | `static void put(out *o, const char *s, size_t l)` |
-| `put_field` | function | `src/web_request.c:297` | `static void put_field(out *o, const char *key, const char *v, size_t max)` |
-| `put_headers` | function | `src/web_request.c:326` | `static void put_headers(out *o, const char *key, const char *lines)` |
-| `puts_` | function | `src/web_request.c:294` | `static void puts_(out *o, const char *s)` |
-| `split` | function | `src/web_request.c:155` | `static int split(const char *d, size_t len, char k, uint64_t *id, size_t *rest)` |
-| `unlisten` | function | `src/web_request.c:169` | `static void unlisten(wr_ext *x, uint64_t id)` |
-| `wr_answer` | function | `src/web_request.c:423` | `wr_verdict wr_answer(const char *json, size_t len, char *url, size_t cap)` |
-| `wr_answer_headers` | function | `src/web_request.c:501` | `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block,...` |
-| `wr_answer_id` | function | `src/web_request.c:413` | `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen)` |
-| `wr_ext` | struct | `src/web_request.c:33` | `` |
-| `wr_ext_gone` | function | `src/web_request.c:105` | `void wr_ext_gone(wr_state *s, uint16_t ext)` |
-| `wr_filter` | struct | `src/web_request.c:40` | `` |
-| `wr_filter_piece` | function | `src/web_request.c:268` | `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, siz...` |
-| `wr_filter_take` | function | `src/web_request.c:263` | `int wr_filter_take(wr_state *s, uint16_t ext, const wr_request *r)` |
-| `wr_free` | function | `src/web_request.c:119` | `void wr_free(wr_state *s)` |
-| `wr_list` | struct | `src/web_request.c:22` | `` |
-| `wr_listener` | struct | `src/web_request.c:24` | `` |
-| `wr_may_block` | function | `src/web_request.c:150` | `int wr_may_block(const wr_state *s, uint16_t ext)` |
-| `wr_message` | function | `src/web_request.c:225` | `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len)` |
-| `wr_new` | function | `src/web_request.c:103` | `wr_state *wr_new(void)` |
-| `wr_question` | function | `src/web_request.c:351` | `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask...` |
-| `wr_set_ext` | function | `src/web_request.c:125` | `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len)` |
-| `wr_state` | struct | `src/web_request.c:42` | `` |
-| `wr_type_name` | function | `src/web_request.c:48` | `const char *wr_type_name(int dest)` |
-| `check` | function | `src/web_storage.c:66` | `static int check(const char *blob, size_t len, size_t *bytes_out)` |
-| `find` | function | `src/web_storage.c:119` | `static wst_origin *find(const wst_db *db, const char *origin)` |
-| `get_u32` | function | `src/web_storage.c:26` | `static uint32_t get_u32(const unsigned char *p)` |
-| `in_scope` | function | `src/web_storage.c:247` | `static const char *in_scope(const char *key, uint32_t scope)` |
-| `key_cmp` | function | `src/web_storage.c:57` | `static int key_cmp(const void *a, const void *b)` |
-| `key_ref` | struct | `src/web_storage.c:55` | `` |
-| `put_u32` | function | `src/web_storage.c:202` | `static void put_u32(char *b, uint32_t v)` |
-| `utf8_ok` | function | `src/web_storage.c:33` | `static int utf8_ok(const unsigned char *s, size_t n)` |
-| `wst_copy_scope` | function | `src/web_storage.c:264` | `void wst_copy_scope(wst_db *db, uint32_t from, uint32_t to)` |
-| `wst_db` | struct | `src/web_storage.c:21` | `` |
-| `wst_decode_check` | function | `src/web_storage.c:102` | `int wst_decode_check(const char *blob, size_t len)` |
-| `wst_drop_scope` | function | `src/web_storage.c:254` | `void wst_drop_scope(wst_db *db, uint32_t scope)` |
-| `wst_encode` | function | `src/web_storage.c:126` | `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len)` |
-| `wst_foreach` | function | `src/web_storage.c:182` | `int wst_foreach(const char *blob, size_t len,                 void (*fn)(void *ctx, const char *k...` |
-| `wst_free` | function | `src/web_storage.c:110` | `void wst_free(wst_db *db)` |
-| `wst_new` | function | `src/web_storage.c:106` | `wst_db *wst_new(void)` |
-| `wst_origin` | struct | `src/web_storage.c:13` | `` |
-| `wst_origin_bytes` | function | `src/web_storage.c:176` | `size_t wst_origin_bytes(const wst_db *db, const char *origin)` |
-| `wst_pack` | function | `src/web_storage.c:207` | `int wst_pack(const char *const *keys, const size_t *klens,              const char *const *vals, ...` |
-| `wst_replace` | function | `src/web_storage.c:141` | `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len)` |
-| `wst_scoped` | function | `src/web_storage.c:240` | `int wst_scoped(uint32_t scope, const char *origin, char *out, size_t cap)` |
-| `CRX_HEAD` | macro | `src/web_store.c:17` | `#define CRX_HEAD` |
-| `CRX_ID_BYTES` | macro | `src/web_store.c:18` | `#define CRX_ID_BYTES` |
-| `PB_ECDSA` | macro | `src/web_store.c:20` | `#define PB_ECDSA` |
-| `PB_RSA` | macro | `src/web_store.c:19` | `#define PB_RSA` |
-| `PB_SIGNED` | macro | `src/web_store.c:21` | `#define PB_SIGNED` |
-| `crx3` | struct | `src/web_store.c:25` | `` |
-| `cws_crx_id` | function | `src/web_store.c:146` | `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1])` |
-| `cws_crx_url` | function | `src/web_store.c:63` | `int cws_crx_url(const char *id, char *out, size_t cap)` |
-| `cws_crx_verify` | function | `src/web_store.c:179` | `cws_status cws_crx_verify(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1])` |
-| `cws_item_id` | function | `src/web_store.c:40` | `int cws_item_id(const char *url, char out[CWS_ID_LEN + 1])` |
-| `field` | function | `src/web_store.c:86` | `static int field(span *s, uint64_t *no, span *body)` |
-| `id_ok` | function | `src/web_store.c:33` | `static int id_ok(const char *s, size_t n)` |
-| `id_text` | function | `src/web_store.c:138` | `static void id_text(const uint8_t *b, char out[CWS_ID_LEN + 1])` |
-| `parse` | function | `src/web_store.c:110` | `static int parse(const uint8_t *d, size_t len, crx3 *c)` |
-| `signed_data` | type_alias | `src/web_store.c:24` | `typedef struct crx3 { span signed_data;` |
-| `signs` | function | `src/web_store.c:155` | `static int signs(const crx3 *c, size_t i)` |
-| `span` | struct | `src/web_store.c:23` | `` |
-| `varint` | function | `src/web_store.c:73` | `static int varint(span *s, uint64_t *v)` |
-| `wc_derive` | function | `src/webcaps.c:17` | `wc_caps wc_derive(wc_input in)` |
-| `wc_from_flags` | function | `src/webcaps.c:45` | `wc_caps wc_from_flags(bool js, bool css, bool images)` |
-| `wc_render_caps` | function | `src/webcaps.c:56` | `rdp_caps wc_render_caps(wc_caps c)` |
-| `wc_safe` | function | `src/webcaps.c:12` | `wc_caps wc_safe(void)` |
-| `wc_tick_quota` | function | `src/webcaps.c:63` | `int wc_tick_quota(const wc_caps *c)` |
-| `aes` | function | `src/webcrypto.c:210` | `static const EVP_CIPHER *aes(size_t klen, const char *mode)` |
-| `curve_of` | function | `src/webcrypto.c:77` | `static wcr_curve curve_of(EVP_PKEY *pkey)` |
-| `ec_key` | function | `src/webcrypto.c:32` | `static EVP_PKEY *ec_key(wcr_curve c, const uint8_t *d, const uint8_t *q)` |
-| `ec_parts` | function | `src/webcrypto.c:61` | `static int ec_parts(EVP_PKEY *pkey, wcr_curve c, uint8_t *d, uint8_t *q)` |
-| `p1363_from_der` | function | `src/webcrypto.c:143` | `static int p1363_from_der(const uint8_t *der, size_t n, size_t sl, uint8_t *sig)` |
-| `wcr_aes_cbc` | function | `src/webcrypto.c:260` | `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, s...` |
-| `wcr_aes_ctr` | function | `src/webcrypto.c:278` | `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits,      ...` |
-| `wcr_aes_gcm` | function | `src/webcrypto.c:219` | `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen,       ...` |
-| `wcr_ec_check` | function | `src/webcrypto.c:97` | `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen)` |
-| `wcr_ec_generate` | function | `src/webcrypto.c:89` | `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q)` |
-| `wcr_ec_pair_check` | function | `src/webcrypto.c:104` | `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q)` |
-| `wcr_ecdh` | function | `src/webcrypto.c:111` | `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z)` |
-| `wcr_ecdsa_sign` | function | `src/webcrypto.c:154` | `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q,                  ...` |
-| `wcr_ecdsa_verify` | function | `src/webcrypto.c:171` | `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n,    ...` |
-| `wcr_hash_len` | function | `src/webcrypto.c:24` | `size_t wcr_hash_len(wcr_hash h)` |
-| `wcr_hkdf` | function | `src/webcrypto.c:304` | `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn,           ...` |
-| `wcr_hmac` | function | `src/webcrypto.c:201` | `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *...` |
-| `wcr_pbkdf2` | function | `src/webcrypto.c:324` | `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn,         ...` |
-| `wcr_pkcs8_decode` | function | `src/webcrypto.c:378` | `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q)` |
-| `wcr_pkcs8_encode` | function | `src/webcrypto.c:364` | `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, s...` |
-| `wcr_point_len` | function | `src/webcrypto.c:23` | `size_t wcr_point_len(wcr_curve c)` |
-| `wcr_prime` | function | `src/webcrypto.c:396` | `void wcr_prime(void)` |
-| `wcr_random` | function | `src/webcrypto.c:26` | `int wcr_random(uint8_t *out, size_t n)` |
-| `wcr_scalar_len` | function | `src/webcrypto.c:22` | `size_t wcr_scalar_len(wcr_curve c)` |
-| `wcr_spki_decode` | function | `src/webcrypto.c:349` | `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q)` |
-| `wcr_spki_encode` | function | `src/webcrypto.c:336` | `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len)` |
-| `decode` | function | `src/webcrypto_rsa.c:41` | `static EVP_PKEY *decode(const uint8_t *der, size_t n, int priv)` |
-| `encode` | function | `src/webcrypto_rsa.c:20` | `static int encode(EVP_PKEY *k, int priv, wrs_key *out)` |
-| `generate` | function | `src/webcrypto_rsa.c:81` | `static EVP_PKEY *generate(unsigned bits, unsigned e)` |
-| `key_of` | function | `src/webcrypto_rsa.c:59` | `static EVP_PKEY *key_of(const wrs_key *k, int priv)` |
-| `oaep` | function | `src/webcrypto_rsa.c:152` | `static int oaep(int enc, const wrs_key *key, wcr_hash h, const uint8_t *label, size_t ln, const u...` |
-| `signature` | function | `src/webcrypto_rsa.c:187` | `static int signature(int make, const wrs_key *key, wrs_scheme s, wcr_hash h, int salt, const uint...` |
-| `sound` | function | `src/webcrypto_rsa.c:64` | `static int sound(EVP_PKEY *k, int priv)` |
-| `wrs_decrypt` | function | `src/webcrypto_rsa.c:181` | `int wrs_decrypt(const wrs_key *priv, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *...` |
-| `wrs_encrypt` | function | `src/webcrypto_rsa.c:176` | `int wrs_encrypt(const wrs_key *pub, wcr_hash h, const uint8_t *label, size_t ln, const uint8_t *i...` |
-| `wrs_from_parts` | function | `src/webcrypto_rsa.c:128` | `int wrs_from_parts(const wrs_part *in, size_t count, wrs_key *out)` |
-| `wrs_generate` | function | `src/webcrypto_rsa.c:94` | `int wrs_generate(unsigned bits, unsigned e, wrs_key *priv, wrs_key *pub)` |
-| `wrs_import` | function | `src/webcrypto_rsa.c:103` | `int wrs_import(const uint8_t *der, size_t n, int priv, wrs_key *out)` |
-| `wrs_parts` | function | `src/webcrypto_rsa.c:112` | `int wrs_parts(const wrs_key *k, wrs_part out[WRS_PARTS], size_t *count)` |
-| `wrs_prime` | function | `src/webcrypto_rsa.c:229` | `void wrs_prime(void)` |
-| `wrs_sign` | function | `src/webcrypto_rsa.c:215` | `int wrs_sign(const wrs_key *priv, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t ...` |
-| `wrs_verify` | function | `src/webcrypto_rsa.c:224` | `int wrs_verify(const wrs_key *pub, wrs_scheme s, wcr_hash h, int salt, const uint8_t *msg, size_t...` |
-| `SLIT` | macro | `src/webext.c:1027` | `#define SLIT(s, lit)` |
-| `SLIT` | function | `src/webext.c:1084` | `SLIT(&s, "(function()` |
-| `SLIT` | function | `src/webext.c:1108` | `SLIT(&s, "(function()` |
-| `SLIT` | function | `src/webext.c:1120` | `SLIT(&s, "(function()` |
-| `SLIT` | function | `src/webext.c:1136` | `SLIT(&s, "(function()` |
-| `SLIT` | function | `src/webext.c:1163` | `SLIT(&s, "(function()` |
-| `WX_HDR` | macro | `src/webext.c:12` | `#define WX_HDR` |
-| `WX_ID_MAX` | macro | `src/webext.c:11` | `#define WX_ID_MAX` |
-| `WX_ITEM_HDR` | macro | `src/webext.c:13` | `#define WX_ITEM_HDR` |
-| `WX_MAX_PATH_LEN` | macro | `src/webext.c:10` | `#define WX_MAX_PATH_LEN` |
-| `WX_MAX_PATTERN_LEN` | macro | `src/webext.c:9` | `#define WX_MAX_PATTERN_LEN` |
-| `WX_RUN_INJECTION` | macro | `src/webext.c:701` | `#define WX_RUN_INJECTION` |
-| `any_glob` | function | `src/webext.c:184` | `static int any_glob(const wx_list *l, const char *url)` |
 
 Next: [SYMBOLS_p31.md](SYMBOLS_p31.md)

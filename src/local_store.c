@@ -48,10 +48,13 @@
 #define LS_VERSION       1u
 #define LS_KDF_NONE      0u
 #define LS_KDF_ARGON2ID  1u
+#define LS_KDF_ARGON2ID_PW 2u    /* a password a person chose: more memory and passes */
 
 /* Argon2id v1 parameters (OWASP interactive minimums). */
 #define LS_ARGON2_T      2u      /* passes (t_cost) */
 #define LS_ARGON2_M_KIB  19456u  /* memory cost in KiB (19 MiB) */
+#define LS_ARGON2_PW_T   3u
+#define LS_ARGON2_PW_M_KIB 65536u
 #define LS_ARGON2_P      1u      /* lanes / parallelism */
 
 /* Container field offsets. */
@@ -76,7 +79,7 @@ static const EVP_CIPHER *cipher_for(ls_aead aead) {
 
 /* --- KDF: Argon2id --- */
 
-static ls_status argon2id_derive(const uint8_t *pass, size_t pass_len,
+static ls_status argon2id_derive(uint8_t kdf_id, const uint8_t *pass, size_t pass_len,
                                  const uint8_t *salt, size_t salt_len,
                                  uint8_t *out, size_t out_len) {
     EVP_KDF *kdf = EVP_KDF_fetch(NULL, "ARGON2ID", NULL);
@@ -85,8 +88,9 @@ static ls_status argon2id_derive(const uint8_t *pass, size_t pass_len,
     EVP_KDF_free(kdf);
     if (kctx == NULL) return LS_ERR_KDF;
 
-    uint32_t iter = LS_ARGON2_T, lanes = LS_ARGON2_P;
-    uint32_t memcost = LS_ARGON2_M_KIB, threads = LS_ARGON2_P;
+    const int strong = kdf_id == LS_KDF_ARGON2ID_PW;
+    uint32_t iter = strong ? LS_ARGON2_PW_T : LS_ARGON2_T, lanes = LS_ARGON2_P;
+    uint32_t memcost = strong ? LS_ARGON2_PW_M_KIB : LS_ARGON2_M_KIB, threads = LS_ARGON2_P;
 
     OSSL_PARAM params[7];
     size_t n = 0;
@@ -109,7 +113,7 @@ ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len,
                         const uint8_t *salt, size_t salt_len,
                         uint8_t out_key[LS_KEY_LEN]) {
     if (passphrase == NULL || salt == NULL || out_key == NULL) return LS_ERR_NULL_ARG;
-    return argon2id_derive(passphrase, pass_len, salt, salt_len, out_key, LS_KEY_LEN);
+    return argon2id_derive(LS_KDF_ARGON2ID, passphrase, pass_len, salt, salt_len, out_key, LS_KEY_LEN);
 }
 
 /* --- AEAD primitives --- */
@@ -210,7 +214,7 @@ static ls_status decrypt_blob(const uint8_t *key, const uint8_t *blob, size_t bl
     if (blob_len < LS_OVERHEAD) return LS_ERR_FORMAT;
     if (memcmp(blob + OFF_MAGIC, LS_MAGIC, sizeof LS_MAGIC) != 0) return LS_ERR_FORMAT;
     if (blob[OFF_VERSION] != LS_VERSION) return LS_ERR_FORMAT;
-    if (blob[OFF_KDF] != LS_KDF_NONE && blob[OFF_KDF] != LS_KDF_ARGON2ID) return LS_ERR_FORMAT;
+    if (blob[OFF_KDF] > LS_KDF_ARGON2ID_PW) return LS_ERR_FORMAT;
     const EVP_CIPHER *cipher = cipher_for((ls_aead)blob[OFF_AEAD]);
     if (cipher == NULL) return LS_ERR_FORMAT;
 
@@ -272,9 +276,9 @@ ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead
     if (RAND_bytes(salt, sizeof salt) != 1) return LS_ERR_CRYPTO;
 
     uint8_t key[LS_KEY_LEN];
-    ls_status st = ls_derive_key(passphrase, pass_len, salt, sizeof salt, key);
+    ls_status st = argon2id_derive(LS_KDF_ARGON2ID_PW, passphrase, pass_len, salt, sizeof salt, key, sizeof key);
     if (st == LS_OK) {
-        st = seal_core(key, aead, LS_KDF_ARGON2ID, salt, plaintext, pt_len, out, out_len);
+        st = seal_core(key, aead, LS_KDF_ARGON2ID_PW, salt, plaintext, pt_len, out, out_len);
     }
     OPENSSL_cleanse(key, sizeof key);
     OPENSSL_cleanse(salt, sizeof salt);
@@ -290,10 +294,10 @@ ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len,
     if (blob_len < LS_OVERHEAD) return LS_ERR_FORMAT;
     if (memcmp(blob + OFF_MAGIC, LS_MAGIC, sizeof LS_MAGIC) != 0) return LS_ERR_FORMAT;
     if (blob[OFF_VERSION] != LS_VERSION) return LS_ERR_FORMAT;
-    if (blob[OFF_KDF] != LS_KDF_ARGON2ID) return LS_ERR_FORMAT;
+    if (blob[OFF_KDF] != LS_KDF_ARGON2ID && blob[OFF_KDF] != LS_KDF_ARGON2ID_PW) return LS_ERR_FORMAT;
 
     uint8_t key[LS_KEY_LEN];
-    ls_status st = ls_derive_key(passphrase, pass_len, blob + OFF_SALT, LS_SALT_LEN, key);
+    ls_status st = argon2id_derive(blob[OFF_KDF], passphrase, pass_len, blob + OFF_SALT, LS_SALT_LEN, key, sizeof key);
     if (st == LS_OK) {
         st = decrypt_blob(key, blob, blob_len, out, out_len);
     }

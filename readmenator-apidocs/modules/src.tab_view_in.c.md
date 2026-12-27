@@ -24,7 +24,7 @@ flowchart LR
 
 ### `read_view`
 
-`function` | [src/tab_view_in.c:74](../../src/tab_view_in.c#L74)
+`function` | [src/tab_view_in.c:78](../../src/tab_view_in.c#L78)
 
 ```c
 int read_view(int fd, pv_view **out)
@@ -41,7 +41,7 @@ its mirror; NULL travels as ""
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`read_view`](#read_view) (src/tab_internal.h:568).
+> **Inherited:** Documentation from [`read_view`](#read_view) (src/tab_internal.h:583).
 
 *Calls:* [`vck_links`](include.view_check.h.md#vck_links)
 
@@ -51,7 +51,7 @@ its mirror; NULL travels as ""
 
 ### `tests`
 
-`function` | [src/tab_view_in.c:162](../../src/tab_view_in.c#L162)
+`function` | [src/tab_view_in.c:166](../../src/tab_view_in.c#L166)
 
 ```c
 * here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed green. */ st = pv_append_image(v, heading, brk, text, (src != NULL) ? src : "", img_w,
@@ -71,7 +71,7 @@ its mirror; NULL travels as ""
 
 ### `layout`
 
-`function` | [src/tab_view_in.c:298](../../src/tab_view_in.c#L298)
+`function` | [src/tab_view_in.c:302](../../src/tab_view_in.c#L302)
 
 ```c
 * only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property. */ pv_set_box_pct(v, (int)bwpct, (int)b[36], (int)b[37], (int)b[38], (int)b[39]);
@@ -85,7 +85,7 @@ its mirror; NULL travels as ""
 
 ### `column`
 
-`function` | [src/tab_view_in.c:309](../../src/tab_view_in.c#L309)
+`function` | [src/tab_view_in.c:313](../../src/tab_view_in.c#L313)
 
 ```c
 * a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation as text runs. */ pv_set_container(v, (int)cid, (int)cdisp, (int)cgap, (int)cjust, (in

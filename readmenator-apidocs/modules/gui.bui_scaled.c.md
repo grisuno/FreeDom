@@ -114,6 +114,6 @@ On screen the resampled pixels are retained (spec/scaled_picture.md).
 | `dh` | `double` |  |  |
 | `nearest` | `int` |  |  |
 
-> **Inherited:** Documentation from [`bui_draw_picture`](#bui_draw_picture) (gui/bui_shared.h:702).
+> **Inherited:** Documentation from [`bui_draw_picture`](#bui_draw_picture) (gui/bui_shared.h:725).
 
 ---

@@ -60,7 +60,7 @@ On the window's thread.
 |---|---|---|---|
 | `g` | `xh_group *` |  |  |
 
-> **Inherited:** Documentation from [`ext_gate_set`](#ext_gate_set) (gui/bui_shared.h:257).
+> **Inherited:** Documentation from [`ext_gate_set`](#ext_gate_set) (gui/bui_shared.h:273).
 
 ---
 
@@ -110,7 +110,7 @@ Tells them how it ended: the HTTP status, or 0 when it failed.
 | `q` | `ext_req *` |  |  |
 | `status` | `int` |  |  |
 
-> **Inherited:** Documentation from [`ext_request_done`](#ext_request_done) (gui/bui_shared.h:261).
+> **Inherited:** Documentation from [`ext_request_done`](#ext_request_done) (gui/bui_shared.h:277).
 
 *Calls:* [`xh_gate_request`](src.ext_host.c.md#xh_gate_request)
 
@@ -143,7 +143,7 @@ On the transfer's thread, each hop.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ext_request_headers`](#ext_request_headers) (gui/bui_shared.h:282).
+> **Inherited:** Documentation from [`ext_request_headers`](#ext_request_headers) (gui/bui_shared.h:299).
 
 *Calls:* [`xh_gate_request`](src.ext_host.c.md#xh_gate_request)
 
@@ -169,7 +169,7 @@ Adds the origin of url to *list (owned, one a line) when headers empty its stora
 | `url` | `char *` |  |  |
 | `headers` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`storage_forget_note`](#storage_forget_note) (gui/bui_shared.h:286).
+> **Inherited:** Documentation from [`storage_forget_note`](#storage_forget_note) (gui/bui_shared.h:303).
 
 *Calls:* [`ck_clears`](include.cookie.h.md#ck_clears), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -208,7 +208,7 @@ int ext_hop(void *ctx, const char *from, const char *to, const char *method, lon
 
 ### `ext_response_judge`
 
-`function` | [gui/bui_webreq.c:176](../../gui/bui_webreq.c#L176)
+`function` | [gui/bui_webreq.c:180](../../gui/bui_webreq.c#L180)
 
 ```c
 wr_verdict ext_response_judge(ext_hdr_ask *h, sf_response *resp, char *to, size_t cap)
@@ -233,7 +233,7 @@ wr_verdict ext_response_judge(ext_hdr_ask *h, sf_response *resp, char *to, size_
 
 ### `ext_request_file`
 
-`function` | [gui/bui_webreq.c:207](../../gui/bui_webreq.c#L207)
+`function` | [gui/bui_webreq.c:211](../../gui/bui_webreq.c#L211)
 
 ```c
 char *ext_request_file(const wxs_store *wx, uint16_t ext, const char *url, size_t *len, const char **mime)
@@ -253,7 +253,7 @@ The file of ext's OWN package a redirect names, malloc'd; NULL for any other add
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`ext_request_file`](#ext_request_file) (gui/bui_shared.h:294).
+> **Inherited:** Documentation from [`ext_request_file`](#ext_request_file) (gui/bui_shared.h:311).
 
 ---
 

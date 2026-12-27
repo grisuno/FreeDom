@@ -1,51 +1,500 @@
-# Subsystem: gui (page 6 of 9)
+# Subsystem: gui (page 6 of 8)
 Previous: [KB_gui_p5.md](KB_gui_p5.md)
 
-## gui/bui_settings.c
-- Doc: hosts_refresh: } typedef struct host_pick { const char *want; const char **v; size_t n, cap; }...
-- Layer: infrastructure
-- Language: c
+## gui/bui_shared.h
+- Doc: ext_entry: void textsel_all(browser_window *w); void textsel_press(browser_window *w, double x...
+- Layer: utility
+- Language: h
 - Symbols:
-  - `settings_panel` (struct, line 15)
-  - `host_pick` (struct, line 56)
-  - `list_set` (function, line 43) `static hb_set *list_set(const browser_window *w, stp_list l)`
-  - `list_side` (function, line 44) `static hb_list list_side(stp_list l)`
-  - `list_window_id` (function, line 45) `static int list_window_id(stp_list l)`
-  - `hosts_free` (function, line 49) `static void hosts_free(struct settings_panel *p)`
-  - `pick_host` (function, line 58) `static int pick_host(void *ctx, const char *domain)`
-  - `by_name` (function, line 65) `static int by_name(const void *a, const void *b)`
-  - `hosts_refresh` (function, line 68) `static void hosts_refresh(browser_window *w)`
-  - `exts_refresh` (function, line 90) `static void exts_refresh(browser_window *w)`
-  - `settings_exts_changed` (function, line 105) `void settings_exts_changed(browser_window *w)`
-  - `identity_to_fields` (function, line 109) `static void identity_to_fields(browser_window *w)`
-  - `bit` (function, line 122) `static unsigned bit(stp_opt o, int on)`
-  - `panel_layout` (function, line 125) `static stp_layout *panel_layout(browser_window *w, cairo_t *cr)`
-  - `panel_layout_now` (function, line 173) `static stp_layout *panel_layout_now(browser_window *w)`
-  - `forget_history` (function, line 184) `static void forget_history(browser_window *w)`
-  - `toggle_option` (function, line 191) `static void toggle_option(browser_window *w, stp_opt o)`
-  - `edit_host` (function, line 229) `static void edit_host(browser_window *w, const char *host, int add)`
-  - `choose_engine` (function, line 249) `static void choose_engine(browser_window *w, int e)`
-  - `add_typed_host` (function, line 269) `static void add_typed_host(browser_window *w)`
-  - `field_number` (function, line 284) `static int field_number(const tf_field *f, double *v)`
-  - `save_identity` (function, line 293) `static void save_identity(browser_window *w)`
-  - `toggle_ext` (function, line 317) `static void toggle_ext(browser_window *w, size_t i)`
-  - `remove_ext` (function, line 325) `static void remove_ext(browser_window *w, size_t i)`
-  - `open_ext_options` (function, line 344) `static void open_ext_options(browser_window *w, size_t i)`
-  - `install_picked` (function, line 355) `static void install_picked(browser_window *w, const picker_for *who, char **paths, size_t n)`
-  - `activate` (function, line 367) `static void activate(browser_window *w, stp_act act, int arg)`
-  - `settings_free` (function, line 425) `void settings_free(browser_window *w)`
-  - `settings_open` (function, line 433) `int settings_open(browser_window *w, const char *query)`
-  - `settings_field` (function, line 451) `tf_field *settings_field(browser_window *w)`
-  - `settings_field_changed` (function, line 456) `void settings_field_changed(browser_window *w)`
-  - `settings_press` (function, line 463) `void settings_press(browser_window *w, double x, double y)`
-  - `settings_hover` (function, line 475) `int settings_hover(browser_window *w, double x, double y)`
-  - `settings_focus_search` (function, line 482) `void settings_focus_search(browser_window *w)`
-  - `settings_key` (function, line 489) `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
-  - `settings_paint` (function, line 520) `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
-  - `settings_page` (function, line 3) `* rectangle comes from settings_page (pure);`
-  - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
-  - `SET_NOTE_MAX` (macro, line 13) `#define SET_NOTE_MAX`
-- Depends on: `gui/bui_shared.h`, `include/freedom_build.h`
-
+  - `ext_entry` (struct, line 54)
+  - `panel_ui` (struct, line 128)
+  - `ext_req` (struct, line 265)
+  - `ext_hdr_ask` (struct, line 279)
+  - `grid_cell` (struct, line 535)
+  - `repl_fx` (struct, line 793)
+  - `flow_fade` (struct, line 880)
+  - `doc_hit` (struct, line 1080)
+  - `measure_local` (struct, line 1127)
+  - `picker_for` (struct, line 1246)
+  - `addons_removed` (enum, line 55)
+  - `dir` (type_alias, line 54) `typedef struct ext_entry { char dir[PATH_MAX];`
+  - `row_span` (type_alias, line 535) `typedef struct grid_cell { int col, col_span, row, row_span;`
+  - `alpha` (type_alias, line 880) `typedef struct flow_fade { double alpha;`
+  - `doc_pane` (type_alias, line 1079) `typedef struct doc_pane doc_pane;`
+  - `node` (type_alias, line 1080) `typedef struct doc_hit { dom_node_id node;`
+  - `uid` (type_alias, line 1246) `typedef struct picker_for { uint32_t uid;`
+  - `now_ms` (function, line 12) `uint64_t now_ms(void);`
+  - `apply_theme` (function, line 13) `void apply_theme(browser_window *w);`
+  - `apply_zoom` (function, line 14) `void apply_zoom(browser_window *w);`
+  - `ensure_buffer` (function, line 16) `int ensure_buffer(browser_window *w);`
+  - `read_file` (function, line 17) `char *read_file(const char *path, size_t *out_len);`
+  - `read_file_bounded` (function, line 18) `uint8_t *read_file_bounded(const char *path, size_t cap, size_t *out_len);`
+  - `build_file_origin` (function, line 19) `int build_file_origin(const char *path_or_url, char *out, size_t outsz);`
+  - `sites_start` (function, line 20) `void sites_start(browser_window *w);`
+  - `sites_move` (function, line 21) `int sites_move(browser_window *w, int seal);`
+  - `build_impersonate_optin` (function, line 22) `int build_impersonate_optin(void);`
+  - `freedom_write_dir` (function, line 23) `int freedom_write_dir(char *out, size_t cap);`
+  - `aa_commit` (function, line 24) `void aa_commit(browser_window *w);`
+  - `add_current_host_to_list` (function, line 25) `int add_current_host_to_list(browser_window *w, int sel);`
+  - `host_list_edit` (function, line 26) `int host_list_edit(browser_window *w, int sel, const char *host, int add);`
+  - `http_cache_enable` (function, line 27) `void http_cache_enable(browser_window *w, int on);`
+  - `clipboard_set` (function, line 29) `void clipboard_set(browser_window *w, const char *text);`
+  - `clipboard_set_image` (function, line 30) `void clipboard_set_image(browser_window *w, cairo_surface_t *s);`
+  - `save_download` (function, line 32) `void save_download(browser_window *w, const char *url, const char *bytes, size_t len, const char *ctype, const char...`
+  - `image_save_png` (function, line 33) `void image_save_png(browser_window *w, cairo_surface_t *s);`
+  - `png_encode` (function, line 34) `int png_encode(cairo_surface_t *s, char **out, size_t *len);`
+  - `clipboard_from_page` (function, line 35) `void clipboard_from_page(browser_window *w, const tab_page *page);`
+  - `textsel_free` (function, line 38) `void textsel_free(browser_window *w);`
+  - `textsel_clear` (function, line 39) `void textsel_clear(browser_window *w);`
+  - `textsel_all` (function, line 40) `void textsel_all(browser_window *w);`
+  - `textsel_press` (function, line 41) `void textsel_press(browser_window *w, double x, double y, int shift);`
+  - `textsel_cancel_press` (function, line 42) `void textsel_cancel_press(browser_window *w);`
+  - `textsel_motion` (function, line 43) `int textsel_motion(browser_window *w, double x, double y);`
+  - `textsel_release` (function, line 44) `int textsel_release(browser_window *w);`
+  - `textsel_step` (function, line 45) `int textsel_step(browser_window *w);`
+  - `textsel_over_text` (function, line 46) `int textsel_over_text(browser_window *w, double x, double y);`
+  - `textsel_sync` (function, line 47) `void textsel_sync(browser_window *w);`
+  - `textsel_text` (function, line 48) `const char *textsel_text(browser_window *w, size_t *len);`
+  - `textsel_paint_frag` (function, line 49) `void textsel_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f, double fx, double ry, double rh...`
+  - `addons_list` (function, line 56) `size_t addons_list(browser_window *w, ext_entry *out, size_t cap);`
+  - `addons_enable` (function, line 57) `int addons_enable(browser_window *w, const ext_entry *e, int on);`
+  - `addons_offer` (function, line 61) `int addons_offer(browser_window *w, const char *url, char *bytes, size_t len, const char **why);`
+  - `addons_offer_file` (function, line 62) `int addons_offer_file(browser_window *w, const char *path, const char **why);`
+  - `addons_from_page` (function, line 63) `void addons_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page);`
+  - `addons_deliver` (function, line 64) `int addons_deliver(browser_window *w, fetch_job *j);`
+  - `addons_press` (function, line 65) `int addons_press(browser_window *w, double x, double y);`
+  - `addons_hover` (function, line 66) `int addons_hover(browser_window *w, double x, double y);`
+  - `addons_escape` (function, line 67) `int addons_escape(browser_window *w);`
+  - `addons_step` (function, line 68) `int addons_step(browser_window *w, uint64_t now);`
+  - `addons_arm_wait` (function, line 69) `int addons_arm_wait(const browser_window *w, uint64_t now);`
+  - `addons_paint` (function, line 70) `void addons_paint(cairo_t *cr, browser_window *w);`
+  - `addons_free` (function, line 71) `void addons_free(browser_window *w);`
+  - `addons_store_state` (function, line 72) `int addons_store_state(const browser_window *w);`
+  - `addons_store_click` (function, line 73) `void addons_store_click(browser_window *w);`
+  - `addon_launch` (function, line 74) `nt_token *addon_launch(browser_window *w, const char *url);`
+  - `settings_open` (function, line 77) `int settings_open(browser_window *w, const char *query);`
+  - `settings_free` (function, line 78) `void settings_free(browser_window *w);`
+  - `settings_exts_changed` (function, line 79) `void settings_exts_changed(browser_window *w);`
+  - `settings_paint` (function, line 80) `void settings_paint(cairo_t *cr, browser_window *w, double top, double h);`
+  - `settings_press` (function, line 81) `void settings_press(browser_window *w, double x, double y);`
+  - `settings_hover` (function, line 82) `int settings_hover(browser_window *w, double x, double y);`
+  - `settings_key` (function, line 83) `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);`
+  - `settings_focus_search` (function, line 84) `void settings_focus_search(browser_window *w);`
+  - `settings_field` (function, line 85) `tf_field *settings_field(browser_window *w);`
+  - `settings_field_changed` (function, line 86) `void settings_field_changed(browser_window *w);`
+  - `marks_refresh` (function, line 90) `void marks_refresh(browser_window *w);`
+  - `logs_note` (function, line 91) `const char *logs_note(char *out, size_t cap);`
+  - `bookmarks_forget` (function, line 92) `int bookmarks_forget(browser_window *w);`
+  - `bookmarks_load` (function, line 93) `void bookmarks_load(browser_window *w);`
+  - `bookmarks_free` (function, line 94) `void bookmarks_free(browser_window *w);`
+  - `bookmarks_open` (function, line 95) `int bookmarks_open(browser_window *w, int history);`
+  - `bookmarks_paint` (function, line 96) `void bookmarks_paint(cairo_t *cr, browser_window *w, double top, double h);`
+  - `bookmarks_press` (function, line 97) `void bookmarks_press(browser_window *w, double x, double y);`
+  - `bookmarks_open_background` (function, line 98) `int bookmarks_open_background(browser_window *w, double x, double y);`
+  - `bookmarks_hover` (function, line 99) `int bookmarks_hover(browser_window *w, double x, double y);`
+  - `bookmarks_key` (function, line 100) `int bookmarks_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);`
+  - `bookmarks_focus_search` (function, line 101) `void bookmarks_focus_search(browser_window *w);`
+  - `bookmarks_field` (function, line 102) `tf_field *bookmarks_field(browser_window *w);`
+  - `bookmarks_field_changed` (function, line 103) `void bookmarks_field_changed(browser_window *w);`
+  - `star_shown` (function, line 104) `int star_shown(const browser_window *w);`
+  - `star_open` (function, line 105) `void star_open(browser_window *w);`
+  - `star_close` (function, line 106) `void star_close(browser_window *w);`
+  - `star_press` (function, line 107) `int star_press(browser_window *w, double x, double y);`
+  - `star_hover` (function, line 108) `int star_hover(browser_window *w, double x, double y);`
+  - `star_key` (function, line 109) `int star_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);`
+  - `star_paint` (function, line 110) `void star_paint(cairo_t *cr, browser_window *w);`
+  - `star_field` (function, line 111) `tf_field *star_field(browser_window *w);`
+  - `star_field_changed` (function, line 112) `void star_field_changed(browser_window *w);`
+  - `unlock_run` (function, line 116) `int unlock_run(browser_window *w, const char *dir);`
+  - `unlock_paint` (function, line 117) `void unlock_paint(cairo_t *cr, browser_window *w);`
+  - `unlock_press` (function, line 118) `void unlock_press(browser_window *w, uint32_t serial);`
+  - `unlock_hover` (function, line 119) `void unlock_hover(browser_window *w);`
+  - `unlock_key` (function, line 120) `void unlock_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);`
+  - `unlock_field` (function, line 121) `tf_field *unlock_field(browser_window *w);`
+  - `key_repeat_stop` (function, line 122) `void key_repeat_stop(browser_window *w);`
+  - `lock_now` (function, line 123) `void lock_now(browser_window *w);`
+  - `lock_used` (function, line 124) `int lock_used(browser_window *w);`
+  - `lock_step` (function, line 125) `int lock_step(browser_window *w);`
+  - `panel_measure` (function, line 134) `double panel_measure(void *ctx, const char *s, size_t n, stp_font f);`
+  - `panel_focus` (function, line 135) `void panel_focus(panel_ui *p, int act, int arg, int ring);`
+  - `panel_caret` (function, line 136) `void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x);`
+  - `panel_point` (function, line 137) `int panel_point(browser_window *w, panel_ui *p, const stp_item *it);`
+  - `panel_edit` (function, line 138) `int panel_edit(tf_field *f, xkb_keysym_t sym, const char *utf8, int n);`
+  - `panel_reveal` (function, line 139) `void panel_reveal(browser_window *w, const panel_ui *p, const stp_layout *l);`
+  - `panel_items` (function, line 140) `void panel_items(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l);`
+  - `panel_page` (function, line 141) `void panel_page(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l, double top, double h);`
+  - `panel_shown` (function, line 143) `int panel_shown(const browser_window *w);`
+  - `panel_paint` (function, line 144) `void panel_paint(cairo_t *cr, browser_window *w, double top, double h);`
+  - `panel_press` (function, line 145) `void panel_press(browser_window *w, double x, double y);`
+  - `panel_hover` (function, line 146) `int panel_hover(browser_window *w, double x, double y);`
+  - `panel_key` (function, line 147) `int panel_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl);`
+  - `panel_focus_search` (function, line 148) `void panel_focus_search(browser_window *w);`
+  - `panel_field` (function, line 149) `tf_field *panel_field(browser_window *w);`
+  - `panel_field_changed` (function, line 150) `void panel_field_changed(browser_window *w);`
+  - `load_favorites` (function, line 152) `void load_favorites(browser_window *w);`
+  - `omni_refresh` (function, line 153) `void omni_refresh(browser_window *w);`
+  - `profile_sync` (function, line 154) `void profile_sync(browser_window *w);`
+  - `remember_visit` (function, line 155) `void remember_visit(browser_window *w, const char *url);`
+  - `bookmark_star_state` (function, line 156) `int bookmark_star_state(const browser_window *w);`
+  - `page_listable_host` (function, line 158) `int page_listable_host(const browser_window *w, char *host, size_t cap);`
+  - `site_trusted` (function, line 159) `int site_trusted(const browser_window *w, const char *host);`
+  - `site_trust` (function, line 162) `int site_trust(browser_window *w, const char *host, int on);`
+  - `host_list_ensure` (function, line 163) `int host_list_ensure(browser_window *w, int sel, const char *host, int *added);`
+  - `init_net_config` (function, line 164) `void init_net_config(browser_window *w);`
+  - `is_https_url` (function, line 165) `int is_https_url(const char *s);`
+  - `is_overlay_http_url` (function, line 166) `int is_overlay_http_url(const char *s);`
+  - `host_from_url` (function, line 167) `int host_from_url(const char *url, char *out, size_t outsz);`
+  - `toggle_fullscreen` (function, line 169) `void toggle_fullscreen(browser_window *w, int video);`
+  - `fullscreen_escape` (function, line 170) `int fullscreen_escape(browser_window *w);`
+  - `fullscreen_from_page` (function, line 171) `void fullscreen_from_page(browser_window *w, uint32_t uid, const char *url, const tab_page *page);`
+  - `fullscreen_configured` (function, line 172) `void fullscreen_configured(browser_window *w, int width, int height, int on);`
+  - `fullscreen_step` (function, line 173) `int fullscreen_step(browser_window *w);`
+  - `viewport_step` (function, line 174) `int viewport_step(browser_window *w);`
+  - `fullscreen_pointer` (function, line 175) `void fullscreen_pointer(browser_window *w);`
+  - `chrome_hidden` (function, line 176) `int chrome_hidden(const browser_window *w);`
+  - `input_is_editable` (function, line 177) `int input_is_editable(int input_type);`
+  - `free_images` (function, line 178) `void free_images(browser_window *w);`
+  - `find_image` (function, line 179) `const ui_image *find_image(const browser_window *w, const char *href);`
+  - `free_bg_images` (function, line 180) `void free_bg_images(browser_window *w);`
+  - `find_bg_image` (function, line 181) `const ui_bg_image *find_bg_image(const browser_window *w, const char *url);`
+  - `repl_edges_x` (function, line 183) `double repl_edges_x(const repl_edges *e);`
+  - `repl_edges_y` (function, line 184) `double repl_edges_y(const repl_edges *e);`
+  - `set_packed_rgba` (function, line 185) `void set_packed_rgba(cairo_t *cr, int col);`
+  - `paint_replaced_frame` (function, line 186) `void paint_replaced_frame(cairo_t *cr, const browser_window *w, const rd_block *b, const repl_edges *e, double x...`
+  - `repl_picture_clip` (function, line 188) `void repl_picture_clip(cairo_t *cr, const rd_doc *doc, const rd_block *b, const repl_edges *e, double x, double y...`
+  - `image_min_width` (function, line 190) `double image_min_width(const rd_doc *doc, const rd_block *blk);`
+  - `image_display_size` (function, line 191) `int image_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh);`
+  - `image_is_alt_text` (function, line 193) `int image_is_alt_text(const rd_block *blk);`
+  - `image_alt_flows` (function, line 194) `int image_alt_flows(const browser_window *w, const rd_block *blk, double box_w);`
+  - `placeholder_display_size` (function, line 195) `int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w, double *dw, double *dh);`
+  - `rebuild_inputs` (function, line 197) `void rebuild_inputs(browser_window *w);`
+  - `refresh_inputs` (function, line 198) `void refresh_inputs(browser_window *w, const rd_doc *old_doc);`
+  - `find_input_state` (function, line 199) `ui_input_state *find_input_state(browser_window *w, const rd_block *blk);`
+  - `key_sym_to_js_key` (function, line 200) `const char *key_sym_to_js_key(xkb_keysym_t sym);`
+  - `key_sym_to_keycode` (function, line 201) `int key_sym_to_keycode(xkb_keysym_t sym);`
+  - `set_fg_packed` (function, line 203) `void set_fg_packed(cairo_t *cr, int fg);`
+  - `field_state_free` (function, line 204) `void field_state_free(ui_input_state *st);`
+  - `field_states_free` (function, line 205) `void field_states_free(ui_input_state *st, size_t n);`
+  - `field_focused` (function, line 206) `ui_input_state *field_focused(const browser_window *w);`
+  - `field_paint` (function, line 207) `void field_paint(cairo_t *cr, browser_window *w, const rd_block *b, int focused, int author_face, field_box f);`
+  - `field_paste` (function, line 208) `int field_paste(browser_window *w, const char *text, size_t len);`
+  - `field_selected` (function, line 209) `char *field_selected(const browser_window *w);`
+  - `field_cut` (function, line 210) `void field_cut(browser_window *w);`
+  - `field_select_all` (function, line 211) `void field_select_all(browser_window *w);`
+  - `field_key` (function, line 212) `int field_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift);`
+  - `field_press` (function, line 213) `void field_press(browser_window *w, double x, double y, int shift);`
+  - `field_motion` (function, line 214) `int field_motion(browser_window *w, double x, double y);`
+  - `field_release` (function, line 215) `void field_release(browser_window *w);`
+  - `field_wheel` (function, line 216) `int field_wheel(browser_window *w, double x, double y, double dy);`
+  - `dispatch_key` (function, line 217) `void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *text);`
+  - `set_doc` (function, line 218) `void set_doc(browser_window *w, rd_doc *d);`
+  - `clear_doc` (function, line 219) `void clear_doc(browser_window *w);`
+  - `load_requests_reset` (function, line 220) `void load_requests_reset(browser_window *w);`
+  - `set_cache` (function, line 221) `void set_cache(browser_window *w, char *html, size_t len, const char *top);`
+  - `img_css_w` (function, line 222) `uint32_t img_css_w(const tab_image *img);`
+  - `img_css_h` (function, line 223) `uint32_t img_css_h(const tab_image *img);`
+  - `surface_from_pixels` (function, line 224) `cairo_surface_t *surface_from_pixels(const tab_image *img);`
+  - `apply_auth` (function, line 226) `void apply_auth(const browser_window *w, const char *url, sf_config *cfg);`
+  - `page_policy_host` (function, line 234) `int page_policy_host(const browser_window *w, char *out, size_t cap);`
+  - `page_host_allowlisted` (function, line 235) `int page_host_allowlisted(const browser_window *w);`
+  - `apply_operator_override` (function, line 237) `void apply_operator_override(sf_config *cfg);`
+  - `net_ctx_lock` (function, line 239) `void net_ctx_lock(browser_window *w);`
+  - `net_ctx_unlock` (function, line 240) `void net_ctx_unlock(browser_window *w);`
+  - `gui_ext_fetch` (function, line 241) `int gui_ext_fetch(void *vw, const char *page, int (*stop)(void *), void *stop_ctx, const char *method, const char...`
+  - `gui_subresource_fetch` (function, line 244) `int gui_subresource_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+  - `gui_net_ctx_free` (function, line 248) `void gui_net_ctx_free(void *p);`
+  - `gui_net_ctx_new` (function, line 249) `gui_net_ctx *gui_net_ctx_new(browser_window *w);`
+  - `gui_net_ctx_retire` (function, line 250) `void gui_net_ctx_retire(gui_net_ctx *c);`
+  - `gui_async_fetch` (function, line 251) `int gui_async_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+  - `gui_image_fetch` (function, line 255) `int gui_image_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+  - `gui_image_fetch_bg` (function, line 259) `int gui_image_fetch_bg(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+  - `ext_gate_set` (function, line 273) `void ext_gate_set(xh_group *g);`
+  - `ext_request_done` (function, line 277) `void ext_request_done(ext_req *q, int status);`
+  - `ext_request_headers` (function, line 299) `size_t ext_request_headers(void *ctx, const char *url, const char *method, const char *lines, char *out, size_t cap);`
+  - `storage_forget_note` (function, line 303) `void storage_forget_note(char **list, const char *url, const char *headers);`
+  - `ext_hop` (function, line 304) `int ext_hop(void *ctx, const char *from, const char *to, const char *method, long code, const char *headers);`
+  - `net_host_refused` (function, line 306) `int net_host_refused(browser_window *w, const int *alive, const char *url, int page_trusted);`
+  - `ext_request_file` (function, line 311) `char *ext_request_file(const wxs_store *wx, uint16_t ext, const char *url, size_t *len, const char **mime);`
+  - `prepare_fetch` (function, line 313) `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg, fetch_prep *pr);`
+  - `fetch_job_free` (function, line 315) `void fetch_job_free(fetch_job *j);`
+  - `nav_supersede` (function, line 316) `void nav_supersede(browser_window *w);`
+  - `fetch_launch` (function, line 317) `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg, int allowlisted, int is_post, const void...`
+  - `memo_surface_free` (function, line 320) `void memo_surface_free(void *v);`
+  - `is_frame_href` (function, line 321) `int is_frame_href(const char *href);`
+  - `is_canvas_href` (function, line 322) `int is_canvas_href(const char *href);`
+  - `fill_canvas_slot` (function, line 323) `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot);`
+  - `image_ask` (function, line 324) `void image_ask(browser_window *w, const char *href, int *state);`
+  - `load_images` (function, line 325) `void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx, int defer);`
+  - `load_bg_images` (function, line 327) `void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx, int lazy);`
+  - `page_js_host_allowlisted` (function, line 329) `int page_js_host_allowlisted(const browser_window *w);`
+  - `compute_page_js` (function, line 330) `int compute_page_js(const browser_window *w);`
+  - `page_trusted` (function, line 331) `int page_trusted(const browser_window *w);`
+  - `gui_seed_extensions` (function, line 334) `void gui_seed_extensions(browser_window *w, tab *t, const char *url, int popup);`
+  - `seed_page_storage` (function, line 335) `void seed_page_storage(browser_window *w, tab *t, int trusted);`
+  - `collect_page_storage` (function, line 336) `void collect_page_storage(browser_window *w, const tab_page *page);`
+  - `live_release` (function, line 337) `void live_release(page_live *l);`
+  - `close_page_worker` (function, line 338) `void close_page_worker(browser_window *w);`
+  - `drop_repl_worker` (function, line 339) `void drop_repl_worker(browser_window *w);`
+  - `gui_viewport_w` (function, line 340) `int gui_viewport_w(const browser_window *w);`
+  - `gui_viewport_h` (function, line 341) `int gui_viewport_h(const browser_window *w);`
+  - `schedule_js_tick` (function, line 342) `void schedule_js_tick(browser_window *w, int next_ms);`
+  - `fonts_drop` (function, line 343) `void fonts_drop(pgl_fonts *f);`
+  - `fonts_from_page` (function, line 344) `void fonts_from_page(browser_window *w, const tab_page *page);`
+  - `fonts_grow` (function, line 345) `void fonts_grow(browser_window *w);`
+  - `fonts_sync` (function, line 346) `void fonts_sync(browser_window *w);`
+  - `page_leave` (function, line 347) `void page_leave(browser_window *w);`
+  - `show_images` (function, line 348) `void show_images(browser_window *w);`
+  - `render_apply` (function, line 349) `void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep);`
+  - `render_current_ex` (function, line 350) `void render_current_ex(browser_window *w, int allow_js_nav);`
+  - `load_launch` (function, line 351) `int load_launch(browser_window *w, fetch_job *j);`
+  - `render_current` (function, line 352) `void render_current(browser_window *w);`
+  - `show_busy` (function, line 353) `void show_busy(browser_window *w);`
+  - `show_fetch_error` (function, line 354) `void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted);`
+  - `identity_commit` (function, line 356) `void identity_commit(browser_window *w);`
+  - `identity_load` (function, line 357) `void identity_load(browser_window *w);`
+  - `do_load` (function, line 358) `void do_load(browser_window *w, const char *url);`
+  - `tab_save` (function, line 359) `void tab_save(browser_window *w);`
+  - `tab_restore` (function, line 360) `void tab_restore(browser_window *w);`
+  - `tabs_sleep` (function, line 361) `void tabs_sleep(browser_window *w);`
+  - `tab_wake` (function, line 362) `void tab_wake(browser_window *w);`
+  - `tab_ctx_release` (function, line 363) `void tab_ctx_release(tab_ctx *c);`
+  - `tab_switch` (function, line 364) `void tab_switch(browser_window *w, int idx);`
+  - `tab_new` (function, line 365) `void tab_new(browser_window *w, const char *url);`
+  - `tab_new_as` (function, line 367) `void tab_new_as(browser_window *w, const char *url, uint32_t uid);`
+  - `uitab_close` (function, line 368) `void uitab_close(browser_window *w, int idx);`
+  - `tab_move` (function, line 370) `void tab_move(browser_window *w, int from, int to);`
+  - `tab_drag_motion` (function, line 371) `void tab_drag_motion(browser_window *w);`
+  - `tab_title` (function, line 372) `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap);`
+  - `toolbar_top` (function, line 373) `double toolbar_top(const browser_window *w);`
+  - `content_geometry` (function, line 374) `void content_geometry(const browser_window *w, double *top, double *height);`
+  - `page_gutter` (function, line 375) `double page_gutter(const browser_window *w);`
+  - `content_margin_x` (function, line 376) `double content_margin_x(const browser_window *w);`
+  - `content_width` (function, line 377) `double content_width(const browser_window *w);`
+  - `html_center_offset` (function, line 378) `double html_center_offset(const browser_window *w);`
+  - `content_left` (function, line 379) `double content_left(const browser_window *w);`
+  - `scrollbar_metrics` (function, line 380) `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y, double *track_h, double *thumb_y...`
+  - `scrollbar_drag_to` (function, line 382) `void scrollbar_drag_to(browser_window *w);`
+  - `draw_scrollbar` (function, line 383) `void draw_scrollbar(cairo_t *cr, browser_window *w);`
+  - `scrollbar_hot` (function, line 384) `int scrollbar_hot(const browser_window *w);`
+  - `resize_edge_at` (function, line 385) `uint32_t resize_edge_at(const browser_window *w, double x, double y);`
+  - `hot_actionable` (function, line 387) `int hot_actionable(const browser_window *w, ui_hot hot);`
+  - `rc_float_bottom` (function, line 389) `double rc_float_bottom(const rc_state *s);`
+  - `rc_float_clear` (function, line 390) `void rc_float_clear(rc_state *s);`
+  - `rc_box_is_open` (function, line 391) `int rc_box_is_open(const rc_state *s, int block_id);`
+  - `caption_note` (function, line 395) `void caption_note(const rc_layout *L, rc_state *s, const rc_open_box *cap, double bottom);`
+  - `caption_place` (function, line 396) `void caption_place(rc_layout *L, const rc_open_box *tbl);`
+  - `rc_float_band` (function, line 397) `void rc_float_band(const rc_state *s, double y, double h, double ctx_left, double avail, double *l, double *r);`
+  - `rc_float_next` (function, line 399) `double rc_float_next(const rc_state *s, double y);`
+  - `rc_float_clear_side` (function, line 400) `int rc_float_clear_side(rc_state *s, int clear, double margin);`
+  - `rc_clear_before` (function, line 401) `void rc_clear_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, const rd_block *b, int stop_at);`
+  - `root_cap` (function, line 404) `double root_cap(const rd_doc *doc);`
+  - `line_limit` (function, line 405) `double line_limit(const rc_state *s, double content_w);`
+  - `spend_last_margin` (function, line 406) `void spend_last_margin(rc_state *s, double top);`
+  - `rc_free` (function, line 407) `void rc_free(rc_layout *L);`
+  - `snap_to_device` (function, line 408) `void snap_to_device(cairo_t *cr, double *x, double *y, double *w, double *h);`
+  - `print_layout` (function, line 409) `void print_layout(FILE *fp, const rd_doc *doc, const rc_layout *Lp, double content_w);`
+  - `rc_add_box` (function, line 410) `rc_box *rc_add_box(rc_layout *L);`
+  - `rc_add_frag` (function, line 411) `rc_frag *rc_add_frag(rc_layout *L);`
+  - `drop_rows_past` (function, line 414) `void drop_rows_past(rc_layout *L, size_t row0, size_t box0, double bottom);`
+  - `clamp_lines` (function, line 415) `void clamp_lines(rc_layout *L, rc_state *s, size_t row0, size_t box0, int lines, double right);`
+  - `rc_add_row` (function, line 416) `rc_row *rc_add_row(rc_layout *L);`
+  - `content_font_ex` (function, line 417) `void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh, int local);`
+  - `content_font` (function, line 419) `void content_font(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh);`
+  - `set_rgb_alpha` (function, line 421) `void set_rgb_alpha(cairo_t *cr, ui_rgb c, int opacity);`
+  - `utf8_clen` (function, line 422) `size_t utf8_clen(const char *s, size_t n);`
+  - `measure_slice` (function, line 423) `double measure_slice(cairo_t *cr, const char *s, size_t n);`
+  - `draw_slice` (function, line 424) `void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n);`
+  - `frag_styled` (function, line 425) `int frag_styled(const rc_frag *f);`
+  - `styled_advance` (function, line 426) `double styled_advance(cairo_t *cr, const rc_frag *f);`
+  - `styled_draw` (function, line 427) `void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f);`
+  - `block_style` (function, line 428) `void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb...`
+  - `block_margins` (function, line 430) `void block_margins(const ui_theme *th, const rd_block *b, double cb_w, double *top_px, double *bottom_px);`
+  - `break_line` (function, line 433) `void break_line(rc_layout *L, rc_state *s, const ui_theme *th);`
+  - `end_line_before` (function, line 436) `void end_line_before(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc, const rd_block *b);`
+  - `leave_inline_box` (function, line 437) `void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id);`
+  - `line_note_box` (function, line 438) `void line_note_box(rc_state *s, double asc, double desc, double lead);`
+  - `is_picture` (function, line 442) `int is_picture(const rd_block *b);`
+  - `strut_extents` (function, line 443) `int strut_extents(cairo_t *cr, const ui_theme *th, const rd_block *b, double *up, double *down);`
+  - `line_note_strut` (function, line 445) `void line_note_strut(cairo_t *cr, rc_state *s, const ui_theme *th, const rd_block *b);`
+  - `flush_line` (function, line 446) `void flush_line(rc_layout *L, rc_state *s, const ui_theme *th);`
+  - `open_line_height` (function, line 447) `double open_line_height(const rc_state *s, const ui_theme *th);`
+  - `open_line` (function, line 448) `void open_line(rc_layout *L, rc_state *s);`
+  - `flow_emit_frag` (function, line 449) `void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *text, size_t len, double width...`
+  - `flow_smallcaps_word` (function, line 454) `double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *w, size_t...`
+  - `svg_intrinsic_size` (function, line 461) `void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h);`
+  - `svg_pct_height` (function, line 462) `int svg_pct_height(const rd_doc *doc, const rd_block *b);`
+  - `replaced_is_inline_level` (function, line 463) `int replaced_is_inline_level(const rc_state *s, const rd_block *b);`
+  - `line_mate_box` (function, line 464) `int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align);`
+  - `replaced_opens_inline_line` (function, line 465) `size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end);`
+  - `place_inline_replaced` (function, line 466) `int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th, const browser_window *w, const...`
+  - `shift_relative_images` (function, line 469) `void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w);`
+  - `emit_replaced_row` (function, line 470) `int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+  - `block_text_style` (function, line 473) `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b, double *size, int *bold, int...`
+  - `flow_text_block` (function, line 476) `void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+  - `flow_nested_block` (function, line 479) `void flow_nested_block(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+  - `css_align_to_bt` (function, line 482) `int css_align_to_bt(int align_kw);`
+  - `box_edge_px` (function, line 483) `double box_edge_px(int wpx);`
+  - `box_pad_px` (function, line 484) `double box_pad_px(int px_val, int pct_pm, double cb_w);`
+  - `box_min_width` (function, line 485) `double box_min_width(const pv_box_def *d, double cb_w);`
+  - `rc_box_copy_decoration` (function, line 486) `void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def);`
+  - `nested_wrap_outer` (function, line 487) `double nested_wrap_outer(const rd_doc *doc, int child_cid, int item_box, int outer_box, double inner);`
+  - `container_box_of` (function, line 492) `int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid);`
+  - `empty_atom_outer_w` (function, line 493) `double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk);`
+  - `measure_cell_w` (function, line 494) `double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t...`
+  - `balanced_wrap_width` (function, line 496) `double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_block *b, double W);`
+  - `measure_float_lines_w` (function, line 500) `double measure_float_lines_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `measure_inner_w` (function, line 502) `double measure_inner_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `run_cap_in_box` (function, line 506) `double run_cap_in_box(const rc_state *s, const rd_doc *doc, const rd_block *b, double avail_w);`
+  - `run_width_cap` (function, line 507) `double run_width_cap(const rd_block *b, double avail_w);`
+  - `def_width_cap` (function, line 508) `double def_width_cap(const pv_box_def *d, double avail_w);`
+  - `def_declared_width` (function, line 509) `double def_declared_width(const pv_box_def *d, double avail_w);`
+  - `cont_gap_px` (function, line 510) `double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const pv_cont_def...`
+  - `item_least_w` (function, line 512) `double item_least_w(const item_sides *sd);`
+  - `item_row_base` (function, line 513) `double item_row_base(const rd_doc *doc, const item_sides *sd, double content_w);`
+  - `item_declared_basis` (function, line 514) `double item_declared_basis(const rd_doc *doc, const item_sides *sd, double content_w);`
+  - `cont_bound_box` (function, line 516) `int cont_bound_box(const rd_doc *doc, const pv_cont_def *cd, size_t b0, size_t b1);`
+  - `nested_cont_basis` (function, line 517) `double nested_cont_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `flex_item_basis` (function, line 521) `double flex_item_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `cap_outer_w` (function, line 525) `double cap_outer_w(double v, const pv_box_def *d, double edges, double margins);`
+  - `item_min_contribution` (function, line 526) `double item_min_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t k...`
+  - `box_min_content_w` (function, line 529) `double box_min_content_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `item_max_contribution` (function, line 531) `double item_max_contribution(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t k...`
+  - `grid_item_cell` (function, line 536) `void grid_item_cell(const rd_doc *doc, size_t b0, int cid, grid_cell *out);`
+  - `grid_flow_columns` (function, line 539) `void grid_flow_columns(const pv_cont_def *cd, grid_cell *cell, size_t n);`
+  - `grid_solve_columns` (function, line 542) `double grid_solve_columns(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const...`
+  - `grid_intrinsic_w` (function, line 547) `double grid_intrinsic_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `flex_item_min_main` (function, line 550) `double flex_item_min_main(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `box_declared_content_w` (function, line 554) `double box_declared_content_w(const pv_box_def *d);`
+  - `item_segment_end` (function, line 555) `size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid, int *seg_cont);`
+  - `measure_flow` (function, line 556) `int measure_flow(const rd_doc *doc, size_t b0, size_t b1, int root);`
+  - `cont_next_item` (function, line 557) `int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e);`
+  - `empty_atom_continues_line` (function, line 558) `int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);`
+  - `close_top_box` (function, line 559) `void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th);`
+  - `grow_record` (function, line 560) `void grow_record(rc_layout *L, const rc_grow_cont *c, const rc_grow_item *items);`
+  - `grow_container` (function, line 563) `int grow_container(rc_layout *L, int cont_id, double extra, unsigned depth);`
+  - `fit_container` (function, line 568) `double fit_container(rc_layout *L, int cont_id, double H, unsigned depth);`
+  - `icon_atom_box` (function, line 569) `int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);`
+  - `text_atom_continues_line` (function, line 570) `int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);`
+  - `atom_opens_line` (function, line 571) `int atom_opens_line(const rd_doc *doc, size_t i);`
+  - `item_at_level` (function, line 572) `int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);`
+  - `child_cont_at_level` (function, line 573) `int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);`
+  - `item_child_cont` (function, line 576) `int item_child_cont(const rd_doc *doc, size_t b0, size_t b1, int cid);`
+  - `cont_in_view` (function, line 577) `int cont_in_view(const rd_doc *doc, int cid);`
+  - `root_cont_of` (function, line 578) `int root_cont_of(const rd_doc *doc, int cid);`
+  - `collapse_into_parent` (function, line 579) `int collapse_into_parent(rc_layout *L, rc_state *s, double mt);`
+  - `box_under` (function, line 580) `int box_under(const rd_doc *doc, int child, int anc);`
+  - `box_inside_item` (function, line 582) `int box_inside_item(const rd_doc *doc, int bid, int cbox);`
+  - `root_cont_in` (function, line 583) `int root_cont_in(const rd_doc *doc, int cid, int float_box);`
+  - `item_order_at` (function, line 584) `int item_order_at(const rd_doc *doc, size_t b0, int cid);`
+  - `block_leaves_flow` (function, line 585) `int block_leaves_flow(const rd_doc *doc, const rd_block *bk);`
+  - `item_max_content_outer` (function, line 586) `double item_max_content_outer(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t k...`
+  - `item_segments_basis` (function, line 589) `double item_segments_basis(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0...`
+  - `table_solve` (function, line 593) `double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t b0, size_t...`
+  - `table_grown_w` (function, line 599) `double table_grown_w(cairo_t *cr, const browser_window *w, const ui_theme *th, rc_layout *L, const rd_doc *doc, int...`
+  - `layout_container` (function, line 601) `void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+  - `box_line_visible` (function, line 605) `int box_line_visible(int style);`
+  - `close_all_boxes` (function, line 606) `void close_all_boxes(rc_layout *L, rc_state *s, const ui_theme *th);`
+  - `rc_box_context` (function, line 607) `void rc_box_context(const rc_state *s, double content_w, double *ctx_left, double *ctx_w);`
+  - `box_path_of` (function, line 609) `int box_path_of(const rd_doc *doc, int block_id, int *out);`
+  - `box_path_has` (function, line 610) `int box_path_has(const rd_doc *doc, int block_id, int want);`
+  - `deepest_open_on_path` (function, line 611) `int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);`
+  - `float_in_pulled_column` (function, line 612) `int float_in_pulled_column(const rd_block *bk, int founder_key);`
+  - `float_item_stop` (function, line 613) `int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop);`
+  - `float_founder_box` (function, line 615) `int float_founder_box(const rd_doc *doc, size_t start, size_t end, int key);`
+  - `defer_key_block` (function, line 617) `int defer_key_block(const rd_block *bk);`
+  - `defer_split` (function, line 618) `int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end, const int *outer, int nouter);`
+  - `float_group_pref_w` (function, line 619) `double float_group_pref_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t g0...`
+  - `float_founder_edges` (function, line 620) `double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w);`
+  - `float_declared_w` (function, line 621) `double float_declared_w(const rd_doc *doc, int fbox, int px, int pct, double ctx_w);`
+  - `float_content_w` (function, line 622) `double float_content_w(const rd_doc *doc, int fbox, int px, int pct, double ctx_w);`
+  - `run_width_in_float` (function, line 623) `int run_width_in_float(const rd_doc *doc, const rd_block *b);`
+  - `defer_anchor_floor` (function, line 624) `void defer_anchor_floor(rc_defer *d, const rc_layout *L, const rc_state *s, const rd_doc *doc, int shared);`
+  - `defer_flush` (function, line 625) `void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+  - `blank_gap_run` (function, line 628) `int blank_gap_run(const rd_block *b);`
+  - `float_gap_end` (function, line 630) `size_t float_gap_end(const rd_doc *doc, size_t k);`
+  - `window_view` (function, line 637) `browser_window *window_view(const browser_window *w);`
+  - `window_view_free` (function, line 638) `void window_view_free(browser_window *v);`
+  - `layout_bfc` (function, line 639) `double layout_bfc(cairo_t *cr, const browser_window *w, rc_layout *L, const rd_doc *doc, size_t start, size_t end...`
+  - `one` (function, line 643) `* not one (the one-line atoms of reconcile_boxes_below are cheaper and stay there). */ size_t flow_line_atom(cairo_t...`
+  - `place_line_atom` (function, line 647) `void place_line_atom(rc_layout *L, const rc_ibox *ib, double x, double baseline_y, int host_row);`
+  - `atom_edges` (function, line 649) `double atom_edges(const pv_box_def *d, double cb_w);`
+  - `atom_outer_width` (function, line 650) `double atom_outer_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t run_i...`
+  - `float_place_whole` (function, line 655) `size_t float_place_whole(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+  - `defer_col_shrink_w` (function, line 657) `double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, const...`
+  - `holds` (function, line 660) `* beside what the line already holds (CSS 2.1 9.5.1). 0 with nothing changed when it does not. */ int...`
+  - `float_band_begin` (function, line 663) `int float_band_begin(rc_state *s, const rd_doc *doc, size_t i, size_t j);`
+  - `float_band_place` (function, line 664) `void float_band_place(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+  - `nested_stop` (function, line 666) `int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at);`
+  - `box_shrink_width` (function, line 667) `double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t start...`
+  - `reconcile_boxes_below` (function, line 670) `void reconcile_boxes_below(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th...`
+  - `reconcile_nested_run` (function, line 674) `void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+  - `reconcile_boxes` (function, line 677) `void reconcile_boxes(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, const...`
+  - `oof_static_note` (function, line 682) `void oof_static_note(rc_layout *L, size_t bid, double x, double y);`
+  - `flex_container_of` (function, line 685) `const pv_cont_def *flex_container_of(const rd_doc *doc, int box);`
+  - `oof_static_shift` (function, line 687) `void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);`
+  - `inline_box_is_open` (function, line 688) `int inline_box_is_open(const rc_state *s, int bid);`
+  - `oof_static_xy` (function, line 689) `void oof_static_xy(const rd_doc *doc, const rc_state *s, const ui_theme *th, double content_w, const pv_box_def...`
+  - `band_common_box` (function, line 691) `int band_common_box(const rd_doc *doc, size_t start, size_t end);`
+  - `table_outer_box` (function, line 692) `int table_outer_box(const rd_doc *doc, const pv_cont_def *cd, size_t start, size_t end);`
+  - `band_shared_box` (function, line 693) `int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t end);`
+  - `runs_share_float` (function, line 695) `int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid);`
+  - `layout_float_band` (function, line 696) `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double...`
+  - `layout_doc` (function, line 701) `void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layout *L);`
+  - `position_doc` (function, line 703) `void position_doc(cairo_t *cr, const browser_window *w, double content_w, double vp_h, rc_layout *L);`
+  - `defer_root_of` (function, line 705) `int defer_root_of(const rc_layout *L, int bid);`
+  - `defer_wants` (function, line 706) `int defer_wants(const rc_layout *L, int bid, int only_root);`
+  - `input_box_width` (function, line 707) `double input_box_width(double content_w);`
+  - `input_field_width` (function, line 708) `double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b, double content_w);`
+  - `field_chars_width` (function, line 709) `double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b);`
+  - `field_text_height` (function, line 710) `double field_text_height(const rd_block *b, double line_h);`
+  - `select_box_width` (function, line 711) `double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
+  - `control_content_width` (function, line 712) `double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
+  - `control_atom_box` (function, line 713) `int control_atom_box(const rd_doc *doc, const rd_block *b);`
+  - `control_on_line` (function, line 714) `int control_on_line(const rc_state *s, const rd_doc *doc, size_t i, size_t end);`
+  - `control_atom_width` (function, line 715) `double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);`
+  - `control_pad` (function, line 716) `void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);`
+  - `control_font` (function, line 717) `void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);`
+  - `button_box_width` (function, line 718) `double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);`
+  - `draw_input_row` (function, line 720) `void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b, double left, double content_w, double ry...`
+  - `bui_draw_picture` (function, line 725) `void bui_draw_picture(cairo_t *cr, cairo_surface_t *img, double nat_w, double nat_h, const cairo_matrix_t *box...`
+  - `blit_image_box` (function, line 727) `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh);`
+  - `image_row_rect` (function, line 729) `int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, int...`
+  - `paint_image_row` (function, line 731) `void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
+  - `video_stop` (function, line 733) `void video_stop(browser_window *w);`
+  - `video_read_frame` (function, line 734) `int video_read_frame(browser_window *w);`
+  - `video_play` (function, line 737) `int video_play(browser_window *w, const char *m3u8_url, const char *self, const char *csp, int scripted);`
+  - `video_seek_to` (function, line 738) `void video_seek_to(browser_window *w, double t);`
+  - `video_position_s` (function, line 739) `double video_position_s(const browser_window *w);`
+  - `video_toggle_pause` (function, line 740) `void video_toggle_pause(browser_window *w);`
+  - `mse_for_tab` (function, line 741) `msp_hub *mse_for_tab(tab *t);`
+  - `mse_for_frame` (function, line 742) `void *mse_for_frame(tab *t);`
+  - `mse_close_frame` (function, line 743) `void mse_close_frame(void *engine);`
+  - `video_display_size` (function, line 744) `void video_display_size(const browser_window *w, const rd_block *blk, double box_w, double *dw, double *dh);`
+  - `video_row_rect` (function, line 746) `void video_row_rect(const browser_window *w, const rd_block *blk, double left, double ry, double content_w, double...`
+  - `paint_mse_frame` (function, line 748) `int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double wd, double h);`
+  - `mse_timeout` (function, line 750) `int mse_timeout(browser_window *w, uint64_t now);`
+  - `mse_step` (function, line 751) `void mse_step(browser_window *w);`
+  - `paint_media_bar` (function, line 752) `void paint_media_bar(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double wd, double h);`
+  - `media_bar_press` (function, line 753) `int media_bar_press(browser_window *w, double px, double py);`
+  - `media_bars_stale` (function, line 754) `int media_bars_stale(browser_window *w);`
+  - `blit_video_frame` (function, line 755) `int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h);`
+  - `place_object` (function, line 757) `void place_object(cairo_t *cr, const rd_block *blk, int unset, double nw, double nh, double dw, double dh);`
+  - `paint_video_row` (function, line 758) `void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w...`
+  - `row_line_slack` (function, line 760) `double row_line_slack(const rc_layout *L, const rc_row *r, double content_w);`
+  - `row_align_offset` (function, line 761) `double row_align_offset(const rc_layout *L, const rc_row *r, double content_w);`
+  - `align_inline_boxes` (function, line 762) `void align_inline_boxes(rc_layout *L, double content_w);`
+  - `row_justify_gap` (function, line 763) `double row_justify_gap(const rc_layout *L, const rc_row *r, double content_w);`
+  - `box_path4` (function, line 764) `void box_path4(cairo_t *cr, double x, double y, double w, double h, const double *rc);`
+  - `box_path` (function, line 766) `void box_path(cairo_t *cr, double x, double y, double w, double h, double r);`
+  - `box_ink_reach` (function, line 767) `double box_ink_reach(const rc_box *bx);`
+  - `bui_linear_grad` (function, line 769) `cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h, int angle_deg, const int *cols, const int...`
+  - `border_default_color` (function, line 773) `int border_default_color(const ui_theme *th);`
+  - `paint_box_borders` (function, line 774) `void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h, double rad, const...`
+  - `paint_box_decoration` (function, line 776) `void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy, const ui_bg_image *bgimg, const...`
+  - `fip_clear_hits` (function, line 779) `void fip_clear_hits(browser_window *w);`
+  - `fip_sync` (function, line 780) `void fip_sync(browser_window *w, const rc_layout *L);`
+  - `fip_reveal` (function, line 781) `void fip_reveal(browser_window *w, double content_h);`
+  - `paint_content_row` (function, line 782) `void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double ry...`
+  - `paint_content_row_ex` (function, line 785) `void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_row *r, double left, double...`
 
 Next: [KB_gui_p7.md](KB_gui_p7.md)

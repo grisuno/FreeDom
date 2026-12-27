@@ -1,5 +1,61 @@
-# Subsystem: include (page 7 of 12)
+# Subsystem: include (page 7 of 13)
 Previous: [KB_include_p6.md](KB_include_p6.md)
+
+## include/js_console.h
+- Doc: jcn_page_frame: js_console -- the page's `console` (Console Standard) writing into Freebug.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `code` (function, line 13) `* * What a page logs is formatted without running its code (no getter, no toString, no proxy trap) and stored with *...`
+  - `jcn_page_frame` (function, line 22) `int jcn_page_frame(const char *stack, char *file, size_t cap, int *line, int *col);`
+  - `FREEDOM_JS_CONSOLE_H` (macro, line 2) `#define FREEDOM_JS_CONSOLE_H`
+- Imported by: `src/js_console.c`, `src/js_dom.c`
+
+## include/js_cookie.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_JS_COOKIE_H` (macro, line 2) `#define FREEDOM_JS_COOKIE_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_cookie.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
+
+## include/js_crypto.h
+- Doc: js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `digest` (function, line 10) `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
+  - `FREEDOM_JS_CRYPTO_H` (macro, line 3) `#define FREEDOM_JS_CRYPTO_H`
+- Imported by: `src/js_crypto.c`, `src/js_env.c`
+
+## include/js_csp.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `js_csp` (function, line 11) `* js_csp (jcsp_) -- a page's Content-Security-Policy where its own script asks (spec/csp.md): eval and Function, *...`
+  - `FREEDOM_JS_CSP_H` (macro, line 2) `#define FREEDOM_JS_CSP_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_csp.c`, `src/tab_child_csp.c`
+
+## include/js_cssom.h
+- Doc: js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcso_install` (function, line 14) `int jcso_install(js_context *ctx);`
+  - `FREEDOM_JS_CSSOM_H` (macro, line 3) `#define FREEDOM_JS_CSSOM_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_cssom.c`, `src/js_dom.c`
+
+## include/js_cssrule.h
+- Doc: jcu_install: js_cssrule -- the CSSOM rule tree behind every sheet script can read...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcu_install` (function, line 15) `int jcu_install(js_context *ctx);`
+  - `FREEDOM_JS_CSSRULE_H` (macro, line 10) `#define FREEDOM_JS_CSSRULE_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_cssrule.c`, `src/js_dom.c`
 
 ## include/js_debug.h
 - Doc: jdbg_new: A script stopped: state[0,n) says where ("<line>\t<file>\n", then the text the panel...
@@ -439,56 +495,6 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
 - Depends on: `include/js_dom.h`
 - Imported by: `src/js_wasm.c`, `src/tab_internal.h`
-
-## include/js_web.h
-- Doc: jwb_install: #ifndef FREEDOM_JS_WEB_H #define FREEDOM_JS_WEB_H #ifdef __cplusplus #error "C...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jwb_install` (function, line 22) `int jwb_install(js_context *ctx);`
-  - `jwb_install_page` (function, line 24) `int jwb_install_page(js_context *ctx);`
-  - `jwb_install_workers` (function, line 26) `int jwb_install_workers(js_context *ctx);`
-  - `jwb_no_network` (function, line 28) `int jwb_no_network(js_context *ctx);`
-  - `jwb_install_inline` (function, line 32) `int jwb_install_inline(js_context *jc);`
-  - `jwb_install_audio` (function, line 35) `int jwb_install_audio(js_context *jc);`
-  - `FREEDOM_JS_WEB_H` (macro, line 10) `#define FREEDOM_JS_WEB_H`
-  - `JWB_MAX_INFLATE` (macro, line 19) `#define JWB_MAX_INFLATE`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_dom.c`, `src/js_trusted.c`, `src/js_web.c`, `src/js_webaudio.c`, `src/tab_internal.h`
-
-## include/js_web_data.h
-- Doc: The host scripts of src/shims, embedded by tools/gen_shims.c in the order the Makefile lists them.
-- Layer: data_access
-- Language: h
-- Symbols:
-  - `jwb_source` (struct, line 7)
-  - `JWB_SOURCES` (variable, line 13) `extern const jwb_source JWB_SOURCES[];`
-  - `JWB_NSOURCES` (variable, line 14) `extern const size_t JWB_NSOURCES;`
-  - `FREEDOM_JS_WEB_DATA_H` (macro, line 3) `#define FREEDOM_JS_WEB_DATA_H`
-- Imported by: `src/js_web.c`
-
-## include/js_webaudio.h
-- Doc: jau_state: over the engine (web_audio.h), whose contexts live here, in the confined worker.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jau_state` (type_alias, line 24) `typedef struct jau_state jau_state;`
-  - `jau_state_new` (function, line 25) `jau_state *jau_state_new(jme_request_fn play, jau_decode_fn decode, void *ctx);`
-  - `jau_state_free` (function, line 26) `void jau_state_free(jau_state *s);`
-  - `FREEDOM_JS_WEBAUDIO_H` (macro, line 2) `#define FREEDOM_JS_WEBAUDIO_H`
-  - `JAU_MAX_CONTEXTS` (macro, line 18) `#define JAU_MAX_CONTEXTS`
-- Depends on: `include/js_dom.h`, `include/js_mse.h`, `include/media_pcm.h`
-- Imported by: `src/js_webaudio.c`, `src/tab_internal.h`
-
-## include/js_webauthn.h
-- Doc: js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jwa_install` (function, line 13) `int jwa_install(js_context *ctx);`
-  - `FREEDOM_JS_WEBAUTHN_H` (macro, line 3) `#define FREEDOM_JS_WEBAUTHN_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
 
 
 Next: [KB_include_p8.md](KB_include_p8.md)

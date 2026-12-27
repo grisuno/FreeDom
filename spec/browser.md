@@ -155,6 +155,15 @@ cerradas, **solo en RAM** (Zero Knowledge: nunca se persiste ni sobrevive a la v
 - URL `NULL`, vacía o de `BROWSER_URL_MAX` bytes o más ⇒ `BROWSER_ERR_INVALID_URL`, sin
   tocar el anillo. `pop` con `cap` menor que la URL ⇒ 0 y la URL queda.
 
+## 4c. Historial con la ventana bloqueada (`browser_seal`)
+
+- **Dado** que se bloquea, **entonces** toda entrada que no es del documento abierto (ni del que Detener devolvería), y
+  toda pestaña cerrada, se sustituye por su texto cifrado (`browser_recode`, del llamador). Posiciones, ids y scroll no cambian.
+- **Dado** que se desbloquea, **entonces** cada entrada cifrada vuelve a su sitio; las que la página añadió mientras tanto se quedan.
+- **Dado** una entrada cifrada, **entonces** Atrás/Adelante no van a ella (`NO_BACK`/`NO_FORWARD`): el texto cifrado no es una dirección.
+- Si una entrada no se puede cifrar se queda como estaba; si no se puede descifrar, sigue inalcanzable. Una pestaña cerrada
+  cuyo texto cifrado no cabe se olvida.
+
 ## 5. Qué queda fuera de alcance
 
 - Layout de cajas/CSS/imágenes: el renderizado es texto extraído (igual que

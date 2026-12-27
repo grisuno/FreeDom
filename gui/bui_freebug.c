@@ -569,6 +569,7 @@ static tab *freebug_repl_worker(browser_window *w) {
     tab_set_media_decoder(t, mf_decode_media, mpc_decode_media);
     (void)tab_set_webgl(t, 1, "/proc/self/exe");
     tab_set_inline_handlers(t, w->cur_inline);
+    tab_set_referrer_policy(t, w->cur_rpolicy);
     if (tab_set_csp(t, w->cur_csp) != 0) wc.net = 0;
     tab_set_net_allowed(t, wc.net);
     tab_set_identity(t, w->prefs.identity);

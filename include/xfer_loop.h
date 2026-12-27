@@ -18,4 +18,7 @@
  * and must not block on the caller nor start another transfer. NULL => CURLE_BAD_FUNCTION_ARGUMENT. */
 CURLcode xl_run(CURL *h, const char *site);
 
+/* Closes, soon, every connection no request is using: what they carried last stays in their buffers until then. */
+void xl_forget(void);
+
 #endif /* FREEDOM_XFER_LOOP_H */

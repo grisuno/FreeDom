@@ -70,9 +70,13 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     s.list_note = (h[1] & 8) ? q : NULL;
     s.geo_on = h[1] >> 4 & 1;
     s.ext_note = (h[1] & 128) ? q : NULL;
+    s.lock = (stp_lock)(h[11] % 3);
+    s.pw_note = (h[11] & 4) ? q : NULL;
     double w = (double)h[9] * 9.0, scroll = (double)h[10] * 40.0;
 
     static stp_layout l;
+    stp_build_unlock(s.pw_note, s.theme & 3, w, scroll, measure, NULL, &l);
+    if (l.n <= 0 || l.n > STP_MAX_ITEMS || !isfinite(l.total_h) || stp_find(&l, STP_ACT_UNLOCK, 0) < 0) abort();
     stp_build(&s, w, scroll, measure, NULL, &l);
     if (l.n < 0 || l.n > STP_MAX_ITEMS || !isfinite(l.total_h) || l.total_h < 0.0) abort();
     int live = 0;

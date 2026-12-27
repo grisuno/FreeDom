@@ -39,9 +39,16 @@ typedef enum sf_status {
     SF_ERR_PRIVATE_NET,  /* remote content asked for a private/loopback address
                           * (spec/net_guard.md); appended so earlier codes keep their values */
     SF_ERR_CANCELLED,    /* the caller's cancel_cb asked to stop the transfer (Stop) */
-    SF_ERR_UNREACHABLE   /* no transport: name did not resolve, connection refused, or TCP
+    SF_ERR_UNREACHABLE,  /* no transport: name did not resolve, connection refused, or TCP
                           * never established before the timeout. Never retried by the
                           * navigability ladder: there is no crypto to relax. */
+    SF_ERR_CERT_REVOKED, /* the server's own staple says its certificate is revoked
+                          * (spec/cert_status.md). This and the next two are never relaxed. */
+    SF_ERR_CERT_UNPROVEN,/* the certificate demands a staple and a good one did not come */
+    SF_ERR_CERT_HIDDEN,  /* a public authority's certificate no public log vouches for
+                          * (spec/cert_log.md) */
+    SF_ERR_HANDSHAKE     /* no protocol version or cipher in common, or cut half way: says
+                          * nothing about the certificate */
 } sf_status;
 
 /* Post-quantum enforcement policy. */
@@ -144,6 +151,8 @@ typedef struct sf_config {
                                   * failure there fails the request, never the system's resolver */
     const char *referrer_url;    /* document that asks for a subresource; also the initiator of the
                                   * private-network guard. NULL => top-level navigation */
+    int opaque;                  /* referrer_url has no origin of its own (a sandboxed frame): spec/cookie.md 5 */
+    int apart;                   /* a page of another site stands between referrer_url and top_url */
     const char *top_url;         /* the page in the address bar: cookies and remembered redirects are of its site
                                   * (spec/cookie.md 4). NULL => referrer_url, and without one the URL itself */
     const char *origin;          /* an extension asks: this Origin, as it is, on every request;

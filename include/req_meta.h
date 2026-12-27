@@ -1,5 +1,5 @@
 /* req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md).
- * Pure: no I/O, no allocation. */
+ * Pure: no I/O; only rqm_ask_own allocates. */
 #ifndef FREEDOM_REQ_META_H
 #define FREEDOM_REQ_META_H
 #ifdef __cplusplus
@@ -56,6 +56,16 @@ rqm_rpolicy rqm_rp_parse(const char *s, size_t n);
 rqm_rpolicy rqm_rp_meta(const char *s, size_t n);
 /* The last valid <meta name=referrer> of a document's first RQM_RP_SCAN_MAX bytes, else UNSET. */
 rqm_rpolicy rqm_rp_from_html(const char *html, size_t n);
+/* The Referrer-Policy headers of a response ("name: value\n" lines; NULL = none), as one list. */
+rqm_rpolicy rqm_rp_from_headers(const char *lines);
+/* The Referer after a redirect (Fetch 4.1, 4.4). asked was requested for initiator under *rpolicy and answered
+ * with those header lines (NULL: a remembered redirect). The next hop goes in the name of what was said to
+ * this one, whole or cut: 1, and it is in said. 0: nothing was, and nothing will be. *rpolicy is then the
+ * answer's own policy if it has one. So no hop tells more than the one before. */
+int rqm_after_redirect(const char *initiator, const char *asked, int share, const char *headers, int *rpolicy,
+                       char said[RQM_REFERER_MAX]);
+/* What rules a document that arrived with that header policy: its own <meta> has the last word. */
+rqm_rpolicy rqm_rp_document(rqm_rpolicy header, const char *html, size_t n);
 
 /* Origin header for a request: 1 = written ("null" when it must be sent but may not be told),
  * 0 = none is sent. */
@@ -71,8 +81,33 @@ const char *rqm_dest_line(rqm_dest d);
 
 /* Who asks and what for, published by whoever calls a page fetcher and read by the fetcher on the
  * same thread (the fetcher signature is shared by every caller). initiator NULL = the page the
- * fetcher was made for. The default is { RQM_FETCH, NULL }. Returns the previous value, to restore. */
-typedef struct { rqm_dest dest; const char *initiator; int rpolicy; /* rqm_rpolicy of initiator */ } rqm_ask;
+ * fetcher was made for, whose policies then rule. The default is { .dest = RQM_FETCH }. */
+#define RQM_NONCE_MAX 128u
+typedef struct {
+    rqm_dest    dest;
+    const char *initiator;
+    int         rpolicy;                /* rqm_rpolicy of initiator */
+    int         own_rp;                 /* the element's own referrerpolicy (rqm_rpolicy), UNSET = initiator's */
+    const char *csp;                    /* its policies (csp_match.h), NULL = none */
+    const char *csp_self;               /* the page whose policies they are, NULL = initiator: a frame that
+                                         * navigates itself is still held by its embedder's frame-src */
+    int         opaque;                 /* initiator is sandboxed out of its origin: it asks as nobody */
+    int         apart;                  /* a stranger stands between initiator and the address bar */
+    int         inserted;               /* a script put the element there, not the parser */
+    char        nonce[RQM_NONCE_MAX];   /* the element's, "" = none */
+} rqm_ask;
+/* rqm_take_dest, and what the line says of the element (spec/csp.md): ":script+~4=NONCE\n". */
+const char *rqm_take_ask(const char *block, rqm_ask *a);
+/* That line. A nonce that is not visible ASCII or does not fit is left out. Returns out. */
+const char *rqm_ask_line(rqm_dest d, const char *nonce, int inserted, int own_rp, char out[RQM_NONCE_MAX + 16]);
+/* The policy the request goes under: the element's, else document's. */
+int  rqm_ask_rpolicy(const rqm_ask *a, int document);
+/* A referrerpolicy attribute: one whole keyword, any case, else UNSET. */
+rqm_rpolicy rqm_rp_attr(const char *s, size_t n);
+/* A copy that outlives the asker (initiator and csp owned by it). 0, or -1: no memory, nothing owned. */
+int  rqm_ask_own(rqm_ask *out, const rqm_ask *a);
+void rqm_ask_free(rqm_ask *a);
+/* Returns the previous value, to restore. */
 rqm_ask rqm_set_ask(rqm_ask a);
 rqm_ask rqm_get_ask(void);
 

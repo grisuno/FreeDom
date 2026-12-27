@@ -1,73 +1,5 @@
-# Subsystem: gui (page 5 of 9)
+# Subsystem: gui (page 5 of 8)
 Previous: [KB_gui_p4.md](KB_gui_p4.md)
-
-## gui/bui_nav.c
-- Doc: do_load_as: Resolves a clicked link's raw href against the current page location through the...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `reference` (function, line 23) `* reference (downgrade, foreign scheme, no resolvable base) navigates nowhere:
- * hostile content...`
-  - `do_load_as` (function, line 31) `void do_load_as(browser_window *w, const char *url, nav_cause why)`
-  - `url_trusted` (function, line 37) `static int url_trusted(const browser_window *w, const char *url)`
-  - `nav_by` (function, line 42) `void nav_by(browser_window *w, const char *from, int trusted)`
-  - `tab_new_from_page` (function, line 49) `static void tab_new_from_page(browser_window *w, const char *url, nav_cause why, const char *by)`
-  - `follow_link` (function, line 62) `static void follow_link(browser_window *w, const char *href)`
-  - `open_link_background` (function, line 99) `void open_link_background(browser_window *w, const char *href)`
-  - `set_page_url` (function, line 122) `void set_page_url(browser_window *w, const char *url)`
-  - `gui_ws_emit` (function, line 129) `void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len)`
-  - `gui_frame_top_msg` (function, line 160) `static void gui_frame_top_msg(void *ctx, const char *data, size_t len)`
-  - `frames_drain` (function, line 173) `void frames_drain(browser_window *w)`
-  - `frames_apply` (function, line 187) `static void frames_apply(browser_window *w, const tab_page *page)`
-  - `ws_apply_ops` (function, line 213) `void ws_apply_ops(browser_window *w, const tab_page *page)`
-  - `apply_history_ops` (function, line 254) `void apply_history_ops(browser_window *w, const tab_page *page)`
-  - `history_step` (function, line 266) `void history_step(browser_window *w, int steps)`
-  - `refresh_fragment_target` (function, line 308) `static void refresh_fragment_target(browser_window *w)`
-  - `gui_navigate` (function, line 325) `browser_status gui_navigate(browser_window *w, const char *url)`
-  - `page_render_caps` (function, line 333) `static rdp_caps page_render_caps(const browser_window *w)`
-  - `tab_index_of_uid` (function, line 339) `int tab_index_of_uid(const browser_window *w, uint32_t uid)`
-  - `tab_top_url` (function, line 349) `static const char *tab_top_url(const browser_window *w, int idx)`
-  - `win_enqueue_from` (function, line 355) `static void win_enqueue_from(browser_window *w, int act, uint32_t dest, int kind, int id,
-       ...`
-  - `win_enqueue` (function, line 373) `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id, const char *data, s...`
-  - `frame_owner_tab` (function, line 378) `static int frame_owner_tab(const browser_window *w, uint32_t uid)`
-  - `coop_keeps` (function, line 386) `int coop_keeps(const browser_window *w, const rsg_coop_hops *via, rsg_coop_policy next, const cha...`
-  - `coop_adopt` (function, line 392) `void coop_adopt(browser_window *w, const rsg_coop_hops *via, rsg_coop_policy next, const char *url)`
-  - `popup_open` (function, line 406) `static void popup_open(browser_window *w, uint32_t opener, const char *url, int token, const char...`
-  - `window_url` (function, line 430) `static const char *window_url(const browser_window *w, uint32_t uid)`
-  - `win_apply_ops` (function, line 441) `static void win_apply_ops(browser_window *w, const tab_page *page)`
-  - `gui_frame_uid` (function, line 471) `static uint32_t gui_frame_uid(void *ctx)`
-  - `gui_frame_win` (function, line 479) `static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_page *page)`
-  - `gui_port_hook` (function, line 506) `static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,...`
-  - `split3` (function, line 525) `static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,
-             ...`
-  - `win_enqueue_msg` (function, line 540) `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...`
-  - `win_apply_ops_as` (function, line 556) `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...`
-  - `has_live_popup` (function, line 717) `static int has_live_popup(const browser_window *w, uint32_t uid)`
-  - `win_background_ticks` (function, line 726) `int win_background_ticks(browser_window *w, uint64_t now)`
-  - `win_act_waits` (function, line 748) `static int win_act_waits(browser_window *w, size_t i, int filling)`
-  - `win_drain` (function, line 757) `int win_drain(browser_window *w)`
-  - `focus_follow_page` (function, line 805) `void focus_follow_page(browser_window *w, dom_node_id node)`
-  - `apply_click_result` (function, line 821) `int apply_click_result(browser_window *w, tab_page *page)`
-  - `control_of_node` (function, line 902) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
-  - `form_has_password` (function, line 910) `static int form_has_password(const browser_window *w, int node)`
-  - `input_pump` (function, line 920) `void input_pump(browser_window *w)`
-  - `input_post` (function, line 930) `void input_post(browser_window *w, iq_item *it)`
-  - `input_default` (function, line 940) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
-  - `key_wait_step` (function, line 983) `int key_wait_step(browser_window *w, uint64_t now)`
-  - `on_tab_async` (function, line 999) `void on_tab_async(browser_window *w)`
-  - `settle_page` (function, line 1039) `void settle_page(browser_window *w)`
-  - `input_at_point` (function, line 1139) `const rd_block *input_at_point(browser_window *w, double px, double py)`
-  - `GET` (function, line 1168) `* the network under weaker rules than a GET (Zero Trust). */
-void do_submit_post(browser_window *...`
-  - `load` (function, line 71) `* without a load (spec/anchor.md);`
-  - `sf_ws_url_check` (function, line 224) `&& sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 &&...`
-  - `gesture` (function, line 591) `* gesture (HTML 7.4.2.1), as in Firefox */ int owner = frame_owner_tab(w, self);`
-  - `more` (function, line 756) `* more (a reply, a close);`
-  - `vcl_layout` (function, line 1057) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-  - `WIN_WAIT_MS` (macro, line 743) `#define WIN_WAIT_MS`
-- Depends on: `gui/bui_shared.h`
 
 ## gui/bui_oof.c
 - Doc: box_path_of: Box path root..block_id via the box-def parent_id chain (root first), written into...
@@ -248,43 +180,45 @@ cairo_pattern_t *bui_linear_grad(double x, double y, do...`
 - Depends on: `gui/bui_shared.h`
 
 ## gui/bui_panel.c
-- Doc: field_shift: cairo_text_extents_t te; cairo_text_extents(cr, buf, &te); return te.x_advance; }...
+- Doc: field_advance: return te.x_advance; } double panel_measure(void *ctx, const char *s, size_t n...
 - Layer: utility
 - Language: c
 - Symbols:
   - `use_font` (function, line 26) `static void use_font(cairo_t *cr, stp_font f)`
   - `advance` (function, line 32) `static double advance(cairo_t *cr, const char *s, size_t n)`
   - `panel_measure` (function, line 43) `double panel_measure(void *ctx, const char *s, size_t n, stp_font f)`
-  - `field_shift` (function, line 52) `static double field_shift(cairo_t *cr, const tf_field *f, double room)`
-  - `panel_focus` (function, line 57) `void panel_focus(panel_ui *p, int act, int arg, int ring)`
-  - `panel_caret` (function, line 63) `void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x)`
-  - `panel_point` (function, line 81) `int panel_point(browser_window *w, panel_ui *p, const stp_item *it)`
-  - `panel_edit` (function, line 87) `int panel_edit(tf_field *f, xkb_keysym_t sym, const char *utf8, int n)`
-  - `panel_reveal` (function, line 102) `void panel_reveal(browser_window *w, const panel_ui *p, const stp_layout *l)`
-  - `ink` (function, line 115) `static void ink(cairo_t *cr, ui_rgb c, double a)`
-  - `draw_text` (function, line 118) `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)`
-  - `draw_label` (function, line 138) `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)`
-  - `check_mark` (function, line 153) `static void check_mark(cairo_t *cr, double x, double cy)`
-  - `line_icon` (function, line 165) `static void line_icon(cairo_t *cr, int c, double x, double y)`
-  - `paint_field` (function, line 248) `static void paint_field(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_item *it)`
-  - `paint_item` (function, line 283) `static void paint_item(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_item *it)`
-  - `draw_label` (function, line 308) `draw_label(cr, it->label, (stp_rect)`
-  - `set_rgb` (function, line 349) `set_rgb(cr, strong ? (ui_rgb)`
-  - `draw_label` (function, line 359) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 375) `draw_label(cr, it->sub, (stp_rect)`
-  - `draw_label` (function, line 378) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 414) `draw_label(cr, it->label, (stp_rect)`
-  - `draw_label` (function, line 416) `draw_label(cr, it->sub, (stp_rect)`
-  - `panel_items` (function, line 428) `void panel_items(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l)`
-  - `panel_page` (function, line 432) `void panel_page(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l, dou...`
-  - `panel_shown` (function, line 454) `int panel_shown(const browser_window *w)`
-  - `panel_paint` (function, line 458) `void panel_paint(cairo_t *cr, browser_window *w, double top, double h)`
-  - `panel_press` (function, line 462) `void panel_press(browser_window *w, double x, double y)`
-  - `panel_hover` (function, line 466) `int panel_hover(browser_window *w, double x, double y)`
-  - `panel_key` (function, line 470) `int panel_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
-  - `panel_focus_search` (function, line 474) `void panel_focus_search(browser_window *w)`
-  - `panel_field` (function, line 478) `tf_field *panel_field(browser_window *w)`
-  - `panel_field_changed` (function, line 485) `void panel_field_changed(browser_window *w)`
+  - `field_advance` (function, line 54) `static double field_advance(cairo_t *cr, const tf_field *f, size_t n)`
+  - `show_field_text` (function, line 61) `static void show_field_text(cairo_t *cr, const tf_field *f)`
+  - `field_shift` (function, line 72) `static double field_shift(cairo_t *cr, const tf_field *f, double room)`
+  - `panel_focus` (function, line 77) `void panel_focus(panel_ui *p, int act, int arg, int ring)`
+  - `panel_caret` (function, line 83) `void panel_caret(browser_window *w, panel_ui *p, const stp_item *it, double x)`
+  - `panel_point` (function, line 101) `int panel_point(browser_window *w, panel_ui *p, const stp_item *it)`
+  - `panel_edit` (function, line 107) `int panel_edit(tf_field *f, xkb_keysym_t sym, const char *utf8, int n)`
+  - `panel_reveal` (function, line 122) `void panel_reveal(browser_window *w, const panel_ui *p, const stp_layout *l)`
+  - `ink` (function, line 135) `static void ink(cairo_t *cr, ui_rgb c, double a)`
+  - `draw_text` (function, line 138) `static double draw_text(cairo_t *cr, const char *s, double x, double y, double w, stp_font f)`
+  - `draw_label` (function, line 158) `static void draw_label(cairo_t *cr, const char *s, stp_rect r, stp_font f, int align)`
+  - `check_mark` (function, line 173) `static void check_mark(cairo_t *cr, double x, double cy)`
+  - `line_icon` (function, line 185) `static void line_icon(cairo_t *cr, int c, double x, double y)`
+  - `paint_field` (function, line 268) `static void paint_field(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_item *it)`
+  - `paint_item` (function, line 303) `static void paint_item(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_item *it)`
+  - `draw_label` (function, line 328) `draw_label(cr, it->label, (stp_rect)`
+  - `set_rgb` (function, line 369) `set_rgb(cr, strong ? (ui_rgb)`
+  - `draw_label` (function, line 379) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 395) `draw_label(cr, it->sub, (stp_rect)`
+  - `draw_label` (function, line 398) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 434) `draw_label(cr, it->label, (stp_rect)`
+  - `draw_label` (function, line 436) `draw_label(cr, it->sub, (stp_rect)`
+  - `panel_items` (function, line 448) `void panel_items(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l)`
+  - `panel_page` (function, line 452) `void panel_page(cairo_t *cr, const browser_window *w, const panel_ui *p, const stp_layout *l, dou...`
+  - `panel_shown` (function, line 474) `int panel_shown(const browser_window *w)`
+  - `panel_paint` (function, line 478) `void panel_paint(cairo_t *cr, browser_window *w, double top, double h)`
+  - `panel_press` (function, line 482) `void panel_press(browser_window *w, double x, double y)`
+  - `panel_hover` (function, line 486) `int panel_hover(browser_window *w, double x, double y)`
+  - `panel_key` (function, line 490) `int panel_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+  - `panel_focus_search` (function, line 494) `void panel_focus_search(browser_window *w)`
+  - `panel_field` (function, line 498) `tf_field *panel_field(browser_window *w)`
+  - `panel_field_changed` (function, line 506) `void panel_field_changed(browser_window *w)`
   - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
   - `SET_RADIUS` (macro, line 15) `#define SET_RADIUS`
   - `SET_CTL_R` (macro, line 16) `#define SET_CTL_R`
@@ -292,6 +226,7 @@ cairo_pattern_t *bui_linear_grad(double x, double y, do...`
   - `SET_CARET_W` (macro, line 18) `#define SET_CARET_W`
   - `SET_FIELD_PAD` (macro, line 19) `#define SET_FIELD_PAD`
   - `SET_PI` (macro, line 20) `#define SET_PI`
+  - `DOT` (macro, line 51) `#define DOT`
 - Depends on: `gui/bui_shared.h`, `include/utf8_step.h`
 
 ## gui/bui_picker.c
@@ -462,6 +397,57 @@ cairo_pattern_t *bui_linear_grad(double x, double y, do...`
   - `SEL_MARGIN` (macro, line 17) `#define SEL_MARGIN`
   - `SEL_TYPE_MS` (macro, line 18) `#define SEL_TYPE_MS`
 - Depends on: `gui/bui_shared.h`
+
+## gui/bui_settings.c
+- Doc: hosts_refresh: } typedef struct host_pick { const char *want; const char **v; size_t n, cap; }...
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `settings_panel` (struct, line 16)
+  - `host_pick` (struct, line 61)
+  - `list_set` (function, line 48) `static hb_set *list_set(const browser_window *w, stp_list l)`
+  - `list_side` (function, line 49) `static hb_list list_side(stp_list l)`
+  - `list_window_id` (function, line 50) `static int list_window_id(stp_list l)`
+  - `hosts_free` (function, line 54) `static void hosts_free(struct settings_panel *p)`
+  - `pick_host` (function, line 63) `static int pick_host(void *ctx, const char *domain)`
+  - `by_name` (function, line 70) `static int by_name(const void *a, const void *b)`
+  - `hosts_refresh` (function, line 73) `static void hosts_refresh(browser_window *w)`
+  - `exts_refresh` (function, line 95) `static void exts_refresh(browser_window *w)`
+  - `settings_exts_changed` (function, line 110) `void settings_exts_changed(browser_window *w)`
+  - `identity_to_fields` (function, line 114) `static void identity_to_fields(browser_window *w)`
+  - `bit` (function, line 127) `static unsigned bit(stp_opt o, int on)`
+  - `logs_note` (function, line 129) `const char *logs_note(char *out, size_t cap)`
+  - `panel_layout` (function, line 139) `static stp_layout *panel_layout(browser_window *w, cairo_t *cr)`
+  - `panel_layout_now` (function, line 196) `static stp_layout *panel_layout_now(browser_window *w)`
+  - `forget_history` (function, line 207) `static void forget_history(browser_window *w)`
+  - `toggle_option` (function, line 214) `static void toggle_option(browser_window *w, stp_opt o)`
+  - `edit_host` (function, line 253) `static void edit_host(browser_window *w, const char *host, int add)`
+  - `choose_engine` (function, line 273) `static void choose_engine(browser_window *w, int e)`
+  - `add_typed_host` (function, line 293) `static void add_typed_host(browser_window *w)`
+  - `field_number` (function, line 308) `static int field_number(const tf_field *f, double *v)`
+  - `save_identity` (function, line 317) `static void save_identity(browser_window *w)`
+  - `passwords_forget` (function, line 341) `static void passwords_forget(struct settings_panel *p)`
+  - `lock_refresh` (function, line 348) `static void lock_refresh(browser_window *w)`
+  - `save_password` (function, line 354) `static void save_password(browser_window *w, int take_away)`
+  - `move_lists` (function, line 378) `static void move_lists(browser_window *w, int seal)`
+  - `toggle_ext` (function, line 394) `static void toggle_ext(browser_window *w, size_t i)`
+  - `remove_ext` (function, line 402) `static void remove_ext(browser_window *w, size_t i)`
+  - `open_ext_options` (function, line 421) `static void open_ext_options(browser_window *w, size_t i)`
+  - `install_picked` (function, line 432) `static void install_picked(browser_window *w, const picker_for *who, char **paths, size_t n)`
+  - `activate` (function, line 444) `static void activate(browser_window *w, stp_act act, int arg)`
+  - `settings_free` (function, line 508) `void settings_free(browser_window *w)`
+  - `settings_open` (function, line 516) `int settings_open(browser_window *w, const char *query)`
+  - `settings_field` (function, line 536) `tf_field *settings_field(browser_window *w)`
+  - `settings_field_changed` (function, line 541) `void settings_field_changed(browser_window *w)`
+  - `settings_press` (function, line 548) `void settings_press(browser_window *w, double x, double y)`
+  - `settings_hover` (function, line 560) `int settings_hover(browser_window *w, double x, double y)`
+  - `settings_focus_search` (function, line 567) `void settings_focus_search(browser_window *w)`
+  - `settings_key` (function, line 574) `int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl)`
+  - `settings_paint` (function, line 606) `void settings_paint(cairo_t *cr, browser_window *w, double top, double h)`
+  - `settings_page` (function, line 3) `* rectangle comes from settings_page (pure);`
+  - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
+  - `SET_NOTE_MAX` (macro, line 14) `#define SET_NOTE_MAX`
+- Depends on: `gui/bui_shared.h`, `include/cert_log.h`, `include/freedom_build.h`
 
 
 Next: [KB_gui_p6.md](KB_gui_p6.md)

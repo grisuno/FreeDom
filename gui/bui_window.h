@@ -45,6 +45,7 @@
 #include "ext_install.h"
 #include "hostblock.h"
 #include "hostedit.h"
+#include "site_lists.h"
 #include "image_decode.h"
 #include "js_policy.h"
 #include "link_nav.h"
@@ -56,6 +57,7 @@
 #include "net_realm.h"
 #include "pdf_export.h"
 #include "prefetch.h"
+#include "csp_request.h"
 #include "webext_store.h"
 #include "webext.h"
 #include "ext_api.h"
@@ -393,6 +395,7 @@ typedef struct tab_ctx {
     int             conn_known, conn_downgrade; /* transport of cur_html (identity badge) */
     char            conn_tls[24], conn_group[48]; /* negotiated TLS version / KE group */
     int             loading;
+    int             asleep;      /* its page was closed by the lock (tab_sleep) */
     nt_token       *nav;   /* this tab's network navigation in flight (spec/nav_token.md) */
     struct fetch_job *ready; /* its result, arrived while the tab was parked; shown on return */
     char            ready_title[256]; /* <title> of `ready` (spec/doc_title.md), "" = none */
@@ -503,6 +506,7 @@ typedef struct browser_window {
     int       zoom_pct;    /* page zoom percentage (window-level; see zoom.h) */
     int       force_theme; /* ignore author fg/bg colors, use the theme (reading) */
     int       reader;      /* distraction-free mode: drop boilerplate + author CSS, wide margins */
+    int       asleep;    /* tab_ctx.asleep of the tab in front */
     int       loading;   /* a network request is in flight (busy clock shown) */
     ui_hot    hot;       /* chrome part under the pointer, or UI_HOT_NONE */
     char      tab_labels[UI_MAX_TABS][160]; /* fallback tab titles (chl_tab_fallback_title) */
@@ -514,6 +518,7 @@ typedef struct browser_window {
     am_part   menu_hot_part; /* which part of that row (the zoom buttons) */
     rd_doc   *doc;      /* structured render of the current page; NULL => text mode */
     rdp_caps  caps;     /* per-page render capabilities (images off by default) */
+    slt_store sites;    /* the user's own lists and where they live (spec/site_lists.md) */
     hb_set   *hosts;    /* /etc/hosts-format blocklist + allowlist; consulted pre-fetch */
     hb_set   *js_hosts; /* js.conf allowlist (HB_LIST_ALLOW): hosts permitted to run JS */
     wxs_store *webext;  /* the user's WebExtensions, read-only (spec/webext.md); replaced by ext_reload */
@@ -640,6 +645,8 @@ typedef struct browser_window {
     int         config_page;     /* PANEL_*: the native panel this tab shows (set only by do_load) */
     struct settings_panel *settings; /* the native panel's state (bui_settings.c), NULL until first shown */
     struct marks_panel *marks;       /* bookmarks manager and star panel (bui_bookmarks.c), NULL until first used */
+    struct unlock_ui *unlock;        /* the master password is being asked (bui_unlock.c), NULL = no */
+    uint64_t    used_ms;             /* the user's last key, press or movement (lock clock) */
     struct picker_ui *picker;        /* the open file panel (bui_picker.c), NULL = none */
     char       *picker_dir;          /* where the last pick was made (this session only) */
     struct addons_ui *addons;        /* installing an extension (bui_addons.c), NULL until first used */
@@ -735,6 +742,7 @@ typedef struct browser_window {
     nav_cause   nav_why;           /* what started the navigation do_load/do_submit_post runs */
     const char *nav_opener;        /* borrowed during do_load: the document a new tab was opened from */
     int         nav_opener_trusted;
+    int         nav_rpolicy;      /* during do_load: this navigation's own Referrer Policy; 0 = its document's */
     const char *nav_redirect_from; /* borrowed, non-NULL only while do_load runs for a
                                     * navigation a server redirect caused: the hop that
                                     * sent it is the initiator the private-network guard
@@ -810,7 +818,8 @@ typedef struct browser_window {
     int          video_pending;    /* nonzero when a frame may be on the pipe */
     hls_playlist *video_pl;        /* parsed segment list (owned; freed in video_stop after join) */
     char         *video_from;      /* document that plays it: what its requests name (owned) */
-    int           video_from_trusted;
+    char         *video_self, *video_csp;   /* the document that holds it (an iframe's, maybe) and its policies (owned) */
+    int           video_from_trusted, video_scripted;
     char         *video_base_url;  /* m3u8 base URL for segment resolution (owned) */
     char         *video_host_href; /* freedom-frame: href of the live frame box the playback is
                                     * painted in (owned; NULL = the <video> row), spec/video_pick.md */
@@ -914,9 +923,8 @@ struct tab_page;
  * centered in a column no wider than this, so long lines do not sprawl edge to edge. */
 #define UI_READER_COLUMN_W 720.0
 
-/* Outcomes of list_append_host. */
-enum { LIST_APPENDED = 1, LIST_DUPLICATE = 0, LIST_ERR_HOST = -1, LIST_ERR_DIR = -2,
-       LIST_ERR_PATH = -3, LIST_ERR_WRITE = -4 };
+/* Outcomes of host_list_edit. */
+enum { LIST_APPENDED = 1, LIST_DUPLICATE = 0, LIST_ERR_HOST = -1, LIST_ERR_WRITE = -2 };
 
 #include "form.h"
 #include "secure_fetch.h"
@@ -955,6 +963,9 @@ typedef struct gui_sub_prep {
     char       top[RQM_ORIGIN_MAX];   /* cfg.top_url: the origin of the page in the address bar; "" = a local file */
     const wxs_store *wx;           /* the extensions' network rules (read-only after load) */
     uint32_t   tab;                /* the tab that asks (0 none), for webRequest */
+    int        top_rpolicy;        /* the Referrer Policy of the page in the tab */
+    const char *top_csp;           /* and its policies; whoever asked keeps them until the answer */
+    rqm_ask    ask;                /* who asks, for its policies: initiator is from */
     browser_window *w;             /* whose lists judge a redirect, while *alive (NULL: the window's life) */
     const int *alive;
     int        trusted;            /* a page on allow.conf and js.conf asks */
@@ -974,6 +985,8 @@ typedef struct gui_net_ctx {
     browser_window *w;
     char           *top;
     int             trusted, top_allowed;
+    int             rpolicy;       /* its document's Referrer Policy */
+    char           *csp;           /* and its policies (spec/csp.md), NULL = none */
     uint32_t        uid;           /* the tab whose page it is */
     int             alive;
     int           (*stop)(void *);   /* an extension background's: polled while it waits */
@@ -1040,6 +1053,7 @@ typedef struct fetch_job {
     char *forget;                /* origins whose storage it empties, one a line; owned */
     rsg_coop_hops coop_via;      /* the redirects that led to it */
     rsg_coop_policy coop;        /* the response's Cross-Origin-Opener-Policy */
+    int           rpolicy;       /* the response's Referrer-Policy header (spec/req_meta.md) */
     int           inline_ok;     /* the response admits inline event handlers (spec/csp.md) */
     char         *resp_disp;     /* response Content-Disposition (owned, hostile), or NULL */
 

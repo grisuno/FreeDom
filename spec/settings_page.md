@@ -3,6 +3,9 @@
 Módulo puro: modelo, geometría y hit-test del panel de ajustes. **No es una página web**: lo pinta
 la ventana con Cairo (`gui/bui_settings.c`), como el menú y el panel del sitio.
 
+- **Dónde se guardan las listas** (Sites, y Privacy junto a la contraseña): `lists_home`/`lists_files` deciden el texto y el
+  único botón que cabe, «Encrypt these lists» o «Keep them as text files» (`spec/site_lists.md`). Sin nada donde guardar, ninguno.
+
 ## Por qué (decisión del dueño, 2026-12-18)
 
 Los ajustes eran HTML/CSS/JS del propio navegador renderizado por el worker confinado. Al primer
@@ -81,3 +84,12 @@ Selección de texto con el ratón en los campos, reordenar listas, atajos config
   veto es código (`hb_refuse_google`), se juzga antes que la lista blanca y vale también para páginas de
   confianza. Solo lo aplica la ventana; la línea de comandos no lee preferencias.
 - «Version»: el commit con el que se compiló el programa en marcha, para reconocer un binario instalado viejo.
+
+## Contraseña maestra (tanda 169)
+
+- **Dado** `stp_state.lock`, **entonces** Privacy muestra: sin contraseña, los dos campos nuevos y «Set password»; con
+  ella, además la actual, «Change password» y «Remove password»; `STP_LOCK_NA` (la sesión no guarda nada), una frase y
+  ningún control. El resultado del último cambio (`pw_note`) va encima de los campos, que aparecen y desaparecen.
+- **Dado** un campo de contraseña, **entonces** `stp_item.secret`: el pintor dibuja puntos y nunca se copia.
+- `stp_build_unlock` es la pantalla que la pide al arrancar (`gui/bui_unlock.c`, `spec/profile.md` §6): una tarjeta
+  centrada, sin barra lateral, con Unlock, «Continue without my profile» y Quit.

@@ -1,8 +1,157 @@
-# Symbols (page 15 of 41)
+# Symbols (page 15 of 42)
 Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `utf8_seq_len` | function | `include/util.h:57` | `static inline size_t utf8_seq_len(unsigned char c)` |
+| `write_full` | function | `include/util.h:15` | `static inline int write_full(int fd, const void *buf, size_t n)` |
+| `FREEDOM_VIDEO_CONTROLS_H` | macro | `include/video_controls.h:2` | `#define FREEDOM_VIDEO_CONTROLS_H` |
+| `VCL_AUDIO_H` | macro | `include/video_controls.h:22` | `#define VCL_AUDIO_H` |
+| `VCL_AUDIO_MIN_H` | macro | `include/video_controls.h:23` | `#define VCL_AUDIO_MIN_H` |
+| `VCL_AUDIO_W` | macro | `include/video_controls.h:21` | `#define VCL_AUDIO_W` |
+| `VCL_BAR_H` | macro | `include/video_controls.h:18` | `#define VCL_BAR_H` |
+| `VCL_MAX_SEGMENT_S` | macro | `include/video_controls.h:29` | `#define VCL_MAX_SEGMENT_S` |
+| `VCL_MIN_H` | macro | `include/video_controls.h:20` | `#define VCL_MIN_H` |
+| `VCL_MIN_W` | macro | `include/video_controls.h:19` | `#define VCL_MIN_W` |
+| `VCL_PAD` | macro | `include/video_controls.h:24` | `#define VCL_PAD` |
+| `VCL_SEEK_STEP_S` | macro | `include/video_controls.h:30` | `#define VCL_SEEK_STEP_S` |
+| `VCL_TEXT_W` | macro | `include/video_controls.h:25` | `#define VCL_TEXT_W` |
+| `VCL_TRACK_H` | macro | `include/video_controls.h:26` | `#define VCL_TRACK_H` |
+| `VCL_TRACK_MIN` | macro | `include/video_controls.h:27` | `#define VCL_TRACK_MIN` |
+| `VCL_VOLUME_W` | macro | `include/video_controls.h:28` | `#define VCL_VOLUME_W` |
+| `bar` | type_alias | `include/video_controls.h:33` | `typedef struct vcl_geom { vcl_rect bar;` |
+| `frac` | function | `include/video_controls.h:69` | `* *frac (may be NULL) receives the place for VCL_HIT_SEEK and VCL_HIT_VOLUME, else 0. */ vcl_hit_kind vcl_hit(const...` |
+| `h` | type_alias | `include/video_controls.h:31` | `typedef struct vcl_rect { double x, y, w, h;` |
+| `start` | function | `include/video_controls.h:80` | `* in *start (may be NULL). NULL/empty playlist => 0 and *start = 0. */ size_t vcl_segment_at(const hls_playlist *pl...` |
+| `vcl_add_buttons` | function | `include/video_controls.h:66` | `void vcl_add_buttons(vcl_geom *g, int sound, int full);` |
+| `vcl_clamp_frac` | function | `include/video_controls.h:90` | `double vcl_clamp_frac(double f);` |
+| `vcl_format_time` | function | `include/video_controls.h:94` | `size_t vcl_format_time(double seconds, char *buf, size_t cap);` |
+| `vcl_geom` | struct | `include/video_controls.h:34` | `` |
+| `vcl_hit_kind` | enum | `include/video_controls.h:46` | `` |
+| `vcl_layout` | function | `include/video_controls.h:58` | `int vcl_layout(double x, double y, double w, double h, vcl_geom *g);` |
+| `vcl_layout_audio` | function | `include/video_controls.h:62` | `int vcl_layout_audio(double x, double y, double w, double h, vcl_geom *g);` |
+| `vcl_position` | function | `include/video_controls.h:87` | `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total);` |
+| `vcl_rect` | struct | `include/video_controls.h:32` | `` |
+| `vcl_seg_duration` | function | `include/video_controls.h:74` | `double vcl_seg_duration(double d);` |
+| `vcl_segment_start` | function | `include/video_controls.h:84` | `double vcl_segment_start(const hls_playlist *pl, size_t idx);` |
+| `vcl_total` | function | `include/video_controls.h:77` | `double vcl_total(const hls_playlist *pl);` |
+| `FREEDOM_VIDEO_PICK_H` | macro | `include/video_pick.h:2` | `#define FREEDOM_VIDEO_PICK_H` |
+| `page` | function | `include/video_pick.h:21` | `* click belongs to the page (spec/mse.md). */ int vpk_own_player(const pv_view *v);` |
+| `vpk_first_video` | function | `include/video_pick.h:18` | `const char *vpk_first_video(const pv_view *v);` |
+| `vpk_for_frame` | function | `include/video_pick.h:27` | `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);` |
+| `vpk_playable` | function | `include/video_pick.h:15` | `int vpk_playable(const char *src);` |
+| `FREEDOM_VIDEO_SCAN_H` | macro | `include/video_scan.h:2` | `#define FREEDOM_VIDEO_SCAN_H` |
+| `VSC_URL_MAX` | macro | `include/video_scan.h:10` | `#define VSC_URL_MAX` |
+| `vsc_document` | function | `include/video_scan.h:15` | `int vsc_document(const char *body, size_t blen, char *out, size_t outsz);` |
+| `FREEDOM_VIEW_CHECK_H` | macro | `include/view_check.h:2` | `#define FREEDOM_VIEW_CHECK_H` |
+| `vck_links` | function | `include/view_check.h:18` | `int vck_links(pv_view *v);` |
+| `FREEDOM_WA_DSP_H` | macro | `include/wa_dsp.h:2` | `#define FREEDOM_WA_DSP_H` |
+| `WAD_PI` | macro | `include/wa_dsp.h:15` | `#define WAD_PI` |
+| `wad_atan2` | function | `include/wa_dsp.h:19` | `double wad_atan2(double y, double x);` |
+| `wad_biquad` | function | `include/wa_dsp.h:30` | `void wad_biquad(int type, double f, double q, double gain_db, double c[5]);` |
+| `wad_cos` | function | `include/wa_dsp.h:18` | `double wad_cos(double x);` |
+| `wad_exp` | function | `include/wa_dsp.h:23` | `double wad_exp(double x);` |
+| `wad_exp2` | function | `include/wa_dsp.h:20` | `double wad_exp2(double x);` |
+| `wad_fft` | function | `include/wa_dsp.h:27` | `void wad_fft(float *re, float *im, size_t n, const float *tw, int inverse);` |
+| `wad_log2` | function | `include/wa_dsp.h:21` | `double wad_log2(double x);` |
+| `wad_pow` | function | `include/wa_dsp.h:22` | `double wad_pow(double a, double b);` |
+| `wad_resample` | function | `include/wa_dsp.h:34` | `int wad_resample(const float *in, size_t n, double from, float *out, size_t m, double to);` |
+| `wad_resampled` | function | `include/wa_dsp.h:33` | `size_t wad_resampled(size_t n, double from, double to);` |
+| `wad_sin` | function | `include/wa_dsp.h:17` | `double wad_sin(double x);` |
+| `wad_twiddle` | function | `include/wa_dsp.h:26` | `void wad_twiddle(float *tw, size_t n);` |
+| `FREEDOM_WAMR_GLUE_H` | macro | `include/wamr_glue.h:2` | `#define FREEDOM_WAMR_GLUE_H` |
+| `wasm_engine_t` | struct | `include/wamr_glue.h:18` | `` |
+| `wasm_instance_t` | struct | `include/wamr_glue.h:17` | `` |
+| `wg_engine_new` | function | `include/wamr_glue.h:24` | `struct wasm_engine_t *wg_engine_new(size_t budget);` |
+| `wg_heap_used` | function | `include/wamr_glue.h:27` | `size_t wg_heap_used(void);` |
+| `wg_memory` | function | `include/wamr_glue.h:34` | `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size);` |
+| `wg_memory_grow` | function | `include/wamr_glue.h:38` | `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta);` |
+| `wg_prime_stack` | function | `include/wamr_glue.h:42` | `void wg_prime_stack(void);` |
+| `wg_quiet` | function | `include/wamr_glue.h:45` | `void wg_quiet(void);` |
+| `wg_set_budget` | function | `include/wamr_glue.h:30` | `int wg_set_budget(struct wasm_instance_t *inst, int instructions);` |
+| `FREEDOM_WEB_AUDIO_H` | macro | `include/web_audio.h:2` | `#define FREEDOM_WEB_AUDIO_H` |
+| `WAU_MAX_CH` | macro | `include/web_audio.h:19` | `#define WAU_MAX_CH` |
+| `WAU_MAX_CONNS` | macro | `include/web_audio.h:21` | `#define WAU_MAX_CONNS` |
+| `WAU_MAX_DELAY_S` | macro | `include/web_audio.h:23` | `#define WAU_MAX_DELAY_S` |
+| `WAU_MAX_EVENTS` | macro | `include/web_audio.h:20` | `#define WAU_MAX_EVENTS` |
+| `WAU_MAX_NODES` | macro | `include/web_audio.h:18` | `#define WAU_MAX_NODES` |
+| `WAU_MAX_PARAMS` | macro | `include/web_audio.h:37` | `#define WAU_MAX_PARAMS` |
+| `WAU_MAX_RATE` | macro | `include/web_audio.h:25` | `#define WAU_MAX_RATE` |
+| `WAU_MAX_SAMPLES` | macro | `include/web_audio.h:22` | `#define WAU_MAX_SAMPLES` |
+| `WAU_MIN_RATE` | macro | `include/web_audio.h:24` | `#define WAU_MIN_RATE` |
+| `WAU_QUANTUM` | macro | `include/web_audio.h:17` | `#define WAU_QUANTUM` |
+| `wau_analyse` | function | `include/web_audio.h:96` | `int wau_analyse(wau_ctx *c, int id, int what, float *out, size_t n);` |
+| `wau_connect` | function | `include/web_audio.h:65` | `int wau_connect(wau_ctx *c, int src, int out, int dst, int in);` |
+| `wau_connect_param` | function | `include/web_audio.h:66` | `int wau_connect_param(wau_ctx *c, int src, int out, int dst, int param);` |
+| `wau_ctx` | type_alias | `include/web_audio.h:54` | `typedef struct wau_ctx wau_ctx;` |
+| `wau_data` | function | `include/web_audio.h:82` | `int wau_data(wau_ctx *c, int id, const float *const *plane, int ch, size_t n, double rate);` |
+| `wau_disconnect` | function | `include/web_audio.h:69` | `int wau_disconnect(wau_ctx *c, int src, int out, int dst, int in, int param);` |
+| `wau_ended` | function | `include/web_audio.h:93` | `int wau_ended(wau_ctx *c);` |
+| `wau_event` | enum | `include/web_audio.h:53` | `` |
+| `wau_free` | function | `include/web_audio.h:59` | `void wau_free(wau_ctx *c);` |
+| `wau_iir` | function | `include/web_audio.h:85` | `int wau_iir(wau_ctx *c, int id, const double *ff, int nff, const double *fb, int nfb);` |
+| `wau_key` | enum | `include/web_audio.h:39` | `` |
+| `wau_kind` | enum | `include/web_audio.h:27` | `` |
+| `wau_new` | function | `include/web_audio.h:58` | `wau_ctx *wau_new(double rate, int ch);` |
+| `wau_node` | function | `include/web_audio.h:64` | `int wau_node(wau_ctx *c, wau_kind k, int n, double x);` |
+| `wau_param_cancel` | function | `include/web_audio.h:77` | `int wau_param_cancel(wau_ctx *c, int id, int p, double t, int hold);` |
+| `wau_param_event` | function | `include/web_audio.h:76` | `int wau_param_event(wau_ctx *c, int id, int p, wau_event e, double v, double t, double x, const float *curve, size_t n);` |
+| `wau_param_get` | function | `include/web_audio.h:74` | `double wau_param_get(const wau_ctx *c, int id, int p);` |
+| `wau_param_krate` | function | `include/web_audio.h:75` | `int wau_param_krate(wau_ctx *c, int id, int p, int on);` |
+| `wau_param_set` | function | `include/web_audio.h:73` | `int wau_param_set(wau_ctx *c, int id, int p, double v);` |
+| `wau_reduction` | function | `include/web_audio.h:97` | `double wau_reduction(const wau_ctx *c, int id);` |
+| `wau_render` | function | `include/web_audio.h:91` | `int wau_render(wau_ctx *c, float *const *out, size_t quanta);` |
+| `wau_response` | function | `include/web_audio.h:98` | `int wau_response(const wau_ctx *c, int id, const float *hz, float *mag, float *phase, size_t n);` |
+| `wau_script_due` | function | `include/web_audio.h:100` | `int wau_script_due(const wau_ctx *c, int id);` |
+| `wau_script_swap` | function | `include/web_audio.h:101` | `int wau_script_swap(wau_ctx *c, int id, float *in, const float *out);` |
+| `wau_set` | function | `include/web_audio.h:70` | `int wau_set(wau_ctx *c, int id, wau_key k, double v);` |
+| `wau_share` | function | `include/web_audio.h:83` | `int wau_share(wau_ctx *c, int dst, int src);` |
+| `wau_start` | function | `include/web_audio.h:87` | `int wau_start(wau_ctx *c, int id, double when, double offset, double duration);` |
+| `wau_stop` | function | `include/web_audio.h:88` | `int wau_stop(wau_ctx *c, int id, double when);` |
+| `wau_time` | function | `include/web_audio.h:60` | `double wau_time(const wau_ctx *c);` |
+| `FREEDOM_WEB_REQUEST_H` | macro | `include/web_request.h:2` | `#define FREEDOM_WEB_REQUEST_H` |
+| `WR_MAX_EXTS` | macro | `include/web_request.h:17` | `#define WR_MAX_EXTS` |
+| `WR_MAX_FILTERS` | macro | `include/web_request.h:22` | `#define WR_MAX_FILTERS` |
+| `WR_MAX_HEADERS` | macro | `include/web_request.h:20` | `#define WR_MAX_HEADERS` |
+| `WR_MAX_LISTENERS` | macro | `include/web_request.h:18` | `#define WR_MAX_LISTENERS` |
+| `WR_MAX_REDIRECTS` | macro | `include/web_request.h:23` | `#define WR_MAX_REDIRECTS` |
+| `WR_MAX_URL` | macro | `include/web_request.h:21` | `#define WR_MAX_URL` |
+| `WR_MAX_URLS` | macro | `include/web_request.h:19` | `#define WR_MAX_URLS` |
+| `from` | function | `include/web_request.h:84` | `* permissions cover where it came from (r->url) and who asked. Forgets the request either way. */ int...` |
+| `url` | function | `include/web_request.h:74` | `* goes to url (cap bytes);` |
+| `wr_answer_headers` | function | `include/web_request.h:81` | `int wr_answer_headers(const char *json, size_t len, ho_side side, const char *lines, char *block, size_t cap);` |
+| `wr_answer_id` | function | `include/web_request.h:71` | `int wr_answer_id(const char *data, size_t len, uint64_t *ask, const char **json, size_t *jlen);` |
+| `wr_ext_gone` | function | `include/web_request.h:63` | `void wr_ext_gone(wr_state *s, uint16_t ext);` |
+| `wr_filter_piece` | function | `include/web_request.h:88` | `int wr_filter_piece(const char *data, size_t len, uint64_t *ask, int *last, const char **b64, size_t *blen);` |
+| `wr_free` | function | `include/web_request.h:49` | `void wr_free(wr_state *s);` |
+| `wr_may_block` | function | `include/web_request.h:56` | `int wr_may_block(const wr_state *s, uint16_t ext);` |
+| `wr_message` | function | `include/web_request.h:60` | `int wr_message(wr_state *s, uint16_t ext, const char *data, size_t len);` |
+| `wr_new` | function | `include/web_request.h:48` | `wr_state *wr_new(void);` |
+| `wr_question` | function | `include/web_request.h:67` | `char *wr_question(const wr_state *s, uint16_t ext, wr_event ev, const wr_request *r, uint64_t ask, int *blocking...` |
+| `wr_request` | struct | `include/web_request.h:32` | `` |
+| `wr_set_ext` | function | `include/web_request.h:53` | `int wr_set_ext(wr_state *s, uint16_t ext, const char *manifest, size_t len);` |
+| `wr_state` | type_alias | `include/web_request.h:29` | `typedef struct wr_state wr_state;` |
+| `wr_type_name` | function | `include/web_request.h:91` | `const char *wr_type_name(int dest);` |
+| `FREEDOM_WEB_STORAGE_H` | macro | `include/web_storage.h:2` | `#define FREEDOM_WEB_STORAGE_H` |
+| `WST_MAX_KEYS` | macro | `include/web_storage.h:19` | `#define WST_MAX_KEYS` |
+| `WST_MAX_ORIGINS` | macro | `include/web_storage.h:18` | `#define WST_MAX_ORIGINS` |
+| `WST_ORIGIN_MAX` | macro | `include/web_storage.h:21` | `#define WST_ORIGIN_MAX` |
+| `WST_QUOTA` | macro | `include/web_storage.h:20` | `#define WST_QUOTA` |
+| `full` | function | `include/web_storage.h:49` | `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...` |
+| `wst_area` | enum | `include/web_storage.h:24` | `` |
+| `wst_copy_scope` | function | `include/web_storage.h:71` | `void wst_copy_scope(wst_db *db, uint32_t from, uint32_t to);` |
+| `wst_db` | type_alias | `include/web_storage.h:25` | `typedef struct wst_db wst_db;` |
+| `wst_decode_check` | function | `include/web_storage.h:41` | `int wst_decode_check(const char *blob, size_t len);` |
+| `wst_drop_scope` | function | `include/web_storage.h:67` | `void wst_drop_scope(wst_db *db, uint32_t scope);` |
+| `wst_encode` | function | `include/web_storage.h:37` | `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);` |
+| `wst_free` | function | `include/web_storage.h:32` | `void wst_free(wst_db *db);` |
+| `wst_new` | function | `include/web_storage.h:29` | `wst_db *wst_new(void);` |
+| `wst_origin_bytes` | function | `include/web_storage.h:74` | `size_t wst_origin_bytes(const wst_db *db, const char *origin);` |
+| `wst_replace` | function | `include/web_storage.h:46` | `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);` |
+| `wst_scoped` | function | `include/web_storage.h:64` | `int wst_scoped(uint32_t scope, const char *origin, char *out, size_t cap);` |
+| `CWS_ID_LEN` | macro | `include/web_store.h:17` | `#define CWS_ID_LEN` |
+| `CWS_MAX_PROOFS` | macro | `include/web_store.h:19` | `#define CWS_MAX_PROOFS` |
+| `CWS_URL_MAX` | macro | `include/web_store.h:18` | `#define CWS_URL_MAX` |
 | `FREEDOM_WEB_STORE_H` | macro | `include/web_store.h:2` | `#define FREEDOM_WEB_STORE_H` |
 | `cws_crx_id` | function | `include/web_store.h:34` | `int cws_crx_id(const uint8_t *data, size_t len, char out[CWS_ID_LEN + 1]);` |
 | `cws_crx_url` | function | `include/web_store.h:31` | `int cws_crx_url(const char *id, char *out, size_t cap);` |
@@ -240,6 +389,7 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `wh_poll_fds` | function | `include/ws_hub.h:65` | `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap);` |
 | `wh_send` | function | `include/ws_hub.h:54` | `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary);` |
 | `FREEDOM_XFER_LOOP_H` | macro | `include/xfer_loop.h:2` | `#define FREEDOM_XFER_LOOP_H` |
+| `xl_forget` | function | `include/xfer_loop.h:22` | `void xl_forget(void);` |
 | `FREEDOM_ZIP_READ_H` | macro | `include/zip_read.h:2` | `#define FREEDOM_ZIP_READ_H` |
 | `ZR_MAX_ARCHIVE` | macro | `include/zip_read.h:19` | `#define ZR_MAX_ARCHIVE` |
 | `ZR_MAX_ENTRIES` | macro | `include/zip_read.h:20` | `#define ZR_MAX_ENTRIES` |
@@ -307,16 +457,16 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `fp_user_agent` | function | `src/anti_fp.c:23` | `const char *fp_user_agent(void)` |
 | `fp_vendor` | function | `src/anti_fp.c:43` | `const char *fp_vendor(void)` |
 | `splitmix64` | function | `src/anti_fp.c:121` | `static uint64_t splitmix64(uint64_t *state)` |
-| `AM_N` | macro | `src/app_menu.c:34` | `#define AM_N` |
-| `am_compute` | function | `src/app_menu.c:57` | `void am_compute(double right, double top, double max_h, am_layout *out)` |
-| `am_count` | function | `src/app_menu.c:37` | `int am_count(void)` |
-| `am_hit` | function | `src/app_menu.c:112` | `int am_hit(const am_layout *l, double x, double y, am_part *part)` |
-| `am_item_at` | function | `src/app_menu.c:39` | `const am_item *am_item_at(int row)` |
-| `am_row_of` | function | `src/app_menu.c:43` | `int am_row_of(am_action a)` |
-| `am_step` | function | `src/app_menu.c:133` | `int am_step(int row, int dir)` |
-| `finite_or_zero` | function | `src/app_menu.c:49` | `static double finite_or_zero(double v)` |
-| `inside` | function | `src/app_menu.c:108` | `static int inside(am_rect r, double x, double y)` |
-| `natural_h` | function | `src/app_menu.c:51` | `static double natural_h(am_action a)` |
+| `AM_N` | macro | `src/app_menu.c:35` | `#define AM_N` |
+| `am_compute` | function | `src/app_menu.c:58` | `void am_compute(double right, double top, double max_h, am_layout *out)` |
+| `am_count` | function | `src/app_menu.c:38` | `int am_count(void)` |
+| `am_hit` | function | `src/app_menu.c:113` | `int am_hit(const am_layout *l, double x, double y, am_part *part)` |
+| `am_item_at` | function | `src/app_menu.c:40` | `const am_item *am_item_at(int row)` |
+| `am_row_of` | function | `src/app_menu.c:44` | `int am_row_of(am_action a)` |
+| `am_step` | function | `src/app_menu.c:134` | `int am_step(int row, int dir)` |
+| `finite_or_zero` | function | `src/app_menu.c:50` | `static double finite_or_zero(double v)` |
+| `inside` | function | `src/app_menu.c:109` | `static int inside(am_rect r, double x, double y)` |
+| `natural_h` | function | `src/app_menu.c:52` | `static double natural_h(am_action a)` |
 | `AUS_PLAYERS` | macro | `src/audio_sink.c:15` | `#define AUS_PLAYERS` |
 | `AUS_RETRY_MS` | macro | `src/audio_sink.c:16` | `#define AUS_RETRY_MS` |
 | `_GNU_SOURCE` | macro | `src/audio_sink.c:4` | `#define _GNU_SOURCE` |
@@ -346,155 +496,5 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `bio_export_html` | function | `src/bookmark_io.c:436` | `char *bio_export_html(const bm_tree *t, size_t *len)` |
 | `bio_format_name` | function | `src/bookmark_io.c:23` | `const char *bio_format_name(bio_format f)` |
 | `bio_import` | function | `src/bookmark_io.c:355` | `bio_status bio_import(const void *data, size_t len, bm_tree **out, bio_stats *st)` |
-| `chromium_date` | function | `src/bookmark_io.c:259` | `static int64_t chromium_date(const jsl_doc *d, int node)` |
-| `date` | type_alias | `src/bookmark_io.c:112` | `typedef struct tag { slice name, href, date;` |
-| `date_of` | function | `src/bookmark_io.c:149` | `static int64_t date_of(slice s)` |
-| `decode` | function | `src/bookmark_io.c:97` | `static int decode(const char *s, size_t n, char *out, size_t cap)` |
-| `entity` | function | `src/bookmark_io.c:73` | `static size_t entity(const char *s, size_t n, uint32_t *cp)` |
-| `entry` | struct | `src/bookmark_io.c:156` | `` |
-| `flush` | function | `src/bookmark_io.c:167` | `static bm_id flush(reader *r, bm_id in, entry *e, char *url)` |
-| `is_name` | function | `src/bookmark_io.c:54` | `static int is_name(const char *s, size_t n, const char *want)` |
-| `kind` | type_alias | `src/bookmark_io.c:156` | `typedef struct entry { int kind;` |
-| `low` | function | `src/bookmark_io.c:52` | `static char low(char c)` |
-| `lz_len` | function | `src/bookmark_io.c:294` | `static int lz_len(const uint8_t **p, const uint8_t *end, size_t cap, size_t *n)` |
-| `put` | function | `src/bookmark_io.c:390` | `static void put(sink *s, const char *p)` |
-| `put_escaped` | function | `src/bookmark_io.c:396` | `static void put_escaped(sink *s, const char *p)` |
-| `put_file` | function | `src/bookmark_io.c:425` | `static void put_file(sink *s, const bm_tree *t)` |
-| `put_in` | function | `src/bookmark_io.c:41` | `static bm_id put_in(reader *r, bm_id folder, const char *title, const char *url, int64_t added)` |
-| `put_list` | function | `src/bookmark_io.c:403` | `static void put_list(sink *s, const bm_tree *t, bm_id folder, int depth)` |
-| `put_utf8` | function | `src/bookmark_io.c:59` | `static size_t put_utf8(char *d, uint32_t cp)` |
-| `read_chromium` | function | `src/bookmark_io.c:265` | `static void read_chromium(reader *r, const jsl_doc *d, int node, bm_id in)` |
-| `read_firefox` | function | `src/bookmark_io.c:238` | `static void read_firefox(reader *r, const jsl_doc *d, int node, bm_id in)` |
-| `read_html` | function | `src/bookmark_io.c:179` | `static void read_html(reader *r, const char *p, const char *end)` |
-| `read_json` | function | `src/bookmark_io.c:340` | `static bio_format read_json(reader *r, const char *text, size_t len)` |
-| `read_roots` | function | `src/bookmark_io.c:278` | `static void read_roots(reader *r, const jsl_doc *d, int node, int level)` |
-| `read_tag` | function | `src/bookmark_io.c:115` | `static const char *read_tag(const char *p, const char *end, tag *g)` |
-| `reader` | struct | `src/bookmark_io.c:17` | `` |
-| `seconds` | function | `src/bookmark_io.c:33` | `static int64_t seconds(double v)` |
-| `sink` | struct | `src/bookmark_io.c:388` | `` |
-| `slice` | struct | `src/bookmark_io.c:111` | `` |
-| `tag` | struct | `src/bookmark_io.c:112` | `` |
-| `take_text` | function | `src/bookmark_io.c:158` | `static void take_text(entry *e, const char *p, size_t n)` |
-| `text_is` | function | `src/bookmark_io.c:231` | `static int text_is(const jsl_doc *d, int node, const char *key, const char *want)` |
-| `unlz4` | function | `src/bookmark_io.c:307` | `static char *unlz4(const uint8_t *s, size_t len, size_t *out_len)` |
-| `CARD_PAD` | macro | `src/bookmark_page.c:19` | `#define CARD_PAD` |
-| `COLUMN_W` | macro | `src/bookmark_page.c:18` | `#define COLUMN_W` |
-| `CTL_GAP` | macro | `src/bookmark_page.c:13` | `#define CTL_GAP` |
-| `CTL_H` | macro | `src/bookmark_page.c:12` | `#define CTL_H` |
-| `CTL_PAD` | macro | `src/bookmark_page.c:14` | `#define CTL_PAD` |
-| `ICON_W` | macro | `src/bookmark_page.c:15` | `#define ICON_W` |
-| `MARGIN` | macro | `src/bookmark_page.c:22` | `#define MARGIN` |
-| `MAX_SIZE` | macro | `src/bookmark_page.c:23` | `#define MAX_SIZE` |
-| `PAD_PAGE` | macro | `src/bookmark_page.c:11` | `#define PAD_PAGE` |
-| `SEARCH_Y` | macro | `src/bookmark_page.c:17` | `#define SEARCH_Y` |
-| `SIDE_PAD` | macro | `src/bookmark_page.c:16` | `#define SIDE_PAD` |
-| `STAR_GAP` | macro | `src/bookmark_page.c:21` | `#define STAR_GAP` |
-| `STAR_PAD` | macro | `src/bookmark_page.c:20` | `#define STAR_PAD` |
-| `add` | function | `src/bookmark_page.c:35` | `static stp_item *add(builder *b, stp_kind k, bkp_act act, bm_id arg, double x, double w, double h...` |
-| `bkp_build` | function | `src/bookmark_page.c:225` | `void bkp_build(const bkp_state *s, double w, double h, double scroll, stp_measure m, void *ctx, s...` |
-| `bkp_star_build` | function | `src/bookmark_page.c:286` | `void bkp_star_build(const bkp_star *s, stp_rect anchor, double win_w, double win_h,              ...` |
-| `builder` | struct | `src/bookmark_page.c:25` | `` |
-| `button` | function | `src/bookmark_page.c:70` | `static stp_item *button(builder *b, bkp_act act, bm_id arg, const char *label)` |
-| `crumbs` | function | `src/bookmark_page.c:142` | `static void crumbs(builder *b, const bkp_state *s, bm_id folder)` |
-| `edit_card` | function | `src/bookmark_page.c:98` | `static void edit_card(builder *b, const bkp_state *s, const bm_info *x)` |
-| `field` | function | `src/bookmark_page.c:91` | `static void field(builder *b, bkp_field f, const char *label)` |
-| `history` | function | `src/bookmark_page.c:200` | `static void history(builder *b, const bkp_state *s, int searching, double h)` |
-| `icon` | function | `src/bookmark_page.c:48` | `static void icon(stp_item *it, stp_icon i, int on)` |
-| `is_folder` | function | `src/bookmark_page.c:84` | `static int is_folder(const bm_tree *t, bm_id id)` |
-| `line_close` | function | `src/bookmark_page.c:74` | `static void line_close(builder *b)` |
-| `line_open` | function | `src/bookmark_page.c:60` | `static void line_open(builder *b)` |
-| `m` | type_alias | `src/bookmark_page.c:24` | `typedef struct builder { stp_measure m;` |
-| `mark_row` | function | `src/bookmark_page.c:125` | `static void mark_row(builder *b, const bkp_state *s, bm_id id, double h)` |
-| `marks` | function | `src/bookmark_page.c:156` | `static void marks(builder *b, const bkp_state *s, bm_id folder, int searching, double h)` |
-| `name_of` | function | `src/bookmark_page.c:78` | `static const char *name_of(const bm_tree *t, bm_id id)` |
-| `nav` | function | `src/bookmark_page.c:218` | `static void nav(builder *b, stp_layout *out, bkp_act act, bm_id arg, stp_icon i, int on, const ch...` |
-| `on_screen` | function | `src/bookmark_page.c:121` | `static int on_screen(const builder *b, double h)` |
-| `primary` | function | `src/bookmark_page.c:76` | `static void primary(stp_item *it)` |
-| `put` | function | `src/bookmark_page.c:62` | `static stp_item *put(builder *b, stp_kind k, bkp_act act, bm_id arg, double w, const char *label)` |
-| `sane` | function | `src/bookmark_page.c:33` | `static double sane(double v)` |
-| `star_folders` | function | `src/bookmark_page.c:269` | `static void star_folders(builder *b, const bkp_star *s, bm_id in)` |
-| `text` | function | `src/bookmark_page.c:50` | `static void text(builder *b, stp_kind k, stp_font f, const char *s)` |
-| `BM_MAGIC` | macro | `src/bookmarks.c:18` | `#define BM_MAGIC` |
-| `BM_VERSION` | macro | `src/bookmarks.c:19` | `#define BM_VERSION` |
-| `BUCKETS` | macro | `src/bookmarks.c:20` | `#define BUCKETS` |
-| `_POSIX_C_SOURCE` | macro | `src/bookmarks.c:8` | `#define _POSIX_C_SOURCE` |
-| `at` | function | `src/bookmarks.c:120` | `static node *at(const bm_tree *t, bm_id id)` |
-| `bm_add` | function | `src/bookmarks.c:240` | `bm_status bm_add(bm_tree *t, bm_id folder, const char *title, const char *url, int64_t added, bm_...` |
-| `bm_clone` | function | `src/bookmarks.c:153` | `bm_tree *bm_clone(const bm_tree *t)` |
-| `bm_count` | function | `src/bookmarks.c:173` | `void bm_count(const bm_tree *t, size_t *links, size_t *folders)` |
-| `bm_find_url` | function | `src/bookmarks.c:346` | `bm_id bm_find_url(const bm_tree *t, const char *url)` |
-| `bm_first` | function | `src/bookmarks.c:185` | `bm_id bm_first(const bm_tree *t, bm_id folder)` |
-| `bm_format` | function | `src/bookmarks.c:445` | `char *bm_format(const bm_tree *t, size_t *len)` |
-| `bm_free` | function | `src/bookmarks.c:142` | `void bm_free(bm_tree *t)` |
-| `bm_get` | function | `src/bookmarks.c:178` | `int bm_get(const bm_tree *t, bm_id id, bm_info *out)` |
-| `bm_merge` | function | `src/bookmarks.c:381` | `bm_status bm_merge(bm_tree *dst, bm_id folder, const bm_tree *src, bm_merged *what)` |
-| `bm_move` | function | `src/bookmarks.c:297` | `bm_status bm_move(bm_tree *t, bm_id id, bm_id folder, bm_id before)` |
-| `bm_new` | function | `src/bookmarks.c:129` | `bm_tree *bm_new(void)` |
-| `bm_next` | function | `src/bookmarks.c:186` | `bm_id bm_next(const bm_tree *t, bm_id id)` |
-| `bm_parse` | function | `src/bookmarks.c:469` | `bm_tree *bm_parse(const char *text, size_t len, bm_status *st)` |
-| `bm_prev` | function | `src/bookmarks.c:187` | `bm_id bm_prev(const bm_tree *t, bm_id id)` |
-| `bm_remove` | function | `src/bookmarks.c:286` | `bm_status bm_remove(bm_tree *t, bm_id id)` |
-| `bm_search` | function | `src/bookmarks.c:362` | `size_t bm_search(const bm_tree *t, const char *query, bm_id *out, size_t cap)` |
-| `bm_set` | function | `src/bookmarks.c:262` | `bm_status bm_set(bm_tree *t, bm_id id, const char *title, const char *url)` |
-| `bm_sort` | function | `src/bookmarks.c:327` | `bm_status bm_sort(bm_tree *t, bm_id folder)` |
-| `bm_tree` | struct | `src/bookmarks.c:30` | `` |
-| `bm_url_ok` | function | `src/bookmarks.c:40` | `int bm_url_ok(const char *url)` |
-| `by_title` | function | `src/bookmarks.c:318` | `static int by_title(const void *pa, const void *pb)` |
-| `child_with` | function | `src/bookmarks.c:110` | `static bm_id child_with(const bm_tree *t, bm_id folder, const char *key, int is_folder)` |
-| `clean_title` | function | `src/bookmarks.c:55` | `static char *clean_title(const char *src)` |
-| `depth_of` | function | `src/bookmarks.c:205` | `static int depth_of(const bm_tree *t, bm_id id)` |
-| `drop_one` | function | `src/bookmarks.c:275` | `static void drop_one(bm_tree *t, bm_id id)` |
-| `folder_at` | function | `src/bookmarks.c:124` | `static node *folder_at(const bm_tree *t, bm_id id)` |
-| `hash` | function | `src/bookmarks.c:81` | `static uint32_t hash(const char *s, bm_id seed)` |
-| `holds` | function | `src/bookmarks.c:353` | `static int holds(const char *s, const char *word, size_t n)` |
-| `index_add` | function | `src/bookmarks.c:89` | `static void index_add(bm_tree *t, bm_id id)` |
-| `index_drop` | function | `src/bookmarks.c:100` | `static void index_drop(bm_tree *t, bm_id id)` |
-| `key_of` | function | `src/bookmarks.c:87` | `static const char *key_of(const node *x)` |
-| `link_in` | function | `src/bookmarks.c:189` | `static void link_in(bm_tree *t, bm_id id, bm_id folder, bm_id before)` |
-| `link_out` | function | `src/bookmarks.c:198` | `static void link_out(bm_tree *t, bm_id id)` |
-| `low` | function | `src/bookmarks.c:77` | `static char low(char c)` |
-| `node` | struct | `src/bookmarks.c:22` | `` |
-| `put` | function | `src/bookmarks.c:417` | `static void put(sink *s, const char *p, size_t n)` |
-| `put_node` | function | `src/bookmarks.c:422` | `static void put_node(sink *s, const node *x)` |
-| `put_tree` | function | `src/bookmarks.c:432` | `static void put_tree(sink *s, const bm_tree *t)` |
-| `sink` | struct | `src/bookmarks.c:415` | `` |
-| `sort_key` | struct | `src/bookmarks.c:316` | `` |
-| `stamp` | function | `src/bookmarks.c:461` | `static int64_t stamp(char *s, char **rest)` |
-| `take_slot` | function | `src/bookmarks.c:223` | `static bm_id take_slot(bm_tree *t)` |
-| `walk` | function | `src/bookmarks.c:213` | `static bm_id walk(const bm_tree *t, bm_id top, bm_id id, int *d)` |
-| `bcl_resolve` | function | `src/border_collapse.c:36` | `int bcl_resolve(bcl_cell *cells, size_t n, const bcl_side *rows, int nrows, int ncols, const bcl_...` |
-| `bcl_winner` | function | `src/border_collapse.c:16` | `bcl_side bcl_winner(bcl_side a, bcl_side b)` |
-| `share` | function | `src/border_collapse.c:25` | `static bcl_side share(bcl_side w, int first)` |
-| `style_rank` | function | `src/border_collapse.c:8` | `static int style_rank(int style)` |
-| `whole` | function | `src/border_collapse.c:32` | `static bcl_side whole(bcl_side w)` |
-| `BB_BOX_MAX` | macro | `src/box_blur.c:31` | `#define BB_BOX_MAX` |
-| `bb_blur_a8` | function | `src/box_blur.c:82` | `int bb_blur_a8(unsigned char *buf, int w, int h, int stride, double sigma)` |
-| `bb_box_sizes` | function | `src/box_blur.c:8` | `int bb_box_sizes(double sigma, int sizes[3])` |
-| `bb_ink_rect` | function | `src/box_blur.c:102` | `int bb_ink_rect(const unsigned char *argb, int w, int h, int stride, double sigma, int rect[4])` |
-| `box_avg` | function | `src/box_blur.c:33` | `static unsigned char box_avg(long sum, int bw, uint64_t m)` |
-| `box_cols` | function | `src/box_blur.c:56` | `static void box_cols(unsigned char *buf, int w, int h, int stride, int bw,                      u...` |
-| `box_line` | function | `src/box_blur.c:39` | `static void box_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)` |
-| `box_recip` | function | `src/box_blur.c:32` | `static uint64_t box_recip(int bw)` |
-| `variance` | function | `src/box_blur.c:11` | `* width w has variance (w^2 - 1) / 12): the ideal common width, rounded down * to an odd wl and up to wu = wl + 2...` |
-| `bh_pick` | function | `src/box_hit.c:82` | `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)` |
-| `bh_pick_rect` | function | `src/box_hit.c:57` | `const bh_rect *bh_pick_rect(const bh_rect *r, size_t n, double px, double py,                    ...` |
-| `bh_pick_tree` | function | `src/box_hit.c:76` | `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,                       ...` |
-| `branch_level` | function | `src/box_hit.c:41` | `static int branch_level(int id, int other, const int *parent, const int *level, size_t n)` |
-| `contains` | function | `src/box_hit.c:8` | `static int contains(const bh_rect *b, double px, double py)` |
-| `inside` | function | `src/box_hit.c:16` | `static int inside(int box, int anc, const int *parent, size_t nparent)` |
-| `painted_over` | function | `src/box_hit.c:50` | `static int painted_over(int a, int b, const int *parent, const int *level, size_t n)` |
-| `smallest` | function | `src/box_hit.c:25` | `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,                 ...` |
-| `BLOCK` | macro | `src/box_style.c:67` | `#define BLOCK` |
-| `BX_DISPLAY_MAX` | macro | `src/box_style.c:25` | `#define BX_DISPLAY_MAX` |
-| `BX_TAG_MAX` | macro | `src/box_style.c:24` | `#define BX_TAG_MAX` |
-| `DISP_N` | macro | `src/box_style.c:262` | `#define DISP_N` |
-| `EDG` | macro | `src/box_style.c:72` | `#define EDG(t, r, b, l)` |
-| `IBLOCK` | macro | `src/box_style.c:69` | `#define IBLOCK` |
-| `INLINE` | macro | `src/box_style.c:68` | `#define INLINE` |
-| `LITEM` | macro | `src/box_style.c:70` | `#define LITEM` |
-| `NONE` | macro | `src/box_style.c:71` | `#define NONE` |
-| `TAG_N` | macro | `src/box_style.c:161` | `#define TAG_N` |
-| `T_CAP` | macro | `src/box_style.c:80` | `#define T_CAP` |
-| `T_CELL` | macro | `src/box_style.c:79` | `#define T_CELL` |
 
 Next: [SYMBOLS_p16.md](SYMBOLS_p16.md)

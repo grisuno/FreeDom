@@ -44,7 +44,7 @@ classDiagram
 
 ### `sf_chain_info`
 
-`struct` | [include/secure_fetch.h:68](../../include/secure_fetch.h#L68)
+`struct` | [include/secure_fetch.h:75](../../include/secure_fetch.h#L75)
 
 ```c
 typedef struct sf_chain_info
@@ -60,7 +60,7 @@ Kept as plain data so the policy check is a pure, directly testable function.
 
 ### `sf_config`
 
-`struct` | [include/secure_fetch.h:91](../../include/secure_fetch.h#L91)
+`struct` | [include/secure_fetch.h:98](../../include/secure_fetch.h#L98)
 
 ```c
 typedef struct sf_config
@@ -76,7 +76,7 @@ typedef struct sf_config
 
 #### `sf_config.rp_sanitize_request_headers`
 
-`method` | [include/secure_fetch.h:129](../../include/secure_fetch.h#L129)
+`method` | [include/secure_fetch.h:136](../../include/secure_fetch.h#L136)
 
 ```c
 * rp_sanitize_request_headers ("Name: value\n" lines);
@@ -96,7 +96,7 @@ typedef struct sf_config
 
 ### `sf_response`
 
-`struct` | [include/secure_fetch.h:180](../../include/secure_fetch.h#L180)
+`struct` | [include/secure_fetch.h:189](../../include/secure_fetch.h#L189)
 
 ```c
 typedef struct sf_response
@@ -126,7 +126,7 @@ SF_OK == 0; every other value is a hard failure.
 
 ### `sf_policy`
 
-`enum` | [include/secure_fetch.h:48](../../include/secure_fetch.h#L48)
+`enum` | [include/secure_fetch.h:55](../../include/secure_fetch.h#L55)
 
 ```c
 typedef enum sf_policy
@@ -140,7 +140,7 @@ Post-quantum enforcement policy.
 
 ### `sf_proxy_type`
 
-`enum` | [include/secure_fetch.h:77](../../include/secure_fetch.h#L77)
+`enum` | [include/secure_fetch.h:84](../../include/secure_fetch.h#L84)
 
 ```c
 typedef enum sf_proxy_type
@@ -156,7 +156,7 @@ The realm router (net_realm) decides which one to use per request; secure_fetch 
 
 ### `sf_xfer_phase`
 
-`enum` | [include/secure_fetch.h:89](../../include/secure_fetch.h#L89)
+`enum` | [include/secure_fetch.h:96](../../include/secure_fetch.h#L96)
 
 ```c
 typedef enum sf_xfer_phase { SF_XFER_CONNECT = 0, SF_XFER_WAIT, SF_XFER_BODY } sf_xfer_phase;
@@ -170,7 +170,7 @@ typedef enum sf_xfer_phase { SF_XFER_CONNECT = 0, SF_XFER_WAIT, SF_XFER_BODY } s
 
 ### `policy`
 
-`type_alias` | [include/secure_fetch.h:90](../../include/secure_fetch.h#L90)
+`type_alias` | [include/secure_fetch.h:97](../../include/secure_fetch.h#L97)
 
 ```c
 typedef struct sf_config { sf_policy policy;
@@ -182,7 +182,7 @@ typedef struct sf_config { sf_policy policy;
 
 ### `status`
 
-`type_alias` | [include/secure_fetch.h:179](../../include/secure_fetch.h#L179)
+`type_alias` | [include/secure_fetch.h:188](../../include/secure_fetch.h#L188)
 
 ```c
 typedef struct sf_response { sf_status status;
@@ -194,7 +194,7 @@ typedef struct sf_response { sf_status status;
 
 ### `sf_ws`
 
-`type_alias` | [include/secure_fetch.h:382](../../include/secure_fetch.h#L382)
+`type_alias` | [include/secure_fetch.h:391](../../include/secure_fetch.h#L391)
 
 ```c
 typedef struct sf_ws sf_ws;
@@ -230,7 +230,7 @@ per-message cap (anti-DoS)
 
 ### `sf_global_init`
 
-`function` | [include/secure_fetch.h:282](../../include/secure_fetch.h#L282)
+`function` | [include/secure_fetch.h:291](../../include/secure_fetch.h#L291)
 
 ```c
 void sf_global_init(void);
@@ -246,7 +246,7 @@ Idempotent; safe to call more than once. A single-threaded caller need not call 
 
 ### `sf_cookie_sent_for`
 
-`function` | [include/secure_fetch.h:289](../../include/secure_fetch.h#L289)
+`function` | [include/secure_fetch.h:298](../../include/secure_fetch.h#L298)
 
 ```c
 size_t sf_cookie_sent_for(const char *url, const char *top, char *out, size_t outsz);
@@ -271,7 +271,7 @@ The Cookie header url's request carries, HttpOnly ones included: for the extensi
 
 ### `page`
 
-`function` | [include/secure_fetch.h:293](../../include/secure_fetch.h#L293)
+`function` | [include/secure_fetch.h:302](../../include/secure_fetch.h#L302)
 
 ```c
 * a trusted page (the caller gates). Safe from any thread. */ char *sf_document_cookie(const char *url, const char *top, const char *set);
@@ -291,7 +291,7 @@ The Cookie header url's request carries, HttpOnly ones included: for the extensi
 
 ### `sf_cookie_store`
 
-`function` | [include/secure_fetch.h:297](../../include/secure_fetch.h#L297)
+`function` | [include/secure_fetch.h:306](../../include/secure_fetch.h#L306)
 
 ```c
 int sf_cookie_store(const char *line);
@@ -313,7 +313,7 @@ Puts one jar line (cookie.h ck_parse_line) into the jar its own site has when vi
 
 ### `sf_user_agent_or_default`
 
-`function` `const` | [include/secure_fetch.h:305](../../include/secure_fetch.h#L305)
+`function` `const` | [include/secure_fetch.h:314](../../include/secure_fetch.h#L314)
 
 ```c
 const char *sf_user_agent_or_default(const char *ua);
@@ -337,7 +337,7 @@ Pure: the single place that resolves the effective User-Agent, so the orchestrat
 
 ### `sf_accept_language_or_default`
 
-`function` `const` | [include/secure_fetch.h:309](../../include/secure_fetch.h#L309)
+`function` `const` | [include/secure_fetch.h:318](../../include/secure_fetch.h#L318)
 
 ```c
 const char *sf_accept_language_or_default(const char *lang);
@@ -361,7 +361,7 @@ Both refuse a value holding a control byte (a CR/LF would split the request): th
 
 ### `sf_impersonate_kex_groups`
 
-`function` `const` | [include/secure_fetch.h:313](../../include/secure_fetch.h#L313)
+`function` `const` | [include/secure_fetch.h:322](../../include/secure_fetch.h#L322)
 
 ```c
 const char *sf_impersonate_kex_groups(void);
@@ -379,7 +379,7 @@ Both are classical (no MLKEM).
 
 ### `sf_impersonate_tls13_ciphers`
 
-`function` `const` | [include/secure_fetch.h:314](../../include/secure_fetch.h#L314)
+`function` `const` | [include/secure_fetch.h:323](../../include/secure_fetch.h#L323)
 
 ```c
 const char *sf_impersonate_tls13_ciphers(void);
@@ -393,7 +393,7 @@ const char *sf_impersonate_tls13_ciphers(void);
 
 ### `skipped`
 
-`function` | [include/secure_fetch.h:334](../../include/secure_fetch.h#L334)
+`function` | [include/secure_fetch.h:343](../../include/secure_fetch.h#L343)
 
 ```c
 * skipped (a classical key exchange is accepted);
@@ -415,7 +415,7 @@ const char *sf_impersonate_tls13_ciphers(void);
 
 ### `sf_is_redirect_code`
 
-`function` | [include/secure_fetch.h:345](../../include/secure_fetch.h#L345)
+`function` | [include/secure_fetch.h:354](../../include/secure_fetch.h#L354)
 
 ```c
 int sf_is_redirect_code(long http_code);
@@ -437,7 +437,7 @@ Nonzero only for HTTP redirect status codes (301, 302, 303, 307, 308).
 
 ### `sf_document_url`
 
-`function` | [include/secure_fetch.h:351](../../include/secure_fetch.h#L351)
+`function` | [include/secure_fetch.h:360](../../include/secure_fetch.h#L360)
 
 ```c
 int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);
@@ -466,7 +466,7 @@ Its origin, its permissions and its location are this URL's, never the requested
 
 ### `sf_header_value`
 
-`function` | [include/secure_fetch.h:362](../../include/secure_fetch.h#L362)
+`function` | [include/secure_fetch.h:371](../../include/secure_fetch.h#L371)
 
 ```c
 int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);
@@ -493,7 +493,7 @@ No I/O.
 
 ### `bits`
 
-`function` | [include/secure_fetch.h:399](../../include/secure_fetch.h#L399)
+`function` | [include/secure_fetch.h:408](../../include/secure_fetch.h#L408)
 
 ```c
 * *flags receives CURLWS_* bits (text/binary/close/cont);
@@ -513,7 +513,7 @@ No I/O.
 
 ### `sf_ws_fd`
 
-`function` | [include/secure_fetch.h:406](../../include/secure_fetch.h#L406)
+`function` | [include/secure_fetch.h:415](../../include/secure_fetch.h#L415)
 
 ```c
 int sf_ws_fd(const sf_ws *ws);
@@ -535,7 +535,7 @@ The connection's socket for poll(), or -1.
 
 ### `sf_ws_close`
 
-`function` | [include/secure_fetch.h:409](../../include/secure_fetch.h#L409)
+`function` | [include/secure_fetch.h:418](../../include/secure_fetch.h#L418)
 
 ```c
 void sf_ws_close(sf_ws *ws);
@@ -557,7 +557,7 @@ NULL is a no-op.
 
 ### `connection`
 
-`function` | [include/secure_fetch.h:413](../../include/secure_fetch.h#L413)
+`function` | [include/secure_fetch.h:422](../../include/secure_fetch.h#L422)
 
 ```c
 * on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding max_redirects => SF_ERR_TOO_MANY_REDIRECTS. * On SF_OK, *out is the final response and
@@ -577,7 +577,7 @@ NULL is a no-op.
 
 ### `sf_get`
 
-`function` | [include/secure_fetch.h:422](../../include/secure_fetch.h#L422)
+`function` | [include/secure_fetch.h:431](../../include/secure_fetch.h#L431)
 
 ```c
 * sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects out->http_code / out->location and decides). * cfg == NULL => sf_config_default(). url ==
@@ -597,7 +597,7 @@ NULL is a no-op.
 
 ### `sf_response_free`
 
-`function` | [include/secure_fetch.h:433](../../include/secure_fetch.h#L433)
+`function` | [include/secure_fetch.h:442](../../include/secure_fetch.h#L442)
 
 ```c
 void sf_response_free(sf_response *resp);
@@ -619,7 +619,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `exhausted`
 
-`function` | [include/secure_fetch.h:444](../../include/secure_fetch.h#L444)
+`function` | [include/secure_fetch.h:453](../../include/secure_fetch.h#L453)
 
 ```c
 * is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next);
@@ -639,7 +639,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `left`
 
-`function` | [include/secure_fetch.h:448](../../include/secure_fetch.h#L448)
+`function` | [include/secure_fetch.h:457](../../include/secure_fetch.h#L457)
 
 ```c
 * POST only if it never left (request_sent 0): resending one that the server may already have * acted on spends a single-use token twice (a reCAPTCHA answer, a payment). */ int sf_may_resend(int idemp
@@ -659,7 +659,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `sf_rcache_put`
 
-`function` | [include/secure_fetch.h:472](../../include/secure_fetch.h#L472)
+`function` | [include/secure_fetch.h:481](../../include/secure_fetch.h#L481)
 
 ```c
 int sf_rcache_put(const char *from, const char *to, time_t now);
@@ -685,7 +685,7 @@ Remembering changes WHEN a redirect is learned, never what policy the target is 
 
 ### `sf_rcache_get`
 
-`function` | [include/secure_fetch.h:473](../../include/secure_fetch.h#L473)
+`function` | [include/secure_fetch.h:482](../../include/secure_fetch.h#L482)
 
 ```c
 int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);
@@ -708,7 +708,7 @@ int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);
 
 ### `sf_rcache_clear`
 
-`function` | [include/secure_fetch.h:474](../../include/secure_fetch.h#L474)
+`function` | [include/secure_fetch.h:483](../../include/secure_fetch.h#L483)
 
 ```c
 void sf_rcache_clear(void);
@@ -722,7 +722,7 @@ void sf_rcache_clear(void);
 
 ### `sf_rcache_set_backing`
 
-`function` | [include/secure_fetch.h:483](../../include/secure_fetch.h#L483)
+`function` | [include/secure_fetch.h:492](../../include/secure_fetch.h#L492)
 
 ```c
 void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);
@@ -744,7 +744,7 @@ void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void 
 
 ### `SF_META_MAX`
 
-`macro` | [include/secure_fetch.h:84](../../include/secure_fetch.h#L84)
+`macro` | [include/secure_fetch.h:91](../../include/secure_fetch.h#L91)
 
 ```c
 #define SF_META_MAX
@@ -758,7 +758,7 @@ Longest validator/cache-control value kept (longer ones are dropped, never trunc
 
 ### `SF_RESPONSE_HEADERS_MAX`
 
-`macro` | [include/secure_fetch.h:85](../../include/secure_fetch.h#L85)
+`macro` | [include/secure_fetch.h:92](../../include/secure_fetch.h#L92)
 
 ```c
 #define SF_RESPONSE_HEADERS_MAX
@@ -770,7 +770,7 @@ Longest validator/cache-control value kept (longer ones are dropped, never trunc
 
 ### `SF_HDR_CANCEL`
 
-`macro` | [include/secure_fetch.h:87](../../include/secure_fetch.h#L87)
+`macro` | [include/secure_fetch.h:94](../../include/secure_fetch.h#L94)
 
 ```c
 #define SF_HDR_CANCEL
@@ -782,7 +782,7 @@ Longest validator/cache-control value kept (longer ones are dropped, never trunc
 
 ### `SF_DEFAULT_KEX_GROUPS`
 
-`macro` | [include/secure_fetch.h:218](../../include/secure_fetch.h#L218)
+`macro` | [include/secure_fetch.h:227](../../include/secure_fetch.h#L227)
 
 ```c
 #define SF_DEFAULT_KEX_GROUPS
@@ -798,7 +798,7 @@ Offering a classical group never weakens the strict policy: a classical *negotia
 
 ### `SF_IMPERSONATE_KEX_GROUPS`
 
-`macro` | [include/secure_fetch.h:227](../../include/secure_fetch.h#L227)
+`macro` | [include/secure_fetch.h:236](../../include/secure_fetch.h#L236)
 
 ```c
 #define SF_IMPERSONATE_KEX_GROUPS
@@ -814,7 +814,7 @@ A classical profile consistent with FP_USER_AGENT (Firefox): it DROPS X25519MLKE
 
 ### `SF_IMPERSONATE_TLS13_CIPHERS`
 
-`macro` | [include/secure_fetch.h:228](../../include/secure_fetch.h#L228)
+`macro` | [include/secure_fetch.h:237](../../include/secure_fetch.h#L237)
 
 ```c
 #define SF_IMPERSONATE_TLS13_CIPHERS
@@ -826,7 +826,7 @@ A classical profile consistent with FP_USER_AGENT (Firefox): it DROPS X25519MLKE
 
 ### `SF_IMPERSONATE_TLS12_CIPHERS`
 
-`macro` | [include/secure_fetch.h:232](../../include/secure_fetch.h#L232)
+`macro` | [include/secure_fetch.h:241](../../include/secure_fetch.h#L241)
 
 ```c
 #define SF_IMPERSONATE_TLS12_CIPHERS
@@ -842,7 +842,7 @@ OpenSSL's default advertises ~80 TLS 1.2 suites; Firefox advertises ~14, so rest
 
 ### `SF_DEFAULT_USER_AGENT`
 
-`macro` | [include/secure_fetch.h:243](../../include/secure_fetch.h#L243)
+`macro` | [include/secure_fetch.h:252](../../include/secure_fetch.h#L252)
 
 ```c
 #define SF_DEFAULT_USER_AGENT
@@ -858,7 +858,7 @@ Demoting the old "Freedom/0.1" to merely a brand string was deliberate; never re
 
 ### `SF_DEFAULT_MAX_BODY`
 
-`macro` | [include/secure_fetch.h:244](../../include/secure_fetch.h#L244)
+`macro` | [include/secure_fetch.h:253](../../include/secure_fetch.h#L253)
 
 ```c
 #define SF_DEFAULT_MAX_BODY
@@ -870,7 +870,7 @@ Demoting the old "Freedom/0.1" to merely a brand string was deliberate; never re
 
 ### `SF_DEFAULT_TIMEOUT_MS`
 
-`macro` | [include/secure_fetch.h:245](../../include/secure_fetch.h#L245)
+`macro` | [include/secure_fetch.h:254](../../include/secure_fetch.h#L254)
 
 ```c
 #define SF_DEFAULT_TIMEOUT_MS
@@ -882,7 +882,7 @@ Demoting the old "Freedom/0.1" to merely a brand string was deliberate; never re
 
 ### `SF_CONNECT_TIMEOUT_MS`
 
-`macro` | [include/secure_fetch.h:268](../../include/secure_fetch.h#L268)
+`macro` | [include/secure_fetch.h:277](../../include/secure_fetch.h#L277)
 
 ```c
 #define SF_CONNECT_TIMEOUT_MS
@@ -914,7 +914,7 @@ SF_DEFAULT_TIMEOUT_MS: there is nothing to show without it.
 
 ### `SF_SUBRESOURCE_TIMEOUT_MS`
 
-`macro` | [include/secure_fetch.h:269](../../include/secure_fetch.h#L269)
+`macro` | [include/secure_fetch.h:278](../../include/secure_fetch.h#L278)
 
 ```c
 #define SF_SUBRESOURCE_TIMEOUT_MS
@@ -926,7 +926,7 @@ SF_DEFAULT_TIMEOUT_MS: there is nothing to show without it.
 
 ### `SF_DEFAULT_MAX_REDIRECTS`
 
-`macro` | [include/secure_fetch.h:270](../../include/secure_fetch.h#L270)
+`macro` | [include/secure_fetch.h:279](../../include/secure_fetch.h#L279)
 
 ```c
 #define SF_DEFAULT_MAX_REDIRECTS
@@ -938,7 +938,7 @@ SF_DEFAULT_TIMEOUT_MS: there is nothing to show without it.
 
 ### `SF_DOH_URL`
 
-`macro` | [include/secure_fetch.h:272](../../include/secure_fetch.h#L272)
+`macro` | [include/secure_fetch.h:281](../../include/secure_fetch.h#L281)
 
 ```c
 #define SF_DOH_URL
@@ -954,7 +954,7 @@ Used only when the user turns it on.
 
 ### `SF_MAX_URL`
 
-`macro` | [include/secure_fetch.h:274](../../include/secure_fetch.h#L274)
+`macro` | [include/secure_fetch.h:283](../../include/secure_fetch.h#L283)
 
 ```c
 #define SF_MAX_URL
@@ -966,7 +966,7 @@ Used only when the user turns it on.
 
 ### `SF_WS_MAX_MESSAGE`
 
-`macro` | [include/secure_fetch.h:381](../../include/secure_fetch.h#L381)
+`macro` | [include/secure_fetch.h:390](../../include/secure_fetch.h#L390)
 
 ```c
 #define SF_WS_MAX_MESSAGE

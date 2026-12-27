@@ -221,6 +221,7 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
 - Depends on: `include/html_parse.h`
 
 ## tests/test_http_cache.c
+- Doc: test_suspend_and_resume: static void test_clear_removes_every_entry(void **state) { (void)state...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -239,7 +240,8 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_foreign_profile_key_empties_the_cache` (function, line 175) `static void test_foreign_profile_key_empties_the_cache(void **state)`
   - `test_redirect_memory_persists_and_expires` (function, line 189) `static void test_redirect_memory_persists_and_expires(void **state)`
   - `test_clear_removes_every_entry` (function, line 207) `static void test_clear_removes_every_entry(void **state)`
-  - `main` (function, line 220) `int main(void)`
+  - `test_suspend_and_resume` (function, line 221) `static void test_suspend_and_resume(void **state)`
+  - `main` (function, line 252) `int main(void)`
   - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
   - `NOW` (macro, line 16) `#define NOW`
 - Depends on: `include/http_cache.h`
@@ -261,6 +263,16 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_auto_allow_roundtrips` (function, line 189) `static void test_auto_allow_roundtrips(void **state)`
   - `main` (function, line 202) `int main(void)`
 - Depends on: `include/anti_fp.h`, `include/identity.h`
+
+## tests/test_idle_lock.c
+- Doc: idle_lock: when an unused window locks itself (spec/profile.md 7).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_minutes` (function, line 9) `static void test_minutes(void **st)`
+  - `test_wait` (function, line 17) `static void test_wait(void **st)`
+  - `main` (function, line 28) `int main(void)`
+- Depends on: `include/idle_lock.h`
 
 ## tests/test_image_decode.c
 - Doc: test_png_16bit_is_srgb: A 16-bit PNG with no gamma chunk is sRGB like any other (PNG 13.13)...

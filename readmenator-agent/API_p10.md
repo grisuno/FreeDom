@@ -1,5 +1,103 @@
-# API (page 10 of 32)
+# API (page 10 of 33)
 Previous: [API_p9.md](API_p9.md)
+
+## include/compositor.h
+Imported by: `gui/bui_window.h`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
+- `cx_forms_stacking_context` (function) `include/compositor.h:60` `int cx_forms_stacking_context(const cx_style *s);` -- Does this box establish a stacking context?
+- `cx_item_compare` (function) `include/compositor.h:80` `int cx_item_compare(const cx_item *a, const cx_item *b);` -- Total paint order: layer ascending, then z-index ascending (auto == 0), then document order ascending.
+- `cx_sort` (function) `include/compositor.h:84` `void cx_sort(cx_item *items, size_t n);` -- Stable in-place sort of `items` into paint order (uses cx_item_compare).
+- `cx_ink_reach` (function) `include/compositor.h:91` `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset);` -- How far (px, >= 0) a box's paint may reach beyond its border box (spec/compositor.md, tanda 95): each outset...
+- `cx_span_visible` (function) `include/compositor.h:95` `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);` -- 1 when [top - reach, top + h + reach] touches [view_top, view_top + view_h] (edges * included), else 0.
+
+## include/cookie.h
+Imported by: `fuzz/fuzz_cookie.c`, `fuzz/fuzz_resource_gate.c`, `gui/bui_webreq.c`, `include/cookie_jar.h`, `src/cookie.c`, `src/js_cookie.c`, `src/tab_internal.h`, `tests/test_cookie.c`
+- `ck_from_script` (function) `include/cookie.h:38` `int ck_from_script(const char *set, const char *host, const char *path, long long now, ck_cookie *out);` -- One document.cookie assignment on the document at host (lowercase) and path.
+- `ck_from_response` (function) `include/cookie.h:41` `int ck_from_response(const char *set, const char *host, const char *path, long long now, ck_cookie *out);` -- One document.cookie assignment on the document at host (lowercase) and path.
+- `ck_make` (function) `include/cookie.h:45` `int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_parse_line` (function) `include/cookie.h:49` `int ck_parse_line(const char *line, ck_cookie *out);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_line` (function) `include/cookie.h:52` `size_t ck_line(const ck_cookie *c, char *out, size_t cap);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_applies` (function) `include/cookie.h:55` `int ck_applies(const ck_cookie *c, const char *host, const char *path);` -- A cookie from its parts (the extensions' cookies.set), under the same rules but for HttpOnly. * domain and path may...
+- `ck_expired` (function) `include/cookie.h:56` `int ck_expired(const ck_cookie *c, long long now);`
+- `ck_shadowed` (function) `include/cookie.h:59` `int ck_shadowed(const ck_cookie *c, const ck_cookie *old);` -- int ck_make(ck_str name, ck_str value, const char *domain, const char *cpath, int secure, int http_only, long long...
+- `ck_same` (function) `include/cookie.h:60` `int ck_same(const ck_cookie *a, const ck_cookie *b);`
+- `ck_clears` (function) `include/cookie.h:64` `unsigned ck_clears(const char *headers);`
+- `ck_date` (function) `include/cookie.h:67` `long long ck_date(const char *s, size_t n);` -- /* 1 when c is sent to host and path.
+- `ck_document` (function) `include/cookie.h:71` `char *ck_document(const char *const *lines, size_t n, const char *host, const char *path, long long now, int http_only);` -- "name=value; ..." of the n jar lines for host and path: longest path first, no expired one; * http_only 0: what a...
+
+## include/cookie_jar.h
+Depends on: `include/cookie.h`
+Imported by: `gui/bui_load.c`, `src/cookie_jar.c`, `src/secure_fetch.c`
+- `cj_site` (function) `include/cookie_jar.h:20` `void cj_site(const char *url, const char *top, char out[CJ_SITE_MAX]);` -- #define FREEDOM_COOKIE_JAR_H #ifdef __cplusplus #error "Freedom is pure C (C11).
+- `cj_url_parts` (function) `include/cookie_jar.h:23` `int cj_url_parts(const char *url, char *host, size_t hostsz, char *path, size_t pathsz);` -- #error "Freedom is pure C (C11).
+- `subresource` (function) `include/cookie_jar.h:26` `* subresource (NULL = a top-level navigation);`
+- `cj_foreign` (function) `include/cookie_jar.h:31` `int cj_foreign(const char *url, const char *top, const char *asker, int alone);` -- Nonzero: asker, inside the page top, is not of its site (or alone: opaque, or framed by a stranger) and wants...
+- `cj_attach` (function) `include/cookie_jar.h:36` `int cj_attach(CURL *h, const char *jar, const char *url, ck_samesite may);`
+- `cj_take` (function) `include/cookie_jar.h:39` `void cj_take(const char *jar, const char *url, const char *set_cookies, int how);` -- Gives h the cookies of a jar for url.
+- `cj_forget` (function) `include/cookie_jar.h:42` `void cj_forget(const char *jar, const char *url);` -- Gives h the cookies of a jar for url.
+- `cj_cookies` (function) `include/cookie_jar.h:45` `char *cj_cookies(const char *jar, const char *url, int http_only, ck_samesite may);` -- Gives h the cookies of a jar for url.
+
+## include/csp.h
+Imported by: `fuzz/fuzz_csp.c`, `gui/bui_fetch.c`, `src/csp.c`, `src/frame_host.c`, `src/freedom.c`, `src/html_parse.c`, `tests/test_csp.c`
+- `csp_inline_attr_ok` (function) `include/csp.h:16` `int csp_inline_attr_ok(const char *list, size_t n);` -- csp -- whether a document's Content-Security-Policy lets its inline event handlers run (spec/csp.md).
+- `csp_headers_inline_attr_ok` (function) `include/csp.h:19` `int csp_headers_inline_attr_ok(const char *lines);` -- csp -- whether a document's Content-Security-Policy lets its inline event handlers run (spec/csp.md).
+
+## include/csp_match.h
+Imported by: `gui/bui_fetch.c`, `gui/bui_media.c`, `include/csp_request.h`, `src/csp_match.c`, `src/frame_host.c`, `src/frame_policy.c`, `src/freedom.c`, `src/js_csp.c`, `src/tab_internal.h`, `tests/test_csp_match.c`
+- `cspm_url_ok` (function) `include/csp_match.h:28` `int cspm_url_ok(const char *list, cspm_kind k, const char *url, const char *self, const cspm_asker *who, int...` -- The element that asks. nonce: its nonce, "" or NULL when none. inserted: a script put it there, the parser did not *...
+- `cspm_inline_ok` (function) `include/csp_match.h:31` `int cspm_inline_ok(const char *list, cspm_kind k, const char *s, size_t n, const cspm_asker *who);` -- The element that asks. nonce: its nonce, "" or NULL when none. inserted: a script put it there, the parser did not *...
+- `cspm_style_attr_ok` (function) `include/csp_match.h:34` `int cspm_style_attr_ok(const char *list, const char *s, size_t n);` -- The element that asks. nonce: its nonce, "" or NULL when none. inserted: a script put it there, the parser did not *...
+- `cspm_eval_ok` (function) `include/csp_match.h:37` `int cspm_eval_ok(const char *list);` -- The element that asks. nonce: its nonce, "" or NULL when none. inserted: a script put it there, the parser did not *...
+- `cspm_wasm_ok` (function) `include/csp_match.h:38` `int cspm_wasm_ok(const char *list);`
+- `ancestor` (function) `include/csp_match.h:41` `* origin is ancestor ("null" = opaque: only a list that declares none) above the document at self. */ int...`
+- `cspm_ancestor_ok` (function) `include/csp_match.h:43` `int cspm_ancestor_ok(const char *list, const char *ancestor, const char *self);`
+- `cspm_directive` (function) `include/csp_match.h:46` `const char *cspm_directive(cspm_kind k);` -- frame-ancestors: whether a policy of list declares it, and whether every one that does admits a document whose *...
+- `memory` (function) `include/csp_match.h:49` `* memory (*bad = 1). A set longer than CSPM_LIST_MAX becomes one that shuts everything. */ char...`
+
+## include/csp_request.h
+Depends on: `include/csp_match.h`, `include/req_meta.h`
+Imported by: `fuzz/fuzz_req_meta.c`, `gui/bui_window.h`, `src/csp_request.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_csp_request.c`
+- `cspr_kind` (function) `include/csp_request.h:12` `int cspr_kind(rqm_dest d);` -- csp_request (cspr_) -- whether the policies of the document that asks admit a request (spec/csp.md). * Pure....
+- `cspr_admits` (function) `include/csp_request.h:15` `int cspr_admits(const rqm_ask *a, const char *url, int redirected);` -- csp_request (cspr_) -- whether the policies of the document that asks admit a request (spec/csp.md). * Pure....
+
+## include/css.h
+Depends on: `include/clip_shape.h`, `include/css_color.h`, `include/css_counter.h`, `include/css_motion.h`, `include/css_mq.h`, `include/flex_layout.h`
+Imported by: `fuzz/fuzz_border_collapse.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_grid_tracks.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/border_collapse.c`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/grid_tracks.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_border_collapse.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_grid_tracks.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
+- `verbatim` (function) `include/css.h:107` `* the quoted row strings verbatim (flex_layout parses them);`
+- `css_line_height_px` (function) `include/css.h:123` `static inline double css_line_height_px(int line_scale, double font_px)` -- A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a multiple of the font-size (CSS 2.1 10.8.1)...
+- `POINTER` (function) `include/css.h:262` `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
+- `interp_color_scheme` (function) `include/css.h:414` `int interp_color_scheme(const char *v);` -- /* content-visibility.
+- `container` (function) `include/css.h:752` `* container (Display 3 section 2);`
+- `family` (function) `include/css.h:813` `* LOCAL family (spec/text_shape.md section 7);`
+- `translate` (function) `include/css.h:993` `* translate()/translateX()/translateY();`
+- `scaleY` (function) `include/css.h:994` `* scaleY() as a PERCENT of identity (100 = scale(1) * convention);`
+- `declared` (function) `include/css.h:998` `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
+- `slots` (function) `include/css.h:1007` `* parse time into ALL seven slots (singular matrices fail closed);`
+- `parent` (function) `include/css.h:1100` `* parent (the root) leaves the initial values. */ void css_inherit_from(css_style *st, const css_style *parent);`
+- `css_sheet_uses_counters` (function) `include/css.h:1145` `int css_sheet_uses_counters(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_viewport_h` (function) `include/css.h:1148` `double css_sheet_viewport_h(const css_sheet *sheet);` -- 1 when any rule of the sheet declares counter-reset / counter-increment. page_view * runs its document-order counter...
+- `css_sheet_uses_containers` (function) `include/css.h:1152` `int css_sheet_uses_containers(const css_sheet *sheet);` -- 1 when the sheet holds any rule gated by an @container condition: only then does * the engine need to track query...
+- `palette` (function) `include/css.h:1169` `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
+- `them` (function) `include/css.h:1224` `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
+- `css_free` (function) `include/css.h:1232` `void css_free(css_sheet *s);` -- Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never * spell...
+- `order` (function) `include/css.h:1235` `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
+- `css_prev_element` (function) `include/css.h:1330` `static inline const css_element *css_prev_element(const css_element *e)` -- Loads `prev` when a selector asks for it (css_prev_element); NULL = prev is already final. * May cache into the...
+- `css_custom_value` (function) `include/css.h:1341` `int css_custom_value(const css_sheet *sheet, const struct cvr_chain *vars, const char *name, char *out, size_t cap);` -- As css_resolve, but matches descendant (`A B`) and child (`A > B`) combinators against el's ancestor chain. el ==...
+- `inherited_px` (function) `include/css.h:1368` `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
+- `css_ua_heading_em` (function) `include/css.h:1380` `double css_ua_heading_em(int level);` -- The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em...
+- `name` (function) `include/css.h:1385` `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
+- `css_font_face_count` (function) `include/css.h:1395` `size_t css_font_face_count(const css_sheet *sheet);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_font_face_at` (function) `include/css.h:1396` `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
+- `css_keyframes` (function) `include/css.h:1401` `const cmo_kf *css_keyframes(const css_sheet *sheet, size_t *n);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_motion_vals` (function) `include/css.h:1403` `void css_motion_vals(const css_style *s, cmo_vals *out);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_motion_x` (function) `include/css.h:1405` `void css_motion_x(const css_style *s, int32_t out[CMO_NX]);` -- Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th...
+- `css_sheet_state_hit` (function) `include/css.h:1410` `int css_sheet_state_hit(const css_sheet *sheet, unsigned bits, const struct css_element *el);` -- True when a compound of some selector asks for one of the CSEL_STATE_* bits (also inside :not() and the like) and...
+- `one` (function) `include/css.h:1413` `* one (spec/css_bg_layers.md). */ void cbl_resolve(const css_style *cs, int geo[CSS_MASK_GEO_N]);`
+
+## include/css_atrule.h
+Imported by: `src/css_atrule.c`, `src/css_internal.h`, `tests/test_css_atrule.c`
+- `car_supports` (function) `include/css_atrule.h:30` `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);` -- The questions @supports asks the caller's own engine. prop is lowercased and * both strings are trimmed and...
+- `car_layer_rank` (function) `include/css_atrule.h:41` `int car_layer_rank(car_layers *L, const char *name, size_t len);` -- Rank (1..CAR_MAX_LAYERS) of the layer whose full dotted name is name[0,len), registering it on first sight. len == 0...
+- `car_effective_spec` (function) `include/css_atrule.h:45` `int car_effective_spec(int spec, int layer, int important);` -- Folds layer rank and specificity into one comparable value (layer first). layer * 0 = unlayered.
 
 ## include/css_box.h
 Depends on: `include/css_decl.h`
@@ -336,18 +434,20 @@ Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `inc
 - `DOM` (function) `include/dom.h:190` `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
 - `dom_set_sheet_off` (function) `include/dom.h:195` `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);` -- The sheet of <style>/<link> node is out of the cascade by script (`sheet.disabled`).
 - `dom_sheet_off` (function) `include/dom.h:196` `int dom_sheet_off(const dom_index *idx, dom_node_id node);`
-- `dom_set_focus` (function) `include/dom.h:200` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` -- Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none); * visible...
-- `dom_set_shadow_top` (function) `include/dom.h:204` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` -- node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md).
-- `dom_is_shadow_top` (function) `include/dom.h:205` `int dom_is_shadow_top(const dom_index *idx, dom_node_id node);`
-- `cycle` (function) `include/dom.h:230` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-- `parent` (function) `include/dom.h:257` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-- `dom_node_kind` (function) `include/dom.h:282` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
-- `dom_tree_child_count` (function) `include/dom.h:297` `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
-- `dom_tree_text_content` (function) `include/dom.h:299` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);` -- The same navigation inside the node's own tree (spec/js_dom.md 7k.3): a shadow root's top-level nodes, mirrored...
-- `index` (function) `include/dom.h:308` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-- `length` (function) `include/dom.h:333` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-- `process` (function) `include/dom.h:340` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-- `sight` (function) `include/dom.h:345` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+- `apply` (function) `include/dom.h:199` `* apply (spec/csp.md): one refused is left empty. NULL: every one may. */ typedef int (*dom_style_ok_fn)(void *ctx...`
+- `dom_set_style_gate` (function) `include/dom.h:201` `void dom_set_style_gate(dom_index *idx, dom_style_ok_fn ok, void *ctx);`
+- `dom_set_focus` (function) `include/dom.h:207` `void dom_set_focus(dom_index *idx, dom_node_id node, int visible);` -- Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none); * visible...
+- `dom_set_shadow_top` (function) `include/dom.h:211` `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on);` -- node is (on) or stops being a direct child of its parent's shadow root (spec/flat_tree.md).
+- `dom_is_shadow_top` (function) `include/dom.h:212` `int dom_is_shadow_top(const dom_index *idx, dom_node_id node);`
+- `cycle` (function) `include/dom.h:237` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+- `parent` (function) `include/dom.h:264` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+- `dom_node_kind` (function) `include/dom.h:289` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
+- `dom_tree_child_count` (function) `include/dom.h:304` `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements);`
+- `dom_tree_text_content` (function) `include/dom.h:306` `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len);` -- The same navigation inside the node's own tree (spec/js_dom.md 7k.3): a shadow root's top-level nodes, mirrored...
+- `index` (function) `include/dom.h:315` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+- `length` (function) `include/dom.h:340` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+- `process` (function) `include/dom.h:347` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+- `sight` (function) `include/dom.h:352` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
 
 ## include/dom_debug.h
 Depends on: `include/render_doc.h`
@@ -387,104 +487,6 @@ Imported by: `fuzz/fuzz_ext_action.c`, `include/ext_api.h`, `src/ext_action.c`, 
 - `xc_view_of` (function) `include/ext_action.h:46` `void xc_view_of(const xc_action *a, uint32_t tab, xc_view *out);` -- Runs action.<what>(args...).
 - `xc_tab_load` (function) `include/ext_action.h:49` `void xc_tab_load(xc_action *a, uint32_t tab);` -- Runs action.<what>(args...).
 - `xc_tab_reset` (function) `include/ext_action.h:53` `int xc_tab_reset(xc_action *a, uint32_t tab, int gone);` -- tab has its new document: what belonged to the one before ends, what was set during the load * stays; with gone...
-
-## include/ext_api.h
-Depends on: `include/ext_action.h`, `include/ext_menu.h`
-Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`, `tests/test_ext_host.c`
-- `xa_new` (function) `include/ext_api.h:88` `xa_state *xa_new(void);`
-- `xa_free` (function) `include/ext_api.h:89` `void xa_free(xa_state *s);`
-- `xa_add_ext` (function) `include/ext_api.h:92` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- int             loading; const char     *pending;   /* the address being loaded, NULL = url uint64_t        doc...
-- `xa_call` (function) `include/ext_api.h:96` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
-- `xa_result_free` (function) `include/ext_api.h:97` `void xa_result_free(xa_result *r);`
-- `xa_set_caller` (function) `include/ext_api.h:102` `void xa_set_caller(xa_state *s, uint32_t tab);` -- The tab the next calls come from, as the trusted parent knows it (tabs.getCurrent); 0 = none (a * background, the...
-- `xa_set_next_tab` (function) `include/ext_api.h:105` `void xa_set_next_tab(xa_state *s, uint32_t id);` -- The tab the next calls come from, as the trusted parent knows it (tabs.getCurrent); 0 = none (a * background, the...
-- `res` (function) `include/ext_api.h:109` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-- `xa_may_inject` (function) `include/ext_api.h:117` `int xa_may_inject(const xa_state *s, uint16_t ext, uint32_t uid);` -- 1 when ext may run code in window uid (a tab or frame of the last xa_set_tabs) as it is now: a * host permission...
-- `xa_inject_message` (function) `include/ext_api.h:122` `char *xa_inject_message(const xa_result *r, uint64_t id, const char *text, size_t len, const char *meta, size_t...` -- The wire message that makes a window run injection r (spec/ext_inject.md): "i\t<id>\t{...}"; id 0 when no answer is...
-- `xa_scripts_manifest` (function) `include/ext_api.h:127` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
-- `rules` (function) `include/ext_api.h:130` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-- `xa_storage_restore` (function) `include/ext_api.h:139` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
-- `xa_set_tabs` (function) `include/ext_api.h:143` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get.
-- `xa_tab_events` (function) `include/ext_api.h:147` `char *xa_tab_events(const xa_state *s, uint16_t ext, size_t *len);` -- What the last xa_set_tabs that returned 1 changed, as the wire message ext's background gets *...
-- `xa_action_view` (function) `include/ext_api.h:150` `void xa_action_view(const xa_state *s, uint16_t ext, uint32_t tab, xc_view *out);` -- What the last xa_set_tabs that returned 1 changed, as the wire message ext's background gets *...
-- `xa_action_clicked` (function) `include/ext_api.h:154` `char *xa_action_clicked(const xa_state *s, uint16_t ext, uint32_t id, size_t *len);` -- The user pressed ext's toolbar button, which has no popup: action.onClicked(tab) for tab id, as the * same wire message.
-- `xa_menu_rows` (function) `include/ext_api.h:157` `size_t xa_menu_rows(const xa_state *s, uint16_t ext, const xu_ctx *c, xu_row *rows, size_t cap);` -- The user pressed ext's toolbar button, which has no popup: action.onClicked(tab) for tab id, as the * same wire message.
-- `NULL` (function) `include/ext_api.h:160` `* NULL (gone, disabled). *kept: the change must be stored (xa_storage_dump). */ char *xa_menu_clicked(xa_state *s...`
-- `xa_grant_active_tab` (function) `include/ext_api.h:167` `int xa_grant_active_tab(xa_state *s, uint16_t ext, uint32_t id);` -- activeTab (spec/ext_pages.md 7): the user invoked ext's action on tab `id` (a uid of the last xa_set_tabs).
-- `xa_net_state` (function) `include/ext_api.h:169` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
-
-## include/ext_buf.h
-Imported by: `src/ext_action.c`, `src/ext_api.c`, `src/ext_menu.c`
-- `xb_put` (function) `include/ext_buf.h:16` `static inline void xb_put(xb *b, const char *s, size_t l)`
-- `xb_puts` (function) `include/ext_buf.h:32` `static inline void xb_puts(xb *b, const char *s)`
-- `xb_str` (function) `include/ext_buf.h:35` `static inline void xb_str(xb *b, const char *s, size_t l)` -- while (c < b->n + l + 1) c *= 2; char *g = (char *)realloc(b->p, c); if (g == NULL) { b->bad = 1; return; } b->p =...
-
-## include/ext_host.h
-Depends on: `include/web_request.h`, `include/webext_store.h`
-Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`, `tests/test_ext_host.c`
-- `xh_group_start` (function) `include/ext_host.h:47` `xh_group *xh_group_start(const wxs_store *s, const xh_net *net, int verbose);` -- Starts a host for every extension of s that has a background.
-- `xh_group_fd` (function) `include/ext_host.h:50` `int xh_group_fd(const xh_group *g);` -- Starts a host for every extension of s that has a background.
-- `xh_group_has` (function) `include/ext_host.h:53` `int xh_group_has(const xh_group *g, uint16_t ext);` -- Starts a host for every extension of s that has a background.
-- `xh_group_post` (function) `include/ext_host.h:57` `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);` -- Queues one wire message for extension ext's background.
-- `xh_group_take` (function) `include/ext_host.h:60` `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);` -- Queues one wire message for extension ext's background.
-- `xh_filter_body` (function) `include/ext_host.h:72` `int xh_filter_body(xh_group *g, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);` -- filterResponseData: hands the body of answered request r to every background that asked for it, in install order...
-- `xh_gate_set` (function) `include/ext_host.h:85` `void xh_gate_set(xh_gate *t, xh_group *g);` -- define XH_GATE_INIT { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, NULL, 0, 0 }
-- `xh_gate_filter` (function) `include/ext_host.h:89` `int xh_gate_filter(xh_gate *t, const wr_request *r, unsigned wait_ms, uint16_t *ext, uint8_t **body, size_t *len);`
-- `xh_group_free` (function) `include/ext_host.h:92` `void xh_group_free(xh_group *g);` -- pthread_mutex_t mu; pthread_cond_t  cv; xh_group       *g; unsigned        users; uint64_t        seq;      /*...
-
-## include/ext_inject.h
-Imported by: `fuzz/fuzz_ext_inject.c`, `gui/bui_window.h`, `src/ext_inject.c`, `tests/test_ext_inject.c`
-- `xj_new` (function) `include/ext_inject.h:31` `xj_table *xj_new(void);`
-- `xj_free` (function) `include/ext_inject.h:32` `void xj_free(xj_table *t);`
-- `id` (function) `include/ext_inject.h:35` `* Returns its id (> 0), or 0 when the table is full, OOM or an argument is invalid. */ uint64_t xj_open(xj_table *t...`
-- `xj_parse` (function) `include/ext_inject.h:40` `int xj_parse(const char *d, size_t len, uint64_t *id, const char **body, size_t *blen);` -- Opens an injection into n windows (uids nonzero; frames[i] is the frameId reported for each). * Returns its id (>...
-- `xj_answer` (function) `include/ext_inject.h:44` `int xj_answer(xj_table *t, uint64_t id, uint32_t uid, uint16_t ext, const char *body, size_t blen, xj_done *out);` -- Window uid answers for ext.
-- `xj_gone` (function) `include/ext_inject.h:48` `size_t xj_gone(xj_table *t, uint32_t uid, uint64_t id, xj_done *out, size_t cap);` -- Window uid cannot answer injection id (id 0: any, the window is gone; what it asked is * forgotten too).
-- `xj_bg_gone` (function) `include/ext_inject.h:51` `void xj_bg_gone(xj_table *t, uint16_t ext);` -- Window uid cannot answer injection id (id 0: any, the window is gone; what it asked is * forgotten too).
-- `xj_live` (function) `include/ext_inject.h:53` `size_t xj_live(const xj_table *t);`
-- `xj_done_free` (function) `include/ext_inject.h:54` `void xj_done_free(xj_done *d);`
-
-## include/ext_install.h
-Imported by: `fuzz/fuzz_ext_install.c`, `gui/bui_window.h`, `src/ext_install.c`, `tests/test_ext_install.c`
-- `xi_offer` (function) `include/ext_install.h:46` `int xi_offer(const char *url, const char *content_type);` -- 1 when the response is a package to offer: a package Content-Type, or a URL path ending in * .xpi/.crx (query and...
-- `xi_stem` (function) `include/ext_install.h:53` `int xi_stem(const char *id, char *out, size_t cap);` -- id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when * nothing usable...
-- `xi_status_text` (function) `include/ext_install.h:56` `const char *xi_status_text(xi_status st);` -- id as the stem of the file its package is kept in (the id of the installed extension): 1, or 0 when * nothing usable...
-
-## include/ext_menu.h
-Depends on: `include/json_lite.h`
-Imported by: `fuzz/fuzz_ext_menu.c`, `include/ext_api.h`, `include/page_menu.h`, `src/ext_api.c`, `src/ext_menu.c`, `tests/test_ext_menu.c`
-- `xu_new` (function) `include/ext_menu.h:43` `xu_menu *xu_new(void);`
-- `xu_free` (function) `include/ext_menu.h:44` `void xu_free(xu_menu *m);`
-- `xu_clear` (function) `include/ext_menu.h:45` `void xu_clear(xu_menu *m);`
-- `xu_create` (function) `include/ext_menu.h:48` `int xu_create(xu_menu *m, const jsl_doc *d, int props, const char **why);` -- typedef struct xu_row { char    label[XU_LABEL_MAX]; char    id[XU_ID_MAX];      /* for xu_click xu_type type; int...
-- `xu_update` (function) `include/ext_menu.h:49` `int xu_update(xu_menu *m, const jsl_doc *d, int id, int props, const char **why);`
-- `xu_remove` (function) `include/ext_menu.h:50` `int xu_remove(xu_menu *m, const jsl_doc *d, int id, const char **why);`
-- `xu_rows` (function) `include/ext_menu.h:53` `size_t xu_rows(const xu_menu *m, const xu_ctx *c, xu_row *rows, size_t cap);` -- int     depth, checked, enabled; int     group;              /* a parent: it opens nothing and is not chosen }...
-- `xu_click` (function) `include/ext_menu.h:57` `char *xu_click(xu_menu *m, const char *id, const xu_ctx *c);` -- The user chose id: its new state, and the `info` object as JSON (owned).
-- `xu_dump` (function) `include/ext_menu.h:60` `char *xu_dump(const xu_menu *m);` -- The user chose id: its new state, and the `info` object as JSON (owned).
-- `xu_restore` (function) `include/ext_menu.h:61` `xu_menu *xu_restore(const char *json, size_t len);`
-
-## include/ext_msg.h
-Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
-- `xm_parse` (function) `include/ext_msg.h:33` `int xm_parse(const char *d, size_t len, xm_parsed *out);` -- 0 and *out for a well-formed message, -1 otherwise (unknown kind, bad or oversized id, * missing separators, empty...
-- `xm_format` (function) `include/ext_msg.h:37` `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);` -- Writes "<kind>\t<n>\t" + json[0..jl) into out (cap bytes, NUL added). * Returns the length, or 0 when it does not...
-- `xm_init` (function) `include/ext_msg.h:69` `void xm_init(xm_router *x);`
-- `xm_open` (function) `include/ext_msg.h:73` `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);` -- Opens a request and returns its parent id (> 0), or 0 when the table is full or an * argument is invalid (a to-tab...
-- `xm_close` (function) `include/ext_msg.h:79` `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);` -- Closes request id when `replier_uid` (XM_BG_UID for a background) answering for extension `ext` is exactly the one...
-- `out` (function) `include/ext_msg.h:82` `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...`
-- `xm_bg_gone` (function) `include/ext_msg.h:87` `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);` -- Window uid is gone: every request it asked is closed silently, every request it had to answer is closed and copied...
-- `xm_live` (function) `include/ext_msg.h:89` `size_t xm_live(const xm_router *x);`
-- `xm_ports_live` (function) `include/ext_msg.h:90` `size_t xm_ports_live(const xm_router *x);`
-- `xm_from_window` (function) `include/ext_msg.h:116` `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
-- `xm_from_bg` (function) `include/ext_msg.h:120` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` -- A content script of extension ext in window s spoke (`d`, `len` = one wire message).
-- `xm_notice` (function) `include/ext_msg.h:124` `int xm_notice(const xm_req *q, xm_delivery *out);` -- The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked a request, * "d" (disconnect) to the...
-- `xm_delivery_free` (function) `include/ext_msg.h:126` `void xm_delivery_free(xm_delivery *d);`
-
-## include/ext_persist.h
-Depends on: `include/local_store.h`
-Imported by: `gui/bui_addons.c`, `gui/bui_ext.c`, `src/ext_persist.c`, `tests/test_ext_persist.c`
-- `xp_file_name` (function) `include/ext_persist.h:33` `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1]);` -- #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /* hex of a SHA-256 MAC #define...
-- `xp_free` (function) `include/ext_persist.h:43` `void xp_free(uint8_t *buf, size_t len);`
 
 
 Next: [API_p11.md](API_p11.md)

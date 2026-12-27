@@ -263,6 +263,32 @@ static void test_steps_whole_characters(void **state) {
     tf_free(&f);
 }
 
+/* A secret field never moves its text, keeps no steps, and leaves zeros behind. */
+static void test_secret(void **state) {
+    (void)state;
+    tf_field f;
+    tf_init(&f);
+    f.secret = 1;
+    for (const char *p = "hunter2!"; *p != '\0'; ++p) assert_int_equal(tf_insert(&f, *p), TF_OK);
+    const char *at = tf_text(&f);
+    assert_false(tf_undo(&f));
+    tf_backspace(&f);
+    assert_string_equal(tf_text(&f), "hunter2");
+    assert_int_equal(at[8], 0);
+    assert_int_equal(at[7], 0);
+    char big[TF_SECRET_MAX + 1];
+    memset(big, 'x', sizeof big);
+    assert_int_equal(tf_insert_text(&f, big, sizeof big), TF_ERR_FULL);
+    assert_string_equal(tf_text(&f), "hunter2");
+    assert_int_equal(tf_insert_text(&f, big, TF_SECRET_MAX - 7u), TF_OK);
+    assert_int_equal(tf_insert(&f, 'y'), TF_ERR_FULL);
+    assert_ptr_equal(tf_text(&f), at);
+    tf_clear(&f);
+    for (size_t i = 0; i <= TF_SECRET_MAX; ++i) assert_int_equal(at[i], 0);
+    assert_true(f.secret);
+    tf_free(&f);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_init_and_accessors),
@@ -276,6 +302,7 @@ int main(void) {
         cmocka_unit_test(test_selection),
         cmocka_unit_test(test_lines),
         cmocka_unit_test(test_undo),
+        cmocka_unit_test(test_secret),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

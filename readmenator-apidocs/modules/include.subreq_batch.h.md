@@ -30,7 +30,7 @@ classDiagram
 
 ### `sqb_req`
 
-`struct` | [include/subreq_batch.h:16](../../include/subreq_batch.h#L16)
+`struct` | [include/subreq_batch.h:18](../../include/subreq_batch.h#L18)
 
 ```c
 typedef struct sqb_req
@@ -337,7 +337,7 @@ Never waits.
 
 ### `SQB_MAX_JOBS`
 
-`macro` | [include/subreq_batch.h:14](../../include/subreq_batch.h#L14)
+`macro` | [include/subreq_batch.h:16](../../include/subreq_batch.h#L16)
 
 ```c
 #define SQB_MAX_JOBS

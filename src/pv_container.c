@@ -5,6 +5,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 
+#include "req_meta.h"
 #include "page_view_internal.h"
 
 
@@ -1292,22 +1293,51 @@ static int opens_window(const lxb_dom_node_t *a) {
     return 1;
 }
 
+/* The element's own Referrer Policy, 0 = none (spec/req_meta.md). */
+static int own_policy(const lxb_dom_node_t *a) {
+    lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)(uintptr_t)a);
+    size_t n = 0;
+    const char *p = (const char *)lxb_dom_element_get_attribute(el, (const lxb_char_t *)"rel", 3, &n);
+    static const char word[] = "noreferrer", ws[] = " \t\r\n\f";
+    for (size_t i = 0; a->local_name == LXB_TAG_A && p != NULL && i < n;) {
+        size_t e = i;
+        while (e < n && memchr(ws, p[e], sizeof ws - 1) == NULL) ++e;
+        if (e - i == sizeof word - 1 && strncasecmp(p + i, word, e - i) == 0) return RQM_RP_NO_REFERRER;
+        i = e + 1;
+    }
+    p = (const char *)lxb_dom_element_get_attribute(el, (const lxb_char_t *)"referrerpolicy", 14, &n);
+    return (int)rqm_rp_attr(p, n);
+}
+
+/* The policy of a picture goes with the address its runs carry (its srcset already chosen). */
+static void picture_policy(pv_view *v, dom_node_id id, int rp) {
+    for (size_t i = 0; i < v->count; ++i) {
+        const pv_run *r = &v->runs[i];
+        if (r->kind != PV_IMAGE || r->node_id != id || r->src == NULL || r->src[0] == '\0') continue;
+        int href = pv_links_href(&v->links, r->src, strlen(r->src));
+        if (href < 0 || pv_links_policy_add(&v->links, PV_LINK_POLICY(href, 1, rp)) != 0) return;
+    }
+}
+
 void pv_link_table(pv_view *v, lxb_dom_node_t *root, const pv_box_reg *boxes, const pv_node_map *ids) {
     pv_ptrmap boxed;
     memset(&boxed, 0, sizeof boxed);
     for (size_t i = 0; i < boxes->count; ++i)
         if (boxes->node[i] != NULL) pv_ptrmap_put(&boxed, boxes->node[i], 1);
     for (lxb_dom_node_t *a = root; a != NULL; a = node_next(a, root)) {
-        if (a->type != LXB_DOM_NODE_TYPE_ELEMENT || a->local_name != LXB_TAG_A) continue;
+        if (a->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        const int rp = (a->local_name == LXB_TAG_A || a->local_name == LXB_TAG_IMG) ? own_policy(a) : 0;
+        if (a->local_name == LXB_TAG_IMG && rp != 0) picture_policy(v, pv_node_map_id(ids, a), rp);
+        if (a->local_name != LXB_TAG_A) continue;
         size_t len = 0;
         const lxb_char_t *h = lxb_dom_element_get_attribute(lxb_dom_interface_element(a),
                                                             (const lxb_char_t *)"href", 4, &len);
         if (h == NULL || len == 0) continue;
         int href = -1, seen;
-        if (opens_window(a)) {
-            href = pv_links_href(&v->links, (const char *)h, len);
-            if (href >= 0) (void)pv_links_blank_add(&v->links, href);
-        }
+        const int window = opens_window(a);
+        if (window || rp != 0) href = pv_links_href(&v->links, (const char *)h, len);
+        if (window && href >= 0) (void)pv_links_blank_add(&v->links, href);
+        if (rp != 0 && href >= 0) (void)pv_links_policy_add(&v->links, PV_LINK_POLICY(href, 0, rp));
         for (lxb_dom_node_t *n = a; n != NULL; n = node_next(n, a)) {
             if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
             int picture = n->local_name == LXB_TAG_IMG || n->local_name == LXB_TAG_SVG

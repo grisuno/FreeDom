@@ -133,14 +133,14 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `test_node_constants` (function, line 189) `static void test_node_constants(void **state)`
   - `test_namespaced_attributes` (function, line 199) `static void test_namespaced_attributes(void **state)`
   - `test_reflection` (function, line 212) `static void test_reflection(void **state)`
-  - `test_tables` (function, line 240) `static void test_tables(void **state)`
-  - `test_dialog` (function, line 252) `static void test_dialog(void **state)`
-  - `test_forms` (function, line 260) `static void test_forms(void **state)`
-  - `test_sheet_internals_fragments` (function, line 272) `static void test_sheet_internals_fragments(void **state)`
-  - `test_document` (function, line 301) `static void test_document(void **state)`
-  - `test_url_classes` (function, line 316) `static void test_url_classes(void **state)`
-  - `test_navigator` (function, line 334) `static void test_navigator(void **state)`
-  - `main` (function, line 345) `int main(void)`
+  - `test_tables` (function, line 242) `static void test_tables(void **state)`
+  - `test_dialog` (function, line 254) `static void test_dialog(void **state)`
+  - `test_forms` (function, line 262) `static void test_forms(void **state)`
+  - `test_sheet_internals_fragments` (function, line 274) `static void test_sheet_internals_fragments(void **state)`
+  - `test_document` (function, line 303) `static void test_document(void **state)`
+  - `test_url_classes` (function, line 318) `static void test_url_classes(void **state)`
+  - `test_navigator` (function, line 336) `static void test_navigator(void **state)`
+  - `main` (function, line 347) `int main(void)`
   - `CHECK` (macro, line 187) `#define CHECK(rows)`
 - Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/url.h`
 

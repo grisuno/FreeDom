@@ -9,10 +9,12 @@
 
 #include "bui_shared.h"
 #include "freedom_build.h"
+#include "cert_log.h"
 
 #define SET_NOTE_MAX 200
 
 struct settings_panel {
+    char aged[256];                   /* logs_note */
     stp_cat   cat;
     stp_list  list;
     tf_field  field[STP_F_COUNT];
@@ -30,6 +32,9 @@ struct settings_panel {
     size_t    n_exts;
     const char *opt_name[STP_MAX_EXTS];   /* loaded extensions with an options page */
     size_t    opt_ext[STP_MAX_EXTS], n_opts;
+    char      pw_note[SET_NOTE_MAX];
+    char      lists_note[SET_NOTE_MAX];
+    stp_lock  lock;
     stp_layout layout;
 };
 
@@ -121,6 +126,15 @@ static void identity_to_fields(browser_window *w) {
 
 static unsigned bit(stp_opt o, int on) { return on ? 1u << (unsigned)o : 0u; }
 
+const char *logs_note(char *out, size_t cap) {
+    const int days = clg_days_left(clg_known(), time(NULL));
+    if (days > CLG_WARN_DAYS) return NULL;
+    if (days > 0) snprintf(out, cap, "This version is getting old: in %d day%s it stops noticing certificates issued in secret. Install a newer one.",
+                           days, days == 1 ? "" : "s");
+    else snprintf(out, cap, "This version is too old to notice certificates issued in secret. Everything else is still verified. Install a newer one.");
+    return out;
+}
+
 /* Lays the panel out from the window's state as it is now. */
 static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
     struct settings_panel *p = w->settings;
@@ -141,7 +155,8 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
          | bit(STP_OPT_AA_CSS, (id->auto_allow & IDN_AA_CSS) != 0) | bit(STP_OPT_AA_JS, (id->auto_allow & IDN_AA_JS) != 0)
          | bit(STP_OPT_AA_RES, (id->auto_allow & IDN_AA_RES) != 0) | bit(STP_OPT_TOR, w->net_cfg.tor_enabled)
          | bit(STP_OPT_I2P, w->net_cfg.i2p_enabled) | bit(STP_OPT_IMPERSONATE, w->impersonate_optin)
-         | bit(STP_OPT_NO_GOOGLE, w->prefs.refuse_google) | bit(STP_OPT_DOH, w->prefs.doh);
+         | bit(STP_OPT_NO_GOOGLE, w->prefs.refuse_google) | bit(STP_OPT_DOH, w->prefs.doh)
+         | bit(STP_OPT_LOCK_DROP, w->prefs.lock_drop);
     s.theme = (stp_theme)w->theme_mode;
     s.js = (stp_js)w->js_mode;
     s.zoom = p->zoom;
@@ -151,6 +166,7 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
     s.n_hosts = p->n_hosts;
     s.hosts_more = p->more[0] != '\0' ? p->more : NULL;
     s.build = freedom_build;
+    s.logs_note = logs_note(p->aged, sizeof p->aged);
     s.exts = p->ext_name; s.ext_on = p->ext_on; s.n_exts = p->n_exts;
     s.ext_opts = p->opt_name; s.n_ext_opts = p->n_opts;
     s.ua_now = idn_user_agent(id);
@@ -164,6 +180,13 @@ static stp_layout *panel_layout(browser_window *w, cairo_t *cr) {
     s.engine = w->prefs.search_engine;
     s.engine_note = p->engine_note[0] != '\0' ? p->engine_note : NULL;
     s.ext_note = p->ext_note[0] != '\0' ? p->ext_note : NULL;
+    s.lock = p->lock;
+    s.pw_note = p->pw_note[0] != '\0' ? p->pw_note : NULL;
+    s.lock_minutes = w->prefs.lock_minutes;
+    s.lists_home = w->sites.home == SLT_SEALED ? STP_LISTS_SEALED : w->sites.home == SLT_FILES ? STP_LISTS_FILES : STP_LISTS_SESSION;
+    if (s.lists_home == STP_LISTS_FILES && !w->profile_rw) s.lists_home = STP_LISTS_SESSION;   /* nowhere to encrypt them */
+    s.lists_files = slt_has_files(&w->sites);
+    s.lists_note = p->lists_note[0] != '\0' ? p->lists_note : NULL;
     stp_build(&s, (double)w->width, w->scroll, panel_measure, cr, &p->layout);
     w->content_total_h = p->layout.total_h;
     return &p->layout;
@@ -210,6 +233,7 @@ static void toggle_option(browser_window *w, stp_opt o) {
             break;
         case STP_OPT_I2P:          w->net_cfg.i2p_enabled = !w->net_cfg.i2p_enabled; break;
         case STP_OPT_DOH:          w->prefs.doh = !w->prefs.doh; break;
+        case STP_OPT_LOCK_DROP:    w->prefs.lock_drop = !w->prefs.lock_drop; break;
         case STP_OPT_NO_GOOGLE:
             w->prefs.refuse_google = !w->prefs.refuse_google;
             net_ctx_lock(w);
@@ -237,7 +261,7 @@ static void edit_host(browser_window *w, const char *host, int add) {
         snprintf(p->list_note, sizeof p->list_note, "%s",
                  r == LIST_DUPLICATE ? "That site is already on this list."
                : r == LIST_ERR_HOST  ? "That is not a site name. Write it like example.com."
-                                     : "The list could not be saved: the configuration directory is not writable.");
+                                     : "The list could not be saved.");
     if (r == LIST_APPENDED && add) tf_clear(&p->field[STP_F_HOST]);
     if (r != LIST_APPENDED && getenv("FREEDOM_TRACE_FETCH") != NULL) fprintf(stderr, "settings: %s: edit %d\n", file, r);
     hosts_refresh(w);
@@ -314,6 +338,59 @@ static void save_identity(browser_window *w) {
     snprintf(p->id_note, sizeof p->id_note, "Saved. Sites see it from the next page load.");
 }
 
+static void passwords_forget(struct settings_panel *p) {
+    for (int f = STP_F_PW; f <= STP_F_PW_AGAIN; ++f) {
+        p->field[f].secret = 1;
+        tf_clear(&p->field[f]);
+    }
+}
+
+static void lock_refresh(browser_window *w) {
+    int has = w->profile_rw ? profile_has_password(w->profile.dir) : -1;
+    w->settings->lock = has < 0 ? STP_LOCK_NA : has ? STP_LOCK_SET : STP_LOCK_NONE;
+}
+
+/* Sets or changes the master password, or takes it away (spec/profile.md 6). */
+static void save_password(browser_window *w, int take_away) {
+    struct settings_panel *p = w->settings;
+    const tf_field *old = &p->field[STP_F_PW], *pw = &p->field[STP_F_PW_NEW], *again = &p->field[STP_F_PW_AGAIN];
+    const char *say;
+    if (!take_away && tf_len(pw) < PROFILE_PW_MIN) {
+        say = "Not changed. The password needs at least 8 characters.";
+    } else if (!take_away && strcmp(tf_text(pw), tf_text(again)) != 0) {
+        say = "Not changed. The two passwords are different.";
+    } else {
+        switch (profile_set_password(w->profile.dir, tf_text(old), tf_len(old), take_away ? "" : tf_text(pw), take_away ? 0 : tf_len(pw))) {
+            case PROFILE_OK:
+                say = take_away ? "The master password was removed: Freedom starts without asking."
+                                : "Saved. Freedom asks for it the next time it starts.";
+                break;
+            case PROFILE_ERR_AUTH: say = "Not changed. The current password is not that one."; break;
+            default:               say = "Not changed. The key of the profile could not be written."; break;
+        }
+        passwords_forget(p);
+    }
+    snprintf(p->pw_note, sizeof p->pw_note, "%s", say);
+    lock_refresh(w);
+}
+
+/* The site lists into the profile, or back to files (spec/site_lists.md). */
+static void move_lists(browser_window *w, int seal) {
+    struct settings_panel *p = w->settings;
+    const char *say;
+    switch ((slt_status)sites_move(w, seal)) {
+        case SLT_OK:
+            say = seal ? "Done: your site lists are encrypted and the text files are gone. Copies you made of them are still where you left them."
+                       : "Done: your site lists are text files again.";
+            break;
+        case SLT_ERR_LINK: say = "Not changed. One of the files is a link to a file kept somewhere else."; break;
+        case SLT_ERR_LEFT: say = "Moved, but the old copy could not be deleted: delete it by hand."; break;
+        default:           say = "Not changed. The lists could not be written."; break;
+    }
+    snprintf(p->lists_note, sizeof p->lists_note, "%s", say);
+    hosts_refresh(w);
+}
+
 static void toggle_ext(browser_window *w, size_t i) {
     struct settings_panel *p = w->settings;
     if (i >= p->n_exts) return;
@@ -369,10 +446,12 @@ static void activate(browser_window *w, stp_act act, int arg) {
     switch (act) {
         case STP_ACT_CAT:
             p->cat = (stp_cat)arg;
+            passwords_forget(p);
             tf_clear(&p->field[STP_F_SEARCH]);
             w->scroll = 0.0;
             break;
         case STP_ACT_OPT:    toggle_option(w, (stp_opt)arg); break;
+        case STP_ACT_LOCK_AFTER: w->prefs.lock_minutes = arg; profile_sync(w); break;
         case STP_ACT_THEME:  w->theme_mode = arg; apply_theme(w); profile_sync(w); break;
         case STP_ACT_JS:     w->js_mode = (jsp_mode)arg; profile_sync(w); break;
         case STP_ACT_ZOOM:
@@ -399,6 +478,10 @@ static void activate(browser_window *w, stp_act act, int arg) {
             browser_set_status(&w->bs, "Cache emptied.", now_ms());
             break;
         case STP_ACT_ID_SAVE:  save_identity(w); break;
+        case STP_ACT_PW_SAVE:   save_password(w, 0); break;
+        case STP_ACT_PW_REMOVE: save_password(w, 1); break;
+        case STP_ACT_LISTS_SEAL:  move_lists(w, 1); break;
+        case STP_ACT_LISTS_FILES: move_lists(w, 0); break;
         case STP_ACT_ID_RESET: {
             unsigned aa = w->identity.auto_allow;    /* a site setting, not part of the identity */
             idn_defaults(&w->identity);
@@ -436,7 +519,9 @@ int settings_open(browser_window *w, const char *query) {
     struct settings_panel *p = w->settings;
     if (query != NULL) p->cat = stp_cat_from_query(query);
     p->list_note[0] = p->id_note[0] = p->engine_note[0] = '\0';
-    p->ext_note[0] = '\0';
+    p->ext_note[0] = p->pw_note[0] = p->lists_note[0] = '\0';
+    passwords_forget(p);
+    lock_refresh(w);
     tf_clear(&p->field[STP_F_SEARCH]);
     tf_clear(&p->field[STP_F_HOST]);
     panel_focus(&p->ui, STP_ACT_NONE, 0, 0);
@@ -508,6 +593,7 @@ int settings_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, i
         else panel_focus(&p->ui, STP_ACT_NONE, 0, 0);
     } else if (enter) {
         if (p->ui.focus_arg == STP_F_HOST) add_typed_host(w);
+        else if (p->ui.focus_arg >= STP_F_PW && p->ui.focus_arg <= STP_F_PW_AGAIN) save_password(w, 0);
         else if (p->ui.focus_arg != STP_F_SEARCH) save_identity(w);
     } else {
         int did = panel_edit(f, sym, utf8, n);

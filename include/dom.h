@@ -195,6 +195,13 @@ void dom_note_repaint(dom_index *idx);
 void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off);
 int  dom_sheet_off(const dom_index *idx, dom_node_id node);
 
+/* What says whether a style attribute written as text -- dom_write_attribute, dom_set_inner_html -- may
+ * apply (spec/csp.md): one refused is left empty. NULL: every one may. */
+typedef int (*dom_style_ok_fn)(void *ctx, const char *text, size_t len);
+void dom_set_style_gate(dom_index *idx, dom_style_ok_fn ok, void *ctx);
+/* dom_set_attribute for a name and value the page chose, under that gate. */
+dom_status dom_write_attribute(dom_index *idx, dom_node_id node, const char *name, const char *value);
+
 /* Records node as the focused element the :focus* pseudo-classes match (DOM_NODE_NONE: none);
  * visible: :focus-visible too. Does not count as a mutation. */
 void dom_set_focus(dom_index *idx, dom_node_id node, int visible);

@@ -75,7 +75,7 @@ typedef enum jsp_mode
 
 **Returns:** `*`
 
-*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`membership`](#membership), [`chl_identity_label`](src.chrome_layout.c.md#chl_identity_label)
+*Called by:* [`membership`](#membership), [`chl_identity_label`](src.chrome_layout.c.md#chl_identity_label)
 
 ---
 

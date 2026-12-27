@@ -159,6 +159,7 @@ static xpn_list *pins(browser_window *w) {
     if (w->ext_pins != NULL) return w->ext_pins;
     w->ext_pins = (xpn_list *)calloc(1, sizeof *w->ext_pins);
     if (w->ext_pins == NULL || !w->profile_rw) return w->ext_pins;
+    if (!w->profile.ready) { w->ext_pins_ro = 1; return w->ext_pins; }
     uint8_t *b = NULL;
     size_t n = 0;
     xp_status st = xp_load(w->profile.dir, w->profile.key, PINS_ID, &b, &n);
@@ -168,7 +169,7 @@ static xpn_list *pins(browser_window *w) {
 }
 
 static void pins_save(browser_window *w) {
-    if (w->ext_pins == NULL || w->ext_pins_ro || !w->profile_rw) return;
+    if (w->ext_pins == NULL || w->ext_pins_ro || !w->profile_rw || !w->profile.ready) return;
     char *t = (char *)malloc(XPN_TEXT_MAX);
     size_t n = t != NULL ? xpn_write(w->ext_pins, t, XPN_TEXT_MAX) : (size_t)-1;
     if (n == (size_t)-1 || xp_save(w->profile.dir, w->profile.key, PINS_ID, (const uint8_t *)t, n) != XP_OK)

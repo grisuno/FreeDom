@@ -1,12 +1,12 @@
 # `gui/bui_keys.c`
 
-> Source: [gui/bui_keys.c:1](../../gui/bui_keys.c#L1) | language `c` | coverage 62.5% | [API index](../index.md)
+> Source: [gui/bui_keys.c:1](../../gui/bui_keys.c#L1) | language `c` | coverage 64.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`paste_job`](#paste_job)
 - **Type Aliases:** [`fd`](#fd)
-- **Functions:** [`control`](#control), [`freebug_copy_console`](#freebug_copy_console), [`loop`](#loop), [`clipboard_copy`](#clipboard_copy), [`clipboard_set`](#clipboard_set), [`clipboard_set_image`](#clipboard_set_image), [`clipboard_from_page`](#clipboard_from_page), [`clipboard_cut`](#clipboard_cut), [`key_sym_to_js_key`](#key_sym_to_js_key), [`key_sym_to_keycode`](#key_sym_to_keycode), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_release`](#dispatch_mouse_release), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`fip_hot_at`](#fip_hot_at), [`page_key_default`](#page_key_default), [`dispatch_key`](#dispatch_key), [`key_repeat_fire`](#key_repeat_fire)
+- **Functions:** [`control`](#control), [`freebug_copy_console`](#freebug_copy_console), [`loop`](#loop), [`clipboard_copy`](#clipboard_copy), [`clipboard_set`](#clipboard_set), [`clipboard_set_image`](#clipboard_set_image), [`clipboard_from_page`](#clipboard_from_page), [`clipboard_cut`](#clipboard_cut), [`key_sym_to_js_key`](#key_sym_to_js_key), [`key_sym_to_keycode`](#key_sym_to_keycode), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_release`](#dispatch_mouse_release), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`fip_hot_at`](#fip_hot_at), [`page_key_default`](#page_key_default), [`dispatch_key`](#dispatch_key), [`key_repeat_stop`](#key_repeat_stop), [`key_repeat_fire`](#key_repeat_fire)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`COPY_PNG`](#copy_png)
 
 ## Type Diagram
@@ -34,6 +34,8 @@ flowchart LR
     n_gui_bui_keys_c__fip_close_bar(["fip_close_bar"])
     n_gui_bui_keys_c__page_key_default(["page_key_default"])
     n_gui_bui_keys_c__dispatch_js_event(["dispatch_js_event"])
+    n_gui_bui_keys_c__key_repeat_fire(["key_repeat_fire"])
+    n_gui_bui_keys_c__key_repeat_stop(["key_repeat_stop"])
     n_gui_bui_keys_c__COPY_PNG(["COPY_PNG"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_gui_bui_keys_c__freebug_copy_console(["freebug_copy_console"])
@@ -52,12 +54,12 @@ flowchart LR
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
     n_src_browser_c__browser_set_status["browser.browser_set_status"]
     n_gui_bui_shared_h__field_cut["bui_shared.field_cut"]
-    n_gui_bui_shared_h__input_post["bui_shared.input_post"]
     n_gui_bui_keys_c__clipboard_copy --> n_gui_bui_keys_c__clipboard_set
     n_gui_bui_keys_c__clipboard_from_page --> n_gui_bui_keys_c__clipboard_set
     n_gui_bui_keys_c__clipboard_cut --> n_gui_bui_keys_c__clipboard_copy
     n_gui_bui_keys_c__fip_click --> n_gui_bui_keys_c__fip_close_bar
     n_gui_bui_keys_c__page_key_default --> n_gui_bui_keys_c__dispatch_js_event
+    n_gui_bui_keys_c__key_repeat_fire --> n_gui_bui_keys_c__key_repeat_stop
     n_gui_bui_keys_c__COPY_PNG -.-> n_src_css_color_c__strncmp
     n_gui_bui_keys_c__freebug_copy_console -.-> n_gui_bui_shared_h__con_at
     n_gui_bui_keys_c__freebug_copy_console -.-> n_gui_bui_shared_h__con_count
@@ -76,7 +78,6 @@ flowchart LR
     n_gui_bui_keys_c__clipboard_from_page -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_keys_c__clipboard_cut -.-> n_gui_bui_shared_h__field_cut
     n_gui_bui_keys_c__clipboard_cut -.-> n_gui_bui_shared_h__panel_field
-    n_gui_bui_keys_c__dispatch_js_event -.-> n_gui_bui_shared_h__input_post
 ```
 
 ## Structs
@@ -202,7 +203,7 @@ Ctrl+C: copy the focused field's text (or, with nothing focused, the page addres
 
 ### `clipboard_set`
 
-`function` | [gui/bui_keys.c:371](../../gui/bui_keys.c#L371)
+`function` | [gui/bui_keys.c:372](../../gui/bui_keys.c#L372)
 
 ```c
 void clipboard_set(browser_window *w, const char *text)
@@ -225,7 +226,7 @@ Owns the clipboard with a copy of text.
 
 ### `clipboard_set_image`
 
-`function` | [gui/bui_keys.c:383](../../gui/bui_keys.c#L383)
+`function` | [gui/bui_keys.c:384](../../gui/bui_keys.c#L384)
 
 ```c
 void clipboard_set_image(browser_window *w, cairo_surface_t *img)
@@ -248,7 +249,7 @@ Owns the clipboard with the picture, as every program takes one: image/png.
 
 ### `clipboard_from_page`
 
-`function` | [gui/bui_keys.c:402](../../gui/bui_keys.c#L402)
+`function` | [gui/bui_keys.c:403](../../gui/bui_keys.c#L403)
 
 ```c
 void clipboard_from_page(browser_window *w, const tab_page *page)
@@ -273,7 +274,7 @@ The last one wins.
 
 ### `clipboard_cut`
 
-`function` | [gui/bui_keys.c:412](../../gui/bui_keys.c#L412)
+`function` | [gui/bui_keys.c:413](../../gui/bui_keys.c#L413)
 
 ```c
 void clipboard_cut(browser_window *w)
@@ -295,7 +296,7 @@ Copies the selection of the focused field, or of the URL bar, and removes it.
 
 ### `key_sym_to_js_key`
 
-`function` `const` | [gui/bui_keys.c:457](../../gui/bui_keys.c#L457)
+`function` `const` | [gui/bui_keys.c:458](../../gui/bui_keys.c#L458)
 
 ```c
 const char *key_sym_to_js_key(xkb_keysym_t sym)
@@ -319,7 +320,7 @@ Returns NULL for printable chars (the utf8 bytes should be used as the key).
 
 ### `key_sym_to_keycode`
 
-`function` | [gui/bui_keys.c:484](../../gui/bui_keys.c#L484)
+`function` | [gui/bui_keys.c:485](../../gui/bui_keys.c#L485)
 
 ```c
 int key_sym_to_keycode(xkb_keysym_t sym)
@@ -343,7 +344,7 @@ For printable ASCII, returns the ASCII value; for special keys, returns the stan
 
 ### `dispatch_js_event`
 
-`function` | [gui/bui_keys.c:514](../../gui/bui_keys.c#L514)
+`function` | [gui/bui_keys.c:515](../../gui/bui_keys.c#L515)
 
 ```c
 void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value)
@@ -372,7 +373,7 @@ Queues a DOM event for node_id (spec/input_queue.md); value is the control's tex
 
 ### `dispatch_mouse_release`
 
-`function` | [gui/bui_keys.c:555](../../gui/bui_keys.c#L555)
+`function` | [gui/bui_keys.c:556](../../gui/bui_keys.c#L556)
 
 ```c
 void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y)
@@ -395,7 +396,7 @@ void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x
 
 ### `fip_open_bar`
 
-`function` | [gui/bui_keys.c:574](../../gui/bui_keys.c#L574)
+`function` | [gui/bui_keys.c:575](../../gui/bui_keys.c#L575)
 
 ```c
 void fip_open_bar(browser_window *w)
@@ -417,7 +418,7 @@ Ctrl+F: opens the bar (or refocuses it) with the last query selected.
 
 ### `fip_close_bar`
 
-`function` | [gui/bui_keys.c:585](../../gui/bui_keys.c#L585)
+`function` | [gui/bui_keys.c:586](../../gui/bui_keys.c#L586)
 
 ```c
 void fip_close_bar(browser_window *w)
@@ -439,7 +440,7 @@ void fip_close_bar(browser_window *w)
 
 ### `fip_click`
 
-`function` | [gui/bui_keys.c:655](../../gui/bui_keys.c#L655)
+`function` | [gui/bui_keys.c:656](../../gui/bui_keys.c#L656)
 
 ```c
 int fip_click(browser_window *w, double x, double y)
@@ -467,7 +468,7 @@ Returns 1 when the bar took it.
 
 ### `fip_hot_at`
 
-`function` | [gui/bui_keys.c:670](../../gui/bui_keys.c#L670)
+`function` | [gui/bui_keys.c:671](../../gui/bui_keys.c#L671)
 
 ```c
 chl_find_part fip_hot_at(const browser_window *w, double x, double y)
@@ -493,7 +494,7 @@ chl_find_part fip_hot_at(const browser_window *w, double x, double y)
 
 ### `page_key_default`
 
-`function` | [gui/bui_keys.c:678](../../gui/bui_keys.c#L678)
+`function` | [gui/bui_keys.c:679](../../gui/bui_keys.c#L679)
 
 ```c
 void page_key_default(browser_window *w, xkb_keysym_t sym)
@@ -516,7 +517,7 @@ What a key does when no control of the window and no handler of the page took it
 
 ### `dispatch_key`
 
-`function` | [gui/bui_keys.c:751](../../gui/bui_keys.c#L751)
+`function` | [gui/bui_keys.c:752](../../gui/bui_keys.c#L752)
 
 ```c
 void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code, const char *text)
@@ -538,11 +539,33 @@ A key in a control the window edits: `text` is the control's value after it (NUL
 
 ---
 
+<a id="key_repeat_stop"></a>
+
+### `key_repeat_stop`
+
+`function` | [gui/bui_keys.c:1251](../../gui/bui_keys.c#L1251)
+
+```c
+void key_repeat_stop(browser_window *w)
+```
+
+Disarms repeat (key released, or a non-repeatable key was pressed).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `w` | `browser_window *` |  |  |
+
+*Called by:* [`key_repeat_fire`](#key_repeat_fire)
+
+---
+
 <a id="key_repeat_fire"></a>
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_keys.c:1259](../../gui/bui_keys.c#L1259)
+`function` | [gui/bui_keys.c:1262](../../gui/bui_keys.c#L1262)
 
 ```c
 void key_repeat_fire(browser_window *w)
@@ -557,6 +580,8 @@ Called from the event loop when the timer expires. Modifiers/keysym are recomput
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
+
+*Calls:* [`key_repeat_stop`](#key_repeat_stop)
 
 ---
 

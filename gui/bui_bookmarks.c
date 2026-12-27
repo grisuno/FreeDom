@@ -124,6 +124,26 @@ static void forget_edit(struct marks_panel *p) {
     panel_focus(&p->ui, 0, 0, 0);
 }
 
+/* The window locks: the tree leaves memory, once the disk has it. bookmarks_load brings it back. */
+int bookmarks_forget(browser_window *w) {
+    star_close(w);                                /* the name being typed in it is kept */
+    bm_tree *none = bm_new();
+    if (none == NULL || save(w) != 0) { bm_free(none); return 0; }
+    bm_free(w->bookmarks);
+    w->bookmarks = none;
+    w->bookmarks_rw = 0;                          /* nothing is written over the file meanwhile */
+    struct marks_panel *p = w->marks;
+    if (p != NULL) {                              /* what named the old tree's entries */
+        forget_edit(p);
+        bm_free(p->undo);
+        p->undo = NULL;
+        p->folder = p->last = BM_ROOT;
+        p->moving = BM_NONE;
+        p->n_hits = 0;
+    }
+    return 1;
+}
+
 static void edit(browser_window *w, bm_id id) {
     struct marks_panel *p = w->marks;
     bm_info x;
@@ -303,6 +323,9 @@ static void refresh(browser_window *w) {
     p->hits = (bm_id *)calloc(links + 1, sizeof *p->hits);
     if (p->hits != NULL) p->n_hits = bm_search(w->bookmarks, q, p->hits, links);
 }
+
+/* The visits it lists went away, or came back (gui/bui_unlock.c). */
+void marks_refresh(browser_window *w) { if (w->marks != NULL) refresh(w); }
 
 static stp_layout *lay(browser_window *w, cairo_t *cr) {
     struct marks_panel *p = w->marks;

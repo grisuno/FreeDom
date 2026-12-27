@@ -956,6 +956,8 @@ typedef struct pv_links {
     size_t         n, cap;
     int32_t       *blank;      /* hrefs whose <a target> asks for a new window (spec/page_view.md) */
     size_t         nblank, capblank;
+    int32_t       *policy;     /* addresses whose element has its own Referrer Policy: PV_LINK_POLICY words */
+    size_t         npolicy, cappolicy;
 } pv_links;
 
 typedef struct pv_view {
@@ -1518,6 +1520,11 @@ const char *pv_links_find(const pv_links *l, dom_node_id node);
 /* A link to that href asks for a new window (its target is _blank or a name no frame answers to). */
 int         pv_links_blank_add(pv_links *l, int32_t href);
 int         pv_links_is_blank(const pv_links *l, const char *href);
+/* The Referrer Policy (rqm_rpolicy, 1..8) of a link (image 0) or a picture (image 1) with that address
+ * (spec/req_meta.md): add answers 0 or -1; the query, 0 = none of its own; no-referrer wins, else the first. */
+#define PV_LINK_POLICY(href, image, rp) ((int32_t)((href) * 32 + ((image) ? 16 : 0) + (rp)))
+int         pv_links_policy_add(pv_links *l, int32_t word);
+int         pv_links_policy(const pv_links *l, int image, const char *href);
 int         pv_links_copy(pv_links *dst, const pv_links *src);
 void        pv_links_clear(pv_links *l);
 

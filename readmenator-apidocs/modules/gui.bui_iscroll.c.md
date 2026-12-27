@@ -161,7 +161,7 @@ Nothing of [top, top + h) is in sight / y is out of sight.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`iscroll_out_of_view`](#iscroll_out_of_view) (gui/bui_shared.h:795).
+> **Inherited:** Documentation from [`iscroll_out_of_view`](#iscroll_out_of_view) (gui/bui_shared.h:820).
 
 ---
 
@@ -231,7 +231,7 @@ Every layout of a page: its own (i = 0, *anchor = -1) and those of its out-of-fl
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`page_layout_count`](#page_layout_count) (gui/bui_shared.h:803).
+> **Inherited:** Documentation from [`page_layout_count`](#page_layout_count) (gui/bui_shared.h:828).
 
 *Called by:* [`iscroll_settle`](#iscroll_settle)
 
@@ -280,7 +280,7 @@ What each container leaves in sight, again: something else moved the finished la
 | `w` | `browser_window *` |  |  |
 | `L` | `rc_layout *` |  |  |
 
-> **Inherited:** Documentation from [`iscroll_views`](#iscroll_views) (gui/bui_shared.h:801).
+> **Inherited:** Documentation from [`iscroll_views`](#iscroll_views) (gui/bui_shared.h:826).
 
 ---
 
@@ -308,7 +308,7 @@ Scrolls the innermost container under the point that can still move by delta: 0 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`iscroll_by`](#iscroll_by) (gui/bui_shared.h:809).
+> **Inherited:** Documentation from [`iscroll_by`](#iscroll_by) (gui/bui_shared.h:834).
 
 *Calls:* [`iscroll_step`](#iscroll_step), [`box_at_point`](gui.bui_shared.h.md#box_at_point), [`now_ms`](gui.bui_shared.h.md#now_ms)
 
@@ -337,7 +337,7 @@ The same at once, for box bid of a layout that is not the window's: only the off
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`iscroll_move`](#iscroll_move) (gui/bui_shared.h:811).
+> **Inherited:** Documentation from [`iscroll_move`](#iscroll_move) (gui/bui_shared.h:836).
 
 ---
 
@@ -381,7 +381,7 @@ Forgets the offsets of the previous document.
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-> **Inherited:** Documentation from [`iscroll_page`](#iscroll_page) (gui/bui_shared.h:814).
+> **Inherited:** Documentation from [`iscroll_page`](#iscroll_page) (gui/bui_shared.h:839).
 
 *Called by:* [`iscroll_request`](#iscroll_request)
 
@@ -406,7 +406,7 @@ What the content left of an offset asked for: the page never keeps one past its 
 | `w` | `browser_window *` |  |  |
 | `L` | `rc_layout *` |  |  |
 
-> **Inherited:** Documentation from [`iscroll_settle`](#iscroll_settle) (gui/bui_shared.h:816).
+> **Inherited:** Documentation from [`iscroll_settle`](#iscroll_settle) (gui/bui_shared.h:841).
 
 *Calls:* [`page_layout_count`](#page_layout_count)
 
@@ -432,7 +432,7 @@ n (node, offset) pairs a script asked for.
 | `pairs` | `dom_node_id *` |  |  |
 | `n` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`iscroll_request`](#iscroll_request) (gui/bui_shared.h:818).
+> **Inherited:** Documentation from [`iscroll_request`](#iscroll_request) (gui/bui_shared.h:843).
 
 *Calls:* [`iscroll_page`](#iscroll_page), [`redraw`](gui.bui_shared.h.md#redraw)
 
@@ -465,7 +465,7 @@ Brings [*top, *bottom] of the element the request names into view inside every c
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`iscroll_reveal`](#iscroll_reveal) (gui/bui_shared.h:821).
+> **Inherited:** Documentation from [`iscroll_reveal`](#iscroll_reveal) (gui/bui_shared.h:846).
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`ov_collect_chain`](gui.bui_shared.h.md#ov_collect_chain), [`page_gutter`](gui.bui_shared.h.md#page_gutter)
 
@@ -491,7 +491,7 @@ A press on that thumb takes hold of it (1); the pointer then carries it until re
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`iscroll_press`](#iscroll_press) (gui/bui_shared.h:824).
+> **Inherited:** Documentation from [`iscroll_press`](#iscroll_press) (gui/bui_shared.h:849).
 
 ---
 

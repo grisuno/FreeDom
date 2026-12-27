@@ -6,135 +6,138 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `sm_entry` (struct, line 56)
-  - `strmap` (struct, line 65)
-  - `pm_entry` (struct, line 155)
-  - `ptrmap` (struct, line 161)
-  - `dom_index` (struct, line 221)
-  - `ih_block` (struct, line 1132)
-  - `ih_acc` (struct, line 1137)
-  - `qs_list` (struct, line 610)
-  - `top_slot` (struct, line 822)
-  - `to_lower_buf` (function, line 34) `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)`
-  - `ptr_hash` (function, line 46) `static size_t ptr_hash(const void *p)`
-  - `sm_entry_append` (function, line 71) `static int sm_entry_append(sm_entry *e, dom_node_id id)`
-  - `sm_grow` (function, line 83) `static int sm_grow(strmap *m)`
-  - `sm_put` (function, line 100) `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)`
-  - `sm_find` (function, line 128) `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)`
-  - `sm_free` (function, line 140) `static void sm_free(strmap *m)`
-  - `pm_grow` (function, line 167) `static int pm_grow(ptrmap *m)`
-  - `pm_put` (function, line 184) `static int pm_put(ptrmap *m, const void *key, dom_node_id id)`
-  - `pm_get` (function, line 201) `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)`
-  - `pm_free` (function, line 212) `static void pm_free(ptrmap *m)`
-  - `node_next` (function, line 237) `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
-  - `valid` (function, line 247) `static int valid(const dom_index *idx, dom_node_id n)`
-  - `index_element` (function, line 259) `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)`
-  - `dom_build` (function, line 296) `dom_status dom_build(const hp_document *doc, dom_index **out)`
-  - `dom_free` (function, line 338) `void dom_free(dom_index *idx)`
-  - `dom_quirks` (function, line 350) `int dom_quirks(const dom_index *idx)`
-  - `dom_mutation_count` (function, line 354) `uint64_t dom_mutation_count(const dom_index *idx)`
-  - `dom_set_focus` (function, line 358) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible)`
-  - `dom_is_shadow_top` (function, line 367) `int dom_is_shadow_top(const dom_index *idx, dom_node_id node)`
-  - `dom_set_shadow_top` (function, line 369) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on)`
-  - `dom_note_repaint` (function, line 375) `void dom_note_repaint(dom_index *idx)`
-  - `dom_set_sheet_off` (function, line 379) `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off)`
-  - `dom_sheet_off` (function, line 388) `int dom_sheet_off(const dom_index *idx, dom_node_id node)`
-  - `dom_node_count` (function, line 392) `size_t dom_node_count(const dom_index *idx)`
-  - `node_in_document` (function, line 400) `static int node_in_document(const lxb_dom_node_t *node)`
-  - `dom_get_element_by_id` (function, line 406) `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
-  - `dom_is_connected` (function, line 412) `int dom_is_connected(const dom_index *idx, dom_node_id node)`
-  - `dom_get_connected_by_id` (function, line 418) `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
-  - `dom_get_tree_by_id` (function, line 422) `dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id)`
-  - `connected_by_id` (function, line 426) `static dom_node_id connected_by_id(const dom_index *idx, const char *id, int tree_only)`
-  - `copy_ids` (function, line 450) `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
-  - `dom_live_by_tag` (function, line 457) `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
-  - `dom_get_by_tag` (function, line 475) `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
+  - `sm_entry` (struct, line 57)
+  - `strmap` (struct, line 66)
+  - `pm_entry` (struct, line 156)
+  - `ptrmap` (struct, line 162)
+  - `dom_index` (struct, line 222)
+  - `ih_block` (struct, line 1161)
+  - `ih_acc` (struct, line 1166)
+  - `qs_list` (struct, line 613)
+  - `top_slot` (struct, line 825)
+  - `to_lower_buf` (function, line 35) `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)`
+  - `ptr_hash` (function, line 47) `static size_t ptr_hash(const void *p)`
+  - `sm_entry_append` (function, line 72) `static int sm_entry_append(sm_entry *e, dom_node_id id)`
+  - `sm_grow` (function, line 84) `static int sm_grow(strmap *m)`
+  - `sm_put` (function, line 101) `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)`
+  - `sm_find` (function, line 129) `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)`
+  - `sm_free` (function, line 141) `static void sm_free(strmap *m)`
+  - `pm_grow` (function, line 168) `static int pm_grow(ptrmap *m)`
+  - `pm_put` (function, line 185) `static int pm_put(ptrmap *m, const void *key, dom_node_id id)`
+  - `pm_get` (function, line 202) `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)`
+  - `pm_free` (function, line 213) `static void pm_free(ptrmap *m)`
+  - `node_next` (function, line 240) `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
+  - `valid` (function, line 250) `static int valid(const dom_index *idx, dom_node_id n)`
+  - `index_element` (function, line 262) `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)`
+  - `dom_build` (function, line 299) `dom_status dom_build(const hp_document *doc, dom_index **out)`
+  - `dom_free` (function, line 341) `void dom_free(dom_index *idx)`
+  - `dom_quirks` (function, line 353) `int dom_quirks(const dom_index *idx)`
+  - `dom_mutation_count` (function, line 357) `uint64_t dom_mutation_count(const dom_index *idx)`
+  - `dom_set_focus` (function, line 361) `void dom_set_focus(dom_index *idx, dom_node_id node, int visible)`
+  - `dom_is_shadow_top` (function, line 370) `int dom_is_shadow_top(const dom_index *idx, dom_node_id node)`
+  - `dom_set_shadow_top` (function, line 372) `void dom_set_shadow_top(dom_index *idx, dom_node_id node, int on)`
+  - `dom_note_repaint` (function, line 378) `void dom_note_repaint(dom_index *idx)`
+  - `dom_set_sheet_off` (function, line 382) `void dom_set_sheet_off(dom_index *idx, dom_node_id node, int off)`
+  - `dom_sheet_off` (function, line 391) `int dom_sheet_off(const dom_index *idx, dom_node_id node)`
+  - `dom_node_count` (function, line 395) `size_t dom_node_count(const dom_index *idx)`
+  - `node_in_document` (function, line 403) `static int node_in_document(const lxb_dom_node_t *node)`
+  - `dom_get_element_by_id` (function, line 409) `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
+  - `dom_is_connected` (function, line 415) `int dom_is_connected(const dom_index *idx, dom_node_id node)`
+  - `dom_get_connected_by_id` (function, line 421) `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
+  - `dom_get_tree_by_id` (function, line 425) `dom_node_id dom_get_tree_by_id(const dom_index *idx, const char *id)`
+  - `connected_by_id` (function, line 429) `static dom_node_id connected_by_id(const dom_index *idx, const char *id, int tree_only)`
+  - `copy_ids` (function, line 453) `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
+  - `dom_live_by_tag` (function, line 460) `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
+  - `dom_get_by_tag` (function, line 478) `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
                       dom_node_id *o...`
-  - `dom_get_by_class` (function, line 484) `size_t dom_get_by_class(const dom_index *idx, const char *cls,
+  - `dom_get_by_class` (function, line 487) `size_t dom_get_by_class(const dom_index *idx, const char *cls,
                         dom_node_i...`
-  - `id_of` (function, line 498) `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)`
-  - `parse_selector_list` (function, line 508) `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)`
-  - `node_matches_any` (function, line 550) `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
+  - `id_of` (function, line 501) `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)`
+  - `parse_selector_list` (function, line 511) `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)`
+  - `node_matches_any` (function, line 553) `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
          ...`
-  - `count` (function, line 559) `* count (may exceed cap), and returns DOM_NODE_NONE. */
+  - `count` (function, line 562) `* count (may exceed cap), and returns DOM_NODE_NONE. */
 /* node_next, without entering a shadow r...`
-  - `qs_walk` (function, line 579) `static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
+  - `qs_walk` (function, line 582) `static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
                            con...`
-  - `qs_list_parse` (function, line 616) `static void qs_list_parse(qs_list *q, const char *selector)`
-  - `qs_list_done` (function, line 629) `static void qs_list_done(qs_list *q)`
-  - `dom_query_selector` (function, line 633) `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
+  - `qs_list_parse` (function, line 619) `static void qs_list_parse(qs_list *q, const char *selector)`
+  - `qs_list_done` (function, line 632) `static void qs_list_done(qs_list *q)`
+  - `dom_query_selector` (function, line 636) `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
                           ...`
-  - `dom_tree_query_selector` (function, line 643) `dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector)`
-  - `dom_tree_query_selector_all` (function, line 652) `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,
+  - `dom_tree_query_selector` (function, line 646) `dom_node_id dom_tree_query_selector(const dom_index *idx, dom_node_id root, const char *selector)`
+  - `dom_tree_query_selector_all` (function, line 655) `size_t dom_tree_query_selector_all(const dom_index *idx, dom_node_id root,
                       ...`
-  - `dom_in_shadow_tree` (function, line 663) `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)`
-  - `dom_query_selector_all` (function, line 670) `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
+  - `dom_in_shadow_tree` (function, line 666) `int dom_in_shadow_tree(const dom_index *idx, dom_node_id node)`
+  - `dom_query_selector_all` (function, line 673) `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
                            ...`
-  - `dom_matches` (function, line 681) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
-  - `dom_closest` (function, line 692) `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
+  - `dom_matches` (function, line 684) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
+  - `dom_closest` (function, line 695) `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
                         const cha...`
-  - `dom_document_position` (function, line 706) `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
-  - `dom_precedes` (function, line 711) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
-  - `dom_node_at` (function, line 716) `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
-  - `dom_parent` (function, line 721) `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
-  - `dom_first_child` (function, line 731) `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
-  - `dom_next_sibling` (function, line 739) `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
-  - `dom_tag_name` (function, line 747) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
-  - `dom_get_attribute` (function, line 758) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
+  - `dom_document_position` (function, line 709) `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
+  - `dom_precedes` (function, line 714) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
+  - `dom_node_at` (function, line 719) `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
+  - `dom_parent` (function, line 724) `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
+  - `dom_first_child` (function, line 734) `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
+  - `dom_next_sibling` (function, line 742) `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
+  - `dom_tag_name` (function, line 750) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
+  - `dom_get_attribute` (function, line 761) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
                            ...`
-  - `drop_host_marks` (function, line 785) `static size_t drop_host_marks(char *s, size_t n)`
-  - `dom_attribute_names` (function, line 799) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
+  - `drop_host_marks` (function, line 788) `static size_t drop_host_marks(char *s, size_t n)`
+  - `dom_attribute_names` (function, line 802) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
                            con...`
-  - `tops_take` (function, line 824) `static int tops_take(lxb_dom_node_t *root, top_slot **out, size_t *count)`
-  - `tops_restore` (function, line 852) `static void tops_restore(top_slot *t, size_t count)`
-  - `dom_tree_text_content` (function, line 860) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len)`
-  - `dom_text_content` (function, line 873) `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)`
-  - `dom_document_title` (function, line 899) `const char *dom_document_title(const dom_index *idx, size_t *len)`
-  - `dom_set_text_content` (function, line 912) `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
+  - `tops_take` (function, line 827) `static int tops_take(lxb_dom_node_t *root, top_slot **out, size_t *count)`
+  - `tops_restore` (function, line 855) `static void tops_restore(top_slot *t, size_t count)`
+  - `dom_tree_text_content` (function, line 863) `const char *dom_tree_text_content(dom_index *idx, dom_node_id node, size_t *len)`
+  - `dom_text_content` (function, line 876) `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)`
+  - `dom_document_title` (function, line 902) `const char *dom_document_title(const dom_index *idx, size_t *len)`
+  - `dom_set_text_content` (function, line 915) `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
                                ...`
-  - `dom_set_document_title` (function, line 950) `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
-  - `idx_push` (function, line 962) `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)`
-  - `created` (function, line 980) `static dom_status created(dom_index *idx, lxb_dom_element_t *el, const char *lower, size_t tlen, ...`
-  - `dom_create_element` (function, line 990) `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
-  - `dom_create_element_ns` (function, line 994) `dom_status dom_create_element_ns(dom_index *idx, dom_ns ns, const char *tag, dom_node_id *out_id)`
-  - `dom_namespace` (function, line 1011) `dom_ns dom_namespace(const dom_index *idx, dom_node_id node)`
-  - `dom_append_child` (function, line 1017) `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-  - `dom_remove_child` (function, line 1032) `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-  - `dom_set_attribute` (function, line 1041) `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
+  - `dom_set_document_title` (function, line 953) `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
+  - `idx_push` (function, line 965) `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)`
+  - `created` (function, line 983) `static dom_status created(dom_index *idx, lxb_dom_element_t *el, const char *lower, size_t tlen, ...`
+  - `dom_create_element` (function, line 993) `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
+  - `dom_create_element_ns` (function, line 997) `dom_status dom_create_element_ns(dom_index *idx, dom_ns ns, const char *tag, dom_node_id *out_id)`
+  - `dom_namespace` (function, line 1014) `dom_ns dom_namespace(const dom_index *idx, dom_node_id node)`
+  - `dom_append_child` (function, line 1020) `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+  - `dom_remove_child` (function, line 1035) `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+  - `dom_set_attribute` (function, line 1044) `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
                              const...`
-  - `dom_remove_attribute` (function, line 1071) `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
-  - `index_subtree` (function, line 1081) `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)`
-  - `dom_set_inner_html` (function, line 1091) `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
+  - `dom_remove_attribute` (function, line 1074) `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
+  - `index_subtree` (function, line 1084) `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)`
+  - `dom_set_style_gate` (function, line 1094) `void dom_set_style_gate(dom_index *idx, dom_style_ok_fn ok, void *ctx)`
+  - `dom_write_attribute` (function, line 1100) `dom_status dom_write_attribute(dom_index *idx, dom_node_id node, const char *name, const char *va...`
+  - `gate_styles` (function, line 1107) `static int gate_styles(const dom_index *idx, lxb_dom_node_t *root)`
+  - `dom_set_inner_html` (function, line 1120) `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
                               con...`
-  - `ih_append` (function, line 1145) `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
-  - `ih_free` (function, line 1172) `static void ih_free(ih_acc *a)`
-  - `dom_get_inner_html` (function, line 1199) `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
+  - `ih_append` (function, line 1174) `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
+  - `ih_free` (function, line 1201) `static void ih_free(ih_acc *a)`
+  - `dom_get_inner_html` (function, line 1228) `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
                            ...`
-  - `dom_insert_before` (function, line 1233) `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
+  - `dom_insert_before` (function, line 1262) `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
              ...`
-  - `dom_clone_node` (function, line 1251) `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
-  - `dom_move_children` (function, line 1271) `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
+  - `dom_clone_node` (function, line 1280) `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
+  - `dom_move_children` (function, line 1300) `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
                ...`
-  - `char_kind` (function, line 1305) `static int char_kind(const lxb_dom_node_t *n)`
-  - `handle_of` (function, line 1316) `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)`
-  - `dom_node_kind` (function, line 1324) `int dom_node_kind(const dom_index *idx, dom_node_id node)`
-  - `dom_child_node` (function, line 1328) `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
-  - `dom_sibling_node` (function, line 1335) `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
-  - `same_tree` (function, line 1345) `static int same_tree(const lxb_dom_node_t *a, const lxb_dom_node_t *b)`
-  - `tree_step` (function, line 1350) `static lxb_dom_node_t *tree_step(lxb_dom_node_t *c, int back, int elements)`
-  - `dom_tree_child_node` (function, line 1357) `dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements)`
-  - `dom_tree_child_count` (function, line 1363) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements)`
-  - `dom_tree_sibling_node` (function, line 1370) `dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements)`
-  - `dom_create_char_node` (function, line 1383) `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
+  - `char_kind` (function, line 1334) `static int char_kind(const lxb_dom_node_t *n)`
+  - `handle_of` (function, line 1345) `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)`
+  - `dom_node_kind` (function, line 1353) `int dom_node_kind(const dom_index *idx, dom_node_id node)`
+  - `dom_child_node` (function, line 1357) `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
+  - `dom_sibling_node` (function, line 1364) `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
+  - `same_tree` (function, line 1374) `static int same_tree(const lxb_dom_node_t *a, const lxb_dom_node_t *b)`
+  - `tree_step` (function, line 1379) `static lxb_dom_node_t *tree_step(lxb_dom_node_t *c, int back, int elements)`
+  - `dom_tree_child_node` (function, line 1386) `dom_node_id dom_tree_child_node(dom_index *idx, dom_node_id node, int last, int elements)`
+  - `dom_tree_child_count` (function, line 1392) `uint32_t dom_tree_child_count(dom_index *idx, dom_node_id node, int elements)`
+  - `dom_tree_sibling_node` (function, line 1399) `dom_node_id dom_tree_sibling_node(dom_index *idx, dom_node_id node, int prev, int elements)`
+  - `dom_create_char_node` (function, line 1412) `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
          ...`
-  - `dom_handle_of_native` (function, line 1397) `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
-  - `dom_native_node` (function, line 1403) `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
-  - `dom_take_template_content` (function, line 1407) `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)`
-  - `dom_set_custom_defined` (function, line 1425) `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)`
+  - `dom_handle_of_native` (function, line 1426) `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
+  - `dom_native_node` (function, line 1432) `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
+  - `dom_take_template_content` (function, line 1436) `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)`
+  - `dom_set_custom_defined` (function, line 1454) `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)`
   - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
-  - `DOM_QS_INLINE_SELECTORS` (macro, line 494) `#define DOM_QS_INLINE_SELECTORS`
-  - `DOM_QS_MAX_SELECTORS` (macro, line 495) `#define DOM_QS_MAX_SELECTORS`
-  - `IH_BLOCK_SIZE` (macro, line 1130) `#define IH_BLOCK_SIZE`
+  - `DOM_QS_INLINE_SELECTORS` (macro, line 497) `#define DOM_QS_INLINE_SELECTORS`
+  - `DOM_QS_MAX_SELECTORS` (macro, line 498) `#define DOM_QS_MAX_SELECTORS`
+  - `IH_BLOCK_SIZE` (macro, line 1159) `#define IH_BLOCK_SIZE`
 - Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `include/flat_tree.h`, `include/html_parse.h`, `include/util.h`
 
 ## src/dom_debug.c

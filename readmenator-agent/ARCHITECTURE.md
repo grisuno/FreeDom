@@ -20,6 +20,8 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_browser.c` -> `include/browser.h`
 - `fuzz/fuzz_canvas2d.c` -> `include/canvas2d.h`
 - `fuzz/fuzz_canvas_text.c` -> `include/canvas_text.h`
+- `fuzz/fuzz_cert_log.c` -> `include/cert_log.h`
+- `fuzz/fuzz_cert_status.c` -> `include/cert_status.h`
 - `fuzz/fuzz_chrome_layout.c` -> `include/chrome_layout.h`
 - `fuzz/fuzz_clip_shape.c` -> `include/clip_shape.h`
 - `fuzz/fuzz_cookie.c` -> `include/cookie.h`
@@ -133,6 +135,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_popup_link.c` -> `include/popup_link.h`
 - `fuzz/fuzz_prefetch.c` -> `include/prefetch.h`
 - `fuzz/fuzz_prefs.c` -> `include/prefs.h`
+- `fuzz/fuzz_req_meta.c` -> `include/csp_request.h`
 - `fuzz/fuzz_req_meta.c` -> `include/req_meta.h`
 - `fuzz/fuzz_request_headers.c` -> `include/request_policy.h`
 - `fuzz/fuzz_resource_gate.c` -> `include/cookie.h`
@@ -181,6 +184,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_zip_read.c` -> `include/webext.h`
 - `fuzz/fuzz_zip_read.c` -> `include/zip_read.h`
 - `gui/browser_ui.c` -> `gui/bui_shared.h`
+- `gui/browser_ui.c` -> `include/cert_log.h`
 - `gui/browser_ui.c` -> `include/dom_debug.h`
 - `gui/browser_ui_internal.h` -> `include/app_menu.h`
 - `gui/browser_ui_internal.h` -> `include/chrome_layout.h`
@@ -238,6 +242,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_keys.c` -> `gui/bui_shared.h`
 - `gui/bui_layout.h` -> `gui/bui_window.h`
 - `gui/bui_load.c` -> `gui/bui_shared.h`
+- `gui/bui_load.c` -> `include/cookie_jar.h`
 - `gui/bui_load.c` -> `include/header_ops.h`
 - `gui/bui_mask_img.c` -> `gui/browser_ui_internal.h`
 - `gui/bui_mask_img.c` -> `include/box_style.h`
@@ -246,6 +251,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_measure.c` -> `gui/bui_layout.h`
 - `gui/bui_measure.c` -> `gui/bui_shared.h`
 - `gui/bui_media.c` -> `gui/bui_shared.h`
+- `gui/bui_media.c` -> `include/csp_match.h`
 - `gui/bui_menu.c` -> `gui/browser_ui_internal.h`
 - `gui/bui_minsize.c` -> `gui/bui_shared.h`
 - `gui/bui_minsize.c` -> `include/grid_tracks.h`
@@ -266,9 +272,11 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_scaled.c` -> `gui/bui_shared.h`
 - `gui/bui_select.c` -> `gui/bui_shared.h`
 - `gui/bui_settings.c` -> `gui/bui_shared.h`
+- `gui/bui_settings.c` -> `include/cert_log.h`
 - `gui/bui_settings.c` -> `include/freedom_build.h`
 - `gui/bui_shared.h` -> `gui/bui_layout.h`
 - `gui/bui_shared.h` -> `include/file_picker.h`
+- `gui/bui_sites.c` -> `gui/bui_shared.h`
 - `gui/bui_stack.c` -> `gui/bui_shared.h`
 - `gui/bui_sticky.c` -> `gui/bui_shared.h`
 - `gui/bui_tabs.c` -> `gui/bui_shared.h`
@@ -278,6 +286,10 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_theme.c` -> `gui/browser_ui_internal.h`
 - `gui/bui_theme.c` -> `include/css.h`
 - `gui/bui_theme.c` -> `include/css_color.h`
+- `gui/bui_unlock.c` -> `gui/bui_shared.h`
+- `gui/bui_unlock.c` -> `include/idle_lock.h`
+- `gui/bui_unlock.c` -> `include/local_store.h`
+- `gui/bui_unlock.c` -> `include/xfer_loop.h`
 - `gui/bui_valign.c` -> `gui/bui_shared.h`
 - `gui/bui_valign.c` -> `include/css_length.h`
 - `gui/bui_webreq.c` -> `gui/bui_shared.h`
@@ -300,6 +312,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/cached_fetch.h`
 - `gui/bui_window.h` -> `include/canvas_text.h`
 - `gui/bui_window.h` -> `include/compositor.h`
+- `gui/bui_window.h` -> `include/csp_request.h`
 - `gui/bui_window.h` -> `include/css.h`
 - `gui/bui_window.h` -> `include/css_color.h`
 - `gui/bui_window.h` -> `include/css_gradient.h`
@@ -400,7 +413,10 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/cached_fetch.h` -> `include/http_cache.h`
 - `include/cached_fetch.h` -> `include/secure_fetch.h`
 - `include/canvas2d.h` -> `include/freedom_config.h`
+- `include/cert_status.h` -> `include/cert_log.h`
 - `include/cookie_jar.h` -> `include/cookie.h`
+- `include/csp_request.h` -> `include/csp_match.h`
+- `include/csp_request.h` -> `include/req_meta.h`
 - `include/css.h` -> `include/clip_shape.h`
 - `include/css.h` -> `include/css_color.h`
 - `include/css.h` -> `include/css_counter.h`
@@ -480,21 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_mse.h` -> `include/mse_wire.h`
 - `include/js_named.h` -> `include/js_sandbox.h`
 - `include/js_native.h` -> `include/js_sandbox.h`
-- `include/js_navigation.h` -> `include/js_sandbox.h`
-- `include/js_range.h` -> `include/js_sandbox.h`
-- `include/js_reflect.h` -> `include/js_sandbox.h`
-- `include/js_text.h` -> `include/js_sandbox.h`
-- `include/js_trusted.h` -> `include/js_dom.h`
-- `include/js_trusted.h` -> `include/js_sandbox.h`
-- `include/js_trusted.h` -> `include/web_storage.h`
-- `include/js_url.h` -> `include/js_sandbox.h`
-- `include/js_wasm.h` -> `include/js_dom.h`
-- `include/js_web.h` -> `include/js_sandbox.h`
-- `include/js_webaudio.h` -> `include/js_dom.h`
-- `include/js_webaudio.h` -> `include/js_mse.h`
-- `include/js_webaudio.h` -> `include/media_pcm.h`
-- `include/js_webauthn.h` -> `include/js_sandbox.h`
-- `include/js_webgl.h` -> `include/js_dom.h`
-- `include/media_pcm.h` -> `include/media_frames.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

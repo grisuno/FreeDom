@@ -14,6 +14,7 @@
 #include <cmocka.h>
 
 #include "image_loader.h"
+#include "req_meta.h"
 #include "page_load.h"
 #include "tab.h"
 
@@ -64,6 +65,39 @@ static void test_images_arrive_decoded(void **state) {
     r = next(p[0]);
     assert_null(r->pixels.data);
     il_result_free(r);
+    il_close(l);
+    close(p[0]);
+    close(p[1]);
+}
+
+static int asked_as(void *ctx, const char *m, const char *url, const char *b, size_t bl,
+                    int *st, char **body, size_t *len, char **ct) {
+    (void)m; (void)url; (void)b; (void)bl;
+    rqm_ask a = rqm_get_ask();
+    snprintf((char *)ctx, 64, "%d %s %d", (int)a.dest, a.initiator != NULL ? a.initiator : "-", a.rpolicy);
+    *st = 0; *body = NULL; *len = 0; *ct = NULL;
+    return -1;
+}
+
+/* An iframe's picture is fetched in the frame's name, whoever asks next on that thread. */
+static void test_an_image_keeps_who_asked(void **state) {
+    (void)state;
+    int p[2];
+    char seen[64] = "", want[64];
+    assert_int_equal(pipe(p), 0);
+    il_loader *l = il_new(asked_as, seen, NULL, p[1]);
+    char who[] = "https://frame.test/";
+    rqm_ask outer = rqm_set_ask((rqm_ask){ .dest = RQM_IMAGE, .initiator = who, .rpolicy = RQM_RP_NO_REFERRER });
+    assert_int_equal(il_request(l, "https://x.test/a.png", NULL), 0);
+    (void)rqm_set_ask(outer);
+    memset(who, 'z', sizeof who - 1);
+    il_result_free(next(p[0]));
+    snprintf(want, sizeof want, "%d https://frame.test/ %d", (int)RQM_IMAGE, (int)RQM_RP_NO_REFERRER);
+    assert_string_equal(seen, want);
+    assert_int_equal(il_request(l, "https://x.test/b.png", NULL), 0);
+    il_result_free(next(p[0]));
+    snprintf(want, sizeof want, "%d - 0", (int)RQM_IMAGE);
+    assert_string_equal(seen, want);
     il_close(l);
     close(p[0]);
     close(p[1]);
@@ -349,6 +383,7 @@ int main(int argc, char **argv) {
     signal(SIGPIPE, SIG_IGN);
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_images_arrive_decoded),
+        cmocka_unit_test(test_an_image_keeps_who_asked),
         cmocka_unit_test(test_closing_a_loader_never_waits),
         cmocka_unit_test(test_a_load_is_cancelled_while_its_script_runs),
         cmocka_unit_test(test_a_load_returns_the_page),

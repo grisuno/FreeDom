@@ -1,10 +1,10 @@
 # `src/pv_links.c`
 
-> Source: [src/pv_links.c:1](../../src/pv_links.c#L1) | language `c` | coverage 40.0% | [API index](../index.md)
+> Source: [src/pv_links.c:1](../../src/pv_links.c#L1) | language `c` | coverage 41.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`pv_links_clear`](#pv_links_clear), [`pv_links_href`](#pv_links_href), [`pv_links_add`](#pv_links_add), [`pv_links_find`](#pv_links_find), [`pv_links_blank_add`](#pv_links_blank_add), [`pv_links_is_blank`](#pv_links_is_blank), [`pv_links_copy`](#pv_links_copy), [`pv_rebase`](#pv_rebase)
+- **Functions:** [`pv_links_clear`](#pv_links_clear), [`pv_links_href`](#pv_links_href), [`pv_links_add`](#pv_links_add), [`pv_links_find`](#pv_links_find), [`pv_links_blank_add`](#pv_links_blank_add), [`pv_links_is_blank`](#pv_links_is_blank), [`pv_links_policy_add`](#pv_links_policy_add), [`pv_links_policy`](#pv_links_policy), [`pv_links_copy`](#pv_links_copy), [`pv_rebase`](#pv_rebase)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -17,11 +17,13 @@ flowchart LR
     n_src_pv_links_c__pv_links_add(["pv_links_add"])
     n_src_pv_links_c__pv_links_blank_add(["pv_links_blank_add"])
     n_src_pv_links_c__pv_links_href(["pv_links_href"])
+    n_src_pv_links_c__pv_links_policy_add(["pv_links_policy_add"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_pv_links_c__pv_rebase(["pv_rebase"])
     n_src_pv_links_c__pv_links_copy --> n_src_pv_links_c__pv_links_add
     n_src_pv_links_c__pv_links_copy --> n_src_pv_links_c__pv_links_blank_add
     n_src_pv_links_c__pv_links_copy --> n_src_pv_links_c__pv_links_href
+    n_src_pv_links_c__pv_links_copy --> n_src_pv_links_c__pv_links_policy_add
     n_src_pv_links_c__pv_links_href -.-> n_src_wamr_glue_c__memcpy
     n_src_pv_links_c__pv_rebase -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -32,7 +34,7 @@ flowchart LR
 
 ### `pv_links_clear`
 
-`function` | [src/pv_links.c:18](../../src/pv_links.c#L18)
+`function` | [src/pv_links.c:19](../../src/pv_links.c#L19)
 
 ```c
 void pv_links_clear(pv_links *l)
@@ -50,7 +52,7 @@ void pv_links_clear(pv_links *l)
 
 ### `pv_links_href`
 
-`function` | [src/pv_links.c:27](../../src/pv_links.c#L27)
+`function` | [src/pv_links.c:29](../../src/pv_links.c#L29)
 
 ```c
 int pv_links_href(pv_links *l, const char *href, size_t len)
@@ -76,7 +78,7 @@ int pv_links_href(pv_links *l, const char *href, size_t len)
 
 ### `pv_links_add`
 
-`function` | [src/pv_links.c:44](../../src/pv_links.c#L44)
+`function` | [src/pv_links.c:46](../../src/pv_links.c#L46)
 
 ```c
 int pv_links_add(pv_links *l, dom_node_id node, int32_t href)
@@ -96,7 +98,7 @@ Says that `node` belongs to the hyperlink of that index.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1515).
+> **Inherited:** Documentation from [`pv_links_add`](#pv_links_add) (include/page_view.h:1517).
 
 *Called by:* [`pv_links_copy`](#pv_links_copy)
 
@@ -106,7 +108,7 @@ Says that `node` belongs to the hyperlink of that index.
 
 ### `pv_links_find`
 
-`function` `const` | [src/pv_links.c:57](../../src/pv_links.c#L57)
+`function` `const` | [src/pv_links.c:59](../../src/pv_links.c#L59)
 
 ```c
 const char *pv_links_find(const pv_links *l, dom_node_id node)
@@ -123,7 +125,7 @@ The href `node` navigates to, or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1517).
+> **Inherited:** Documentation from [`pv_links_find`](#pv_links_find) (include/page_view.h:1519).
 
 ---
 
@@ -131,7 +133,7 @@ The href `node` navigates to, or NULL.
 
 ### `pv_links_blank_add`
 
-`function` | [src/pv_links.c:63](../../src/pv_links.c#L63)
+`function` | [src/pv_links.c:85](../../src/pv_links.c#L85)
 
 ```c
 int pv_links_blank_add(pv_links *l, int32_t href)
@@ -148,7 +150,7 @@ A link to that href asks for a new window (its target is _blank or a name no fra
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_links_blank_add`](#pv_links_blank_add) (include/page_view.h:1519).
+> **Inherited:** Documentation from [`pv_links_blank_add`](#pv_links_blank_add) (include/page_view.h:1521).
 
 *Called by:* [`pv_links_copy`](#pv_links_copy)
 
@@ -158,7 +160,7 @@ A link to that href asks for a new window (its target is _blank or a name no fra
 
 ### `pv_links_is_blank`
 
-`function` | [src/pv_links.c:76](../../src/pv_links.c#L76)
+`function` | [src/pv_links.c:89](../../src/pv_links.c#L89)
 
 ```c
 int pv_links_is_blank(const pv_links *l, const char *href)
@@ -175,11 +177,62 @@ int pv_links_is_blank(const pv_links *l, const char *href)
 
 ---
 
+<a id="pv_links_policy_add"></a>
+
+### `pv_links_policy_add`
+
+`function` | [src/pv_links.c:93](../../src/pv_links.c#L93)
+
+```c
+int pv_links_policy_add(pv_links *l, int32_t word)
+```
+
+The Referrer Policy (rqm_rpolicy, 1..8) of a link (image 0) or a picture (image 1) with that address * (spec/req_meta.md): add answers 0 or -1; the query, 0 = none of its own; no-referrer wins, else the first. define PV_LINK_POLICY(href, image, rp) ((int32_t)((href) * 32 + ((image) ?
+
+16 : 0) + (rp)))
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `pv_links *` |  |  |
+| `word` | `int32_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`pv_links_policy_add`](#pv_links_policy_add) (include/page_view.h:1526).
+
+*Called by:* [`pv_links_copy`](#pv_links_copy)
+
+---
+
+<a id="pv_links_policy"></a>
+
+### `pv_links_policy`
+
+`function` | [src/pv_links.c:99](../../src/pv_links.c#L99)
+
+```c
+int pv_links_policy(const pv_links *l, int image, const char *href)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `l` | `pv_links *` |  |  |
+| `image` | `int` |  |  |
+| `href` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="pv_links_copy"></a>
 
 ### `pv_links_copy`
 
-`function` | [src/pv_links.c:82](../../src/pv_links.c#L82)
+`function` | [src/pv_links.c:110](../../src/pv_links.c#L110)
 
 ```c
 int pv_links_copy(pv_links *dst, const pv_links *src)
@@ -194,7 +247,7 @@ int pv_links_copy(pv_links *dst, const pv_links *src)
 
 **Returns:** `int`
 
-*Calls:* [`pv_links_add`](#pv_links_add), [`pv_links_blank_add`](#pv_links_blank_add), [`pv_links_href`](#pv_links_href)
+*Calls:* [`pv_links_add`](#pv_links_add), [`pv_links_blank_add`](#pv_links_blank_add), [`pv_links_href`](#pv_links_href), [`pv_links_policy_add`](#pv_links_policy_add)
 
 ---
 
@@ -202,7 +255,7 @@ int pv_links_copy(pv_links *dst, const pv_links *src)
 
 ### `pv_rebase`
 
-`function` | [src/pv_links.c:106](../../src/pv_links.c#L106)
+`function` | [src/pv_links.c:136](../../src/pv_links.c#L136)
 
 ```c
 void pv_rebase(pv_view *v, const char *base, pv_resolve_fn resolve, void *ctx)

@@ -82,7 +82,7 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md), [KB_fuzz_p3.md]
 - Depends on: `include/box_tree.h`, `include/page_view.h`
 
 ## fuzz/fuzz_browser.c
-- Doc: pos: define SNAP_MAX 512
+- Doc: flip: static void snap_check(const snap *s, const browser_state *bs) { if (bs->history_len !=...
 - Layer: utility
 - Language: c
 - Symbols:
@@ -92,7 +92,9 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md), [KB_fuzz_p3.md]
   - `snap_take` (function, line 30) `static void snap_take(snap *s, const browser_state *bs)`
   - `snap_check` (function, line 41) `static void snap_check(const snap *s, const browser_state *bs)`
   - `invariants` (function, line 48) `static void invariants(const browser_state *bs)`
-  - `LLVMFuzzerTestOneInput` (function, line 53) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `flip` (function, line 54) `static char *flip(const char *t, int seal, void *ctx)`
+  - `lock_check` (function, line 63) `static void lock_check(browser_state *bs)`
+  - `LLVMFuzzerTestOneInput` (function, line 74) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
   - `SNAP_MAX` (macro, line 17) `#define SNAP_MAX`
 - Depends on: `include/browser.h`
@@ -113,6 +115,30 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md), [KB_fuzz_p3.md]
   - `LLVMFuzzerTestOneInput` (function, line 31) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
   - `CHECK` (macro, line 14) `#define CHECK(c)`
 - Depends on: `include/canvas_text.h`
+
+## fuzz/fuzz_cert_log.c
+- Doc: Receipts are the server's bytes: no crash, no leak, and without a log's key none may count...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `cert` (function, line 14) `static X509 *cert(void)`
+  - `LLVMFuzzerInitialize` (function, line 25) `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+  - `LLVMFuzzerCustomMutator` (function, line 33) `size_t LLVMFuzzerCustomMutator(uint8_t *data, size_t size, size_t max, unsigned int seed)`
+  - `LLVMFuzzerTestOneInput` (function, line 51) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `LLVMFuzzerMutate` (function, line 12) `size_t LLVMFuzzerMutate(uint8_t *data, size_t size, size_t max);`
+- Depends on: `include/cert_log.h`
+
+## fuzz/fuzz_cert_status.c
+- Doc: Stapled OCSP bytes come from the server: no crash, no leak, and without the authority's key no...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `cert` (function, line 17) `static X509 *cert(const char *cn, long serial, X509 *issuer, EVP_PKEY *key, EVP_PKEY *signer)`
+  - `LLVMFuzzerInitialize` (function, line 38) `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+  - `LLVMFuzzerCustomMutator` (function, line 62) `size_t LLVMFuzzerCustomMutator(uint8_t *data, size_t size, size_t max, unsigned int seed)`
+  - `LLVMFuzzerTestOneInput` (function, line 67) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `LLVMFuzzerMutate` (function, line 15) `size_t LLVMFuzzerMutate(uint8_t *data, size_t size, size_t max);`
+- Depends on: `include/cert_status.h`
 
 ## fuzz/fuzz_chrome_layout.c
 - Doc: libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page
@@ -464,35 +490,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md), [KB_fuzz_p3.md]
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 9) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/group_index.h`
-
-## fuzz/fuzz_hit_stack.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t size)`
-  - `MAXE` (macro, line 12) `#define MAXE`
-- Depends on: `include/hit_stack.h`
-
-## fuzz/fuzz_hls.c
-- Doc: libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/hls.h`, `include/request_policy.h`
-
-## fuzz/fuzz_html_parse.c
-- Layer: utility
-- Language: c
-- Depends on: `fuzz/lexbor_quarantine.h`, `include/css_import.h`, `include/html_parse.h`
-
-## fuzz/fuzz_identity.c
-- Doc: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/hostedit.h`, `include/identity.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)
